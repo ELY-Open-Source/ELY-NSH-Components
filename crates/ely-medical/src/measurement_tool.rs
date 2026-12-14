@@ -1,6 +1,6 @@
 //! 0883 MeasurementTool: measuring on an image: two points set on a pad laid over it, which point the pad moves, the distance between them in millimetres, and a key to keep the measure. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, ImageVariant, Size, StackVariant, XYPadEvent, XYPadVariant, button, image, number_display, segmented_control, stack, xy_pad};
+use ely_nsh_base::{ButtonVariant, ImageVariant, Size, StackVariant, XYPadEvent, XYPadVariant, button, image, number_display, segmented_control, stack, xy_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn MeasurementTool(props: MeasurementToolProps, cx: Scope<MeasurementToolEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let which = signal(0u32);
             let a = signal((0.25f32, 0.25f32));
             let b = signal((0.75f32, 0.75f32));

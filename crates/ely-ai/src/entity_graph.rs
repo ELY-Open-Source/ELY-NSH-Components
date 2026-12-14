@@ -1,6 +1,6 @@
-//! 2580 EntityGraph: entities and how they relate: a search, the entities plotted by kind and how linked they are, and each relation as subject, relation and object. (compose 1f3dca38)
+//! 2580 EntityGraph: entities and how they relate: a search, the entities plotted by kind and how linked they are, and each relation as subject, relation and object. (compose 56501100)
 
-use ely_base::{DataTableVariant, ScatterChartVariant, Size, StackVariant, data_table, scatter_chart, search_field, stack};
+use ely_nsh_base::{DataTableVariant, ScatterChartVariant, Size, StackVariant, data_table, scatter_chart, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn EntityGraph(props: EntityGraphProps, cx: Scope<EntityGraphEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     search_field().label(copy::EG_SEARCH()).placeholder(copy::EG_HINT()).clear(copy::EG_CLEAR()).size(Size::Small).on_submit(move |q: &String| cx.emit(EntityGraphEvent::Search(q.clone())))

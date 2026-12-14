@@ -1,6 +1,6 @@
-//! 1702 BatteryPrecondition: warming the battery before a fast charge: a power key, the battery temperature, how warm it is against ready, and when it will be. (compose 4ee7e6ac)
+//! 1702 BatteryPrecondition: warming the battery before a fast charge: a power key, the battery temperature, how warm it is against ready, and when it will be. (compose eaaaed5c)
 
-use ely_base::{CountdownVariant, MonoReadoutVariant, ProgressRingVariant, Size, StackVariant, countdown, mono_readout, power_toggle, progress_ring, stack};
+use ely_nsh_base::{CountdownVariant, MonoReadoutVariant, ProgressRingVariant, Size, StackVariant, countdown, mono_readout, power_toggle, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn BatteryPrecondition(props: BatteryPreconditionProps, cx: Scope<BatteryPre
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     power_toggle().label(copy::BP_LABEL()).on(copy::BP_ON()).off(copy::BP_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(BatteryPreconditionEvent::Change(*v)))

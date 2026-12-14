@@ -1,6 +1,6 @@
 //! 1410 Vectorscope: the vectorscope: the frame's color spread toward each target hue, a zoom, and the skin tone line. (compose dd463052)
 
-use ely_base::{RadarChartVariant, Size, StackVariant, ToggleChipVariant, radar_chart, segmented_control, stack, toggle_chip};
+use ely_nsh_base::{RadarChartVariant, Size, StackVariant, ToggleChipVariant, radar_chart, segmented_control, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn Vectorscope(props: VectorscopeProps, cx: Scope<VectorscopeEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let zoom = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

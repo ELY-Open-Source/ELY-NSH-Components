@@ -1,6 +1,6 @@
 //! 2368 ForecastErrorChart: forecast error: the mean absolute error, its percentage and the bias, and the forecast against the outturn interval by interval. (compose df1b3680)
 
-use ely_base::{KpiStripVariant, LineChartVariant, StackVariant, kpi_strip, line_chart, stack};
+use ely_nsh_base::{KpiStripVariant, LineChartVariant, StackVariant, kpi_strip, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn ForecastErrorChart(props: ForecastErrorChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::FE_SCORES()).items(split(copy::FE_ITEMS())).values(props.scores)

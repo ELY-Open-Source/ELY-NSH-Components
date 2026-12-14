@@ -1,6 +1,6 @@
 //! 0743 LotBatchTable: stock by lot: each SKU's lots folded under it with quantity, made and expiry dates; lots on hold counted on a badge. (compose ad5a89da)
 
-use ely_base::{BadgeVariant, StackVariant, TreeTableVariant, badge, stack, tree_table};
+use ely_nsh_base::{BadgeVariant, StackVariant, TreeTableVariant, badge, stack, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn LotBatchTable(props: LotBatchTableProps, cx: Scope<LotBatchTableEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let hold = move || SharedString::from(copy::LB_HELD().replace("{n}", &props.held.get().to_string()));
             stack().variant(StackVariant::Column)
                 .child(

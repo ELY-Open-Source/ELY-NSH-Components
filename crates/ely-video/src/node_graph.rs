@@ -1,6 +1,6 @@
 //! 1413 NodeGraph: the grade as a node graph: correctors patched in a chain to drag and cable, with the count of nodes and links. (compose dd463052)
 
-use ely_base::{NodeEditorEvent, NodeEditorVariant, StackVariant, TextVariant, node_editor, stack, text};
+use ely_nsh_base::{NodeEditorEvent, NodeEditorVariant, StackVariant, TextVariant, node_editor, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn NodeGraph(props: NodeGraphProps, cx: Scope<NodeGraphEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let counts = signal((props.nodes.with_untracked(|n| n.len() as u32), props.nodes.with_untracked(|n| n.len().saturating_sub(1) as u32)));
             let readout = move || { let (n, l) = counts.get(); SharedString::from(copy::NG_COUNT().replace("{nodes}", &n.to_string()).replace("{links}", &l.to_string())) };
             stack().variant(StackVariant::Column)

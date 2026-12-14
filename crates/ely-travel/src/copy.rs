@@ -1,6 +1,6 @@
-//! The writer's copy for compose/travel/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/travel/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "travel",
     AG_ACCEPT => "Accept",
     AG_BASELINE => "Renter signature",

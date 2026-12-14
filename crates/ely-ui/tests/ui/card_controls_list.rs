@@ -1,6 +1,6 @@
 //! 0519 CardControlsList: generated from compose; renders and answers its checks.
 
-use ely_banking::{card_controls_list};
+use ely_nsh_banking::{card_controls_list};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(card_controls_list().on(vec![0]).on_change(move |e: &ely_banking::CardControlsListEvent| { let ely_banking::CardControlsListEvent::Change(i, v) = e; said.set(format!("switch {i} {v}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(card_controls_list().on(vec![0]).on_change(move |e: &ely_nsh_banking::CardControlsListEvent| { let ely_nsh_banking::CardControlsListEvent::Change(i, v) = e; said.set(format!("switch {i} {v}").into()) })))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_banking::copy::register();
-    ely_base::copy::set("banking", copy_overrides()).unwrap();
+    ely_nsh_banking::copy::register();
+    ely_nsh_base::copy::set("banking", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(card_controls_list().on(vec![0]).on_change(move |e: &ely_banking::CardControlsListEvent| { let ely_banking::CardControlsListEvent::Change(i, v) = e; said.set(format!("switch {i} {v}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(card_controls_list().on(vec![0]).on_change(move |e: &ely_nsh_banking::CardControlsListEvent| { let ely_nsh_banking::CardControlsListEvent::Change(i, v) = e; said.set(format!("switch {i} {v}").into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_banking::copy::register(); ely_base::copy::set("banking", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_banking::copy::register(); ely_nsh_base::copy::set("banking", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(card_controls_list().on(vec![0]).on_change(move |e: &ely_banking::CardControlsListEvent| { let ely_banking::CardControlsListEvent::Change(i, v) = e; said.set(format!("switch {i} {v}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(card_controls_list().on(vec![0]).on_change(move |e: &ely_nsh_banking::CardControlsListEvent| { let ely_nsh_banking::CardControlsListEvent::Change(i, v) = e; said.set(format!("switch {i} {v}").into()) })))
 }
 
 #[test]

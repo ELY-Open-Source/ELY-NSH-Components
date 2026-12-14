@@ -1,6 +1,6 @@
 //! 0884 ImagingReportEditor: writing an imaging report: a template picked to start from, the report in Markdown with a preview, normal findings dropped in from chips, and a key to finalise. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, MarkdownEditorVariant, Size, StackVariant, button, button_group, markdown_editor, segmented_nav, stack};
+use ely_nsh_base::{ButtonVariant, MarkdownEditorVariant, Size, StackVariant, button, button_group, markdown_editor, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ImagingReportEditor(props: ImagingReportEditorProps, cx: Scope<ImagingRep
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tpl = signal(0u32);
             let text = signal(String::new());
             effect(move || text.set(props.bodies.with(|b| b.get(tpl.get() as usize).map(|x| x.to_string()).unwrap_or_default())));

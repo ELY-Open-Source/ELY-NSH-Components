@@ -1,6 +1,6 @@
-//! 1633 EnergyConsumption: the energy used per 100 km over the last stretch: its average, best and worst in a strip over the trace. (compose 4ee7e6ac)
+//! 1633 EnergyConsumption: the energy used per 100 km over the last stretch: its average, best and worst in a strip over the trace. (compose eaaaed5c)
 
-use ely_base::{KpiStripVariant, LineChartVariant, PanelVariant, StackVariant, kpi_strip, line_chart, panel, stack};
+use ely_nsh_base::{KpiStripVariant, LineChartVariant, PanelVariant, StackVariant, kpi_strip, line_chart, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn EnergyConsumption(props: EnergyConsumptionProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let figures = move || props.values.with(|v| {
               let avg = v.iter().sum::<f64>() / v.len().max(1) as f64;
               let low = v.iter().cloned().fold(f64::INFINITY, f64::min);

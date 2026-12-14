@@ -1,6 +1,6 @@
 //! 0229 ChartLegend: a press hides a series, reports it and tells screen readers; another shows it again.
 
-use ely_base::{ChartLegendEvent, ChartLegendVariant, chart_legend};
+use ely_nsh_base::{ChartLegendEvent, ChartLegendVariant, chart_legend};
 use nsh_core::prelude::*;
 
 use crate::start;

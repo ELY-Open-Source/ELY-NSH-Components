@@ -1,6 +1,6 @@
 //! 0225 Treemap: tags each tile with its value; a chip picks a tile and the readout gives its share.
 
-use ely_base::{TreemapVariant, treemap};
+use ely_nsh_base::{TreemapVariant, treemap};
 use nsh_core::prelude::*;
 
 use crate::start;

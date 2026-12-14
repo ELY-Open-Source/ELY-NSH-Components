@@ -1,6 +1,6 @@
 //! 0709 ExceptionAlert: a shipment gone wrong as an alert naming the kind of trouble, with the fixes to choose between and a key to apply one; dismissed, it folds away. (compose ad5a89da)
 
-use ely_base::{AlertVariant, ButtonVariant, StackVariant, alert, button, radio_group, stack};
+use ely_nsh_base::{AlertVariant, ButtonVariant, StackVariant, alert, button, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn ExceptionAlert(props: ExceptionAlertProps, cx: Scope<ExceptionAlertEvent>
         untracked(|| {
             let gone = signal(false);
             let fix = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let body = dynamic(move || if gone.get() { stack().into_element() } else {
                 stack().variant(StackVariant::Column)
                     .child(alert().title(split(copy::EA_KINDS()).get(props.kind.get() as usize).cloned().unwrap_or_default()).body(props.reason.get()).dismiss(copy::EA_DISMISS())

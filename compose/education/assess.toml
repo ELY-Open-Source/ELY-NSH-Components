@@ -376,7 +376,7 @@ events = ["Warn # Five minutes remain.", "TimeUp # Time ran out."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let now = signal(nsh_core::time::unix_ms());
-set_interval(std::time::Duration::from_millis(ely_base::tokens::motion::TICK as u64), move || now.set(nsh_core::time::unix_ms()));
+set_interval(std::time::Duration::from_millis(ely_nsh_base::tokens::motion::TICK as u64), move || now.set(nsh_core::time::unix_ms()));
 let left = move || (props.ends.get() - now.get()).max(0.0);
 let used = move || { let span = (props.ends.get() - props.starts.get()).max(1.0); (1.0 - left() / span).clamp(0.0, 1.0) as f32 };
 let warned = signal(false);

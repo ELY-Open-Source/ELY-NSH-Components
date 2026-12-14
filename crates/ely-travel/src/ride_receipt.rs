@@ -1,6 +1,6 @@
 //! 1743 RideReceipt: the ride's receipt: the route from and to, each line of the charge in a table, the total, and a key to download it. (compose f117ead0)
 
-use ely_base::{DataTableVariant, DescriptionListVariant, DividerVariant, IconButtonVariant, IconGlyph, MonoReadoutVariant, StackVariant, data_table, description_list, divider, icon_button, mono_readout, stack};
+use ely_nsh_base::{DataTableVariant, DescriptionListVariant, DividerVariant, IconButtonVariant, IconGlyph, MonoReadoutVariant, StackVariant, data_table, description_list, divider, icon_button, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn RideReceipt(props: RideReceiptProps, cx: Scope<RideReceiptEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(copy::RC_TITLE()).terms(split(copy::RC_TERMS())).details(props.route).variant(DescriptionListVariant::Cells)

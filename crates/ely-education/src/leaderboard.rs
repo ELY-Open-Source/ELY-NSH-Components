@@ -1,6 +1,6 @@
-//! 1030 Leaderboard: who earned the most points: a switch between this week, this month and all time, the ranks with names and points, and the learner's own rank shown even when off the list. (compose 9e9aacf1)
+//! 1030 Leaderboard: who earned the most points: a switch between this week, this month and all time, the ranks with names and points, and the learner's own rank shown even when off the list. (compose 0ca0a536)
 
-use ely_base::{BadgeVariant, ListVariant, Size, StackVariant, badge, list, segmented_control, stack};
+use ely_nsh_base::{BadgeVariant, ListVariant, Size, StackVariant, badge, list, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn Leaderboard(props: LeaderboardProps, cx: Scope<LeaderboardEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let period = signal(0u32);
             let pick = move |v: &Vec<Vec<SharedString>>| v.get(period.get() as usize).cloned().unwrap_or_default();
             stack().variant(StackVariant::Column)

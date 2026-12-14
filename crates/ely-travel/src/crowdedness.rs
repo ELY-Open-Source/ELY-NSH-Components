@@ -1,6 +1,6 @@
 //! 1759 Crowdedness: how full each carriage is as bars along the train, with the quietest carriage named under them. (compose f117ead0)
 
-use ely_base::{BadgeVariant, BarChartVariant, StackVariant, TextVariant, badge, bar_chart, stack, text};
+use ely_nsh_base::{BadgeVariant, BarChartVariant, StackVariant, TextVariant, badge, bar_chart, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn Crowdedness(props: CrowdednessProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let quietest = move || { let v = props.values.get(); let i = v.iter().enumerate().min_by(|a, b| a.1.total_cmp(b.1)).map_or(0, |(i, _)| i); props.carriages.with(|c| c.get(i).cloned().unwrap_or_default()) };
             stack().variant(StackVariant::Column)
                 .child(

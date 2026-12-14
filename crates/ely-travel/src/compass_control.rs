@@ -1,6 +1,6 @@
 //! 1808 CompassControl: which way the map faces: the heading lit on a ring of lamps, north up or heading up, and a key to turn north up again. (compose f117ead0)
 
-use ely_base::{ButtonVariant, LedRingVariant, SegmentedControlVariant, Size, StackVariant, button, led_ring, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, LedRingVariant, SegmentedControlVariant, Size, StackVariant, button, led_ring, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CompassControl(props: CompassControlProps, cx: Scope<CompassControlEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     led_ring().label(copy::CC_LABEL()).modes(split(copy::CC_RING())).value(Prop::bind(move || props.heading.get().rem_euclid(360.0) / 360.0)).mode(0u32).readout(copy::CC_READ())

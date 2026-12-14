@@ -1,6 +1,6 @@
 //! 0643 CrossSellRow: generated from compose; renders and answers its checks.
 
-use ely_commerce::{cross_sell_row};
+use ely_nsh_commerce::{cross_sell_row};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(cross_sell_row().names(vec!["BULB".into()]).prices(vec!["$6".into()]).on_add(move |i: &u32| said.set(format!("add {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(cross_sell_row().names(vec!["BULB".into()]).prices(vec!["$6".into()]).on_add(move |i: &u32| said.set(format!("add {i}").into()))))
 }

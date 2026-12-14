@@ -1,6 +1,6 @@
-//! 1686 ChildLock: the child locks: a rocker for each rear door, and a switch that locks the rear windows. (compose 4ee7e6ac)
+//! 1686 ChildLock: the child locks: a rocker for each rear door, and a switch that locks the rear windows. (compose eaaaed5c)
 
-use ely_base::{PanelVariant, RockerSwitchVariant, StackVariant, panel, rocker_switch, stack, switch};
+use ely_nsh_base::{PanelVariant, RockerSwitchVariant, StackVariant, panel, rocker_switch, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ChildLock(props: ChildLockProps, cx: Scope<ChildLockEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let names = ely_base::copy::parts(copy::CK_DOORS()).into_iter().collect::<Vec<_>>();
+            let names = ely_nsh_base::copy::parts(copy::CK_DOORS()).into_iter().collect::<Vec<_>>();
             let door = move |i: u32| rocker_switch().label(names[i as usize].clone()).on(copy::CK_LOCKED()).off(copy::CK_FREE()).checked(Prop::bind(move || props.doors.with(|d| d.contains(&i))))
               .variant(Prop::bind(move || match props.variant.get() { ChildLockVariant::Accent => RockerSwitchVariant::Accent, ChildLockVariant::Ink => RockerSwitchVariant::Ink }))
               .on_change(move |v: &bool| cx.emit(ChildLockEvent::Door(i, *v)));

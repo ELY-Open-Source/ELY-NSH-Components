@@ -1,6 +1,6 @@
 //! 2357 DayAheadBids: day-ahead bids: the time left to gate closure, the volume and price bid for each hour in a table to edit, and a key to submit. (compose df1b3680)
 
-use ely_base::{ButtonVariant, CountdownVariant, EditableTableEvent, EditableTableVariant, Size, StackVariant, button, countdown, editable_table, stack};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, EditableTableEvent, EditableTableVariant, Size, StackVariant, button, countdown, editable_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn DayAheadBids(props: DayAheadBidsProps, cx: Scope<DayAheadBidsEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.hours.with(|h| h.iter().enumerate().map(|(i, x)| { let mut r = vec![x.clone()]; r.extend(props.bids.with(|b| b.get(i).cloned().unwrap_or_default())); r }).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 0804 ClaimForm: claiming for a lost or damaged shipment: the waybill, what happened, the amount claimed, a description and the supporting files, filed with a key. (compose ad5a89da)
 
-use ely_base::{FileUploadVariant, FormVariant, NumberFieldVariant, NumberRange, TextAreaVariant, file_upload, form, number_field, segmented_control, text_area, text_field};
+use ely_nsh_base::{FileUploadVariant, FormVariant, NumberFieldVariant, NumberRange, TextAreaVariant, file_upload, form, number_field, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ClaimForm(props: ClaimFormProps, cx: Scope<ClaimFormEvent>) -> impl IntoE
             let kind = signal(0u32);
             let amount = signal(0.0f64);
             let what = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::CF_TITLE()).submit(copy::CF_FILE())
                 .variant(Prop::bind(move || match props.variant.get() { ClaimFormVariant::Sheet => FormVariant::Sheet, ClaimFormVariant::Bare => FormVariant::Bare }))
                 .on_submit(move || cx.emit(ClaimFormEvent::File(vec![waybill.get(), split(copy::CF_KINDS()).get(kind.get() as usize).map(|k| k.to_string()).unwrap_or_default(), format!("{:.2}", amount.get()), what.get()])))
@@ -66,7 +66,7 @@ pub fn ClaimForm(props: ClaimFormProps, cx: Scope<ClaimFormEvent>) -> impl IntoE
                     text_area().label(copy::CF_WHAT()).placeholder(copy::CF_WHAT_HINT()).max(1000).variant(TextAreaVariant::Grow).on_change(move |v: &String| what.set(v.clone()))
                 )
                 .child(
-                    file_upload().label(copy::CF_FILES()).files(props.files).sizes(props.sizes).limit(10485760.0).labels(ely_base::copy::parts_n(copy::CF_FILE_WORDS(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Field)
+                    file_upload().label(copy::CF_FILES()).files(props.files).sizes(props.sizes).limit(10485760.0).labels(ely_nsh_base::copy::parts_n(copy::CF_FILE_WORDS(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Field)
                         .on_choose(move || cx.emit(ClaimFormEvent::Attach))
                 )
         })

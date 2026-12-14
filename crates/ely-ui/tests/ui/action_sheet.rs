@@ -1,6 +1,6 @@
 //! 0185 ActionSheet: an action reports its index.
 
-use ely_base::{action_sheet};
+use ely_nsh_base::{action_sheet};
 use nsh_core::prelude::*;
 
 use crate::start;

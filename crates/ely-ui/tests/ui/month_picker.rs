@@ -1,6 +1,6 @@
 //! 0204 MonthPicker: a month press picks it; the keys step the year; the year look pages twelve years.
 
-use ely_base::{MonthPickerVariant, month_picker};
+use ely_nsh_base::{MonthPickerVariant, month_picker};
 use nsh_core::prelude::*;
 
 use crate::start;

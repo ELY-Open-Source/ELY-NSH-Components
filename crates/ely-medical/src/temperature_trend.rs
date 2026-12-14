@@ -1,6 +1,6 @@
 //! 0919 TemperatureTrend: body temperature: the latest on a dial in Celsius or Fahrenheit, a fever lamp lit from 38 °C, and recent readings as a trace. (compose 3d84b62d)
 
-use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, Size, SparklineVariant, StackVariant, analog_gauge, led_indicator, segmented_control, sparkline, stack};
+use ely_nsh_base::{AnalogGaugeVariant, LedIndicatorVariant, Size, SparklineVariant, StackVariant, analog_gauge, led_indicator, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn TemperatureTrend(props: TemperatureTrendProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let unit = signal(0u32);
             let conv = move |c: f64| if unit.get() == 1 { c * 9.0 / 5.0 + 32.0 } else { c };
             let last = move || props.values.with(|v| v.last().copied().unwrap_or(0.0));

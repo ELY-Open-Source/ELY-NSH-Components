@@ -1,6 +1,6 @@
 //! 2232 MaterialConsumption: material used against the plan: planned and used per material as paired bars, and each material's planned, used and variance in a table. (compose 0b56c0d9)
 
-use ely_base::{BarChartVariant, Size, StackVariant, bar_chart, data_table, stack};
+use ely_nsh_base::{BarChartVariant, Size, StackVariant, bar_chart, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn MaterialConsumption(props: MaterialConsumptionProps) -> impl IntoElement 
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     bar_chart().label(copy::MC_TITLE()).series(split(copy::MC_SERIES())).values(Prop::bind(move || vec![props.planned.get(), props.used.get()])).categories(props.materials).unit(props.unit)

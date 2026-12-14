@@ -1,6 +1,6 @@
 //! 0807 ThroughputChart: units moved per hour across the day by shift as bars, with the peak hour and its rate as a figure. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, StackVariant, StatCardVariant, bar_chart, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, StackVariant, StatCardVariant, bar_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;

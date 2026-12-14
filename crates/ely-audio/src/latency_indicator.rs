@@ -1,6 +1,6 @@
-//! 1333 LatencyIndicator: the delay through the audio system: input, output and round-trip times, the buffer size to choose, and a warning when the round trip is long. (compose b2360637)
+//! 1333 LatencyIndicator: the delay through the audio system: input, output and round-trip times, the buffer size to choose, and a warning when the round trip is long. (compose 39f40aa2)
 
-use ely_base::{CalloutVariant, KpiStripVariant, Size, StackVariant, TextVariant, callout, kpi_strip, segmented_control, stack, text};
+use ely_nsh_base::{CalloutVariant, KpiStripVariant, Size, StackVariant, TextVariant, callout, kpi_strip, segmented_control, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn LatencyIndicator(props: LatencyIndicatorProps, cx: Scope<LatencyIndicator
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let trip = move || props.input.get() + props.output.get();
             let figures = move || vec![SharedString::from(format!("{:.1}", props.input.get())), SharedString::from(format!("{:.1}", props.output.get())), SharedString::from(format!("{:.1}", trip()))];
             let note = dynamic(move || if trip() > 12.0 { callout().title(copy::LA_SLOW()).body(copy::LA_SLOW_BODY()).variant(CalloutVariant::Warning).into_element() } else { text().variant(TextVariant::Muted).text(SharedString::from(copy::LA_FINE())).into_element() });

@@ -1,6 +1,6 @@
 //! 0300 OnboardingPager: next walks the pages and turns into start; skip reports.
 
-use ely_base::onboarding_pager;
+use ely_nsh_base::onboarding_pager;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 0180 HamburgerMenu: the bars open the drawer; a destination reports it and closes it.
 
-use ely_base::{hamburger_menu};
+use ely_nsh_base::{hamburger_menu};
 use nsh_core::prelude::*;
 
 use crate::start;

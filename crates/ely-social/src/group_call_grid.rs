@@ -1,6 +1,6 @@
 //! 1927 GroupCallGrid: a group call: the people as tiles with the speaker framed in vermilion, a count of those in the call, and the call keys under them. (compose 514165b9)
 
-use ely_base::{CallControlsVariant, CaptionVariant, StackVariant, VideoGridEvent, VideoGridVariant, call_controls, caption, stack, video_grid};
+use ely_nsh_base::{CallControlsVariant, CaptionVariant, StackVariant, VideoGridEvent, VideoGridVariant, call_controls, caption, stack, video_grid};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn GroupCallGrid(props: GroupCallGridProps, cx: Scope<GroupCallGridEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(copy::GC_COUNT().replace("{n}", &props.names.with(|n| n.len()).to_string()))))

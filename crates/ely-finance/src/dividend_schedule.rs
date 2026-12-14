@@ -1,6 +1,6 @@
-//! 0406 DividendSchedule: upcoming dividends on a timeline by pay date, the next one counted down and the year's income totalled. (compose 86876393)
+//! 0406 DividendSchedule: upcoming dividends on a timeline by pay date, the next one counted down and the year's income totalled. (compose b5d59089)
 
-use ely_base::{CountdownVariant, PanelVariant, Size, TimelineVariant, countdown, panel, timeline};
+use ely_nsh_base::{CountdownVariant, PanelVariant, Size, TimelineVariant, countdown, panel, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn DividendSchedule(props: DividendScheduleProps, cx: Scope<DividendSchedule
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let units = ely_base::copy::parts(copy::DS_UNITS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let units = ely_nsh_base::copy::parts(copy::DS_UNITS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
             panel().title(copy::DS_TITLE()).meta(props.total).variant(PanelVariant::Ruled)
                 .child(
                     countdown().label(copy::DS_NEXT()).target(props.next).units(units).done(copy::DS_PAID()).variant(CountdownVariant::Inline).size(Size::Small)

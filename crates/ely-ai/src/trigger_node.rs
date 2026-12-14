@@ -1,6 +1,6 @@
-//! 2610 TriggerNode: what starts a workflow: the trigger kind, a switch to listen for it, and when it next fires. (compose 1f3dca38)
+//! 2610 TriggerNode: what starts a workflow: the trigger kind, a switch to listen for it, and when it next fires. (compose 56501100)
 
-use ely_base::{CaptionVariant, PanelVariant, Size, SwitchVariant, caption, panel, segmented_control, switch};
+use ely_nsh_base::{CaptionVariant, PanelVariant, Size, SwitchVariant, caption, panel, segmented_control, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TriggerNode(props: TriggerNodeProps, cx: Scope<TriggerNodeEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::TG_TITLE()).variant(PanelVariant::Ink)
                 .child(
                     segmented_control().label(copy::TG_KIND()).items(split(copy::TG_KINDS())).value(props.kind).size(Size::Small).on_change(move |i: &u32| cx.emit(TriggerNodeEvent::Kind(*i)))

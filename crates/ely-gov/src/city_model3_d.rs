@@ -1,6 +1,6 @@
 //! 2447 CityModel3D: the 3D city model: the camera view to show, the rendered view, a dial for the heading, and the layers drawn. (compose 13cd6e1b)
 
-use ely_base::{ChipSelectVariant, ImageVariant, Size, StackVariant, chip_select, image, knob, segmented_control, stack};
+use ely_nsh_base::{ChipSelectVariant, ImageVariant, Size, StackVariant, chip_select, image, knob, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CityModel3D(props: CityModel3DProps, cx: Scope<CityModel3DEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let view = signal(0u32);
             let drawn = signal(props.layers.get_untracked());
             effect(move || drawn.set(props.layers.get()));

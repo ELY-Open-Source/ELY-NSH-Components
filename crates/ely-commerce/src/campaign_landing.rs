@@ -1,6 +1,6 @@
-//! 0678 CampaignLanding: the top of a campaign page: a bled photo, the campaign's headline and line, the time left, its offers as a strip of readings and the key to shop it. (compose 797630f8)
+//! 0678 CampaignLanding: the top of a campaign page: a bled photo, the campaign's headline and line, the time left, its offers as a strip of readings and the key to shop it. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, ImageVariant, KpiStripVariant, Size, StackVariant, TextVariant, button, countdown, heading, image, kpi_strip, stack, text};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, HeadingVariant, ImageVariant, KpiStripVariant, Size, StackVariant, TextVariant, button, countdown, heading, image, kpi_strip, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn CampaignLanding(props: CampaignLandingProps, cx: Scope<CampaignLandingEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     image().src(props.src).alt(props.title).ratio(2.0).fallback(copy::CL_NO_PHOTO()).variant(ImageVariant::Bleed)

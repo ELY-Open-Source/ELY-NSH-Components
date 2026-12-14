@@ -1,6 +1,6 @@
 //! 0077 ProgressBar: the readout rounds the value; screen readers hear a progress bar.
 
-use ely_base::progress_bar;
+use ely_nsh_base::progress_bar;
 use nsh_core::prelude::*;
 
 use crate::start;

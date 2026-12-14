@@ -1,6 +1,6 @@
-//! 0394 FeeEstimator: what a trade costs on a market: commission, exchange fee and stamp tax itemised and totalled as the notional changes. (compose 86876393)
+//! 0394 FeeEstimator: what a trade costs on a market: commission, exchange fee and stamp tax itemised and totalled as the notional changes. (compose b5d59089)
 
-use ely_base::{DescriptionListVariant, NumberFieldVariant, NumberRange, PanelVariant, SelectItem, Size, StackVariant, description_list, number_field, panel, select, stack};
+use ely_nsh_base::{DescriptionListVariant, NumberFieldVariant, NumberRange, PanelVariant, SelectItem, Size, StackVariant, description_list, number_field, panel, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,8 +45,8 @@ pub fn FeeEstimator(props: FeeEstimatorProps) -> impl IntoElement {
             effect(move || market.set(Some(props.value.get().to_string().into())));
             let notional = signal(0.0f64);
             effect(move || notional.set(props.notional.get()));
-            let markets = ely_base::copy::parts(copy::FE_MARKETS()).into_iter().enumerate().map(|(i, m)| SelectItem::new(i.to_string(), m)).collect::<Vec<_>>();
-            let terms = ely_base::copy::parts(copy::FE_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let markets = ely_nsh_base::copy::parts(copy::FE_MARKETS()).into_iter().enumerate().map(|(i, m)| SelectItem::new(i.to_string(), m)).collect::<Vec<_>>();
+            let terms = ely_nsh_base::copy::parts(copy::FE_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
             let fees = move || { let at = market.with(|m| m.as_ref().and_then(|v| v.parse::<usize>().ok()).unwrap_or_default());
                 let r = props.rates.with(|r| r.get(at).cloned().unwrap_or_default());
                 let each = (0..3).map(|i| notional.get() * r.get(i).copied().unwrap_or_default() / 1e4).collect::<Vec<_>>();

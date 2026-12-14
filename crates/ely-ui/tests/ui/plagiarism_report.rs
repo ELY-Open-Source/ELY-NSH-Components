@@ -1,6 +1,6 @@
 //! 0985 PlagiarismReport: generated from compose; renders and answers its checks.
 
-use ely_education::{plagiarism_report};
+use ely_nsh_education::{plagiarism_report};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(plagiarism_report().overall(12.0).sources(vec!["wiki/River".into(), "essay-bank".into()]).shares(vec![8.0, 4.0]).text("A river is a natural stream of water.").passages(vec!["natural stream".into(), "river".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(plagiarism_report().overall(12.0).sources(vec!["wiki/River".into(), "essay-bank".into()]).shares(vec![8.0, 4.0]).text("A river is a natural stream of water.").passages(vec!["natural stream".into(), "river".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }

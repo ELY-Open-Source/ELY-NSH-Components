@@ -1,6 +1,6 @@
 //! 0785 DeliveryAttemptForm: a delivery that did not happen: why, what happens next, a note for the recipient, recorded with a key. (compose ad5a89da)
 
-use ely_base::{FormVariant, RadioGroupVariant, TextAreaVariant, form, radio_group, segmented_control, text_area};
+use ely_nsh_base::{FormVariant, RadioGroupVariant, TextAreaVariant, form, radio_group, segmented_control, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn DeliveryAttemptForm(props: DeliveryAttemptFormProps, cx: Scope<DeliveryAt
             let reason = signal(0u32);
             let next = signal(0u32);
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::DA_TITLE()).submit(copy::DA_RECORD()).variant(FormVariant::Bare).on_submit(move || cx.emit(DeliveryAttemptFormEvent::Record(reason.get(), next.get(), note.get())))
                 .child(
                     radio_group().label(copy::DA_REASON()).items(split(copy::DA_REASONS())).value(Prop::bind(move || reason.get())).on_change(move |i: &u32| reason.set(*i))

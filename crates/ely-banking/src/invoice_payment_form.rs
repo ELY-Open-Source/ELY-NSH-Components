@@ -1,6 +1,6 @@
-//! 0536 InvoicePaymentForm: paying an invoice: its number, issuer and due date listed, the amount due or part of it, the account and the day it is paid. (compose 49b3b462)
+//! 0536 InvoicePaymentForm: paying an invoice: its number, issuer and due date listed, the amount due or part of it, the account and the day it is paid. (compose 4b766c6f)
 
-use ely_base::{DescriptionListVariant, FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, date_picker, description_list, form, number_field, select};
+use ely_nsh_base::{DescriptionListVariant, FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, date_picker, description_list, form, number_field, select};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn InvoicePaymentForm(props: InvoicePaymentFormProps, cx: Scope<InvoicePayme
             effect(move || amount.set(props.due.get()));
             let account = signal(Option::<SharedString>::None);
             let date = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.accounts.with(|a| a.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
             let problem = move || if amount.get() <= 0.0 || amount.get() > props.due.get() { copy::IN_AMOUNT_WRONG() } else if account.with(Option::is_none) || date.with(String::is_empty) { copy::IN_MISSING() } else { SharedString::default() };
             form().title(copy::IN_TITLE()).submit(copy::IN_PAY())

@@ -1,6 +1,6 @@
 //! 2271 IncidentInvestigation: investigating an incident: what happened, when, where and who was there, the chain of whys to fill in, and the root cause found. (compose 0b56c0d9)
 
-use ely_base::{DescriptionListVariant, DynamicFieldListVariant, StackVariant, description_list, dynamic_field_list, stack, text_area};
+use ely_nsh_base::{DescriptionListVariant, DynamicFieldListVariant, StackVariant, description_list, dynamic_field_list, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn IncidentInvestigation(props: IncidentInvestigationProps, cx: Scope<Incide
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(props.title).terms(split(copy::II_TERMS())).details(props.facts).variant(DescriptionListVariant::Rows)

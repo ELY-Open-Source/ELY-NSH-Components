@@ -1,6 +1,6 @@
 //! 2268 SafetyPermit: generated from compose; renders and answers its checks.
 
-use ely_industry::{safety_permit};
+use ely_nsh_industry::{safety_permit};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_industry::copy::register();
-    ely_base::copy::set("industry", copy_overrides()).unwrap();
+    ely_nsh_industry::copy::register();
+    ely_nsh_base::copy::set("industry", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(safety_permit().number("PTW-1188").work("Hot work on L-12").hazards(vec!["Fire watch posted".into()]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_industry::copy::register(); ely_base::copy::set("industry", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_industry::copy::register(); ely_nsh_base::copy::set("industry", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(safety_permit().number("PTW-1188").work("Hot work on L-12").hazards(vec!["Fire watch posted".into()]))))
 }

@@ -1,6 +1,6 @@
 //! 1941 EncryptionBadge: how a chat is protected: a lamp lit for end-to-end, the stamp saying which, and a link to read what it means. (compose 514165b9)
 
-use ely_base::{BadgeVariant, LedIndicatorVariant, LinkVariant, Size, StackVariant, badge, led_indicator, link, stack};
+use ely_nsh_base::{BadgeVariant, LedIndicatorVariant, LinkVariant, Size, StackVariant, badge, led_indicator, link, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn EncryptionBadge(props: EncryptionBadgeProps, cx: Scope<EncryptionBadgeEve
                 )
                 .child(
                     badge().size(props.size)
-                        .label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::EB_KINDS()).into_iter().nth(props.kind.get().min(1) as usize).unwrap_or_default())))
+                        .label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::EB_KINDS()).into_iter().nth(props.kind.get().min(1) as usize).unwrap_or_default())))
                         .variant(Prop::bind(move || match props.variant.get() { EncryptionBadgeVariant::Ink => BadgeVariant::Ink, EncryptionBadgeVariant::Outline => BadgeVariant::Outline }))
                 )
                 .child(

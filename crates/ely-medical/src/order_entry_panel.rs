@@ -1,6 +1,6 @@
 //! 0860 OrderEntryPanel: entering orders: an order found by typing, the orders added so far as rows that can be dropped, a priority for the set, and a key to sign them. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, PanelVariant, SegmentedControlVariant, SelectItem, StackVariant, TagVariant, button, combobox, panel, segmented_control, stack, tag};
+use ely_nsh_base::{ButtonVariant, PanelVariant, SegmentedControlVariant, SelectItem, StackVariant, TagVariant, button, combobox, panel, segmented_control, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn OrderEntryPanel(props: OrderEntryPanelProps, cx: Scope<OrderEntryPanelEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(Vec::<String>::new());
             let priority = signal(0u32);
             let items = move || props.catalog.with(|c| c.iter().enumerate().map(|(i, x)| SelectItem::new(i.to_string(), x.clone())).collect::<Vec<_>>());

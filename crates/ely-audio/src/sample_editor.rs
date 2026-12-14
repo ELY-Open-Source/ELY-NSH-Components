@@ -1,6 +1,6 @@
-//! 1336 SampleEditor: editing one sample: its name and length, the waveform to select on, the edit tools, and the selection's start, end and length. (compose b2360637)
+//! 1336 SampleEditor: editing one sample: its name and length, the waveform to select on, the edit tools, and the selection's start, end and length. (compose 39f40aa2)
 
-use ely_base::{DescriptionListVariant, HeadingVariant, IconGlyph, Size, StackVariant, ToolbarVariant, WaveformEvent, description_list, heading, stack, toolbar, waveform};
+use ely_nsh_base::{DescriptionListVariant, HeadingVariant, IconGlyph, Size, StackVariant, ToolbarVariant, WaveformEvent, description_list, heading, stack, toolbar, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SampleEditor(props: SampleEditorProps, cx: Scope<SampleEditorEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let region = signal((0.0f32, props.duration.get_untracked()));
             let facts = move || { let (a, b) = region.get(); vec![SharedString::from(format!("{a:.2} s")), SharedString::from(format!("{b:.2} s")), SharedString::from(format!("{:.2} s", b - a))] };
             let glyphs = vec![IconGlyph::Minus, IconGlyph::ChevronUp, IconGlyph::ChevronDown, IconGlyph::Plus, IconGlyph::Restore];

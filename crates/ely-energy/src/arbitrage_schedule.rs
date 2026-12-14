@@ -1,6 +1,6 @@
 //! 2347 ArbitrageSchedule: price arbitrage: the expected margin, the price each hour, and when to charge and discharge against it. (compose df1b3680)
 
-use ely_base::{BarChartVariant, LineChartVariant, NumberDisplayVariant, StackVariant, bar_chart, line_chart, number_display, stack};
+use ely_nsh_base::{BarChartVariant, LineChartVariant, NumberDisplayVariant, StackVariant, bar_chart, line_chart, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn ArbitrageSchedule(props: ArbitrageScheduleProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     number_display().value(props.margin).decimals(0).label(copy::AS_MARGIN()).unit(copy::AS_CURRENCY()).variant(NumberDisplayVariant::Delta)

@@ -1,6 +1,6 @@
 //! 0929 CaregiverShare: sharing health data with caregivers: who has access and their role, one picked and its access revoked after a confirm, what to share ticked, and a new caregiver invited by email. (compose 3d84b62d)
 
-use ely_base::{AvatarGroupVariant, ButtonVariant, CheckboxGroupVariant, InlineConfirmVariant, Size, StackVariant, TextFieldVariant, avatar_group, button, checkbox_group, inline_confirm, list, stack, text_field};
+use ely_nsh_base::{AvatarGroupVariant, ButtonVariant, CheckboxGroupVariant, InlineConfirmVariant, Size, StackVariant, TextFieldVariant, avatar_group, button, checkbox_group, inline_confirm, list, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CaregiverShare(props: CaregiverShareProps, cx: Scope<CaregiverShareEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let email = signal(String::new());
             let items = signal(Vec::<String>::new());

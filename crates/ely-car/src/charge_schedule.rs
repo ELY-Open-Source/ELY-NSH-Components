@@ -1,6 +1,6 @@
-//! 1693 ChargeSchedule: scheduled charging: a switch, the time to start and the time to be ready, and the days it runs. (compose 4ee7e6ac)
+//! 1693 ChargeSchedule: scheduled charging: a switch, the time to start and the time to be ready, and the days it runs. (compose eaaaed5c)
 
-use ely_base::{Size, StackVariant, TimePickerVariant, chip_select, stack, switch, time_picker};
+use ely_nsh_base::{Size, StackVariant, TimePickerVariant, chip_select, stack, switch, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn ChargeSchedule(props: ChargeScheduleProps, cx: Scope<ChargeScheduleEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let look = move || match props.variant.get() { ChargeScheduleVariant::Box => TimePickerVariant::Box, ChargeScheduleVariant::Period => TimePickerVariant::Period };
             stack().variant(StackVariant::Column)
                 .child(

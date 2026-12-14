@@ -1,6 +1,6 @@
-//! 1368 NowPlayingBar: the bar along the bottom while music plays: the cover, the track and artist, play and the playhead, and the volume. (compose b2360637)
+//! 1368 NowPlayingBar: the bar along the bottom while music plays: the cover, the track and artist, play and the playhead, and the volume. (compose 39f40aa2)
 
-use ely_base::{AvatarVariant, MediaControlsVariant, Size, StackVariant, TextVariant, avatar, media_controls, stack, text, volume_control};
+use ely_nsh_base::{AvatarVariant, MediaControlsVariant, Size, StackVariant, TextVariant, avatar, media_controls, stack, text, volume_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -64,7 +64,7 @@ pub fn NowPlayingBar(props: NowPlayingBarProps, cx: Scope<NowPlayingBarEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     avatar().name(props.title).src(props.cover).variant(AvatarVariant::Square).size(Size::Small)

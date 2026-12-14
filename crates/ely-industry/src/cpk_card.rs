@@ -1,6 +1,6 @@
 //! 2243 CpkCard: process capability for one characteristic: Cpk and Ppk on segments, whether it is capable, and the limits, mean and spread behind them. (compose 0b56c0d9)
 
-use ely_base::{DescriptionListVariant, HeadingVariant, SegmentDisplayVariant, Size, StackVariant, TagVariant, description_list, heading, segment_display, stack, tag};
+use ely_nsh_base::{DescriptionListVariant, HeadingVariant, SegmentDisplayVariant, Size, StackVariant, TagVariant, description_list, heading, segment_display, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn CpkCard(props: CpkCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let seg = move || match props.variant.get() { CpkCardVariant::Led => SegmentDisplayVariant::Led, CpkCardVariant::Lcd => SegmentDisplayVariant::Lcd };
             stack().variant(StackVariant::Column)
                 .child(

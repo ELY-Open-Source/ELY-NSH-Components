@@ -1,6 +1,6 @@
 //! 0154 CardGrid: a card press reports; masonry keeps every card.
 
-use ely_base::{CardGridVariant, card_grid};
+use ely_nsh_base::{CardGridVariant, card_grid};
 use nsh_core::prelude::*;
 
 use crate::start;

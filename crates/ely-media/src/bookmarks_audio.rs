@@ -1,6 +1,6 @@
 //! 2007 BookmarksAudio: marks saved in a recording: an add key for the current moment, then each mark's time and note with a jump on press and a remove key. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CodeVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, code, heading, icon_button, stack};
+use ely_nsh_base::{ButtonVariant, CodeVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, code, heading, icon_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

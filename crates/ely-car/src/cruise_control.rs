@@ -1,6 +1,6 @@
-//! 1624 CruiseControl: cruise control: a power key, the set speed to step, and the gap to the car ahead. (compose 4ee7e6ac)
+//! 1624 CruiseControl: cruise control: a power key, the set speed to step, and the gap to the car ahead. (compose eaaaed5c)
 
-use ely_base::{NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, number_field, power_toggle, segmented_control, stack};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, number_field, power_toggle, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CruiseControl(props: CruiseControlProps, cx: Scope<CruiseControlEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     power_toggle().label(copy::CR_LABEL()).on(copy::CR_ON()).off(copy::CR_OFF()).checked(props.running).on_change(move |v: &bool| cx.emit(CruiseControlEvent::Run(*v)))

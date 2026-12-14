@@ -1,6 +1,6 @@
 //! 1391 Playhead: the playhead's own control: its timecode, a rail with the marks, and keys to step one frame back or on. (compose dd463052)
 
-use ely_base::{MonoReadoutVariant, ScrubberVariant, Size, StackVariant, button_group, mono_readout, scrubber, stack};
+use ely_nsh_base::{MonoReadoutVariant, ScrubberVariant, Size, StackVariant, button_group, mono_readout, scrubber, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn Playhead(props: PlayheadProps, cx: Scope<PlayheadEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let head = signal(props.at.get_untracked());
             effect(move || head.set(props.at.get()));
             let rate = move || props.fps.get().max(1.0);

@@ -1,6 +1,6 @@
 //! 0114 NavItem: a press reports it; the count is announced by its label.
 
-use ely_base::nav_item;
+use ely_nsh_base::nav_item;
 use nsh_core::prelude::*;
 
 use crate::start;

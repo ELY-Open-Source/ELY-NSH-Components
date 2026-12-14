@@ -1,6 +1,6 @@
 //! 0667 CouponCenter: generated from compose; renders and answers its checks.
 
-use ely_commerce::{coupon_center};
+use ely_nsh_commerce::{coupon_center};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,15 +28,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(coupon_center().values(vec!["$10 OFF".into(), "FREE SHIP".into()]).conditions(vec!["ON $50+".into(), "ANY".into()]).kinds(vec![1, 3]).on_claim(move |i: &u32| said.set(format!("claim {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(coupon_center().values(vec!["$10 OFF".into(), "FREE SHIP".into()]).conditions(vec!["ON $50+".into(), "ANY".into()]).kinds(vec![1, 3]).on_claim(move |i: &u32| said.set(format!("claim {i}").into()))))
 }

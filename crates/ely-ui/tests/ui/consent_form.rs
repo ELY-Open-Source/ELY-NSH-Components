@@ -1,6 +1,6 @@
 //! 0140 ConsentForm: accept waits for the required box; terms that fit count as read; accept reports the optional box.
 
-use ely_base::consent_form;
+use ely_nsh_base::consent_form;
 use nsh_core::prelude::*;
 
 use crate::start;

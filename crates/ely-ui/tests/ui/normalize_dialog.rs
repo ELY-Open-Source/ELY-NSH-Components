@@ -1,6 +1,6 @@
 //! 1342 NormalizeDialog: generated from compose; renders and answers its checks.
 
-use ely_audio::{normalize_dialog};
+use ely_nsh_audio::{normalize_dialog};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(normalize_dialog().open(true).peak(-6.0).target(-1.0).on_apply(move |e: &ely_audio::NormalizeDialogEvent| { if let ely_audio::NormalizeDialogEvent::Apply(m, t) = e { said.set(format!("apply {m} {t}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(normalize_dialog().open(true).peak(-6.0).target(-1.0).on_apply(move |e: &ely_nsh_audio::NormalizeDialogEvent| { if let ely_nsh_audio::NormalizeDialogEvent::Apply(m, t) = e { said.set(format!("apply {m} {t}").into()) } })))
 }
 
 #[test]
@@ -26,17 +26,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(normalize_dialog().open(true).peak(-6.0).target(-1.0).on_apply(move |e: &ely_audio::NormalizeDialogEvent| { if let ely_audio::NormalizeDialogEvent::Apply(m, t) = e { said.set(format!("apply {m} {t}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(normalize_dialog().open(true).peak(-6.0).target(-1.0).on_apply(move |e: &ely_nsh_audio::NormalizeDialogEvent| { if let ely_nsh_audio::NormalizeDialogEvent::Apply(m, t) = e { said.set(format!("apply {m} {t}").into()) } })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(normalize_dialog().open(true).peak(-6.0).target(-1.0).on_apply(move |e: &ely_audio::NormalizeDialogEvent| { if let ely_audio::NormalizeDialogEvent::Apply(m, t) = e { said.set(format!("apply {m} {t}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(normalize_dialog().open(true).peak(-6.0).target(-1.0).on_apply(move |e: &ely_nsh_audio::NormalizeDialogEvent| { if let ely_nsh_audio::NormalizeDialogEvent::Apply(m, t) = e { said.set(format!("apply {m} {t}").into()) } })))
 }
 
 #[test]

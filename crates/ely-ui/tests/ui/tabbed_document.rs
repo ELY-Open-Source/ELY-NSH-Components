@@ -1,6 +1,6 @@
 //! 0288 TabbedDocument: tabs switch the page; closing the shown file shows its neighbor; the new key reopens it.
 
-use ely_base::tabbed_document;
+use ely_nsh_base::tabbed_document;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 0571 IdDocumentCapture: photographing an ID: the kind picked, the front then the back framed for scanning, both shown side by side once taken. (compose 49b3b462)
+//! 0571 IdDocumentCapture: photographing an ID: the kind picked, the front then the back framed for scanning, both shown side by side once taken. (compose 4b766c6f)
 
-use ely_base::{CameraCaptureVariant, ImageVariant, StackVariant, TextVariant, camera_capture, image, segmented_control, stack, text};
+use ely_nsh_base::{CameraCaptureVariant, ImageVariant, StackVariant, TextVariant, camera_capture, image, segmented_control, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,13 +48,13 @@ pub fn IdDocumentCapture(props: IdDocumentCaptureProps, cx: Scope<IdDocumentCapt
         untracked(|| {
             let kind = signal(0u32);
             let side = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::ID_KIND()).items(split(copy::ID_KINDS())).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
                 )
                 .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::ID_SIDES()).into_iter().nth(side.get().min(1) as usize).unwrap_or_default())))
+                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::ID_SIDES()).into_iter().nth(side.get().min(1) as usize).unwrap_or_default())))
                 )
                 .child(
                     camera_capture().label(copy::ID_VIEWFINDER()).src(props.src).labels(split(copy::ID_CAMERA()))

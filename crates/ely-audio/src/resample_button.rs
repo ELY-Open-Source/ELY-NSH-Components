@@ -1,6 +1,6 @@
-//! 1345 ResampleButton: printing a track's sound to new audio: the source track, the sample rate, a progress bar while it renders, and the key to start. (compose b2360637)
+//! 1345 ResampleButton: printing a track's sound to new audio: the source track, the sample rate, a progress bar while it renders, and the key to start. (compose 39f40aa2)
 
-use ely_base::{LoadingButtonVariant, ProgressBarVariant, Size, StackVariant, dropdown_menu, loading_button, progress_bar, segmented_control, stack};
+use ely_nsh_base::{LoadingButtonVariant, ProgressBarVariant, Size, StackVariant, dropdown_menu, loading_button, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

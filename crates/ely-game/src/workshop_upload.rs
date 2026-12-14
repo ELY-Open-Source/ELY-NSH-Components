@@ -1,6 +1,6 @@
 //! 2184 WorkshopUpload: sharing a creation: its title, what it is, tags, who can see it, the files to upload with their sizes, and an upload key held back until it has a title and files. (compose d6285785)
 
-use ely_base::{ButtonVariant, FormVariant, Size, button, file_upload, form, radio_group, tag_input, text_area, text_field};
+use ely_nsh_base::{ButtonVariant, FormVariant, Size, button, file_upload, form, radio_group, tag_input, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn WorkshopUpload(props: WorkshopUploadProps, cx: Scope<WorkshopUploadEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let title = signal(String::new());
             let seen = signal(0u32);
             form().title(copy::WU_TITLE())
@@ -63,7 +63,7 @@ pub fn WorkshopUpload(props: WorkshopUploadProps, cx: Scope<WorkshopUploadEvent>
                     radio_group().label(copy::WU_SEEN()).items(split(copy::WU_SEEN_BY())).value(Prop::bind(move || seen.get())).size(Size::Small).on_change(move |i: &u32| seen.set(*i))
                 )
                 .child(
-                    file_upload().label(copy::WU_FILES()).files(props.files).sizes(props.sizes).limit(500_000_000.0).labels(ely_base::copy::parts_n(copy::WU_FILE_WORDS(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).on_choose(move || cx.emit(WorkshopUploadEvent::Choose))
+                    file_upload().label(copy::WU_FILES()).files(props.files).sizes(props.sizes).limit(500_000_000.0).labels(ely_nsh_base::copy::parts_n(copy::WU_FILE_WORDS(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).on_choose(move || cx.emit(WorkshopUploadEvent::Choose))
                 )
                 .child(
                     button().label(copy::WU_UPLOAD()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || title.with(|t| t.is_empty()) || props.files.with(|f| f.is_empty())))

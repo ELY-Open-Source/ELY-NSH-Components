@@ -5,9 +5,9 @@
 ## 技术栈
 
 - NSH v0.9.0（钉死；2026-12-09 按用户要求由 v0.4.0 升级，A25），文档与源码以 tag v0.9.0 为准（`.ref/nsh`，不入库）。nsh crate 使用 crates.io `"0.9.0"`（2026-12-14 响应 Issue #1 经六 target 实测打包通过；v0.4.0 时的 `nsh-platform-ios` 缺文件问题已在 v0.9.0 修复，见 `docs/environment.md`、`docs/limits.md` L1）。
-- `ely-base` 支持独立消费：`qr`、`barcode` 为默认开启的可选 feature，可按 `--no-default-features` 关闭（`ely-ui` 与用到它们的领域 crate 显式开启对应 feature）。
+- `ely-nsh-base`（`crates/ely-base`）支持独立消费：`qr`、`barcode` 为默认开启的可选 feature，可按 `--no-default-features` 关闭（`ely-nsh-ui` 与用到它们的领域 crate 显式开启对应 feature）。全部 22 个 crate 在 crates.io 统一以 `ely-nsh-*` 命名发布（避免与 `Ely-GPUI-Components` 重名），TSX 模块名 `"ely/ui"` 与 `"ely/<domain>"` 及目录名 `crates/ely-*` 不变。
 - Rust stable ≥ 1.100（`rust-toolchain.toml`），cargo 用 https://huacnlee.github.io/cargo/。
-- Cargo workspace：`crates/ely-base`（0001–0360；`behavior/` 无样式层，基于 `nsh_base`；`styled/` 样式层，只读 `tokens.rs`）；`crates/ely-<domain>`（0361–2640，只依赖 `ely-base`）；`crates/ely-ui` 注册基础组件、`Themes` 与字体，导出 `ely/ui`；每个领域 crate 自带 `#[native_module("ely/<domain>")]`，导出 `ely/<domain>`（nsh.json `rust` 列出全部 crate）。web 上每个领域集合是一个按需加载的 side module（A62）。
+- Cargo workspace：`crates/ely-base`（包名 `ely-nsh-base`，0001–0360；`behavior/` 无样式层，基于 `nsh_base`；`styled/` 样式层，只读 `tokens.rs`）；`crates/ely-<domain>`（包名 `ely-nsh-<domain>`，0361–2640，只依赖 `ely-nsh-base`）；`crates/ely-ui`（包名 `ely-nsh-ui`）注册基础组件、`Themes`、`DomainCopy` 与字体，导出 `ely/ui`；每个领域 crate 自带 `#[native_module("ely/<domain>")]`，导出 `ely/<domain>`（nsh.json `rust` 列出全部 crate）。web 上每个领域集合是一个按需加载的 side module（A62）。
 - ely-base 第三方依赖：`qrcode`（0094 QrCode 编码，关默认特性）、`barcoders`（0095 Barcode 的 Code 128 编码，仅 `std`）、`serde_json`（0160 JsonViewer，`preserve_order`）、`chrono`（0199–0210 日期时间，与 nsh-base 同版本；非 wasm 开 `clock` 取本地时区，web 经 nsh.js `local_offset`）；均为纯 Rust，六 target 可编译。
 - 环境与各机操作见 `docs/environment.md`；Android 测试用只连模拟器的 adb server（`ANDROID_ADB_SERVER_PORT=5039`）。
 - 根目录是 NSH mixed app（gallery，`App.tsx`）。网站 = `site/` 手写落地页（HTML、CSS、原生 ES 模块）+ `/gallery/` 下的 WASM gallery：`nsh package --target web -o .nsh/site`，再 `python tools/website.py build` 汇总到 `.nsh/www`，`npx wrangler deploy`（Workers 静态资源，`/snap/<sha>.png` 由 `site/worker.js` 读 R2；站点 https://elynsh.elydora.com 为 `wrangler.jsonc` 自定义域名，构建时 `ELY_SITE_ORIGIN` 取该地址）。设计契约见 `docs/site.md`，快照见 `docs/snapshots.md`。

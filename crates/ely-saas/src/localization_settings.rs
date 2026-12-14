@@ -1,6 +1,6 @@
-//! 1136 LocalizationSettings: how a workspace speaks and writes figures: the default language, the others offered, how dates and numbers read, and the first day of the week, with a sample line in the chosen formats. (compose 293114a8)
+//! 1136 LocalizationSettings: how a workspace speaks and writes figures: the default language, the others offered, how dates and numbers read, and the first day of the week, with a sample line in the chosen formats. (compose 3f0af7ff)
 
-use ely_base::{FormVariant, SelectItem, SelectVariant, Size, TextVariant, form, multi_select, radio_group, segmented_control, select, text};
+use ely_nsh_base::{FormVariant, SelectItem, SelectVariant, Size, TextVariant, form, multi_select, radio_group, segmented_control, select, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn LocalizationSettings(props: LocalizationSettingsProps, cx: Scope<Localiza
             let date = signal(0u32);
             let number = signal(0u32);
             let week = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.languages.get().into_iter().enumerate().map(|(i, l)| SelectItem::new(i.to_string(), l)).collect::<Vec<_>>();
             form().title(copy::LO_TITLE()).submit(copy::LO_SAVE()).variant(FormVariant::Bare)
                 .on_submit(move || cx.emit(LocalizationSettingsEvent::Save(lang.get().and_then(|v| v.parse().ok()).unwrap_or(0), offered.get(), date.get(), number.get(), week.get())))

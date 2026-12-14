@@ -1,6 +1,6 @@
-//! 0695 CustomerProfile: one customer: their card with orders and spend, the tags the shop gave them, and what they have done as a filterable log. (compose 797630f8)
+//! 0695 CustomerProfile: one customer: their card with orders and spend, the tags the shop gave them, and what they have done as a filterable log. (compose bb3b4726)
 
-use ely_base::{ActivityLogVariant, StackVariant, TagInputVariant, UserCardVariant, activity_log, stack, tag_input, user_card};
+use ely_nsh_base::{ActivityLogVariant, StackVariant, TagInputVariant, UserCardVariant, activity_log, stack, tag_input, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn CustomerProfile(props: CustomerProfileProps, cx: Scope<CustomerProfileEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     user_card().name(props.name).bio(props.note).stats(split(copy::CF_STATS())).values(props.values).labels(split(copy::CF_WORDS())).presence(3).variant(UserCardVariant::Card)

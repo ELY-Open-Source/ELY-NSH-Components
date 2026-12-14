@@ -1,6 +1,6 @@
-//! 1086 PermissionMatrix: which role may do what: permissions down the side, roles across the top, and a tick box where each meets, all changed in place. (compose 293114a8)
+//! 1086 PermissionMatrix: which role may do what: permissions down the side, roles across the top, and a tick box where each meets, all changed in place. (compose 3f0af7ff)
 
-use ely_base::{PanelVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, checkbox, panel, silkscreen_label, stack, text};
+use ely_nsh_base::{PanelVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, checkbox, panel, silkscreen_label, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

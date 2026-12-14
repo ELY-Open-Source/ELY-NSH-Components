@@ -1,6 +1,6 @@
 //! 1942 SafetyNumber: generated from compose; renders and answers its checks.
 
-use ely_social::{safety_number};
+use ely_nsh_social::{safety_number};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_social::copy::register();
-    ely_base::copy::set("social", copy_overrides()).unwrap();
+    ely_nsh_social::copy::register();
+    ely_nsh_base::copy::set("social", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(safety_number().name("Theo").number("12345 67890 11111 22222").on_scan(move || said.set("scan".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_social::copy::register(); ely_base::copy::set("social", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_social::copy::register(); ely_nsh_base::copy::set("social", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(safety_number().name("Theo").number("12345 67890 11111 22222").on_scan(move || said.set("scan".into())))))
 }

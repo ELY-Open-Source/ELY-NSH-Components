@@ -1,6 +1,6 @@
 //! 0063 Code: the code shows as written, case kept; a long line narrows in a row on a phone.
 
-use ely_base::{CodeVariant, StackVariant, code, stack};
+use ely_nsh_base::{CodeVariant, StackVariant, code, stack};
 use nsh_core::prelude::*;
 
 use crate::start;

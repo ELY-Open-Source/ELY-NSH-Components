@@ -1,6 +1,6 @@
 //! 1864 MediaPost: a post of photos: the author line, the photos in a carousel that snaps slide by slide with a counter, and the words under them. (compose 514165b9)
 
-use ely_base::{AvatarVariant, CarouselVariant, Size, StackVariant, TextVariant, avatar, carousel, label, stack, text};
+use ely_nsh_base::{AvatarVariant, CarouselVariant, Size, StackVariant, TextVariant, avatar, carousel, label, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn MediaPost(props: MediaPostProps, cx: Scope<MediaPostEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

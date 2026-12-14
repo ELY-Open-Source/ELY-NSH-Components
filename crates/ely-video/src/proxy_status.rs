@@ -1,6 +1,6 @@
 //! 1428 ProxyStatus: the proxies being made: each clip with its share done, speed and time left, and a switch to edit on proxies. (compose dd463052)
 
-use ely_base::{Size, StackVariant, UploadProgressVariant, stack, switch, upload_progress};
+use ely_nsh_base::{Size, StackVariant, UploadProgressVariant, stack, switch, upload_progress};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -66,7 +66,7 @@ pub fn ProxyStatus(props: ProxyStatusProps, cx: Scope<ProxyStatusEvent>) -> impl
                     switch().label(copy::PX_USE()).hint(copy::PX_HINT()).on(copy::PX_ON()).off(copy::PX_OFF()).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(ProxyStatusEvent::Use(*v)))
                 )
                 .child(
-                    upload_progress().label(copy::PX_QUEUE()).files(props.clips).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(ely_base::copy::parts_n(copy::PX_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    upload_progress().label(copy::PX_QUEUE()).files(props.clips).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(ely_nsh_base::copy::parts_n(copy::PX_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { ProxyStatusVariant::Stack => UploadProgressVariant::Stack, ProxyStatusVariant::Summary => UploadProgressVariant::Summary }))
                         .on_retry(move |i: &u32| cx.emit(ProxyStatusEvent::Retry(*i)))
                         .on_cancel(move |i: &u32| cx.emit(ProxyStatusEvent::Cancel(*i)))

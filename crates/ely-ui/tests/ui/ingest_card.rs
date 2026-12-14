@@ -1,6 +1,6 @@
 //! 1430 IngestCard: generated from compose; renders and answers its checks.
 
-use ely_video::{ingest_card};
+use ely_nsh_video::{ingest_card};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_video::copy::register();
-    ely_base::copy::set("video", copy_overrides()).unwrap();
+    ely_nsh_video::copy::register();
+    ely_nsh_base::copy::set("video", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(ingest_card().card("A CAM 004").used(72.0).facts(vec!["48".into(), "212 GB".into(), "Venice 2".into()]).on_offload(move || said.set("offload".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_video::copy::register(); ely_base::copy::set("video", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_video::copy::register(); ely_nsh_base::copy::set("video", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(ingest_card().card("A CAM 004").used(72.0).facts(vec!["48".into(), "212 GB".into(), "Venice 2".into()]).on_offload(move || said.set("offload".into())))))
 }

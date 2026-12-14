@@ -1,6 +1,6 @@
 //! 0916 GlucoseTrend: blood glucose from a sensor: the latest reading on an LCD with a lamp lit while it is in range, the day's readings against the target band, and the share of time in range. (compose 3d84b62d)
 
-use ely_base::{LedIndicatorVariant, LineChartVariant, PanelVariant, ProgressBarVariant, SegmentDisplayVariant, StackVariant, led_indicator, line_chart, panel, progress_bar, segment_display, stack};
+use ely_nsh_base::{LedIndicatorVariant, LineChartVariant, PanelVariant, ProgressBarVariant, SegmentDisplayVariant, StackVariant, led_indicator, line_chart, panel, progress_bar, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn GlucoseTrend(props: GlucoseTrendProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let last = move || props.values.with(|v| v.last().copied().unwrap_or(0.0));
             let inside = move |x: f64| x >= props.low.get() && x <= props.high.get();
             let tir = move || props.values.with(|v| if v.is_empty() { 0.0 } else { v.iter().filter(|x| inside(**x)).count() as f64 / v.len() as f64 * 100.0 });

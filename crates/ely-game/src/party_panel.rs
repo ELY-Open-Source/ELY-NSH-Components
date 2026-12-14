@@ -1,6 +1,6 @@
 //! 2129 PartyPanel: the party: each member's face, presence and role, the leader marked, and keys to invite someone or leave. (compose d6285785)
 
-use ely_base::{AvatarVariant, ButtonVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, TagVariant, avatar, button, heading, label, stack, status_dot, tag};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, TagVariant, avatar, button, heading, label, stack, status_dot, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn PartyPanel(props: PartyPanelProps, cx: Scope<PartyPanelEvent>) -> impl In
               let row = stack().variant(StackVariant::Row)
                 .child(avatar().name(m.clone()).variant(AvatarVariant::Round).size(Size::Small))
                 .child(label().text(m).note(props.roles.with(|r| r.get(i).cloned().unwrap_or_default())))
-                .child(status_dot().label(SharedString::from(ely_base::copy::parts(copy::PP_STATUS()).into_iter().nth(dot as usize).unwrap_or_default())).variant(dot).size(Size::Small));
+                .child(status_dot().label(SharedString::from(ely_nsh_base::copy::parts(copy::PP_STATUS()).into_iter().nth(dot as usize).unwrap_or_default())).variant(dot).size(Size::Small));
               if i == 0 { row.child(tag().label(copy::PP_LEADER()).size(Size::Small).variant(match props.variant.get() { PartyPanelVariant::Outline => TagVariant::Outline, PartyPanelVariant::Ink => TagVariant::Ink })).into_element() } else { row.into_element() }
             }).collect::<Vec<_>>()).into_element());
             stack().variant(StackVariant::Column)

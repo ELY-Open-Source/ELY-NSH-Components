@@ -1,6 +1,6 @@
 //! 1497 LiveCountdown: the count down to going live: the show's title, the time left, and a key to start now. (compose dd463052)
 
-use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, Size, StackVariant, button, countdown, heading, stack};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, HeadingVariant, Size, StackVariant, button, countdown, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn LiveCountdown(props: LiveCountdownProps, cx: Scope<LiveCountdownEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.title).variant(HeadingVariant::Title)

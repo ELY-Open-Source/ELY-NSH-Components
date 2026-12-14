@@ -1,6 +1,6 @@
 //! 2346 HvacContainer: container climate: a switch for the HVAC, the temperature to hold, and the temperatures and humidity inside and out. (compose df1b3680)
 
-use ely_base::{KpiStripVariant, NumberFieldVariant, NumberRange, StackVariant, SwitchVariant, kpi_strip, number_field, stack, switch};
+use ely_nsh_base::{KpiStripVariant, NumberFieldVariant, NumberRange, StackVariant, SwitchVariant, kpi_strip, number_field, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn HvacContainer(props: HvacContainerProps, cx: Scope<HvacContainerEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     switch().label(copy::HC_RUN()).on(copy::HC_ON()).off(copy::HC_OFF()).checked(props.running)

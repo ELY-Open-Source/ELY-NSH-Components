@@ -1,6 +1,6 @@
-//! 2584 ModelCatalog: the models to choose from: the input kinds to filter by, a sort, and a table of models with provider, context window and price. (compose 1f3dca38)
+//! 2584 ModelCatalog: the models to choose from: the input kinds to filter by, a sort, and a table of models with provider, context window and price. (compose 56501100)
 
-use ely_base::{DataTableVariant, Size, SortMenuEvent, SortMenuVariant, StackVariant, chip_select, data_table, sort_menu, stack};
+use ely_nsh_base::{DataTableVariant, Size, SortMenuEvent, SortMenuVariant, StackVariant, chip_select, data_table, sort_menu, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ModelCatalog(props: ModelCatalogProps, cx: Scope<ModelCatalogEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     chip_select().label(copy::MO_KINDS()).items(props.kinds).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(ModelCatalogEvent::Filter(v.clone())))

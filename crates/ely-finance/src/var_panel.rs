@@ -1,6 +1,6 @@
-//! 0438 VarPanel: value at risk at a chosen confidence and horizon read off the P&L distribution, the cut drawn as the histogram's tail. (compose 86876393)
+//! 0438 VarPanel: value at risk at a chosen confidence and horizon read off the P&L distribution, the cut drawn as the histogram's tail. (compose b5d59089)
 
-use ely_base::{BarChartVariant, PanelVariant, Size, StackVariant, bar_chart, number_display, panel, segmented_control, stack};
+use ely_nsh_base::{BarChartVariant, PanelVariant, Size, StackVariant, bar_chart, number_display, panel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -37,7 +37,7 @@ pub fn VarPanel(props: VarPanelProps) -> impl IntoElement {
         untracked(|| {
             let confidence = signal(0u32);
             let horizon = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let var = move || { let mut p = props.pnl.get(); p.sort_by(|a, b| a.total_cmp(b));
                 let q = if confidence.get() == 0 { 0.05 } else { 0.01 };
                 let cut = p.get(((p.len() as f64) * q) as usize).copied().unwrap_or_default();

@@ -1,6 +1,6 @@
 //! 0757 UomConverter: generated from compose; renders and answers its checks.
 
-use ely_logistics::{uom_converter};
+use ely_nsh_logistics::{uom_converter};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(uom_converter().units(vec!["EACH".into(), "CASE".into()]).sizes(vec![1.0, 12.0])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(uom_converter().units(vec!["EACH".into(), "CASE".into()]).sizes(vec![1.0, 12.0])))
 }

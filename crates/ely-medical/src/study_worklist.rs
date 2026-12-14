@@ -1,6 +1,6 @@
 //! 0885 StudyWorklist: a radiologist's worklist: studies by time, patient, modality, study and status, narrowed by modality chips, with how many are still unread. (compose 3d84b62d)
 
-use ely_base::{BadgeVariant, DataTableVariant, Size, StackVariant, badge, chip_select, data_table, stack};
+use ely_nsh_base::{BadgeVariant, DataTableVariant, Size, StackVariant, badge, chip_select, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn StudyWorklist(props: StudyWorklistProps, cx: Scope<StudyWorklistEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let chips = signal(Vec::<String>::new());
             let keep = move || props.rows.with(|r| (0..r.len()).filter(|i| chips.with(|c| c.is_empty() || r[*i].get(2).map(|m| c.iter().any(|x| x == m.as_ref())).unwrap_or(false))).collect::<Vec<_>>());
             let left = move || SharedString::from(copy::SW_UNREAD().replace("{n}", &props.unread.get().to_string()));

@@ -1,6 +1,6 @@
 //! 2196 LineOverview: a production line at a glance: its name and shift, the line's output, OEE and rate, and each station with its state to open. (compose 0b56c0d9)
 
-use ely_base::{HeadingVariant, KpiStripVariant, ListVariant, StackVariant, heading, kpi_strip, list, stack};
+use ely_nsh_base::{HeadingVariant, KpiStripVariant, ListVariant, StackVariant, heading, kpi_strip, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn LineOverview(props: LineOverviewProps, cx: Scope<LineOverviewEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.name).index(props.shift).variant(HeadingVariant::Title)

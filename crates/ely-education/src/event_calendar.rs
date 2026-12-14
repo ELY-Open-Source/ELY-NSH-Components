@@ -1,6 +1,6 @@
-//! 1019 EventCalendar: what is on at school: the month with a day to pick, chips for the kinds of event, and the events from that day on as an agenda. (compose 9e9aacf1)
+//! 1019 EventCalendar: what is on at school: the month with a day to pick, chips for the kinds of event, and the events from that day on as an agenda. (compose 0ca0a536)
 
-use ely_base::{AgendaViewVariant, CalendarVariant, ChipSelectVariant, Size, StackVariant, agenda_view, calendar, chip_select, stack};
+use ely_nsh_base::{AgendaViewVariant, CalendarVariant, ChipSelectVariant, Size, StackVariant, agenda_view, calendar, chip_select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn EventCalendar(props: EventCalendarProps, cx: Scope<EventCalendarEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let day = signal(String::new());
             let picked = signal(Vec::<String>::new());
             let kinds = move || { let mut k: Vec<SharedString> = Vec::new(); for x in props.kinds.get() { if !k.contains(&x) { k.push(x) } } k };

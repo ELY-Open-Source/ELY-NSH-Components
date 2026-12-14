@@ -1,6 +1,6 @@
 //! 1521 RoomCard: one room on a card: the temperature above its name, how many devices run, a switch for all its lights, and a key to open it. (compose 7fde77d6)
 
-use ely_base::{CardVariant, Size, card, power_toggle};
+use ely_nsh_base::{CardVariant, Size, card, power_toggle};
 use nsh_core::prelude::*;
 
 use crate::copy;

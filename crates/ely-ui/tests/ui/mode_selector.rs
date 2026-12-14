@@ -1,6 +1,6 @@
 //! 0360 ModeSelector: the MODE key steps to the next mode; a legend press jumps.
 
-use ely_base::mode_selector;
+use ely_nsh_base::mode_selector;
 use nsh_core::prelude::*;
 
 use crate::start;

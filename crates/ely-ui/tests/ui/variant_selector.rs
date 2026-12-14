@@ -1,6 +1,6 @@
 //! 0593 VariantSelector: generated from compose; renders and answers its checks.
 
-use ely_commerce::{VariantSelectorEvent, variant_selector};
+use ely_nsh_commerce::{VariantSelectorEvent, variant_selector};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(variant_selector().colors(vec!["SAND".into(), "INK".into()]).sizes(vec!["S".into(), "M".into(), "L".into()]).soldout(vec!["S".into()]).on_change(move |e: &VariantSelectorEvent| { let VariantSelectorEvent::Change(c, s) = e; said.set(format!("pick {c} {s}").into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(variant_selector().colors(vec!["SAND".into(), "INK".into()]).sizes(vec!["S".into(), "M".into(), "L".into()]).soldout(vec!["S".into()]).on_change(move |e: &VariantSelectorEvent| { let VariantSelectorEvent::Change(c, s) = e; said.set(format!("pick {c} {s}").into()) })))
 }

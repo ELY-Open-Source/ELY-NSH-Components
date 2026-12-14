@@ -1,6 +1,6 @@
 //! 0303 SteppedKnob: pressing a legend jumps the knob there.
 
-use ely_base::stepped_knob;
+use ely_nsh_base::stepped_knob;
 use nsh_core::prelude::*;
 
 use crate::start;

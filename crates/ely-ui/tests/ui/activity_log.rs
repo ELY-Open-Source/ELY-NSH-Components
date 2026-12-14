@@ -1,6 +1,6 @@
 //! 0279 ActivityLog: a filter keeps its kind; no match says so; load earlier reports.
 
-use ely_base::activity_log;
+use ely_nsh_base::activity_log;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 0428 InsiderTradesTable: insider buys and sells with role, shares and value, the net over six months on a sparkline and in a strip. (compose 86876393)
+//! 0428 InsiderTradesTable: insider buys and sells with role, shares and value, the net over six months on a sparkline and in a strip. (compose b5d59089)
 
-use ely_base::{DataTableVariant, Size, SparklineVariant, StackVariant, data_table, kpi_strip, sparkline, stack};
+use ely_nsh_base::{DataTableVariant, Size, SparklineVariant, StackVariant, data_table, kpi_strip, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn InsiderTradesTable(props: InsiderTradesTableProps, cx: Scope<InsiderTrade
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column).size(props.size)
                 .child(
                     stack().variant(StackVariant::Row).size(props.size)

@@ -1,6 +1,6 @@
-//! 0434 YieldCurveChart: treasury yields across maturities today, a month and a year ago, the 2s10s and 3m10y spreads on a strip, inversion flagged. (compose 86876393)
+//! 0434 YieldCurveChart: treasury yields across maturities today, a month and a year ago, the 2s10s and 3m10y spreads on a strip, inversion flagged. (compose b5d59089)
 
-use ely_base::{BadgeVariant, LineChartVariant, PanelVariant, StackVariant, badge, kpi_strip, line_chart, panel, stack};
+use ely_nsh_base::{BadgeVariant, LineChartVariant, PanelVariant, StackVariant, badge, kpi_strip, line_chart, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn YieldCurveChart(props: YieldCurveChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let today = move |m: &str| props.maturities.with(|ms| ms.iter().position(|x| x.as_str() == m)).and_then(|i| props.curves.with(|c| c.first().and_then(|t| t.get(i).copied()))).unwrap_or_default();
             let spread = move |a: SharedString, b: SharedString| (today(&b) - today(&a)) * 100.0;
             let inverted = move || spread(copy::YC_2Y(), copy::YC_10Y()) < 0.0;

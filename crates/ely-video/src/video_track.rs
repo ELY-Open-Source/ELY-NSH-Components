@@ -1,6 +1,6 @@
 //! 1388 VideoTrack: one picture track: its name with lock and hide chips, and its clips as bars along the seconds with the playhead rule. (compose dd463052)
 
-use ely_base::{GanttChartVariant, SilkscreenLabelVariant, Size, StackVariant, ToggleChipVariant, gantt_chart, silkscreen_label, stack, toggle_chip};
+use ely_nsh_base::{GanttChartVariant, SilkscreenLabelVariant, Size, StackVariant, ToggleChipVariant, gantt_chart, silkscreen_label, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn VideoTrack(props: VideoTrackProps, cx: Scope<VideoTrackEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

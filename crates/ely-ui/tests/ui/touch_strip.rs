@@ -1,6 +1,6 @@
 //! 0309 TouchStrip: the arrow keys nudge the strip; pitch mode recenters it.
 
-use ely_base::touch_strip;
+use ely_nsh_base::touch_strip;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

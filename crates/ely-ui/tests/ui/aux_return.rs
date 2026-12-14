@@ -1,6 +1,6 @@
 //! 1299 AuxReturn: generated from compose; renders and answers its checks.
 
-use ely_audio::{aux_return};
+use ely_nsh_audio::{aux_return};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(aux_return().name("Hall").effects(vec!["Plate".into(), "Hall".into()]).level(0.5).pan(0.5).on_mute(move |v: &bool| said.set(format!("mute {v}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(aux_return().name("Hall").effects(vec!["Plate".into(), "Hall".into()]).level(0.5).pan(0.5).on_mute(move |v: &bool| said.set(format!("mute {v}").into())))))
 }

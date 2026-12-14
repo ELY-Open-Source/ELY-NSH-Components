@@ -1,6 +1,6 @@
 //! 1502 DimmerSlider: a wall dimmer: a tall slider for the level, and a row of lamps that fill with it. (compose 7fde77d6)
 
-use ely_base::{LedBarVariant, NumberRange, SliderVariant, StackVariant, led_bar, slider, stack};
+use ely_nsh_base::{LedBarVariant, NumberRange, SliderVariant, StackVariant, led_bar, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

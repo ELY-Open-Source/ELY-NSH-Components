@@ -1,6 +1,6 @@
 //! 2102 DifficultySelect: choosing how hard the game is: each level as a card with what it changes, the challenge shown as rising bars, and a key to start. (compose d6285785)
 
-use ely_base::{ButtonVariant, HeadingVariant, RadioGroupVariant, RatingVariant, StackVariant, button, heading, radio_group, rating, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, RadioGroupVariant, RatingVariant, StackVariant, button, heading, radio_group, rating, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn DifficultySelect(props: DifficultySelectProps, cx: Scope<DifficultySelect
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.value.get_untracked());
             effect(move || at.set(props.value.get()));
             stack().variant(StackVariant::Column)

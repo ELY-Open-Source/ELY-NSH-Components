@@ -1,6 +1,6 @@
 //! 1998 PlaybackChapters: the chapter playing: its art large, its name and number, marks for every chapter, and keys to the chapter before and after. (compose 91068e5b)
 
-use ely_base::{HeadingVariant, IconButtonVariant, IconGlyph, ImageVariant, PageDotsVariant, Size, StackVariant, heading, icon_button, image, page_dots, stack};
+use ely_nsh_base::{HeadingVariant, IconButtonVariant, IconGlyph, ImageVariant, PageDotsVariant, Size, StackVariant, heading, icon_button, image, page_dots, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

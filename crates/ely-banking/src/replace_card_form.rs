@@ -1,6 +1,6 @@
-//! 0521 ReplaceCardForm: a replacement card: why, the address it goes to, how fast it ships and at what fee, with a note that a lost or stolen card stops now. (compose 49b3b462)
+//! 0521 ReplaceCardForm: a replacement card: why, the address it goes to, how fast it ships and at what fee, with a note that a lost or stolen card stops now. (compose 4b766c6f)
 
-use ely_base::{CalloutVariant, DescriptionListVariant, FormVariant, RadioGroupVariant, Size, callout, description_list, form, radio_group};
+use ely_nsh_base::{CalloutVariant, DescriptionListVariant, FormVariant, RadioGroupVariant, Size, callout, description_list, form, radio_group};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ReplaceCardForm(props: ReplaceCardFormProps, cx: Scope<ReplaceCardFormEve
         untracked(|| {
             let reason = signal(0u32);
             let delivery = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::RX_TITLE()).submit(copy::RX_ORDER())
                 .variant(Prop::bind(move || match props.variant.get() { ReplaceCardFormVariant::Sheet => FormVariant::Sheet, ReplaceCardFormVariant::Bare => FormVariant::Bare }))
                 .on_submit(move || cx.emit(ReplaceCardFormEvent::Submit(reason.get(), delivery.get())))

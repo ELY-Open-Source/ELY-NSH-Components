@@ -1,6 +1,6 @@
-//! 0460 PriceAlertForm: an alert on a price: the level, crossing above or below, where to be told and whether it repeats. (compose 86876393)
+//! 0460 PriceAlertForm: an alert on a price: the level, crossing above or below, where to be told and whether it repeats. (compose b5d59089)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, Size, chip_select, form, number_field, segmented_control, switch};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, Size, chip_select, form, number_field, segmented_control, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn PriceAlertForm(props: PriceAlertFormProps, cx: Scope<PriceAlertFormEvent>
             let direction = signal(0u32);
             let channels = signal(vec![copy::PA2_PUSH().to_string()]);
             let repeat = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(Prop::bind(move || SharedString::from(copy::PA2_TITLE().replace("{symbol}", &props.symbol.get())))).submit(copy::PA2_SET())
                 .invalid(Prop::bind(move || channels.with(Vec::is_empty))).message(Prop::bind(move || SharedString::from(if channels.with(Vec::is_empty) { copy::PA2_NO_CHANNEL() } else { SharedString::default() })))
                 .variant(Prop::bind(move || match props.variant.get() { PriceAlertFormVariant::Sheet => FormVariant::Sheet, PriceAlertFormVariant::Bare => FormVariant::Bare }))

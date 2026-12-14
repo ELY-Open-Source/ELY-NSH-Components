@@ -1,6 +1,6 @@
 //! 0208 AgendaView: bookings group by day in date order; a press reports one; no bookings shows the empty line.
 
-use ely_base::{AgendaViewVariant, agenda_view};
+use ely_nsh_base::{AgendaViewVariant, agenda_view};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 1890 AvatarEditor: where a profile photo is set: the crop frame over the picture, the avatar it makes in both shapes, and choose, remove and save keys. (compose 514165b9)
 
-use ely_base::{AvatarVariant, ButtonVariant, ImageCropperVariant, Size, StackVariant, avatar, button, image_cropper, stack};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, ImageCropperVariant, Size, StackVariant, avatar, button, image_cropper, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn AvatarEditor(props: AvatarEditorProps, cx: Scope<AvatarEditorEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let frame = signal(vec![0.0, 0.0, 1.0, 1.0]);
             stack().variant(StackVariant::Column)
                 .child(

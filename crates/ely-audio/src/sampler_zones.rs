@@ -1,6 +1,6 @@
-//! 1322 SamplerZones: the samples mapped across a sampler's keys: a table of zones with their sample, key range and root, and a keyboard to audition them. (compose b2360637)
+//! 1322 SamplerZones: the samples mapped across a sampler's keys: a table of zones with their sample, key range and root, and a keyboard to audition them. (compose 39f40aa2)
 
-use ely_base::{DataTableVariant, Size, StackVariant, data_table, keyboard, stack};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, data_table, keyboard, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SamplerZones(props: SamplerZonesProps, cx: Scope<SamplerZonesEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let name = |n: u32| { let k = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]; format!("{}{}", k[(n % 12) as usize], n as i32 / 12 - 1) };
             let rows = move || props.samples.with(|s| s.iter().enumerate().map(|(i, x)| { let at = |v: Vec<u32>| v.get(i).copied().unwrap_or(60); vec![x.clone(), SharedString::from(format!("{}–{}", name(at(props.lows.get())), name(at(props.highs.get())))), SharedString::from(name(at(props.roots.get())))] }).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

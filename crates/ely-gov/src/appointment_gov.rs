@@ -1,6 +1,6 @@
 //! 2419 AppointmentGov: booking a visit: the office, a day on the calendar, a time slot, and a key to book once an office is picked. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, CalendarVariant, SelectItem, Size, StackVariant, button, calendar, segmented_control, select, stack};
+use ely_nsh_base::{ButtonVariant, CalendarVariant, SelectItem, Size, StackVariant, button, calendar, segmented_control, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn AppointmentGov(props: AppointmentGovProps, cx: Scope<AppointmentGovEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let office = signal(Option::<SharedString>::None);
             let day = signal(props.day.get_untracked());
             effect(move || day.set(props.day.get()));

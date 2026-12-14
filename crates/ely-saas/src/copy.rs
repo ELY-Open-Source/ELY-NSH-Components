@@ -1,6 +1,6 @@
-//! The writer's copy for compose/saas/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/saas/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "saas",
     AC_ACCOUNT_ACTIONS => "Extend trial | Reset quota | Delete account",
     AC_ACTIONS => "Admin actions",

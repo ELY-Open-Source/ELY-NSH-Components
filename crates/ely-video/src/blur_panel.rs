@@ -1,6 +1,6 @@
 //! 1423 BlurPanel: the blur: its kind, knobs for the radius and angle, and a chip to repeat the edges. (compose dd463052)
 
-use ely_base::{KnobVariant, Size, StackVariant, ToggleChipVariant, knob, segmented_control, stack, toggle_chip};
+use ely_nsh_base::{KnobVariant, Size, StackVariant, ToggleChipVariant, knob, segmented_control, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn BlurPanel(props: BlurPanelProps, cx: Scope<BlurPanelEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kind = signal(0u32);
             let look = move || match props.variant.get() { BlurPanelVariant::Outline => KnobVariant::Outline, BlurPanelVariant::Inverse => KnobVariant::Inverse };
             stack().variant(StackVariant::Column)

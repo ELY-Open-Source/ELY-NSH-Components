@@ -1,6 +1,6 @@
 //! 0189 FullscreenModal: the action key and the close key report.
 
-use ely_base::{fullscreen_modal};
+use ely_nsh_base::{fullscreen_modal};
 use nsh_core::prelude::*;
 
 use crate::start;

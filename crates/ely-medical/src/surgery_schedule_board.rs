@@ -1,6 +1,6 @@
 //! 0872 SurgeryScheduleBoard: the operating theatre's day: each case as a bar from its start hour for its length, the current hour marked, theatres picked one at a time, and a case opening its detail. (compose 3d84b62d)
 
-use ely_base::{GanttChartVariant, StackVariant, gantt_chart, segmented_nav, stack};
+use ely_nsh_base::{GanttChartVariant, StackVariant, gantt_chart, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn SurgeryScheduleBoard(props: SurgeryScheduleBoardProps, cx: Scope<SurgeryS
                     segmented_nav().label(copy::SB_THEATRE()).items(props.theatres).current(Prop::bind(move || room.get())).on_change(move |i: &u32| room.set(*i))
                 )
                 .child(
-                    gantt_chart().label(copy::SB_LABEL()).today(props.now).marks(Prop::bind(move || ely_base::copy::parts(copy::SB_MARKS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).bar(copy::SB_BAR())
+                    gantt_chart().label(copy::SB_LABEL()).today(props.now).marks(Prop::bind(move || ely_nsh_base::copy::parts(copy::SB_MARKS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).bar(copy::SB_BAR())
                         .tasks(Prop::bind(move || { let k = keep(); props.cases.with(|c| k.iter().map(|i| c[*i].get(3).cloned().unwrap_or_default()).collect::<Vec<_>>()) }))
                         .starts(Prop::bind(move || col(1))).durations(Prop::bind(move || col(2)))
                         .variant(Prop::bind(move || match props.variant.get() { SurgeryScheduleBoardVariant::Bars => GanttChartVariant::Bars, SurgeryScheduleBoardVariant::Ruled => GanttChartVariant::Ruled }))

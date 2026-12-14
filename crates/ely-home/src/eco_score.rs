@@ -1,6 +1,6 @@
 //! 1573 EcoScore: the home's eco score as a lit ring, with tips to raise it. (compose 7fde77d6)
 
-use ely_base::{LedRingVariant, ListVariant, Size, StackVariant, led_ring, list, stack};
+use ely_nsh_base::{LedRingVariant, ListVariant, Size, StackVariant, led_ring, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn EcoScore(props: EcoScoreProps, cx: Scope<EcoScoreEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     led_ring().label(copy::EO_LABEL()).modes(split(copy::EO_MODES())).value(props.score).mode(1).readout(copy::EO_READOUT()).size(Size::Large)

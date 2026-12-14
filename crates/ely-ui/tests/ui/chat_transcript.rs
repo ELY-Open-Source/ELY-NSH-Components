@@ -1,6 +1,6 @@
 //! 2527 ChatTranscript: generated from compose; renders and answers its checks.
 
-use ely_ai::{chat_transcript};
+use ely_nsh_ai::{chat_transcript};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(chat_transcript().title("Trip plan").authors(vec!["You".into(), "Agent".into()]).messages(vec!["Find trains".into(), "Three options found".into()]).times(vec!["09:01".into(), "09:02".into()]).me("You").typing(vec!["Agent".into()]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(chat_transcript().title("Trip plan").authors(vec!["You".into(), "Agent".into()]).messages(vec!["Find trains".into(), "Three options found".into()]).times(vec!["09:01".into(), "09:02".into()]).me("You").typing(vec!["Agent".into()]))))
 }

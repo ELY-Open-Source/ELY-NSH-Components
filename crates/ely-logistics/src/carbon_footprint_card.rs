@@ -1,6 +1,6 @@
 //! 0810 CarbonFootprintCard: the emissions from shipping: the total in tonnes of CO2e, the share by mode as a donut, per shipment with its trend, and how it was worked out. (compose ad5a89da)
 
-use ely_base::{CardVariant, DescriptionListVariant, PieChartVariant, Size, StackVariant, StatCardVariant, card, description_list, number_display, pie_chart, stack, stat_card};
+use ely_nsh_base::{CardVariant, DescriptionListVariant, PieChartVariant, Size, StackVariant, StatCardVariant, card, description_list, number_display, pie_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn CarbonFootprintCard(props: CarbonFootprintCardProps) -> impl IntoElement 
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(copy::CE_TITLE()).variant(CardVariant::Outline)
                 .child(
                     number_display().label(copy::CE_TOTAL()).value(props.total).decimals(1).unit(copy::CE_TONNES()).size(Size::Large)

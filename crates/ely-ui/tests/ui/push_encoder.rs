@@ -1,6 +1,6 @@
 //! 0312 PushEncoder: turning steps the window; Enter loads the option.
 
-use ely_base::push_encoder;
+use ely_nsh_base::push_encoder;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

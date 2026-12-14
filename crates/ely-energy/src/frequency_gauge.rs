@@ -1,6 +1,6 @@
 //! 2303 FrequencyGauge: grid frequency: a needle around the nominal frequency, the reading to three places, and a lamp while it holds its band. (compose df1b3680)
 
-use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, SegmentDisplayVariant, StackVariant, analog_gauge, led_indicator, segment_display, stack};
+use ely_nsh_base::{AnalogGaugeVariant, LedIndicatorVariant, SegmentDisplayVariant, StackVariant, analog_gauge, led_indicator, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn FrequencyGauge(props: FrequencyGaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let steady = move || (props.hz.get() - props.nominal.get()).abs() <= 0.05;
             stack().variant(StackVariant::Row)
                 .child(

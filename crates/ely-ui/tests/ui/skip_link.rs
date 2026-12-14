@@ -1,6 +1,6 @@
 //! 0120 SkipLink: a press and Enter from the keyboard report it; screen readers hear a link.
 
-use ely_base::skip_link;
+use ely_nsh_base::skip_link;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

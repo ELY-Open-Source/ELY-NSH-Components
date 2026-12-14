@@ -1,6 +1,6 @@
 //! 2088 InteractPrompt: what the player can do with the thing in front of them: the key or button to press, the action, and a ring that fills while it is held. (compose d6285785)
 
-use ely_base::{ButtonVariant, HoldButtonVariant, KbdVariant, Size, StackVariant, button, hold_button, kbd, stack};
+use ely_nsh_base::{ButtonVariant, HoldButtonVariant, KbdVariant, Size, StackVariant, button, hold_button, kbd, stack};
 use nsh_core::prelude::*;
 
 /// The props of [`InteractPrompt`].

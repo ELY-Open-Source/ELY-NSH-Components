@@ -1,6 +1,6 @@
 //! 2117 CharacterSheet: a character at a glance: portrait, name, class and level, the six attributes on a radar, and the stats they lead to. (compose d6285785)
 
-use ely_base::{AvatarVariant, DescriptionListVariant, HeadingVariant, RadarChartVariant, Size, StackVariant, avatar, description_list, heading, radar_chart, stack};
+use ely_nsh_base::{AvatarVariant, DescriptionListVariant, HeadingVariant, RadarChartVariant, Size, StackVariant, avatar, description_list, heading, radar_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn CharacterSheet(props: CharacterSheetProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

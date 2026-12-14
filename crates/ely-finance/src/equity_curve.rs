@@ -1,6 +1,6 @@
-//! 0403 EquityCurve: account equity over time against its high-water mark, the period picked on a segmented switch and the return on a readout. (compose 86876393)
+//! 0403 EquityCurve: account equity over time against its high-water mark, the period picked on a segmented switch and the return on a readout. (compose b5d59089)
 
-use ely_base::{LineChartVariant, NumberDisplayVariant, PanelVariant, Size, StackVariant, line_chart, number_display, panel, segmented_control, stack};
+use ely_nsh_base::{LineChartVariant, NumberDisplayVariant, PanelVariant, Size, StackVariant, line_chart, number_display, panel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn EquityCurve(props: EquityCurveProps, cx: Scope<EquityCurveEvent>) -> impl
         untracked(|| {
             let period = signal(0u32);
             effect(move || period.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let peak = move || props.equity.with(|e| e.iter().scan(f64::MIN, |m, v| { *m = m.max(*v); Some(*m) }).collect::<Vec<_>>());
             let ret = move || props.equity.with(|e| match (e.first(), e.last()) { (Some(a), Some(b)) if *a != 0.0 => 100.0 * (b - a) / a, _ => 0.0 });
             panel().title(copy::EC_TITLE()).variant(PanelVariant::Ruled)

@@ -1,6 +1,6 @@
-//! 1071 TopEntitiesTable: the leaders by one figure: ranked rows with each value and its share of the whole, cut to the top five, ten or all from a menu, and the same leaders as bars, on a panel headed by the total. (compose 293114a8)
+//! 1071 TopEntitiesTable: the leaders by one figure: ranked rows with each value and its share of the whole, cut to the top five, ten or all from a menu, and the same leaders as bars, on a panel headed by the total. (compose 3f0af7ff)
 
-use ely_base::{BarChartVariant, DataTableVariant, PanelVariant, Size, bar_chart, data_table, dropdown_menu, panel};
+use ely_nsh_base::{BarChartVariant, DataTableVariant, PanelVariant, Size, bar_chart, data_table, dropdown_menu, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TopEntitiesTable(props: TopEntitiesTableProps, cx: Scope<TopEntitiesTable
         copy::track();
         untracked(|| {
             let cut = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let order = move || { let v = props.values.get(); let mut o = (0..v.len()).collect::<Vec<_>>(); o.sort_by(|a, b| v[*b].total_cmp(&v[*a])); o.truncate(match cut.get() { 0 => 5, 1 => 10, _ => usize::MAX }); o };
             let rows = move || { let total: f64 = props.values.with(|v| v.iter().sum()); order().into_iter().enumerate().map(|(r, i)| { let v = props.values.with(|x| x[i]); vec![SharedString::from((r + 1).to_string()), props.names.with(|n| n.get(i).cloned().unwrap_or_default()), SharedString::from(format!("{v:.0} {}", props.unit.get())), SharedString::from(format!("{:.1}%", if total > 0.0 { v / total * 100.0 } else { 0.0 }))] }).collect::<Vec<_>>() };
             panel().title(copy::TE_TITLE()).meta(Prop::bind(move || SharedString::from(format!("{:.0} {}", props.values.with(|v| v.iter().sum::<f64>()), props.unit.get())))).variant(PanelVariant::Inset)

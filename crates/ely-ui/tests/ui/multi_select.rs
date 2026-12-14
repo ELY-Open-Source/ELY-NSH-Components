@@ -1,7 +1,7 @@
 //! 0030 MultiSelect: rows toggle into chips; a chip's key takes it out.
 
-use ely_base::multi_select;
-use ely_base::SelectItem;
+use ely_nsh_base::multi_select;
+use ely_nsh_base::SelectItem;
 use nsh_core::prelude::*;
 
 use crate::start;

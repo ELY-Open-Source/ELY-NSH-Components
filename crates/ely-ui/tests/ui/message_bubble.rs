@@ -1,6 +1,6 @@
 //! 0270 MessageBubble: screen readers hear author, time, text and the delivery word.
 
-use ely_base::{MessageBubbleVariant, message_bubble};
+use ely_nsh_base::{MessageBubbleVariant, message_bubble};
 use nsh_core::prelude::*;
 
 use crate::start;

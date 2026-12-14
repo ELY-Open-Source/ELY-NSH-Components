@@ -1,6 +1,6 @@
-//! 2554 StepRetry: a failed step: the step and its error, the attempts made of the most allowed, a retry key that asks first, and a key to skip it. (compose 1f3dca38)
+//! 2554 StepRetry: a failed step: the step and its error, the attempts made of the most allowed, a retry key that asks first, and a key to skip it. (compose 56501100)
 
-use ely_base::{AlertVariant, ButtonVariant, CounterVariant, InlineConfirmVariant, Size, StackVariant, alert, button, counter, inline_confirm, stack};
+use ely_nsh_base::{AlertVariant, ButtonVariant, CounterVariant, InlineConfirmVariant, Size, StackVariant, alert, button, counter, inline_confirm, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

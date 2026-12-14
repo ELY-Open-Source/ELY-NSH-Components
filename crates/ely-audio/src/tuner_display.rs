@@ -1,6 +1,6 @@
-//! 1348 TunerDisplay: a tuner: the note heard as a big figure, a needle from flat to sharp in cents, a lamp lit when in tune, and the instrument's tuning. (compose b2360637)
+//! 1348 TunerDisplay: a tuner: the note heard as a big figure, a needle from flat to sharp in cents, a lamp lit when in tune, and the instrument's tuning. (compose 39f40aa2)
 
-use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, Size, StackVariant, analog_gauge, dropdown_menu, led_indicator, segment_display, stack};
+use ely_nsh_base::{AnalogGaugeVariant, LedIndicatorVariant, Size, StackVariant, analog_gauge, dropdown_menu, led_indicator, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TunerDisplay(props: TunerDisplayProps, cx: Scope<TunerDisplayEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let part = move |sharp: bool| props.note.with(|n| { let at = n.find('#').unwrap_or(n.len()); SharedString::from(if sharp { n[at..].to_string() } else { n[..at].to_string() }) });
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 2493 CaseFile: generated from compose; renders and answers its checks.
 
-use ely_gov::{case_file};
+use ely_nsh_gov::{case_file};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(case_file().case("C-2026-1187 Burglary").counts(vec![1]).fields(vec!["Officer".into()]).values(vec!["Sgt Wu".into()]).files(vec!["statement.pdf".into()]).sizes(vec![240000.0]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(case_file().case("C-2026-1187 Burglary").counts(vec![1]).fields(vec!["Officer".into()]).values(vec!["Sgt Wu".into()]).files(vec!["statement.pdf".into()]).sizes(vec![240000.0]))))
 }

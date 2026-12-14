@@ -1,6 +1,6 @@
-//! 1719 OtaUpdate: a software update for the car: the version, size and install time, what is new, the download, and a key held to install. (compose 4ee7e6ac)
+//! 1719 OtaUpdate: a software update for the car: the version, size and install time, what is new, the download, and a key held to install. (compose eaaaed5c)
 
-use ely_base::{DescriptionListVariant, HoldButtonVariant, PanelVariant, ProgressBarVariant, description_list, hold_button, panel, progress_bar, truncate};
+use ely_nsh_base::{DescriptionListVariant, HoldButtonVariant, PanelVariant, ProgressBarVariant, description_list, hold_button, panel, progress_bar, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn OtaUpdate(props: OtaUpdateProps, cx: Scope<OtaUpdateEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::OU_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     description_list().title(copy::OU_RELEASE()).terms(split(copy::OU_TERMS())).details(props.details).variant(DescriptionListVariant::Cells)

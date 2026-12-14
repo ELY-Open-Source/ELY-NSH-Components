@@ -1,6 +1,6 @@
 //! 2225 ShiftReport: the end-of-shift report: the shift and its date, the shift's output, scrap and downtime, notes for the next shift, and a key to hand over. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, PanelVariant, TextAreaVariant, button, kpi_strip, panel, text_area};
+use ely_nsh_base::{ButtonVariant, PanelVariant, TextAreaVariant, button, kpi_strip, panel, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ShiftReport(props: ShiftReportProps, cx: Scope<ShiftReportEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let text = signal(props.notes.get_untracked().to_string());
             effect(move || text.set(props.notes.get().to_string()));
             panel().title(props.shift).meta(props.date)

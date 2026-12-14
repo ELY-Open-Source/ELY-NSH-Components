@@ -1,6 +1,6 @@
 //! 0013 TextField: typing and return report the text; an invalid value reaches screen readers.
 
-use ely_base::{TextFieldVariant, text_field};
+use ely_nsh_base::{TextFieldVariant, text_field};
 use nsh_core::prelude::*;
 
 use crate::start;

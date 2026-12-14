@@ -1,6 +1,6 @@
-//! 1671 AppDrawer: every app on the car in a drawer: a search that filters them, and the apps in order. (compose 4ee7e6ac)
+//! 1671 AppDrawer: every app on the car in a drawer: a search that filters them, and the apps in order. (compose eaaaed5c)
 
-use ely_base::{DrawerVariant, ListVariant, StackVariant, drawer, list, search_field, stack};
+use ely_nsh_base::{DrawerVariant, ListVariant, StackVariant, drawer, list, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

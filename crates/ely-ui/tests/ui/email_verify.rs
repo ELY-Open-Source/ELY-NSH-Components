@@ -1,6 +1,6 @@
 //! 1053 EmailVerify: generated from compose; renders and answers its checks.
 
-use ely_saas::{email_verify};
+use ely_nsh_saas::{email_verify};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(email_verify().email("ana@nord.io").on_resend(move || said.set("resend".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(email_verify().email("ana@nord.io").on_resend(move || said.set("resend".into()))))
 }

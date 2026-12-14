@@ -1,6 +1,6 @@
 //! 2417 EligibilityChecker: generated from compose; renders and answers its checks.
 
-use ely_gov::{eligibility_checker};
+use ely_nsh_gov::{eligibility_checker};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(eligibility_checker().questions(vec!["Do you live in the city?".into()]).needed(vec![0]).on_result(move |b: &bool| said.set(format!("result {b}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(eligibility_checker().questions(vec!["Do you live in the city?".into()]).needed(vec![0]).on_result(move |b: &bool| said.set(format!("result {b}").into())))))
 }

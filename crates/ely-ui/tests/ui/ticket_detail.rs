@@ -1,6 +1,6 @@
 //! 1146 TicketDetail: generated from compose; renders and answers its checks.
 
-use ely_saas::{ticket_detail};
+use ely_nsh_saas::{ticket_detail};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1000.0)).child(ticket_detail().subject("Cannot log in").requester(vec!["Ana".into(), "ana@acme.io".into(), "Team".into()]).authors(vec!["Ana".into()]).messages(vec!["Locked out".into()]).times(vec!["09:12".into()]).on_resolve(move || said.set("resolve".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1000.0)).child(ticket_detail().subject("Cannot log in").requester(vec!["Ana".into(), "ana@acme.io".into(), "Team".into()]).authors(vec!["Ana".into()]).messages(vec!["Locked out".into()]).times(vec!["09:12".into()]).on_resolve(move || said.set("resolve".into())))))
 }

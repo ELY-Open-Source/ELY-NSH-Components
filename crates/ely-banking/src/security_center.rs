@@ -1,6 +1,6 @@
-//! 0579 SecurityCenter: an account's security at a glance: a score ring, then each check with its lamp and a key to fix what is off. (compose 49b3b462)
+//! 0579 SecurityCenter: an account's security at a glance: a score ring, then each check with its lamp and a key to fix what is off. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, LedIndicatorVariant, PanelVariant, ProgressRingVariant, Size, StackVariant, button, led_indicator, panel, progress_ring, stack};
+use ely_nsh_base::{ButtonVariant, LedIndicatorVariant, PanelVariant, ProgressRingVariant, Size, StackVariant, button, led_indicator, panel, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,9 +40,9 @@ pub fn SecurityCenter(props: SecurityCenterProps, cx: Scope<SecurityCenterEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let names = ely_base::copy::parts(copy::SE_CHECKS()).into_iter().collect::<Vec<_>>();
+            let names = ely_nsh_base::copy::parts(copy::SE_CHECKS()).into_iter().collect::<Vec<_>>();
             let total = names.len().max(1) as f64;
-            let rows = dynamic(move || stack().variant(StackVariant::Column).children(ely_base::copy::parts(copy::SE_CHECKS()).into_iter().enumerate().map(|(i, name)| {
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(ely_nsh_base::copy::parts(copy::SE_CHECKS()).into_iter().enumerate().map(|(i, name)| {
                 let ok = props.passed.with(|p| p.contains(&(i as u32)));
                 stack().variant(StackVariant::Row)
                     .child(led_indicator().label(name).lit(ok).on(copy::SE_OK()).off(copy::SE_OFF()).variant(LedIndicatorVariant::Signal))

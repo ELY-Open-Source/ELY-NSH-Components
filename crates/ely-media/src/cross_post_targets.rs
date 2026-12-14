@@ -1,6 +1,6 @@
 //! 2031 CrossPostTargets: posting to more places at once: each network as a card with its account and limits, the chosen ones ticked, and the count to post to. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

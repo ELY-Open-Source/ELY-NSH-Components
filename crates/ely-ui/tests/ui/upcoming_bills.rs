@@ -1,6 +1,6 @@
 //! 0482 UpcomingBills: generated from compose; renders and answers its checks.
 
-use ely_banking::{upcoming_bills};
+use ely_nsh_banking::{upcoming_bills};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_banking::copy::register();
-    ely_base::copy::set("banking", copy_overrides()).unwrap();
+    ely_nsh_banking::copy::register();
+    ely_nsh_base::copy::set("banking", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(upcoming_bills().names(vec!["POWER".into()]).dues(vec!["APR 9".into()]).amounts(vec!["$80".into()]).on_pay(move |i: &u32| said.set(format!("pay {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_banking::copy::register(); ely_base::copy::set("banking", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_banking::copy::register(); ely_nsh_base::copy::set("banking", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(upcoming_bills().names(vec!["POWER".into()]).dues(vec!["APR 9".into()]).amounts(vec!["$80".into()]).on_pay(move |i: &u32| said.set(format!("pay {i}").into()))))
 }

@@ -1,6 +1,6 @@
 //! 0268 TerminalView: the clear key reports Clear; a closed link says so.
 
-use ely_base::terminal_view;
+use ely_nsh_base::terminal_view;
 use nsh_core::prelude::*;
 
 use crate::start;

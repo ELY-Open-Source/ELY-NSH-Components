@@ -1,6 +1,6 @@
 //! 1547 SensorList: every sensor in a table: its room, its state and its battery; a row opens the sensor. (compose 7fde77d6)
 
-use ely_base::{DataTableVariant, HeadingVariant, Size, StackVariant, data_table, heading, stack};
+use ely_nsh_base::{DataTableVariant, HeadingVariant, Size, StackVariant, data_table, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn SensorList(props: SensorListProps, cx: Scope<SensorListEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::SL_TITLE()).variant(HeadingVariant::Section)

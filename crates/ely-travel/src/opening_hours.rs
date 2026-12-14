@@ -1,6 +1,6 @@
 //! 1812 OpeningHours: when a place is open: a lamp for open now, each day's hours on leader rules, and today's hours named under them. (compose f117ead0)
 
-use ely_base::{CaptionVariant, DescriptionListVariant, LedIndicatorVariant, StackVariant, caption, description_list, led_indicator, stack};
+use ely_nsh_base::{CaptionVariant, DescriptionListVariant, LedIndicatorVariant, StackVariant, caption, description_list, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn OpeningHours(props: OpeningHoursProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_indicator().label(copy::OH_NOW()).lit(props.open).on(copy::OH_OPEN()).off(copy::OH_CLOSED()).variant(LedIndicatorVariant::Signal)
@@ -48,7 +48,7 @@ pub fn OpeningHours(props: OpeningHoursProps) -> impl IntoElement {
                         .variant(Prop::bind(move || match props.variant.get() { OpeningHoursVariant::Rows => DescriptionListVariant::Rows, OpeningHoursVariant::Cells => DescriptionListVariant::Cells }))
                 )
                 .child(
-                    caption().text(Prop::bind(move || { let d = props.today.get().min(6) as usize; SharedString::from(copy::OH_TODAY().replace("{day}", &ely_base::copy::part(copy::OH_DAYS(), d)).replace("{hours}", &props.hours.with(|h| h.get(d).cloned().unwrap_or_default()))) })).variant(CaptionVariant::Note)
+                    caption().text(Prop::bind(move || { let d = props.today.get().min(6) as usize; SharedString::from(copy::OH_TODAY().replace("{day}", &ely_nsh_base::copy::part(copy::OH_DAYS(), d)).replace("{hours}", &props.hours.with(|h| h.get(d).cloned().unwrap_or_default()))) })).variant(CaptionVariant::Note)
                 )
         })
     })

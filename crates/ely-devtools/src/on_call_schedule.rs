@@ -1,6 +1,6 @@
-//! 1208 OnCallSchedule: who is on call: the person on call now with their rotation, shifts this week and keys to message or page them, over the week's shifts. (compose e899d93e)
+//! 1208 OnCallSchedule: who is on call: the person on call now with their rotation, shifts this week and keys to message or page them, over the week's shifts. (compose 849b3d11)
 
-use ely_base::{StackVariant, UserCardVariant, WeekViewVariant, stack, user_card, week_view};
+use ely_nsh_base::{StackVariant, UserCardVariant, WeekViewVariant, stack, user_card, week_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn OnCallSchedule(props: OnCallScheduleProps, cx: Scope<OnCallScheduleEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     user_card().name(props.current).bio(props.rotation).src("").stats(split(copy::OC_STATS())).labels(split(copy::OC_WORDS())).presence(0).variant(UserCardVariant::Card)

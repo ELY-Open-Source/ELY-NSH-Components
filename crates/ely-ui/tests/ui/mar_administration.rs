@@ -1,6 +1,6 @@
 //! 0902 MarAdministration: generated from compose; renders and answers its checks.
 
-use ely_medical::{MarAdministrationEvent, mar_administration};
+use ely_nsh_medical::{MarAdministrationEvent, mar_administration};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(mar_administration().rows(vec![vec!["08:00".into(), "Metoprolol".into(), "25 mg".into(), "PO".into()]]).on_record(move |e: &MarAdministrationEvent| { let MarAdministrationEvent::Record(i, k) = e; said.set(format!("record {i} {k}").into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(mar_administration().rows(vec![vec!["08:00".into(), "Metoprolol".into(), "25 mg".into(), "PO".into()]]).on_record(move |e: &MarAdministrationEvent| { let MarAdministrationEvent::Record(i, k) = e; said.set(format!("record {i} {k}").into()) })))
 }

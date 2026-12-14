@@ -1,6 +1,6 @@
 //! 0902 MarAdministration: the medication administration record for a shift: each scheduled dose with time, medicine, dose, route and status, a row picked and marked given, held or refused, and the counts of each. (compose 3d84b62d)
 
-use ely_base::{DataTableVariant, StackVariant, button_group, data_table, kpi_strip, stack};
+use ely_nsh_base::{DataTableVariant, StackVariant, button_group, data_table, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn MarAdministration(props: MarAdministrationProps, cx: Scope<MarAdministrat
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let marks = signal(Vec::<Option<u32>>::new());
             effect(move || marks.set(vec![None; props.rows.with(|r| r.len())]));
             let at = signal(None::<u32>);

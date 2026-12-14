@@ -1,6 +1,6 @@
-//! 0481 MonthlyCashflow: money in against money out by month as bars, the period's totals and net in a strip above. (compose 49b3b462)
+//! 0481 MonthlyCashflow: money in against money out by month as bars, the period's totals and net in a strip above. (compose 4b766c6f)
 
-use ely_base::{BarChartVariant, KpiStripVariant, StackVariant, bar_chart, kpi_strip, stack};
+use ely_nsh_base::{BarChartVariant, KpiStripVariant, StackVariant, bar_chart, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn MonthlyCashflow(props: MonthlyCashflowProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let totals = move || {
                 let (i, o) = (props.inflow.with(|v| v.iter().sum::<f64>()), props.outflow.with(|v| v.iter().sum::<f64>()));
                 [i, o, i - o].iter().map(|v| SharedString::from(format!("{v:.2} {}", props.currency.get()))).collect::<Vec<_>>()

@@ -1,6 +1,6 @@
-//! 1094 DomainVerification: proving a company owns its email domain: the domain, the TXT record to add at its DNS host with a copy key, the check's state, and a key to check now. (compose 293114a8)
+//! 1094 DomainVerification: proving a company owns its email domain: the domain, the TXT record to add at its DNS host with a copy key, the check's state, and a key to check now. (compose 3f0af7ff)
 
-use ely_base::{BadgeVariant, CodeBlockVariant, DescriptionListVariant, HeadingVariant, LoadingButtonVariant, Size, StackVariant, TextVariant, badge, code_block, description_list, heading, loading_button, stack, text};
+use ely_nsh_base::{BadgeVariant, CodeBlockVariant, DescriptionListVariant, HeadingVariant, LoadingButtonVariant, Size, StackVariant, TextVariant, badge, code_block, description_list, heading, loading_button, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn DomainVerification(props: DomainVerificationProps, cx: Scope<DomainVerifi
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)
@@ -53,7 +53,7 @@ pub fn DomainVerification(props: DomainVerificationProps, cx: Scope<DomainVerifi
                             heading().text(props.domain).variant(HeadingVariant::Section)
                         )
                         .child(
-                            badge().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::DV_STATES()).into_iter().nth(props.state.get() as usize).unwrap_or_default())))
+                            badge().label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::DV_STATES()).into_iter().nth(props.state.get() as usize).unwrap_or_default())))
                                 .variant(Prop::bind(move || match props.state.get() { 2 => BadgeVariant::Accent, 3 => BadgeVariant::Live, _ => BadgeVariant::Outline })).size(Size::Small)
                         )
                 )

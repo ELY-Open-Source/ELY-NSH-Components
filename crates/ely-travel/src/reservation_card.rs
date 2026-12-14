@@ -1,6 +1,6 @@
 //! 1827 ReservationCard: one booking: its name and state, the confirmation code with a copy key, the dates and guests, and keys to manage or cancel. (compose f117ead0)
 
-use ely_base::{BadgeVariant, ButtonGroupVariant, CodeVariant, CopyButtonVariant, DescriptionListVariant, PanelVariant, StackVariant, badge, button_group, code, copy_button, description_list, panel, stack};
+use ely_nsh_base::{BadgeVariant, ButtonGroupVariant, CodeVariant, CopyButtonVariant, DescriptionListVariant, PanelVariant, StackVariant, badge, button_group, code, copy_button, description_list, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,12 +49,12 @@ pub fn ReservationCard(props: ReservationCardProps, cx: Scope<ReservationCardEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.title).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Row)
                         .child(
-                            badge().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::RV_STATES()).into_iter().nth(props.status.get().min(2) as usize).unwrap_or_default()))).variant(Prop::bind(move || [BadgeVariant::Accent, BadgeVariant::Outline, BadgeVariant::Ink][props.status.get().min(2) as usize]))
+                            badge().label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::RV_STATES()).into_iter().nth(props.status.get().min(2) as usize).unwrap_or_default()))).variant(Prop::bind(move || [BadgeVariant::Accent, BadgeVariant::Outline, BadgeVariant::Ink][props.status.get().min(2) as usize]))
                         )
                         .child(
                             code().text(props.code).variant(CodeVariant::Ink)

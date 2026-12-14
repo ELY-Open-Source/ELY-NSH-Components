@@ -1,6 +1,6 @@
-//! 2585 ModelCard: one model: its name and version, what it is for, its strengths on a radar, its limits and prices, and a key to try it. (compose 1f3dca38)
+//! 2585 ModelCard: one model: its name and version, what it is for, its strengths on a radar, its limits and prices, and a key to try it. (compose 56501100)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, HeadingVariant, RadarChartVariant, StackVariant, TextVariant, button, description_list, heading, radar_chart, stack, text};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, HeadingVariant, RadarChartVariant, StackVariant, TextVariant, button, description_list, heading, radar_chart, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ModelCard(props: ModelCardProps, cx: Scope<ModelCardEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.name).index(props.version).variant(HeadingVariant::Title)

@@ -1,6 +1,6 @@
 //! 2023 AudienceRetention: how long viewers stay: the share still watching across the video as a trace against the channel's usual, with the average view length. (compose 91068e5b)
 
-use ely_base::{BadgeVariant, HeadingVariant, LineChartVariant, Size, StackVariant, badge, heading, line_chart, stack};
+use ely_nsh_base::{BadgeVariant, HeadingVariant, LineChartVariant, Size, StackVariant, badge, heading, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn AudienceRetention(props: AudienceRetentionProps, cx: Scope<AudienceRetent
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

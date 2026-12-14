@@ -1,6 +1,6 @@
-//! 0600 ReviewList: reviews as cards, each with its author, date, text and stars on a lamp bar, sorted newest, highest or lowest on a strip, more loaded at the foot. (compose 797630f8)
+//! 0600 ReviewList: reviews as cards, each with its author, date, text and stars on a lamp bar, sorted newest, highest or lowest on a strip, more loaded at the foot. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CardVariant, Size, StackVariant, button, card, led_bar, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CardVariant, Size, StackVariant, button, card, led_bar, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ReviewList(props: ReviewListProps, cx: Scope<ReviewListEvent>) -> impl In
         copy::track();
         untracked(|| {
             let order = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let sorted = move || {
                 let mut idx: Vec<usize> = (0..props.authors.with(|a| a.len())).collect();
                 let stars = props.stars.get();

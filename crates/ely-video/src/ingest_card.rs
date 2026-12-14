@@ -1,6 +1,6 @@
 //! 1430 IngestCard: a camera card to offload: the card with its fill, what is on it, a box to verify checksums, and a key to offload. (compose dd463052)
 
-use ely_base::{ButtonVariant, CardVariant, ProgressBarVariant, Size, button, card, checkbox, description_list, progress_bar};
+use ely_nsh_base::{ButtonVariant, CardVariant, ProgressBarVariant, Size, button, card, checkbox, description_list, progress_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn IngestCard(props: IngestCardProps, cx: Scope<IngestCardEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.card).meta(copy::IC_META()).variant(Prop::bind(move || match props.variant.get() { IngestCardVariant::Outline => CardVariant::Outline, IngestCardVariant::Rail => CardVariant::Rail }))
                 .child(
                     progress_bar().label(copy::IC_USED()).value(props.used).format(copy::IC_PERCENT()).variant(ProgressBarVariant::Cells).size(Size::Small)

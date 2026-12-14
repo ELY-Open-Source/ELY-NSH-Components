@@ -1,6 +1,6 @@
 //! 0257 CodeEditor: the copy key reports Copy and stamps the copied word.
 
-use ely_base::code_editor;
+use ely_nsh_base::code_editor;
 use nsh_core::prelude::*;
 
 use crate::start;

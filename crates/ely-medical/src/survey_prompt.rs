@@ -1,6 +1,6 @@
 //! 0835 SurveyPrompt: a short satisfaction survey after a visit: a star score, a comment asked for when the score is low, and keys to send or not now. (compose 3d84b62d)
 
-use ely_base::{PanelVariant, RatingVariant, Size, TextAreaVariant, button_group, panel, rating, stack, text_area};
+use ely_nsh_base::{PanelVariant, RatingVariant, Size, TextAreaVariant, button_group, panel, rating, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn SurveyPrompt(props: SurveyPromptProps, cx: Scope<SurveyPromptEvent>) -> i
         untracked(|| {
             let score = signal(0u32);
             let comment = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ask = dynamic(move || if score.get() == 0 || score.get() > 3 { stack().into_element() } else {
                 text_area().label(copy::SP_COMMENT()).placeholder(copy::SP_COMMENT_HINT()).max(500).variant(TextAreaVariant::Grow).on_change(move |v: &String| comment.set(v.clone())).into_element()
             });

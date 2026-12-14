@@ -1,6 +1,6 @@
-//! 1381 StemExport: exporting each part of the song as its own file: the stems to include, the format, the progress, and the export key. (compose b2360637)
+//! 1381 StemExport: exporting each part of the song as its own file: the stems to include, the format, the progress, and the export key. (compose 39f40aa2)
 
-use ely_base::{CheckboxGroupVariant, LoadingButtonVariant, ProgressBarVariant, Size, StackVariant, checkbox_group, loading_button, progress_bar, segmented_control, stack};
+use ely_nsh_base::{CheckboxGroupVariant, LoadingButtonVariant, ProgressBarVariant, Size, StackVariant, checkbox_group, loading_button, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

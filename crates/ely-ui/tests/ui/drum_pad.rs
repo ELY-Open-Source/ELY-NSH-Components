@@ -1,6 +1,6 @@
 //! 0313 DrumPad: a press hits the pad; a number key hits its pad.
 
-use ely_base::drum_pad;
+use ely_nsh_base::drum_pad;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -14,7 +14,7 @@ fn Probe() -> impl IntoElement {
             drum_pad()
                 .pads(vec!["kick".into(), "snare".into()])
                 .labels(vec!["vel {value}".into(), String::new().into()])
-                .on_hit(move |ely_base::DrumPadEvent::Hit(p, _): &ely_base::DrumPadEvent| said.set(format!("hit {p}"))),
+                .on_hit(move |ely_nsh_base::DrumPadEvent::Hit(p, _): &ely_nsh_base::DrumPadEvent| said.set(format!("hit {p}"))),
         )
 }
 

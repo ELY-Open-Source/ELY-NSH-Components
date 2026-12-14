@@ -1,6 +1,6 @@
 //! 0847 WaitingRoomScreen: the screen in a waiting room: the numbers just called scrolling on a dot display with their rooms, and the queue as a table of number, room and state. (compose 3d84b62d)
 
-use ely_base::{DataTableVariant, DotMatrixDisplayVariant, Size, StackVariant, data_table, dot_matrix_display, stack};
+use ely_nsh_base::{DataTableVariant, DotMatrixDisplayVariant, Size, StackVariant, data_table, dot_matrix_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn WaitingRoomScreen(props: WaitingRoomScreenProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     dot_matrix_display().label(copy::WR_CALLED()).messages(props.calls).value(0).size(props.size)

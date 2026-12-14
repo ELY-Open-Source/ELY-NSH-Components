@@ -1,6 +1,6 @@
 //! 2516 ElderlyCare: asking for elderly care: the service, a day on the calendar, the hotline, and a request key. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, RadioGroupVariant, Size, StackVariant, button, calendar, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, RadioGroupVariant, Size, StackVariant, button, calendar, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ElderlyCare(props: ElderlyCareProps, cx: Scope<ElderlyCareEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let service = signal(0u32);
             let day = signal(SharedString::default());
             stack().variant(StackVariant::Column)

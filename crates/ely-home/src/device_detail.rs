@@ -1,6 +1,6 @@
 //! 1600 DeviceDetail: one device's facts: its model, firmware, address, protocol and when it was added, with keys to rename, move or remove it. (compose 7fde77d6)
 
-use ely_base::{ButtonGroupVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, button_group, description_list, heading, stack};
+use ely_nsh_base::{ButtonGroupVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, button_group, description_list, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn DeviceDetail(props: DeviceDetailProps, cx: Scope<DeviceDetailEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.name).variant(HeadingVariant::Title)

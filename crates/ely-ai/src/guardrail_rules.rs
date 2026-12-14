@@ -1,6 +1,6 @@
-//! 2626 GuardrailRules: the guardrails on an agent: each rule to turn on with what it checks, what happens when one trips, and a key to add a rule. (compose 1f3dca38)
+//! 2626 GuardrailRules: the guardrails on an agent: each rule to turn on with what it checks, what happens when one trips, and a key to add a rule. (compose 56501100)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn GuardrailRules(props: GuardrailRulesProps, cx: Scope<GuardrailRulesEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     checkbox_group().label(copy::GR_TITLE()).items(props.rules).hints(props.notes).value(props.enabled)

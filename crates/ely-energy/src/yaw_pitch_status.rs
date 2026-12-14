@@ -1,6 +1,6 @@
 //! 2333 YawPitchStatus: yaw and pitch: a knob to set the nacelle's heading, a lamp while it is misaligned with the wind, and each blade's pitch on a dial. (compose df1b3680)
 
-use ely_base::{KnobVariant, LedIndicatorVariant, Size, StackVariant, analog_gauge, knob, led_indicator, stack};
+use ely_nsh_base::{KnobVariant, LedIndicatorVariant, Size, StackVariant, analog_gauge, knob, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn YawPitchStatus(props: YawPitchStatusProps, cx: Scope<YawPitchStatusEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let off = move || { let d = (props.yaw.get() - props.wind.get()).rem_euclid(360.0); d.min(360.0 - d) > 8.0 };
             let blades = dynamic(move || stack().variant(StackVariant::Row).children(split(copy::YP_BLADES()).into_iter().enumerate().map(move |(i, b)|
               analog_gauge().label(b).value(props.pitch.with(|p| p.get(i).copied().unwrap_or(0.0))).min(-5.0).max(90.0).labels(split(copy::YP_GAUGE())).size(Size::Small).into_element()).collect::<Vec<_>>()));

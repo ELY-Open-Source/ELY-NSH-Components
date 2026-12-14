@@ -1,6 +1,6 @@
-//! 1325 ArpPattern: an arpeggiator: mode, rate, octaves, gate and latch on its panel, and a keyboard to hold the notes it plays. (compose b2360637)
+//! 1325 ArpPattern: an arpeggiator: mode, rate, octaves, gate and latch on its panel, and a keyboard to hold the notes it plays. (compose 39f40aa2)
 
-use ely_base::{ArpeggiatorPanelVariant, Size, StackVariant, TextVariant, arpeggiator_panel, keyboard, stack, text};
+use ely_nsh_base::{ArpeggiatorPanelVariant, Size, StackVariant, TextVariant, arpeggiator_panel, keyboard, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn ArpPattern(props: ArpPatternProps, cx: Scope<ArpPatternEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let held = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

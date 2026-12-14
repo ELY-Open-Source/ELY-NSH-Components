@@ -1,6 +1,6 @@
-//! 0969 AssignmentCard: one piece of homework: its title and course, the brief, points and kind as facts, its state on a tag, the time left to the deadline, and a key to open it. (compose 9e9aacf1)
+//! 0969 AssignmentCard: one piece of homework: its title and course, the brief, points and kind as facts, its state on a tag, the time left to the deadline, and a key to open it. (compose 0ca0a536)
 
-use ely_base::{CardVariant, CountdownVariant, DescriptionListVariant, Size, StackVariant, TagVariant, card, countdown, description_list, stack, tag};
+use ely_nsh_base::{CardVariant, CountdownVariant, DescriptionListVariant, Size, StackVariant, TagVariant, card, countdown, description_list, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn AssignmentCard(props: AssignmentCardProps, cx: Scope<AssignmentCardEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.title).body(props.brief).meta(props.course).action(copy::AC_OPEN())
                 .variant(Prop::bind(move || match props.variant.get() { AssignmentCardVariant::Outline => CardVariant::Outline, AssignmentCardVariant::Ink => CardVariant::Ink, AssignmentCardVariant::Rail => CardVariant::Rail }))
                 .on_action(move || cx.emit(AssignmentCardEvent::Open))

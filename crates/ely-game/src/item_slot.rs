@@ -1,6 +1,6 @@
 //! 2110 ItemSlot: one slot: the item's picture in a frame, its stack count, its rarity, and an empty slot waiting to be filled. (compose d6285785)
 
-use ely_base::{ButtonVariant, EmptyStateVariant, FrameVariant, ImageVariant, Size, StackVariant, button, empty_state, frame, image, label, stack};
+use ely_nsh_base::{ButtonVariant, EmptyStateVariant, FrameVariant, ImageVariant, Size, StackVariant, button, empty_state, frame, image, label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ItemSlot(props: ItemSlotProps, cx: Scope<ItemSlotEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let tier = move || SharedString::from(ely_base::copy::parts(copy::IS_TIERS()).into_iter().nth(props.rarity.get() as usize).unwrap_or_default());
+            let tier = move || SharedString::from(ely_nsh_base::copy::parts(copy::IS_TIERS()).into_iter().nth(props.rarity.get() as usize).unwrap_or_default());
             let inside = dynamic(move || if props.name.with(|n| n.is_empty()) {
               empty_state().title(copy::IS_EMPTY()).body(copy::IS_EMPTY_HINT()).variant(EmptyStateVariant::Inline).into_element()
             } else {

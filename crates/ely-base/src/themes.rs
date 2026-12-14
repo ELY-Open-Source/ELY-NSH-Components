@@ -11,16 +11,16 @@ pub(crate) struct ThemeFile {
 
 /// The ten themes, in order.
 pub(crate) const THEMES: &[ThemeFile] = &[
-    ThemeFile { id: "orthographic", name: "ORTHOGRAPHIC", zh: "正交工业", hue: 16.0, json: include_str!("../../../themes/orthographic.json") },
-    ThemeFile { id: "amber", name: "AMBER", zh: "琥珀", hue: 52.0, json: include_str!("../../../themes/amber.json") },
-    ThemeFile { id: "volt", name: "VOLT", zh: "伏特绿", hue: 88.0, json: include_str!("../../../themes/volt.json") },
-    ThemeFile { id: "phosphor", name: "PHOSPHOR", zh: "荧光绿", hue: 124.0, json: include_str!("../../../themes/phosphor.json") },
-    ThemeFile { id: "verdigris", name: "VERDIGRIS", zh: "铜绿", hue: 160.0, json: include_str!("../../../themes/verdigris.json") },
-    ThemeFile { id: "cyanotype", name: "CYANOTYPE", zh: "蓝晒", hue: 196.0, json: include_str!("../../../themes/cyanotype.json") },
-    ThemeFile { id: "cobalt", name: "COBALT", zh: "钴蓝", hue: 232.0, json: include_str!("../../../themes/cobalt.json") },
-    ThemeFile { id: "ultraviolet", name: "ULTRAVIOLET", zh: "紫外", hue: 268.0, json: include_str!("../../../themes/ultraviolet.json") },
-    ThemeFile { id: "magenta", name: "MAGENTA", zh: "品红", hue: 304.0, json: include_str!("../../../themes/magenta.json") },
-    ThemeFile { id: "carmine", name: "CARMINE", zh: "胭脂红", hue: 340.0, json: include_str!("../../../themes/carmine.json") },
+    ThemeFile { id: "orthographic", name: "ORTHOGRAPHIC", zh: "正交工业", hue: 16.0, json: include_str!("../themes/orthographic.json") },
+    ThemeFile { id: "amber", name: "AMBER", zh: "琥珀", hue: 52.0, json: include_str!("../themes/amber.json") },
+    ThemeFile { id: "volt", name: "VOLT", zh: "伏特绿", hue: 88.0, json: include_str!("../themes/volt.json") },
+    ThemeFile { id: "phosphor", name: "PHOSPHOR", zh: "荧光绿", hue: 124.0, json: include_str!("../themes/phosphor.json") },
+    ThemeFile { id: "verdigris", name: "VERDIGRIS", zh: "铜绿", hue: 160.0, json: include_str!("../themes/verdigris.json") },
+    ThemeFile { id: "cyanotype", name: "CYANOTYPE", zh: "蓝晒", hue: 196.0, json: include_str!("../themes/cyanotype.json") },
+    ThemeFile { id: "cobalt", name: "COBALT", zh: "钴蓝", hue: 232.0, json: include_str!("../themes/cobalt.json") },
+    ThemeFile { id: "ultraviolet", name: "ULTRAVIOLET", zh: "紫外", hue: 268.0, json: include_str!("../themes/ultraviolet.json") },
+    ThemeFile { id: "magenta", name: "MAGENTA", zh: "品红", hue: 304.0, json: include_str!("../themes/magenta.json") },
+    ThemeFile { id: "carmine", name: "CARMINE", zh: "胭脂红", hue: 340.0, json: include_str!("../themes/carmine.json") },
 ];
 
 /// The text contrast pairs (foreground, background) and their minimum.

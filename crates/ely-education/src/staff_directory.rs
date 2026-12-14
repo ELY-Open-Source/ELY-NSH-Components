@@ -1,6 +1,6 @@
-//! 1018 StaffDirectory: finding a member of staff: a search, a filter by department, the staff with role and room, and the one chosen on a card with keys to message or call. (compose 9e9aacf1)
+//! 1018 StaffDirectory: finding a member of staff: a search, a filter by department, the staff with role and room, and the one chosen on a card with keys to message or call. (compose 0ca0a536)
 
-use ely_base::{Size, StackVariant, UserCardVariant, list, search_field, segmented_control, stack, user_card};
+use ely_nsh_base::{Size, StackVariant, UserCardVariant, list, search_field, segmented_control, stack, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn StaffDirectory(props: StaffDirectoryProps, cx: Scope<StaffDirectoryEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let dept = signal(0u32);
             let at = signal(None::<usize>);

@@ -1,6 +1,6 @@
 //! 2238 AndonBoard: the andon board: a scrolling message line, and each station with its call state lit — fine, help, material or stop. (compose 0b56c0d9)
 
-use ely_base::{CaptionVariant, DotMatrixDisplayVariant, StackVariant, StatusDotVariant, caption, dot_matrix_display, stack, status_dot};
+use ely_nsh_base::{CaptionVariant, DotMatrixDisplayVariant, StackVariant, StatusDotVariant, caption, dot_matrix_display, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn AndonBoard(props: AndonBoardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     dot_matrix_display().label(copy::AB_TITLE()).messages(props.messages)

@@ -1,6 +1,6 @@
 //! 0249 UploadProgress: the head counts finished files and the whole share; failed files retry, open ones cancel.
 
-use ely_base::{UploadProgressVariant, upload_progress};
+use ely_nsh_base::{UploadProgressVariant, upload_progress};
 use nsh_core::prelude::*;
 
 use crate::start;

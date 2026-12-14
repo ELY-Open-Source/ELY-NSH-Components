@@ -1,6 +1,6 @@
-//! 1228 MigrationList: the schema's migrations: how many are pending, keys to run them or roll back the last, and every migration with its version, name, when it ran and its state. (compose e899d93e)
+//! 1228 MigrationList: the schema's migrations: how many are pending, keys to run them or roll back the last, and every migration with its version, name, when it ran and its state. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, DataTableVariant, Size, StackVariant, badge, button_group, data_table, stack};
+use ely_nsh_base::{BadgeVariant, DataTableVariant, Size, StackVariant, badge, button_group, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,10 +49,10 @@ pub fn MigrationList(props: MigrationListProps, cx: Scope<MigrationListEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pending = move || props.applied.with(|a| props.versions.with(|v| (0..v.len()).filter(|i| a.get(*i).is_none_or(|x| x.is_empty())).count()));
             let rows = move || props.versions.with(|v| props.names.with(|n| props.applied.with(|a| (0..v.len()).map(|i| { let at = a.get(i).cloned().unwrap_or_default();
-                vec![v[i].clone(), n.get(i).cloned().unwrap_or_default(), at.clone(), SharedString::from(ely_base::copy::parts(copy::MG_STATES()).into_iter().nth(at.is_empty() as usize).unwrap_or_default())] }).collect::<Vec<_>>())));
+                vec![v[i].clone(), n.get(i).cloned().unwrap_or_default(), at.clone(), SharedString::from(ely_nsh_base::copy::parts(copy::MG_STATES()).into_iter().nth(at.is_empty() as usize).unwrap_or_default())] }).collect::<Vec<_>>())));
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

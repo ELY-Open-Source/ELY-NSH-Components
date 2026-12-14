@@ -1,6 +1,6 @@
 //! 2116 LootWindow: what a fallen foe or chest dropped: the items with their rarity to tick, a key to take the ticked ones and one to take everything. (compose d6285785)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, PanelVariant, StackVariant, button, checkbox_group, panel, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, PanelVariant, StackVariant, button, checkbox_group, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

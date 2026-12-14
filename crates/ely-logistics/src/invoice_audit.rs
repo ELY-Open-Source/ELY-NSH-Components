@@ -1,6 +1,6 @@
 //! 0803 InvoiceAudit: an invoice checked against the contract: billed and contracted per charge with the difference, the overcharge totalled and called out, approved or disputed. (compose ad5a89da)
 
-use ely_base::{ButtonGroupVariant, CalloutVariant, DataTableVariant, PanelVariant, Size, button_group, callout, data_table, panel, stack};
+use ely_nsh_base::{ButtonGroupVariant, CalloutVariant, DataTableVariant, PanelVariant, Size, button_group, callout, data_table, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn InvoiceAudit(props: InvoiceAuditProps, cx: Scope<InvoiceAuditEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let get = |v: &Vec<f64>, i: usize| v.get(i).copied().unwrap_or_default();
             let over = move || props.billed.with(|b| props.contracted.with(|c| (0..b.len()).map(|i| (get(b, i) - get(c, i)).max(0.0)).sum::<f64>()));
             let rows = move || props.charges.with(|n| props.billed.with(|b| props.contracted.with(|c| n.iter().enumerate().map(|(i, name)|

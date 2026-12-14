@@ -1,6 +1,6 @@
 //! 1507 FanSpeed: a fan: the speed on a stepped knob, and a chip to swing it side to side. (compose 7fde77d6)
 
-use ely_base::{Size, StackVariant, SteppedKnobVariant, ToggleChipVariant, stack, stepped_knob, toggle_chip};
+use ely_nsh_base::{Size, StackVariant, SteppedKnobVariant, ToggleChipVariant, stack, stepped_knob, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn FanSpeed(props: FanSpeedProps, cx: Scope<FanSpeedEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     stepped_knob().label(copy::FS_LABEL()).positions(split(copy::FS_SPEEDS())).value(props.speed)

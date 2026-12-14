@@ -1,6 +1,6 @@
 //! 0248 FileCard: the sheet stamps the extension; the card opens, its keys download and remove.
 
-use ely_base::{FileCardVariant, file_card};
+use ely_nsh_base::{FileCardVariant, file_card};
 use nsh_core::prelude::*;
 
 use crate::start;

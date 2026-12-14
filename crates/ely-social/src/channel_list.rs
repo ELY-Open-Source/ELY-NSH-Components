@@ -1,6 +1,6 @@
 //! 1903 ChannelList: a server's channels in folding categories down the side, the open one marked, the unread count at the foot and a key to make a channel. (compose 514165b9)
 
-use ely_base::{ButtonVariant, SideBarVariant, Size, StackVariant, button, side_bar, stack};
+use ely_nsh_base::{ButtonVariant, SideBarVariant, Size, StackVariant, button, side_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ChannelList(props: ChannelListProps, cx: Scope<ChannelListEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     side_bar().label(copy::CN_LABEL()).sections(props.categories).members(props.members).current(props.current).toggle(split(copy::CN_FOLD()))

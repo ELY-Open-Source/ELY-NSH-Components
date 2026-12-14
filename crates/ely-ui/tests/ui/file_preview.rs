@@ -1,6 +1,6 @@
 //! 0251 FilePreview: text prints under its line numbers; a file of no known kind shows the plate; the key downloads.
 
-use ely_base::{FilePreviewVariant, file_preview};
+use ely_nsh_base::{FilePreviewVariant, file_preview};
 use nsh_core::prelude::*;
 
 use crate::start;

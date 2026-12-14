@@ -1,6 +1,6 @@
 //! 1788 FareCalendar: when it is cheapest to fly: a month to pick the day on, the fare each day as bars under it, and the lowest fare named. (compose f117ead0)
 
-use ely_base::{CalendarVariant, SparklineVariant, StackVariant, TextVariant, calendar, sparkline, stack, text};
+use ely_nsh_base::{CalendarVariant, SparklineVariant, StackVariant, TextVariant, calendar, sparkline, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn FareCalendar(props: FareCalendarProps, cx: Scope<FareCalendarEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     calendar().label(copy::FL_LABEL()).value(props.date).controls(split(copy::FL_CONTROLS())).weekdays(split(copy::FL_WEEKDAYS())).months(split(copy::FL_MONTHS()))

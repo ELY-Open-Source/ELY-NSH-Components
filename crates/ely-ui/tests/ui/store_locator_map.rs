@@ -1,6 +1,6 @@
 //! 0622 StoreLocatorMap: generated from compose; renders and answers its checks.
 
-use ely_commerce::{store_locator_map};
+use ely_nsh_commerce::{store_locator_map};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(store_locator_map().names(vec!["PIER 4".into()]).points(vec![vec![3.0, 4.0]]).hours(vec!["9-21".into()]).addresses(vec!["4 PIER RD".into()]).on_pick(move |i: &u32| said.set(format!("pick {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(store_locator_map().names(vec!["PIER 4".into()]).points(vec![vec![3.0, 4.0]]).hours(vec!["9-21".into()]).addresses(vec!["4 PIER RD".into()]).on_pick(move |i: &u32| said.set(format!("pick {i}").into()))))
 }

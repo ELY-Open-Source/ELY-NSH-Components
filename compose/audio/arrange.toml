@@ -62,7 +62,7 @@ stack().variant(StackVariant::Row)
   keys
   knob().label(copy::TH_VOLUME).value(props.volume).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(TrackHeaderEvent::Volume(*v)))
 '''
-probe = 'scroll().h(px(1200.0)).child(track_header().name("Drums").volume(0.8).on_key(move |e: &ely_audio::TrackHeaderEvent| { if let ely_audio::TrackHeaderEvent::Key(k, on) = e { said.set(format!("key {k} {on}").into()) } }))'
+probe = 'scroll().h(px(1200.0)).child(track_header().name("Drums").volume(0.8).on_key(move |e: &ely_nsh_audio::TrackHeaderEvent| { if let ely_nsh_audio::TrackHeaderEvent::Key(k, on) = e { said.set(format!("key {k} {on}").into()) } }))'
 checks = ["shows text:DRUMS", "press text:@^TH_KEYS#1", "shows text:said:key 1 true"]
 demo = '''
 <TrackHeader name={sample.song_tracks[0]} volume={0.8} playing />
@@ -317,7 +317,7 @@ stack().variant(StackVariant::Column)
     .on_change(move |e: &LoopBraceEvent| { let LoopBraceEvent::Change(a, b) = e; span.set((*a, *b)); cx.emit(LoopRegionEvent::Change(*a, *b)) })
   button_group().label(copy::LR_RESIZE).items(split(copy::LR_KEYS)).size(Size::Small).on_press(move |k: &u32| resize(*k))
 '''
-probe = 'scroll().h(px(1200.0)).child(loop_region().start(4).end(12).total(32).on_change(move |e: &ely_audio::LoopRegionEvent| { if let ely_audio::LoopRegionEvent::Change(a, b) = e { said.set(format!("loop {a} {b}").into()) } }))'
+probe = 'scroll().h(px(1200.0)).child(loop_region().start(4).end(12).total(32).on_change(move |e: &ely_nsh_audio::LoopRegionEvent| { if let ely_nsh_audio::LoopRegionEvent::Change(a, b) = e { said.set(format!("loop {a} {b}").into()) } }))'
 checks = ["press text:@^LR_KEYS#0", "shows text:said:loop 4 8"]
 demo = '''
 <LoopRegion start={8} end={16} total={32} checked />

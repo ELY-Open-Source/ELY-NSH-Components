@@ -1,6 +1,6 @@
 //! 0840 AppointmentConfirm: the last look before booking: doctor, time, place and reason set out, a reason line to add, a switch for a reminder, and keys to confirm or go back. (compose 3d84b62d)
 
-use ely_base::{ButtonGroupVariant, DescriptionListVariant, PanelVariant, button_group, description_list, panel, switch, text_field};
+use ely_nsh_base::{ButtonGroupVariant, DescriptionListVariant, PanelVariant, button_group, description_list, panel, switch, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn AppointmentConfirm(props: AppointmentConfirmProps, cx: Scope<AppointmentC
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let reason = signal(String::new());
             let remind = signal(true);
             panel().title(copy::AC_TITLE()).variant(PanelVariant::Ruled)

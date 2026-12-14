@@ -1,6 +1,6 @@
-//! 1079 CohortTable: retention by cohort: the share of each signup cohort still active period by period as shaded cells, measured by users or revenue, with the average after the first period. (compose 293114a8)
+//! 1079 CohortTable: retention by cohort: the share of each signup cohort still active period by period as shaded cells, measured by users or revenue, with the average after the first period. (compose 3f0af7ff)
 
-use ely_base::{HeatmapVariant, Size, StackVariant, heatmap, kpi_strip, segmented_control, stack};
+use ely_nsh_base::{HeatmapVariant, Size, StackVariant, heatmap, kpi_strip, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn CohortTable(props: CohortTableProps, cx: Scope<CohortTableEvent>) -> impl
         copy::track();
         untracked(|| {
             let metric = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let grid = move || if metric.get() == 0 { props.users.get() } else { props.revenue.get() };
             let mean = move || { let g = grid(); let v = g.iter().filter_map(|r| r.get(1).copied()).collect::<Vec<_>>(); if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 } };
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
 //! 2328 CurtailmentLog: curtailment: the energy lost in total, and each curtailment with when, how long, the energy lost and why, each to open. (compose df1b3680)
 
-use ely_base::{DataTableVariant, NumberDisplayVariant, StackVariant, data_table, number_display, stack};
+use ely_nsh_base::{DataTableVariant, NumberDisplayVariant, StackVariant, data_table, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CurtailmentLog(props: CurtailmentLogProps, cx: Scope<CurtailmentLogEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             let rows = move || props.times.with(|t| t.iter().enumerate().map(|(i, x)| vec![x.clone(), props.durations.with(|d| cell(d, i)),
               SharedString::from(format!("{:.1}", props.lost.with(|l| l.get(i).copied().unwrap_or(0.0)))), props.reasons.with(|r| cell(r, i))]).collect::<Vec<_>>());

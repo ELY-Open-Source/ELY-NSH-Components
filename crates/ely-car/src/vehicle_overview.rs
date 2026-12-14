@@ -1,6 +1,6 @@
-//! 1710 VehicleOverview: the car at a glance in the app: its picture, the charge, range and odometer in a strip, and whether it is locked, cooled or guarded. (compose 4ee7e6ac)
+//! 1710 VehicleOverview: the car at a glance in the app: its picture, the charge, range and odometer in a strip, and whether it is locked, cooled or guarded. (compose eaaaed5c)
 
-use ely_base::{ImageVariant, KpiStripVariant, StackVariant, StatusBarVariant, image, kpi_strip, stack, status_bar};
+use ely_nsh_base::{ImageVariant, KpiStripVariant, StackVariant, StatusBarVariant, image, kpi_strip, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn VehicleOverview(props: VehicleOverviewProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     image().src(props.src).alt(props.name).caption(props.name).fallback(copy::VO_NO_PICTURE()).ratio(1.78)

@@ -1,6 +1,6 @@
 //! 2467 DrillSchedule: the drill schedule: planned drills by day with their time and place, and a key to plan another. (compose 13cd6e1b)
 
-use ely_base::{AgendaViewVariant, ButtonVariant, PanelVariant, agenda_view, button, panel};
+use ely_nsh_base::{AgendaViewVariant, ButtonVariant, PanelVariant, agenda_view, button, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn DrillSchedule(props: DrillScheduleProps, cx: Scope<DrillScheduleEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::DS_TITLE()).meta(Prop::bind(move || SharedString::from(copy::DS_COUNT().replace("{n}", &props.drills.with(|d| d.len()).to_string())))).variant(PanelVariant::Inset)
                 .child(
                     agenda_view().label(copy::DS_AGENDA()).events(props.drills).weekdays(split(copy::DS_WEEKDAYS())).months(split(copy::DS_MONTHS())).today(copy::DS_TODAY()).empty(copy::DS_NONE())

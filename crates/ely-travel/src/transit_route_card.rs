@@ -1,6 +1,6 @@
 //! 1748 TransitRouteCard: one way to get there by transit: the leave and arrive times, the lines to ride as tags in order, the walk, the fare, and a key to take it. (compose f117ead0)
 
-use ely_base::{CaptionVariant, CardVariant, Size, StackVariant, TagVariant, caption, card, stack, tag};
+use ely_nsh_base::{CaptionVariant, CardVariant, Size, StackVariant, TagVariant, caption, card, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;

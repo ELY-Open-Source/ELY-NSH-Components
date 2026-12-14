@@ -1,6 +1,6 @@
 //! 1559 PowerUsageChart: the home's power over a day, week or month, this period against the last. (compose 7fde77d6)
 
-use ely_base::{LineChartVariant, SegmentedControlVariant, Size, StackVariant, line_chart, segmented_control, stack};
+use ely_nsh_base::{LineChartVariant, SegmentedControlVariant, Size, StackVariant, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PowerUsageChart(props: PowerUsageChartProps, cx: Scope<PowerUsageChartEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::PU_RANGE()).items(split(copy::PU_RANGES())).value(props.range).size(Size::Small).variant(SegmentedControlVariant::Outline).on_change(move |i: &u32| cx.emit(PowerUsageChartEvent::Range(*i)))

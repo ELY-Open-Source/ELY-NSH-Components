@@ -1,6 +1,6 @@
-//! 0679 BadgeRibbon: a product photo framed with its ribbon set into the edge and its marks, new, sale or a cut, as badges in a row under it. (compose 797630f8)
+//! 0679 BadgeRibbon: a product photo framed with its ribbon set into the edge and its marks, new, sale or a cut, as badges in a row under it. (compose bb3b4726)
 
-use ely_base::{BadgeVariant, FrameVariant, ImageVariant, Size, StackVariant, badge, frame, image, stack};
+use ely_nsh_base::{BadgeVariant, FrameVariant, ImageVariant, Size, StackVariant, badge, frame, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

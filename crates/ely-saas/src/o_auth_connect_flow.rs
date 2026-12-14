@@ -1,6 +1,6 @@
-//! 1127 OAuthConnectFlow: granting an app access: the scopes it asks for ticked by the user, a wait while the provider answers, then connected or the reason it failed with a retry. (compose 293114a8)
+//! 1127 OAuthConnectFlow: granting an app access: the scopes it asks for ticked by the user, a wait while the provider answers, then connected or the reason it failed with a retry. (compose 3f0af7ff)
 
-use ely_base::{AlertVariant, ButtonVariant, CalloutVariant, Size, SpinnerVariant, StackVariant, StepIndicatorVariant, TextVariant, alert, button, callout, checkbox_group, spinner, stack, step_indicator, text};
+use ely_nsh_base::{AlertVariant, ButtonVariant, CalloutVariant, Size, SpinnerVariant, StackVariant, StepIndicatorVariant, TextVariant, alert, button, callout, checkbox_group, spinner, stack, step_indicator, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn OAuthConnectFlow(props: OAuthConnectFlowProps, cx: Scope<OAuthConnectFlow
         copy::track();
         untracked(|| {
             let ticked = signal(None::<Vec<String>>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let granted = move || ticked.get().unwrap_or_else(|| props.scopes.get().iter().map(|s| s.to_string()).collect());
             let pane = dynamic(move || match props.stage.get() {
                 0 => stack().variant(StackVariant::Column)

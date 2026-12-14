@@ -1,6 +1,6 @@
 //! 1424 CropTransform: the crop and scale of a clip: a frame to drag over the picture with aspect choices, and the scale to drag. (compose dd463052)
 
-use ely_base::{ImageCropperVariant, NumberRange, Size, StackVariant, image_cropper, scrubbable_number, stack};
+use ely_nsh_base::{ImageCropperVariant, NumberRange, Size, StackVariant, image_cropper, scrubbable_number, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CropTransform(props: CropTransformProps, cx: Scope<CropTransformEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     image_cropper().src(props.src).label(copy::CT_ASPECT()).aspects(split(copy::CT_ASPECTS())).labels(split(copy::CT_WORDS())).value(props.crop)

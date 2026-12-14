@@ -1,6 +1,6 @@
-//! 0544 ReconciliationTable: the books against the bank: rows filtered by matched, unmatched or partial, the difference left in a window, matching run with a key. (compose 49b3b462)
+//! 0544 ReconciliationTable: the books against the bank: rows filtered by matched, unmatched or partial, the difference left in a window, matching run with a key. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, ChipSelectVariant, DataTableVariant, MonoReadoutVariant, Size, StackVariant, button, chip_select, data_table, mono_readout, stack};
+use ely_nsh_base::{ButtonVariant, ChipSelectVariant, DataTableVariant, MonoReadoutVariant, Size, StackVariant, button, chip_select, data_table, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ReconciliationTable(props: ReconciliationTableProps, cx: Scope<Reconcilia
         copy::track();
         untracked(|| {
             let shown = signal(Vec::<String>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kept = move || props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| shown.with(|s| s.is_empty() || row.get(4).is_some_and(|st| s.iter().any(|x| x.as_str() == st.as_str())))).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

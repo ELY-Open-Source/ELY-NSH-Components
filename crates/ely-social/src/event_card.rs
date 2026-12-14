@@ -1,6 +1,6 @@
 //! 1909 EventCard: an event at a glance: its date stamped large, title, time and place, who is going, and keys to open it and reply. (compose 514165b9)
 
-use ely_base::{AvatarGroupVariant, ButtonVariant, CardVariant, DescriptionListVariant, SegmentDisplayVariant, Size, StackVariant, avatar_group, button, card, description_list, segment_display, stack};
+use ely_nsh_base::{AvatarGroupVariant, ButtonVariant, CardVariant, DescriptionListVariant, SegmentDisplayVariant, Size, StackVariant, avatar_group, button, card, description_list, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn EventCard(props: EventCardProps, cx: Scope<EventCardEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.title).action(copy::EC_OPEN())
                 .meta(Prop::bind(move || SharedString::from(copy::EC_GOING().replace("{n}", &props.going.with(|g| g.len()).to_string()))))
                 .variant(Prop::bind(move || match props.variant.get() { EventCardVariant::Outline => CardVariant::Outline, EventCardVariant::Ink => CardVariant::Ink }))

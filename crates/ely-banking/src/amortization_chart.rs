@@ -1,6 +1,6 @@
-//! 0559 AmortizationChart: how a loan pays down: the balance falling year by year as a line, each year's principal stacked on its interest as bars. (compose 49b3b462)
+//! 0559 AmortizationChart: how a loan pays down: the balance falling year by year as a line, each year's principal stacked on its interest as bars. (compose 4b766c6f)
 
-use ely_base::{BarChartVariant, LineChartVariant, StackVariant, bar_chart, line_chart, stack};
+use ely_nsh_base::{BarChartVariant, LineChartVariant, StackVariant, bar_chart, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn AmortizationChart(props: AmortizationChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let yearly = move || {
                 let (p, n, r) = (props.principal.get(), props.years.get().max(1) * 12, props.rate.get() / 1200.0);
                 let pay = if r > 0.0 { p * r / (1.0 - (1.0 + r).powf(-(n as f64))) } else { p / n as f64 };

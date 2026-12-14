@@ -1,6 +1,6 @@
 //! 2209 PreventiveSchedule: planned maintenance on a timeline: each task as a bar from its start for its length in days, and today marked. (compose 0b56c0d9)
 
-use ely_base::{GanttChartVariant, HeadingVariant, StackVariant, gantt_chart, heading, stack};
+use ely_nsh_base::{GanttChartVariant, HeadingVariant, StackVariant, gantt_chart, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PreventiveSchedule(props: PreventiveScheduleProps, cx: Scope<PreventiveSc
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::PS_TITLE()).variant(HeadingVariant::Section)

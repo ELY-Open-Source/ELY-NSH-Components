@@ -1,6 +1,6 @@
 //! 0761 LoadPlanner: generated from compose; renders and answers its checks.
 
-use ely_logistics::{load_planner};
+use ely_nsh_logistics::{load_planner};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,15 +28,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(load_planner().orders(vec!["NS-1".into(), "NS-2".into()]).weights(vec![800.0, 900.0]).volumes(vec![4.0, 5.0]).capacity(vec![1000.0, 20.0])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(load_planner().orders(vec!["NS-1".into(), "NS-2".into()]).weights(vec![800.0, 900.0]).volumes(vec![4.0, 5.0]).capacity(vec![1000.0, 20.0])))
 }

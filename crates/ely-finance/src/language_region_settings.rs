@@ -1,6 +1,6 @@
-//! 0473 LanguageRegionSettings: language, region, time zone and number and date formats, a live sample below showing how figures will read. (compose 86876393)
+//! 0473 LanguageRegionSettings: language, region, time zone and number and date formats, a live sample below showing how figures will read. (compose b5d59089)
 
-use ely_base::{CalloutVariant, PanelVariant, SelectItem, SelectVariant, Size, callout, panel, segmented_control, select, timezone_picker};
+use ely_nsh_base::{CalloutVariant, PanelVariant, SelectItem, SelectVariant, Size, callout, panel, segmented_control, select, timezone_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,10 +51,10 @@ pub fn LanguageRegionSettings(props: LanguageRegionSettingsProps, cx: Scope<Lang
         untracked(|| {
             let numbers = signal(0u32);
             let dates = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = |list: Vec<SharedString>| list.into_iter().map(|t| SelectItem::new(t.clone(), t)).collect::<Vec<_>>();
             let look = move || match props.variant.get() { LanguageRegionSettingsVariant::Outline => SelectVariant::Outline, LanguageRegionSettingsVariant::Quiet => SelectVariant::Quiet };
-            let sample = move || copy::LR2_SAMPLE().replace("{number}", &ely_base::copy::part(copy::LR2_NUMBER_SAMPLES(), numbers.get() as usize)).replace("{date}", &ely_base::copy::part(copy::LR2_DATE_SAMPLES(), dates.get() as usize));
+            let sample = move || copy::LR2_SAMPLE().replace("{number}", &ely_nsh_base::copy::part(copy::LR2_NUMBER_SAMPLES(), numbers.get() as usize)).replace("{date}", &ely_nsh_base::copy::part(copy::LR2_DATE_SAMPLES(), dates.get() as usize));
             panel().title(copy::LR2_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     select().label(copy::LR2_LANGUAGE()).items(Prop::bind(move || items(props.languages.get()))).placeholder(copy::LR2_PICK()).variant(Prop::bind(look)).size(props.size)

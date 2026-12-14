@@ -1,6 +1,6 @@
 //! 0258 MentionInput: an at sign lists the people who match; pressing one reports it and puts the name in the text.
 
-use ely_base::mention_input;
+use ely_nsh_base::mention_input;
 use nsh_core::prelude::*;
 
 use crate::start;

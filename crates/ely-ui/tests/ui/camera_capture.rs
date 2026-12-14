@@ -1,6 +1,6 @@
 //! 0244 CameraCapture: without a feed the plate shows; the flash key cycles and the shutter counts frames.
 
-use ely_base::{CameraCaptureVariant, camera_capture};
+use ely_nsh_base::{CameraCaptureVariant, camera_capture};
 use nsh_core::prelude::*;
 
 use crate::start;

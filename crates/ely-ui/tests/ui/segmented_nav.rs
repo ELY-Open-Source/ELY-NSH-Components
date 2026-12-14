@@ -1,6 +1,6 @@
 //! 0176 SegmentedNav: a segment reports its index and is named with its count.
 
-use ely_base::{segmented_nav};
+use ely_nsh_base::{segmented_nav};
 use nsh_core::prelude::*;
 
 use crate::start;

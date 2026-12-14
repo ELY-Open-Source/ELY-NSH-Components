@@ -1,6 +1,6 @@
 //! 1986 ShortsFeed: upright short videos one at a time: the player, the author and caption, a rail of like, comment and share keys, and page marks with up and down keys. (compose 91068e5b)
 
-use ely_base::{IconButtonVariant, IconGlyph, PageDotsVariant, Size, StackVariant, TextVariant, VideoPlayerVariant, icon_button, page_dots, stack, text, video_player};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, PageDotsVariant, Size, StackVariant, TextVariant, VideoPlayerVariant, icon_button, page_dots, stack, text, video_player};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ShortsFeed(props: ShortsFeedProps, cx: Scope<ShortsFeedEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let n = move || props.srcs.with(|s| s.len() as u32).max(1);
             let go = move |i: u32| { let v = i.min(n() - 1); at.set(v); cx.emit(ShortsFeedEvent::Page(v)) };

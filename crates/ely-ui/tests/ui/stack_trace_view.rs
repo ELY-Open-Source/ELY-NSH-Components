@@ -1,6 +1,6 @@
 //! 1205 StackTraceView: generated from compose; renders and answers its checks.
 
-use ely_devtools::{stack_trace_view};
+use ely_nsh_devtools::{stack_trace_view};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,15 +28,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(stack_trace_view().frames(vec!["render".into(), "lib_call".into()]).files(vec!["app.rs:10".into(), "lib.rs:5".into()]).app(vec![0]).sources(vec!["fn render()".into(), "fn lib_call()".into()]).lines(vec![1, 1]).on_frame(move |i: &u32| said.set(format!("frame {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(stack_trace_view().frames(vec!["render".into(), "lib_call".into()]).files(vec!["app.rs:10".into(), "lib.rs:5".into()]).app(vec![0]).sources(vec!["fn render()".into(), "fn lib_call()".into()]).lines(vec![1, 1]).on_frame(move |i: &u32| said.set(format!("frame {i}").into())))))
 }

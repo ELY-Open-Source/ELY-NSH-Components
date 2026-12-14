@@ -1,6 +1,6 @@
 //! 1877 FeedTabs: the views of a feed as numbered segments with their new-post counts, and a key that tunes what the feed shows. (compose 514165b9)
 
-use ely_base::{IconButtonVariant, IconGlyph, SegmentedNavVariant, StackVariant, icon_button, segmented_nav, stack};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, SegmentedNavVariant, StackVariant, icon_button, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

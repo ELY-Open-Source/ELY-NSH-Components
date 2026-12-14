@@ -1,6 +1,6 @@
 //! 1535 WidgetComplication: a small home widget for a watch face or home screen: a title, one reading on a segment display, and a status dot. (compose 7fde77d6)
 
-use ely_base::{PanelVariant, SegmentDisplayVariant, Size, StackVariant, StatusDotVariant, panel, segment_display, stack, status_dot};
+use ely_nsh_base::{PanelVariant, SegmentDisplayVariant, Size, StackVariant, StatusDotVariant, panel, segment_display, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;

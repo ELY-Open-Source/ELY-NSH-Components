@@ -1,6 +1,6 @@
 //! 0351 SampleSlicer: the count follows the markers; a slice auditions and the mode keys report.
 
-use ely_base::sample_slicer;
+use ely_nsh_base::sample_slicer;
 use nsh_core::prelude::*;
 
 use crate::start;

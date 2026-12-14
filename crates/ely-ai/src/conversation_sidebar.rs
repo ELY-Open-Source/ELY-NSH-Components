@@ -1,6 +1,6 @@
-//! 2536 ConversationSidebar: the list of past conversations: a key for a new one, a search, and the conversations under today, yesterday and earlier. (compose 1f3dca38)
+//! 2536 ConversationSidebar: the list of past conversations: a key for a new one, a search, and the conversations under today, yesterday and earlier. (compose 56501100)
 
-use ely_base::{ButtonVariant, SearchFieldVariant, Size, StackVariant, StickyHeaderVariant, button, search_field, stack, sticky_header};
+use ely_nsh_base::{ButtonVariant, SearchFieldVariant, Size, StackVariant, StickyHeaderVariant, button, search_field, stack, sticky_header};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ConversationSidebar(props: ConversationSidebarProps, cx: Scope<Conversati
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     button().label(copy::CS_NEW()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ConversationSidebarEvent::New))

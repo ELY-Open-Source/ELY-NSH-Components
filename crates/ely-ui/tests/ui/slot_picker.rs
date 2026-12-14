@@ -1,6 +1,6 @@
 //! 0839 SlotPicker: generated from compose; renders and answers its checks.
 
-use ely_medical::{SlotPickerEvent, slot_picker};
+use ely_nsh_medical::{SlotPickerEvent, slot_picker};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(slot_picker().day("2026-12-09").slots(vec!["09:30".into(), "10:15".into()]).on_hold(move |e: &SlotPickerEvent| { if let SlotPickerEvent::Hold(d, t) = e { said.set(format!("hold {d} {t}").into()) } })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(slot_picker().day("2026-12-09").slots(vec!["09:30".into(), "10:15".into()]).on_hold(move |e: &SlotPickerEvent| { if let SlotPickerEvent::Hold(d, t) = e { said.set(format!("hold {d} {t}").into()) } })))
 }

@@ -1,6 +1,6 @@
-//! 0546 PosTerminalScreen: a card terminal face: an LCD of the amount and the prompt, four contactless lamps lit in turn, a keypad to key the sale. (compose 49b3b462)
+//! 0546 PosTerminalScreen: a card terminal face: an LCD of the amount and the prompt, four contactless lamps lit in turn, a keypad to key the sale. (compose 4b766c6f)
 
-use ely_base::{DevicePanelVariant, KeyCapVariant, LcdReadoutVariant, LedIndicatorVariant, Size, StackVariant, device_panel, key_cap, lcd_readout, led_indicator, stack};
+use ely_nsh_base::{DevicePanelVariant, KeyCapVariant, LcdReadoutVariant, LedIndicatorVariant, Size, StackVariant, device_panel, key_cap, lcd_readout, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn PosTerminalScreen(props: PosTerminalScreenProps, cx: Scope<PosTerminalScr
         untracked(|| {
             let cents = signal(0u64);
             let armed = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let lines = move || vec![
                 SharedString::from(format!("{} {:.2}", props.currency.get(), cents.get() as f64 / 100.0)),
                 SharedString::from(if armed.get() { copy::POS_TAP() } else { copy::POS_KEY() }),

@@ -1,6 +1,6 @@
 //! 2172 PrefabBrowser: the prefabs on disk: the folder's path, its folders and prefabs as a list or grid, and a search to narrow them. (compose d6285785)
 
-use ely_base::{FileBrowserVariant, Size, StackVariant, file_browser, search_field, stack};
+use ely_nsh_base::{FileBrowserVariant, Size, StackVariant, file_browser, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn PrefabBrowser(props: PrefabBrowserProps, cx: Scope<PrefabBrowserEvent>) -
                     search_field().label(copy::PB_SEARCH()).placeholder(copy::PB_HINT()).clear(copy::PB_CLEAR()).size(Size::Small).on_submit(move |v: &String| cx.emit(PrefabBrowserEvent::Search(v.clone())))
                 )
                 .child(
-                    file_browser().label(copy::PB_TITLE()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_base::copy::parts_n(copy::PB_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_browser().label(copy::PB_TITLE()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_nsh_base::copy::parts_n(copy::PB_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { PrefabBrowserVariant::List => FileBrowserVariant::List, PrefabBrowserVariant::Grid => FileBrowserVariant::Grid }))
                         .on_open(move |i: &u32| cx.emit(PrefabBrowserEvent::Open(*i))).on_enter(move |i: &u32| cx.emit(PrefabBrowserEvent::Enter(*i)))
                 )

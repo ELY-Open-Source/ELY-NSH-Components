@@ -1,6 +1,6 @@
-//! 2542 VoiceModeOrb: voice mode: a ring that swells with the voice level, the live waveform, whether the agent is listening, thinking or speaking, and keys to mute and end. (compose 1f3dca38)
+//! 2542 VoiceModeOrb: voice mode: a ring that swells with the voice level, the live waveform, whether the agent is listening, thinking or speaking, and keys to mute and end. (compose 56501100)
 
-use ely_base::{ButtonVariant, LedRingVariant, OscilloscopeVariant, Size, StackVariant, ToggleButtonVariant, button, label, led_ring, oscilloscope, stack, toggle_button};
+use ely_nsh_base::{ButtonVariant, LedRingVariant, OscilloscopeVariant, Size, StackVariant, ToggleButtonVariant, button, label, led_ring, oscilloscope, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn VoiceModeOrb(props: VoiceModeOrbProps, cx: Scope<VoiceModeOrbEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_ring().label(copy::VO_LEVEL()).modes(split(copy::VO_RING())).value(props.level).readout(copy::VO_READOUT()).size(Size::Large)

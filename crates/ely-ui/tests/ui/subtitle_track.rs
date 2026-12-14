@@ -1,6 +1,6 @@
 //! 0241 SubtitleTrack: the cue at the playhead shows until captions go off; a transcript cue seeks to its start.
 
-use ely_base::{SubtitleTrackVariant, subtitle_track};
+use ely_nsh_base::{SubtitleTrackVariant, subtitle_track};
 use nsh_core::prelude::*;
 
 use crate::start;

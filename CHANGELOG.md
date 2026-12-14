@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.1](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.2.1)
+
+- Renamed all 22 Rust crates to `ely-nsh-*` (`ely-nsh-base`, `ely-nsh-ui`, and `ely-nsh-<domain>`) to avoid crates.io name collisions with `Ely-GPUI-Components`; TSX module paths (`"ely/ui"`, `"ely/<domain>"`) and repository directory paths are unchanged.
+- Bundled the 10 theme JSON files inside `ely-nsh-base` (`crates/ely-base/themes/`), removing out-of-crate `include_str!` references.
+- Published all 22 crates (`0.2.1`) to crates.io.
+
+### 0.2.1
+
+- 为避免与 crates.io 上 `Ely-GPUI-Components` 重名，将全部 22 个 Rust crate 统一更名为 `ely-nsh-*`（`ely-nsh-base`、`ely-nsh-ui`、`ely-nsh-<domain>`）；TSX 模块路径（`"ely/ui"`、`"ely/<domain>"`）与仓库目录路径不变。
+- 将 10 套主题 JSON 随 `ely-nsh-base` 打包（`crates/ely-base/themes/`），移除包外 `include_str!` 引用。
+- 全部 22 个 crate（`0.2.1`）发布至 crates.io。
+
 ## [0.2.0 — 2,640 Full-Library Release & Domain Copy Overrides](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.2.0)
 
 - Restored all 2,280 domain components (`0361`–`2640`) as first-class opt-in components across 20 `"ely/<domain>"` crates; removed the gallery-only examples positioning (`2,640 components = 360 base (incl. 40 aliases) + 2,280 domain (incl. 4 aliases)`).

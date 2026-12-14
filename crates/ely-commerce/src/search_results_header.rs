@@ -1,6 +1,6 @@
-//! 0610 SearchResultsHeader: the head of the results: what was searched and how many came back, the sort, a grid or list switch, and the filters in force as removable chips. (compose 797630f8)
+//! 0610 SearchResultsHeader: the head of the results: what was searched and how many came back, the sort, a grid or list switch, and the filters in force as removable chips. (compose bb3b4726)
 
-use ely_base::{FilterBarVariant, HeadingVariant, Size, SortMenuEvent, SortMenuVariant, StackVariant, filter_bar, heading, segmented_control, sort_menu, stack};
+use ely_nsh_base::{FilterBarVariant, HeadingVariant, Size, SortMenuEvent, SortMenuVariant, StackVariant, filter_bar, heading, segmented_control, sort_menu, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn SearchResultsHeader(props: SearchResultsHeaderProps, cx: Scope<SearchResu
         copy::track();
         untracked(|| {
             let view = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().variant(HeadingVariant::Title).text(Prop::bind(move || SharedString::from(copy::SR_FOR().replace("{query}", &props.query.get()))))

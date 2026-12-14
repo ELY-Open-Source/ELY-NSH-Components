@@ -1,6 +1,6 @@
 //! 1825 TripCard: one trip at a glance: a picture of the place, its name and dates, the time until it starts, and who is going. (compose f117ead0)
 
-use ely_base::{AvatarGroupVariant, CardVariant, CountdownVariant, ImageVariant, StackVariant, avatar_group, card, countdown, image, stack};
+use ely_nsh_base::{AvatarGroupVariant, CardVariant, CountdownVariant, ImageVariant, StackVariant, avatar_group, card, countdown, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn TripCard(props: TripCardProps, cx: Scope<TripCardEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.place).body(props.dates).action(copy::TI_OPEN()).variant(CardVariant::Outline)
                 .on_action(move || cx.emit(TripCardEvent::Open))
                 .child(

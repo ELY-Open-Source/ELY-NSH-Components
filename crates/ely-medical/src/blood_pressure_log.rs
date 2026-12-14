@@ -1,6 +1,6 @@
 //! 0915 BloodPressureLog: blood pressure readings: systolic and diastolic over time as lines, a new reading entered and added, and each reading in a table with its class from normal to stage 2. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, DataTableVariant, LineChartVariant, NumberFieldVariant, NumberRange, StackVariant, button, data_table, line_chart, number_field, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, LineChartVariant, NumberFieldVariant, NumberRange, StackVariant, button, data_table, line_chart, number_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn BloodPressureLog(props: BloodPressureLogProps, cx: Scope<BloodPressureLog
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let log = signal(Vec::<(SharedString, f64, f64)>::new());
             effect(move || log.set(props.times.with(|t| t.iter().enumerate().map(|(i, x)| (x.clone(), props.systolic.with(|s| s.get(i).copied().unwrap_or(0.0)), props.diastolic.with(|d| d.get(i).copied().unwrap_or(0.0)))).collect())));
             let sys = signal(120.0f64);

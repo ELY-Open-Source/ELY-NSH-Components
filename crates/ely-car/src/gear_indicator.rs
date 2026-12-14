@@ -1,6 +1,6 @@
-//! 1617 GearIndicator: the gear selector's position as a column of lit legends, and the gear held in drive. (compose 4ee7e6ac)
+//! 1617 GearIndicator: the gear selector's position as a column of lit legends, and the gear held in drive. (compose eaaaed5c)
 
-use ely_base::{ModeSelectorVariant, Size, StackVariant, mode_selector, number_display, stack};
+use ely_nsh_base::{ModeSelectorVariant, Size, StackVariant, mode_selector, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn GearIndicator(props: GearIndicatorProps, cx: Scope<GearIndicatorEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     mode_selector().label(copy::GI_LABEL()).modes(split(copy::GI_GEARS())).value(props.gear).labels(split(copy::GI_WORDS()))

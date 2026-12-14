@@ -1,6 +1,6 @@
 //! 2052 CmsArticleList: the newsroom's stories: a search, a state filter and a sort over a ledger of title, author, section, state and time, paged. (compose 91068e5b)
 
-use ely_base::{DataTableVariant, PaginationVariant, SearchFieldVariant, SegmentedControlVariant, Size, StackVariant, data_table, pagination, search_field, segmented_control, stack};
+use ely_nsh_base::{DataTableVariant, PaginationVariant, SearchFieldVariant, SegmentedControlVariant, Size, StackVariant, data_table, pagination, search_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CmsArticleList(props: CmsArticleListProps, cx: Scope<CmsArticleListEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let state = signal(0u32);
             let page = signal(1u32);
             stack().variant(StackVariant::Column)

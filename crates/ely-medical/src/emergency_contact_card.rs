@@ -1,6 +1,6 @@
 //! 0832 EmergencyContactCard: who to call in an emergency: their photo, name and relation, their phone number, and keys to call, message or change them. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, PanelVariant, UserCardVariant, button, panel, user_card};
+use ely_nsh_base::{ButtonVariant, PanelVariant, UserCardVariant, button, panel, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn EmergencyContactCard(props: EmergencyContactCardProps, cx: Scope<Emergenc
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::EC_TITLE()).variant(PanelVariant::Inset)
                 .child(
                     user_card().name(props.name).bio(props.relation).src(props.src).stats(split(copy::EC_STATS())).values(Prop::bind(move || vec![props.phone.get()])).labels(split(copy::EC_WORDS())).presence(3)

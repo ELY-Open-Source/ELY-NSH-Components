@@ -1,6 +1,6 @@
 //! 0341 LoopBrace: the readout shows the loop; with the body focused the arrow keys move it.
 
-use ely_base::loop_brace;
+use ely_nsh_base::loop_brace;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -15,7 +15,7 @@ fn Probe() -> impl IntoElement {
                 .label("loop")
                 .values(vec![0, 4])
                 .labels(vec!["IN".into(), "OUT".into(), "BAR {start}–{end}".into(), "{n} BARS".into()])
-                .on_change(move |ely_base::LoopBraceEvent::Change(s, e): &ely_base::LoopBraceEvent| said.set(format!("change {s} {e}"))),
+                .on_change(move |ely_nsh_base::LoopBraceEvent::Change(s, e): &ely_nsh_base::LoopBraceEvent| said.set(format!("change {s} {e}"))),
         )
 }
 

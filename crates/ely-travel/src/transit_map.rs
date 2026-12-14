@@ -1,6 +1,6 @@
 //! 1752 TransitMap: a line drawn as its stations on a ticked track, the train's station filled, with tabs to switch line. (compose f117ead0)
 
-use ely_base::{FrameVariant, SegmentedNavVariant, StackVariant, StepIndicatorVariant, frame, segmented_nav, stack, step_indicator};
+use ely_nsh_base::{FrameVariant, SegmentedNavVariant, StackVariant, StepIndicatorVariant, frame, segmented_nav, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;

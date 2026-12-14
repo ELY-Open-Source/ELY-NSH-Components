@@ -1,6 +1,6 @@
-//! 0385 OrderConfirmSheet: the order's terms on a bottom sheet for a last look; holding the send key sends it, cancel or a swipe down drops it. (compose 86876393)
+//! 0385 OrderConfirmSheet: the order's terms on a bottom sheet for a last look; holding the send key sends it, cancel or a swipe down drops it. (compose b5d59089)
 
-use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, DrawerVariant, HoldButtonVariant, StackVariant, button, callout, description_list, drawer, hold_button, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, DrawerVariant, HoldButtonVariant, StackVariant, button, callout, description_list, drawer, hold_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn OrderConfirmSheet(props: OrderConfirmSheetProps, cx: Scope<OrderConfirmSh
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             drawer().open(props.open).title(copy::CS_TITLE()).close(copy::CS_CLOSE()).grabber(copy::CS_GRABBER())
                 .variant(Prop::bind(move || match props.variant.get() { OrderConfirmSheetVariant::Bottom => DrawerVariant::Bottom, OrderConfirmSheetVariant::Right => DrawerVariant::Right }))
                 .on_close(move || cx.emit(OrderConfirmSheetEvent::Close))

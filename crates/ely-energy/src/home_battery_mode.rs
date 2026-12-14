@@ -1,6 +1,6 @@
 //! 2381 HomeBatteryMode: the home battery: its charge, the mode it runs in, and the charge it keeps back for outages. (compose df1b3680)
 
-use ely_base::{BatteryGaugeVariant, NumberRange, RadioGroupVariant, SliderVariant, StackVariant, battery_gauge, radio_group, slider, stack};
+use ely_nsh_base::{BatteryGaugeVariant, NumberRange, RadioGroupVariant, SliderVariant, StackVariant, battery_gauge, radio_group, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn HomeBatteryMode(props: HomeBatteryModeProps, cx: Scope<HomeBatteryModeEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     battery_gauge().label(copy::HM_CHARGE()).value(props.charge).charging(props.charging).labels(split(copy::HM_GAUGE())).variant(BatteryGaugeVariant::Bar)

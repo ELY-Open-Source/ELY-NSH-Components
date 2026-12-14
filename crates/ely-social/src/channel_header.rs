@@ -1,6 +1,6 @@
 //! 1904 ChannelHeader: the top of a channel: its hash name, the topic folded to one line beside a rule, the member count, and threads, pins, members and search keys. (compose 514165b9)
 
-use ely_base::{CaptionVariant, DividerVariant, HeadingVariant, IconGlyph, Size, StackVariant, ToolbarVariant, caption, divider, heading, stack, toolbar, truncate};
+use ely_nsh_base::{CaptionVariant, DividerVariant, HeadingVariant, IconGlyph, Size, StackVariant, ToolbarVariant, caption, divider, heading, stack, toolbar, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ChannelHeader(props: ChannelHeaderProps, cx: Scope<ChannelHeaderEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     heading().text(Prop::bind(move || SharedString::from(format!("# {}", props.name.get())))).variant(HeadingVariant::Section)

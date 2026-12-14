@@ -1,6 +1,6 @@
 //! 1610 DeviceSharing: who else can use a device, and a share sheet to give someone a link with view or control access. (compose 7fde77d6)
 
-use ely_base::{AvatarGroupVariant, ShareSheetVariant, Size, StackVariant, avatar_group, share_sheet, stack};
+use ely_nsh_base::{AvatarGroupVariant, ShareSheetVariant, Size, StackVariant, avatar_group, share_sheet, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn DeviceSharing(props: DeviceSharingProps, cx: Scope<DeviceSharingEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     avatar_group().names(props.names).label(copy::DH_PEOPLE()).max(4).overflow(copy::DH_OVERFLOW()).more(copy::DH_MORE()).variant(AvatarGroupVariant::Row).size(Size::Small)

@@ -1,6 +1,6 @@
 //! 2494 EvidenceLog: the evidence log: every item with its tag, where it was found and who holds it, the chosen item's tag as a barcode, and a key to hand it on. (compose 13cd6e1b)
 
-use ely_base::{BarcodeVariant, ButtonVariant, DataTableVariant, Size, StackVariant, barcode, button, data_table, stack};
+use ely_nsh_base::{BarcodeVariant, ButtonVariant, DataTableVariant, Size, StackVariant, barcode, button, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn EvidenceLog(props: EvidenceLogProps, cx: Scope<EvidenceLogEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let tag = move || props.rows.with(|r| r.get(at.get() as usize).and_then(|x| x.first().cloned()).unwrap_or_default());
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
 //! 2327 PowerCurve: the power curve: the warranted curve and measured ten-minute points by wind speed, and how far the measured energy runs from the curve. (compose df1b3680)
 
-use ely_base::{KpiStripVariant, ScatterChartVariant, StackVariant, kpi_strip, scatter_chart, stack};
+use ely_nsh_base::{KpiStripVariant, ScatterChartVariant, StackVariant, kpi_strip, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn PowerCurve(props: PowerCurveProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let points = move || { let mut p = props.speeds.with(|s| s.iter().zip(props.warranted.get()).map(|(x, y)| vec![0.0, *x, y, 1.0]).collect::<Vec<_>>());
               p.extend(props.measured.with(|m| m.iter().map(|v| vec![1.0, v.first().copied().unwrap_or(0.0), v.get(1).copied().unwrap_or(0.0), 1.0]).collect::<Vec<_>>())); p };
             stack().variant(StackVariant::Column)

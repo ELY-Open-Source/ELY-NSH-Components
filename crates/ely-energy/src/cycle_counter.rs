@@ -1,6 +1,6 @@
 //! 2344 CycleCounter: battery cycles: the full cycles so far on a counter, how much of the warranted cycles they use, and cycles each day. (compose df1b3680)
 
-use ely_base::{CounterVariant, ProgressBarVariant, Size, SparklineVariant, StackVariant, counter, progress_bar, sparkline, stack};
+use ely_nsh_base::{CounterVariant, ProgressBarVariant, Size, SparklineVariant, StackVariant, counter, progress_bar, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

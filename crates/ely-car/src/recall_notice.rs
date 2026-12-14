@@ -1,6 +1,6 @@
-//! 1718 RecallNotice: a safety recall on the car: what is wrong, the campaign, remedy and date, a key to book the repair and one to close the notice. (compose 4ee7e6ac)
+//! 1718 RecallNotice: a safety recall on the car: what is wrong, the campaign, remedy and date, a key to book the repair and one to close the notice. (compose eaaaed5c)
 
-use ely_base::{AlertVariant, DescriptionListVariant, StackVariant, alert, description_list, stack};
+use ely_nsh_base::{AlertVariant, DescriptionListVariant, StackVariant, alert, description_list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn RecallNotice(props: RecallNoticeProps, cx: Scope<RecallNoticeEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     alert().title(props.title).body(props.body).action(copy::RN_BOOK()).dismiss(copy::RN_DISMISS())

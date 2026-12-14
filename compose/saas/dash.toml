@@ -459,7 +459,7 @@ stack().variant(StackVariant::Row)
     .values(Prop::bind(move || props.values.with(|v| shown().into_iter().filter_map(|i| v.get(i).cloned()).collect::<Vec<_>>())))
     .variant(Prop::bind(move || match props.variant.get() { ReportBuilderVariant::Grouped => BarChartVariant::Grouped, ReportBuilderVariant::Stacked => BarChartVariant::Stacked }))
 '''
-probe = 'scroll().h(px(700.0)).child(report_builder().fields(vec!["Plan".into()]).metrics(vec!["MRR".into(), "Seats".into()]).on_save(move |_e: &ely_saas::ReportBuilderEvent| said.set("save".into())))'
+probe = 'scroll().h(px(700.0)).child(report_builder().fields(vec!["Plan".into()]).metrics(vec!["MRR".into(), "Seats".into()]).on_save(move |_e: &ely_nsh_saas::ReportBuilderEvent| said.set("save".into())))'
 checks = ["press text:@^RB_SAVE", "shows text:said:save"]
 demo = '''
 <ReportBuilder fields={sample.report_fields} metrics={sample.metrics} ticks={sample.plans} values={sample.report_values} />

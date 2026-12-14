@@ -1,6 +1,6 @@
-//! 0950 LiveClassroom: a class in session: the teacher and students as video tiles, who is here on a roster, a key to raise a hand, and the call keys to mute, share or leave. (compose 9e9aacf1)
+//! 0950 LiveClassroom: a class in session: the teacher and students as video tiles, who is here on a roster, a key to raise a hand, and the call keys to mute, share or leave. (compose 0ca0a536)
 
-use ely_base::{CallControlsVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, VideoGridVariant, call_controls, heading, presence_avatars, stack, toggle_button, video_grid};
+use ely_nsh_base::{CallControlsVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, VideoGridVariant, call_controls, heading, presence_avatars, stack, toggle_button, video_grid};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn LiveClassroom(props: LiveClassroomProps, cx: Scope<LiveClassroomEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let raised = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

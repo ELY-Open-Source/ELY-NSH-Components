@@ -1,6 +1,6 @@
 //! 2204 AssetRegistry: the asset register: how many assets, a search over them, and each asset's tag, name, location and status in a table to open. (compose 0b56c0d9)
 
-use ely_base::{DataTableVariant, HeadingVariant, StackVariant, data_table, heading, search_field, stack};
+use ely_nsh_base::{DataTableVariant, HeadingVariant, StackVariant, data_table, heading, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn AssetRegistry(props: AssetRegistryProps, cx: Scope<AssetRegistryEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::AR_TITLE()).variant(HeadingVariant::Section)

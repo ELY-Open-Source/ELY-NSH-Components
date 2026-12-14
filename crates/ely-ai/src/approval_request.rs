@@ -1,6 +1,6 @@
-//! 2552 ApprovalRequest: an action waiting on you: what the agent wants to do at what risk, the tool, target and cost, a key to deny and a key held down to approve. (compose 1f3dca38)
+//! 2552 ApprovalRequest: an action waiting on you: what the agent wants to do at what risk, the tool, target and cost, a key to deny and a key held down to approve. (compose 56501100)
 
-use ely_base::{AlertVariant, ButtonVariant, DescriptionListVariant, HoldButtonVariant, StackVariant, alert, button, description_list, hold_button, stack};
+use ely_nsh_base::{AlertVariant, ButtonVariant, DescriptionListVariant, HoldButtonVariant, StackVariant, alert, button, description_list, hold_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn ApprovalRequest(props: ApprovalRequestProps, cx: Scope<ApprovalRequestEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     alert().title(props.action).body(props.detail)

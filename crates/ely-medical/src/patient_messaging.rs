@@ -1,6 +1,6 @@
 //! 0834 PatientMessaging: messages with a care team: who is answering and whether they are in, the usual reply time, the thread, and a field to write and send. (compose 3d84b62d)
 
-use ely_base::{AvatarVariant, ChatThreadVariant, Size, StackVariant, StatusDotVariant, TextVariant, avatar, chat_thread, composer, stack, status_dot, text};
+use ely_nsh_base::{AvatarVariant, ChatThreadVariant, Size, StackVariant, StatusDotVariant, TextVariant, avatar, chat_thread, composer, stack, status_dot, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn PatientMessaging(props: PatientMessagingProps, cx: Scope<PatientMessaging
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

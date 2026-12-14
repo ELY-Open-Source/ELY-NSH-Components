@@ -1,6 +1,6 @@
 //! 2459 EarthquakeFeed: earthquake alerts: the latest quake as a notice with its magnitude and place, and all recent quakes with depth and time in a table. (compose 13cd6e1b)
 
-use ely_base::{DataTableVariant, NotificationVariant, Size, StackVariant, data_table, notification, stack};
+use ely_nsh_base::{DataTableVariant, NotificationVariant, Size, StackVariant, data_table, notification, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn EarthquakeFeed(props: EarthquakeFeedProps, cx: Scope<EarthquakeFeedEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             let mag = move |i: usize| props.magnitudes.with(|m| m.get(i).copied().unwrap_or(0.0));
             let rows = move || props.places.with(|p| (0..p.len()).map(|i| vec![SharedString::from(format!("{:.1}", mag(i))), p[i].clone(), SharedString::from(format!("{:.0}", props.depths.with(|d| d.get(i).copied().unwrap_or(0.0)))), props.times.with(|t| cell(t, i))]).collect::<Vec<_>>());

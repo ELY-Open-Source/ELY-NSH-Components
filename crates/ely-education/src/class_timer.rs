@@ -1,6 +1,6 @@
-//! 0961 ClassTimer: a timer for an activity: what it is for, the time left in large keycaps, keys for common lengths that start it, and a key to stop it early. (compose 9e9aacf1)
+//! 0961 ClassTimer: a timer for an activity: what it is for, the time left in large keycaps, keys for common lengths that start it, and a key to stop it early. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, Size, StackVariant, button, button_group, countdown, heading, stack};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, HeadingVariant, Size, StackVariant, button, button_group, countdown, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ClassTimer(props: ClassTimerProps, cx: Scope<ClassTimerEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ends = signal(0.0f64);
             effect(move || ends.set(props.ends.get()));
             stack().variant(StackVariant::Column)

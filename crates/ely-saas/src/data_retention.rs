@@ -1,6 +1,6 @@
-//! 1137 DataRetention: how long each kind of record is kept: a kind picked, its days dragged on a slider, the policy for every kind in a list, and a warning that older records are deleted for good. (compose 293114a8)
+//! 1137 DataRetention: how long each kind of record is kept: a kind picked, its days dragged on a slider, the policy for every kind in a list, and a warning that older records are deleted for good. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, NumberRange, Size, SliderVariant, StackVariant, button, callout, description_list, segmented_control, slider, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, NumberRange, Size, SliderVariant, StackVariant, button, callout, description_list, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

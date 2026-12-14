@@ -1,6 +1,6 @@
 //! 2208 MaintenanceWorkOrder: a work order to raise: the asset and number, a title, the priority, what is wrong, and the date it is due. (compose 0b56c0d9)
 
-use ely_base::{FormVariant, Size, date_picker, form, segmented_control, text_area, text_field};
+use ely_nsh_base::{FormVariant, Size, date_picker, form, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MaintenanceWorkOrder(props: MaintenanceWorkOrderProps, cx: Scope<Maintena
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let title = signal(String::new());
             let priority = signal(1u32);
             let text = signal(String::new());

@@ -1,6 +1,6 @@
 //! 0791 RedirectDeliveryForm: sending a parcel elsewhere: a new address, a locker, a neighbour or holding it at the depot, each opening the fields it needs, then redirected. (compose ad5a89da)
 
-use ely_base::{AddressFormVariant, FormVariant, RadioGroupVariant, TextVariant, address_form, dropdown_menu, form, radio_group, text, text_field};
+use ely_nsh_base::{AddressFormVariant, FormVariant, RadioGroupVariant, TextVariant, address_form, dropdown_menu, form, radio_group, text, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RedirectDeliveryForm(props: RedirectDeliveryFormProps, cx: Scope<Redirect
             let choice = signal(0u32);
             let details = signal(Vec::<String>::new());
             let locker = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let fields = dynamic(move || match choice.get() {
                 0 => address_form().title(copy::RX_ADDRESS()).labels(split(copy::RX_FIELDS())).countries(props.countries.get()).variant(AddressFormVariant::Column).on_change(move |v: &Vec<String>| details.set(v.clone())).into_element(),
                 1 => dropdown_menu().label(copy::RX_LOCKER()).trigger(copy::RX_PICK()).items(props.lockers.get()).value(locker.get()).checked(copy::RX_CHECKED())

@@ -1,6 +1,6 @@
 //! 0134 SortMenu: the key drops the list; a key and a direction report and rename the key for screen readers.
 
-use ely_base::{SortMenuEvent, sort_menu};
+use ely_nsh_base::{SortMenuEvent, sort_menu};
 use nsh_core::prelude::*;
 
 use crate::start;

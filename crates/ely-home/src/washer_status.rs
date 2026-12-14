@@ -1,6 +1,6 @@
 //! 1515 WasherStatus: the washing machine: the program, where the cycle is, the time left, and a key to pause. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, HeadingVariant, MonoReadoutVariant, Size, StackVariant, StepIndicatorVariant, button, heading, mono_readout, stack, step_indicator};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, MonoReadoutVariant, Size, StackVariant, StepIndicatorVariant, button, heading, mono_readout, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn WasherStatus(props: WasherStatusProps, cx: Scope<WasherStatusEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.program).variant(HeadingVariant::Section)

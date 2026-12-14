@@ -1,6 +1,6 @@
 //! 0748 StockTransferForm: moving stock between warehouses: from and to picked on menus, the SKU, the quantity and the ship date; the same warehouse twice is refused before it goes. (compose ad5a89da)
 
-use ely_base::{CalloutVariant, DatePickerVariant, FormVariant, NumberFieldVariant, NumberRange, Size, callout, date_picker, dropdown_menu, form, number_field, stack, text_field};
+use ely_nsh_base::{CalloutVariant, DatePickerVariant, FormVariant, NumberFieldVariant, NumberRange, Size, callout, date_picker, dropdown_menu, form, number_field, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn StockTransferForm(props: StockTransferFormProps, cx: Scope<StockTransferF
             let to = signal(1u32);
             let sku = signal(String::new());
             let qty = signal(1.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let same = move || from.get() == to.get();
             let refusal = dynamic(move || if same() { callout().title(copy::TF_SAME()).body(copy::TF_SAME_BODY()).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
             form().title(copy::TF_TITLE()).submit(copy::TF_SEND()).invalid(Prop::bind(same))

@@ -1,6 +1,6 @@
-//! 1107 CancelSubscriptionFlow: cancelling a subscription in steps: why, an offer to stay, then a note to the team and a key held down to cancel at the period's end. (compose 293114a8)
+//! 1107 CancelSubscriptionFlow: cancelling a subscription in steps: why, an offer to stay, then a note to the team and a key held down to cancel at the period's end. (compose 3f0af7ff)
 
-use ely_base::{CardVariant, FormWizardVariant, HoldButtonVariant, RadioGroupVariant, Size, StackVariant, TextVariant, card, form_wizard, hold_button, radio_group, stack, text, text_area};
+use ely_nsh_base::{CardVariant, FormWizardVariant, HoldButtonVariant, RadioGroupVariant, Size, StackVariant, TextVariant, card, form_wizard, hold_button, radio_group, stack, text, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn CancelSubscriptionFlow(props: CancelSubscriptionFlowProps, cx: Scope<Canc
             let step = signal(0u32);
             let reason = signal(0u32);
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let fields = dynamic(move || match step.get() {
                 0 => radio_group().label(copy::CS_WHY()).items(props.reasons.get()).value(reason.get()).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| reason.set(*i)).into_element(),
                 1 => card().title(copy::CS_OFFER()).body(props.offer.get()).action(copy::CS_STAY()).variant(CardVariant::Ink).on_action(move || cx.emit(CancelSubscriptionFlowEvent::Stay)).into_element(),

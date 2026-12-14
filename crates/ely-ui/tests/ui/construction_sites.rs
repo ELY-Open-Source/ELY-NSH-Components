@@ -1,6 +1,6 @@
 //! 2449 ConstructionSites: generated from compose; renders and answers its checks.
 
-use ely_gov::{construction_sites};
+use ely_nsh_gov::{construction_sites};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(construction_sites().sites(vec!["Metro Line 9".into()]).starts(vec![1]).durations(vec![90]).today(30).notices(vec!["Dust over limit".into()]).places(vec!["Metro Line 9".into()]).on_notice(move |i: &u32| said.set(format!("notice {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(construction_sites().sites(vec!["Metro Line 9".into()]).starts(vec![1]).durations(vec![90]).today(30).notices(vec!["Dust over limit".into()]).places(vec!["Metro Line 9".into()]).on_notice(move |i: &u32| said.set(format!("notice {i}").into())))))
 }

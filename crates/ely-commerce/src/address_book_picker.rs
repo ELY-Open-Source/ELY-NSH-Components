@@ -1,6 +1,6 @@
-//! 0635 AddressBookPicker: the saved addresses as cards to pick one, the default marked, with keys to add another or edit the one picked. (compose 797630f8)
+//! 0635 AddressBookPicker: the saved addresses as cards to pick one, the default marked, with keys to add another or edit the one picked. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, RadioGroupVariant, StackVariant, button, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, RadioGroupVariant, StackVariant, button, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

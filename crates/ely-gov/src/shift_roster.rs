@@ -1,6 +1,6 @@
 //! 2501 ShiftRoster: the duty roster: who is on duty now, and the shifts across the week with each officer's post. (compose 13cd6e1b)
 
-use ely_base::{AvatarGroupVariant, Size, StackVariant, WeekViewVariant, avatar_group, stack, week_view};
+use ely_nsh_base::{AvatarGroupVariant, Size, StackVariant, WeekViewVariant, avatar_group, stack, week_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ShiftRoster(props: ShiftRosterProps, cx: Scope<ShiftRosterEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     avatar_group().names(props.on_duty).label(copy::SH_NOW()).max(8).overflow(copy::SH_OVERFLOW()).more(copy::SH_MORE()).variant(AvatarGroupVariant::Row).size(Size::Small)

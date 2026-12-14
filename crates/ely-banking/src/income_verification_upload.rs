@@ -1,6 +1,6 @@
-//! 0554 IncomeVerificationUpload: proving income: the papers needed listed, files dropped onto a plate, each one's upload tracked with retry and cancel. (compose 49b3b462)
+//! 0554 IncomeVerificationUpload: proving income: the papers needed listed, files dropped onto a plate, each one's upload tracked with retry and cancel. (compose 4b766c6f)
 
-use ely_base::{DropzoneVariant, ListVariant, Size, StackVariant, UploadProgressVariant, dropzone, list, stack, upload_progress};
+use ely_nsh_base::{DropzoneVariant, ListVariant, Size, StackVariant, UploadProgressVariant, dropzone, list, stack, upload_progress};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn IncomeVerificationUpload(props: IncomeVerificationUploadProps, cx: Scope<
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     list().label(copy::IU_NEEDED()).items(split(copy::IU_PAPERS())).descriptions(split(copy::IU_PAPER_HINTS())).variant(ListVariant::Index).size(Size::Small)
@@ -63,7 +63,7 @@ pub fn IncomeVerificationUpload(props: IncomeVerificationUploadProps, cx: Scope<
                         .on_drop(move |f: &Vec<SharedString>| cx.emit(IncomeVerificationUploadEvent::Drop(f.clone())))
                 )
                 .child(
-                    upload_progress().label(copy::IU_QUEUE()).files(props.files).progress(props.progress).states(props.states).labels(ely_base::copy::parts_n(copy::IU_UPLOAD_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
+                    upload_progress().label(copy::IU_QUEUE()).files(props.files).progress(props.progress).states(props.states).labels(ely_nsh_base::copy::parts_n(copy::IU_UPLOAD_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
                         .on_retry(move |i: &u32| cx.emit(IncomeVerificationUploadEvent::Retry(*i)))
                         .on_cancel(move |i: &u32| cx.emit(IncomeVerificationUploadEvent::Cancel(*i)))
                 )

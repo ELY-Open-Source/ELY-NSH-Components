@@ -1,6 +1,6 @@
 //! 2059 HomepageCurator: laying out the front page: the slots from lead down, the story in each, keys to move a story up or down, and a key to publish the layout. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, TextVariant, button, caption, heading, icon_button, stack, text};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, TextVariant, button, caption, heading, icon_button, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

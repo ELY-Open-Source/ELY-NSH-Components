@@ -1,6 +1,6 @@
-//! 0651 ReturnRequestWizard: returning items in four steps: tick the items, give the reason, pick how they go back, check it over and send. (compose 797630f8)
+//! 0651 ReturnRequestWizard: returning items in four steps: tick the items, give the reason, pick how they go back, check it over and send. (compose bb3b4726)
 
-use ely_base::{DescriptionListVariant, FormWizardVariant, RadioGroupVariant, StackVariant, checkbox_group, description_list, form_wizard, radio_group, stack, text_area};
+use ely_nsh_base::{DescriptionListVariant, FormWizardVariant, RadioGroupVariant, StackVariant, checkbox_group, description_list, form_wizard, radio_group, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,8 +45,8 @@ pub fn ReturnRequestWizard(props: ReturnRequestWizardProps, cx: Scope<ReturnRequ
             let reason = signal(0u32);
             let method = signal(0u32);
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let page = dynamic(move || match step.get() {
                 0 => checkbox_group().label(copy::RW_ITEMS()).items(props.items.get()).value(picked.get().into_iter().map(SharedString::from).collect::<Vec<_>>())
                     .on_change(move |v: &Vec<String>| picked.set(v.clone())).into_element(),

@@ -1,6 +1,6 @@
-//! The writer's copy for compose/logistics/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/logistics/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "logistics",
     AB_CLASSES => "Class A | Class B | Class C",
     AB_COUNT => "SKUs by class",

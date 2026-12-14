@@ -1,6 +1,6 @@
 //! 0217 ScatterChart: a finger on a phone picks the point nearest along x and the readout gives its series, x and y.
 
-use ely_base::{ScatterChartVariant, scatter_chart};
+use ely_nsh_base::{ScatterChartVariant, scatter_chart};
 use nsh_core::prelude::*;
 use nsh_testing::DragOptions;
 

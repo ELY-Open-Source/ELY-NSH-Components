@@ -1,6 +1,6 @@
 //! 0296 InfiniteScroll: a failure shows with retry; after retry the end plate shows.
 
-use ely_base::infinite_scroll;
+use ely_nsh_base::infinite_scroll;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 0058 ScrubbableNumber: a sideways drag scrubs the number; the step arrows and keys move it by its step.
 
-use ely_base::scrubbable_number;
+use ely_nsh_base::scrubbable_number;
 use nsh_core::{platform::Os, prelude::*};
 use nsh_testing::DragOptions;
 
@@ -9,7 +9,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let value = signal(0.0_f64);
-    let mut range = ely_base::NumberRange::default();
+    let mut range = ely_nsh_base::NumberRange::default();
     range.min = -100.0;
     view()
         .p(px(40.0))

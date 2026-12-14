@@ -1,6 +1,6 @@
 //! 0337 Metronome: start runs it; the signature key cycles the meter and the beat lamps follow.
 
-use ely_base::metronome;
+use ely_nsh_base::metronome;
 use nsh_core::prelude::*;
 
 use crate::start;

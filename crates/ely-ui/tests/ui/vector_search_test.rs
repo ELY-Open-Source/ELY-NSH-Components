@@ -1,6 +1,6 @@
 //! 2573 VectorSearchTest: generated from compose; renders and answers its checks.
 
-use ely_ai::{vector_search_test};
+use ely_nsh_ai::{vector_search_test};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(vector_search_test().collections(vec!["docs".into()]).points(vec![vec![0.0, 0.1, 0.2], vec![1.0, 0.3, 0.1]]).results(vec!["Refund policy".into()]).scores(vec!["0.91".into()]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(vector_search_test().collections(vec!["docs".into()]).points(vec![vec![0.0, 0.1, 0.2], vec![1.0, 0.3, 0.1]]).results(vec!["Refund policy".into()]).scores(vec!["0.91".into()]))))
 }

@@ -1,6 +1,6 @@
 //! 1949 DataDownload: a copy of your data: what to include, the file format, the request key, then the file being prepared and a download key once it is ready. (compose 514165b9)
 
-use ely_base::{ButtonVariant, CaptionVariant, CheckboxGroupVariant, ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, button, caption, checkbox_group, progress_bar, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, CheckboxGroupVariant, ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, button, caption, checkbox_group, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,8 +45,8 @@ pub fn DataDownload(props: DataDownloadProps, cx: Scope<DataDownloadEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let parts = signal(ely_base::copy::parts(copy::DD_PARTS()).into_iter().map(|p| p.to_string()).collect::<Vec<_>>());
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let parts = signal(ely_nsh_base::copy::parts(copy::DD_PARTS()).into_iter().map(|p| p.to_string()).collect::<Vec<_>>());
             let stage = dynamic(move || match props.state.get() {
               0 => button().label(copy::DD_REQUEST()).variant(ButtonVariant::Primary).on_press(move || cx.emit(DataDownloadEvent::Request(parts.get_untracked()))).into_element(),
               1 => progress_bar().label(copy::DD_PREPARING()).value(props.progress.get()).format(copy::DD_SHARE()).variant(ProgressBarVariant::Scan).into_element(),

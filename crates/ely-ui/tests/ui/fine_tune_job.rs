@@ -1,6 +1,6 @@
 //! 2596 FineTuneJob: generated from compose; renders and answers its checks.
 
-use ely_ai::{fine_tune_job};
+use ely_nsh_ai::{fine_tune_job};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(fine_tune_job().stage(2).progress(40.0).steps(vec!["100".into(), "200".into()]).train(vec![1.2, 0.9]).valid(vec![1.3, 1.0]).on_cancel(move || said.set("cancel".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(fine_tune_job().stage(2).progress(40.0).steps(vec!["100".into(), "200".into()]).train(vec![1.2, 0.9]).valid(vec![1.3, 1.0]).on_cancel(move || said.set("cancel".into())))))
 }

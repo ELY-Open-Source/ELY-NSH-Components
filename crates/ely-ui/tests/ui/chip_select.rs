@@ -1,6 +1,6 @@
 //! 0034 ChipSelect: presses latch and release chips; the chosen labels come in the items' order.
 
-use ely_base::chip_select;
+use ely_nsh_base::chip_select;
 use nsh_core::prelude::*;
 
 use crate::start;

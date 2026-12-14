@@ -1,6 +1,6 @@
-//! 1182 BuildStatusBadge: a build's state in a line: a lamp with the state word, the workflow and run number as a stamp, and a link to the run. (compose e899d93e)
+//! 1182 BuildStatusBadge: a build's state in a line: a lamp with the state word, the workflow and run number as a stamp, and a link to the run. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, LinkVariant, Size, StackVariant, StatusDotVariant, badge, link, stack, status_dot};
+use ely_nsh_base::{BadgeVariant, LinkVariant, Size, StackVariant, StatusDotVariant, badge, link, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn BuildStatusBadge(props: BuildStatusBadgeProps, cx: Scope<BuildStatusBadge
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let word = move || SharedString::from(ely_base::copy::parts(copy::BB_STATES()).into_iter().nth(props.state.get().min(3) as usize).unwrap_or_default());
+            let word = move || SharedString::from(ely_nsh_base::copy::parts(copy::BB_STATES()).into_iter().nth(props.state.get().min(3) as usize).unwrap_or_default());
             stack().variant(StackVariant::Row)
                 .child(
                     status_dot().label(Prop::bind(word)).size(Size::Small)

@@ -1,6 +1,6 @@
-//! 0691 OrderFulfillmentQueue: orders waiting to go out as cards on a board, picked, packed and shipped, moved along a column at a time. (compose 797630f8)
+//! 0691 OrderFulfillmentQueue: orders waiting to go out as cards on a board, picked, packed and shipped, moved along a column at a time. (compose bb3b4726)
 
-use ely_base::{KanbanEvent, KanbanVariant, kanban};
+use ely_nsh_base::{KanbanEvent, KanbanVariant, kanban};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn OrderFulfillmentQueue(props: OrderFulfillmentQueueProps, cx: Scope<OrderF
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             kanban().label(copy::FQ_LABEL()).columns(split(copy::FQ_COLUMNS())).cards(props.orders).lanes(props.stages).add("").shift(copy::FQ_SHIFT()).empty(copy::FQ_EMPTY())
                 .variant(Prop::bind(move || match props.variant.get() { OrderFulfillmentQueueVariant::Board => KanbanVariant::Board, OrderFulfillmentQueueVariant::Lanes => KanbanVariant::Lanes }))
                 .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(card, col) = e { cx.emit(OrderFulfillmentQueueEvent::Move(*card, *col)) })

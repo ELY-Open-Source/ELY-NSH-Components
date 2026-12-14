@@ -1,6 +1,6 @@
 //! 0786 CashOnDeliveryPanel: collecting payment at the door: the amount due, cash or card picked, cash tendered and the change worked out, collected once enough is given. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, SegmentedControlVariant, Size, StackVariant, button, number_display, number_field, panel, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, SegmentedControlVariant, Size, StackVariant, button, number_display, number_field, panel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CashOnDeliveryPanel(props: CashOnDeliveryPanelProps, cx: Scope<CashOnDeli
         untracked(|| {
             let method = signal(0u32);
             let given = signal(0.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let enough = move || method.get() == 1 || given.get() >= props.due.get();
             let cash = dynamic(move || if method.get() == 1 { stack().into_element() } else {
                 stack().variant(StackVariant::Column)

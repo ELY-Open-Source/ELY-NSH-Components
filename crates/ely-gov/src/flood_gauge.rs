@@ -1,6 +1,6 @@
 //! 2458 FloodGauge: a river gauge: the water level on a dial and in digits, and the level through the day against the warning and danger lines. (compose 13cd6e1b)
 
-use ely_base::{GaugeChartVariant, PanelVariant, Size, StackVariant, gauge_chart, line_chart, mono_readout, panel, stack};
+use ely_nsh_base::{GaugeChartVariant, PanelVariant, Size, StackVariant, gauge_chart, line_chart, mono_readout, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn FloodGauge(props: FloodGaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let state = move || if props.level.get() >= props.danger.get() { copy::FG_DANGER() } else if props.level.get() >= props.warning.get() { copy::FG_WARNING() } else { copy::FG_NORMAL() };
             panel().title(props.station).meta(Prop::bind(move || SharedString::from(state()))).variant(PanelVariant::Ruled)
                 .child(

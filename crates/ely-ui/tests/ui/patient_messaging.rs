@@ -1,6 +1,6 @@
 //! 0834 PatientMessaging: generated from compose; renders and answers its checks.
 
-use ely_medical::{patient_messaging};
+use ely_nsh_medical::{patient_messaging};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(patient_messaging().team("Dr. Lund").authors(vec!["Dr. Lund".into()]).messages(vec!["Your results look good.".into()]).times(vec!["09:12".into()]).me("Ingrid")))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(patient_messaging().team("Dr. Lund").authors(vec!["Dr. Lund".into()]).messages(vec!["Your results look good.".into()]).times(vec!["09:12".into()]).me("Ingrid")))
 }

@@ -1,6 +1,6 @@
 //! 0774 DetentionTimer: a truck kept waiting: time on site on a lit readout, free time used up on a bar, the lamp lit once charges run, the charge so far, and a key to bill it. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, LedIndicatorVariant, PanelVariant, ProgressBarVariant, SegmentDisplayVariant, button, led_indicator, number_display, panel, progress_bar, segment_display};
+use ely_nsh_base::{ButtonVariant, LedIndicatorVariant, PanelVariant, ProgressBarVariant, SegmentDisplayVariant, button, led_indicator, number_display, panel, progress_bar, segment_display};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 0262 FormulaInput: return reports the result; a broken formula reports nothing and shows the error.
 
-use ely_base::formula_input;
+use ely_nsh_base::formula_input;
 use nsh_core::prelude::*;
 
 use crate::start;

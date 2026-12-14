@@ -1,6 +1,6 @@
 //! 0782 ParcelScanConfirm: confirming the parcel at the door: scanned by camera or typed after its prefix, the parcel named on a badge once it matches the stop, then confirmed. (compose ad5a89da)
 
-use ely_base::{BadgeVariant, ButtonVariant, CameraCaptureVariant, StackVariant, badge, button, camera_capture, input_affix, stack};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, CameraCaptureVariant, StackVariant, badge, button, camera_capture, input_affix, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn ParcelScanConfirm(props: ParcelScanConfirmProps, cx: Scope<ParcelScanConf
             let hit = move || props.expected.with(|e| e.iter().any(|x| x.as_ref() == full()));
             stack().variant(StackVariant::Column)
                 .child(
-                    camera_capture().label(copy::PC_CAMERA()).src(props.src).labels(ely_base::copy::parts(copy::PC_CONTROLS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    camera_capture().label(copy::PC_CAMERA()).src(props.src).labels(ely_nsh_base::copy::parts(copy::PC_CONTROLS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { ParcelScanConfirmVariant::Scan => CameraCaptureVariant::Scan, ParcelScanConfirmVariant::Photo => CameraCaptureVariant::Photo }))
                         .on_capture(move || cx.emit(ParcelScanConfirmEvent::Capture))
                 )

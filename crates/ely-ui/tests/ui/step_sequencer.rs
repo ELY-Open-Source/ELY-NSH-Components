@@ -1,6 +1,6 @@
 //! 0331 StepSequencer: a tap toggles a step on a track or the accent row.
 
-use ely_base::step_sequencer;
+use ely_nsh_base::step_sequencer;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -16,8 +16,8 @@ fn Probe() -> impl IntoElement {
                 .tracks(vec!["KICK".into()])
                 .values(vec![0b1])
                 .labels(vec!["{track} step {step}".into(), "ACC".into()])
-                .on_toggle(move |e: &ely_base::StepSequencerEvent| {
-                    let ely_base::StepSequencerEvent::Toggle(t, s, on) = e;
+                .on_toggle(move |e: &ely_nsh_base::StepSequencerEvent| {
+                    let ely_nsh_base::StepSequencerEvent::Toggle(t, s, on) = e;
                     said.set(format!("toggle {t} {s} {on}"))
                 }),
         )

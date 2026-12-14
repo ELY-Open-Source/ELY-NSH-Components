@@ -1,6 +1,6 @@
 //! 1508 CurtainControl: a curtain or blind: how far it is open, and keys to open, stop or close it. (compose 7fde77d6)
 
-use ely_base::{NumberRange, Size, SliderVariant, StackVariant, button_group, slider, stack};
+use ely_nsh_base::{NumberRange, Size, SliderVariant, StackVariant, button_group, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CurtainControl(props: CurtainControlProps, cx: Scope<CurtainControlEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     slider().label(props.name).format(copy::CC_PERCENT()).value(Prop::bind(move || vec![props.position.get()])).range(NumberRange::new(0.0, 100.0, 5.0)).size(Size::Small)

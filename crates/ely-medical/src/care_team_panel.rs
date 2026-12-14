@@ -1,6 +1,6 @@
 //! 0873 CareTeamPanel: the people caring for a patient: their faces with who is in, each with their role, and a key to message the whole team. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, PanelVariant, PresenceAvatarsVariant, Size, button, list, panel, presence_avatars};
+use ely_nsh_base::{ButtonVariant, PanelVariant, PresenceAvatarsVariant, Size, button, list, panel, presence_avatars};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn CareTeamPanel(props: CareTeamPanelProps, cx: Scope<CareTeamPanelEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::CT_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     presence_avatars().label(copy::CT_FACES()).names(props.names).statuses(props.statuses).labels(split(copy::CT_WORDS())).max(6)

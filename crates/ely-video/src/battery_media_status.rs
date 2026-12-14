@@ -1,6 +1,6 @@
 //! 1456 BatteryMediaStatus: power and space: the battery with its charge, the card's fill, and the recording time left. (compose dd463052)
 
-use ely_base::{BatteryGaugeVariant, ProgressBarVariant, Size, StackVariant, TextVariant, battery_gauge, progress_bar, stack, text};
+use ely_nsh_base::{BatteryGaugeVariant, ProgressBarVariant, Size, StackVariant, TextVariant, battery_gauge, progress_bar, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn BatteryMediaStatus(props: BatteryMediaStatusProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     battery_gauge().label(copy::BM_BATTERY()).value(props.charge).charging(props.charging).labels(split(copy::BM_WORDS())).size(Size::Small)

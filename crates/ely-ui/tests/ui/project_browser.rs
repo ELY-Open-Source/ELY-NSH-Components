@@ -1,6 +1,6 @@
 //! 1291 ProjectBrowser: generated from compose; renders and answers its checks.
 
-use ely_audio::{project_browser};
+use ely_nsh_audio::{project_browser};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(project_browser().path(vec!["Projects".into()]).rows(vec![vec!["Night Drive".into(), "2048".into(), "May 2".into(), "Project".into()]]).details(vec![vec!["124".into(), "3:40".into(), "A minor".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(project_browser().path(vec!["Projects".into()]).rows(vec![vec!["Night Drive".into(), "2048".into(), "May 2".into(), "Project".into()]]).details(vec![vec!["124".into(), "3:40".into(), "A minor".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))))
 }

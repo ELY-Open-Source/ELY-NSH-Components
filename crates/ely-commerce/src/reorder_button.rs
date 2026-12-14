@@ -1,6 +1,6 @@
-//! 0656 ReorderButton: buying an order again in one press, with a menu to look it over first, and a toast saying how many lines went into the cart. (compose 797630f8)
+//! 0656 ReorderButton: buying an order again in one press, with a menu to look it over first, and a toast saying how many lines went into the cart. (compose bb3b4726)
 
-use ely_base::{Size, SplitButtonVariant, StackVariant, ToastVariant, split_button, stack, toast};
+use ely_nsh_base::{Size, SplitButtonVariant, StackVariant, ToastVariant, split_button, stack, toast};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn ReorderButton(props: ReorderButtonProps, cx: Scope<ReorderButtonEvent>) -
         copy::track();
         untracked(|| {
             let done = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     split_button().label(copy::RO_AGAIN()).items(split(copy::RO_ITEMS())).more(copy::RO_MORE()).size(props.size)

@@ -1,6 +1,6 @@
 //! 1032 TimeOnTask: generated from compose; renders and answers its checks.
 
-use ely_education::{time_on_task};
+use ely_nsh_education::{time_on_task};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(time_on_task().values(vec!["6 h 40 m".into(), "57 m".into(), "48 m".into()])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(time_on_task().values(vec!["6 h 40 m".into(), "57 m".into(), "48 m".into()])))
 }

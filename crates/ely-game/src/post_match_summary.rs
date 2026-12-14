@@ -1,6 +1,6 @@
 //! 2140 PostMatchSummary: after the match: won or lost with the final score, the player's numbers in a strip, their damage round by round, experience gained, and keys to play again or leave. (compose d6285785)
 
-use ely_base::{BarChartVariant, ButtonVariant, HeadingVariant, LineChartVariant, StackVariant, bar_chart, button, heading, kpi_strip, line_chart, progress_bar, stack};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, HeadingVariant, LineChartVariant, StackVariant, bar_chart, button, heading, kpi_strip, line_chart, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn PostMatchSummary(props: PostMatchSummaryProps, cx: Scope<PostMatchSummary
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let chart = dynamic(move || match props.variant.get() {
               PostMatchSummaryVariant::Bars => bar_chart().label(copy::PS_DAMAGE()).series(vec![SharedString::from(copy::PS_DAMAGE())]).values(vec![props.damage.get()]).categories(props.rounds.get()).variant(BarChartVariant::Grouped).into_element(),
               PostMatchSummaryVariant::Line => line_chart().label(copy::PS_DAMAGE()).series(vec![SharedString::from(copy::PS_DAMAGE())]).values(vec![props.damage.get()]).ticks(props.rounds.get()).variant(LineChartVariant::Area).into_element(),

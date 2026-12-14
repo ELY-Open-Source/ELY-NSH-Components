@@ -1,6 +1,6 @@
-//! 1680 TrunkFrunk: the front and rear boots: a lamp for each that lights while open, and a key held to open each. (compose 4ee7e6ac)
+//! 1680 TrunkFrunk: the front and rear boots: a lamp for each that lights while open, and a key held to open each. (compose eaaaed5c)
 
-use ely_base::{HoldButtonVariant, LedIndicatorVariant, StackVariant, hold_button, led_indicator, stack};
+use ely_nsh_base::{HoldButtonVariant, LedIndicatorVariant, StackVariant, hold_button, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn TrunkFrunk(props: TrunkFrunkProps, cx: Scope<TrunkFrunkEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let names = ely_base::copy::parts(copy::TK_BOOTS()).into_iter().collect::<Vec<_>>();
+            let names = ely_nsh_base::copy::parts(copy::TK_BOOTS()).into_iter().collect::<Vec<_>>();
             let boot = move |i: u32| stack().variant(StackVariant::Column)
               .child(led_indicator().label(names[i as usize].clone()).lit(Prop::bind(move || props.open.with(|o| o.contains(&i)))).on(copy::TK_OPEN()).off(copy::TK_SHUT())
                 .variant(Prop::bind(move || match props.variant.get() { TrunkFrunkVariant::Accent => LedIndicatorVariant::Accent, TrunkFrunkVariant::Signal => LedIndicatorVariant::Signal })))

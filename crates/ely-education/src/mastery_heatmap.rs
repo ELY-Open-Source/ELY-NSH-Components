@@ -1,6 +1,6 @@
-//! 1026 MasteryHeatmap: how well a class has mastered each skill: students down and skills across shaded by mastery, a switch to turn the grid to skills down, and the class's weakest skill named. (compose 9e9aacf1)
+//! 1026 MasteryHeatmap: how well a class has mastered each skill: students down and skills across shaded by mastery, a switch to turn the grid to skills down, and the class's weakest skill named. (compose 0ca0a536)
 
-use ely_base::{CalloutVariant, HeatmapVariant, Size, StackVariant, callout, heatmap, segmented_control, stack};
+use ely_nsh_base::{CalloutVariant, HeatmapVariant, Size, StackVariant, callout, heatmap, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn MasteryHeatmap(props: MasteryHeatmapProps, cx: Scope<MasteryHeatmapEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let turned = signal(0u32);
             let grid = move || props.mastery.with(|m| if turned.get() == 0 { m.clone() } else { let n = m.first().map(|r| r.len()).unwrap_or(0); (0..n).map(|j| m.iter().map(|r| r.get(j).copied().unwrap_or(0.0)).collect()).collect() });
             let weakest = move || props.skills.with(|s| props.mastery.with(|m| { let mean = |j: usize| m.iter().map(|r| r.get(j).copied().unwrap_or(0.0)).sum::<f64>() / m.len().max(1) as f64;

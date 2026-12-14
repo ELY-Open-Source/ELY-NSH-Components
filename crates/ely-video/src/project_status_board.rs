@@ -1,6 +1,6 @@
 //! 1480 ProjectStatusBoard: the projects across the stages from shoot to delivered: how many sit in each stage, and the cards to move between columns. (compose dd463052)
 
-use ely_base::{KanbanEvent, KanbanVariant, KpiStripVariant, StackVariant, kanban, kpi_strip, stack};
+use ely_nsh_base::{KanbanEvent, KanbanVariant, KpiStripVariant, StackVariant, kanban, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,8 +43,8 @@ pub fn ProjectStatusBoard(props: ProjectStatusBoardProps, cx: Scope<ProjectStatu
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let counts = move || (0..ely_base::copy::parts(copy::PB_STAGES()).into_iter().count() as u32).map(|k| SharedString::from(props.stages.with(|st| st.iter().filter(|s| **s == k).count()).to_string())).collect::<Vec<_>>();
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let counts = move || (0..ely_nsh_base::copy::parts(copy::PB_STAGES()).into_iter().count() as u32).map(|k| SharedString::from(props.stages.with(|st| st.iter().filter(|s| **s == k).count()).to_string())).collect::<Vec<_>>();
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::PB_COUNTS()).items(split(copy::PB_STAGES())).values(Prop::bind(counts)).variant(KpiStripVariant::Strip)

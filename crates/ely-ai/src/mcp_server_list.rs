@@ -1,6 +1,6 @@
-//! 2567 McpServerList: the MCP servers connected: each server with its address, a dot for connected, connecting or failed, and a switch to turn it on, with a key to add a server. (compose 1f3dca38)
+//! 2567 McpServerList: the MCP servers connected: each server with its address, a dot for connected, connecting or failed, and a switch to turn it on, with a key to add a server. (compose 56501100)
 
-use ely_base::{ButtonVariant, PanelVariant, Size, StackVariant, StatusDotVariant, SwitchVariant, button, panel, stack, status_dot, switch};
+use ely_nsh_base::{ButtonVariant, PanelVariant, Size, StackVariant, StatusDotVariant, SwitchVariant, button, panel, stack, status_dot, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn McpServerList(props: McpServerListProps, cx: Scope<McpServerListEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.servers.get().into_iter().enumerate().map(move |(i, s)| { let st = props.states.with(|v| v.get(i).copied().unwrap_or(2));
               stack().variant(StackVariant::Row)
                 .child(status_dot().size(Size::Small).label(split(copy::MC_STATES()).get(st as usize).cloned().unwrap_or_default())

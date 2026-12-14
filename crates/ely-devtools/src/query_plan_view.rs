@@ -1,6 +1,6 @@
-//! 1229 QueryPlanView: how the database runs a query: a warning when it scans a whole table, the plan as an outline with rows and cost per step, and the cost of each step as tiles. (compose e899d93e)
+//! 1229 QueryPlanView: how the database runs a query: a warning when it scans a whole table, the plan as an outline with rows and cost per step, and the cost of each step as tiles. (compose 849b3d11)
 
-use ely_base::{CalloutVariant, StackVariant, TreeTableVariant, TreemapVariant, callout, stack, tree_table, treemap};
+use ely_nsh_base::{CalloutVariant, StackVariant, TreeTableVariant, TreemapVariant, callout, stack, tree_table, treemap};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,9 +49,9 @@ pub fn QueryPlanView(props: QueryPlanViewProps, cx: Scope<QueryPlanViewEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let scan = move || props.steps.with(|s| s.iter().any(|x| x.to_lowercase().contains("seq scan")));
-            let word = |s: SharedString, b: bool| ely_base::copy::part(s, b as usize);
+            let word = |s: SharedString, b: bool| ely_nsh_base::copy::part(s, b as usize);
             stack().variant(StackVariant::Column)
                 .child(
                     callout().title(Prop::bind(move || word(copy::QP_VERDICTS(), scan()))).body(Prop::bind(move || word(copy::QP_VERDICT_BODIES(), scan())))

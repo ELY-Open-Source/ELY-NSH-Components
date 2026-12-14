@@ -1,6 +1,6 @@
 //! 0335 ArpeggiatorPanel: the mode selector and latch key report.
 
-use ely_base::arpeggiator_panel;
+use ely_nsh_base::arpeggiator_panel;
 use nsh_core::prelude::*;
 
 use crate::start;

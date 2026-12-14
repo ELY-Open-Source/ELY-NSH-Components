@@ -126,7 +126,7 @@ stack().variant(StackVariant::Column)
   heading().text(copy::SK_TITLE).variant(HeadingVariant::Section)
   knobs
 '''
-probe = 'scroll().h(px(1600.0)).child(send_knobs().sends(vec!["Verb".into(), "Echo".into()]).levels(vec![0.3, 0.1]).taps(vec![0, 1]).on_tap(move |e: &ely_audio::SendKnobsEvent| { if let ely_audio::SendKnobsEvent::Tap(i, k) = e { said.set(format!("tap {i} {k}").into()) } }))'
+probe = 'scroll().h(px(1600.0)).child(send_knobs().sends(vec!["Verb".into(), "Echo".into()]).levels(vec![0.3, 0.1]).taps(vec![0, 1]).on_tap(move |e: &ely_nsh_audio::SendKnobsEvent| { if let ely_nsh_audio::SendKnobsEvent::Tap(i, k) = e { said.set(format!("tap {i} {k}").into()) } }))'
 checks = ["press text:@^SK_TAPS#1 >> nth=0", "shows text:said:tap 0 1"]
 demo = '''
 <SendKnobs sends={sample.send_names} levels={sample.send_levels} taps={[0, 0, 1]} />

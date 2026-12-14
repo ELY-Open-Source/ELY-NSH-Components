@@ -1,6 +1,6 @@
 //! 2187 PipeFlow: flow in a pipe: the line's name and rate, the recent rate as a trace, and the direction of flow to set. (compose 0b56c0d9)
 
-use ely_base::{HeadingVariant, Size, SparklineVariant, StackVariant, heading, mono_readout, segmented_control, sparkline, stack};
+use ely_nsh_base::{HeadingVariant, Size, SparklineVariant, StackVariant, heading, mono_readout, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn PipeFlow(props: PipeFlowProps, cx: Scope<PipeFlowEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

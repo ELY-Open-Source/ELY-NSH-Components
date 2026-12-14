@@ -1,6 +1,6 @@
 //! 2332 IcingAlert: generated from compose; renders and answers its checks.
 
-use ely_energy::{icing_alert};
+use ely_nsh_energy::{icing_alert};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_energy::copy::register();
-    ely_base::copy::set("energy", copy_overrides()).unwrap();
+    ely_nsh_energy::copy::register();
+    ely_nsh_base::copy::set("energy", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(icing_alert().turbines(vec!["WTG-09".into()]).temperatures(vec!["-6.2 °C".into()]).on_de_ice(move || said.set("deice".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_energy::copy::register(); ely_base::copy::set("energy", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_energy::copy::register(); ely_nsh_base::copy::set("energy", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(icing_alert().turbines(vec!["WTG-09".into()]).temperatures(vec!["-6.2 °C".into()]).on_de_ice(move || said.set("deice".into())))))
 }

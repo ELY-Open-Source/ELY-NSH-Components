@@ -1,6 +1,6 @@
-//! 1359 FlangerPanel: a flanger: the sweep on a moving scope, delay and feedback on a double knob, and flipping the feedback negative. (compose b2360637)
+//! 1359 FlangerPanel: a flanger: the sweep on a moving scope, delay and feedback on a double knob, and flipping the feedback negative. (compose 39f40aa2)
 
-use ely_base::{DualKnobEvent, DualKnobVariant, OscilloscopeVariant, Size, StackVariant, dual_knob, oscilloscope, stack, switch};
+use ely_nsh_base::{DualKnobEvent, DualKnobVariant, OscilloscopeVariant, Size, StackVariant, dual_knob, oscilloscope, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn FlangerPanel(props: FlangerPanelProps, cx: Scope<FlangerPanelEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     oscilloscope().label(copy::FL_SWEEP()).samples(props.samples).rate(props.rate).variant(OscilloscopeVariant::Inverse).size(Size::Small)

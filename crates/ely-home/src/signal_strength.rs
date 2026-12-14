@@ -1,6 +1,6 @@
 //! 1602 SignalStrength: how well a device hears the hub: bars, the level in dBm, and a word for it. (compose 7fde77d6)
 
-use ely_base::{BadgeVariant, MonoReadoutVariant, SignalBarsVariant, Size, StackVariant, badge, mono_readout, signal_bars, stack};
+use ely_nsh_base::{BadgeVariant, MonoReadoutVariant, SignalBarsVariant, Size, StackVariant, badge, mono_readout, signal_bars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,8 +35,8 @@ pub fn SignalStrength(props: SignalStrengthProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let word = move || SharedString::from(ely_base::copy::parts(copy::SG_WORDS()).into_iter().nth(match props.bars.get() { 0..=1 => 0, 2..=3 => 1, _ => 2 }).unwrap_or_default());
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let word = move || SharedString::from(ely_nsh_base::copy::parts(copy::SG_WORDS()).into_iter().nth(match props.bars.get() { 0..=1 => 0, 2..=3 => 1, _ => 2 }).unwrap_or_default());
             stack().variant(StackVariant::Row)
                 .child(
                     signal_bars().label(copy::SG_LABEL()).value(props.bars).total(5).labels(split(copy::SG_BARS()))

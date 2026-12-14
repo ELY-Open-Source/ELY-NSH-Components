@@ -1,6 +1,6 @@
-//! 1090 SeatUsage: how many paid seats are taken: a gauge of seats in use against the total, the counts of assigned, pending and free seats, and the pending invites. (compose 293114a8)
+//! 1090 SeatUsage: how many paid seats are taken: a gauge of seats in use against the total, the counts of assigned, pending and free seats, and the pending invites. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, GaugeChartVariant, Size, StackVariant, button, gauge_chart, kpi_strip, list, stack};
+use ely_nsh_base::{ButtonVariant, GaugeChartVariant, Size, StackVariant, button, gauge_chart, kpi_strip, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn SeatUsage(props: SeatUsageProps, cx: Scope<SeatUsageEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let held = move || props.used.get() + props.pending.with(|p| p.len() as u32);
             stack().variant(StackVariant::Column)
                 .child(

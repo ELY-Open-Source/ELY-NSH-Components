@@ -1,7 +1,7 @@
 //! 0392 PositionCloseDialog: the fader sets the share, confirm reports the quantity.
 
-use ely_base::button;
-use ely_finance::position_close_dialog;
+use ely_nsh_base::button;
+use ely_nsh_finance::position_close_dialog;
 use nsh_core::prelude::*;
 
 use nsh_testing::DragOptions;
@@ -76,16 +76,16 @@ fn close_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn ClosePreCopy() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", close_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", close_overrides()).unwrap();
     position_close_dialog().open(true).symbol("AAPL").qty(200.0)
 }
 
 #[component]
 fn CloseLiveCopy() -> impl IntoElement {
     on_key("ctrl+shift+f12", |_| {
-        ely_finance::copy::register();
-        ely_base::copy::set("finance", close_overrides()).unwrap();
+        ely_nsh_finance::copy::register();
+        ely_nsh_base::copy::set("finance", close_overrides()).unwrap();
     });
     position_close_dialog().open(true).symbol("AAPL").qty(200.0)
 }

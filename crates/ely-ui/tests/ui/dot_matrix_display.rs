@@ -1,6 +1,6 @@
 //! 0318 DotMatrixDisplay: a press steps to the next message.
 
-use ely_base::dot_matrix_display;
+use ely_nsh_base::dot_matrix_display;
 use nsh_core::prelude::*;
 
 use crate::start;

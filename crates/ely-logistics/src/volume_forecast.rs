@@ -1,6 +1,6 @@
 //! 0811 VolumeForecast: shipment volume for the days ahead as bars, lifted or lowered by a growth assumption on a knob, with the total and the busiest day as readings. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, KnobVariant, KpiStripVariant, StackVariant, bar_chart, knob, kpi_strip, stack};
+use ely_nsh_base::{BarChartVariant, KnobVariant, KpiStripVariant, StackVariant, bar_chart, knob, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn VolumeForecast(props: VolumeForecastProps, cx: Scope<VolumeForecastEvent>
         copy::track();
         untracked(|| {
             let growth = signal(0.0f32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let now = move || props.base.get().into_iter().map(|x| x * (1.0 + growth.get() as f64 / 100.0)).collect::<Vec<_>>();
             let busiest = move || { let v = now(); v.iter().enumerate().fold((0usize, f64::MIN), |a, (i, x)| if *x > a.1 { (i, *x) } else { a }).0 };
             stack().variant(StackVariant::Column)

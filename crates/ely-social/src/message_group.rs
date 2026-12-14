@@ -1,6 +1,6 @@
 //! 1845 MessageGroup: a run of messages from one person: their avatar on a rail, their name and the first time, then each message, the last with its delivery mark. (compose 514165b9)
 
-use ely_base::{AvatarVariant, MessageBubbleVariant, Size, StackVariant, avatar, label, message_bubble, stack};
+use ely_nsh_base::{AvatarVariant, MessageBubbleVariant, Size, StackVariant, avatar, label, message_bubble, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn MessageGroup(props: MessageGroupProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let look = move || match props.variant.get() { MessageGroupVariant::Incoming => MessageBubbleVariant::Incoming, MessageGroupVariant::Outgoing => MessageBubbleVariant::Outgoing };
             let runs = dynamic(move || { let n = props.messages.with(|m| m.len()); stack().variant(StackVariant::Column).children(props.messages.get().into_iter().enumerate().map(move |(i, m)|
                 message_bubble().text(m).statuses(split(copy::MG_STATUSES())).status(if i + 1 == n { props.status.get() } else { 0 }).variant(look()).size(Size::Default))).into_element() });

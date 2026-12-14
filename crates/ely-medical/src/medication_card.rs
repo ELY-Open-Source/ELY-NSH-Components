@@ -1,6 +1,6 @@
 //! 0894 MedicationCard: one medicine: its picture, name and strength, how to take it, the dose, times a day and tablets left on a strip, and keys to take it now or skip. (compose 3d84b62d)
 
-use ely_base::{ButtonGroupVariant, CardVariant, ImageVariant, button_group, card, image, kpi_strip};
+use ely_nsh_base::{ButtonGroupVariant, CardVariant, ImageVariant, button_group, card, image, kpi_strip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn MedicationCard(props: MedicationCardProps, cx: Scope<MedicationCardEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.name).body(props.how).meta(props.strength)
                 .variant(Prop::bind(move || match props.variant.get() { MedicationCardVariant::Outline => CardVariant::Outline, MedicationCardVariant::Ink => CardVariant::Ink }))
                 .child(

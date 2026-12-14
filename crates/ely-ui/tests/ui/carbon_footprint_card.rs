@@ -1,6 +1,6 @@
 //! 0810 CarbonFootprintCard: generated from compose; renders and answers its checks.
 
-use ely_logistics::{carbon_footprint_card};
+use ely_nsh_logistics::{carbon_footprint_card};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(carbon_footprint_card().total(412.6).modes(vec![300.0, 40.0, 60.0, 12.6]).per_shipment("8.4 KG").change("-2.0%")))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(carbon_footprint_card().total(412.6).modes(vec![300.0, 40.0, 60.0, 12.6]).per_shipment("8.4 KG").change("-2.0%")))
 }

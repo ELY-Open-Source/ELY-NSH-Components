@@ -1,6 +1,6 @@
 //! 0734 WorkerAssignment: who works where on this shift: the zones on a strip, the crew ticked into the chosen zone, and how many each zone has as bars. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, CheckboxGroupVariant, StackVariant, bar_chart, checkbox_group, segmented_nav, stack};
+use ely_nsh_base::{BarChartVariant, CheckboxGroupVariant, StackVariant, bar_chart, checkbox_group, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn WorkerAssignment(props: WorkerAssignmentProps, cx: Scope<WorkerAssignment
             let zone = signal(0u32);
             let at = signal(Vec::<u32>::new());
             effect(move || at.set(props.assigned.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let here = move || { let z = zone.get() + 1; props.crew.with(|c| at.with(|a| c.iter().enumerate().filter(|(i, _)| a.get(*i).copied() == Some(z)).map(|(_, n)| n.clone()).collect::<Vec<_>>())) };
             stack().variant(StackVariant::Column)
                 .child(

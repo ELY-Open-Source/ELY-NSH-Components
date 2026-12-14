@@ -1,6 +1,6 @@
 //! 2479 PedestrianCount: people crossing at a counting point: today's count, a trace of the last hours, and the peak and average. (compose 13cd6e1b)
 
-use ely_base::{CardVariant, CounterVariant, DescriptionListVariant, Size, SparklineVariant, card, counter, description_list, sparkline};
+use ely_nsh_base::{CardVariant, CounterVariant, DescriptionListVariant, Size, SparklineVariant, card, counter, description_list, sparkline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn PedestrianCount(props: PedestrianCountProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.place).meta(copy::PC_META()).variant(CardVariant::Outline)
                 .child(
                     counter().label(copy::PC_TODAY()).value(props.today).places(6)

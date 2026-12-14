@@ -1,6 +1,6 @@
 //! 0977 QuestionMath: generated from compose; renders and answers its checks.
 
-use ely_education::{question_math};
+use ely_nsh_education::{question_math};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(question_math().problem("Area of a 3 by 4 rectangle").answer(12.0).unit("cm²")))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(question_math().problem("Area of a 3 by 4 rectangle").answer(12.0).unit("cm²")))
 }

@@ -1,6 +1,6 @@
 //! 0159 DiffViewer: the tallies count added and removed lines; the switch moves to one column.
 
-use ely_base::diff_viewer;
+use ely_nsh_base::diff_viewer;
 use nsh_core::prelude::*;
 
 use crate::start;

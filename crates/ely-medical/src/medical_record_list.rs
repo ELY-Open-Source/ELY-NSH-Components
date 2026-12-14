@@ -1,6 +1,6 @@
 //! 0820 MedicalRecordList: a patient's records, newest first: a search that narrows the rows as it is typed, the count found, and each row opening its record. (compose 3d84b62d)
 
-use ely_base::{BadgeVariant, DataTableVariant, StackVariant, badge, data_table, search_field, stack};
+use ely_nsh_base::{BadgeVariant, DataTableVariant, StackVariant, badge, data_table, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn MedicalRecordList(props: MedicalRecordListProps, cx: Scope<MedicalRecordL
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let found = move || props.records.with(|r| r.iter().enumerate().filter(|(_, row)| { let q = query.with(|q| q.trim().to_lowercase()); q.is_empty() || row.iter().any(|c| c.to_lowercase().contains(&q)) }).map(|(i, _)| i).collect::<Vec<_>>());
             let count = move || SharedString::from(copy::MR_FOUND().replace("{n}", &found().len().to_string()));

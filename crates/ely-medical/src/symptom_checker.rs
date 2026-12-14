@@ -1,6 +1,6 @@
 //! 0831 SymptomChecker: a symptom check in steps: the symptoms picked as chips, how long they have lasted, how bad they are, then advice on where to seek care that rises with severity. (compose 3d84b62d)
 
-use ely_base::{CalloutVariant, FormWizardVariant, callout, chip_select, form_wizard, radio_group, rating};
+use ely_nsh_base::{CalloutVariant, FormWizardVariant, callout, chip_select, form_wizard, radio_group, rating};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn SymptomChecker(props: SymptomCheckerProps, cx: Scope<SymptomCheckerEvent>
             let picked = signal(Vec::<String>::new());
             let lasted = signal(0u32);
             let level = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let advice = move || if level.get() >= 4 { 2usize } else if level.get() >= 2 || lasted.get() >= 2 { 1 } else { 0 };
             let page = dynamic(move || match step.get() {
                 0 => chip_select().label(copy::SC_PICK()).items(props.symptoms.get()).value(picked.with(|p| p.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>())).on_change(move |v: &Vec<String>| picked.set(v.clone())).into_element(),

@@ -1,6 +1,6 @@
 //! 0765 VehicleCard: one vehicle: plate and model, its state as a dot, fuel on a needle, odometer and service figures, and its log opened by a key. (compose ad5a89da)
 
-use ely_base::{AnalogGaugeVariant, CardVariant, DescriptionListVariant, StackVariant, StatusDotVariant, analog_gauge, card, description_list, stack, status_dot};
+use ely_nsh_base::{AnalogGaugeVariant, CardVariant, DescriptionListVariant, StackVariant, StatusDotVariant, analog_gauge, card, description_list, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn VehicleCard(props: VehicleCardProps, cx: Scope<VehicleCardEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.plate).meta(props.model).action(copy::VC_LOG()).variant(CardVariant::Rail).on_action(move || cx.emit(VehicleCardEvent::Log))
                 .child(
                     status_dot().label(Prop::bind(move || split(copy::VC_STATES()).get(props.state.get() as usize).cloned().unwrap_or_default()))

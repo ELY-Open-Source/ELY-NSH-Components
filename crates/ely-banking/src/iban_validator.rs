@@ -1,6 +1,6 @@
-//! 0502 IbanValidator: an IBAN checked as it is typed: a lamp for the mod-97 check, the country, check digits and bank code read out of it. (compose 49b3b462)
+//! 0502 IbanValidator: an IBAN checked as it is typed: a lamp for the mod-97 check, the country, check digits and bank code read out of it. (compose 4b766c6f)
 
-use ely_base::{DescriptionListVariant, LedIndicatorVariant, Size, StackVariant, description_list, led_indicator, stack, text_field};
+use ely_nsh_base::{DescriptionListVariant, LedIndicatorVariant, Size, StackVariant, description_list, led_indicator, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn IbanValidator(props: IbanValidatorProps, cx: Scope<IbanValidatorEvent>) -
         untracked(|| {
             let typed = signal(String::new());
             effect(move || typed.set(props.value.get().to_string()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let compact = move || typed.with(|t| t.chars().filter(|c| !c.is_whitespace()).collect::<String>().to_uppercase());
             let valid = move || {
                 let iban = compact();

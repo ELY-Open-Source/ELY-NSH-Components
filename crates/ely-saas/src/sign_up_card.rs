@@ -1,6 +1,6 @@
-//! 1048 SignUpCard: creating an account: what the trial includes on an ink panel beside the name, email and password with a strength meter, and a way to sign in instead. (compose 293114a8)
+//! 1048 SignUpCard: creating an account: what the trial includes on an ink panel beside the name, email and password with a strength meter, and a way to sign in instead. (compose 3f0af7ff)
 
-use ely_base::{ListVariant, PanelVariant, SignupFormEvent, SignupFormVariant, Size, StackVariant, link, list, panel, signup_form, stack};
+use ely_nsh_base::{ListVariant, PanelVariant, SignupFormEvent, SignupFormVariant, Size, StackVariant, link, list, panel, signup_form, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn SignUpCard(props: SignUpCardProps, cx: Scope<SignUpCardEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     panel().title(props.brand).meta(copy::SU_TRIAL()).variant(PanelVariant::Ink)

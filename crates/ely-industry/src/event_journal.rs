@@ -1,6 +1,6 @@
 //! 2267 EventJournal: the event journal: a search over it, and each event line coloured by level, following the newest until paused. (compose 0b56c0d9)
 
-use ely_base::{LogViewerVariant, Size, StackVariant, log_viewer, search_field, stack};
+use ely_nsh_base::{LogViewerVariant, Size, StackVariant, log_viewer, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn EventJournal(props: EventJournalProps, cx: Scope<EventJournalEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     search_field().label(copy::EJ_SEARCH()).placeholder(copy::EJ_HINT()).clear(copy::EJ_CLEAR()).size(Size::Small).on_submit(move |v: &String| cx.emit(EventJournalEvent::Search(v.clone())))

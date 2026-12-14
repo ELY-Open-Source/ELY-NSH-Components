@@ -1,6 +1,6 @@
 //! 2012 SubscriptionFeedList: new episodes from followed shows: a filter for all, unplayed or saved, the unplayed count, and a list that loads more as its end nears. (compose 91068e5b)
 
-use ely_base::{IndicatorVariant, InfiniteScrollVariant, SegmentedControlVariant, Size, StackVariant, indicator, infinite_scroll, segmented_control, stack};
+use ely_nsh_base::{IndicatorVariant, InfiniteScrollVariant, SegmentedControlVariant, Size, StackVariant, indicator, infinite_scroll, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn SubscriptionFeedList(props: SubscriptionFeedListProps, cx: Scope<Subscrip
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let filter = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

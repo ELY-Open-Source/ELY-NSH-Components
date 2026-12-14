@@ -1,6 +1,6 @@
-//! 1063 SessionExpired: a session that timed out: a dialog over the work saying so, the password to carry on as the same person, and a key to sign out instead. (compose 293114a8)
+//! 1063 SessionExpired: a session that timed out: a dialog over the work saying so, the password to carry on as the same person, and a key to sign out instead. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, DialogVariant, LoadingButtonVariant, PasswordFieldVariant, StackVariant, button, dialog, loading_button, password_field, stack, text};
+use ely_nsh_base::{ButtonVariant, DialogVariant, LoadingButtonVariant, PasswordFieldVariant, StackVariant, button, dialog, loading_button, password_field, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

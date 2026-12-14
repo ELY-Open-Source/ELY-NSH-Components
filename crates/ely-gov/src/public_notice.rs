@@ -1,6 +1,6 @@
 //! 2521 PublicNotice: public notices open for comment: the notices, the chosen notice's text, the time left to comment, and a box to send an objection. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, CardVariant, CountdownVariant, Size, StackVariant, button, card, countdown, list, stack, text_area};
+use ely_nsh_base::{ButtonVariant, CardVariant, CountdownVariant, Size, StackVariant, button, card, countdown, list, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PublicNotice(props: PublicNoticeProps, cx: Scope<PublicNoticeEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0usize);
             let text = signal(SharedString::default());
             let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();

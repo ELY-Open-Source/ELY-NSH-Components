@@ -1,6 +1,6 @@
-//! 0700 PayoutsPanel: what the shop is owed: the balance and next payout, payouts by month as bars, past payouts as a table, and a key to pay out now. (compose 797630f8)
+//! 0700 PayoutsPanel: what the shop is owed: the balance and next payout, payouts by month as bars, past payouts as a table, and a key to pay out now. (compose bb3b4726)
 
-use ely_base::{BarChartVariant, ButtonVariant, DataTableVariant, PanelVariant, Size, StackVariant, TextVariant, bar_chart, button, data_table, number_display, panel, stack, text};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, DataTableVariant, PanelVariant, Size, StackVariant, TextVariant, bar_chart, button, data_table, number_display, panel, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn PayoutsPanel(props: PayoutsPanelProps, cx: Scope<PayoutsPanelEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::PY_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Row)

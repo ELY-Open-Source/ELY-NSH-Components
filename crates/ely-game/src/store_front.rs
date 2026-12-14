@@ -1,6 +1,6 @@
 //! 2147 StoreFront: the in-game store: featured offers swiping across the top, the categories with how many items each holds, the items in the chosen one with their prices, and the coin held. (compose d6285785)
 
-use ely_base::{CardGridVariant, CarouselVariant, HeadingVariant, NumberDisplayVariant, StackVariant, card_grid, carousel, heading, number_display, segmented_nav, stack};
+use ely_nsh_base::{CardGridVariant, CarouselVariant, HeadingVariant, NumberDisplayVariant, StackVariant, card_grid, carousel, heading, number_display, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn StoreFront(props: StoreFrontProps, cx: Scope<StoreFrontEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let cat = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

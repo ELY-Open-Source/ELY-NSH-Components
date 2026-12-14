@@ -1,6 +1,6 @@
-//! 2618 EnvironmentVars: a workflow's environment variables: the environment to edit, its variables as key and value rows, and a key to save them. (compose 1f3dca38)
+//! 2618 EnvironmentVars: a workflow's environment variables: the environment to edit, its variables as key and value rows, and a key to save them. (compose 56501100)
 
-use ely_base::{ButtonVariant, KeyValueEditorVariant, Size, StackVariant, button, key_value_editor, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, KeyValueEditorVariant, Size, StackVariant, button, key_value_editor, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn EnvironmentVars(props: EnvironmentVarsProps, cx: Scope<EnvironmentVarsEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pairs = signal(props.pairs.get_untracked().iter().map(|p| p.to_string()).collect::<Vec<String>>());
             effect(move || pairs.set(props.pairs.get().iter().map(|p| p.to_string()).collect::<Vec<String>>()));
             stack().variant(StackVariant::Column)

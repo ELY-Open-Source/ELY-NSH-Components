@@ -1,6 +1,6 @@
 //! 2237 ChangeoverTimer: timing a changeover: minutes and seconds gone on segments against the target, the changeover steps with the current one, and keys to run, stop and go to the next step. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, CaptionVariant, SegmentDisplayVariant, Size, StackVariant, button, caption, segment_display, stack, step_indicator, transport_key};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, SegmentDisplayVariant, Size, StackVariant, button, caption, segment_display, stack, step_indicator, transport_key};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn ChangeoverTimer(props: ChangeoverTimerProps, cx: Scope<ChangeoverTimerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let clock = |s: u32| SharedString::from(format!("{}:{:02}", s / 60, s % 60));
             stack().variant(StackVariant::Column)
                 .child(

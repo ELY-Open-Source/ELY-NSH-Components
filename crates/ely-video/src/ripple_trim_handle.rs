@@ -1,6 +1,6 @@
 //! 1393 RippleTrimHandle: the trim between two clips: the trim mode, the clip out and clip in either side of a frame count to drag, and a lamp for a ripple. (compose dd463052)
 
-use ely_base::{LedIndicatorVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, TextVariant, led_indicator, scrubbable_number, segmented_control, stack, text};
+use ely_nsh_base::{LedIndicatorVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, TextVariant, led_indicator, scrubbable_number, segmented_control, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn RippleTrimHandle(props: RippleTrimHandleProps, cx: Scope<RippleTrimHandle
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mode = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

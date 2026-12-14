@@ -1,6 +1,6 @@
-//! 1075 WidgetLibrary: the widgets that can be added to a dashboard: views by kind with how many of each, and a list of widgets with what each shows; choosing one adds it. (compose 293114a8)
+//! 1075 WidgetLibrary: the widgets that can be added to a dashboard: views by kind with how many of each, and a list of widgets with what each shows; choosing one adds it. (compose 3f0af7ff)
 
-use ely_base::{ListVariant, Size, StackVariant, list, segmented_nav, stack};
+use ely_nsh_base::{ListVariant, Size, StackVariant, list, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn WidgetLibrary(props: WidgetLibraryProps, cx: Scope<WidgetLibraryEvent>) -
         copy::track();
         untracked(|| {
             let view = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.kinds.with(|k| k.iter().enumerate().filter(|(_, x)| view.get() == 0 || **x + 1 == view.get()).map(|(i, _)| i).collect::<Vec<_>>());
             let counts = move || props.kinds.with(|k| (0..4u32).map(|v| SharedString::from(k.iter().filter(|x| v == 0 || **x + 1 == v).count().to_string())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

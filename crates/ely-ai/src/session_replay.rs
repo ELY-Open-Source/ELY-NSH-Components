@@ -1,6 +1,6 @@
-//! 2636 SessionReplay: replaying a session: the messages up to the moment picked, and a rail to seek through the session by its chapters. (compose 1f3dca38)
+//! 2636 SessionReplay: replaying a session: the messages up to the moment picked, and a rail to seek through the session by its chapters. (compose 56501100)
 
-use ely_base::{ScrubberVariant, Size, StackVariant, chat_thread, scrubber, stack};
+use ely_nsh_base::{ScrubberVariant, Size, StackVariant, chat_thread, scrubber, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn SessionReplay(props: SessionReplayProps, cx: Scope<SessionReplayEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.duration.get_untracked());
             effect(move || at.set(props.duration.get()));
             let upto = move || props.stamps.with(|s| s.iter().filter(|&&t| t <= at.get()).count());

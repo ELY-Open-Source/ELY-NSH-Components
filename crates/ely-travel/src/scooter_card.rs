@@ -1,6 +1,6 @@
 //! 1768 ScooterCard: one scooter: its number, the battery in cells, the range and price, a key to ring it and a key to unlock it. (compose f117ead0)
 
-use ely_base::{BatteryGaugeVariant, ButtonVariant, CardVariant, Size, StackVariant, battery_gauge, button, card, stack};
+use ely_nsh_base::{BatteryGaugeVariant, ButtonVariant, CardVariant, Size, StackVariant, battery_gauge, button, card, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn ScooterCard(props: ScooterCardProps, cx: Scope<ScooterCardEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.id).body(props.range).meta(props.price).action(copy::SC_UNLOCK()).variant(CardVariant::Outline)
                 .on_action(move || cx.emit(ScooterCardEvent::Unlock))
                 .child(

@@ -1,6 +1,6 @@
 //! 0290 TrayMenu: the key opens the actions; a chosen one reports its index.
 
-use ely_base::tray_menu;
+use ely_nsh_base::tray_menu;
 use nsh_core::prelude::*;
 
 use crate::start;

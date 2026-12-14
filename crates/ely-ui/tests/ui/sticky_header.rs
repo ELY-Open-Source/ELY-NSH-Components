@@ -1,6 +1,6 @@
 //! 0299 StickyHeader: section heads and rows show; a pressed row reports its index.
 
-use ely_base::sticky_header;
+use ely_nsh_base::sticky_header;
 use nsh_core::prelude::*;
 
 use crate::start;

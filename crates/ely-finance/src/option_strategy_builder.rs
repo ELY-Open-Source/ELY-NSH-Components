@@ -1,6 +1,6 @@
-//! 0384 OptionStrategyBuilder: option legs from a strategy preset, the payoff at expiry drawn across prices and the maximum profit, loss and breakeven read off it. (compose 86876393)
+//! 0384 OptionStrategyBuilder: option legs from a strategy preset, the payoff at expiry drawn across prices and the maximum profit, loss and breakeven read off it. (compose b5d59089)
 
-use ely_base::{DataTableVariant, LineChartVariant, PanelVariant, Size, data_table, dropdown_menu, kpi_strip, line_chart, panel};
+use ely_nsh_base::{DataTableVariant, LineChartVariant, PanelVariant, Size, data_table, dropdown_menu, kpi_strip, line_chart, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn OptionStrategyBuilder(props: OptionStrategyBuilderProps, cx: Scope<Option
         untracked(|| {
             let preset = signal(0u32);
             effect(move || preset.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let grid = move || { let p = props.price.get(); (0..=20).map(|k| p * (0.8 + 0.02 * k as f64)).collect::<Vec<_>>() };
             let payoff = move || props.legs.with(|legs| grid().into_iter().map(|s| legs.iter().map(|l| {
                 let (kind, strike, qty, premium) = (l[0], l[1], l[2], l[3]);

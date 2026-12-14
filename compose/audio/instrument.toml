@@ -164,7 +164,7 @@ stack().variant(StackVariant::Column)
     slider().label(copy::MT_AMOUNT).format(copy::MT_AMOUNT_VALUE).value(Prop::bind(move || vec![depth.get()])).range(NumberRange::new(-1.0, 1.0, 0.05)).variant(SliderVariant::Bar).size(Size::Small).on_change(move |v: &Vec<f64>| depth.set(v.first().copied().unwrap_or(0.0)))
     button().label(copy::MT_ADD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ModMatrixEvent::Add(from.get(), to.get(), depth.get())))
 '''
-probe = 'scroll().h(px(1600.0)).child(mod_matrix().sources(vec!["LFO 1".into()]).targets(vec!["Cutoff".into()]).routes(vec![]).on_add(move |e: &ely_audio::ModMatrixEvent| { if let ely_audio::ModMatrixEvent::Add(s, t, a) = e { said.set(format!("add {s} {t} {a}").into()) } }))'
+probe = 'scroll().h(px(1600.0)).child(mod_matrix().sources(vec!["LFO 1".into()]).targets(vec!["Cutoff".into()]).routes(vec![]).on_add(move |e: &ely_nsh_audio::ModMatrixEvent| { if let ely_nsh_audio::ModMatrixEvent::Add(s, t, a) = e { said.set(format!("add {s} {t} {a}").into()) } }))'
 checks = ["press text:@^MT_ADD", "shows text:said:add 0 0 0.5"]
 demo = '''
 <ModMatrix sources={sample.mod_sources} targets={sample.mod_targets} routes={sample.mod_routes} />

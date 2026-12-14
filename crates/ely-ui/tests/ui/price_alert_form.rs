@@ -1,6 +1,6 @@
 //! 0460 PriceAlertForm: generated from compose; renders and answers its checks.
 
-use ely_finance::{price_alert_form};
+use ely_nsh_finance::{price_alert_form};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(price_alert_form().symbol("AAPL").price(190.0).on_submit(move |e: &ely_finance::PriceAlertFormEvent| { let ely_finance::PriceAlertFormEvent::Submit(l, d, c, _) = e; said.set(format!("alert {l} {d} {}", c.len()).into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(price_alert_form().symbol("AAPL").price(190.0).on_submit(move |e: &ely_nsh_finance::PriceAlertFormEvent| { let ely_nsh_finance::PriceAlertFormEvent::Submit(l, d, c, _) = e; said.set(format!("alert {l} {d} {}", c.len()).into()) })))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(price_alert_form().symbol("AAPL").price(190.0).on_submit(move |e: &ely_finance::PriceAlertFormEvent| { let ely_finance::PriceAlertFormEvent::Submit(l, d, c, _) = e; said.set(format!("alert {l} {d} {}", c.len()).into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(price_alert_form().symbol("AAPL").price(190.0).on_submit(move |e: &ely_nsh_finance::PriceAlertFormEvent| { let ely_nsh_finance::PriceAlertFormEvent::Submit(l, d, c, _) = e; said.set(format!("alert {l} {d} {}", c.len()).into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(price_alert_form().symbol("AAPL").price(190.0).on_submit(move |e: &ely_finance::PriceAlertFormEvent| { let ely_finance::PriceAlertFormEvent::Submit(l, d, c, _) = e; said.set(format!("alert {l} {d} {}", c.len()).into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(price_alert_form().symbol("AAPL").price(190.0).on_submit(move |e: &ely_nsh_finance::PriceAlertFormEvent| { let ely_nsh_finance::PriceAlertFormEvent::Submit(l, d, c, _) = e; said.set(format!("alert {l} {d} {}", c.len()).into()) })))
 }
 
 #[test]

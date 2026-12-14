@@ -1,6 +1,6 @@
 //! 0899 EPrescribeForm: writing an electronic prescription: the medicine found by name, quantity, how often and for how many days, the directions read back as they are built, whether a generic may be given, and a key to send. (compose 3d84b62d)
 
-use ely_base::{FormVariant, MonoReadoutVariant, NumberFieldVariant, NumberRange, SelectItem, StackVariant, checkbox, combobox, form, mono_readout, number_field, segmented_control, stack};
+use ely_nsh_base::{FormVariant, MonoReadoutVariant, NumberFieldVariant, NumberRange, SelectItem, StackVariant, checkbox, combobox, form, mono_readout, number_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn EPrescribeForm(props: EPrescribeFormProps, cx: Scope<EPrescribeFormEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let drug = signal(String::new());
             let qty = signal(1.0f64);
             let freq = signal(0u32);

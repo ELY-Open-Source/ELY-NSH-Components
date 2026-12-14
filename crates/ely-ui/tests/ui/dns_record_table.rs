@@ -1,6 +1,6 @@
 //! 1243 DnsRecordTable: generated from compose; renders and answers its checks.
 
-use ely_devtools::{dns_record_table};
+use ely_nsh_devtools::{dns_record_table};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(dns_record_table().zone("acme.dev").names(vec!["www".into()]).kinds(vec!["CNAME".into()]).values(vec!["acme.dev.".into()]).ttls(vec![300]).on_add(move |e: &ely_devtools::DnsRecordTableEvent| { if let ely_devtools::DnsRecordTableEvent::Add(k, n, v) = e { said.set(format!("add {k} {} {}", n.len(), v.len()).into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(dns_record_table().zone("acme.dev").names(vec!["www".into()]).kinds(vec!["CNAME".into()]).values(vec!["acme.dev.".into()]).ttls(vec![300]).on_add(move |e: &ely_nsh_devtools::DnsRecordTableEvent| { if let ely_nsh_devtools::DnsRecordTableEvent::Add(k, n, v) = e { said.set(format!("add {k} {} {}", n.len(), v.len()).into()) } }))))
 }
 
 #[test]
@@ -27,17 +27,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(dns_record_table().zone("acme.dev").names(vec!["www".into()]).kinds(vec!["CNAME".into()]).values(vec!["acme.dev.".into()]).ttls(vec![300]).on_add(move |e: &ely_devtools::DnsRecordTableEvent| { if let ely_devtools::DnsRecordTableEvent::Add(k, n, v) = e { said.set(format!("add {k} {} {}", n.len(), v.len()).into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(dns_record_table().zone("acme.dev").names(vec!["www".into()]).kinds(vec!["CNAME".into()]).values(vec!["acme.dev.".into()]).ttls(vec![300]).on_add(move |e: &ely_nsh_devtools::DnsRecordTableEvent| { if let ely_nsh_devtools::DnsRecordTableEvent::Add(k, n, v) = e { said.set(format!("add {k} {} {}", n.len(), v.len()).into()) } }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(dns_record_table().zone("acme.dev").names(vec!["www".into()]).kinds(vec!["CNAME".into()]).values(vec!["acme.dev.".into()]).ttls(vec![300]).on_add(move |e: &ely_devtools::DnsRecordTableEvent| { if let ely_devtools::DnsRecordTableEvent::Add(k, n, v) = e { said.set(format!("add {k} {} {}", n.len(), v.len()).into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(dns_record_table().zone("acme.dev").names(vec!["www".into()]).kinds(vec!["CNAME".into()]).values(vec!["acme.dev.".into()]).ttls(vec![300]).on_add(move |e: &ely_nsh_devtools::DnsRecordTableEvent| { if let ely_nsh_devtools::DnsRecordTableEvent::Add(k, n, v) = e { said.set(format!("add {k} {} {}", n.len(), v.len()).into()) } }))))
 }
 
 #[test]

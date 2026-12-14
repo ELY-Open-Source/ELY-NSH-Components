@@ -1,6 +1,6 @@
-//! 1251 FirewallRules: a firewall's rules: a switch between inbound and outbound, those rules as a table of port, source and action, and a row to add a rule. (compose e899d93e)
+//! 1251 FirewallRules: a firewall's rules: a switch between inbound and outbound, those rules as a table of port, source and action, and a row to add a rule. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, DataTableVariant, RadioGroupVariant, Size, StackVariant, button, data_table, radio_group, segmented_control, stack, text_field};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, RadioGroupVariant, Size, StackVariant, button, data_table, radio_group, segmented_control, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn FirewallRules(props: FirewallRulesProps, cx: Scope<FirewallRulesEvent>) -
             let verdict = signal(0u32);
             let port = signal(String::new());
             let source = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.directions.with(|d| (0..d.len()).filter(|i| d[*i] == way.get()).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(
@@ -66,7 +66,7 @@ pub fn FirewallRules(props: FirewallRulesProps, cx: Scope<FirewallRulesEvent>) -
                 )
                 .child(
                     data_table().label(copy::FW_LABEL()).columns(split(copy::FW_COLUMNS())).empty(copy::FW_EMPTY()).sort(copy::FW_SORT()).size(Size::Small)
-                        .rows(Prop::bind(move || props.ports.with(|p| props.sources.with(|s| props.actions.with(|a| keep().into_iter().map(|i| vec![p.get(i).cloned().unwrap_or_default(), s.get(i).cloned().unwrap_or_default(), SharedString::from(ely_base::copy::parts(copy::FW_VERDICTS()).into_iter().nth(a.get(i).copied().unwrap_or(0).min(1) as usize).unwrap_or_default())]).collect::<Vec<_>>())))))
+                        .rows(Prop::bind(move || props.ports.with(|p| props.sources.with(|s| props.actions.with(|a| keep().into_iter().map(|i| vec![p.get(i).cloned().unwrap_or_default(), s.get(i).cloned().unwrap_or_default(), SharedString::from(ely_nsh_base::copy::parts(copy::FW_VERDICTS()).into_iter().nth(a.get(i).copied().unwrap_or(0).min(1) as usize).unwrap_or_default())]).collect::<Vec<_>>())))))
                         .variant(Prop::bind(move || match props.variant.get() { FirewallRulesVariant::Outline => DataTableVariant::Outline, FirewallRulesVariant::Striped => DataTableVariant::Striped, FirewallRulesVariant::Ledger => DataTableVariant::Ledger }))
                         .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(FirewallRulesEvent::Select(*x as u32)) } })
                 )

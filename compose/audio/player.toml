@@ -428,7 +428,7 @@ dialog().open(props.open).title(copy::EX_TITLE).size(Size::Small).on_close(move 
     button().label(copy::EX_CANCEL).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ExportDialogEvent::Cancel))
     button().label(copy::EX_GO).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ExportDialogEvent::Export(file.get(), format.get(), depth.get())))
 '''
-probe = 'export_dialog().open(true).name("night-drive").formats(vec!["WAV".into(), "FLAC".into()]).depths(vec!["16 bit".into(), "24 bit".into()]).on_export(move |e: &ely_audio::ExportDialogEvent| { if let ely_audio::ExportDialogEvent::Export(n, f, d) = e { said.set(format!("export {n} {f} {d}").into()) } })'
+probe = 'export_dialog().open(true).name("night-drive").formats(vec!["WAV".into(), "FLAC".into()]).depths(vec!["16 bit".into(), "24 bit".into()]).on_export(move |e: &ely_nsh_audio::ExportDialogEvent| { if let ely_nsh_audio::ExportDialogEvent::Export(n, f, d) = e { said.set(format!("export {n} {f} {d}").into()) } })'
 checks = ["press text:FLAC", "press text:@^EX_GO", "shows text:said:export night-drive 1 0"]
 demo = '''
 const open = signal(false);
@@ -536,7 +536,7 @@ form().title(copy::MD_TITLE).submit(copy::MD_SAVE).message(Prop::bind(move || Sh
   text_field().label(copy::MD_ISRC).value(Prop::bind(move || start(3))).size(Size::Small).on_change(move |v: &String| edit(3, v.clone()))
   segmented_control().label(copy::MD_GENRE).items(props.genres).value(Prop::bind(move || genre.get())).size(Size::Small).on_change(move |i: &u32| genre.set(*i))
 '''
-probe = 'scroll().h(px(1600.0)).child(metadata_editor().values(vec!["Night Drive".into(), "Halden".into()]).genres(vec!["Pop".into(), "Ambient".into()]).on_save(move |e: &ely_audio::MetadataEditorEvent| { let ely_audio::MetadataEditorEvent::Save(v, g) = e; said.set(format!("save {} {g}", v.len()).into()) }))'
+probe = 'scroll().h(px(1600.0)).child(metadata_editor().values(vec!["Night Drive".into(), "Halden".into()]).genres(vec!["Pop".into(), "Ambient".into()]).on_save(move |e: &ely_nsh_audio::MetadataEditorEvent| { let ely_nsh_audio::MetadataEditorEvent::Save(v, g) = e; said.set(format!("save {} {g}", v.len()).into()) }))'
 checks = ["press text:AMBIENT", "press text:@^MD_SAVE", "shows text:said:save 2 1"]
 demo = '''
 <MetadataEditor values={sample.track_tags} genres={sample.genres} genre={2} />

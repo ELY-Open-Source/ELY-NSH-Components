@@ -1,6 +1,6 @@
-//! 1646 ChargerOnRoute: the chargers along the route on a rail, each with when the car reaches it and its power and free bays. (compose 4ee7e6ac)
+//! 1646 ChargerOnRoute: the chargers along the route on a rail, each with when the car reaches it and its power and free bays. (compose eaaaed5c)
 
-use ely_base::{PanelVariant, TimelineVariant, panel, timeline};
+use ely_nsh_base::{PanelVariant, TimelineVariant, panel, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;

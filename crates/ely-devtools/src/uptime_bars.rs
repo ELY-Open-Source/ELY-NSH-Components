@@ -1,6 +1,6 @@
-//! 1212 UptimeBars: uptime per service: a switch between the last 30, 60 and 90 days, and each service's daily uptime as bars with its average. (compose e899d93e)
+//! 1212 UptimeBars: uptime per service: a switch between the last 30, 60 and 90 days, and each service's daily uptime as bars with its average. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, Size, SparklineVariant, StackVariant, badge, segmented_control, sparkline, stack, text};
+use ely_nsh_base::{BadgeVariant, Size, SparklineVariant, StackVariant, badge, segmented_control, sparkline, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -36,7 +36,7 @@ pub fn UptimeBars(props: UptimeBarsProps) -> impl IntoElement {
         copy::track();
         untracked(|| {
             let span = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let days = move || (span.get() as usize + 1) * 30;
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.services.get().into_iter().enumerate().map(move |(i, n)| { let v = props.uptime.with(|u| u.get(i).map(|d| d[d.len().saturating_sub(days())..].to_vec()).unwrap_or_default());
                 let mean = if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 };

@@ -1,6 +1,6 @@
-//! 0694 CustomerList: the shop's customers as a table narrowed by segment tabs, each with orders, spend and last order; a row opens the customer. (compose 797630f8)
+//! 0694 CustomerList: the shop's customers as a table narrowed by segment tabs, each with orders, spend and last order; a row opens the customer. (compose bb3b4726)
 
-use ely_base::{DataTableVariant, StackVariant, TabsVariant, data_table, stack, tabs};
+use ely_nsh_base::{DataTableVariant, StackVariant, TabsVariant, data_table, stack, tabs};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn CustomerList(props: CustomerListProps, cx: Scope<CustomerListEvent>) -> i
         copy::track();
         untracked(|| {
             let tab = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.segments.with(|s| (0..props.rows.with(|r| r.len())).filter(|&i| tab.get() == 0 || s.get(i).copied() == Some(tab.get())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

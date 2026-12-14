@@ -1,6 +1,6 @@
 //! 2169 AnimationTimeline: a clip's tracks on a frame scale: each track's keyed span as a bar, the playhead as a rule, and transport keys to play the clip. (compose d6285785)
 
-use ely_base::{GanttChartVariant, Size, StackVariant, TransportKeyVariant, gantt_chart, stack, transport_key};
+use ely_nsh_base::{GanttChartVariant, Size, StackVariant, TransportKeyVariant, gantt_chart, stack, transport_key};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn AnimationTimeline(props: AnimationTimelineProps, cx: Scope<AnimationTimel
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     transport_key().labels(split(copy::AT_KEYS())).playing(props.playing).size(Size::Small).variant(TransportKeyVariant::Strip)

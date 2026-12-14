@@ -1,6 +1,6 @@
 //! 0420 EarningsCalendar: generated from compose; renders and answers its checks.
 
-use ely_finance::{earnings_calendar};
+use ely_nsh_finance::{earnings_calendar};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -29,15 +29,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(earnings_calendar().reports(vec![vec!["2026-05-01".into(), "16:05".into(), "17:00".into(), "Apple".into(), "AMC".into()], vec!["2026-05-02".into(), "07:00".into(), "08:00".into(), "Nord".into(), "BMO".into()]]).watched(vec![1]).on_select(move |i: &u32| said.set(format!("report {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(earnings_calendar().reports(vec![vec!["2026-05-01".into(), "16:05".into(), "17:00".into(), "Apple".into(), "AMC".into()], vec!["2026-05-02".into(), "07:00".into(), "08:00".into(), "Nord".into(), "BMO".into()]]).watched(vec![1]).on_select(move |i: &u32| said.set(format!("report {i}").into()))))
 }

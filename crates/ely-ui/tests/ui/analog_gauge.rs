@@ -1,6 +1,6 @@
 //! 0324 AnalogGauge: the reading, unit and scale ends show.
 
-use ely_base::analog_gauge;
+use ely_nsh_base::analog_gauge;
 use nsh_core::prelude::*;
 
 use crate::start;

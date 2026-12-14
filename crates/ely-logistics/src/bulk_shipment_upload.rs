@@ -1,6 +1,6 @@
 //! 0721 BulkShipmentUpload: many shipments from one sheet: dropped, uploading, its problems listed with a jump to each row, its first rows previewed, then created in one go. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, DataTableVariant, DropzoneVariant, Size, StackVariant, UploadProgressVariant, ValidationSummaryVariant, button, data_table, dropzone, stack, upload_progress, validation_summary};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, DropzoneVariant, Size, StackVariant, UploadProgressVariant, ValidationSummaryVariant, button, data_table, dropzone, stack, upload_progress, validation_summary};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn BulkShipmentUpload(props: BulkShipmentUploadProps, cx: Scope<BulkShipment
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let problems = dynamic(move || if props.errors.with(|e| e.is_empty()) { stack().into_element() } else {
                 validation_summary().heading(copy::BU_PROBLEMS()).items(props.errors.get()).label(copy::BU_PROBLEMS_LABEL()).jump(copy::BU_JUMP()).variant(ValidationSummaryVariant::Box)
                     .on_jump(move |i: &u32| cx.emit(BulkShipmentUploadEvent::Jump(*i))).into_element()

@@ -1,6 +1,6 @@
 //! 0361 QuoteHeader: generated from compose; renders and answers its checks.
 
-use ely_finance::{quote_header};
+use ely_nsh_finance::{quote_header};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(quote_header().symbol("AAPL").name("Apple").values(vec![189.3, 1.25, 187.0, 190.1, 186.4, 52.1]).trend(vec![187.0, 188.2, 189.3])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(quote_header().symbol("AAPL").name("Apple").values(vec![189.3, 1.25, 187.0, 190.1, 186.4, 52.1]).trend(vec![187.0, 188.2, 189.3])))
 }

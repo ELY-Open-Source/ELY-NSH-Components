@@ -1,6 +1,6 @@
 //! 2438 CaseLifecycle: a case's closed loop: the six stages from report to closing with when each was reached, and a ring of how far the case has come. (compose 13cd6e1b)
 
-use ely_base::{CardVariant, ProgressRingVariant, Size, StepsNavVariant, card, progress_ring, steps_nav};
+use ely_nsh_base::{CardVariant, ProgressRingVariant, Size, StepsNavVariant, card, progress_ring, steps_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CaseLifecycle(props: CaseLifecycleProps, cx: Scope<CaseLifecycleEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.case).meta(copy::CL_META()).variant(CardVariant::Outline)
                 .child(
                     progress_ring().label(copy::CL_LOOP()).value(Prop::bind(move || props.current.get().min(5) as f64 / 5.0 * 100.0)).format(copy::CL_FORMAT()).variant(ProgressRingVariant::Segments).size(Size::Small)

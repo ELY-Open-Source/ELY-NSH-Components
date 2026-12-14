@@ -1,6 +1,6 @@
 //! 0729 WavePlanningBoard: generated from compose; renders and answers its checks.
 
-use ely_logistics::{wave_planning_board};
+use ely_nsh_logistics::{wave_planning_board};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(wave_planning_board().waves(vec!["WAVE 1".into(), "WAVE 2".into()]).starts(vec![1, 3]).hours(vec![2, 2]).orders(vec!["NS-1".into()]).lanes(vec![0])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(wave_planning_board().waves(vec!["WAVE 1".into(), "WAVE 2".into()]).starts(vec![1, 3]).hours(vec![2, 2]).orders(vec!["NS-1".into()]).lanes(vec![0])))
 }

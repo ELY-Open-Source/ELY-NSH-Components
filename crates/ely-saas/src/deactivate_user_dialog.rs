@@ -1,6 +1,6 @@
-//! 1099 DeactivateUserDialog: deactivating a member: what it does, who receives their work, a tick to confirm, and a key held down to carry it out. (compose 293114a8)
+//! 1099 DeactivateUserDialog: deactivating a member: what it does, who receives their work, a tick to confirm, and a key held down to carry it out. (compose 3f0af7ff)
 
-use ely_base::{DialogVariant, HoldButtonVariant, SelectItem, Size, checkbox, combobox, dialog, hold_button, text};
+use ely_nsh_base::{DialogVariant, HoldButtonVariant, SelectItem, Size, checkbox, combobox, dialog, hold_button, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

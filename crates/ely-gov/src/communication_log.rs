@@ -1,6 +1,6 @@
 //! 2465 CommunicationLog: the command communication log: a field to search it, every message with time, sender, receiver and channel in a ledger, and the channels busy now. (compose 13cd6e1b)
 
-use ely_base::{DataTableVariant, SearchFieldVariant, Size, StackVariant, StatusBarVariant, data_table, search_field, stack, status_bar};
+use ely_nsh_base::{DataTableVariant, SearchFieldVariant, Size, StackVariant, StatusBarVariant, data_table, search_field, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CommunicationLog(props: CommunicationLogProps, cx: Scope<CommunicationLog
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(SharedString::default());
             let shown = move || { let q = query.get().to_lowercase(); props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| row.iter().any(|c| c.to_lowercase().contains(&q))).map(|(i, _)| i).collect::<Vec<_>>()) };
             stack().variant(StackVariant::Column)

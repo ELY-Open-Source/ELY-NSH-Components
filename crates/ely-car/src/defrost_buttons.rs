@@ -1,6 +1,6 @@
-//! 1676 DefrostButtons: keys to clear the glass: windscreen, rear window and mirrors, each latching with its lamp, and when they switch off. (compose 4ee7e6ac)
+//! 1676 DefrostButtons: keys to clear the glass: windscreen, rear window and mirrors, each latching with its lamp, and when they switch off. (compose eaaaed5c)
 
-use ely_base::{Size, StackVariant, TextVariant, ToggleChipVariant, stack, text, toggle_chip};
+use ely_nsh_base::{Size, StackVariant, TextVariant, ToggleChipVariant, stack, text, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn DefrostButtons(props: DefrostButtonsProps, cx: Scope<DefrostButtonsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let names = ely_base::copy::parts(copy::DF_KEYS()).into_iter().collect::<Vec<_>>();
+            let names = ely_nsh_base::copy::parts(copy::DF_KEYS()).into_iter().collect::<Vec<_>>();
             let key = move |i: u32| toggle_chip().label(names[i as usize].clone()).pressed(Prop::bind(move || props.pressed.with(|p| p.contains(&i)))).size(Size::Large)
               .variant(Prop::bind(move || match props.variant.get() { DefrostButtonsVariant::Accent => ToggleChipVariant::Accent, DefrostButtonsVariant::Ink => ToggleChipVariant::Ink }))
               .on_change(move |v: &bool| cx.emit(DefrostButtonsEvent::Change(i, *v)));

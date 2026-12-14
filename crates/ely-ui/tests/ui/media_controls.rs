@@ -1,6 +1,6 @@
 //! 0243 MediaControls: the play key, the skip keys and settings report.
 
-use ely_base::{MediaControlsVariant, media_controls};
+use ely_nsh_base::{MediaControlsVariant, media_controls};
 use nsh_core::prelude::*;
 
 use crate::start;

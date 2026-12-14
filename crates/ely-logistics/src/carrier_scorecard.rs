@@ -1,6 +1,6 @@
 //! 0800 CarrierScorecard: carriers scored on on-time, damage, cost, claims and tracking as overlaid webs, and the same scores in a table that opens a carrier. (compose ad5a89da)
 
-use ely_base::{DataTableVariant, RadarChartVariant, Size, StackVariant, data_table, radar_chart, stack};
+use ely_nsh_base::{DataTableVariant, RadarChartVariant, Size, StackVariant, data_table, radar_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn CarrierScorecard(props: CarrierScorecardProps, cx: Scope<CarrierScorecard
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.carriers.with(|c| props.scores.with(|s| c.iter().enumerate().map(|(i, name)| std::iter::once(name.clone()).chain(s.get(i).cloned().unwrap_or_default().into_iter().map(|x| SharedString::from(format!("{x:.0}")))).collect::<Vec<_>>()).collect::<Vec<_>>()));
             stack().variant(StackVariant::Column)
                 .child(

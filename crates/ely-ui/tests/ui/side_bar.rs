@@ -1,6 +1,6 @@
 //! 0164 SideBar: a press on a row reports it.
 
-use ely_base::{side_bar};
+use ely_nsh_base::{side_bar};
 use nsh_core::prelude::*;
 
 use crate::start;

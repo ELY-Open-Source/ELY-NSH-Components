@@ -1,6 +1,6 @@
 //! 2207 DowntimePareto: where the downtime went: minutes lost per reason as bars, largest first, with the total, the count of stops and the top reason. (compose 0b56c0d9)
 
-use ely_base::{BarChartVariant, StackVariant, bar_chart, kpi_strip, stack};
+use ely_nsh_base::{BarChartVariant, StackVariant, bar_chart, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn DowntimePareto(props: DowntimeParetoProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::DP_SUMMARY()).items(split(copy::DP_TERMS()))

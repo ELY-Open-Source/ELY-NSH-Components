@@ -1,6 +1,6 @@
-//! 0574 TaxResidencyForm: a tax residency declaration: citizen of the US or not, every country of residence with its tax number, signed to certify. (compose 49b3b462)
+//! 0574 TaxResidencyForm: a tax residency declaration: citizen of the US or not, every country of residence with its tax number, signed to certify. (compose 4b766c6f)
 
-use ely_base::{FormVariant, RadioGroupVariant, SelectItem, Size, form, multi_select, radio_group, signature_pad, text_field};
+use ely_nsh_base::{FormVariant, RadioGroupVariant, SelectItem, Size, form, multi_select, radio_group, signature_pad, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn TaxResidencyForm(props: TaxResidencyFormProps, cx: Scope<TaxResidencyForm
             let places = signal(Vec::<SharedString>::new());
             let tin = signal(String::new());
             let signed = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.countries.with(|c| c.iter().map(|n| SelectItem::new(n.clone(), n.clone())).collect::<Vec<_>>());
             let problem = move || if places.with(Vec::is_empty) || tin.with(String::is_empty) { copy::TX_MISSING() } else if signed.get() == 0 { copy::TX_SIGN_FIRST() } else { SharedString::default() };
             form().title(copy::TX_TITLE()).submit(copy::TX_SUBMIT())

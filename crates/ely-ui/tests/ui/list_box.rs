@@ -1,7 +1,7 @@
 //! 0035 ListBox: a press on a row chooses it; group headings take no choice; the chosen row keeps its ink while focused.
 
-use ely_base::list_box;
-use ely_base::SelectItem;
+use ely_nsh_base::list_box;
+use ely_nsh_base::SelectItem;
 use nsh_core::prelude::*;
 
 use crate::{start, start_desktop};

@@ -1,6 +1,6 @@
 //! 2498 CheckpointList: the road checkpoints: open, closed or all, and each checkpoint as a card with its road and vehicles checked today. (compose 13cd6e1b)
 
-use ely_base::{CardGridVariant, Size, StackVariant, card_grid, segmented_control, stack};
+use ely_nsh_base::{CardGridVariant, Size, StackVariant, card_grid, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CheckpointList(props: CheckpointListProps, cx: Scope<CheckpointListEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let show = signal(0u32);
             let is_open = move |i: usize| props.open.with(|o| o.contains(&(i as u32)));
             let shown = move || props.checkpoints.with(|c| (0..c.len()).filter(|i| match show.get() { 1 => is_open(*i), 2 => !is_open(*i), _ => true }).collect::<Vec<_>>());

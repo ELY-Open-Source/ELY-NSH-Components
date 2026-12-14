@@ -1,6 +1,6 @@
-//! 0671 ReferralInvite: inviting friends: what both sides get, the invite code in a window with a copy key, the friends who joined counted, and a share sheet for the link. (compose 797630f8)
+//! 0671 ReferralInvite: inviting friends: what both sides get, the invite code in a window with a copy key, the friends who joined counted, and a share sheet for the link. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CopyButtonVariant, CounterVariant, MonoReadoutVariant, PanelVariant, ShareSheetVariant, Size, StackVariant, TextVariant, button, copy_button, counter, mono_readout, panel, share_sheet, stack, text};
+use ely_nsh_base::{ButtonVariant, CopyButtonVariant, CounterVariant, MonoReadoutVariant, PanelVariant, ShareSheetVariant, Size, StackVariant, TextVariant, button, copy_button, counter, mono_readout, panel, share_sheet, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn ReferralInvite(props: ReferralInviteProps, cx: Scope<ReferralInviteEvent>
         copy::track();
         untracked(|| {
             let open = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::RI_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     text().text(copy::RI_OFFER()).variant(TextVariant::Body)

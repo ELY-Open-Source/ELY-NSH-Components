@@ -1,6 +1,6 @@
 //! 1996 EpisodeRow: one episode in a list: a play key, the title with date and length, a bar of how much is played, a download key and a more key. (compose 91068e5b)
 
-use ely_base::{IconButtonVariant, IconGlyph, ProgressBarVariant, Size, StackVariant, icon_button, label, progress_bar, stack};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, ProgressBarVariant, Size, StackVariant, icon_button, label, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

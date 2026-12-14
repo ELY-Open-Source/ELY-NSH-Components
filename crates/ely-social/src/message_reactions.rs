@@ -1,6 +1,6 @@
 //! 1855 MessageReactions: the reactions under a message: each emoji with its count, your own framed, an add key that opens the emoji picker, and who reacted to the one held. (compose 514165b9)
 
-use ely_base::{EmojiPickerVariant, ReactionBarEvent, ReactionBarVariant, Size, StackVariant, emoji_picker, reaction_bar, spacer, stack};
+use ely_nsh_base::{EmojiPickerVariant, ReactionBarEvent, ReactionBarVariant, Size, StackVariant, emoji_picker, reaction_bar, spacer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn MessageReactions(props: MessageReactionsProps, cx: Scope<MessageReactions
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picking = signal(false);
             let shown = dynamic(move || if picking.get() { emoji_picker().label(copy::MR_PICK()).placeholder(copy::MR_FIND()).groups(split(copy::MR_GROUPS())).labels(split(copy::MR_PICK_WORDS())).variant(EmojiPickerVariant::Compact).size(Size::Small)
               .on_select(move |v: &String| { picking.set(false); cx.emit(MessageReactionsEvent::React(v.clone())) }).into_element() } else { spacer().into_element() });

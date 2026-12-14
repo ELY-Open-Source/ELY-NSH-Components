@@ -1,6 +1,6 @@
 //! 0723 BinLocationGrid: generated from compose; renders and answers its checks.
 
-use ely_logistics::{bin_location_grid};
+use ely_nsh_logistics::{bin_location_grid};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(bin_location_grid().aisles(vec!["A".into(), "B".into()]).bins(vec![vec!["A-01".into(), "A-02".into()], vec!["B-01".into()]]).contents(vec![vec!["LAMP × 12".into(), "".into()], vec!["".into()]])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(bin_location_grid().aisles(vec!["A".into(), "B".into()]).bins(vec![vec!["A-01".into(), "A-02".into()], vec!["B-01".into()]]).contents(vec![vec!["LAMP × 12".into(), "".into()], vec!["".into()]])))
 }

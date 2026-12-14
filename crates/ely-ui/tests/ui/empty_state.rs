@@ -1,6 +1,6 @@
 //! 0083 EmptyState: the key reports.
 
-use ely_base::empty_state;
+use ely_nsh_base::empty_state;
 use std::time::SystemTime;
 
 use nsh_core::{prelude::*, time::Clock};

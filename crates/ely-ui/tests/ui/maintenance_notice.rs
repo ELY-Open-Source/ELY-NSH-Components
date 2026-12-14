@@ -1,6 +1,6 @@
 //! 1152 MaintenanceNotice: generated from compose; renders and answers its checks.
 
-use ely_saas::{maintenance_notice};
+use ely_nsh_saas::{maintenance_notice};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(maintenance_notice().title("Database upgrade").starts(1.0).window("Sun 02:00–03:00 UTC").parts(vec!["API".into()]).on_subscribe(move || said.set("sub".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(maintenance_notice().title("Database upgrade").starts(1.0).window("Sun 02:00–03:00 UTC").parts(vec!["API".into()]).on_subscribe(move || said.set("sub".into()))))
 }

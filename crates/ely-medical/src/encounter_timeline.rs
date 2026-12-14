@@ -1,6 +1,6 @@
 //! 0856 EncounterTimeline: a patient's encounters on a rail, oldest first, narrowed to visits, admissions or notes, each opening to its detail, with the current stay marked. (compose 3d84b62d)
 
-use ely_base::{StackVariant, TimelineVariant, segmented_nav, stack, timeline};
+use ely_nsh_base::{StackVariant, TimelineVariant, segmented_nav, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn EncounterTimeline(props: EncounterTimelineProps, cx: Scope<EncounterTimel
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let show = signal(0u32);
             let keep = move || props.kinds.with(|k| (0..props.events.with(|e| e.len())).filter(|i| show.get() == 0 || k.get(*i).copied() == Some(show.get() - 1)).collect::<Vec<_>>());
             let pick = move |v: Vec<SharedString>| keep().iter().map(|i| v.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>();

@@ -1,6 +1,6 @@
 //! 1408 HslQualifier: the qualifier that picks a color range: hue, saturation and lightness ranges, and chips to show the matte or turn it over. (compose dd463052)
 
-use ely_base::{NumberRange, Size, SliderVariant, StackVariant, ToggleChipVariant, slider, stack, toggle_chip};
+use ely_nsh_base::{NumberRange, Size, SliderVariant, StackVariant, ToggleChipVariant, slider, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,8 +46,8 @@ pub fn HslQualifier(props: HslQualifierProps, cx: Scope<HslQualifierEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let rails = dynamic(move || stack().variant(StackVariant::Column).children(ely_base::copy::parts(copy::HQ_CHANNELS()).into_iter().enumerate().map(move |(i, n)| { let at = i as u32;
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let rails = dynamic(move || stack().variant(StackVariant::Column).children(ely_nsh_base::copy::parts(copy::HQ_CHANNELS()).into_iter().enumerate().map(move |(i, n)| { let at = i as u32;
               slider().label(n.clone()).format(copy::HQ_VALUE()).thumbs(split(copy::HQ_THUMBS())).value(props.ranges.with(|r| vec![r.get(i * 2).copied().unwrap_or(0.0), r.get(i * 2 + 1).copied().unwrap_or(100.0)])).range(NumberRange::new(0.0, 100.0, 1.0)).size(Size::Small)
                 .variant(Prop::bind(move || match props.variant.get() { HslQualifierVariant::Range => SliderVariant::Range, HslQualifierVariant::Bar => SliderVariant::Bar }))
                 .on_change(move |v: &Vec<f64>| cx.emit(HslQualifierEvent::Range(at, v.first().copied().unwrap_or(0.0), v.get(1).copied().unwrap_or(100.0)))).into_element() }).collect::<Vec<_>>()));

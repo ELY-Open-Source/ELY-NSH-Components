@@ -1,6 +1,6 @@
 //! 2341 RackStatus: the battery racks: each rack's state lamp, its charge on a bar, and a key to open it. (compose df1b3680)
 
-use ely_base::{ButtonVariant, HeadingVariant, ProgressBarVariant, Size, StackVariant, StatusDotVariant, button, heading, progress_bar, stack, status_dot};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, ProgressBarVariant, Size, StackVariant, StatusDotVariant, button, heading, progress_bar, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn RackStatus(props: RackStatusProps, cx: Scope<RackStatusEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.racks.get().into_iter().enumerate().map(move |(i, r)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0));
               stack().variant(StackVariant::Row)
                 .child(status_dot().label(split(copy::RS_STATES()).get(s as usize).cloned().unwrap_or_default()).size(Size::Small)

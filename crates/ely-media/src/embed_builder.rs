@@ -1,6 +1,6 @@
 //! 2064 EmbedBuilder: making embed code for a story or clip: the width, whether it autoplays and starts muted, the code it makes, and a copy key. (compose 91068e5b)
 
-use ely_base::{ChipSelectVariant, CodeBlockVariant, SegmentedControlVariant, Size, StackVariant, chip_select, code_block, segmented_control, stack};
+use ely_nsh_base::{ChipSelectVariant, CodeBlockVariant, SegmentedControlVariant, Size, StackVariant, chip_select, code_block, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -39,7 +39,7 @@ pub fn EmbedBuilder(props: EmbedBuilderProps, cx: Scope<EmbedBuilderEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let width = signal(0u32);
             let play = signal(Vec::<SharedString>::new());
             let snippet = move || { let w = ["100%", "640", "400"][width.get().min(2) as usize]; let p = play.get(); let names = split(copy::EB_OPTIONS());

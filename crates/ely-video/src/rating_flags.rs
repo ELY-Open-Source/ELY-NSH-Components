@@ -1,6 +1,6 @@
 //! 1433 RatingFlags: a clip's star rating and its flag: none, pick or reject. (compose dd463052)
 
-use ely_base::{RatingVariant, Size, StackVariant, rating, segmented_control, stack};
+use ely_nsh_base::{RatingVariant, Size, StackVariant, rating, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RatingFlags(props: RatingFlagsProps, cx: Scope<RatingFlagsEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     rating().label(copy::RF_RATING()).value(props.stars).total(5).step(copy::RF_STEP()).format(copy::RF_FORMAT()).size(Size::Small)

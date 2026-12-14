@@ -1,6 +1,6 @@
 //! 2137 PingIndicator: the connection: bars for its quality, the round trip in milliseconds, and the packets being lost. (compose d6285785)
 
-use ely_base::{CaptionVariant, SignalBarsVariant, Size, StackVariant, caption, mono_readout, signal_bars, stack};
+use ely_nsh_base::{CaptionVariant, SignalBarsVariant, Size, StackVariant, caption, mono_readout, signal_bars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn PingIndicator(props: PingIndicatorProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let bars = move || match props.ms.get() { 0..=40 => 4, 41..=80 => 3, 81..=150 => 2, _ => 1 };
             stack().variant(StackVariant::Row)
                 .child(

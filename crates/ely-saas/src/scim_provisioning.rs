@@ -1,6 +1,6 @@
-//! 1092 ScimProvisioning: automatic user sync from an identity provider: a switch to turn it on, the endpoint and token to paste into the provider, and the latest sync lines. (compose 293114a8)
+//! 1092 ScimProvisioning: automatic user sync from an identity provider: a switch to turn it on, the endpoint and token to paste into the provider, and the latest sync lines. (compose 3f0af7ff)
 
-use ely_base::{LogViewerVariant, Size, StackVariant, code_block, copy_button, inline_confirm, log_viewer, password_field, stack, switch};
+use ely_nsh_base::{LogViewerVariant, Size, StackVariant, code_block, copy_button, inline_confirm, log_viewer, password_field, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ScimProvisioning(props: ScimProvisioningProps, cx: Scope<ScimProvisioning
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     switch().label(copy::SC_ENABLE()).hint(copy::SC_HINT()).on(copy::SC_ON()).off(copy::SC_OFF()).on_change(move |v: &bool| cx.emit(ScimProvisioningEvent::Enable(*v)))

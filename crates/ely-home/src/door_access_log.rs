@@ -1,6 +1,6 @@
 //! 1557 DoorAccessLog: who came and went through a door: each entry with how they got in and when, filtered by kind, with earlier entries on request. (compose 7fde77d6)
 
-use ely_base::{ActivityLogVariant, HeadingVariant, StackVariant, activity_log, heading, stack};
+use ely_nsh_base::{ActivityLogVariant, HeadingVariant, StackVariant, activity_log, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn DoorAccessLog(props: DoorAccessLogProps, cx: Scope<DoorAccessLogEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.door).variant(HeadingVariant::Section)

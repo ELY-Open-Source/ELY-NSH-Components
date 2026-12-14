@@ -1,6 +1,6 @@
 //! 2512 PotholeReport: reporting a pothole: photos dropped in, where it is, how big it is, a note, and a send key. (compose 13cd6e1b)
 
-use ely_base::{DropzoneVariant, dropzone, form, segmented_control, text_area, text_field};
+use ely_nsh_base::{DropzoneVariant, dropzone, form, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -37,7 +37,7 @@ pub fn PotholeReport(props: PotholeReportProps, cx: Scope<PotholeReportEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let photos = signal(Vec::<SharedString>::new());
             let place = signal(SharedString::default());
             let size = signal(1u32);

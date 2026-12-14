@@ -1,6 +1,6 @@
-//! 0489 QuickActionsGrid: the everyday actions as a grid of glyph keys: transfer, pay, request, top up, cards and statements. (compose 49b3b462)
+//! 0489 QuickActionsGrid: the everyday actions as a grid of glyph keys: transfer, pay, request, top up, cards and statements. (compose 4b766c6f)
 
-use ely_base::{IconGlyph, KeyCapVariant, Size, StackVariant, key_cap, stack};
+use ely_nsh_base::{IconGlyph, KeyCapVariant, Size, StackVariant, key_cap, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn QuickActionsGrid(props: QuickActionsGridProps, cx: Scope<QuickActionsGrid
         copy::track();
         untracked(|| {
             let glyphs = [IconGlyph::ArrowRight, IconGlyph::ArrowUpRight, IconGlyph::Download, IconGlyph::Plus, IconGlyph::Grid, IconGlyph::File];
-            let keys = ely_base::copy::parts(copy::QA_ACTIONS()).into_iter().zip(glyphs).enumerate().map(move |(i, (name, glyph))| key_cap().label(name).glyph(Some(glyph)).size(props.size)
+            let keys = ely_nsh_base::copy::parts(copy::QA_ACTIONS()).into_iter().zip(glyphs).enumerate().map(move |(i, (name, glyph))| key_cap().label(name).glyph(Some(glyph)).size(props.size)
                 .variant(Prop::bind(move || match props.variant.get() { QuickActionsGridVariant::Outline => KeyCapVariant::Outline, QuickActionsGridVariant::Solid => KeyCapVariant::Primary }))
                 .on_press(move || cx.emit(QuickActionsGridEvent::Use(i as u32))));
             stack().variant(StackVariant::Grid).columns(3)

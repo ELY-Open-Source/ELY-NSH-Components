@@ -1,6 +1,6 @@
 //! 0277 ShareSheet: a target reports its index, the link copies, access changes report.
 
-use ely_base::{ShareSheetVariant, share_sheet};
+use ely_nsh_base::{ShareSheetVariant, share_sheet};
 use nsh_core::prelude::*;
 
 use crate::start;

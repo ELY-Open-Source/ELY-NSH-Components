@@ -1,6 +1,6 @@
 //! 2343 ChargeDischargePlan: the charge and discharge plan: the power planned each hour in bars, and a table to edit it, charge below zero. (compose df1b3680)
 
-use ely_base::{BarChartVariant, EditableTableEvent, EditableTableVariant, StackVariant, bar_chart, editable_table, stack};
+use ely_nsh_base::{BarChartVariant, EditableTableEvent, EditableTableVariant, StackVariant, bar_chart, editable_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ChargeDischargePlan(props: ChargeDischargePlanProps, cx: Scope<ChargeDisc
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let plan = signal(props.power.get_untracked());
             effect(move || plan.set(props.power.get()));
             let rows = move || props.hours.with(|h| h.iter().enumerate().map(|(i, x)| vec![x.clone(), SharedString::from(format!("{:.0}", plan.with(|p| p.get(i).copied().unwrap_or(0.0))))]).collect::<Vec<_>>());

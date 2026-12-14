@@ -1,6 +1,6 @@
-//! 2619 TestInputPanel: testing a workflow by hand: the input as JSON to edit, a key to run it with a lamp while it runs, and the output it gave. (compose 1f3dca38)
+//! 2619 TestInputPanel: testing a workflow by hand: the input as JSON to edit, a key to run it with a lamp while it runs, and the output it gave. (compose 56501100)
 
-use ely_base::{CodeEditorVariant, JsonViewerVariant, LedIndicatorVariant, LoadingButtonVariant, Size, StackVariant, code_editor, json_viewer, led_indicator, loading_button, stack};
+use ely_nsh_base::{CodeEditorVariant, JsonViewerVariant, LedIndicatorVariant, LoadingButtonVariant, Size, StackVariant, code_editor, json_viewer, led_indicator, loading_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TestInputPanel(props: TestInputPanelProps, cx: Scope<TestInputPanelEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let draft = signal(props.input.get_untracked().to_string());
             effect(move || draft.set(props.input.get().to_string()));
             stack().variant(StackVariant::Column)

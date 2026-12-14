@@ -1,6 +1,6 @@
 //! 2041 AdSlot: generated from compose; renders and answers its checks.
 
-use ely_media::{ad_slot};
+use ely_nsh_media::{ad_slot};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_media::copy::register();
-    ely_base::copy::set("media", copy_overrides()).unwrap();
+    ely_nsh_media::copy::register();
+    ely_nsh_base::copy::set("media", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(ad_slot().headline("Boots").ratio(2.0).on_hide(move || said.set("hide".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_media::copy::register(); ely_base::copy::set("media", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_media::copy::register(); ely_nsh_base::copy::set("media", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(ad_slot().headline("Boots").ratio(2.0).on_hide(move || said.set("hide".into())))))
 }

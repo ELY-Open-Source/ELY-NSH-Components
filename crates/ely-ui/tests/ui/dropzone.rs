@@ -1,6 +1,6 @@
 //! 0246 Dropzone: dropped files split into taken and refused by extension; the key asks for the picker.
 
-use ely_base::{DropzoneVariant, dropzone};
+use ely_nsh_base::{DropzoneVariant, dropzone};
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

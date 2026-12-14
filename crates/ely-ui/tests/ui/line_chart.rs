@@ -1,6 +1,6 @@
 //! 0211 LineChart: the readout shows each series' last value; a finger on a phone and the keys on a desktop move the cross line and report the row.
 
-use ely_base::{LineChartVariant, line_chart};
+use ely_nsh_base::{LineChartVariant, line_chart};
 use nsh_core::{platform::Os, prelude::*};
 use nsh_testing::DragOptions;
 

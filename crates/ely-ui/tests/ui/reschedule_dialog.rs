@@ -1,6 +1,6 @@
 //! 0848 RescheduleDialog: generated from compose; renders and answers its checks.
 
-use ely_medical::{reschedule_dialog};
+use ely_nsh_medical::{reschedule_dialog};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(reschedule_dialog().open(true).current("TUE 14:30").date("2026-12-09").on_move(move |a: &String| said.set(format!("move {a}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(reschedule_dialog().open(true).current("TUE 14:30").date("2026-12-09").on_move(move |a: &String| said.set(format!("move {a}").into()))))
 }

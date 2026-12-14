@@ -1,6 +1,6 @@
-//! 1221 GraphqlPlayground: trying GraphQL: a menu of saved operations, a run key that spins while it runs, the query in an editor, and the result as a JSON tree. (compose e899d93e)
+//! 1221 GraphqlPlayground: trying GraphQL: a menu of saved operations, a run key that spins while it runs, the query in an editor, and the result as a JSON tree. (compose 849b3d11)
 
-use ely_base::{DropdownMenuVariant, JsonViewerVariant, LoadingButtonVariant, Size, StackVariant, code_editor, dropdown_menu, json_viewer, loading_button, stack};
+use ely_nsh_base::{DropdownMenuVariant, JsonViewerVariant, LoadingButtonVariant, Size, StackVariant, code_editor, dropdown_menu, json_viewer, loading_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn GraphqlPlayground(props: GraphqlPlaygroundProps, cx: Scope<GraphqlPlaygro
         untracked(|| {
             let at = signal(0u32);
             let text = signal(props.queries.get_untracked().first().map(|q| q.to_string()).unwrap_or_default());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

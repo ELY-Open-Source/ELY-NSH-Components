@@ -1,6 +1,6 @@
 //! 1997 ShowNotes: an episode's notes: the text folded open, the timestamps that jump the player, and the links mentioned. (compose 91068e5b)
 
-use ely_base::{DividerVariant, HeadingVariant, LinkVariant, ListVariant, Size, StackVariant, divider, heading, link, list, stack, truncate};
+use ely_nsh_base::{DividerVariant, HeadingVariant, LinkVariant, ListVariant, Size, StackVariant, divider, heading, link, list, stack, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;

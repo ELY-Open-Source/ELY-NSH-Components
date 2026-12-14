@@ -1,6 +1,6 @@
-//! 2615 ScheduleTrigger: running a workflow on a schedule: how often, the time of day, the weekdays, and the next runs it will make. (compose 1f3dca38)
+//! 2615 ScheduleTrigger: running a workflow on a schedule: how often, the time of day, the weekdays, and the next runs it will make. (compose 56501100)
 
-use ely_base::{ListVariant, Size, StackVariant, TimePickerVariant, chip_select, list, segmented_control, stack, time_picker};
+use ely_nsh_base::{ListVariant, Size, StackVariant, TimePickerVariant, chip_select, list, segmented_control, stack, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ScheduleTrigger(props: ScheduleTriggerProps, cx: Scope<ScheduleTriggerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let every = signal(1u32);
             let time = signal(props.time.get_untracked().to_string());
             effect(move || time.set(props.time.get().to_string()));

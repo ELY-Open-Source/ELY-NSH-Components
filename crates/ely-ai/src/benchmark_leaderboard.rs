@@ -1,6 +1,6 @@
-//! 2602 BenchmarkLeaderboard: a benchmark leaderboard: the benchmark to rank by, the top models' scores as bars, and every model ranked with its score. (compose 1f3dca38)
+//! 2602 BenchmarkLeaderboard: a benchmark leaderboard: the benchmark to rank by, the top models' scores as bars, and every model ranked with its score. (compose 56501100)
 
-use ely_base::{BarChartVariant, DataTableVariant, SegmentedNavVariant, Size, StackVariant, bar_chart, data_table, segmented_nav, stack};
+use ely_nsh_base::{BarChartVariant, DataTableVariant, SegmentedNavVariant, Size, StackVariant, bar_chart, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn BenchmarkLeaderboard(props: BenchmarkLeaderboardProps, cx: Scope<Benchmar
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let bench = signal(0u32);
             let ranked = move || { let b = bench.get() as usize; let mut r = props.models.with(|m| m.iter().enumerate().map(|(i, n)| (n.clone(), props.scores.with(|s| s.get(i).and_then(|v| v.get(b)).copied().unwrap_or(0.0)), i)).collect::<Vec<_>>()); r.sort_by(|a, c| c.1.total_cmp(&a.1)); r };
             stack().variant(StackVariant::Column)

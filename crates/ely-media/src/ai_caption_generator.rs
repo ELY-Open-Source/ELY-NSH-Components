@@ -1,6 +1,6 @@
 //! 2029 AiCaptionGenerator: drafting a caption with help: a tone to write in, a generate key that spins while it works, the drafts to choose from, and a copy key for the chosen one. (compose 91068e5b)
 
-use ely_base::{CopyButtonVariant, LoadingButtonVariant, RadioGroupVariant, SegmentedControlVariant, Size, StackVariant, copy_button, loading_button, radio_group, segmented_control, stack};
+use ely_nsh_base::{CopyButtonVariant, LoadingButtonVariant, RadioGroupVariant, SegmentedControlVariant, Size, StackVariant, copy_button, loading_button, radio_group, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn AiCaptionGenerator(props: AiCaptionGeneratorProps, cx: Scope<AiCaptionGen
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tone = signal(0u32);
             let pick = signal(0u32);
             stack().variant(StackVariant::Column)

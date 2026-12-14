@@ -1,6 +1,6 @@
 //! 0801 ExceptionReport: a period's shipment exceptions: their causes as a funnel from most to least, the active filters as removable tags, and each exception in a table. (compose ad5a89da)
 
-use ely_base::{DataTableVariant, FilterBarVariant, FunnelChartVariant, Size, StackVariant, data_table, filter_bar, funnel_chart, stack};
+use ely_nsh_base::{DataTableVariant, FilterBarVariant, FunnelChartVariant, Size, StackVariant, data_table, filter_bar, funnel_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ExceptionReport(props: ExceptionReportProps, cx: Scope<ExceptionReportEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     filter_bar().label(copy::ER_FILTERS()).filters(props.filters).add(copy::ER_ADD()).clear(copy::ER_CLEAR()).remove(copy::ER_REMOVE()).count(copy::ER_COUNT())

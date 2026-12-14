@@ -1,6 +1,6 @@
 //! 1934 CallHistory: past calls: all or missed only, each with an in, out or missed mark, the name, when and how long, and a call-back key. (compose 514165b9)
 
-use ely_base::{IconButtonVariant, IconGlyph, IconVariant, SegmentedControlVariant, Size, StackVariant, icon, icon_button, label, segmented_control, stack};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, IconVariant, SegmentedControlVariant, Size, StackVariant, icon, icon_button, label, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,12 +46,12 @@ pub fn CallHistory(props: CallHistoryProps, cx: Scope<CallHistoryEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let missed = signal(0u32);
             let rows = dynamic(move || { let only = missed.get() == 1; stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().filter(move |(i, _)| !only || props.kinds.with(|k| k.get(*i).copied() == Some(2))).map(move |(i, n)| { let i = i as u32;
               let kind = props.kinds.with(|k| k.get(i as usize).copied().unwrap_or(0)).min(2);
               stack().variant(StackVariant::Row)
-                .child(icon().glyph([IconGlyph::ArrowRight, IconGlyph::ArrowUpRight, IconGlyph::Alert][kind as usize]).label(SharedString::from(ely_base::copy::parts(copy::CY_KINDS()).into_iter().nth(kind as usize).unwrap_or_default())).variant(if kind == 2 { IconVariant::Accent } else { IconVariant::Muted }).size(Size::Small))
+                .child(icon().glyph([IconGlyph::ArrowRight, IconGlyph::ArrowUpRight, IconGlyph::Alert][kind as usize]).label(SharedString::from(ely_nsh_base::copy::parts(copy::CY_KINDS()).into_iter().nth(kind as usize).unwrap_or_default())).variant(if kind == 2 { IconVariant::Accent } else { IconVariant::Muted }).size(Size::Small))
                 .child(label().text(n).note(props.times.with(|t| t.get(i as usize).cloned().unwrap_or_default())))
                 .child(icon_button().glyph(IconGlyph::Mic).label(copy::CY_CALL()).size(Size::Small).variant(match props.variant.get() { CallHistoryVariant::Outline => IconButtonVariant::Outline, CallHistoryVariant::Quiet => IconButtonVariant::Quiet }).on_press(move || cx.emit(CallHistoryEvent::Call(i)))) })).into_element() });
             stack().variant(StackVariant::Column)

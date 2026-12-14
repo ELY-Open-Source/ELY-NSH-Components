@@ -1,6 +1,6 @@
 //! 2517 ChildcareFinder: finding childcare: filters for age, hours and fees, and the centres that match with their places free. (compose 13cd6e1b)
 
-use ely_base::{FilterPanelVariant, StackVariant, filter_panel, list, stack};
+use ely_nsh_base::{FilterPanelVariant, StackVariant, filter_panel, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ChildcareFinder(props: ChildcareFinderProps, cx: Scope<ChildcareFinderEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     filter_panel().title(copy::CH_FILTERS()).groups(split(copy::CH_GROUPS())).options(split(copy::CH_OPTIONS())).apply(copy::CH_APPLY()).reset(copy::CH_RESET()).results(Prop::bind(move || props.centres.with(|c| c.len() as u32)))

@@ -1,6 +1,6 @@
 //! 2374 CapacityAuction: a capacity auction: the round, the clearing price so far, the time left in the round, and an offer to submit. (compose df1b3680)
 
-use ely_base::{ButtonVariant, CountdownVariant, NumberFieldVariant, NumberRange, SegmentDisplayVariant, Size, StackVariant, StepIndicatorVariant, button, countdown, number_field, segment_display, stack, step_indicator};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, NumberFieldVariant, NumberRange, SegmentDisplayVariant, Size, StackVariant, StepIndicatorVariant, button, countdown, number_field, segment_display, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CapacityAuction(props: CapacityAuctionProps, cx: Scope<CapacityAuctionEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mw = signal(props.offer.get_untracked());
             effect(move || mw.set(props.offer.get()));
             stack().variant(StackVariant::Column)

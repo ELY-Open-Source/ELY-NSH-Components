@@ -1,6 +1,6 @@
 //! 2152 LootboxOpen: opening a crate: the sealed crate with an open key, then the item inside revealed with its rarity, and a key to open another. (compose d6285785)
 
-use ely_base::{ButtonVariant, FrameVariant, HeadingVariant, ImageVariant, Size, StackVariant, button, frame, heading, image, stack};
+use ely_nsh_base::{ButtonVariant, FrameVariant, HeadingVariant, ImageVariant, Size, StackVariant, button, frame, heading, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn LootboxOpen(props: LootboxOpenProps, cx: Scope<LootboxOpenEvent>) -> impl
         copy::track();
         untracked(|| {
             let opened = signal(false);
-            let tier = move || SharedString::from(ely_base::copy::parts(copy::LX_TIERS()).into_iter().nth(props.rarity.get() as usize).unwrap_or_default());
+            let tier = move || SharedString::from(ely_nsh_base::copy::parts(copy::LX_TIERS()).into_iter().nth(props.rarity.get() as usize).unwrap_or_default());
             let stage = dynamic(move || if opened.get() {
               stack().variant(StackVariant::Column)
                 .child(image().src(props.picture.get()).alt(props.item.get()).fallback(copy::LX_NO_PICTURE()).ratio(1.0).variant(ImageVariant::Bleed))

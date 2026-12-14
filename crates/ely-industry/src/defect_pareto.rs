@@ -1,6 +1,6 @@
 //! 2244 DefectPareto: which defects matter most: defect counts as tiles sized by share, and each defect's count, share and running share in a table. (compose 0b56c0d9)
 
-use ely_base::{Size, StackVariant, TreemapVariant, data_table, stack, treemap};
+use ely_nsh_base::{Size, StackVariant, TreemapVariant, data_table, stack, treemap};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn DefectPareto(props: DefectParetoProps, cx: Scope<DefectParetoEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     treemap().label(copy::DF_TITLE()).items(props.defects).values(props.counts).unit(copy::DF_UNIT())

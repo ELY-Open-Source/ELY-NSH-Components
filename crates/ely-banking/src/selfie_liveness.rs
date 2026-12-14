@@ -1,6 +1,6 @@
-//! 0572 SelfieLiveness: proving a live face: the next move spelled on a dot-matrix strip, the camera beside it, a segmented ring filling as each move is caught. (compose 49b3b462)
+//! 0572 SelfieLiveness: proving a live face: the next move spelled on a dot-matrix strip, the camera beside it, a segmented ring filling as each move is caught. (compose 4b766c6f)
 
-use ely_base::{CameraCaptureVariant, DotMatrixDisplayVariant, ProgressRingVariant, Size, StackVariant, camera_capture, dot_matrix_display, progress_ring, stack};
+use ely_nsh_base::{CameraCaptureVariant, DotMatrixDisplayVariant, ProgressRingVariant, Size, StackVariant, camera_capture, dot_matrix_display, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,8 +43,8 @@ pub fn SelfieLiveness(props: SelfieLivenessProps, cx: Scope<SelfieLivenessEvent>
         copy::track();
         untracked(|| {
             let caught = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let moves = ely_base::copy::parts(copy::SL_MOVES()).into_iter().count() as u32;
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let moves = ely_nsh_base::copy::parts(copy::SL_MOVES()).into_iter().count() as u32;
             stack().variant(StackVariant::Center)
                 .child(
                     dot_matrix_display().label(copy::SL_PROMPT()).messages(split(copy::SL_MOVES())).value(Prop::bind(move || caught.get().min(moves.saturating_sub(1)))).size(props.size)

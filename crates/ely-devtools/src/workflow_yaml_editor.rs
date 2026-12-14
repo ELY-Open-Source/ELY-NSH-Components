@@ -1,6 +1,6 @@
-//! 1195 WorkflowYamlEditor: a workflow file in YAML: the editor, a summary of what is wrong with it (tabs for indent, no trigger, no jobs) with the line, and a key to save once it is clean. (compose e899d93e)
+//! 1195 WorkflowYamlEditor: a workflow file in YAML: the editor, a summary of what is wrong with it (tabs for indent, no trigger, no jobs) with the line, and a key to save once it is clean. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, CodeEditorVariant, Size, StackVariant, ValidationSummaryVariant, button, code_editor, stack, validation_summary};
+use ely_nsh_base::{ButtonVariant, CodeEditorVariant, Size, StackVariant, ValidationSummaryVariant, button, code_editor, stack, validation_summary};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn WorkflowYamlEditor(props: WorkflowYamlEditorProps, cx: Scope<WorkflowYaml
         untracked(|| {
             let text = signal(props.value.get_untracked().to_string());
             effect(move || text.set(props.value.get().to_string()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let problems = move || text.with(|t| { let mut out = Vec::<(usize, u32)>::new();
                 if let Some(n) = t.lines().position(|l| l.starts_with('\t') || l.trim_start_matches(' ').starts_with('\t')) { out.push((0, n as u32 + 1)) }
                 if !t.lines().any(|l| l.starts_with("on:")) { out.push((1, 1)) }
@@ -59,7 +59,7 @@ pub fn WorkflowYamlEditor(props: WorkflowYamlEditorProps, cx: Scope<WorkflowYaml
                 )
                 .child(
                     validation_summary().heading(copy::WY_HEADING()).label(copy::WY_SUMMARY()).jump(copy::WY_JUMP()).variant(ValidationSummaryVariant::Box)
-                        .items(Prop::bind(move || problems().into_iter().map(|(k, _)| SharedString::from(ely_base::copy::parts(copy::WY_ERRORS()).into_iter().nth(k).unwrap_or_default())).collect::<Vec<_>>()))
+                        .items(Prop::bind(move || problems().into_iter().map(|(k, _)| SharedString::from(ely_nsh_base::copy::parts(copy::WY_ERRORS()).into_iter().nth(k).unwrap_or_default())).collect::<Vec<_>>()))
                         .fields(Prop::bind(move || problems().into_iter().map(|(_, n)| SharedString::from(copy::WY_LINE().replace("{n}", &n.to_string()))).collect::<Vec<_>>()))
                 )
                 .child(

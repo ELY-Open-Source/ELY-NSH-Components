@@ -1,6 +1,6 @@
 //! 0253 ImageUploader: the empty frame asks for a picture; an upload shows its share; a filled frame replaces and removes.
 
-use ely_base::{ImageUploaderVariant, image_uploader};
+use ely_nsh_base::{ImageUploaderVariant, image_uploader};
 use nsh_core::prelude::*;
 
 use crate::start;

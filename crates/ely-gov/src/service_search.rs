@@ -1,6 +1,6 @@
 //! 2414 ServiceSearch: searching the services: a search bar with scopes and recent searches, and the matches with their department in a table to open. (compose 13cd6e1b)
 
-use ely_base::{SearchBarEvent, SearchBarVariant, Size, StackVariant, data_table, search_bar, stack};
+use ely_nsh_base::{SearchBarEvent, SearchBarVariant, Size, StackVariant, data_table, search_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ServiceSearch(props: ServiceSearchProps, cx: Scope<ServiceSearchEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(SharedString::default());
             let shown = move || { let q = query.get().to_lowercase(); props.services.with(|s| s.iter().enumerate().filter(|(_, n)| n.to_lowercase().contains(&q)).map(|(i, _)| i).collect::<Vec<_>>()) };
             let rows = move || shown().into_iter().map(|i| vec![props.services.with(|s| s.get(i).cloned().unwrap_or_default()), props.departments.with(|d| d.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>();

@@ -1,6 +1,6 @@
-//! 1270 AiChatSidebar: an AI assistant beside the code: the conversation, chips for the files to share as context, and a box to write and send. (compose e899d93e)
+//! 1270 AiChatSidebar: an AI assistant beside the code: the conversation, chips for the files to share as context, and a box to write and send. (compose 849b3d11)
 
-use ely_base::{ChatThreadVariant, ChipSelectVariant, ComposerVariant, HeadingVariant, Size, StackVariant, chat_thread, chip_select, composer, heading, stack};
+use ely_nsh_base::{ChatThreadVariant, ChipSelectVariant, ComposerVariant, HeadingVariant, Size, StackVariant, chat_thread, chip_select, composer, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn AiChatSidebar(props: AiChatSidebarProps, cx: Scope<AiChatSidebarEvent>) -
         copy::track();
         untracked(|| {
             let picked = signal(Vec::<String>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::AS_TITLE()).variant(HeadingVariant::Section)

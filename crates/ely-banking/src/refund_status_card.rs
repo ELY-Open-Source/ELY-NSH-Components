@@ -1,6 +1,6 @@
-//! 0542 RefundStatusCard: a refund on its way back: the amount, its stop from asked to returned, and when it lands tagged on the card. (compose 49b3b462)
+//! 0542 RefundStatusCard: a refund on its way back: the amount, its stop from asked to returned, and when it lands tagged on the card. (compose 4b766c6f)
 
-use ely_base::{BadgeVariant, CardVariant, Size, StepIndicatorVariant, badge, card, number_display, step_indicator};
+use ely_nsh_base::{BadgeVariant, CardVariant, Size, StepIndicatorVariant, badge, card, number_display, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn RefundStatusCard(props: RefundStatusCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(copy::RS_TITLE()).meta(props.expected).variant(CardVariant::Rail)
                 .child(
                     number_display().value(props.amount).decimals(2).label(copy::RS_AMOUNT()).unit(props.currency).size(Size::Small)
@@ -51,7 +51,7 @@ pub fn RefundStatusCard(props: RefundStatusCardProps) -> impl IntoElement {
                         .variant(Prop::bind(move || match props.variant.get() { RefundStatusCardVariant::Stops => StepIndicatorVariant::Stops, RefundStatusCardVariant::Numbered => StepIndicatorVariant::Numbered }))
                 )
                 .child(
-                    badge().variant(BadgeVariant::Live).label(Prop::bind(move || ely_base::copy::parts(copy::RS_STOPS()).into_iter().nth(props.value.get() as usize).map(SharedString::from).unwrap_or_default()))
+                    badge().variant(BadgeVariant::Live).label(Prop::bind(move || ely_nsh_base::copy::parts(copy::RS_STOPS()).into_iter().nth(props.value.get() as usize).map(SharedString::from).unwrap_or_default()))
                 )
         })
     })

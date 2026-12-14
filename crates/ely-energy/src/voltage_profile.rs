@@ -1,6 +1,6 @@
 //! 2304 VoltageProfile: bus voltages in per unit: a bar for each bus, and a table of the buses outside the band. (compose df1b3680)
 
-use ely_base::{BarChartVariant, DataTableVariant, Size, StackVariant, bar_chart, data_table, stack};
+use ely_nsh_base::{BarChartVariant, DataTableVariant, Size, StackVariant, bar_chart, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn VoltageProfile(props: VoltageProfileProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let out = move || props.buses.with(|b| b.iter().zip(props.values.get()).filter(|(_, v)| !(0.95..=1.05).contains(v))
               .map(|(n, v)| vec![n.clone(), SharedString::from(format!("{v:.3}")), SharedString::from(if v < 0.95 { copy::VP_LOW() } else { copy::VP_HIGH() })]).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

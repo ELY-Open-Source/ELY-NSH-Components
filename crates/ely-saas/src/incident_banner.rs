@@ -1,6 +1,6 @@
-//! 1151 IncidentBanner: an outage in progress, across the top: what is affected, a lamp, how long ago it began, a key to the status page and a key to hide it. (compose 293114a8)
+//! 1151 IncidentBanner: an outage in progress, across the top: what is affected, a lamp, how long ago it began, a key to the status page and a key to hide it. (compose 3f0af7ff)
 
-use ely_base::{BannerVariant, LedIndicatorVariant, RelativeTimeVariant, Size, StackVariant, banner, led_indicator, relative_time, stack};
+use ely_nsh_base::{BannerVariant, LedIndicatorVariant, RelativeTimeVariant, Size, StackVariant, banner, led_indicator, relative_time, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn IncidentBanner(props: IncidentBannerProps, cx: Scope<IncidentBannerEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let hidden = signal(false);
             let bar = dynamic(move || if hidden.get() { stack().variant(StackVariant::Row).into_element() } else { stack().variant(StackVariant::Column)
                 .child(banner().message(props.message.get()).action(copy::IN_VIEW()).dismiss(copy::IN_DISMISS())

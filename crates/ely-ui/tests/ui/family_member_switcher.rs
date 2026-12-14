@@ -1,6 +1,6 @@
 //! 0819 FamilyMemberSwitcher: generated from compose; renders and answers its checks.
 
-use ely_medical::{family_member_switcher};
+use ely_nsh_medical::{family_member_switcher};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(family_member_switcher().names(vec!["Ingrid".into(), "Ola".into()]).relations(vec!["Me".into(), "Son".into()])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(family_member_switcher().names(vec!["Ingrid".into(), "Ola".into()]).relations(vec!["Me".into(), "Son".into()])))
 }

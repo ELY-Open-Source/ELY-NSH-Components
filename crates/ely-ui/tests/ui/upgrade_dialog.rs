@@ -1,6 +1,6 @@
 //! 1105 UpgradeDialog: generated from compose; renders and answers its checks.
 
-use ely_saas::{upgrade_dialog};
+use ely_nsh_saas::{upgrade_dialog};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,15 +28,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(upgrade_dialog().open(true).plans(vec!["Business".into(), "Enterprise".into()]).prices(vec!["USD 30".into(), "USD 60".into()]).today(vec!["USD 12.40".into(), "USD 31.00".into()]).on_upgrade(move |i: &u32| said.set(format!("up {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(upgrade_dialog().open(true).plans(vec!["Business".into(), "Enterprise".into()]).prices(vec!["USD 30".into(), "USD 60".into()]).today(vec!["USD 12.40".into(), "USD 31.00".into()]).on_upgrade(move |i: &u32| said.set(format!("up {i}").into()))))
 }

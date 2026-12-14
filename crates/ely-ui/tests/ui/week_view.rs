@@ -1,6 +1,6 @@
 //! 0206 WeekView: bookings show in their day columns; a press reports one; the day look shows one column.
 
-use ely_base::{WeekViewVariant, week_view};
+use ely_nsh_base::{WeekViewVariant, week_view};
 use nsh_core::prelude::*;
 
 use crate::start;

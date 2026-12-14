@@ -1,6 +1,6 @@
-//! 0989 ClassRoster: the students in a class: the class and its size, a search by name or number, a table of each student with number, guardian and average, and a key to add one. (compose 9e9aacf1)
+//! 0989 ClassRoster: the students in a class: the class and its size, a search by name or number, a table of each student with number, guardian and average, and a key to add one. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, DataTableVariant, HeadingVariant, Size, StackVariant, button, data_table, heading, search_field, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, HeadingVariant, Size, StackVariant, button, data_table, heading, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn ClassRoster(props: ClassRosterProps, cx: Scope<ClassRosterEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let keep = move || props.rows.with(|r| { let q = query.with(|q| q.trim().to_lowercase()); (0..r.len()).filter(|i| q.is_empty() || r[*i].iter().take(2).any(|c| c.to_lowercase().contains(&q))).collect::<Vec<_>>() });
             stack().variant(StackVariant::Column)

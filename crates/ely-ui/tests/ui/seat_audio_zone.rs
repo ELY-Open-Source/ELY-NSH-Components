@@ -1,6 +1,6 @@
 //! 1659 SeatAudioZone: generated from compose; renders and answers its checks.
 
-use ely_car::{seat_audio_zone};
+use ely_nsh_car::{seat_audio_zone};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(seat_audio_zone().seats(vec![0]).volume(0.5).on_seat(move |e: &ely_car::SeatAudioZoneEvent| { if let ely_car::SeatAudioZoneEvent::Seat(i, on) = e { said.set(format!("seat {i} {on}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(seat_audio_zone().seats(vec![0]).volume(0.5).on_seat(move |e: &ely_nsh_car::SeatAudioZoneEvent| { if let ely_nsh_car::SeatAudioZoneEvent::Seat(i, on) = e { said.set(format!("seat {i} {on}").into()) } }))))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_car::copy::register();
-    ely_base::copy::set("car", copy_overrides()).unwrap();
+    ely_nsh_car::copy::register();
+    ely_nsh_base::copy::set("car", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(seat_audio_zone().seats(vec![0]).volume(0.5).on_seat(move |e: &ely_car::SeatAudioZoneEvent| { if let ely_car::SeatAudioZoneEvent::Seat(i, on) = e { said.set(format!("seat {i} {on}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(seat_audio_zone().seats(vec![0]).volume(0.5).on_seat(move |e: &ely_nsh_car::SeatAudioZoneEvent| { if let ely_nsh_car::SeatAudioZoneEvent::Seat(i, on) = e { said.set(format!("seat {i} {on}").into()) } }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_car::copy::register(); ely_base::copy::set("car", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_car::copy::register(); ely_nsh_base::copy::set("car", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(seat_audio_zone().seats(vec![0]).volume(0.5).on_seat(move |e: &ely_car::SeatAudioZoneEvent| { if let ely_car::SeatAudioZoneEvent::Seat(i, on) = e { said.set(format!("seat {i} {on}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(seat_audio_zone().seats(vec![0]).volume(0.5).on_seat(move |e: &ely_nsh_car::SeatAudioZoneEvent| { if let ely_nsh_car::SeatAudioZoneEvent::Seat(i, on) = e { said.set(format!("seat {i} {on}").into()) } }))))
 }
 
 #[test]

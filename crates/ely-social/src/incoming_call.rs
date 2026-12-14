@@ -1,6 +1,6 @@
 //! 1919 IncomingCall: a call coming in: the caller's avatar set large, their name, voice or video, a ringing mark, and decline, reply-by-message and accept keys. (compose 514165b9)
 
-use ely_base::{AvatarVariant, CaptionVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, SpinnerVariant, StackVariant, avatar, caption, heading, icon_button, spinner, stack};
+use ely_nsh_base::{AvatarVariant, CaptionVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, SpinnerVariant, StackVariant, avatar, caption, heading, icon_button, spinner, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

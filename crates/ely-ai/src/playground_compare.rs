@@ -1,6 +1,6 @@
-//! 2587 PlaygroundCompare: one prompt to several models: the prompt box, the answers side by side, and how long each model took. (compose 1f3dca38)
+//! 2587 PlaygroundCompare: one prompt to several models: the prompt box, the answers side by side, and how long each model took. (compose 56501100)
 
-use ely_base::{BarChartVariant, ComposerVariant, SplitPaneVariant, StackVariant, bar_chart, composer, split_pane, stack};
+use ely_nsh_base::{BarChartVariant, ComposerVariant, SplitPaneVariant, StackVariant, bar_chart, composer, split_pane, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PlaygroundCompare(props: PlaygroundCompareProps, cx: Scope<PlaygroundComp
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     composer().label(copy::PG_PROMPT()).placeholder(copy::PG_HINT()).labels(split(copy::PG_WORDS())).variant(ComposerVariant::Bar)

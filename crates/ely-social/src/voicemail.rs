@@ -1,6 +1,6 @@
 //! 1935 Voicemail: voicemail: the messages left, the chosen one on a deck with its waveform, its transcript folded to three lines, and call-back and delete keys. (compose 514165b9)
 
-use ely_base::{AudioPlayerVariant, ButtonVariant, ListVariant, Size, StackVariant, audio_player, button, list, stack, truncate};
+use ely_nsh_base::{AudioPlayerVariant, ButtonVariant, ListVariant, Size, StackVariant, audio_player, button, list, stack, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn Voicemail(props: VoicemailProps, cx: Scope<VoicemailEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

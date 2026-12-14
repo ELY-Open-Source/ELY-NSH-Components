@@ -1,6 +1,6 @@
 //! 2191 ConveyorView: a conveyor: each zone lit when loaded, items per minute on a counter, and keys to run or stop the belt. (compose 0b56c0d9)
 
-use ely_base::{CounterVariant, HeadingVariant, LedIndicatorVariant, Size, StackVariant, TransportKeyVariant, counter, heading, led_indicator, stack, transport_key};
+use ely_nsh_base::{CounterVariant, HeadingVariant, LedIndicatorVariant, Size, StackVariant, TransportKeyVariant, counter, heading, led_indicator, stack, transport_key};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -68,7 +68,7 @@ pub fn ConveyorView(props: ConveyorViewProps, cx: Scope<ConveyorViewEvent>) -> i
                         led_indicator().label(z).lit(props.loaded.with(|l| l.contains(&(i as u32)))).on(copy::CV_LOADED()).off(copy::CV_EMPTY()).variant(LedIndicatorVariant::Signal).size(Size::Small).into_element()).collect::<Vec<_>>()))
                 )
                 .child(
-                    transport_key().labels(Prop::bind(move || ely_base::copy::parts(copy::CV_KEYS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).playing(props.running)
+                    transport_key().labels(Prop::bind(move || ely_nsh_base::copy::parts(copy::CV_KEYS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).playing(props.running)
                         .variant(Prop::bind(move || match props.variant.get() { ConveyorViewVariant::Keys => TransportKeyVariant::Keys, ConveyorViewVariant::Strip => TransportKeyVariant::Strip }))
                         .on_play(move || cx.emit(ConveyorViewEvent::Start)).on_stop(move || cx.emit(ConveyorViewEvent::Stop))
                 )

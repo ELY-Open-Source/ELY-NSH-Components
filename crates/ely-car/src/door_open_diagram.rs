@@ -1,6 +1,6 @@
-//! 1632 DoorOpenDiagram: the car from above, a lamp at the bonnet, each door and the boot that lights while it is open, and a count of the open ones. (compose 4ee7e6ac)
+//! 1632 DoorOpenDiagram: the car from above, a lamp at the bonnet, each door and the boot that lights while it is open, and a count of the open ones. (compose eaaaed5c)
 
-use ely_base::{FrameVariant, LedIndicatorVariant, StackVariant, TextVariant, frame, led_indicator, stack, text};
+use ely_nsh_base::{FrameVariant, LedIndicatorVariant, StackVariant, TextVariant, frame, led_indicator, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -32,7 +32,7 @@ pub fn DoorOpenDiagram(props: DoorOpenDiagramProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let names = ely_base::copy::parts(copy::DO_PARTS()).into_iter().collect::<Vec<_>>();
+            let names = ely_nsh_base::copy::parts(copy::DO_PARTS()).into_iter().collect::<Vec<_>>();
             let lamp = move |i: u32| led_indicator().label(names[i as usize].clone()).lit(Prop::bind(move || props.open.with(|o| o.contains(&i)))).on(copy::DO_OPEN()).off(copy::DO_SHUT())
               .variant(Prop::bind(move || match props.variant.get() { DoorOpenDiagramVariant::Accent => LedIndicatorVariant::Accent, DoorOpenDiagramVariant::Signal => LedIndicatorVariant::Signal }));
             frame().tag(copy::DO_TAG()).variant(FrameVariant::Ruler)

@@ -1,6 +1,6 @@
 //! 2298 OperatingEnvelope: the safe operating envelope: the operating point on a pad of two variables, a lamp while inside the envelope, and the envelope's limits. (compose 0b56c0d9)
 
-use ely_base::{DescriptionListVariant, LedIndicatorVariant, StackVariant, XYPadEvent, XYPadVariant, description_list, led_indicator, stack, xy_pad};
+use ely_nsh_base::{DescriptionListVariant, LedIndicatorVariant, StackVariant, XYPadEvent, XYPadVariant, description_list, led_indicator, stack, xy_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn OperatingEnvelope(props: OperatingEnvelopeProps, cx: Scope<OperatingEnvel
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let inside = move || props.point.with(|p| p.iter().all(|v| (0.2..=0.8).contains(v)));
             stack().variant(StackVariant::Column)
                 .child(

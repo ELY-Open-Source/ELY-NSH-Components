@@ -1,6 +1,6 @@
 //! 1945 MuteOptions: quieting a chat: for how long, what to quiet among messages, calls and mentions, and the mute key. (compose 514165b9)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, HeadingVariant, RadioGroupVariant, Size, StackVariant, button, checkbox_group, heading, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, HeadingVariant, RadioGroupVariant, Size, StackVariant, button, checkbox_group, heading, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MuteOptions(props: MuteOptionsProps, cx: Scope<MuteOptionsEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

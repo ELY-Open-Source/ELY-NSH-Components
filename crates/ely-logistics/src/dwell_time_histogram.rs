@@ -1,6 +1,6 @@
 //! 0815 DwellTimeHistogram: how long trailers sit in the yard, as a histogram of dwell hours, with the median and the share over the target as readings. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, KpiStripVariant, StackVariant, bar_chart, kpi_strip, stack};
+use ely_nsh_base::{BarChartVariant, KpiStripVariant, StackVariant, bar_chart, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn DwellTimeHistogram(props: DwellTimeHistogramProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::DH_READINGS()).items(split(copy::DH_NAMES())).values(props.values).variant(KpiStripVariant::Ink)

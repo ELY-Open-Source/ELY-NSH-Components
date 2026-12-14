@@ -1,6 +1,6 @@
 //! 1446 ExposureControls: exposure: compensation in thirds of a stop, the metering mode, and a chip to lock the exposure. (compose dd463052)
 
-use ely_base::{NumberRange, Size, SliderVariant, StackVariant, ToggleChipVariant, segmented_control, slider, stack, toggle_chip};
+use ely_nsh_base::{NumberRange, Size, SliderVariant, StackVariant, ToggleChipVariant, segmented_control, slider, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ExposureControls(props: ExposureControlsProps, cx: Scope<ExposureControls
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     slider().label(copy::EX_EV()).format(copy::EX_STOPS()).value(Prop::bind(move || vec![props.ev.get()])).range(NumberRange::new(-3.0, 3.0, 0.3)).size(Size::Small)

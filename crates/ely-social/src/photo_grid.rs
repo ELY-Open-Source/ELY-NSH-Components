@@ -1,6 +1,6 @@
 //! 1886 PhotoGrid: a profile's photos as numbered plates under their count; a press opens one full screen, and a key loads the rest. (compose 514165b9)
 
-use ely_base::{ButtonVariant, ImageGalleryVariant, PanelVariant, StackVariant, button, image_gallery, panel, stack};
+use ely_nsh_base::{ButtonVariant, ImageGalleryVariant, PanelVariant, StackVariant, button, image_gallery, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PhotoGrid(props: PhotoGridProps, cx: Scope<PhotoGridEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().variant(PanelVariant::Inset)
                 .title(Prop::bind(move || SharedString::from(copy::PG_COUNT().replace("{n}", &props.total.get().to_string()))))
                 .meta(Prop::bind(move || SharedString::from(copy::PG_SHOWN().replace("{n}", &props.images.with(|i| i.len()).to_string()))))

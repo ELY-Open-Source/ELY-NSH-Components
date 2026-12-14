@@ -1,6 +1,6 @@
-//! 0565 AutoPaySetup: paying a loan or card automatically: switched on, how much, from which account and on which day of the month on a wheel. (compose 49b3b462)
+//! 0565 AutoPaySetup: paying a loan or card automatically: switched on, how much, from which account and on which day of the month on a wheel. (compose 4b766c6f)
 
-use ely_base::{NumberFieldVariant, NumberRange, PickerWheelEvent, PickerWheelVariant, RadioGroupVariant, SelectItem, Size, form, number_field, picker_wheel, radio_group, select, switch};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, PickerWheelEvent, PickerWheelVariant, RadioGroupVariant, SelectItem, Size, form, number_field, picker_wheel, radio_group, select, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn AutoPaySetup(props: AutoPaySetupProps, cx: Scope<AutoPaySetupEvent>) -> i
             let fixed = signal(0.0f64);
             let account = signal(Option::<SharedString>::None);
             let day = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.accounts.with(|a| a.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
             form().title(copy::AU_TITLE()).submit(copy::AU_SAVE())
                 .on_submit(move || cx.emit(AutoPaySetupEvent::Save(on.get(), amount.get(), fixed.get(), account.with(|a| a.as_ref().and_then(|v| v.parse().ok()).unwrap_or_default()), day.get() + 1)))

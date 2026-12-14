@@ -1,6 +1,6 @@
 //! 2109 InventoryGrid: the bag as a grid of slots: each item's picture with how many there are, the slots used of the bag's room, and a sort order. (compose d6285785)
 
-use ely_base::{DropdownMenuVariant, Size, StackVariant, ThumbnailVariant, dropdown_menu, label, stack, thumbnail};
+use ely_nsh_base::{DropdownMenuVariant, Size, StackVariant, ThumbnailVariant, dropdown_menu, label, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn InventoryGrid(props: InventoryGridProps, cx: Scope<InventoryGridEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(u32::MAX);
             let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(5).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let n32 = i as u32;
               let c = props.counts.with(|c| c.get(i).copied().unwrap_or(1));

@@ -1,6 +1,6 @@
-//! 1713 FindMyCar: where the car is parked: the level, bay and walk, keys to flash the lights or sound the horn, and a link to walk there. (compose 4ee7e6ac)
+//! 1713 FindMyCar: where the car is parked: the level, bay and walk, keys to flash the lights or sound the horn, and a link to walk there. (compose eaaaed5c)
 
-use ely_base::{DescriptionListVariant, StackVariant, button_group, description_list, link, stack};
+use ely_nsh_base::{DescriptionListVariant, StackVariant, button_group, description_list, link, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn FindMyCar(props: FindMyCarProps, cx: Scope<FindMyCarEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(copy::FM_TITLE()).terms(split(copy::FM_TERMS())).details(props.details)

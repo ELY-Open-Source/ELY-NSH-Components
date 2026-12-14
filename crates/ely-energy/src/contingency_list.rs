@@ -1,6 +1,6 @@
 //! 2311 ContingencyList: the N-1 study: each outage with the element it loads most and how far, all of them or only violations, each to open. (compose df1b3680)
 
-use ely_base::{DataTableVariant, PanelVariant, Size, data_table, panel, segmented_control};
+use ely_nsh_base::{DataTableVariant, PanelVariant, Size, data_table, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ContingencyList(props: ContingencyListProps, cx: Scope<ContingencyListEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let show = signal(0u32);
             let shown = move || props.loading.with(|l| l.iter().enumerate().filter(|(_, v)| show.get() == 0 || **v > 100.0).map(|(i, _)| i).collect::<Vec<_>>());
             let cell = move |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();

@@ -1,6 +1,6 @@
-//! 1715 KeyShare: lending the car: addresses to send a key to, the access it gives, and a send key that counts them. (compose 4ee7e6ac)
+//! 1715 KeyShare: lending the car: addresses to send a key to, the access it gives, and a send key that counts them. (compose eaaaed5c)
 
-use ely_base::{InviteDialogEvent, InviteDialogVariant, invite_dialog};
+use ely_nsh_base::{InviteDialogEvent, InviteDialogVariant, invite_dialog};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn KeyShare(props: KeyShareProps, cx: Scope<KeyShareEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             invite_dialog().title(copy::KS_TITLE()).body(copy::KS_BODY()).open(props.open).labels(split(copy::KS_WORDS()))
                 .variant(Prop::bind(move || match props.variant.get() { KeyShareVariant::Dialog => InviteDialogVariant::Dialog, KeyShareVariant::Inline => InviteDialogVariant::Inline }))
                 .on_send(move |e: &InviteDialogEvent| { if let InviteDialogEvent::Send(m, a) = e { cx.emit(KeyShareEvent::Send(m.clone(), *a)) } })

@@ -1,6 +1,6 @@
-//! 0941 FlashcardDeck: studying a deck card by card: the prompt on the card, a key that turns it to the answer, grade keys once it is turned, and dots for where the learner is in the deck. (compose 9e9aacf1)
+//! 0941 FlashcardDeck: studying a deck card by card: the prompt on the card, a key that turns it to the answer, grade keys once it is turned, and dots for where the learner is in the deck. (compose 0ca0a536)
 
-use ely_base::{CardVariant, PageDotsVariant, Size, StackVariant, button_group, card, page_dots, stack};
+use ely_nsh_base::{CardVariant, PageDotsVariant, Size, StackVariant, button_group, card, page_dots, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn FlashcardDeck(props: FlashcardDeckProps, cx: Scope<FlashcardDeckEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let turned = signal(false);
             let total = move || props.fronts.with(|f| f.len() as u32);

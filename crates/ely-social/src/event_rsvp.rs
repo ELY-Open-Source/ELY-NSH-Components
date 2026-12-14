@@ -1,6 +1,6 @@
 //! 1910 EventRsvp: the reply to an event: going, maybe or not going, how many guests you bring, a note to the host, and the send key. (compose 514165b9)
 
-use ely_base::{CaptionVariant, FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, TextAreaVariant, caption, form, number_field, segmented_control, text_area};
+use ely_nsh_base::{CaptionVariant, FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, TextAreaVariant, caption, form, number_field, segmented_control, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn EventRsvp(props: EventRsvpProps, cx: Scope<EventRsvpEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let answer = signal(props.answer.get_untracked());
             let bring = dynamic(move || if props.guests.get() > 0 && answer.get() == 0 { number_field().label(copy::ER_GUESTS()).value(0.0).range(NumberRange::new(0.0, props.guests.get() as f64, 1.0)).units(split(copy::ER_PEOPLE())).variant(NumberFieldVariant::Stepper)
               .on_change(move |v: &f64| cx.emit(EventRsvpEvent::Guests(*v))).into_element() } else { caption().text(copy::ER_NO_GUESTS()).variant(CaptionVariant::Note).into_element() });

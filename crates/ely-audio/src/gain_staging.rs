@@ -1,6 +1,6 @@
-//! 1304 GainStaging: the level at each stage of a channel: a table of stages with their in and out levels, a meter per stage, and a warning on any stage over the ceiling. (compose b2360637)
+//! 1304 GainStaging: the level at each stage of a channel: a table of stages with their in and out levels, a meter per stage, and a warning on any stage over the ceiling. (compose 39f40aa2)
 
-use ely_base::{CalloutVariant, PeakMeterVariant, Size, StackVariant, TextVariant, callout, data_table, peak_meter, stack, text};
+use ely_nsh_base::{CalloutVariant, PeakMeterVariant, Size, StackVariant, TextVariant, callout, data_table, peak_meter, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn GainStaging(props: GainStagingProps, cx: Scope<GainStagingEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.stages.with(|s| s.iter().enumerate().map(|(i, n)| vec![n.clone(), SharedString::from(format!("{:.1}", props.inputs.with(|v| v.get(i).copied().unwrap_or(-60.0)))), SharedString::from(format!("{:.1}", props.outputs.with(|v| v.get(i).copied().unwrap_or(-60.0))))]).collect::<Vec<_>>());
             let hot = dynamic(move || { let over = props.outputs.with(|o| o.iter().position(|v| *v > props.ceiling.get())); match over { Some(i) => callout().title(copy::GN_HOT()).body(SharedString::from(copy::GN_HOT_BODY().replace("{stage}", &props.stages.with(|s| s.get(i).cloned().unwrap_or_default())))).variant(CalloutVariant::Warning).into_element(), None => text().variant(TextVariant::Muted).text(SharedString::from(copy::GN_CLEAN())).into_element() } });
             stack().variant(StackVariant::Column)

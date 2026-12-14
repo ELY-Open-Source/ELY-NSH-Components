@@ -1,6 +1,6 @@
 //! 0227 FunnelChart: gives each stage's share of the first; a press picks a stage and reads its drop.
 
-use ely_base::{FunnelChartVariant, funnel_chart};
+use ely_nsh_base::{FunnelChartVariant, funnel_chart};
 use nsh_core::prelude::*;
 
 use crate::start;

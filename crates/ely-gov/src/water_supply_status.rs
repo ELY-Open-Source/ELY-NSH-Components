@@ -1,6 +1,6 @@
 //! 2508 WaterSupplyStatus: the water supply: the reservoir level on a lamp bar, each area's supply state and pressure, and planned interruptions with their dates. (compose 13cd6e1b)
 
-use ely_base::{LedBarVariant, Size, StackVariant, data_table, led_bar, list, stack};
+use ely_nsh_base::{LedBarVariant, Size, StackVariant, data_table, led_bar, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn WaterSupplyStatus(props: WaterSupplyStatusProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_bar().label(copy::WS_RESERVOIR()).value(Prop::bind(move || props.reservoir.get() as f32)).readout(copy::WS_READOUT()).segments(20)

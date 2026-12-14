@@ -1,6 +1,6 @@
 //! 0128 LoginForm: the key reports id, password and keep-signed-in; the link reports; a failure shows.
 
-use ely_base::{LoginFormEvent, login_form};
+use ely_nsh_base::{LoginFormEvent, login_form};
 use nsh_core::prelude::*;
 
 use crate::start;

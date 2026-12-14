@@ -1,6 +1,6 @@
 //! 0113 Tab: a press reports it; screen readers hear a tab and its selected state.
 
-use ely_base::tab;
+use ely_nsh_base::tab;
 use nsh_core::prelude::*;
 
 use crate::start;

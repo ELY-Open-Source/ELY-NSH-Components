@@ -1,6 +1,6 @@
-//! 0419 FinancialStatements: income, balance sheet and cash flow by period: statement on folder tabs, annual or quarterly on a switch, line items in a ledger. (compose 86876393)
+//! 0419 FinancialStatements: income, balance sheet and cash flow by period: statement on folder tabs, annual or quarterly on a switch, line items in a ledger. (compose b5d59089)
 
-use ely_base::{DataTableVariant, Size, StackVariant, TabsVariant, data_table, segmented_control, stack, tabs};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, TabsVariant, data_table, segmented_control, stack, tabs};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn FinancialStatements(props: FinancialStatementsProps, cx: Scope<FinancialS
             let statement = signal(0u32);
             effect(move || statement.set(props.value.get()));
             let basis = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     tabs().label(copy::FS_TITLE()).tabs(split(copy::FS_STATEMENTS())).panels(split(copy::FS_PANELS())).current(Prop::bind(move || statement.get())).variant(TabsVariant::Folder)

@@ -1,6 +1,6 @@
 //! 0817 PatientHomeHeader: the top of a patient's home screen: a greeting by name, the next visit under it, their photo, unread messages on a lamp, and keys for messages and settings. (compose 3d84b62d)
 
-use ely_base::{BadgeVariant, LargeTitleHeaderVariant, Size, StackVariant, avatar, badge, large_title_header, stack};
+use ely_nsh_base::{BadgeVariant, LargeTitleHeaderVariant, Size, StackVariant, avatar, badge, large_title_header, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PatientHomeHeader(props: PatientHomeHeaderProps, cx: Scope<PatientHomeHea
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let unread = move || SharedString::from(copy::PH_UNREAD().replace("{n}", &props.unread.get().to_string()));
             large_title_header().title(Prop::bind(move || SharedString::from(copy::PH_GREETING().replace("{name}", &props.name.get())))).subtitle(props.next).labels(split(copy::PH_KEYS()))
                 .variant(Prop::bind(move || match props.variant.get() { PatientHomeHeaderVariant::Plain => LargeTitleHeaderVariant::Plain, PatientHomeHeaderVariant::Ink => LargeTitleHeaderVariant::Ink }))

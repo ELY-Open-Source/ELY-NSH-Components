@@ -336,7 +336,7 @@ form().title(copy::WC_TITLE).submit(copy::WC_CREATE).message(copy::WC_NOTE)
   input_affix().label(copy::WC_URL).value(Prop::bind(move || SharedString::from(slug()))).suffix(props.domain).hint(copy::WC_URL_HINT).size(props.size).on_change(move |v: &String| edited.set(Some(v.clone())))
   radio_group().label(copy::WC_TEAM).items(props.sizes).value(Prop::bind(move || team.get())).variant(RadioGroupVariant::Card).size(Size::Small).on_change(move |i: &u32| team.set(*i))
 '''
-probe = 'scroll().h(px(700.0)).child(workspace_create().domain(".acme.app").sizes(vec!["Just me".into(), "2–10".into()]).on_create(move |e: &ely_saas::WorkspaceCreateEvent| { let ely_saas::WorkspaceCreateEvent::Create(_, _, t) = e; said.set(format!("team {t}").into()) }))'
+probe = 'scroll().h(px(700.0)).child(workspace_create().domain(".acme.app").sizes(vec!["Just me".into(), "2–10".into()]).on_create(move |e: &ely_nsh_saas::WorkspaceCreateEvent| { let ely_nsh_saas::WorkspaceCreateEvent::Create(_, _, t) = e; said.set(format!("team {t}").into()) }))'
 checks = ["press text:2–10", "press text:@^WC_CREATE", "shows text:said:team 1"]
 demo = '''
 <WorkspaceCreate domain={sample.domain} sizes={sample.team_sizes} />

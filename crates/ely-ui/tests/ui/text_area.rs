@@ -1,6 +1,6 @@
 //! 0014 TextArea: lines go in, the count follows them and stops at the limit.
 
-use ely_base::text_area;
+use ely_nsh_base::text_area;
 use nsh_core::prelude::*;
 
 use crate::start;

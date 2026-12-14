@@ -1,6 +1,6 @@
 //! 0733 TaskQueue: the floor's open tasks as a table narrowed by kind on a strip, each with its zone and due time; the next one taken with a key. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, DataTableVariant, StackVariant, button, data_table, segmented_nav, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, StackVariant, button, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TaskQueue(props: TaskQueueProps, cx: Scope<TaskQueueEvent>) -> impl IntoE
         copy::track();
         untracked(|| {
             let kind = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.kinds.with(|k| (0..props.rows.with(|r| r.len())).filter(|&i| kind.get() == 0 || k.get(i).copied() == Some(kind.get())).collect::<Vec<_>>());
             let counts = move || { let k = props.kinds.get(); (0..5u32).map(|n| SharedString::from(k.iter().filter(|&&x| n == 0 || x == n).count().to_string())).collect::<Vec<_>>() };
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
 //! 0836 DoctorCard: a doctor to book: their photo, name and specialty, figures like rating and years in practice, whether they take patients now, their patient score as lit steps, and a key to book. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, Size, StackVariant, UserCardVariant, button, rating, stack, user_card};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, UserCardVariant, button, rating, stack, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn DoctorCard(props: DoctorCardProps, cx: Scope<DoctorCardEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     user_card().name(props.name).bio(props.specialty).src(props.src).stats(split(copy::DC_STATS())).values(props.values).labels(split(copy::DC_WORDS())).presence(props.presence)

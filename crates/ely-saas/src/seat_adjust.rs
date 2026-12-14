@@ -1,6 +1,6 @@
-//! 1120 SeatAdjust: changing how many seats are paid for: the count stepped up or down above those in use, the price per seat, the new monthly total, and what is charged or credited now. (compose 293114a8)
+//! 1120 SeatAdjust: changing how many seats are paid for: the count stepped up or down above those in use, the price per seat, the new monthly total, and what is charged or credited now. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, NumberFieldVariant, NumberRange, StackVariant, button, description_list, number_field, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, NumberFieldVariant, NumberRange, StackVariant, button, description_list, number_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn SeatAdjust(props: SeatAdjustProps, cx: Scope<SeatAdjustEvent>) -> impl In
         copy::track();
         untracked(|| {
             let count = signal(None::<u32>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let now = move || count.get().unwrap_or_else(|| props.seats.get());
             let money = move |v: f64| SharedString::from(format!("{v:.2} {}", props.currency.get()));
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
-//! 2601 ArenaVote: a blind vote between two models: the prompt, two unnamed answers, keys to vote, and after the vote the models named. (compose 1f3dca38)
+//! 2601 ArenaVote: a blind vote between two models: the prompt, two unnamed answers, keys to vote, and after the vote the models named. (compose 56501100)
 
-use ely_base::{ButtonGroupVariant, MessageBubbleVariant, StackVariant, button_group, message_bubble, stack};
+use ely_nsh_base::{ButtonGroupVariant, MessageBubbleVariant, StackVariant, button_group, message_bubble, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ArenaVote(props: ArenaVoteProps, cx: Scope<ArenaVoteEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let voted = signal(false);
             let side = move |i: usize| if voted.get() { props.models.with(|m| m.get(i).cloned().unwrap_or_default()) } else { split(copy::AV_SIDES()).get(i).cloned().unwrap_or_default() };
             stack().variant(StackVariant::Column)

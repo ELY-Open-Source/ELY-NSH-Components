@@ -1,6 +1,6 @@
 //! 1580 ActionPicker: what an automation does: the device, whether it turns on, off or to a level, and the level. (compose 7fde77d6)
 
-use ely_base::{NumberRange, SelectItem, SelectVariant, Size, SliderVariant, StackVariant, segmented_control, select, slider, stack};
+use ely_nsh_base::{NumberRange, SelectItem, SelectVariant, Size, SliderVariant, StackVariant, segmented_control, select, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ActionPicker(props: ActionPickerProps, cx: Scope<ActionPickerEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.devices.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

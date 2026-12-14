@@ -1,6 +1,6 @@
-//! 0618 CollectionRow: a themed collection as a row of product cards that scrolls sideways, its name and a view-all link above. (compose 797630f8)
+//! 0618 CollectionRow: a themed collection as a row of product cards that scrolls sideways, its name and a view-all link above. (compose bb3b4726)
 
-use ely_base::{CardVariant, HeadingVariant, ImageVariant, ScrollAreaVariant, StackVariant, card, heading, image, link, scroll_area, stack};
+use ely_nsh_base::{CardVariant, HeadingVariant, ImageVariant, ScrollAreaVariant, StackVariant, card, heading, image, link, scroll_area, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

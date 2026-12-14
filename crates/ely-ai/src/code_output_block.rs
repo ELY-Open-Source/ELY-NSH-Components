@@ -1,6 +1,6 @@
-//! 2539 CodeOutputBlock: code the agent wrote with what it printed: the code with its file name and marked lines, a key to run it with a lamp while it runs, and the output filtered by level. (compose 1f3dca38)
+//! 2539 CodeOutputBlock: code the agent wrote with what it printed: the code with its file name and marked lines, a key to run it with a lamp while it runs, and the output filtered by level. (compose 56501100)
 
-use ely_base::{CodeBlockVariant, LoadingButtonVariant, LogViewerVariant, Size, StackVariant, StatusDotVariant, code_block, loading_button, log_viewer, stack, status_dot};
+use ely_nsh_base::{CodeBlockVariant, LoadingButtonVariant, LogViewerVariant, Size, StackVariant, StatusDotVariant, code_block, loading_button, log_viewer, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn CodeOutputBlock(props: CodeOutputBlockProps, cx: Scope<CodeOutputBlockEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     code_block().code(props.code).title(props.file).copy(copy::CB_COPY()).marked(props.marked)

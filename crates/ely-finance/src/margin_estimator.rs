@@ -1,6 +1,6 @@
-//! 0393 MarginEstimator: the margin an order would take: quantity, price and leverage in, the account's margin use on a gauge and the requirements listed. (compose 86876393)
+//! 0393 MarginEstimator: the margin an order would take: quantity, price and leverage in, the account's margin use on a gauge and the requirements listed. (compose b5d59089)
 
-use ely_base::{DescriptionListVariant, GaugeChartVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, description_list, gauge_chart, number_field, panel, stack, stepped_knob};
+use ely_nsh_base::{DescriptionListVariant, GaugeChartVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, description_list, gauge_chart, number_field, panel, stack, stepped_knob};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,8 +46,8 @@ pub fn MarginEstimator(props: MarginEstimatorProps) -> impl IntoElement {
             let price = signal(0.0f64);
             effect(move || price.set(props.price.get()));
             let initial = move || qty.get() * price.get() / leverage.get() as f64;
-            let marks = ely_base::copy::parts(copy::ME_MARKS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
-            let terms = ely_base::copy::parts(copy::ME_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let marks = ely_nsh_base::copy::parts(copy::ME_MARKS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let terms = ely_nsh_base::copy::parts(copy::ME_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
             panel().title(copy::ME_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Row).size(props.size)
@@ -58,7 +58,7 @@ pub fn MarginEstimator(props: MarginEstimatorProps) -> impl IntoElement {
                             number_field().label(copy::ME_PRICE()).value(Prop::bind(move || price.get())).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency).size(props.size).on_change(move |v: &f64| price.set(*v))
                         )
                         .child(
-                            stepped_knob().label(copy::ME_LEVERAGE()).positions(ely_base::copy::parts(copy::ME_LEVERAGES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).value(2u32).size(props.size)
+                            stepped_knob().label(copy::ME_LEVERAGE()).positions(ely_nsh_base::copy::parts(copy::ME_LEVERAGES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).value(2u32).size(props.size)
                                 .on_change(move |i: &u32| leverage.set([1.0, 2.0, 4.0, 10.0, 20.0][*i as usize % 5]))
                         )
                 )

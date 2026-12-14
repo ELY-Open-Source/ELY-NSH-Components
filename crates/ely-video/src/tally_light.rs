@@ -1,6 +1,6 @@
 //! 1499 TallyLight: a camera's tally: the program and preview lamps and the camera number. (compose dd463052)
 
-use ely_base::{LedIndicatorVariant, SegmentDisplayVariant, Size, StackVariant, led_indicator, segment_display, stack};
+use ely_nsh_base::{LedIndicatorVariant, SegmentDisplayVariant, Size, StackVariant, led_indicator, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

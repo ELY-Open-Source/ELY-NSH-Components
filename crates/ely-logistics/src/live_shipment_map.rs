@@ -1,6 +1,6 @@
 //! 0707 LiveShipmentMap: the parcel's route as dots on a plotted plane, the truck's position marked apart, with its speed and arrival on readouts beside it. (compose ad5a89da)
 
-use ely_base::{MonoReadoutVariant, ScatterChartVariant, SegmentDisplayVariant, StackVariant, mono_readout, scatter_chart, segment_display, stack};
+use ely_nsh_base::{MonoReadoutVariant, ScatterChartVariant, SegmentDisplayVariant, StackVariant, mono_readout, scatter_chart, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn LiveShipmentMap(props: LiveShipmentMapProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let points = move || props.route.get().into_iter().enumerate().map(|(i, xy)| [vec![if i as u32 == props.at.get() { 1.0 } else { 0.0 }], xy].concat()).collect::<Vec<_>>();
             stack().variant(StackVariant::Fold)
                 .child(

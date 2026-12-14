@@ -1,6 +1,6 @@
-//! 0529 TravelNoticeForm: telling the bank about a trip: the countries as tags, the dates as a range and a phone to reach while away. (compose 49b3b462)
+//! 0529 TravelNoticeForm: telling the bank about a trip: the countries as tags, the dates as a range and a phone to reach while away. (compose 4b766c6f)
 
-use ely_base::{DatePickerVariant, FormVariant, Size, TextFieldVariant, date_picker, form, tag_input, text_field};
+use ely_nsh_base::{DatePickerVariant, FormVariant, Size, TextFieldVariant, date_picker, form, tag_input, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn TravelNoticeForm(props: TravelNoticeFormProps, cx: Scope<TravelNoticeForm
             let places = signal(Vec::<SharedString>::new());
             let dates = signal(String::new());
             let phone = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let missing = move || places.with(Vec::is_empty) || dates.with(String::is_empty);
             form().title(copy::TN_TITLE()).submit(copy::TN_SEND())
                 .invalid(Prop::bind(missing)).message(Prop::bind(move || SharedString::from(if missing() { copy::TN_MISSING() } else { SharedString::default() })))

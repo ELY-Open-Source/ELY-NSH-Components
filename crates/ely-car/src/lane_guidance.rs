@@ -1,6 +1,6 @@
-//! 1639 LaneGuidance: the lanes at the next junction, the ones to take in ink and the rest in outline, with a line that says which. (compose 4ee7e6ac)
+//! 1639 LaneGuidance: the lanes at the next junction, the ones to take in ink and the rest in outline, with a line that says which. (compose eaaaed5c)
 
-use ely_base::{BadgeVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, badge, silkscreen_label, stack, text};
+use ely_nsh_base::{BadgeVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, badge, silkscreen_label, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

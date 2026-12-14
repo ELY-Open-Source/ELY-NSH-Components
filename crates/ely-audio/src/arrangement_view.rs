@@ -1,6 +1,6 @@
-//! 1273 ArrangementView: a song laid out in time: section blocks on each track, a loop brace over the bars, and the transport keys. (compose b2360637)
+//! 1273 ArrangementView: a song laid out in time: section blocks on each track, a loop brace over the bars, and the transport keys. (compose 39f40aa2)
 
-use ely_base::{HeadingVariant, LoopBraceEvent, Size, SongArrangerVariant, StackVariant, TransportKeyVariant, heading, loop_brace, song_arranger, stack, transport_key};
+use ely_nsh_base::{HeadingVariant, LoopBraceEvent, Size, SongArrangerVariant, StackVariant, TransportKeyVariant, heading, loop_brace, song_arranger, stack, transport_key};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn ArrangementView(props: ArrangementViewProps, cx: Scope<ArrangementViewEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let playing = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

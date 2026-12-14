@@ -1,6 +1,6 @@
-//! 0581 FraudAlertCard: a possible fraud flagged: a lit notification asking whether it was you, the charge's details under it. (compose 49b3b462)
+//! 0581 FraudAlertCard: a possible fraud flagged: a lit notification asking whether it was you, the charge's details under it. (compose 4b766c6f)
 
-use ely_base::{DescriptionListVariant, NotificationVariant, PanelVariant, description_list, notification, panel};
+use ely_nsh_base::{DescriptionListVariant, NotificationVariant, PanelVariant, description_list, notification, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn FraudAlertCard(props: FraudAlertCardProps, cx: Scope<FraudAlertCardEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::FA_TITLE())
                 .variant(Prop::bind(move || match props.variant.get() { FraudAlertCardVariant::Ink => PanelVariant::Ink, FraudAlertCardVariant::Ruled => PanelVariant::Ruled }))
                 .child(

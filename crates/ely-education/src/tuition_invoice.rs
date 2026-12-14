@@ -1,6 +1,6 @@
-//! 1010 TuitionInvoice: a term's fees: who and which term it is for and its number, each charge and discount, the balance, the plan's instalments on a step line, and keys to pay or download. (compose 9e9aacf1)
+//! 1010 TuitionInvoice: a term's fees: who and which term it is for and its number, each charge and discount, the balance, the plan's instalments on a step line, and keys to pay or download. (compose 0ca0a536)
 
-use ely_base::{DataTableVariant, DescriptionListVariant, Size, StackVariant, StatCardVariant, StepIndicatorVariant, button_group, data_table, description_list, stack, stat_card, step_indicator};
+use ely_nsh_base::{DataTableVariant, DescriptionListVariant, Size, StackVariant, StatCardVariant, StepIndicatorVariant, button_group, data_table, description_list, stack, stat_card, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TuitionInvoice(props: TuitionInvoiceProps, cx: Scope<TuitionInvoiceEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(copy::TI_TITLE()).terms(split(copy::TI_TERMS())).details(props.facts).variant(DescriptionListVariant::Cells)

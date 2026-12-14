@@ -1,6 +1,6 @@
 //! 1979 SubscribeButton: subscribing to a channel: a key that fills once subscribed, and beside it a bell list for how often to hear of new videos. (compose 91068e5b)
 
-use ely_base::{DropdownMenuVariant, Size, StackVariant, ToggleButtonVariant, dropdown_menu, stack, toggle_button};
+use ely_nsh_base::{DropdownMenuVariant, Size, StackVariant, ToggleButtonVariant, dropdown_menu, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SubscribeButton(props: SubscribeButtonProps, cx: Scope<SubscribeButtonEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let on = signal(props.subscribed.get_untracked());
             effect(move || on.set(props.subscribed.get()));
             let bell = signal(props.bell.get_untracked());

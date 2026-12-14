@@ -1,6 +1,6 @@
 //! 2466 ContingencyPlan: a contingency plan: its name and version, the response level to read, that level's actions with who owns each, and a guarded key to activate it. (compose 13cd6e1b)
 
-use ely_base::{HeadingVariant, InlineConfirmVariant, ListVariant, StackVariant, heading, inline_confirm, list, segmented_control, stack};
+use ely_nsh_base::{HeadingVariant, InlineConfirmVariant, ListVariant, StackVariant, heading, inline_confirm, list, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ContingencyPlan(props: ContingencyPlanProps, cx: Scope<ContingencyPlanEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let level = signal(0u32);
             let at = |v: &Vec<Vec<SharedString>>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
             stack().variant(StackVariant::Column)

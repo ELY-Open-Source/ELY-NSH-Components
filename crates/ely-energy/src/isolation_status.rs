@@ -1,6 +1,6 @@
 //! 2354 IsolationStatus: insulation resistance: the reading on a dial, a lamp once it falls below the limit, and the past tests with their results. (compose df1b3680)
 
-use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, StackVariant, TimelineVariant, analog_gauge, led_indicator, stack, timeline};
+use ely_nsh_base::{AnalogGaugeVariant, LedIndicatorVariant, StackVariant, TimelineVariant, analog_gauge, led_indicator, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn IsolationStatus(props: IsolationStatusProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

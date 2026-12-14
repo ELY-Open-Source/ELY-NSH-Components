@@ -1,6 +1,6 @@
 //! 0926 RemoteMonitoringPanel: a clinician's view of patients monitored at home: a count per status, the patients with status lamps, and each one's latest heart rate, blood pressure, oxygen and glucose, narrowed to those that need attention. (compose 3d84b62d)
 
-use ely_base::{DataTableVariant, KpiStripVariant, PresenceAvatarsVariant, Size, StackVariant, data_table, kpi_strip, presence_avatars, segmented_control, stack};
+use ely_nsh_base::{DataTableVariant, KpiStripVariant, PresenceAvatarsVariant, Size, StackVariant, data_table, kpi_strip, presence_avatars, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RemoteMonitoringPanel(props: RemoteMonitoringPanelProps, cx: Scope<Remote
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let only = signal(0u32);
             let keep = move || props.statuses.with(|s| (0..s.len()).filter(|i| only.get() == 0 || s[*i] > 0).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

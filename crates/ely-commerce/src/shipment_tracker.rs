@@ -1,6 +1,6 @@
-//! 0649 ShipmentTracker: a parcel's journey as stops from packed to delivered, the carrier and tracking number with a copy key, the expected day and a lamp while it moves. (compose 797630f8)
+//! 0649 ShipmentTracker: a parcel's journey as stops from packed to delivered, the carrier and tracking number with a copy key, the expected day and a lamp while it moves. (compose bb3b4726)
 
-use ely_base::{CopyButtonVariant, LedIndicatorVariant, MonoReadoutVariant, PanelVariant, Size, StackVariant, StepIndicatorVariant, TextVariant, copy_button, led_indicator, mono_readout, panel, stack, step_indicator, text};
+use ely_nsh_base::{CopyButtonVariant, LedIndicatorVariant, MonoReadoutVariant, PanelVariant, Size, StackVariant, StepIndicatorVariant, TextVariant, copy_button, led_indicator, mono_readout, panel, stack, step_indicator, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ShipmentTracker(props: ShipmentTrackerProps, cx: Scope<ShipmentTrackerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::TR_TITLE()).meta(props.carrier).variant(PanelVariant::Ruled)
                 .child(
                     step_indicator().items(split(copy::TR_STAGES())).value(props.stage).step_label(copy::TR_STEP()).complete(copy::TR_DONE()).current(copy::TR_NOW()).upcoming(copy::TR_NEXT()).size(props.size)

@@ -1,6 +1,6 @@
 //! 0976 QuestionEssay: generated from compose; renders and answers its checks.
 
-use ely_education::{question_essay};
+use ely_nsh_education::{question_essay};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(question_essay().question("Why do leaves fall?").value("Trees save water in winter.").least(3).most(50).on_submit(move |_: &String| said.set("submit".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(question_essay().question("Why do leaves fall?").value("Trees save water in winter.").least(3).most(50).on_submit(move |_: &String| said.set("submit".into()))))
 }

@@ -1,6 +1,6 @@
 //! 0254 AttachmentBar: chips past the limit fold into +N, which opens them; the clip key adds, a chip's key removes after it shuts.
 
-use ely_base::{AttachmentBarVariant, attachment_bar};
+use ely_nsh_base::{AttachmentBarVariant, attachment_bar};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 2004 ClipShare: sharing a moment: the waveform where a drag marks the clip, the clip's start and length, and a share key opening where to send it. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CaptionVariant, ShareSheetVariant, Size, StackVariant, WaveformEvent, WaveformVariant, button, caption, share_sheet, stack, waveform};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, ShareSheetVariant, Size, StackVariant, WaveformEvent, WaveformVariant, button, caption, share_sheet, stack, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ClipShare(props: ClipShareProps, cx: Scope<ClipShareEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal((0.0f32, 30.0f32));
             let open = signal(false);
             let stamp = |s: f32| format!("{}:{:02}", s as u32 / 60, s as u32 % 60);

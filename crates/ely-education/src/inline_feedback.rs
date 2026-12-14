@@ -1,6 +1,6 @@
-//! 0996 InlineFeedback: suggested edits on a student's draft: the draft and the suggested version side by side or merged with the changes counted, the teacher's notes on it as a thread, and a box for a general comment. (compose 9e9aacf1)
+//! 0996 InlineFeedback: suggested edits on a student's draft: the draft and the suggested version side by side or merged with the changes counted, the teacher's notes on it as a thread, and a box for a general comment. (compose 0ca0a536)
 
-use ely_base::{CommentThreadVariant, ComposerVariant, DiffViewerVariant, StackVariant, comment_thread, composer, diff_viewer, stack};
+use ely_nsh_base::{CommentThreadVariant, ComposerVariant, DiffViewerVariant, StackVariant, comment_thread, composer, diff_viewer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn InlineFeedback(props: InlineFeedbackProps, cx: Scope<InlineFeedbackEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     diff_viewer().label(copy::IF_LABEL()).titles(split(copy::IF_TITLES())).before(props.before).after(props.after).counts(split(copy::IF_COUNTS())).modes(split(copy::IF_MODES()))

@@ -1,6 +1,6 @@
 //! 2322 PerformanceRatio: the performance ratio: today's ratio in a ring, expected and actual yield, and the ratio day by day. (compose df1b3680)
 
-use ely_base::{BarChartVariant, DescriptionListVariant, ProgressRingVariant, StackVariant, bar_chart, description_list, progress_ring, stack};
+use ely_nsh_base::{BarChartVariant, DescriptionListVariant, ProgressRingVariant, StackVariant, bar_chart, description_list, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn PerformanceRatio(props: PerformanceRatioProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

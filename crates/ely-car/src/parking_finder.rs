@@ -1,6 +1,6 @@
-//! 1645 ParkingFinder: car parks near the destination in a table of distance, free spaces and price, filtered by kind. (compose 4ee7e6ac)
+//! 1645 ParkingFinder: car parks near the destination in a table of distance, free spaces and price, filtered by kind. (compose eaaaed5c)
 
-use ely_base::{DataTableVariant, PanelVariant, Size, data_table, panel, segmented_nav};
+use ely_nsh_base::{DataTableVariant, PanelVariant, Size, data_table, panel, segmented_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ParkingFinder(props: ParkingFinderProps, cx: Scope<ParkingFinderEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::PF_LABEL()).variant(PanelVariant::Inset)
                 .child(
                     segmented_nav().label(copy::PF_FILTER()).items(split(copy::PF_KINDS())).counts(props.counts).current(props.filter).size(Size::Small).on_change(move |i: &u32| cx.emit(ParkingFinderEvent::Filter(*i)))

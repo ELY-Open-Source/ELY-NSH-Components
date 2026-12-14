@@ -1,6 +1,6 @@
 //! 0062 Caption: the figure number and the line show in both looks; a word too wide to sit beside the number moves the line under it.
 
-use ely_base::{CaptionVariant, caption};
+use ely_nsh_base::{CaptionVariant, caption};
 use nsh_core::prelude::*;
 
 use crate::{start, start_desktop};

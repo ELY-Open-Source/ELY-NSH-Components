@@ -1,6 +1,6 @@
 //! 0342 SongArranger: a press selects a block; with a block focused the arrow keys move it.
 
-use ely_base::song_arranger;
+use ely_nsh_base::song_arranger;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -18,8 +18,8 @@ fn Probe() -> impl IntoElement {
                 .values(vec![0, 0, 0, 4, 1, 0, 4, 8])
                 .labels(vec!["{bars} BARS".into(), "{section} on {track}, bar {bar}".into()])
                 .on_select(move |i: &u32| said.set(format!("select {i}")))
-                .on_move(move |e: &ely_base::SongArrangerEvent| {
-                    if let ely_base::SongArrangerEvent::Move(i, b) = e {
+                .on_move(move |e: &ely_nsh_base::SongArrangerEvent| {
+                    if let ely_nsh_base::SongArrangerEvent::Move(i, b) = e {
                         said.set(format!("move {i} {b}"))
                     }
                 }),

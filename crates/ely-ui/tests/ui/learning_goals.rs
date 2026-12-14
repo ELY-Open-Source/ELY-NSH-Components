@@ -1,6 +1,6 @@
 //! 1037 LearningGoals: generated from compose; renders and answers its checks.
 
-use ely_education::{learning_goals};
+use ely_nsh_education::{learning_goals};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(learning_goals().goals(vec!["Finish unit 3".into(), "Read 2 books".into()]).dates(vec!["20 Dec".into(), "31 Dec".into()]).met(vec!["Finish unit 3".into()])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(learning_goals().goals(vec!["Finish unit 3".into(), "Read 2 books".into()]).dates(vec!["20 Dec".into(), "31 Dec".into()]).met(vec!["Finish unit 3".into()])))
 }

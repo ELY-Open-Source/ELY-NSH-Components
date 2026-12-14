@@ -1,6 +1,6 @@
 //! 2121 SkinSelector: skins for a hero: each one's picture to swipe through, its name and rarity, owned or its price, and a key to wear or buy it. (compose d6285785)
 
-use ely_base::{ButtonVariant, CarouselVariant, StackVariant, button, carousel, label, stack};
+use ely_nsh_base::{ButtonVariant, CarouselVariant, StackVariant, button, carousel, label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SkinSelector(props: SkinSelectorProps, cx: Scope<SkinSelectorEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.worn.get_untracked());
             effect(move || at.set(props.worn.get()));
             let price = move || props.prices.with(|p| p.get(at.get() as usize).cloned().unwrap_or_default());

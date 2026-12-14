@@ -1,6 +1,6 @@
 //! 2365 CarbonCredits: carbon allowances: allowances held and their change, held, surrendered and short each year, and a key to buy the shortfall. (compose df1b3680)
 
-use ely_base::{BarChartVariant, ButtonVariant, StackVariant, StatCardVariant, bar_chart, button, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, StackVariant, StatCardVariant, bar_chart, button, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn CarbonCredits(props: CarbonCreditsProps, cx: Scope<CarbonCreditsEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::CA_HELD()).value(props.held).delta(props.delta).up(copy::CA_UP()).down(copy::CA_DOWN()).period(copy::CA_PERIOD())

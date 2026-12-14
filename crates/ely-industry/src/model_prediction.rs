@@ -1,6 +1,6 @@
 //! 2292 ModelPrediction: a model's prediction: the measured value, the forecast and its band over the coming hours, and the model's mean error. (compose 0b56c0d9)
 
-use ely_base::{LineChartVariant, NumberDisplayVariant, Size, StackVariant, line_chart, number_display, stack};
+use ely_nsh_base::{LineChartVariant, NumberDisplayVariant, Size, StackVariant, line_chart, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn ModelPrediction(props: ModelPredictionProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     number_display().label(copy::MP_ERROR()).value(props.error).decimals(1u32).unit(copy::MP_PERCENT()).variant(NumberDisplayVariant::Delta).size(Size::Small)

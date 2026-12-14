@@ -1,6 +1,6 @@
-//! 1667 MessageReadout: a message read out while driving: who sent it and what it says, and quick replies to send without typing. (compose 4ee7e6ac)
+//! 1667 MessageReadout: a message read out while driving: who sent it and what it says, and quick replies to send without typing. (compose eaaaed5c)
 
-use ely_base::{ButtonGroupVariant, ButtonVariant, MessageBubbleVariant, Size, StackVariant, button, button_group, message_bubble, stack};
+use ely_nsh_base::{ButtonGroupVariant, ButtonVariant, MessageBubbleVariant, Size, StackVariant, button, button_group, message_bubble, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn MessageReadout(props: MessageReadoutProps, cx: Scope<MessageReadoutEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     message_bubble().text(props.text).author(props.author).time(props.time).statuses(split(copy::MR_STATUSES())).variant(MessageBubbleVariant::Incoming)

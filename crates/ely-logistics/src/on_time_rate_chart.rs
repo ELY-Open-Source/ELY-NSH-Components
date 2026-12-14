@@ -1,6 +1,6 @@
 //! 0798 OnTimeRateChart: on-time delivery per carrier week by week as traces, carriers hidden or shown from the legend, with this week's overall rate on a gauge. (compose ad5a89da)
 
-use ely_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, Size, StackVariant, chart_legend, gauge_chart, line_chart, stack};
+use ely_nsh_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, Size, StackVariant, chart_legend, gauge_chart, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn OnTimeRateChart(props: OnTimeRateChartProps) -> impl IntoElement {
         copy::track();
         untracked(|| {
             let hidden = signal(Vec::<u32>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || (0..props.carriers.with(|c| c.len()) as u32).filter(|i| hidden.with(|h| !h.contains(i))).collect::<Vec<_>>();
             stack().variant(StackVariant::Column)
                 .child(

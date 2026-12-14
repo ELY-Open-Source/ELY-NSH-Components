@@ -1,6 +1,6 @@
 //! 2267 EventJournal: generated from compose; renders and answers its checks.
 
-use ely_industry::{event_journal};
+use ely_nsh_industry::{event_journal};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_industry::copy::register();
-    ely_base::copy::set("industry", copy_overrides()).unwrap();
+    ely_nsh_industry::copy::register();
+    ely_nsh_base::copy::set("industry", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(event_journal().lines(vec!["10:42 WARN TI-201 high".into()]).on_search(move |v: &String| said.set(format!("find {v}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_industry::copy::register(); ely_base::copy::set("industry", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_industry::copy::register(); ely_nsh_base::copy::set("industry", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(event_journal().lines(vec!["10:42 WARN TI-201 high".into()]).on_search(move |v: &String| said.set(format!("find {v}").into())))))
 }

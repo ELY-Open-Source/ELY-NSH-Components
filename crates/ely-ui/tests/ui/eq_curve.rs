@@ -1,6 +1,6 @@
 //! 0349 EqCurve: the readout shows the chosen band; bypass reports.
 
-use ely_base::eq_curve;
+use ely_nsh_base::eq_curve;
 use nsh_core::prelude::*;
 
 use crate::start;

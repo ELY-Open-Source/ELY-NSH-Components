@@ -1,6 +1,6 @@
 //! 1836 EmergencyInfo: help abroad: a large key to call each emergency service with its number, and the embassy's name, address and phone. (compose f117ead0)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, button, description_list, panel, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, button, description_list, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,11 +46,11 @@ pub fn EmergencyInfo(props: EmergencyInfoProps, cx: Scope<EmergencyInfoEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keys = dynamic(move || {
               let look = match props.variant.get() { EmergencyInfoVariant::Primary => ButtonVariant::Primary, EmergencyInfoVariant::Outline => ButtonVariant::Outline };
               let numbers = props.numbers.get();
-              stack().variant(StackVariant::Grid).columns(3).children(ely_base::copy::parts(copy::EI_SERVICES()).into_iter().enumerate().map(|(i, s)| button().label(SharedString::from(format!("{s} {}", numbers.get(i).cloned().unwrap_or_default()))).variant(look).size(Size::Large).on_press(move || cx.emit(EmergencyInfoEvent::Call(i as u32))).into_element()).collect::<Vec<_>>())
+              stack().variant(StackVariant::Grid).columns(3).children(ely_nsh_base::copy::parts(copy::EI_SERVICES()).into_iter().enumerate().map(|(i, s)| button().label(SharedString::from(format!("{s} {}", numbers.get(i).cloned().unwrap_or_default()))).variant(look).size(Size::Large).on_press(move || cx.emit(EmergencyInfoEvent::Call(i as u32))).into_element()).collect::<Vec<_>>())
             });
             panel().title(copy::EI_TITLE()).meta(props.country).variant(PanelVariant::Ink)
                 .child(

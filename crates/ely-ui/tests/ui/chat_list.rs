@@ -1,6 +1,6 @@
 //! 1843 ChatList: generated from compose; renders and answers its checks.
 
-use ely_social::{chat_list};
+use ely_nsh_social::{chat_list};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_social::copy::register();
-    ely_base::copy::set("social", copy_overrides()).unwrap();
+    ely_nsh_social::copy::register();
+    ely_nsh_base::copy::set("social", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(chat_list().names(vec!["Mara".into(), "Theo".into()]).previews(vec!["See you".into(), "Done".into()]).times(vec!["09:12".into(), "08:40".into()]).on_compose(move || said.set("compose".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_social::copy::register(); ely_base::copy::set("social", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_social::copy::register(); ely_nsh_base::copy::set("social", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(chat_list().names(vec!["Mara".into(), "Theo".into()]).previews(vec!["See you".into(), "Done".into()]).times(vec!["09:12".into(), "08:40".into()]).on_compose(move || said.set("compose".into())))))
 }

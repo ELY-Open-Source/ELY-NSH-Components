@@ -1,6 +1,6 @@
 //! 0712 ContainerTracker: generated from compose; renders and answers its checks.
 
-use ely_logistics::{container_tracker};
+use ely_nsh_logistics::{container_tracker};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(container_tracker().number("MSCU1234567").vessel("NORD STAR").ports(vec!["ROTTERDAM".into(), "OSLO".into()]).times(vec!["APR 2".into(), "APR 9".into()]).leg(0).on_select(move |i: &u32| said.set(format!("port {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(container_tracker().number("MSCU1234567").vessel("NORD STAR").ports(vec!["ROTTERDAM".into(), "OSLO".into()]).times(vec!["APR 2".into(), "APR 9".into()]).leg(0).on_select(move |i: &u32| said.set(format!("port {i}").into()))))
 }

@@ -1,6 +1,6 @@
-//! 0467 TwoFactorPrompt: a one-time code asked for in a dialog, six cells filling as it is typed; a new code can be sent once the timer runs out. (compose 86876393)
+//! 0467 TwoFactorPrompt: a one-time code asked for in a dialog, six cells filling as it is typed; a new code can be sent once the timer runs out. (compose b5d59089)
 
-use ely_base::{ButtonVariant, CountdownVariant, OtpInputVariant, Size, StackVariant, TextVariant, button, countdown, dialog, otp_input, stack, text};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, OtpInputVariant, Size, StackVariant, TextVariant, button, countdown, dialog, otp_input, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn TwoFactorPrompt(props: TwoFactorPromptProps, cx: Scope<TwoFactorPromptEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let units = ely_base::copy::parts(copy::TF_UNITS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let units = ely_nsh_base::copy::parts(copy::TF_UNITS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
             dialog().open(props.open).title(copy::TF_TITLE()).size(Size::Small).on_close(move || cx.emit(TwoFactorPromptEvent::Close))
                 .child(
                     text().text(Prop::bind(move || SharedString::from(copy::TF_BODY().replace("{destination}", &props.destination.get())))).variant(TextVariant::Body)

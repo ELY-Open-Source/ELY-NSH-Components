@@ -1,6 +1,6 @@
 //! 2371 CounterpartyList: trading counterparties: a field to find one, and each with its rating, credit limit and exposure, to open. (compose df1b3680)
 
-use ely_base::{DataTableVariant, SearchFieldVariant, StackVariant, data_table, search_field, stack};
+use ely_nsh_base::{DataTableVariant, SearchFieldVariant, StackVariant, data_table, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn CounterpartyList(props: CounterpartyListProps, cx: Scope<CounterpartyList
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let shown = move || props.names.with(|n| n.iter().enumerate().filter(|(_, x)| query.with(|q| x.to_lowercase().contains(&q.to_lowercase()))).map(|(i, _)| i).collect::<Vec<_>>());
             let rows = move || shown().into_iter().map(|i| { let mut r = vec![props.names.with(|n| n[i].clone())]; r.extend(props.details.with(|d| d.get(i).cloned().unwrap_or_default())); r }).collect::<Vec<_>>();

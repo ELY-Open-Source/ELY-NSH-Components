@@ -1,6 +1,6 @@
 //! 0230 ChartTooltip: titles the card and lists each series' value.
 
-use ely_base::{ChartTooltipVariant, chart_tooltip};
+use ely_nsh_base::{ChartTooltipVariant, chart_tooltip};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 0841 AppointmentCard: a booked appointment: the doctor and place, the time, a countdown to it, and keys to reschedule, cancel or get directions. (compose 3d84b62d)
 
-use ely_base::{CardVariant, CountdownVariant, Size, button_group, card, countdown};
+use ely_nsh_base::{CardVariant, CountdownVariant, Size, button_group, card, countdown};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn AppointmentCard(props: AppointmentCardProps, cx: Scope<AppointmentCardEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.doctor).body(props.place).meta(props.when)
                 .variant(Prop::bind(move || match props.variant.get() { AppointmentCardVariant::Outline => CardVariant::Outline, AppointmentCardVariant::Rail => CardVariant::Rail }))
                 .child(

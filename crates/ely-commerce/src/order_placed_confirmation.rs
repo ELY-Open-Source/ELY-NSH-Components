@@ -1,6 +1,6 @@
-//! 0644 OrderPlacedConfirmation: the order is in: a check, the order number in a window with a copy key, when it arrives and where the receipt went, then track or keep shopping. (compose 797630f8)
+//! 0644 OrderPlacedConfirmation: the order is in: a check, the order number in a window with a copy key, when it arrives and where the receipt went, then track or keep shopping. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CopyButtonVariant, IconGlyph, IconVariant, MonoReadoutVariant, PanelVariant, Size, StackVariant, TextVariant, button, copy_button, icon, mono_readout, panel, stack, text};
+use ely_nsh_base::{ButtonVariant, CopyButtonVariant, IconGlyph, IconVariant, MonoReadoutVariant, PanelVariant, Size, StackVariant, TextVariant, button, copy_button, icon, mono_readout, panel, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

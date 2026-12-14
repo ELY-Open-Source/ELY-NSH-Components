@@ -1,6 +1,6 @@
-//! 2529 StreamingMessage: a reply still being written: the text so far with the speed in tokens a second, a lamp lit while it streams, and a key to stop it. (compose 1f3dca38)
+//! 2529 StreamingMessage: a reply still being written: the text so far with the speed in tokens a second, a lamp lit while it streams, and a key to stop it. (compose 56501100)
 
-use ely_base::{ButtonVariant, LedIndicatorVariant, MessageBubbleVariant, Size, StackVariant, button, led_indicator, message_bubble, stack, typing_indicator};
+use ely_nsh_base::{ButtonVariant, LedIndicatorVariant, MessageBubbleVariant, Size, StackVariant, button, led_indicator, message_bubble, stack, typing_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn StreamingMessage(props: StreamingMessageProps, cx: Scope<StreamingMessage
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     message_bubble().text(props.text).author(props.author)

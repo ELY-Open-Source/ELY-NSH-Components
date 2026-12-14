@@ -1,6 +1,6 @@
-//! 1112 UsageBreakdown: what this period's bill is made of: a pie of each product's share and a table of the lines with their amounts; choosing a line marks its slice. (compose 293114a8)
+//! 1112 UsageBreakdown: what this period's bill is made of: a pie of each product's share and a table of the lines with their amounts; choosing a line marks its slice. (compose 3f0af7ff)
 
-use ely_base::{DataTableVariant, PieChartVariant, Size, StackVariant, data_table, pie_chart, stack};
+use ely_nsh_base::{DataTableVariant, PieChartVariant, Size, StackVariant, data_table, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn UsageBreakdown(props: UsageBreakdownProps, cx: Scope<UsageBreakdownEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || { let total: f64 = props.values.with(|v| v.iter().sum()); props.items.with(|n| n.iter().enumerate().map(|(i, x)| { let v = props.values.with(|a| a.get(i).copied().unwrap_or(0.0)); vec![x.clone(), SharedString::from(format!("{v:.2} {}", props.currency.get())), SharedString::from(format!("{:.0}%", if total > 0.0 { v / total * 100.0 } else { 0.0 }))] }).collect::<Vec<_>>()) };
             stack().variant(StackVariant::Row)
                 .child(

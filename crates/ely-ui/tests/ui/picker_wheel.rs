@@ -1,6 +1,6 @@
 //! 0297 PickerWheel: the options show; the arrow keys step the focused column.
 
-use ely_base::picker_wheel;
+use ely_nsh_base::picker_wheel;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -16,7 +16,7 @@ fn Probe() -> impl IntoElement {
                 .names(vec!["preset".into(), "unit".into()])
                 .columns(vec![vec!["sine".into(), "drum".into(), "tape".into()], vec!["bpm".into(), "ms".into()]])
                 .values(vec![0, 1])
-                .on_change(move |ely_base::PickerWheelEvent::Change(c, i): &ely_base::PickerWheelEvent| said.set(format!("change {c} {i}"))),
+                .on_change(move |ely_nsh_base::PickerWheelEvent::Change(c, i): &ely_nsh_base::PickerWheelEvent| said.set(format!("change {c} {i}"))),
         )
 }
 

@@ -1,6 +1,6 @@
 //! 1549 SmokeCoAlert: the smoke and carbon monoxide alarm: the CO reading on a gauge, and a danger alert to silence while smoke is found. (compose 7fde77d6)
 
-use ely_base::{AlertVariant, AnalogGaugeVariant, Size, StackVariant, alert, analog_gauge, stack};
+use ely_nsh_base::{AlertVariant, AnalogGaugeVariant, Size, StackVariant, alert, analog_gauge, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn SmokeCoAlert(props: SmokeCoAlertProps, cx: Scope<SmokeCoAlertEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     alert().title(Prop::bind(move || SharedString::from(if props.breached.get() { copy::SM_SMOKE() } else { copy::SM_CLEAR() }))).body(props.room)

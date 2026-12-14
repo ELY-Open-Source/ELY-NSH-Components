@@ -1,6 +1,6 @@
 //! 1844 ChatHeader: the top of a chat: a back key, the other side's avatar, name and status lamp, and call, video and more keys. (compose 514165b9)
 
-use ely_base::{AvatarVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, StatusDotVariant, avatar, heading, icon_button, stack, status_dot, toolbar};
+use ely_nsh_base::{AvatarVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, StatusDotVariant, avatar, heading, icon_button, stack, status_dot, toolbar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ChatHeader(props: ChatHeaderProps, cx: Scope<ChatHeaderEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     icon_button().glyph(IconGlyph::Previous).label(copy::CH_BACK()).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(ChatHeaderEvent::Back))
@@ -63,7 +63,7 @@ pub fn ChatHeader(props: ChatHeaderProps, cx: Scope<ChatHeaderEvent>) -> impl In
                             heading().text(props.name).variant(HeadingVariant::Section)
                         )
                         .child(
-                            status_dot().size(Size::Small).label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::CH_STATES()).into_iter().nth(props.presence.get().min(3) as usize).unwrap_or_default())))
+                            status_dot().size(Size::Small).label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::CH_STATES()).into_iter().nth(props.presence.get().min(3) as usize).unwrap_or_default())))
                                 .variant(Prop::bind(move || match props.presence.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
                         )
                 )

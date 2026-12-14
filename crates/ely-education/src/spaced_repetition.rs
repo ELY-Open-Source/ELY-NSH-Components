@@ -1,6 +1,6 @@
-//! 0942 SpacedRepetition: today's review queue: new, learning and due counts on a strip, the reviews done each day of recent weeks as a heat grid, and a key that starts the session. (compose 9e9aacf1)
+//! 0942 SpacedRepetition: today's review queue: new, learning and due counts on a strip, the reviews done each day of recent weeks as a heat grid, and a key that starts the session. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, HeatmapVariant, KpiStripVariant, StackVariant, button, heatmap, kpi_strip, stack};
+use ely_nsh_base::{ButtonVariant, HeatmapVariant, KpiStripVariant, StackVariant, button, heatmap, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn SpacedRepetition(props: SpacedRepetitionProps, cx: Scope<SpacedRepetition
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::SR_TODAY()).items(split(copy::SR_COUNTS())).values(props.counts).variant(KpiStripVariant::Strip)

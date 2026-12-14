@@ -1,6 +1,6 @@
 //! 2136 ServerBrowser: finding a server: a search, filters such as not full and low ping, the servers with map, players and ping, and keys to refresh and join. (compose d6285785)
 
-use ely_base::{ButtonVariant, DataTableVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, chip_select, data_table, icon_button, search_field, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, chip_select, data_table, icon_button, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ServerBrowser(props: ServerBrowserProps, cx: Scope<ServerBrowserEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let at = signal(u32::MAX);
             let shown = move || props.rows.with(|r| r.iter().filter(|row| query.with(|q| q.is_empty() || row.first().is_some_and(|n| n.to_lowercase().contains(&q.to_lowercase())))).cloned().collect::<Vec<_>>());

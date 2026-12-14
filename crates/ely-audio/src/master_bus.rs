@@ -1,6 +1,6 @@
-//! 1298 MasterBus: the main output: left and right VU meters, the main fader, the limiter on or off, and the true peak so far. (compose b2360637)
+//! 1298 MasterBus: the main output: left and right VU meters, the main fader, the limiter on or off, and the true peak so far. (compose 39f40aa2)
 
-use ely_base::{FaderVariant, Size, StackVariant, VuMeterVariant, fader, mono_readout, power_toggle, stack, vu_meter};
+use ely_nsh_base::{FaderVariant, Size, StackVariant, VuMeterVariant, fader, mono_readout, power_toggle, stack, vu_meter};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn MasterBus(props: MasterBusProps, cx: Scope<MasterBusEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     vu_meter().label(copy::MB_METERS()).channels(split(copy::MB_SIDES())).values(props.levels).readout(copy::MB_READOUT()).size(Size::Small)

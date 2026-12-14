@@ -1,6 +1,6 @@
 //! 1555 SirenButton: the siren: a lamp while it sounds, a key held to sound or stop it, and a line on what it does. (compose 7fde77d6)
 
-use ely_base::{HoldButtonVariant, LedIndicatorVariant, StackVariant, TextVariant, hold_button, led_indicator, stack, text};
+use ely_nsh_base::{HoldButtonVariant, LedIndicatorVariant, StackVariant, TextVariant, hold_button, led_indicator, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

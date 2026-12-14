@@ -1,6 +1,6 @@
 //! 0872 SurgeryScheduleBoard: generated from compose; renders and answers its checks.
 
-use ely_medical::{surgery_schedule_board};
+use ely_nsh_medical::{surgery_schedule_board};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(surgery_schedule_board().theatres(vec!["OR 1".into(), "OR 2".into()]).cases(vec![vec!["0".into(), "8".into(), "2".into(), "Hip replacement".into()], vec!["1".into(), "9".into(), "1".into(), "Appendectomy".into()]])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(surgery_schedule_board().theatres(vec!["OR 1".into(), "OR 2".into()]).cases(vec![vec!["0".into(), "8".into(), "2".into(), "Hip replacement".into()], vec!["1".into(), "9".into(), "1".into(), "Appendectomy".into()]])))
 }

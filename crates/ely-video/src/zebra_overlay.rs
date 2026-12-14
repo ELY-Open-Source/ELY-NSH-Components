@@ -1,6 +1,6 @@
 //! 1452 ZebraOverlay: zebra stripes over bright areas: a rocker to show them, the level they start at, and a lamp while any area is over. (compose dd463052)
 
-use ely_base::{LedIndicatorVariant, NumberFieldVariant, NumberRange, RockerSwitchVariant, Size, StackVariant, led_indicator, number_field, rocker_switch, stack};
+use ely_nsh_base::{LedIndicatorVariant, NumberFieldVariant, NumberRange, RockerSwitchVariant, Size, StackVariant, led_indicator, number_field, rocker_switch, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

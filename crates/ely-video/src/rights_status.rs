@@ -1,6 +1,6 @@
 //! 1443 RightsStatus: whether a clip may be used: the clearance tag, the license, territory and expiry, and a warning with a key to ask for more. (compose dd463052)
 
-use ely_base::{AlertVariant, BadgeVariant, DescriptionListVariant, Size, StackVariant, alert, badge, description_list, stack};
+use ely_nsh_base::{AlertVariant, BadgeVariant, DescriptionListVariant, Size, StackVariant, alert, badge, description_list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,14 +42,14 @@ pub fn RightsStatus(props: RightsStatusProps, cx: Scope<RightsStatusEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let tag = move || SharedString::from(ely_base::copy::parts(copy::RS_STATES()).into_iter().nth(props.status.get() as usize).unwrap_or_default());
+            let tag = move || SharedString::from(ely_nsh_base::copy::parts(copy::RS_STATES()).into_iter().nth(props.status.get() as usize).unwrap_or_default());
             let warn = dynamic(move || (props.status.get() >= 2).then(|| alert().title(copy::RS_WARN_TITLE()).body(copy::RS_WARN_BODY()).action(copy::RS_REQUEST()).dismiss(copy::RS_DISMISS()).variant(AlertVariant::Warning).on_action(move || cx.emit(RightsStatusEvent::Request))));
             stack().variant(StackVariant::Column)
                 .child(
                     badge().label(Prop::bind(tag)).announce(copy::RS_ANNOUNCE()).variant(Prop::bind(move || if props.status.get() == 0 { BadgeVariant::Ink } else { BadgeVariant::Accent })).size(Size::Small)
                 )
                 .child(
-                    description_list().title(copy::RS_TITLE()).terms(Prop::bind(move || ely_base::copy::parts(copy::RS_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).details(props.terms)
+                    description_list().title(copy::RS_TITLE()).terms(Prop::bind(move || ely_nsh_base::copy::parts(copy::RS_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).details(props.terms)
                         .variant(Prop::bind(move || match props.variant.get() { RightsStatusVariant::Rows => DescriptionListVariant::Rows, RightsStatusVariant::Cells => DescriptionListVariant::Cells }))
                 )
                 .child(

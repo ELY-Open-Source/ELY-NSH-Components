@@ -1,6 +1,6 @@
 //! 2462 SupplyInventory: generated from compose; renders and answers its checks.
 
-use ely_gov::{supply_inventory};
+use ely_nsh_gov::{supply_inventory};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(supply_inventory().warehouses(vec!["Depot 1".into(), "Depot 2".into()]).items(vec!["Water (L)".into()]).stock(vec![8000.0]).need(vec![12000.0]).on_warehouse(move |i: &u32| said.set(format!("warehouse {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(supply_inventory().warehouses(vec!["Depot 1".into(), "Depot 2".into()]).items(vec!["Water (L)".into()]).stock(vec![8000.0]).need(vec![12000.0]).on_warehouse(move |i: &u32| said.set(format!("warehouse {i}").into())))))
 }

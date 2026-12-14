@@ -1,6 +1,6 @@
-//! 1326 ChordGenerator: chords to play with one finger: the song key, a voicing choice, the chord pads, and the notes of the chord played last. (compose b2360637)
+//! 1326 ChordGenerator: chords to play with one finger: the song key, a voicing choice, the chord pads, and the notes of the chord played last. (compose 39f40aa2)
 
-use ely_base::{ChordPadVariant, Size, StackVariant, TextVariant, chord_pad, dropdown_menu, segmented_control, stack, text};
+use ely_nsh_base::{ChordPadVariant, Size, StackVariant, TextVariant, chord_pad, dropdown_menu, segmented_control, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn ChordGenerator(props: ChordGeneratorProps, cx: Scope<ChordGeneratorEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let last = signal(None::<u32>);
             let played = move || last.get().and_then(|i| props.notes.with(|n| n.get(i as usize).cloned())).unwrap_or_else(|| SharedString::from(copy::CH_NONE()));
             stack().variant(StackVariant::Column)

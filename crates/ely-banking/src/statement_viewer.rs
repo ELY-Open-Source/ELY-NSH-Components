@@ -1,6 +1,6 @@
-//! 0486 StatementViewer: a month's statement: the month picked above, its pages read in place, the file downloaded with one key. (compose 49b3b462)
+//! 0486 StatementViewer: a month's statement: the month picked above, its pages read in place, the file downloaded with one key. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, PanelVariant, PdfViewerVariant, button, month_picker, panel, pdf_viewer};
+use ely_nsh_base::{ButtonVariant, PanelVariant, PdfViewerVariant, button, month_picker, panel, pdf_viewer};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn StatementViewer(props: StatementViewerProps, cx: Scope<StatementViewerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::SV_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     month_picker().label(copy::SV_MONTH()).value(props.month).months(split(copy::SV_MONTHS())).controls(split(copy::SV_CONTROLS()))

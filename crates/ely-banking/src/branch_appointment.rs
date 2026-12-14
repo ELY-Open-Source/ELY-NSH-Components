@@ -1,6 +1,6 @@
-//! 0587 BranchAppointment: booking a branch visit: the branch, what it is about, the day and a time within opening hours, and a note for the staff. (compose 49b3b462)
+//! 0587 BranchAppointment: booking a branch visit: the branch, what it is about, the day and a time within opening hours, and a note for the staff. (compose 4b766c6f)
 
-use ely_base::{FormVariant, RadioGroupVariant, SelectItem, Size, TextAreaVariant, TimePickerVariant, date_picker, form, radio_group, select, text_area, time_picker};
+use ely_nsh_base::{FormVariant, RadioGroupVariant, SelectItem, Size, TextAreaVariant, TimePickerVariant, date_picker, form, radio_group, select, text_area, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn BranchAppointment(props: BranchAppointmentProps, cx: Scope<BranchAppointm
             let date = signal(String::new());
             let time = signal(String::new());
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.branches.with(|b| b.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
             let hour = move |i: usize| props.hours.with(|h| h.get(i).cloned().unwrap_or_default());
             let missing = move || branch.with(Option::is_none) || date.with(String::is_empty) || time.with(String::is_empty);

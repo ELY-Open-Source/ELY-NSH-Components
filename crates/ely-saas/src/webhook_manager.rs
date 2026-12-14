@@ -1,6 +1,6 @@
-//! 1128 WebhookManager: where a workspace sends events: endpoints in a table with how many events each takes and whether it is delivering, and a form to add one by address and events. (compose 293114a8)
+//! 1128 WebhookManager: where a workspace sends events: endpoints in a table with how many events each takes and whether it is delivering, and a form to add one by address and events. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, DataTableVariant, FormSectionVariant, Size, StackVariant, TextFieldVariant, button, chip_select, data_table, form_section, stack, text_field};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, FormSectionVariant, Size, StackVariant, TextFieldVariant, button, chip_select, data_table, form_section, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,9 +56,9 @@ pub fn WebhookManager(props: WebhookManagerProps, cx: Scope<WebhookManagerEvent>
         untracked(|| {
             let url = signal(String::new());
             let picked = signal(Vec::<String>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.urls.with(|u| u.iter().enumerate().map(|(i, x)| vec![x.clone(), SharedString::from(props.events.with(|e| e.get(i).map(|v| v.len()).unwrap_or(0)).to_string()),
-                SharedString::from(ely_base::copy::parts(copy::WH_STATES()).into_iter().nth(props.states.with(|s| s.get(i).copied().unwrap_or(0)) as usize).unwrap_or_default())]).collect::<Vec<_>>());
+                SharedString::from(ely_nsh_base::copy::parts(copy::WH_STATES()).into_iter().nth(props.states.with(|s| s.get(i).copied().unwrap_or(0)) as usize).unwrap_or_default())]).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(
                     data_table().label(copy::WH_LABEL()).columns(split(copy::WH_COLUMNS())).rows(Prop::bind(rows)).empty(copy::WH_EMPTY()).sort(copy::WH_SORT()).size(Size::Small)

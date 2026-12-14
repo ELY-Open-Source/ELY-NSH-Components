@@ -1,6 +1,6 @@
 //! 2338 CellVoltageMap: cell voltages: every cell by module in a grid, the highest, the lowest and the spread, a cell to open. (compose df1b3680)
 
-use ely_base::{DescriptionListVariant, HeatmapVariant, StackVariant, description_list, heatmap, stack};
+use ely_nsh_base::{DescriptionListVariant, HeatmapVariant, StackVariant, description_list, heatmap, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CellVoltageMap(props: CellVoltageMapProps, cx: Scope<CellVoltageMapEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let all = move || props.volts.with(|v| v.iter().flatten().copied().collect::<Vec<_>>());
             let stats = move || { let v = all(); let hi = v.iter().copied().fold(f64::MIN, f64::max); let lo = v.iter().copied().fold(f64::MAX, f64::min);
               if v.is_empty() { vec![SharedString::default(); 3] } else { vec![format!("{hi:.3}").into(), format!("{lo:.3}").into(), format!("{:.0}", (hi - lo) * 1000.0).into()] } };

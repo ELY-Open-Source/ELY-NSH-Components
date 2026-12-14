@@ -1,6 +1,6 @@
 //! 0092 AspectRatio: the box keeps its ratio across the width.
 
-use ely_base::aspect_ratio;
+use ely_nsh_base::aspect_ratio;
 use nsh_core::prelude::*;
 
 use crate::start;

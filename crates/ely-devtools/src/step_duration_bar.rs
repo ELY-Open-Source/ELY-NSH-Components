@@ -1,6 +1,6 @@
-//! 1181 StepDurationBar: where a job's time went: the total as a stat, and each step as a bar laid end to end on a seconds scale. (compose e899d93e)
+//! 1181 StepDurationBar: where a job's time went: the total as a stat, and each step as a bar laid end to end on a seconds scale. (compose 849b3d11)
 
-use ely_base::{GanttChartVariant, StackVariant, gantt_chart, stack, stat_card};
+use ely_nsh_base::{GanttChartVariant, StackVariant, gantt_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn StepDurationBar(props: StepDurationBarProps, cx: Scope<StepDurationBarEve
         untracked(|| {
             let starts = move || props.seconds.with(|s| s.iter().scan(1u32, |at, d| { let x = *at; *at += d.max(&1); Some(x) }).collect::<Vec<_>>());
             let total = move || props.seconds.with(|s| s.iter().sum::<u32>());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::SD_TOTAL()).delta("").up("").down("").period("").trend(Vec::<f32>::new())

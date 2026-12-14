@@ -1,6 +1,6 @@
 //! 0145 PivotTable: totals add up by row and column, a header press sorts, a row press reports.
 
-use ely_base::pivot_table;
+use ely_nsh_base::pivot_table;
 use nsh_core::prelude::*;
 
 use crate::start;

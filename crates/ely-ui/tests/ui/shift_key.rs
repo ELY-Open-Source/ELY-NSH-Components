@@ -1,6 +1,6 @@
 //! 0316 ShiftKey: a latched shift lets a secondary key fire.
 
-use ely_base::shift_key;
+use ely_nsh_base::shift_key;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

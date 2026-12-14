@@ -1,6 +1,6 @@
 //! 2332 IcingAlert: ice on the blades: an alert with a key to start de-icing, and each iced turbine with its blade temperature. (compose df1b3680)
 
-use ely_base::{AlertVariant, ListVariant, Size, StackVariant, alert, list, stack};
+use ely_nsh_base::{AlertVariant, ListVariant, Size, StackVariant, alert, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
-//! 0567 PreApprovalBadge: a pre-approval stamp: how much it covers in a window, a countdown to when it lapses, what it means behind a hint key. (compose 49b3b462)
+//! 0567 PreApprovalBadge: a pre-approval stamp: how much it covers in a window, a countdown to when it lapses, what it means behind a hint key. (compose 4b766c6f)
 
-use ely_base::{BadgeVariant, CountdownVariant, MonoReadoutVariant, Size, StackVariant, TooltipVariant, badge, countdown, mono_readout, stack, tooltip};
+use ely_nsh_base::{BadgeVariant, CountdownVariant, MonoReadoutVariant, Size, StackVariant, TooltipVariant, badge, countdown, mono_readout, stack, tooltip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn PreApprovalBadge(props: PreApprovalBadgeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     badge().label(copy::PA_STAMP()).size(props.size)

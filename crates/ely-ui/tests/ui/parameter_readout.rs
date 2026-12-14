@@ -1,6 +1,6 @@
 //! 0330 ParameterReadout: a press selects the next parameter; a changed value is spoken as edited.
 
-use ely_base::parameter_readout;
+use ely_nsh_base::parameter_readout;
 use nsh_core::prelude::*;
 
 use crate::start;

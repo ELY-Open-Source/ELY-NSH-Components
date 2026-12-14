@@ -1,5 +1,5 @@
 [package]
-name = "ely-base"
+name = "ely-nsh-base"
 description = "ELY base components 0001-0360: nsh_base behavior with the Orthographic Industrial look."
 version.workspace = true
 edition.workspace = true

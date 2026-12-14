@@ -1,6 +1,6 @@
-//! 1152 MaintenanceNotice: planned downtime ahead: what will happen and when, the time left before it starts, the parts affected as tags, and a key to be told when it is over. (compose 293114a8)
+//! 1152 MaintenanceNotice: planned downtime ahead: what will happen and when, the time left before it starts, the parts affected as tags, and a key to be told when it is over. (compose 3f0af7ff)
 
-use ely_base::{CardVariant, CountdownVariant, Size, StackVariant, TagVariant, card, countdown, stack, tag};
+use ely_nsh_base::{CardVariant, CountdownVariant, Size, StackVariant, TagVariant, card, countdown, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn MaintenanceNotice(props: MaintenanceNoticeProps, cx: Scope<MaintenanceNot
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.title).body(props.window).meta(copy::MN_META()).action(copy::MN_SUBSCRIBE()).variant(CardVariant::Rail).on_action(move || cx.emit(MaintenanceNoticeEvent::Subscribe))
                 .child(
                     countdown().label(copy::MN_LEFT()).target(props.starts).units(split(copy::MN_UNITS())).done(copy::MN_UNDERWAY())

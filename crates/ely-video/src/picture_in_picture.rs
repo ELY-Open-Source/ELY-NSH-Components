@@ -1,6 +1,6 @@
 //! 1500 PictureInPicture: a second picture over the first: the inset, the corner it sits in, its size, and a key to close it. (compose dd463052)
 
-use ely_base::{IconButtonVariant, IconGlyph, NumberRange, Size, SliderVariant, StackVariant, VideoFrameVariant, icon_button, segmented_control, slider, stack, video_frame};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, NumberRange, Size, SliderVariant, StackVariant, VideoFrameVariant, icon_button, segmented_control, slider, stack, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn PictureInPicture(props: PictureInPictureProps, cx: Scope<PictureInPicture
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

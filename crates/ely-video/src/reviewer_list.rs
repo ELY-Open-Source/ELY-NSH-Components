@@ -1,6 +1,6 @@
 //! 1472 ReviewerList: who reviews the cut: their faces with whether they are watching now, and a key to invite another. (compose dd463052)
 
-use ely_base::{ButtonVariant, PresenceAvatarsVariant, Size, StackVariant, button, presence_avatars, stack};
+use ely_nsh_base::{ButtonVariant, PresenceAvatarsVariant, Size, StackVariant, button, presence_avatars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ReviewerList(props: ReviewerListProps, cx: Scope<ReviewerListEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     presence_avatars().label(copy::RL_LABEL()).names(props.names).statuses(props.statuses).labels(split(copy::RL_WORDS())).max(5)

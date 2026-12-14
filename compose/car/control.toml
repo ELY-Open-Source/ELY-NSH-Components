@@ -143,7 +143,7 @@ stack().variant(StackVariant::Column)
     key(2)
   text().text(copy::DF_AUTO_OFF).variant(TextVariant::Muted)
 '''
-probe = 'scroll().h(px(1600.0)).child(defrost_buttons().on_change(move |e: &ely_car::DefrostButtonsEvent| { let ely_car::DefrostButtonsEvent::Change(i, on) = e; said.set(format!("key {i} {on}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(defrost_buttons().on_change(move |e: &ely_nsh_car::DefrostButtonsEvent| { let ely_nsh_car::DefrostButtonsEvent::Change(i, on) = e; said.set(format!("key {i} {on}").into()) }))'
 checks = ["press text:@^DF_KEYS#1", "shows text:said:key 1 true"]
 demo = '''
 <DefrostButtons pressed={[0]} />

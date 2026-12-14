@@ -1,6 +1,6 @@
-//! 2557 TerminalTrace: the commands an agent ran: the console with each command and its output, live while the session runs, and the last exit code and time. (compose 1f3dca38)
+//! 2557 TerminalTrace: the commands an agent ran: the console with each command and its output, live while the session runs, and the last exit code and time. (compose 56501100)
 
-use ely_base::{KpiStripVariant, StackVariant, TerminalViewVariant, kpi_strip, stack, terminal_view};
+use ely_nsh_base::{KpiStripVariant, StackVariant, TerminalViewVariant, kpi_strip, stack, terminal_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TerminalTrace(props: TerminalTraceProps, cx: Scope<TerminalTraceEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     terminal_view().label(copy::TT_TITLE()).prompt(copy::TT_PROMPT()).lines(props.lines).connected(props.running).labels(split(copy::TT_WORDS()))

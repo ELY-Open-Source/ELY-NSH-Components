@@ -1,6 +1,6 @@
 //! 1857 ChatInputBar: the line at the foot of a chat: a reply being answered, the typing line above, the message field with attach, emoji and send keys, and a hold-to-record key. (compose 514165b9)
 
-use ely_base::{ComposerVariant, HoldButtonVariant, Size, StackVariant, TypingIndicatorVariant, composer, hold_button, stack, typing_indicator};
+use ely_nsh_base::{ComposerVariant, HoldButtonVariant, Size, StackVariant, TypingIndicatorVariant, composer, hold_button, stack, typing_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn ChatInputBar(props: ChatInputBarProps, cx: Scope<ChatInputBarEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     typing_indicator().names(props.typing).labels(split(copy::CI_TYPING())).variant(TypingIndicatorVariant::Dots).size(Size::Small)

@@ -1,6 +1,6 @@
 //! 1184 TestResultsTable: generated from compose; renders and answers its checks.
 
-use ely_devtools::{test_results_table};
+use ely_nsh_devtools::{test_results_table};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,15 +28,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(test_results_table().tests(vec!["parses".into(), "renders".into()]).suites(vec!["core".into(), "ui".into()]).results(vec![0, 1]).millis(vec![12.0, 40.0]).on_open(move |i: &u32| said.set(format!("test {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(test_results_table().tests(vec!["parses".into(), "renders".into()]).suites(vec!["core".into(), "ui".into()]).results(vec![0, 1]).millis(vec![12.0, 40.0]).on_open(move |i: &u32| said.set(format!("test {i}").into())))))
 }

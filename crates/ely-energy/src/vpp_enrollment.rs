@@ -1,6 +1,6 @@
 //! 2391 VppEnrollment: joining a virtual power plant: the steps to join, the devices to put in with what each earns, consent to be controlled, and a key to join. (compose df1b3680)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, StackVariant, StepIndicatorVariant, button, checkbox, checkbox_group, stack, step_indicator};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, StackVariant, StepIndicatorVariant, button, checkbox, checkbox_group, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn VppEnrollment(props: VppEnrollmentProps, cx: Scope<VppEnrollmentEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(Vec::<SharedString>::new());
             let agreed = signal(false);
             stack().variant(StackVariant::Column)

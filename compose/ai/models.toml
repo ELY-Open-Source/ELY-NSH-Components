@@ -471,7 +471,7 @@ card().title(copy::LQ_DONE).variant(CardVariant::Outline)
     button().label(copy::LQ_SUBMIT).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.is_empty())))
       .on_press(move || { cx.emit(LabelingQueueEvent::Submit(picked.get_untracked())); picked.set(Vec::new()) })
 '''
-probe = '{ let item = signal(SharedString::from("Is this a refund request?")); view().child(ely_base::button().label("next").on_press(move || item.set("Is this spam?".into()))).child(scroll().h(px(1600.0)).child(labeling_queue().item(item).labels(vec!["Yes".into(), "No".into()]).done(4).total(10).variant(LabelingQueueVariant::Multi).on_skip(move || said.set("skip".into())).on_submit(move |v: &Vec<u32>| said.set(format!("submit {v:?}").into())))) }'
+probe = '{ let item = signal(SharedString::from("Is this a refund request?")); view().child(ely_nsh_base::button().label("next").on_press(move || item.set("Is this spam?".into()))).child(scroll().h(px(1600.0)).child(labeling_queue().item(item).labels(vec!["Yes".into(), "No".into()]).done(4).total(10).variant(LabelingQueueVariant::Multi).on_skip(move || said.set("skip".into())).on_submit(move |v: &Vec<u32>| said.set(format!("submit {v:?}").into())))) }'
 checks = ["shows text:/^Is this a refund request.$/i", "press text:@^LQ_SKIP", "shows text:said:skip", "press text:/^Yes$/i", "press text:NEXT", "shows text:/^Is this spam.$/i", "press text:/^No$/i", "press text:@^LQ_SUBMIT", "shows text:said:submit [1]"]
 demo = '''
 <LabelingQueue item={sample.lq_item} labels={sample.lq_labels} done={41} total={200} />

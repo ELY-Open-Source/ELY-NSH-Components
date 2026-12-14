@@ -1,6 +1,6 @@
 //! 0730 PackStation: a packing bench: the order's items ticked into the box, the box size suggested on a segment, the scale's weight on a lit readout and the label printed. (compose ad5a89da)
 
-use ely_base::{CheckboxGroupVariant, LcdReadoutVariant, LoadingButtonVariant, PanelVariant, checkbox_group, lcd_readout, loading_button, panel, segmented_control};
+use ely_nsh_base::{CheckboxGroupVariant, LcdReadoutVariant, LoadingButtonVariant, PanelVariant, checkbox_group, lcd_readout, loading_button, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn PackStation(props: PackStationProps, cx: Scope<PackStationEvent>) -> impl
             let size = signal(0u32);
             effect(move || size.set(props.suggested.get()));
             let packed = signal(Vec::<SharedString>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::PK_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     checkbox_group().label(copy::PK_ITEMS()).items(props.items).value(Prop::bind(move || packed.get())).variant(CheckboxGroupVariant::List)

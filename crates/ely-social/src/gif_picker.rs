@@ -1,6 +1,6 @@
 //! 1859 GifPicker: moving pictures found by a search: trending terms as chips, the results in a masonry of cards, and a credit line for the source. (compose 514165b9)
 
-use ely_base::{CaptionVariant, CardGridVariant, ChipSelectVariant, SearchFieldVariant, Size, StackVariant, caption, card_grid, chip_select, search_field, stack};
+use ely_nsh_base::{CaptionVariant, CardGridVariant, ChipSelectVariant, SearchFieldVariant, Size, StackVariant, caption, card_grid, chip_select, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

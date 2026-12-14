@@ -1,6 +1,6 @@
-//! 1661 RearEntertainment: the rear screens: shows to swipe through, the rear volume, and a key to play the one shown in the back. (compose 4ee7e6ac)
+//! 1661 RearEntertainment: the rear screens: shows to swipe through, the rear volume, and a key to play the one shown in the back. (compose eaaaed5c)
 
-use ely_base::{ButtonVariant, CarouselVariant, Size, StackVariant, button, carousel, stack, volume_control};
+use ely_nsh_base::{ButtonVariant, CarouselVariant, Size, StackVariant, button, carousel, stack, volume_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn RearEntertainment(props: RearEntertainmentProps, cx: Scope<RearEntertainm
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(0_u32);
             stack().variant(StackVariant::Column)
                 .child(

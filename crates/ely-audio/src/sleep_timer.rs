@@ -1,6 +1,6 @@
-//! 1379 SleepTimer: stopping playback after a while: the times to pick, a ring for the time left, the minutes left, and a key to cancel. (compose b2360637)
+//! 1379 SleepTimer: stopping playback after a while: the times to pick, a ring for the time left, the minutes left, and a key to cancel. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, ProgressRingVariant, Size, StackVariant, TextVariant, button, progress_ring, segmented_control, stack, text};
+use ely_nsh_base::{ButtonVariant, ProgressRingVariant, Size, StackVariant, TextVariant, button, progress_ring, segmented_control, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn SleepTimer(props: SleepTimerProps, cx: Scope<SleepTimerEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let share = move || if props.total.get() > 0.0 { props.left.get() / props.total.get() } else { 0.0 };
             const MINUTES: [u32; 4] = [15, 30, 45, 60];
             stack().variant(StackVariant::Column)

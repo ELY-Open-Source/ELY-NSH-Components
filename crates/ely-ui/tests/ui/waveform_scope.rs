@@ -1,6 +1,6 @@
 //! 1411 WaveformScope: generated from compose; renders and answers its checks.
 
-use ely_video::{waveform_scope};
+use ely_nsh_video::{waveform_scope};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_video::copy::register();
-    ely_base::copy::set("video", copy_overrides()).unwrap();
+    ely_nsh_video::copy::register();
+    ely_nsh_base::copy::set("video", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(waveform_scope().samples(vec![-0.4, 0.2, 0.7, 0.1]).peak(98.0).on_view(move |i: &u32| said.set(format!("view {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_video::copy::register(); ely_base::copy::set("video", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_video::copy::register(); ely_nsh_base::copy::set("video", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(waveform_scope().samples(vec![-0.4, 0.2, 0.7, 0.1]).peak(98.0).on_view(move |i: &u32| said.set(format!("view {i}").into())))))
 }

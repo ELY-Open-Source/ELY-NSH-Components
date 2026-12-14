@@ -1,6 +1,6 @@
-//! 0955 BreakoutRooms: splitting the class into rooms: each room a column with its students as cards that can be moved between rooms, the time the rooms run for, and keys to shuffle and open them. (compose 9e9aacf1)
+//! 0955 BreakoutRooms: splitting the class into rooms: each room a column with its students as cards that can be moved between rooms, the time the rooms run for, and keys to shuffle and open them. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, KanbanEvent, KanbanVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, kanban, number_field, stack};
+use ely_nsh_base::{ButtonVariant, KanbanEvent, KanbanVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, kanban, number_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

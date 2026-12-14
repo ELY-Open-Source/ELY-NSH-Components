@@ -1,6 +1,6 @@
-//! 0376 FxRateBoard: currency pairs on a board of segment readouts, bid and ask side by side, a pair's move flashing its lamp. (compose 86876393)
+//! 0376 FxRateBoard: currency pairs on a board of segment readouts, bid and ask side by side, a pair's move flashing its lamp. (compose b5d59089)
 
-use ely_base::{LedIndicatorVariant, PanelVariant, SegmentDisplayVariant, Size, StackVariant, led_indicator, panel, segment_display, stack};
+use ely_nsh_base::{LedIndicatorVariant, PanelVariant, SegmentDisplayVariant, Size, StackVariant, led_indicator, panel, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

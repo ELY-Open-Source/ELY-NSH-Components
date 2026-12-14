@@ -1,6 +1,6 @@
 //! 0170 DropdownMenu: the key opens the choices; choosing one reports it.
 
-use ely_base::{dropdown_menu};
+use ely_nsh_base::{dropdown_menu};
 use nsh_core::prelude::*;
 
 use crate::start;

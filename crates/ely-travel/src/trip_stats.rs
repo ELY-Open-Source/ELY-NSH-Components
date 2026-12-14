@@ -1,6 +1,6 @@
 //! 1841 TripStats: the year in travel: countries, cities, distance and days in a strip, trips by month as bars, and distance by mode as tiles. (compose f117ead0)
 
-use ely_base::{BarChartVariant, KpiStripVariant, StackVariant, TreemapVariant, bar_chart, kpi_strip, stack, treemap};
+use ely_nsh_base::{BarChartVariant, KpiStripVariant, StackVariant, TreemapVariant, bar_chart, kpi_strip, stack, treemap};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn TripStats(props: TripStatsProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::ST_FIGURES()).items(split(copy::ST_ITEMS())).values(props.figures).variant(KpiStripVariant::Ink)

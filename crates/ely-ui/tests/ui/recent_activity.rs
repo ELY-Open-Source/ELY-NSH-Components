@@ -1,6 +1,6 @@
 //! 1070 RecentActivity: generated from compose; renders and answers its checks.
 
-use ely_saas::{recent_activity};
+use ely_nsh_saas::{recent_activity};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(recent_activity().actors(vec!["Ana".into()]).actions(vec!["created a report".into()]).kinds(vec![0]).times(vec!["2m".into()]).on_all(move || said.set("all".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(recent_activity().actors(vec!["Ana".into()]).actions(vec!["created a report".into()]).kinds(vec![0]).times(vec!["2m".into()]).on_all(move || said.set("all".into()))))
 }

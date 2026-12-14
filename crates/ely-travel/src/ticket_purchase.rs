@@ -1,6 +1,6 @@
 //! 1757 TicketPurchase: buying tickets: the kinds with their prices, how many, and a pay key that spins while it pays. (compose f117ead0)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, form, number_field, radio_group};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, form, number_field, radio_group};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TicketPurchase(props: TicketPurchaseProps, cx: Scope<TicketPurchaseEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let count = signal(1u32);
             form().title(copy::TK_TITLE()).submit(copy::TK_PAY()).reset(copy::TK_RESET()).loading(props.loading).variant(FormVariant::Sheet)
                 .on_submit(move || cx.emit(TicketPurchaseEvent::Buy(count.get_untracked())))

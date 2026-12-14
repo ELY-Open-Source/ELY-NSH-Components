@@ -1,6 +1,6 @@
-//! 0547 TipSelector: a tip as a share of the bill or an amount typed in; the tip and the new total read out together. (compose 49b3b462)
+//! 0547 TipSelector: a tip as a share of the bill or an amount typed in; the tip and the new total read out together. (compose 4b766c6f)
 
-use ely_base::{NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, kpi_strip, number_field, segmented_control, stack};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, kpi_strip, number_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -66,7 +66,7 @@ pub fn TipSelector(props: TipSelectorProps, cx: Scope<TipSelectorEvent>) -> impl
                         .disabled(Prop::bind(move || choice.get() < count())).on_change(move |v: &f64| { custom.set(*v); cx.emit(TipSelectorEvent::Change(*v)) })
                 )
                 .child(
-                    kpi_strip().label(copy::TP_SUMMARY()).items(ely_base::copy::parts(copy::TP_FIGURES()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    kpi_strip().label(copy::TP_SUMMARY()).items(ely_nsh_base::copy::parts(copy::TP_FIGURES()).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .values(Prop::bind(move || vec![money(tip()), money(props.bill.get() + tip())]))
                 )
         })

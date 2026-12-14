@@ -1,6 +1,6 @@
 //! 0148 DescriptionList: each term sits by its detail; screen readers hear them as one.
 
-use ely_base::description_list;
+use ely_nsh_base::description_list;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 1194 CronScheduleEditor: when a job runs on a timer: presets for common schedules, wheels for minute, hour, day, month and weekday, and the cron line they make. (compose e899d93e)
+//! 1194 CronScheduleEditor: when a job runs on a timer: presets for common schedules, wheels for minute, hour, day, month and weekday, and the cron line they make. (compose 849b3d11)
 
-use ely_base::{MonoReadoutVariant, PickerWheelEvent, PickerWheelVariant, Size, StackVariant, button_group, mono_readout, picker_wheel, stack};
+use ely_nsh_base::{MonoReadoutVariant, PickerWheelEvent, PickerWheelVariant, Size, StackVariant, button_group, mono_readout, picker_wheel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn CronScheduleEditor(props: CronScheduleEditorProps, cx: Scope<CronSchedule
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             fn options() -> Vec<Vec<SharedString>> { let r = |a: u32, b: u32| std::iter::once(SharedString::from("*")).chain((a..=b).map(|n| SharedString::from(n.to_string()))).collect::<Vec<_>>(); vec![r(0, 59), r(0, 23), r(1, 31), r(1, 12), r(0, 6)] }
             fn parse(line: &str) -> Vec<u32> { let o = options(); line.split_whitespace().take(5).enumerate().map(|(c, f)| o[c].iter().position(|x| x.as_ref() == f).unwrap_or(0) as u32).chain(std::iter::repeat(0)).take(5).collect() }
             let picks = signal(parse(&props.value.get_untracked()));

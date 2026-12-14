@@ -1,6 +1,6 @@
 //! 2369 MarketCalendar: the market calendar: auctions, gate closures and settlement runs laid out over the week, each to open. (compose df1b3680)
 
-use ely_base::{HeadingVariant, StackVariant, WeekViewVariant, heading, stack, week_view};
+use ely_nsh_base::{HeadingVariant, StackVariant, WeekViewVariant, heading, stack, week_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MarketCalendar(props: MarketCalendarProps, cx: Scope<MarketCalendarEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::MC_TITLE()).variant(HeadingVariant::Section)

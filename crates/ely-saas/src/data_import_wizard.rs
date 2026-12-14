@@ -1,6 +1,6 @@
-//! 1131 DataImportWizard: bringing records in from a file in steps: the file dropped, each of its columns matched to a field, then a count of rows to import and the rows that will be skipped and why. (compose 293114a8)
+//! 1131 DataImportWizard: bringing records in from a file in steps: the file dropped, each of its columns matched to a field, then a count of rows to import and the rows that will be skipped and why. (compose 3f0af7ff)
 
-use ely_base::{DropzoneVariant, FormWizardVariant, Size, StackVariant, TextVariant, dropdown_menu, dropzone, form_wizard, kpi_strip, list, stack, text};
+use ely_nsh_base::{DropzoneVariant, FormWizardVariant, Size, StackVariant, TextVariant, dropdown_menu, dropzone, form_wizard, kpi_strip, list, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn DataImportWizard(props: DataImportWizardProps, cx: Scope<DataImportWizard
         untracked(|| {
             let step = signal(0u32);
             let mapping = signal(Vec::<u32>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let map = move || { let n = props.columns.with(|c| c.len()); let mut m = mapping.get(); m.resize(n, 0); m };
             let pane = dynamic(move || match step.get() {
                 0 => stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
 //! 1907 ModeratorTools: generated from compose; renders and answers its checks.
 
-use ely_social::{moderator_tools};
+use ely_nsh_social::{moderator_tools};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_social::copy::register();
-    ely_base::copy::set("social", copy_overrides()).unwrap();
+    ely_nsh_social::copy::register();
+    ely_nsh_base::copy::set("social", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(moderator_tools().member("spammer42").on_timeout(move |i: &u32| said.set(format!("timeout {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_social::copy::register(); ely_base::copy::set("social", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_social::copy::register(); ely_nsh_base::copy::set("social", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(moderator_tools().member("spammer42").on_timeout(move |i: &u32| said.set(format!("timeout {i}").into())))))
 }

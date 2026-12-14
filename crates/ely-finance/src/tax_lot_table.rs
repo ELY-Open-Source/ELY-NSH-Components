@@ -1,6 +1,6 @@
-//! 0411 TaxLotTable: a holding's tax lots with acquired date, cost and gain, short or long term on a tag; lots to sell are ticked and summed. (compose 86876393)
+//! 0411 TaxLotTable: a holding's tax lots with acquired date, cost and gain, short or long term on a tag; lots to sell are ticked and summed. (compose b5d59089)
 
-use ely_base::{BadgeVariant, DataTableVariant, NumberDisplayVariant, Size, StackVariant, badge, data_table, number_display, stack};
+use ely_nsh_base::{BadgeVariant, DataTableVariant, NumberDisplayVariant, Size, StackVariant, badge, data_table, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn TaxLotTable(props: TaxLotTableProps, cx: Scope<TaxLotTableEvent>) -> impl
             let sum = move || picked.with(|p| p.iter().map(|i| props.gains.with(|g| g.get(*i as usize).copied().unwrap_or_default())).sum::<f64>());
             stack().variant(StackVariant::Column).size(props.size)
                 .child(
-                    data_table().label(copy::TL_TITLE()).columns(ely_base::copy::parts(copy::TL_COLUMNS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).rows(props.lots).empty(copy::TL_EMPTY()).size(props.size)
+                    data_table().label(copy::TL_TITLE()).columns(ely_nsh_base::copy::parts(copy::TL_COLUMNS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).rows(props.lots).empty(copy::TL_EMPTY()).size(props.size)
                         .variant(Prop::bind(move || match props.variant.get() { TaxLotTableVariant::Ledger => DataTableVariant::Ledger, TaxLotTableVariant::Outline => DataTableVariant::Outline }))
                         .on_select(move |i: &u32| { picked.update(|p| if let Some(at) = p.iter().position(|x| x == i) { p.remove(at); } else { p.push(*i); }); cx.emit(TaxLotTableEvent::Pick(picked.get())); })
                 )

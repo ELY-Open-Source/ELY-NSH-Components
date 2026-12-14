@@ -1,6 +1,6 @@
 //! 0865 NursingTaskList: a nurse's tasks on a board of due, doing and done, each moved along as it goes, with the overdue count on a lamp. (compose 3d84b62d)
 
-use ely_base::{BadgeVariant, KanbanEvent, KanbanVariant, StackVariant, badge, kanban, stack};
+use ely_nsh_base::{BadgeVariant, KanbanEvent, KanbanVariant, StackVariant, badge, kanban, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn NursingTaskList(props: NursingTaskListProps, cx: Scope<NursingTaskListEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let late = move || SharedString::from(copy::NT_OVERDUE().replace("{n}", &props.overdue.get().to_string()));
             stack().variant(StackVariant::Column)
                 .child(

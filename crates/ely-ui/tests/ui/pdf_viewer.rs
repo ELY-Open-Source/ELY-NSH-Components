@@ -1,6 +1,6 @@
 //! 0252 PdfViewer: the keys page and the counter follows; zoom steps a quarter; no pages shows the loading plate.
 
-use ely_base::{PdfViewerVariant, pdf_viewer};
+use ely_nsh_base::{PdfViewerVariant, pdf_viewer};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 0964 DiscussionBoard: a course forum thread: the topic, a sort by newest or most replied, the posts with their authors and times, a key that shows new ones, and a box to post a reply. (compose 9e9aacf1)
+//! 0964 DiscussionBoard: a course forum thread: the topic, a sort by newest or most replied, the posts with their authors and times, a key that shows new ones, and a box to post a reply. (compose 0ca0a536)
 
-use ely_base::{ComposerVariant, FeedVariant, HeadingVariant, Size, StackVariant, composer, feed, heading, segmented_control, stack};
+use ely_nsh_base::{ComposerVariant, FeedVariant, HeadingVariant, Size, StackVariant, composer, feed, heading, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn DiscussionBoard(props: DiscussionBoardProps, cx: Scope<DiscussionBoardEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let order = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

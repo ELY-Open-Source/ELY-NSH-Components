@@ -1,6 +1,6 @@
 //! 2321 IrradianceChart: sunlight on the site: the irradiance now on a dial, and global and plane-of-array irradiance through the day. (compose df1b3680)
 
-use ely_base::{GaugeChartVariant, LineChartVariant, StackVariant, gauge_chart, line_chart, stack};
+use ely_nsh_base::{GaugeChartVariant, LineChartVariant, StackVariant, gauge_chart, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn IrradianceChart(props: IrradianceChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     gauge_chart().label(copy::IR_NOW()).value(props.now).max(1400.0).unit(copy::IR_UNIT()).marks(split(copy::IR_MARKS())).variant(GaugeChartVariant::Arc)

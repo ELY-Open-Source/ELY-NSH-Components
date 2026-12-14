@@ -1,6 +1,6 @@
 //! 2266 AlarmFloodView: an alarm flood: alarms per ten minutes as bars against the flood threshold, a lamp while in flood, and the tags raising the most. (compose 0b56c0d9)
 
-use ely_base::{BarChartVariant, LedIndicatorVariant, ListVariant, Size, StackVariant, bar_chart, led_indicator, list, stack};
+use ely_nsh_base::{BarChartVariant, LedIndicatorVariant, ListVariant, Size, StackVariant, bar_chart, led_indicator, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn AlarmFloodView(props: AlarmFloodViewProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_indicator().label(copy::AF_FLOOD()).lit(Prop::bind(move || props.rates.with(|r| r.last().copied().unwrap_or(0.0)) >= props.threshold.get())).on(copy::AF_ON()).off(copy::AF_OFF()).variant(LedIndicatorVariant::Accent)

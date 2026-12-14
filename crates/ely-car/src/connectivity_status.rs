@@ -1,6 +1,6 @@
-//! 1727 ConnectivityStatus: the car's connection: signal bars, whether it is online, the network and data used, and a switch for the hotspot. (compose 4ee7e6ac)
+//! 1727 ConnectivityStatus: the car's connection: signal bars, whether it is online, the network and data used, and a switch for the hotspot. (compose eaaaed5c)
 
-use ely_base::{KpiStripVariant, SignalBarsVariant, StackVariant, StatusDotVariant, kpi_strip, signal_bars, stack, status_dot, switch};
+use ely_nsh_base::{KpiStripVariant, SignalBarsVariant, StackVariant, StatusDotVariant, kpi_strip, signal_bars, stack, status_dot, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ConnectivityStatus(props: ConnectivityStatusProps, cx: Scope<Connectivity
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

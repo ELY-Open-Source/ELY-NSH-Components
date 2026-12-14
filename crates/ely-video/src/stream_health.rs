@@ -1,6 +1,6 @@
 //! 1483 StreamHealth: how the stream is holding up: the link bars with a health lamp, and the bitrate, frame rate, dropped frames and round trip. (compose dd463052)
 
-use ely_base::{KpiStripVariant, LedIndicatorVariant, SignalBarsVariant, Size, StackVariant, kpi_strip, led_indicator, signal_bars, stack};
+use ely_nsh_base::{KpiStripVariant, LedIndicatorVariant, SignalBarsVariant, Size, StackVariant, kpi_strip, led_indicator, signal_bars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn StreamHealth(props: StreamHealthProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

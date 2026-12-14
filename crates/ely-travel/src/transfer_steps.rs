@@ -1,6 +1,6 @@
 //! 1754 TransferSteps: the legs of a journey as steps to follow: walk, ride, change; the current one described, with the changes, walking and total time over them. (compose f117ead0)
 
-use ely_base::{KpiStripVariant, StackVariant, StepsNavVariant, kpi_strip, stack, steps_nav};
+use ely_nsh_base::{KpiStripVariant, StackVariant, StepsNavVariant, kpi_strip, stack, steps_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TransferSteps(props: TransferStepsProps, cx: Scope<TransferStepsEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::TX_FIGURES()).items(split(copy::TX_ITEMS())).values(props.figures).variant(KpiStripVariant::Strip)

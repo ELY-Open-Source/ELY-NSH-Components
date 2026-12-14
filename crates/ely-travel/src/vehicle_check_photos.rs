@@ -1,6 +1,6 @@
 //! 1778 VehicleCheckPhotos: photos of the car before driving: the sides to shoot as steps, the photos taken so far, and a key to add the next. (compose f117ead0)
 
-use ely_base::{ButtonVariant, ImageGalleryVariant, StackVariant, StepIndicatorVariant, button, image_gallery, stack, step_indicator};
+use ely_nsh_base::{ButtonVariant, ImageGalleryVariant, StackVariant, StepIndicatorVariant, button, image_gallery, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -39,7 +39,7 @@ pub fn VehicleCheckPhotos(props: VehicleCheckPhotosProps, cx: Scope<VehicleCheck
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     step_indicator().items(split(copy::VC_SIDES())).value(Prop::bind(move || props.images.with(|i| i.len() as u32))).step_label(copy::VC_STEP()).complete(copy::VC_TAKEN()).current(copy::VC_NOW()).upcoming(copy::VC_LATER()).variant(StepIndicatorVariant::Numbered)

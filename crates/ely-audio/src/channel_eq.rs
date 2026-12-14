@@ -1,6 +1,6 @@
-//! 1310 ChannelEq: a channel's four-band equalizer: the curve with a node per band and a bypass key, and the spectrum it shapes below. (compose b2360637)
+//! 1310 ChannelEq: a channel's four-band equalizer: the curve with a node per band and a bypass key, and the spectrum it shapes below. (compose 39f40aa2)
 
-use ely_base::{EqCurveEvent, EqCurveVariant, Size, SpectrumAnalyzerVariant, StackVariant, eq_curve, spectrum_analyzer, stack};
+use ely_nsh_base::{EqCurveEvent, EqCurveVariant, Size, SpectrumAnalyzerVariant, StackVariant, eq_curve, spectrum_analyzer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ChannelEq(props: ChannelEqProps, cx: Scope<ChannelEqEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let screen = move || match props.variant.get() { ChannelEqVariant::Inverse => (EqCurveVariant::Inverse, SpectrumAnalyzerVariant::Inverse), ChannelEqVariant::Outline => (EqCurveVariant::Outline, SpectrumAnalyzerVariant::Outline) };
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 2504 HotspotMap: crime hotspots: the offence to show, offences by area and weekday in a heat grid, and the three busiest areas. (compose 13cd6e1b)
 
-use ely_base::{HeatmapVariant, ListVariant, SegmentedNavVariant, Size, StackVariant, heatmap, list, segmented_nav, stack};
+use ely_nsh_base::{HeatmapVariant, ListVariant, SegmentedNavVariant, Size, StackVariant, heatmap, list, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn HotspotMap(props: HotspotMapProps, cx: Scope<HotspotMapEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let top = move || { let mut t: Vec<(usize, f64)> = props.counts.with(|c| c.iter().map(|r| r.iter().sum::<f64>()).enumerate().collect()); t.sort_by(|a, b| b.1.total_cmp(&a.1)); t.truncate(3); t };
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
-//! 1660 PassengerScreen: the passenger's screen: the video it plays, and a switch that hides it from the driver. (compose 4ee7e6ac)
+//! 1660 PassengerScreen: the passenger's screen: the video it plays, and a switch that hides it from the driver. (compose eaaaed5c)
 
-use ely_base::{StackVariant, VideoFrameVariant, stack, switch, video_frame};
+use ely_nsh_base::{StackVariant, VideoFrameVariant, stack, switch, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;

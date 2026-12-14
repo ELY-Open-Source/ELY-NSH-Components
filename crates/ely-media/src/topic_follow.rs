@@ -1,6 +1,6 @@
 //! 1974 TopicFollow: the topics a reader follows: chips to follow or drop each, a count of those followed, and a notice when one is added. (compose 91068e5b)
 
-use ely_base::{CaptionVariant, ChipSelectVariant, StackVariant, ToastVariant, caption, chip_select, stack, toast};
+use ely_nsh_base::{CaptionVariant, ChipSelectVariant, StackVariant, ToastVariant, caption, chip_select, stack, toast};
 use nsh_core::prelude::*;
 
 use crate::copy;

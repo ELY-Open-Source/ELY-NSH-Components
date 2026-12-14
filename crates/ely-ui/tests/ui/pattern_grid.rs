@@ -1,6 +1,6 @@
 //! 0334 PatternGrid: a press queues a slot for the next bar.
 
-use ely_base::pattern_grid;
+use ely_nsh_base::pattern_grid;
 use nsh_core::prelude::*;
 
 use crate::start;

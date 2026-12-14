@@ -1,6 +1,6 @@
 //! 1932 VoiceRoom: a live audio room: its topic, the speakers on stage with their status, the listeners counted, and raise-hand and leave keys. (compose 514165b9)
 
-use ely_base::{BadgeVariant, ButtonVariant, CounterVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, badge, button, counter, heading, presence_avatars, stack, toggle_button};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, CounterVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, badge, button, counter, heading, presence_avatars, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn VoiceRoom(props: VoiceRoomProps, cx: Scope<VoiceRoomEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let raised = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

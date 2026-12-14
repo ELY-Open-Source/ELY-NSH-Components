@@ -220,7 +220,7 @@ macro_rules! domain_copy {
             $((stringify!($key), $value),)*
         ];
 
-        /// Registers this domain's copy keys with `ely_base::copy`.
+        /// Registers this domain's copy keys with `ely_nsh_base::copy`.
         pub fn register() {
             static DONE: ::std::sync::Once = ::std::sync::Once::new();
             DONE.call_once(|| $crate::copy::register(DOMAIN, DEFAULTS));

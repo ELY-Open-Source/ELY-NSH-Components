@@ -1,6 +1,6 @@
 //! 1779 FuelPolicy: the fuel rule for the rental: the policy, the level at pickup and the refuel fee, the level on a row of lamps, and a note on returning it full. (compose f117ead0)
 
-use ely_base::{CalloutVariant, DescriptionListVariant, LedBarVariant, StackVariant, callout, description_list, led_bar, stack};
+use ely_nsh_base::{CalloutVariant, DescriptionListVariant, LedBarVariant, StackVariant, callout, description_list, led_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn FuelPolicy(props: FuelPolicyProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(copy::FP_TITLE()).terms(split(copy::FP_TERMS())).details(props.details)

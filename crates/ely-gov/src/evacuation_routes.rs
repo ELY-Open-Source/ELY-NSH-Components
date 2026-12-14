@@ -1,6 +1,6 @@
 //! 2455 EvacuationRoutes: choosing an evacuation route: each route with its walk time and whether it is open, and the chosen route's turns in order. (compose 13cd6e1b)
 
-use ely_base::{ListVariant, RadioGroupVariant, Size, StackVariant, list, radio_group, stack};
+use ely_nsh_base::{ListVariant, RadioGroupVariant, Size, StackVariant, list, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn EvacuationRoutes(props: EvacuationRoutesProps, cx: Scope<EvacuationRoutes
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let at = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

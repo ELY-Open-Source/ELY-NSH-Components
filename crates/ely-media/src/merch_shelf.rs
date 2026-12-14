@@ -1,6 +1,6 @@
 //! 2044 MerchShelf: the creator's shop: the goods in a carousel with names and prices, the one shown with its sizes, and a key to add it to the bag. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CarouselVariant, SegmentedControlVariant, Size, StackVariant, button, carousel, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CarouselVariant, SegmentedControlVariant, Size, StackVariant, button, carousel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn MerchShelf(props: MerchShelfProps, cx: Scope<MerchShelfEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let size = signal(0u32);
             stack().variant(StackVariant::Column)

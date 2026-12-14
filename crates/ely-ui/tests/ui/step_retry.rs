@@ -1,6 +1,6 @@
 //! 2554 StepRetry: generated from compose; renders and answers its checks.
 
-use ely_ai::{step_retry};
+use ely_nsh_ai::{step_retry};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(step_retry().step("Fetch fares").error("Timed out after 30 s").attempt(2).max(3).on_skip(move || said.set("skip".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(step_retry().step("Fetch fares").error("Timed out after 30 s").attempt(2).max(3).on_skip(move || said.set("skip".into())))))
 }

@@ -1,6 +1,6 @@
-//! 0433 EconomicCalendar: the week's macro releases placed by day and hour, impact levels filtered on chips. (compose 86876393)
+//! 0433 EconomicCalendar: the week's macro releases placed by day and hour, impact levels filtered on chips. (compose b5d59089)
 
-use ely_base::{ChipSelectVariant, Size, StackVariant, WeekViewVariant, chip_select, stack, week_view};
+use ely_nsh_base::{ChipSelectVariant, Size, StackVariant, WeekViewVariant, chip_select, stack, week_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn EconomicCalendar(props: EconomicCalendarProps, cx: Scope<EconomicCalendar
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     chip_select().label(copy::EV_IMPACT()).items(split(copy::EV_LEVELS())).variant(ChipSelectVariant::Accent).size(Size::Small)

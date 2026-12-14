@@ -1,6 +1,6 @@
 //! 0336 TempoTap: two taps half a second apart set 120 BPM; reset clears it.
 
-use ely_base::tempo_tap;
+use ely_nsh_base::tempo_tap;
 use std::time::{Duration, SystemTime};
 
 use nsh_core::{prelude::*, time::Clock};

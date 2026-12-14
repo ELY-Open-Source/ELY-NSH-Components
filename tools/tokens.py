@@ -19,6 +19,7 @@ COPY = ROOT / "style" / "spec-copy.json"
 RUST = ROOT / "crates" / "ely-base" / "src" / "tokens.rs"
 THEMES_RS = ROOT / "crates" / "ely-base" / "src" / "themes.rs"
 THEMES = ROOT / "themes"
+BASE_THEMES = ROOT / "crates" / "ely-base" / "themes"
 SPEC = ROOT / "docs" / "style-spec.md"
 FONTS = ROOT / "crates" / "ely-base" / "assets" / "fonts"
 
@@ -115,7 +116,11 @@ def on_fill(tokens, colors, roles, key):
 
 
 def themes(tokens):
-    files = {THEMES / f"{theme}.json": dump({"cssVars": theme_vars(tokens, theme)}) for theme in tokens["themes"]}
+    files = {}
+    for theme in tokens["themes"]:
+        text = dump({"cssVars": theme_vars(tokens, theme)})
+        files[THEMES / f"{theme}.json"] = text
+        files[BASE_THEMES / f"{theme}.json"] = text
     files[THEMES / "index.json"] = dump([{"id": k, "name": t["name"], "zh": t["zh"], "hue": t["value"]}
                                          for k, t in tokens["themes"].items()])
     return files
@@ -128,7 +133,7 @@ def themes_rs(tokens):
            "    pub(crate) hue: f32,", "    pub(crate) json: &'static str,", "}", "",
            "/// The ten themes, in order.", "pub(crate) const THEMES: &[ThemeFile] = &["]
     out += [f'    ThemeFile {{ id: "{k}", name: "{t["name"]}", zh: "{t["zh"]}", hue: {t["value"]:.1f}, '
-            f'json: include_str!("../../../themes/{k}.json") }},' for k, t in tokens["themes"].items()]
+            f'json: include_str!("../themes/{k}.json") }},' for k, t in tokens["themes"].items()]
     out += ["];", ""]
     for kind in MINIMUM:
         out += [f"/// The {kind} contrast pairs (foreground, background) and their minimum.",

@@ -1,6 +1,6 @@
-//! 2599 PreferencePair: picking the better of two answers: both side by side, the choice of A, a tie or B, a reason, and a key to submit. (compose 1f3dca38)
+//! 2599 PreferencePair: picking the better of two answers: both side by side, the choice of A, a tie or B, a reason, and a key to submit. (compose 56501100)
 
-use ely_base::{ButtonVariant, SplitPaneVariant, StackVariant, TextVariant, button, segmented_control, split_pane, stack, text, text_area};
+use ely_nsh_base::{ButtonVariant, SplitPaneVariant, StackVariant, TextVariant, button, segmented_control, split_pane, stack, text, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn PreferencePair(props: PreferencePairProps, cx: Scope<PreferencePairEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let choice = signal(1u32);
             let why = signal(String::new());
             stack().variant(StackVariant::Column)

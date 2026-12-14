@@ -1,6 +1,6 @@
 //! 1432 SmartCollections: collections that fill themselves: the saved ones with their clip count, and the rules of the one open. (compose dd463052)
 
-use ely_base::{ListVariant, Size, StackVariant, list, query_builder, stack};
+use ely_nsh_base::{ListVariant, Size, StackVariant, list, query_builder, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SmartCollections(props: SmartCollectionsProps, cx: Scope<SmartCollections
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     list().label(copy::SC_LIST()).items(props.collections).descriptions(props.counts).empty(copy::SC_EMPTY()).size(Size::Small)

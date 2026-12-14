@@ -1,6 +1,6 @@
-//! 1032 TimeOnTask: where study time went: total, daily average and longest focus as figures, minutes each day split by subject as stacked bars, and the share by subject as a ring. (compose 9e9aacf1)
+//! 1032 TimeOnTask: where study time went: total, daily average and longest focus as figures, minutes each day split by subject as stacked bars, and the share by subject as a ring. (compose 0ca0a536)
 
-use ely_base::{BarChartVariant, KpiStripVariant, PieChartVariant, StackVariant, bar_chart, kpi_strip, pie_chart, stack};
+use ely_nsh_base::{BarChartVariant, KpiStripVariant, PieChartVariant, StackVariant, bar_chart, kpi_strip, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn TimeOnTask(props: TimeOnTaskProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::TO_FIGURES()).items(split(copy::TO_ITEMS())).values(props.values).variant(KpiStripVariant::Ink)

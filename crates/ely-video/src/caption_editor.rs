@@ -1,6 +1,6 @@
 //! 1478 CaptionEditor: captions to edit: the track and its cues by time, the cue under the playhead to rewrite, and keys to split or merge cues. (compose dd463052)
 
-use ely_base::{Size, StackVariant, SubtitleTrackVariant, TextAreaVariant, button_group, stack, subtitle_track, text_area};
+use ely_nsh_base::{Size, StackVariant, SubtitleTrackVariant, TextAreaVariant, button_group, stack, subtitle_track, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn CaptionEditor(props: CaptionEditorProps, cx: Scope<CaptionEditorEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let current = move || props.times.with(|t| t.iter().rposition(|s| *s <= props.at.get()).unwrap_or(0));
             stack().variant(StackVariant::Column)
                 .child(

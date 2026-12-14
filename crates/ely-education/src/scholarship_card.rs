@@ -1,6 +1,6 @@
-//! 1011 ScholarshipCard: one scholarship to apply for: its name and sponsor, the award in large figures, who can apply, the time left to the deadline, and a key to apply. (compose 9e9aacf1)
+//! 1011 ScholarshipCard: one scholarship to apply for: its name and sponsor, the award in large figures, who can apply, the time left to the deadline, and a key to apply. (compose 0ca0a536)
 
-use ely_base::{CardVariant, CountdownVariant, ListVariant, Size, card, countdown, list, number_display};
+use ely_nsh_base::{CardVariant, CountdownVariant, ListVariant, Size, card, countdown, list, number_display};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ScholarshipCard(props: ScholarshipCardProps, cx: Scope<ScholarshipCardEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.name).meta(props.sponsor).action(copy::SH_APPLY())
                 .variant(Prop::bind(move || match props.variant.get() { ScholarshipCardVariant::Outline => CardVariant::Outline, ScholarshipCardVariant::Ink => CardVariant::Ink }))
                 .on_action(move || cx.emit(ScholarshipCardEvent::Apply))

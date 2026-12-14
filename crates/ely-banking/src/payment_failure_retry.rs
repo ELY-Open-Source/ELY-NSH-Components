@@ -1,6 +1,6 @@
-//! 0550 PaymentFailureRetry: a payment that failed: why in a red alert, what to try listed, retried with a busy key or paid another way; the error code under it. (compose 49b3b462)
+//! 0550 PaymentFailureRetry: a payment that failed: why in a red alert, what to try listed, retried with a busy key or paid another way; the error code under it. (compose 4b766c6f)
 
-use ely_base::{AlertVariant, ButtonVariant, ListVariant, LoadingButtonVariant, Size, StackVariant, TextVariant, alert, button, list, loading_button, stack, text};
+use ely_nsh_base::{AlertVariant, ButtonVariant, ListVariant, LoadingButtonVariant, Size, StackVariant, TextVariant, alert, button, list, loading_button, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn PaymentFailureRetry(props: PaymentFailureRetryProps, cx: Scope<PaymentFai
         copy::track();
         untracked(|| {
             let busy = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     alert().title(copy::PF_TITLE()).body(props.reason)

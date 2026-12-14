@@ -428,7 +428,7 @@ dialog().open(props.open).title(copy::ND_TITLE).size(Size::Small).on_close(move 
     button().label(copy::ND_CANCEL).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(NormalizeDialogEvent::Cancel))
     button().label(copy::ND_APPLY).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(NormalizeDialogEvent::Apply(mode.get(), level.get())))
 '''
-probe = 'normalize_dialog().open(true).peak(-6.0).target(-1.0).on_apply(move |e: &ely_audio::NormalizeDialogEvent| { if let ely_audio::NormalizeDialogEvent::Apply(m, t) = e { said.set(format!("apply {m} {t}").into()) } })'
+probe = 'normalize_dialog().open(true).peak(-6.0).target(-1.0).on_apply(move |e: &ely_nsh_audio::NormalizeDialogEvent| { if let ely_nsh_audio::NormalizeDialogEvent::Apply(m, t) = e { said.set(format!("apply {m} {t}").into()) } })'
 checks = ["shows text:/\\+5.0/", "press text:@^ND_APPLY", "shows text:said:apply 0 -1"]
 demo = '''
 const open = signal(false);
@@ -532,7 +532,7 @@ stack().variant(StackVariant::Column)
     .variant(Prop::bind(move || match props.variant.get() { ResampleButtonVariant::Primary => LoadingButtonVariant::Primary, ResampleButtonVariant::Accent => LoadingButtonVariant::Accent }))
     .on_press(move || cx.emit(ResampleButtonEvent::Resample(from.get(), rate.get())))
 '''
-probe = 'scroll().h(px(1600.0)).child(resample_button().sources(vec!["Synth".into()]).rates(vec!["44.1 kHz".into(), "48 kHz".into()]).on_resample(move |e: &ely_audio::ResampleButtonEvent| { let ely_audio::ResampleButtonEvent::Resample(s, r) = e; said.set(format!("resample {s} {r}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(resample_button().sources(vec!["Synth".into()]).rates(vec!["44.1 kHz".into(), "48 kHz".into()]).on_resample(move |e: &ely_nsh_audio::ResampleButtonEvent| { let ely_nsh_audio::ResampleButtonEvent::Resample(s, r) = e; said.set(format!("resample {s} {r}").into()) }))'
 checks = ["press text:48 KHZ", "press text:@^RS_GO", "shows text:said:resample 0 1"]
 demo = '''
 <ResampleButton sources={sample.song_tracks} rates={sample.sample_rates} progress={0} />

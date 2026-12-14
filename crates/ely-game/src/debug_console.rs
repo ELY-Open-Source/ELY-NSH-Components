@@ -1,6 +1,6 @@
 //! 2178 DebugConsole: the in-game console: the log so far, a prompt to type commands such as spawn and teleport, and the commands it knows. (compose d6285785)
 
-use ely_base::{Size, StackVariant, TerminalViewVariant, kbd, stack, terminal_view};
+use ely_nsh_base::{Size, StackVariant, TerminalViewVariant, kbd, stack, terminal_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn DebugConsole(props: DebugConsoleProps, cx: Scope<DebugConsoleEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     terminal_view().label(copy::DC_TITLE()).prompt(copy::DC_PROMPT()).lines(props.lines).connected(props.connected).labels(split(copy::DC_WORDS())).size(props.size)

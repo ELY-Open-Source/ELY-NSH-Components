@@ -1,6 +1,6 @@
-//! 1641 TrafficIncidents: the incidents on the route: each road with what happened and the delay it adds. (compose 4ee7e6ac)
+//! 1641 TrafficIncidents: the incidents on the route: each road with what happened and the delay it adds. (compose eaaaed5c)
 
-use ely_base::{ListVariant, list};
+use ely_nsh_base::{ListVariant, list};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn TrafficIncidents(props: TrafficIncidentsProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let kinds = ely_base::copy::parts(copy::TF_KINDS()).into_iter().collect::<Vec<_>>();
+            let kinds = ely_nsh_base::copy::parts(copy::TF_KINDS()).into_iter().collect::<Vec<_>>();
             let lines = move || props.kinds.with(|k| props.delays.with(|d| k.iter().zip(d).map(|(k, d)| SharedString::from(copy::TF_LINE().replace("{kind}", &kinds[(*k as usize).min(3)]).replace("{n}", &d.to_string()))).collect::<Vec<_>>()));
             list().label(copy::TF_LABEL()).items(props.roads).descriptions(Prop::bind(lines)).empty(copy::TF_EMPTY())
                 .variant(Prop::bind(move || match props.variant.get() { TrafficIncidentsVariant::Rows => ListVariant::Rows, TrafficIncidentsVariant::Index => ListVariant::Index }))

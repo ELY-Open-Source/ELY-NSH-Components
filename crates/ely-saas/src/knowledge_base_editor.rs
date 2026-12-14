@@ -1,6 +1,6 @@
-//! 1149 KnowledgeBaseEditor: writing a help article: its title, the section it belongs in, the text in Markdown with a preview, its tags, and whether it is a draft or published. (compose 293114a8)
+//! 1149 KnowledgeBaseEditor: writing a help article: its title, the section it belongs in, the text in Markdown with a preview, its tags, and whether it is a draft or published. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, MarkdownEditorVariant, Size, StackVariant, button, dropdown_menu, markdown_editor, segmented_control, stack, tag_input, text_field};
+use ely_nsh_base::{ButtonVariant, MarkdownEditorVariant, Size, StackVariant, button, dropdown_menu, markdown_editor, segmented_control, stack, tag_input, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn KnowledgeBaseEditor(props: KnowledgeBaseEditorProps, cx: Scope<KnowledgeB
             let text = signal(None::<String>);
             let tags = signal(None::<Vec<SharedString>>);
             let state = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let all = move || tags.get().unwrap_or_else(|| props.tags.get());
             stack().variant(StackVariant::Column)
                 .child(

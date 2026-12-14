@@ -1,6 +1,6 @@
 //! 2198 PlcTagTable: generated from compose; renders and answers its checks.
 
-use ely_industry::{plc_tag_table};
+use ely_nsh_industry::{plc_tag_table};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_industry::copy::register();
-    ely_base::copy::set("industry", copy_overrides()).unwrap();
+    ely_nsh_industry::copy::register();
+    ely_nsh_base::copy::set("industry", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(plc_tag_table().rows(vec![vec!["Pump_Run".into(), "DB10.DBX0.0".into(), "1".into(), "Good".into()]]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_industry::copy::register(); ely_base::copy::set("industry", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_industry::copy::register(); ely_nsh_base::copy::set("industry", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(plc_tag_table().rows(vec![vec!["Pump_Run".into(), "DB10.DBX0.0".into(), "1".into(), "Good".into()]]))))
 }

@@ -1,6 +1,6 @@
 //! 0250 FileBrowser: folders enter, files open, the path and the up key climb; the grid key swaps the rows for stamped sheets.
 
-use ely_base::{FileBrowserVariant, file_browser};
+use ely_nsh_base::{FileBrowserVariant, file_browser};
 use nsh_core::prelude::*;
 
 use crate::start;

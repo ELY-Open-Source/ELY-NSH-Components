@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, path::Path};
 
-use ely_base::omarchy::{accent, contrast, map, nearest, parse};
+use ely_nsh_base::omarchy::{accent, contrast, map, nearest, parse};
 
 #[test]
 fn every_official_palette_maps_with_every_contrast_pair_holding() {

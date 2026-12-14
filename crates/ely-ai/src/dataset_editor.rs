@@ -1,6 +1,6 @@
-//! 2597 DatasetEditor: a training dataset to edit: the row count, each example's input, ideal output and split in an editable table, and a key to add a row. (compose 1f3dca38)
+//! 2597 DatasetEditor: a training dataset to edit: the row count, each example's input, ideal output and split in an editable table, and a key to add a row. (compose 56501100)
 
-use ely_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, Size, StackVariant, button, editable_table, heading, stack};
+use ely_nsh_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, Size, StackVariant, button, editable_table, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn DatasetEditor(props: DatasetEditorProps, cx: Scope<DatasetEditorEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::DE_TITLE()).variant(HeadingVariant::Section)

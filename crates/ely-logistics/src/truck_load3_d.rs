@@ -1,6 +1,6 @@
 //! 0762 TruckLoad3D: the pallets in a trailer seen from above or the side, each a dot at its place, the view turned on a segment, and the floor used on a lamp bar. (compose ad5a89da)
 
-use ely_base::{PanelVariant, ScatterChartVariant, Size, led_bar, panel, scatter_chart, segmented_control};
+use ely_nsh_base::{PanelVariant, ScatterChartVariant, Size, led_bar, panel, scatter_chart, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn TruckLoad3D(props: TruckLoad3DProps, cx: Scope<TruckLoad3DEvent>) -> impl
         copy::track();
         untracked(|| {
             let view = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let points = move || props.pallets.get().into_iter().map(|p| vec![0.0, p.first().copied().unwrap_or_default(), p.get(if view.get() == 0 { 1 } else { 2 }).copied().unwrap_or_default()]).collect::<Vec<_>>();
             panel().title(copy::TK_TITLE()).variant(PanelVariant::Ink)
                 .child(

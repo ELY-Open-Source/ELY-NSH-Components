@@ -1,6 +1,6 @@
-//! 1219 SchemaExplorer: the types in a schema: the types down the side, and the chosen type's fields as a table of name, type and note. (compose e899d93e)
+//! 1219 SchemaExplorer: the types in a schema: the types down the side, and the chosen type's fields as a table of name, type and note. (compose 849b3d11)
 
-use ely_base::{DataTableVariant, ListVariant, Size, StackVariant, data_table, list, stack};
+use ely_nsh_base::{DataTableVariant, ListVariant, Size, StackVariant, data_table, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn SchemaExplorer(props: SchemaExplorerProps, cx: Scope<SchemaExplorerEvent>
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             let rows = move || props.owners.with(|o| props.fields.with(|f| props.kinds.with(|k| props.notes.with(|n| (0..f.len()).filter(|i| o.get(*i).copied() == Some(at.get())).map(|i| vec![f[i].clone(), pick(k, i), pick(n, i)]).collect::<Vec<_>>()))));
             stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 0278 InviteDialog: bad and repeated addresses are refused; good ones become chips and go out together.
 
-use ely_base::{InviteDialogVariant, invite_dialog};
+use ely_nsh_base::{InviteDialogVariant, invite_dialog};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -15,7 +15,7 @@ fn Probe() -> impl IntoElement {
                 .title("invite")
                 .labels(vec!["email".into(), "name@x.example".into(), "viewer".into(), "editor".into(), "admin".into(), "role".into(), "send {n}".into(), "cancel".into(), "bad address".into(), "listed".into(), "remove {email}".into()])
                 .variant(InviteDialogVariant::Inline)
-                .on_send(move |e: &ely_base::InviteDialogEvent| said.set(format!("{e:?}"))),
+                .on_send(move |e: &ely_nsh_base::InviteDialogEvent| said.set(format!("{e:?}"))),
         )
 }
 

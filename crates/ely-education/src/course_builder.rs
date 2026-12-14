@@ -1,6 +1,6 @@
-//! 1005 CourseBuilder: laying out a course: its modules in order with their item counts, the items in the module chosen, a menu to add a lesson, quiz or assignment to it, and a switch that publishes the course. (compose 9e9aacf1)
+//! 1005 CourseBuilder: laying out a course: its modules in order with their item counts, the items in the module chosen, a menu to add a lesson, quiz or assignment to it, and a switch that publishes the course. (compose 0ca0a536)
 
-use ely_base::{DropdownMenuVariant, ListVariant, Size, StackVariant, StepsNavVariant, dropdown_menu, list, stack, steps_nav, switch};
+use ely_nsh_base::{DropdownMenuVariant, ListVariant, Size, StackVariant, StepsNavVariant, dropdown_menu, list, stack, steps_nav, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -72,7 +72,7 @@ pub fn CourseBuilder(props: CourseBuilderProps, cx: Scope<CourseBuilderEvent>) -
                 .child(
                     stack().variant(StackVariant::Row)
                         .child(
-                            dropdown_menu().label(copy::CB_ADD_LABEL()).trigger(copy::CB_ADD()).items(ely_base::copy::parts(copy::CB_KINDS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).checked(copy::CB_CHECKED()).variant(DropdownMenuVariant::Field).size(Size::Small)
+                            dropdown_menu().label(copy::CB_ADD_LABEL()).trigger(copy::CB_ADD()).items(ely_nsh_base::copy::parts(copy::CB_KINDS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).checked(copy::CB_CHECKED()).variant(DropdownMenuVariant::Field).size(Size::Small)
                                 .on_change(move |k: &u32| cx.emit(CourseBuilderEvent::Add(at.get(), *k)))
                         )
                         .child(

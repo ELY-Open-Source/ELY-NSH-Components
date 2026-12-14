@@ -1,6 +1,6 @@
 //! 0910 SideEffectReport: generated from compose; renders and answers its checks.
 
-use ely_medical::{SideEffectReportEvent, side_effect_report};
+use ely_nsh_medical::{SideEffectReportEvent, side_effect_report};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -30,15 +30,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(side_effect_report().medicines(vec!["Metformin".into()]).effects(vec!["Nausea".into(), "Rash".into()]).on_send(move |e: &SideEffectReportEvent| { let SideEffectReportEvent::Send(_, x, _, _, _, _) = e; said.set(format!("send {}", x.join(",")).into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(side_effect_report().medicines(vec!["Metformin".into()]).effects(vec!["Nausea".into(), "Rash".into()]).on_send(move |e: &SideEffectReportEvent| { let SideEffectReportEvent::Send(_, x, _, _, _, _) = e; said.set(format!("send {}", x.join(",")).into()) })))
 }

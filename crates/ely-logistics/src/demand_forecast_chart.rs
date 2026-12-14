@@ -1,6 +1,6 @@
 //! 0753 DemandForecastChart: past demand and the forecast ahead as traces over the weeks, the horizon picked on a segment, with the forecast's error and bias as readings. (compose ad5a89da)
 
-use ely_base::{KpiStripVariant, LineChartVariant, Size, StackVariant, kpi_strip, line_chart, segmented_control, stack};
+use ely_nsh_base::{KpiStripVariant, LineChartVariant, Size, StackVariant, kpi_strip, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn DemandForecastChart(props: DemandForecastChartProps) -> impl IntoElement 
         copy::track();
         untracked(|| {
             let horizon = signal(1u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ahead = move || props.forecast.with(|f| f.len()).saturating_sub(props.actual.with(|a| a.len()));
             let keep = move || props.actual.with(|a| a.len()) + ahead().min(((horizon.get() + 1) * 4) as usize);
             stack().variant(StackVariant::Column)

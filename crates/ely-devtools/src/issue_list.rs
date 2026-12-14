@@ -1,6 +1,6 @@
-//! 1172 IssueList: a repository's issues: a switch between open and closed with their counts, a key for a new issue, a find field, and the issues with their number and labels. (compose e899d93e)
+//! 1172 IssueList: a repository's issues: a switch between open and closed with their counts, a key for a new issue, a find field, and the issues with their number and labels. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, ListVariant, Size, StackVariant, button, list, search_field, segmented_nav, stack};
+use ely_nsh_base::{ButtonVariant, ListVariant, Size, StackVariant, button, list, search_field, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn IssueList(props: IssueListProps, cx: Scope<IssueListEvent>) -> impl IntoE
         untracked(|| {
             let view = signal(0u32);
             let query = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shut = move |i: usize| props.closed.with(|c| c.contains(&(i as u32)));
             let keep = move || props.titles.with(|t| t.iter().enumerate().filter(|(i, x)| shut(*i) == (view.get() == 1) && query.with(|q| q.is_empty() || x.to_lowercase().contains(&q.to_lowercase()))).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

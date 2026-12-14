@@ -1,6 +1,6 @@
 //! 1491 OutputSettings: the encoder output in one section: the encoder, the bitrate, and the keyframe interval. (compose dd463052)
 
-use ely_base::{FormSectionVariant, NumberFieldVariant, NumberRange, Size, dropdown_menu, form_section, number_field, segmented_control};
+use ely_nsh_base::{FormSectionVariant, NumberFieldVariant, NumberRange, Size, dropdown_menu, form_section, number_field, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn OutputSettings(props: OutputSettingsProps, cx: Scope<OutputSettingsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form_section().title(copy::OS_TITLE()).description(copy::OS_DESCRIPTION()).expanded(props.expanded).expand(copy::OS_EXPAND()).collapse(copy::OS_COLLAPSE())
                 .variant(Prop::bind(move || match props.variant.get() { OutputSettingsVariant::Rule => FormSectionVariant::Rule, OutputSettingsVariant::Card => FormSectionVariant::Card }))
                 .child(

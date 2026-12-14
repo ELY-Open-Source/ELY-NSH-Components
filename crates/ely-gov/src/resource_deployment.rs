@@ -1,6 +1,6 @@
 //! 2453 ResourceDeployment: sending resources: what is free and out for each kind in bars, then the kind, how many and where to send them, and a send key. (compose 13cd6e1b)
 
-use ely_base::{BarChartVariant, ButtonVariant, NumberFieldVariant, NumberRange, Size, StackVariant, bar_chart, button, number_field, segmented_control, stack};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, NumberFieldVariant, NumberRange, Size, StackVariant, bar_chart, button, number_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ResourceDeployment(props: ResourceDeploymentProps, cx: Scope<ResourceDepl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kind = signal(0u32);
             let count = signal(1.0f64);
             let site = signal(0u32);

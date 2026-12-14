@@ -1,6 +1,6 @@
-//! 0418 CompanyProfileCard: a company at a glance: what it does, folded to three lines, its sector, size and headquarters listed and its site linked. (compose 86876393)
+//! 0418 CompanyProfileCard: a company at a glance: what it does, folded to three lines, its sector, size and headquarters listed and its site linked. (compose b5d59089)
 
-use ely_base::{CardVariant, DescriptionListVariant, LinkVariant, card, description_list, link, truncate};
+use ely_nsh_base::{CardVariant, DescriptionListVariant, LinkVariant, card, description_list, link, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn CompanyProfileCard(props: CompanyProfileCardProps) -> impl IntoElement {
                     truncate().text(props.about).lines(3u32).more(copy::CP_MORE()).less(copy::CP_LESS())
                 )
                 .child(
-                    description_list().title(copy::CP_FACTS()).terms(ely_base::copy::parts(copy::CP_FACT_NAMES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).details(props.facts).variant(DescriptionListVariant::Rows)
+                    description_list().title(copy::CP_FACTS()).terms(ely_nsh_base::copy::parts(copy::CP_FACT_NAMES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).details(props.facts).variant(DescriptionListVariant::Rows)
                 )
                 .child(
                     link().text(props.site).href(props.site).variant(LinkVariant::External)

@@ -1,6 +1,6 @@
 //! 1565 AirQualityCard: the air indoors on a card: the index above its band, and the particle, VOC and CO2 readings. (compose 7fde77d6)
 
-use ely_base::{CardVariant, KpiStripVariant, card, kpi_strip};
+use ely_nsh_base::{CardVariant, KpiStripVariant, card, kpi_strip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn AirQualityCard(props: AirQualityCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(copy::AQ_TITLE()).meta(props.index).body(props.band)
                 .variant(Prop::bind(move || match props.variant.get() { AirQualityCardVariant::Outline => CardVariant::Outline, AirQualityCardVariant::Ink => CardVariant::Ink }))
                 .child(

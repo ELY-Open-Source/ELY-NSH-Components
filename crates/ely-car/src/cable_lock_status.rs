@@ -1,6 +1,6 @@
-//! 1698 CableLockStatus: the charge cable lock: whether it is locked, a switch to keep it locked after charging, and a key held to release it. (compose 4ee7e6ac)
+//! 1698 CableLockStatus: the charge cable lock: whether it is locked, a switch to keep it locked after charging, and a key held to release it. (compose eaaaed5c)
 
-use ely_base::{HoldButtonVariant, PanelVariant, SegmentedControlVariant, Size, StatusDotVariant, hold_button, panel, segmented_control, status_dot};
+use ely_nsh_base::{HoldButtonVariant, PanelVariant, SegmentedControlVariant, Size, StatusDotVariant, hold_button, panel, segmented_control, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CableLockStatus(props: CableLockStatusProps, cx: Scope<CableLockStatusEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::CB_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     status_dot().label(Prop::bind(move || SharedString::from(if props.checked.get() { copy::CB_LOCKED() } else { copy::CB_FREE() }))).variant(Prop::bind(move || if props.checked.get() { StatusDotVariant::Busy } else { StatusDotVariant::Offline }))

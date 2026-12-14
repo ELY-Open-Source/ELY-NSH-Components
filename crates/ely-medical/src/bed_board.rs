@@ -1,6 +1,6 @@
 //! 0863 BedBoard: a ward's beds at a glance: how many are taken, free or being cleaned, and each bed as a tile with its patient and state. (compose 3d84b62d)
 
-use ely_base::{CardGridVariant, KpiStripVariant, StackVariant, card_grid, kpi_strip, stack};
+use ely_nsh_base::{CardGridVariant, KpiStripVariant, StackVariant, card_grid, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn BedBoard(props: BedBoardProps, cx: Scope<BedBoardEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let count = move |k: u32| props.states.with(|s| s.iter().filter(|x| **x == k).count()).to_string();
             stack().variant(StackVariant::Column)
                 .child(

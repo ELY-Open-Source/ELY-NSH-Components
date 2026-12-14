@@ -1,6 +1,6 @@
 //! 1744 ScheduledRide: booking a ride for later: the day, the pickup time, a line on how early to book, and a key to schedule it. (compose f117ead0)
 
-use ely_base::{ButtonVariant, DatePickerVariant, FieldSetVariant, TimePickerVariant, button, date_picker, field_set, time_picker};
+use ely_nsh_base::{ButtonVariant, DatePickerVariant, FieldSetVariant, TimePickerVariant, button, date_picker, field_set, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ScheduledRide(props: ScheduledRideProps, cx: Scope<ScheduledRideEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let day = signal(props.date.get_untracked().to_string());
             effect(move || day.set(props.date.get().to_string()));
             let at = signal(props.time.get_untracked().to_string());

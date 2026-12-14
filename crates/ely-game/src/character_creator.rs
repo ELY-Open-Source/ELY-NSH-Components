@@ -1,6 +1,6 @@
 //! 2120 CharacterCreator: making a character: their name, a body type, height and build on sliders, an armor dye, and a key to roll a random look. (compose d6285785)
 
-use ely_base::{AvatarVariant, ButtonVariant, ColorSwatchPickerVariant, NumberRange, Size, StackVariant, avatar, button, color_swatch_picker, form, segmented_control, slider, stack, text_field};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, ColorSwatchPickerVariant, NumberRange, Size, StackVariant, avatar, button, color_swatch_picker, form, segmented_control, slider, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn CharacterCreator(props: CharacterCreatorProps, cx: Scope<CharacterCreator
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::CC_TITLE())
                 .child(
                     avatar().name(Prop::bind(move || if props.name.with(|n| n.is_empty()) { SharedString::from(copy::CC_UNNAMED()) } else { props.name.get() })).variant(AvatarVariant::Ink).size(Size::Large)

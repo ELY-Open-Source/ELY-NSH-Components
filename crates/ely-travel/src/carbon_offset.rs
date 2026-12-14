@@ -1,6 +1,6 @@
 //! 1842 CarbonOffset: offsetting the trip's carbon: its tonnes on a gauge, the projects to fund as cards with their price, and a key to pay that spins while it pays. (compose f117ead0)
 
-use ely_base::{GaugeChartVariant, LoadingButtonVariant, RadioGroupVariant, StackVariant, gauge_chart, loading_button, radio_group, stack};
+use ely_nsh_base::{GaugeChartVariant, LoadingButtonVariant, RadioGroupVariant, StackVariant, gauge_chart, loading_button, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

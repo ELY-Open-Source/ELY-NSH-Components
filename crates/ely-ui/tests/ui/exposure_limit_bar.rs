@@ -1,6 +1,6 @@
 //! 0439 ExposureLimitBar: generated from compose; renders and answers its checks.
 
-use ely_finance::{exposure_limit_bar};
+use ely_nsh_finance::{exposure_limit_bar};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(exposure_limit_bar().limits(vec!["GROSS".into()]).usage(vec![0.9]).warning(0.8)))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(exposure_limit_bar().limits(vec!["GROSS".into()]).usage(vec![0.9]).warning(0.8)))
 }

@@ -1,6 +1,6 @@
 //! 1539 CameraFeed: one camera live: the picture with its name and time, a recording dot, and a key to take a snapshot. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, Size, StackVariant, StatusDotVariant, VideoFrameVariant, button, stack, status_dot, video_frame};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, StatusDotVariant, VideoFrameVariant, button, stack, status_dot, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;

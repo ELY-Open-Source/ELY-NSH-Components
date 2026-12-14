@@ -1,6 +1,6 @@
 //! 1988 WatchLaterQueue: videos saved for later: the count and a play-all key, then rows that slide aside to pin, share or remove, with an undo. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, HeadingVariant, Size, StackVariant, SwipeActionsVariant, button, heading, stack, swipe_actions};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, Size, StackVariant, SwipeActionsVariant, button, heading, stack, swipe_actions};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn WatchLaterQueue(props: WatchLaterQueueProps, cx: Scope<WatchLaterQueueEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

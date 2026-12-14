@@ -1,6 +1,6 @@
 //! 2460 FireSpreadModel: generated from compose; renders and answers its checks.
 
-use ely_gov::{fire_spread_model};
+use ely_nsh_gov::{fire_spread_model};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(fire_spread_model().conditions(vec!["32 km/h".into()]).sectors(vec!["North ridge".into()]).hours(vec!["+1h".into(), "+2h".into()]).chance(vec![vec![20.0, 60.0]]).burned(vec![40.0, 95.0]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(fire_spread_model().conditions(vec!["32 km/h".into()]).sectors(vec!["North ridge".into()]).hours(vec!["+1h".into(), "+2h".into()]).chance(vec![vec![20.0, 60.0]]).burned(vec![40.0, 95.0]))))
 }

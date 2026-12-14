@@ -1,6 +1,6 @@
 //! 1753 VehicleRealtime: a bus or train live: a LIVE tag, how far it is between stops, the next stop, the time to arrive, and how full it is. (compose f117ead0)
 
-use ely_base::{BadgeVariant, CountdownVariant, LedBarVariant, PanelVariant, ProgressBarVariant, StackVariant, badge, countdown, led_bar, panel, progress_bar, stack};
+use ely_nsh_base::{BadgeVariant, CountdownVariant, LedBarVariant, PanelVariant, ProgressBarVariant, StackVariant, badge, countdown, led_bar, panel, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn VehicleRealtime(props: VehicleRealtimeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::VR_TITLE()).meta(props.next).variant(PanelVariant::Ink)
                 .child(
                     stack().variant(StackVariant::Row)

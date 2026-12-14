@@ -1,6 +1,6 @@
 //! 2629 AuditTrailAi: generated from compose; renders and answers its checks.
 
-use ely_ai::{audit_trail_ai};
+use ely_nsh_ai::{audit_trail_ai};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(audit_trail_ai().events(vec!["Key created".into(), "Model changed".into()]).times(vec!["09:00".into(), "09:30".into()]).actors(vec!["".into(), "".into()]).on_export(move || said.set("export".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(audit_trail_ai().events(vec!["Key created".into(), "Model changed".into()]).times(vec!["09:00".into(), "09:30".into()]).actors(vec!["".into(), "".into()]).on_export(move || said.set("export".into())))))
 }

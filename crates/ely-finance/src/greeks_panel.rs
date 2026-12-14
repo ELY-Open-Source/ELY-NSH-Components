@@ -1,6 +1,6 @@
-//! 0442 GreeksPanel: the book's option greeks on a parameter readout, the one picked drawn against the underlying's price. (compose 86876393)
+//! 0442 GreeksPanel: the book's option greeks on a parameter readout, the one picked drawn against the underlying's price. (compose b5d59089)
 
-use ely_base::{LineChartVariant, PanelVariant, ParameterReadoutVariant, line_chart, panel, parameter_readout};
+use ely_nsh_base::{LineChartVariant, PanelVariant, ParameterReadoutVariant, line_chart, panel, parameter_readout};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn GreeksPanel(props: GreeksPanelProps, cx: Scope<GreeksPanelEvent>) -> impl
         untracked(|| {
             let pick = signal(0u32);
             effect(move || pick.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::GK_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     parameter_readout().label(copy::GK_TITLE()).names(split(copy::GK_NAMES())).values(props.greeks).stored(props.greeks).value(Prop::bind(move || pick.get())).labels(split(copy::GK_LABELS()))
@@ -60,7 +60,7 @@ pub fn GreeksPanel(props: GreeksPanelProps, cx: Scope<GreeksPanelEvent>) -> impl
                 )
                 .child(
                     line_chart().label(copy::GK_CURVE()).ticks(props.ticks).unit(copy::GK_UNIT()).variant(LineChartVariant::Line)
-                        .series(Prop::bind(move || vec![SharedString::from(ely_base::copy::parts(copy::GK_NAMES()).into_iter().nth(pick.get() as usize).unwrap_or_default().to_owned())]))
+                        .series(Prop::bind(move || vec![SharedString::from(ely_nsh_base::copy::parts(copy::GK_NAMES()).into_iter().nth(pick.get() as usize).unwrap_or_default().to_owned())]))
                         .values(Prop::bind(move || vec![props.curves.with(|c| c.get(pick.get() as usize).cloned().unwrap_or_default())]))
                 )
         })

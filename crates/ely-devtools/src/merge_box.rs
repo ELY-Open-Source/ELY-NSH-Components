@@ -1,6 +1,6 @@
-//! 1170 MergeBox: the merge gate of a pull request: whether it can merge, each check with its state, a box to delete the branch after, and a split key that merges by the chosen method. (compose e899d93e)
+//! 1170 MergeBox: the merge gate of a pull request: whether it can merge, each check with its state, a box to delete the branch after, and a split key that merges by the chosen method. (compose 849b3d11)
 
-use ely_base::{AlertVariant, PanelVariant, Size, SplitButtonVariant, alert, checkbox, list, panel, split_button};
+use ely_nsh_base::{AlertVariant, PanelVariant, Size, SplitButtonVariant, alert, checkbox, list, panel, split_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,10 +48,10 @@ pub fn MergeBox(props: MergeBoxProps, cx: Scope<MergeBoxEvent>) -> impl IntoElem
         untracked(|| {
             let method = signal(0u32);
             let drop = signal(true);
-            let word = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let word = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let passing = move || props.states.with(|s| s.iter().filter(|x| **x == 0).count());
             let blocked = move || props.invalid.get() || props.states.with(|s| s.iter().any(|x| *x != 0));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::MB_TITLE()).meta(Prop::bind(move || SharedString::from(copy::MB_PASSING().replace("{n}", &passing().to_string()).replace("{total}", &props.states.with(|s| s.len()).to_string()))))
                 .variant(Prop::bind(move || match props.variant.get() { MergeBoxVariant::Ruled => PanelVariant::Ruled, MergeBoxVariant::Inset => PanelVariant::Inset }))
                 .child(

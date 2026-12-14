@@ -1,6 +1,6 @@
 //! 0749 InventoryAdjustment: correcting stock by hand: units added or taken off, the reason picked, a note, and the new on-hand shown before it is posted. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, RadioGroupVariant, TextAreaVariant, button, number_display, number_field, panel, radio_group, text_area};
+use ely_nsh_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, RadioGroupVariant, TextAreaVariant, button, number_display, number_field, panel, radio_group, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn InventoryAdjustment(props: InventoryAdjustmentProps, cx: Scope<InventoryA
             let change = signal(0.0f64);
             let reason = signal(0u32);
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.sku).meta(Prop::bind(move || SharedString::from(copy::IA_NOW().replace("{n}", &format!("{:.0}", props.stock.get()))))).variant(PanelVariant::Ruled)
                 .child(
                     number_field().label(copy::IA_CHANGE()).hint(copy::IA_CHANGE_HINT()).value(Prop::bind(move || change.get())).range(NumberRange::new(-99999.0, 99999.0, 1.0)).variant(NumberFieldVariant::Stepper)

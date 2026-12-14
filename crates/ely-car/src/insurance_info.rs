@@ -1,6 +1,6 @@
-//! 1723 InsuranceInfo: the car's insurance: the insurer, policy, cover and renewal, the policy number to copy, and a key to call the claims line. (compose 4ee7e6ac)
+//! 1723 InsuranceInfo: the car's insurance: the insurer, policy, cover and renewal, the policy number to copy, and a key to call the claims line. (compose eaaaed5c)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, button, code, copy_button, description_list, panel, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, button, code, copy_button, description_list, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn InsuranceInfo(props: InsuranceInfoProps, cx: Scope<InsuranceInfoEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::II_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     description_list().title(copy::II_POLICY_TITLE()).terms(split(copy::II_TERMS())).details(props.details)

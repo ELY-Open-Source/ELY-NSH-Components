@@ -1,6 +1,6 @@
 //! 0908 PharmacyLocator: pharmacies nearby plotted by how far east and north they lie, narrowed by services such as open all night or vaccines, and each as a tile with its distance and hours. (compose 3d84b62d)
 
-use ely_base::{ScatterChartVariant, StackVariant, card_grid, chip_select, scatter_chart, stack};
+use ely_nsh_base::{ScatterChartVariant, StackVariant, card_grid, chip_select, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PharmacyLocator(props: PharmacyLocatorProps, cx: Scope<PharmacyLocatorEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let want = signal(Vec::<String>::new());
             let keep = move || { let names = split(copy::PF_SERVICES()); props.pharmacies.with(|p| (0..p.len()).filter(|i| want.with(|w| w.iter().all(|x| props.services.with(|s| s.get(*i).map(|have| have.iter().any(|k| names.get(*k as usize).map(|n| n.as_ref() == x).unwrap_or(false))).unwrap_or(false))))).collect::<Vec<_>>()) };
             stack().variant(StackVariant::Column)

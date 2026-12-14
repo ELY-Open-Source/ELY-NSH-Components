@@ -1,6 +1,6 @@
 //! 0711 CustomsStatusCard: a parcel through customs as stops, the declaration's facts, the hold reason when it is held, and the duty to pay with a working key. (compose ad5a89da)
 
-use ely_base::{CalloutVariant, DescriptionListVariant, LoadingButtonVariant, PanelVariant, StepIndicatorVariant, callout, description_list, loading_button, number_display, panel, stack, step_indicator};
+use ely_nsh_base::{CalloutVariant, DescriptionListVariant, LoadingButtonVariant, PanelVariant, StepIndicatorVariant, callout, description_list, loading_button, number_display, panel, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn CustomsStatusCard(props: CustomsStatusCardProps, cx: Scope<CustomsStatusC
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let held = dynamic(move || if props.hold.get().is_empty() { stack().into_element() } else { callout().title(copy::CS_HELD()).body(props.hold.get()).variant(CalloutVariant::Warning).into_element() });
             panel().title(copy::CS_TITLE()).variant(PanelVariant::Ruled)
                 .child(

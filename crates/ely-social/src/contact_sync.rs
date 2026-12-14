@@ -1,6 +1,6 @@
 //! 1951 ContactSync: your address book in the app: a sync switch, when it last ran, how many contacts are here, a sync-now key and a remove that asks first. (compose 514165b9)
 
-use ely_base::{ButtonVariant, CaptionVariant, InlineConfirmVariant, KpiStripVariant, RelativeTimeVariant, StackVariant, SwitchVariant, button, caption, inline_confirm, kpi_strip, relative_time, stack, switch};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, InlineConfirmVariant, KpiStripVariant, RelativeTimeVariant, StackVariant, SwitchVariant, button, caption, inline_confirm, kpi_strip, relative_time, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn ContactSync(props: ContactSyncProps, cx: Scope<ContactSyncEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     switch().label(copy::CS_LABEL()).hint(copy::CS_HINT()).on(copy::CS_ON()).off(copy::CS_OFF()).checked(props.checked).variant(SwitchVariant::Fill)

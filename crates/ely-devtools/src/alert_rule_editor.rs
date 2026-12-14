@@ -1,6 +1,6 @@
-//! 1206 AlertRuleEditor: a rule that raises an alert: its name, the metric, above or below, the threshold, the severity and the channels to notify, saved as one form. (compose e899d93e)
+//! 1206 AlertRuleEditor: a rule that raises an alert: its name, the metric, above or below, the threshold, the severity and the channels to notify, saved as one form. (compose 849b3d11)
 
-use ely_base::{CheckboxGroupVariant, FormVariant, NumberRange, RadioGroupVariant, SelectItem, Size, checkbox_group, form, number_field, radio_group, segmented_control, select, text_field};
+use ely_nsh_base::{CheckboxGroupVariant, FormVariant, NumberRange, RadioGroupVariant, SelectItem, Size, checkbox_group, form, number_field, radio_group, segmented_control, select, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn AlertRuleEditor(props: AlertRuleEditorProps, cx: Scope<AlertRuleEditorEve
             let level = signal(1u32);
             let tried = signal(false);
             let picked = signal(Vec::<SharedString>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let bad = move || tried.get() && name.with(|n| n.trim().is_empty());
             form().title(copy::AR_TITLE()).submit(copy::AR_SAVE()).reset(copy::AR_RESET()).invalid(Prop::bind(bad))
                 .message(Prop::bind(move || SharedString::from(if bad() { copy::AR_NEED_NAME() } else { SharedString::default() })))

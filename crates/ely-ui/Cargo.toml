@@ -1,38 +1,44 @@
 [package]
-name = "ely-ui"
+name = "ely-nsh-ui"
 description = "The ely/ui native module: registers the base components, the themes module and the fonts."
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+exclude = ["tests/"]
 
 [lints]
 workspace = true
 
 [dependencies]
 nsh-core.workspace = true
-ely-base = { workspace = true, features = ["qr", "barcode"] }
+ely-nsh-base = { workspace = true, features = ["qr", "barcode"] }
 
 [dev-dependencies]
 nsh-engine.workspace = true
 nsh-testing.workspace = true
-ely-audio.workspace = true
-ely-video.workspace = true
-ely-home.workspace = true
-ely-car.workspace = true
-ely-media.workspace = true
-ely-game.workspace = true
-ely-gov.workspace = true
-ely-ai.workspace = true
-ely-industry.workspace = true
-ely-social.workspace = true
-ely-travel.workspace = true
-ely-banking.workspace = true
-ely-commerce.workspace = true
-ely-devtools.workspace = true
-ely-education.workspace = true
-ely-energy.workspace = true
-ely-finance.workspace = true
-ely-logistics.workspace = true
-ely-medical.workspace = true
-ely-saas.workspace = true
+ely-nsh-audio.workspace = true
+ely-nsh-video.workspace = true
+ely-nsh-home.workspace = true
+ely-nsh-car.workspace = true
+ely-nsh-media.workspace = true
+ely-nsh-game.workspace = true
+ely-nsh-gov.workspace = true
+ely-nsh-ai.workspace = true
+ely-nsh-industry.workspace = true
+ely-nsh-social.workspace = true
+ely-nsh-travel.workspace = true
+ely-nsh-banking.workspace = true
+ely-nsh-commerce.workspace = true
+ely-nsh-devtools.workspace = true
+ely-nsh-education.workspace = true
+ely-nsh-energy.workspace = true
+ely-nsh-finance.workspace = true
+ely-nsh-logistics.workspace = true
+ely-nsh-medical.workspace = true
+ely-nsh-saas.workspace = true

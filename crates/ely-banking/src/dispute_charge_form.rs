@@ -1,6 +1,6 @@
-//! 0530 DisputeChargeForm: disputing a charge: the charge listed, why it is wrong, what happened in words and the receipts attached. (compose 49b3b462)
+//! 0530 DisputeChargeForm: disputing a charge: the charge listed, why it is wrong, what happened in words and the receipts attached. (compose 4b766c6f)
 
-use ely_base::{DescriptionListVariant, FileUploadVariant, FormVariant, SelectItem, TextAreaVariant, description_list, file_upload, form, select, text_area};
+use ely_nsh_base::{DescriptionListVariant, FileUploadVariant, FormVariant, SelectItem, TextAreaVariant, description_list, file_upload, form, select, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,8 +47,8 @@ pub fn DisputeChargeForm(props: DisputeChargeFormProps, cx: Scope<DisputeChargeF
         untracked(|| {
             let reason = signal(Option::<SharedString>::None);
             let story = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let reasons = ely_base::copy::parts(copy::DC_REASONS()).into_iter().enumerate().map(|(i, r)| SelectItem::new(i.to_string(), r)).collect::<Vec<_>>();
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let reasons = ely_nsh_base::copy::parts(copy::DC_REASONS()).into_iter().enumerate().map(|(i, r)| SelectItem::new(i.to_string(), r)).collect::<Vec<_>>();
             let missing = move || reason.with(Option::is_none) || story.with(|s| s.len() < 20);
             form().title(copy::DC_TITLE()).submit(copy::DC_FILE())
                 .invalid(Prop::bind(missing)).message(Prop::bind(move || SharedString::from(if missing() { copy::DC_MISSING() } else { SharedString::default() })))
@@ -66,7 +66,7 @@ pub fn DisputeChargeForm(props: DisputeChargeFormProps, cx: Scope<DisputeChargeF
                         .on_change(move |v: &String| story.set(v.clone()))
                 )
                 .child(
-                    file_upload().label(copy::DC_EVIDENCE()).files(props.files).limit(10485760.0).labels(ely_base::copy::parts_n(copy::DC_UPLOAD(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Compact)
+                    file_upload().label(copy::DC_EVIDENCE()).files(props.files).limit(10485760.0).labels(ely_nsh_base::copy::parts_n(copy::DC_UPLOAD(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Compact)
                         .on_choose(move || cx.emit(DisputeChargeFormEvent::Attach))
                 )
         })

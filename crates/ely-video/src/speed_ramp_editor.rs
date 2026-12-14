@@ -1,6 +1,6 @@
 //! 1396 SpeedRampEditor: a clip's speed over its length as a curve to shape, the new length, and chips for frame blending and keeping the pitch. (compose dd463052)
 
-use ely_base::{CurveEditorVariant, MonoReadoutVariant, Size, StackVariant, ToggleChipVariant, curve_editor, mono_readout, stack, toggle_chip};
+use ely_nsh_base::{CurveEditorVariant, MonoReadoutVariant, Size, StackVariant, ToggleChipVariant, curve_editor, mono_readout, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SpeedRampEditor(props: SpeedRampEditorProps, cx: Scope<SpeedRampEditorEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let curve = signal(props.points.get_untracked());
             effect(move || curve.set(props.points.get()));
             let length = move || { let p = curve.get(); let n = (p.len() / 2).max(1); let mean = (0..n).map(|i| p.get(i * 2 + 1).copied().unwrap_or(0.5) * 2.0).sum::<f64>() / n as f64; SharedString::from(format!("{:.1}", props.seconds.get() / mean.max(0.05))) };

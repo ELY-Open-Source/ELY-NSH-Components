@@ -1,6 +1,6 @@
 //! 0051 Slider: keys move the thumb by its step and the tag follows; a range moves each end alone.
 
-use ely_base::{SliderVariant, slider};
+use ely_nsh_base::{SliderVariant, slider};
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -31,7 +31,7 @@ fn keys_move_the_thumb_and_its_tag() {
 fn its_tag_reads_on_one_line() {
     let (app, _) = start::<Probe>();
     let tag = app.screen().layout_nodes().into_iter().find_map(|n| n.text.filter(|t| t.text.text == "50%").map(|_| n.bounds)).expect("the tag shows");
-    assert!(tag.size.height.0 < 2.0 * ely_base::tokens::text::MICRO.line_height.0, "the tag wraps: {tag:?}");
+    assert!(tag.size.height.0 < 2.0 * ely_nsh_base::tokens::text::MICRO.line_height.0, "the tag wraps: {tag:?}");
 }
 
 #[test]

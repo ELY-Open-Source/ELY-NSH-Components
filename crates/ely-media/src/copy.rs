@@ -1,6 +1,6 @@
-//! The writer's copy for compose/media/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/media/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "media",
     AA_KEYS => "Play | Pause | Previous | Next | Playback bar | Elapsed | Remaining | Loop on | Loop off",
     AA_READ_BY => "Read by {name} · {time}",

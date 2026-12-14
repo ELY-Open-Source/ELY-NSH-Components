@@ -1,6 +1,6 @@
 //! 1409 LutBrowser: the looks to load: a search, the LUTs with their source, the picture before and after, and the strength. (compose dd463052)
 
-use ely_base::{ImageCompareVariant, NumberRange, Size, SliderVariant, StackVariant, image_compare, list, search_field, slider, stack};
+use ely_nsh_base::{ImageCompareVariant, NumberRange, Size, SliderVariant, StackVariant, image_compare, list, search_field, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn LutBrowser(props: LutBrowserProps, cx: Scope<LutBrowserEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(SharedString::default());
             let shown = move || { let q = query.get().to_lowercase(); props.luts.with(|l| l.iter().filter(|n| n.to_lowercase().contains(&q)).cloned().collect::<Vec<_>>()) };
             stack().variant(StackVariant::Column)

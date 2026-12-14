@@ -1,6 +1,6 @@
 //! 2457 RiskZoneLayer: the risk zones: the risk level to show, the zones at that level in a table, and how the people at risk split by level. (compose 13cd6e1b)
 
-use ely_base::{PieChartVariant, Size, StackVariant, data_table, pie_chart, segmented_control, stack};
+use ely_nsh_base::{PieChartVariant, Size, StackVariant, data_table, pie_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,8 +49,8 @@ pub fn RiskZoneLayer(props: RiskZoneLayerProps, cx: Scope<RiskZoneLayerEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let show = signal(0u32);
             let level = move |i: usize| props.levels.with(|l| l.get(i).copied().unwrap_or(0));
             let shown = move || props.zones.with(|z| (0..z.len()).filter(|i| show.get() == 0 || level(*i) + 1 == show.get()).collect::<Vec<_>>());

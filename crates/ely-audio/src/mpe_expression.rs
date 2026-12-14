@@ -1,6 +1,6 @@
-//! 1328 MpeExpression: per-note expression for MPE: a pad for slide and pressure, a strip for pitch bend, the pressure as LEDs, and the bend range. (compose b2360637)
+//! 1328 MpeExpression: per-note expression for MPE: a pad for slide and pressure, a strip for pitch bend, the pressure as LEDs, and the bend range. (compose 39f40aa2)
 
-use ely_base::{LedBarVariant, Size, StackVariant, XYPadEvent, XYPadVariant, led_bar, segmented_control, stack, touch_strip, xy_pad};
+use ely_nsh_base::{LedBarVariant, Size, StackVariant, XYPadEvent, XYPadVariant, led_bar, segmented_control, stack, touch_strip, xy_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn MpeExpression(props: MpeExpressionProps, cx: Scope<MpeExpressionEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let push = signal(props.position.with_untracked(|p| p.get(1).copied().unwrap_or(0.0)));
             stack().variant(StackVariant::Row)
                 .child(

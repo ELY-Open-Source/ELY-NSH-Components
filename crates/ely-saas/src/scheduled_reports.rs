@@ -1,6 +1,6 @@
-//! 1078 ScheduledReports: reports sent on a schedule: a table of each with its cadence, recipients and next run, and a row of fields to schedule another. (compose 293114a8)
+//! 1078 ScheduledReports: reports sent on a schedule: a table of each with its cadence, recipients and next run, and a row of fields to schedule another. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, segmented_control, stack, tag_input, time_picker};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, segmented_control, stack, tag_input, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,9 +57,9 @@ pub fn ScheduledReports(props: ScheduledReportsProps, cx: Scope<ScheduledReports
             let cadence = signal(1u32);
             let emails = signal(Vec::<SharedString>::new());
             let at = signal(String::from("09:00"));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.names.with(|n| n.iter().enumerate().map(|(i, name)| vec![name.clone(),
-                SharedString::from(ely_base::copy::parts(copy::SR_CADENCES()).into_iter().nth(props.cadences.with(|c| c.get(i).copied().unwrap_or(0)) as usize).unwrap_or_default()),
+                SharedString::from(ely_nsh_base::copy::parts(copy::SR_CADENCES()).into_iter().nth(props.cadences.with(|c| c.get(i).copied().unwrap_or(0)) as usize).unwrap_or_default()),
                 SharedString::from(props.recipients.with(|r| r.get(i).copied().unwrap_or(0)).to_string()),
                 props.next.with(|x| x.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
 //! 1451 FocusPeaking: focus peaking: a switch to show it, the color of the edges, and how keen it is. (compose dd463052)
 
-use ely_base::{ColorSwatchPickerVariant, Size, StackVariant, SwitchVariant, color_swatch_picker, segmented_control, stack, switch};
+use ely_nsh_base::{ColorSwatchPickerVariant, Size, StackVariant, SwitchVariant, color_swatch_picker, segmented_control, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn FocusPeaking(props: FocusPeakingProps, cx: Scope<FocusPeakingEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     switch().label(copy::FP_SHOW()).hint(copy::FP_HINT()).on(copy::FP_ON()).off(copy::FP_OFF()).checked(props.checked).size(Size::Small)

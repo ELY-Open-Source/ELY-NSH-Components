@@ -1,6 +1,6 @@
-//! 0984 AutoGradeResult: what the auto-marker found: the share of tests passed, each test with what it expected and got, the marker's log, and a key to run it again. (compose 9e9aacf1)
+//! 0984 AutoGradeResult: what the auto-marker found: the share of tests passed, each test with what it expected and got, the marker's log, and a key to run it again. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, DataTableVariant, LogViewerVariant, ProgressRingVariant, Size, StackVariant, button, data_table, log_viewer, progress_ring, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, LogViewerVariant, ProgressRingVariant, Size, StackVariant, button, data_table, log_viewer, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn AutoGradeResult(props: AutoGradeResultProps, cx: Scope<AutoGradeResultEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let share = move || { let n = props.rows.with(|r| r.len()).max(1) as f64; props.passed.get() as f64 / n * 100.0 };
             stack().variant(StackVariant::Column)
                 .child(

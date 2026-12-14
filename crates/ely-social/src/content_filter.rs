@@ -1,6 +1,6 @@
 //! 1946 ContentFilter: what to keep out of view: muted words as tags, topics to hide as chips, and how strict the filter is in steps. (compose 514165b9)
 
-use ely_base::{ChipSelectVariant, NumberRange, SliderVariant, StackVariant, TagInputVariant, chip_select, slider, stack, tag_input};
+use ely_nsh_base::{ChipSelectVariant, NumberRange, SliderVariant, StackVariant, TagInputVariant, chip_select, slider, stack, tag_input};
 use nsh_core::prelude::*;
 
 use crate::copy;

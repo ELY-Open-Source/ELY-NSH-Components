@@ -1,6 +1,6 @@
 //! 1119 AddOnsList: generated from compose; renders and answers its checks.
 
-use ely_saas::{add_ons_list};
+use ely_nsh_saas::{add_ons_list};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -29,15 +29,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(add_ons_list().names(vec!["Audit log".into(), "Extra storage".into()]).prices(vec![20.0, 15.0]).active(vec![0]).currency("USD").on_apply(move |v: &Vec<u32>| said.set(format!("on {v:?}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(add_ons_list().names(vec!["Audit log".into(), "Extra storage".into()]).prices(vec![20.0, 15.0]).active(vec![0]).currency("USD").on_apply(move |v: &Vec<u32>| said.set(format!("on {v:?}").into())))))
 }

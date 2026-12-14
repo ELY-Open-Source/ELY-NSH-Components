@@ -1,6 +1,6 @@
 //! 0737 ReturnsInspection: inspecting a return: the item's photo, its condition and what happens to it picked from options, a note, and the verdict recorded. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, ImageVariant, PanelVariant, RadioGroupVariant, TextAreaVariant, button, image, panel, radio_group, segmented_control, text_area};
+use ely_nsh_base::{ButtonVariant, ImageVariant, PanelVariant, RadioGroupVariant, TextAreaVariant, button, image, panel, radio_group, segmented_control, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ReturnsInspection(props: ReturnsInspectionProps, cx: Scope<ReturnsInspect
             let condition = signal(0u32);
             let fate = signal(0u32);
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.item).variant(PanelVariant::Ruled)
                 .child(
                     image().src(props.photo).alt(props.item).fallback(copy::RI_NO_PHOTO()).ratio(1.33).variant(ImageVariant::Plate)

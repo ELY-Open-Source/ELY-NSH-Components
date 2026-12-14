@@ -1,6 +1,6 @@
 //! 0717 PickupScheduler: booking a courier to collect: the day on a calendar, a time window, instructions for the driver, booked with one key. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, DatePickerVariant, RadioGroupVariant, Size, StackVariant, TextAreaVariant, button, date_picker, radio_group, stack, text_area};
+use ely_nsh_base::{ButtonVariant, DatePickerVariant, RadioGroupVariant, Size, StackVariant, TextAreaVariant, button, date_picker, radio_group, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PickupScheduler(props: PickupSchedulerProps, cx: Scope<PickupSchedulerEve
             let day = signal(String::new());
             let window = signal(0u32);
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     date_picker().label(copy::PS_DAY()).keys(split(copy::PS_KEYS())).weekdays(split(copy::PS_WEEKDAYS())).months(split(copy::PS_MONTHS())).variant(DatePickerVariant::Single).size(props.size)

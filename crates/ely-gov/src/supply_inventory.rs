@@ -1,6 +1,6 @@
 //! 2462 SupplyInventory: relief supplies: the warehouse to show, each item's stock, need and gap in a ledger, and stock against need in bars. (compose 13cd6e1b)
 
-use ely_base::{BarChartVariant, DataTableVariant, SegmentedNavVariant, StackVariant, bar_chart, data_table, segmented_nav, stack};
+use ely_nsh_base::{BarChartVariant, DataTableVariant, SegmentedNavVariant, StackVariant, bar_chart, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn SupplyInventory(props: SupplyInventoryProps, cx: Scope<SupplyInventoryEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let num = |v: &Vec<f64>, i: usize| v.get(i).copied().unwrap_or(0.0);
             let rows = move || props.items.with(|it| (0..it.len()).map(|i| { let s = props.stock.with(|v| num(v, i)); let n = props.need.with(|v| num(v, i)); vec![it[i].clone(), SharedString::from(format!("{s:.0}")), SharedString::from(format!("{n:.0}")), SharedString::from(format!("{:.0}", (n - s).max(0.0)))] }).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

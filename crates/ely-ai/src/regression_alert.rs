@@ -1,6 +1,6 @@
-//! 2593 RegressionAlert: a score that fell: the suite and the drop, the score across runs against the baseline, and keys to open the run or mute the alert. (compose 1f3dca38)
+//! 2593 RegressionAlert: a score that fell: the suite and the drop, the score across runs against the baseline, and keys to open the run or mute the alert. (compose 56501100)
 
-use ely_base::{AlertVariant, ButtonVariant, LineChartVariant, Size, StackVariant, alert, button, line_chart, stack};
+use ely_nsh_base::{AlertVariant, ButtonVariant, LineChartVariant, Size, StackVariant, alert, button, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn RegressionAlert(props: RegressionAlertProps, cx: Scope<RegressionAlertEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     alert().body(props.drop).variant(AlertVariant::Danger).title(Prop::bind(move || SharedString::from(copy::RA_TITLE().replace("{suite}", &props.suite.get()))))

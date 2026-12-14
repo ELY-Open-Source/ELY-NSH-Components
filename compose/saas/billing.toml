@@ -33,7 +33,7 @@ stack().variant(StackVariant::Column)
   segmented_control().label(copy::PR_CYCLE).items(split(copy::PR_CYCLES)).value(Prop::bind(move || cycle.get())).size(Size::Small).on_change(move |i: &u32| cycle.set(*i))
   cards
 '''
-probe = 'scroll().h(px(900.0)).child(pricing_table().plans(vec!["Team".into(), "Business".into()]).monthly(vec![12.0, 30.0]).yearly(vec![10.0, 25.0]).currency("USD").on_choose(move |e: &ely_saas::PricingTableEvent| { let ely_saas::PricingTableEvent::Choose(p, c) = e; said.set(format!("choose {p} {c}").into()) }))'
+probe = 'scroll().h(px(900.0)).child(pricing_table().plans(vec!["Team".into(), "Business".into()]).monthly(vec![12.0, 30.0]).yearly(vec![10.0, 25.0]).currency("USD").on_choose(move |e: &ely_nsh_saas::PricingTableEvent| { let ely_nsh_saas::PricingTableEvent::Choose(p, c) = e; said.set(format!("choose {p} {c}").into()) }))'
 checks = ["press text:@^PR_CYCLES#1", "press text:@^PR_CHOOSE >> nth=1", "shows text:said:choose 1 1"]
 demo = '''
 <PricingTable plans={sample.plans} monthly={sample.plan_monthly} yearly={sample.plan_yearly} currency="USD" summaries={sample.plan_summaries} features={sample.plan_feature_lists} best={1} />
@@ -293,7 +293,7 @@ form().title(copy::BA_TITLE).submit(copy::BA_SAVE).variant(FormVariant::Bare)
     .on_change(move |v: &Vec<String>| address.set(Some(v.clone())))
   text_field().label(copy::BA_EMAIL).hint(copy::BA_EMAIL_HINT).variant(TextFieldVariant::Email).size(Size::Small).on_change(move |v: &String| email.set(v.clone()))
 '''
-probe = 'scroll().h(px(900.0)).child(billing_address_form().value(vec!["Strandkaien 3".into()]).on_save(move |_e: &ely_saas::BillingAddressFormEvent| said.set("save".into())))'
+probe = 'scroll().h(px(900.0)).child(billing_address_form().value(vec!["Strandkaien 3".into()]).on_save(move |_e: &ely_nsh_saas::BillingAddressFormEvent| said.set("save".into())))'
 checks = ["press text:@^BA_SAVE", "shows text:said:save"]
 demo = '''
 <BillingAddressForm countries={sample.countries} value={sample.address} />
@@ -526,7 +526,7 @@ form().title(copy::TX_TITLE).submit(copy::TX_SAVE).message(copy::TX_NOTE)
     .on_change(move |v: &String| number.set(v.clone()))
   checkbox().label(copy::TX_REVERSE).hint(copy::TX_REVERSE_HINT).size(Size::Small).on_change(move |v: &bool| reverse.set(*v))
 '''
-probe = 'scroll().h(px(700.0)).child(tax_id_form().countries(vec!["Norway".into()]).masks(vec!["NO#########MVA".into()]).on_save(move |_e: &ely_saas::TaxIdFormEvent| said.set("save".into())))'
+probe = 'scroll().h(px(700.0)).child(tax_id_form().countries(vec!["Norway".into()]).masks(vec!["NO#########MVA".into()]).on_save(move |_e: &ely_nsh_saas::TaxIdFormEvent| said.set("save".into())))'
 checks = ["shows text:NO#########MVA", "press text:@^TX_SAVE", "shows text:said:save"]
 demo = '''
 <TaxIdForm countries={sample.countries} masks={sample.tax_masks} />
@@ -563,7 +563,7 @@ stack().variant(StackVariant::Column)
     .value(Prop::bind(move || if cap.get() > 0.0 { (props.spent.get() / cap.get()).min(1.0) as f32 } else { 1.0 }))
   button().label(copy::SL_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(SpendLimitConfigEvent::Save(on.get(), cap.get(), action.get())))
 '''
-probe = 'scroll().h(px(700.0)).child(spend_limit_config().spent(250.0).max(5000.0).currency("USD").on_save(move |e: &ely_saas::SpendLimitConfigEvent| { let ely_saas::SpendLimitConfigEvent::Save(_, _, a) = e; said.set(format!("save {a}").into()) }))'
+probe = 'scroll().h(px(700.0)).child(spend_limit_config().spent(250.0).max(5000.0).currency("USD").on_save(move |e: &ely_nsh_saas::SpendLimitConfigEvent| { let ely_nsh_saas::SpendLimitConfigEvent::Save(_, _, a) = e; said.set(format!("save {a}").into()) }))'
 checks = ["press text:@^SL_ACTIONS#1", "press text:@^SL_SAVE", "shows text:said:save 1"]
 demo = '''
 <SpendLimitConfig spent={642} max={5000} currency="USD" />
@@ -599,7 +599,7 @@ stack().variant(StackVariant::Column)
     .on_add(move |v: &String| people.update(|p| p.push(v.clone().into()))).on_remove(move |i: &u32| people.update(|p| { if (*i as usize) < p.len() { p.remove(*i as usize); } }))
   button().label(copy::BL_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(BillingAlertsEvent::Save(marks.get(), via.get(), people.get().iter().map(|s| s.to_string()).collect())))
 '''
-probe = 'scroll().h(px(900.0)).child(billing_alerts().budget(2000.0).currency("USD").channels(vec!["Email".into(), "Slack".into()]).on_save(move |e: &ely_saas::BillingAlertsEvent| { let ely_saas::BillingAlertsEvent::Save(_, c, _) = e; said.set(format!("via {c:?}").into()) }))'
+probe = 'scroll().h(px(900.0)).child(billing_alerts().budget(2000.0).currency("USD").channels(vec!["Email".into(), "Slack".into()]).on_save(move |e: &ely_nsh_saas::BillingAlertsEvent| { let ely_nsh_saas::BillingAlertsEvent::Save(_, c, _) = e; said.set(format!("via {c:?}").into()) }))'
 checks = ["press label:Slack", "press text:@^BL_SAVE", "shows text:said:via [\"Slack\"]"]
 demo = '''
 <BillingAlerts budget={2000} currency="USD" channels={sample.alert_channels} />

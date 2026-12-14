@@ -1,6 +1,6 @@
 //! 2424 PermitStatus: a permit's standing: its state in a badge, the days left of its term, its conditions, its barcode, and a renew key once it is no longer simply valid. (compose 13cd6e1b)
 
-use ely_base::{BadgeVariant, BarcodeVariant, ButtonVariant, CardVariant, ProgressBarVariant, Size, badge, barcode, button, card, list, progress_bar};
+use ely_nsh_base::{BadgeVariant, BarcodeVariant, ButtonVariant, CardVariant, ProgressBarVariant, Size, badge, barcode, button, card, list, progress_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn PermitStatus(props: PermitStatusProps, cx: Scope<PermitStatusEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             card().title(props.permit).meta(props.number).variant(CardVariant::Outline)
                 .child(
                     badge().label(Prop::bind(move || nth(copy::PS_STATES(), props.state.get())))

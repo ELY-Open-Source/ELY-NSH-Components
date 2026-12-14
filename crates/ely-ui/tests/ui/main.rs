@@ -262,7 +262,7 @@ fn start_on<C: Component>(clock: Clock) -> (Headless, Seen)
 where
     C::Props: Default,
 {
-    let root = Root::of::<C>().tokens(ely_base::theme::tokens("orthographic").unwrap());
+    let root = Root::of::<C>().tokens(ely_nsh_base::theme::tokens("orthographic").unwrap());
     let config = EngineConfig { viewport: SCREEN, clock, ..EngineConfig::new(root) };
     let mut app = Headless::start(config).unwrap();
     let seen = Seen::default();
@@ -271,7 +271,7 @@ where
     app.first_render().unwrap();
     assert!(app.settle(), "the app never settled");
     let short = short_targets(&seen.lock().unwrap());
-    assert!(short.is_empty(), "touch targets under {:?} on a phone: {short:?}", ely_base::tokens::size::TOUCH_MIN);
+    assert!(short.is_empty(), "touch targets under {:?} on a phone: {short:?}", ely_nsh_base::tokens::size::TOUCH_MIN);
     let past = past_edges(&app, &seen.lock().unwrap());
     assert!(past.is_empty(), "views past a phone's edges: {past:?}");
     let broken = broken_words(&app);
@@ -296,7 +296,7 @@ where
     C::Props: Default,
 {
     let manual = clock.is_manual();
-    let root = Root::of::<C>().tokens(ely_base::theme::tokens("orthographic").unwrap());
+    let root = Root::of::<C>().tokens(ely_nsh_base::theme::tokens("orthographic").unwrap());
     let config = EngineConfig { viewport: SCREEN, clock, ..EngineConfig::new(root) };
     let mut app = Headless::start(config).unwrap();
     if manual {
@@ -312,7 +312,7 @@ fn start_desktop<C: Component>() -> Headless
 where
     C::Props: Default,
 {
-    let root = Root::of::<C>().tokens(ely_base::theme::tokens("orthographic").unwrap());
+    let root = Root::of::<C>().tokens(ely_nsh_base::theme::tokens("orthographic").unwrap());
     let mut config = EngineConfig { viewport: SCREEN, ..EngineConfig::new(root) };
     (config.environment.os, config.environment.idiom) = (Os::Web, Idiom::Desktop);
     let mut app = Headless::start(config).unwrap();
@@ -327,7 +327,7 @@ fn restyle_rebuilds(app: &mut Headless, seen: &Seen) -> Vec<(&'static str, Mount
     let mark = seen.lock().unwrap().len();
     let mut rebuilt = vec![];
     let switches: [(&str, &dyn Fn(&mut Headless)); 4] = [
-        ("theme", &|app| app.engine().control().set_tokens(Some(ely_base::theme::tokens("cobalt").unwrap()))),
+        ("theme", &|app| app.engine().control().set_tokens(Some(ely_nsh_base::theme::tokens("cobalt").unwrap()))),
         ("theme back", &|app| app.engine().control().set_tokens(None)),
         ("dark", &|app| app.set_environment("dark", |e| e.color_scheme = ColorScheme::Dark).unwrap()),
         ("light", &|app| app.set_environment("light", |e| e.color_scheme = ColorScheme::Light).unwrap()),
@@ -351,7 +351,7 @@ fn short_targets(items: &[MountItem]) -> Vec<(String, Size<Points>)> {
     }).collect();
     ids.sort_unstable();
     ids.dedup();
-    let min = ely_base::tokens::size::TOUCH_MIN;
+    let min = ely_nsh_base::tokens::size::TOUCH_MIN;
     ids.into_iter()
         .filter(|&id| slop_of(items, id) != EdgeInsets::default() && attached(items, id))
         .filter(|&id| frame_of(items, id).is_some_and(|f| f.size.width > px(0.0) && f.size.height > px(0.0)))
@@ -371,7 +371,7 @@ fn short_targets(items: &[MountItem]) -> Vec<(String, Size<Points>)> {
 
 /// Views reaching over `S2` past the screen's left or right edge, a scroller or clipper standing for its content, a canvas only with its view, one a bound transform places (layout leaves transforms aside) left out with its content.
 fn past_edges(app: &Headless, items: &[MountItem]) -> Vec<String> {
-    let slack = ely_base::tokens::space::S2.0;
+    let slack = ely_nsh_base::tokens::space::S2.0;
     let (mut held, mut over, mut moved) = (std::collections::HashSet::new(), std::collections::HashSet::new(), std::collections::HashSet::new());
     for item in items {
         if let MountItem::AnimationBindings { id, bindings } = item {

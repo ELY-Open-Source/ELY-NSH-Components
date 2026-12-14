@@ -1,6 +1,6 @@
 //! 2432 CityOperationsWall: the city operations wall: the headline readings in a strip, a trend of today's events, and the latest alerts in a log. (compose 13cd6e1b)
 
-use ely_base::{KpiStripVariant, LineChartVariant, LogViewerVariant, PanelVariant, kpi_strip, line_chart, log_viewer, panel};
+use ely_nsh_base::{KpiStripVariant, LineChartVariant, LogViewerVariant, PanelVariant, kpi_strip, line_chart, log_viewer, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn CityOperationsWall(props: CityOperationsWallProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::CO_TITLE()).meta(copy::CO_META()).variant(PanelVariant::Ink)
                 .child(
                     kpi_strip().label(copy::CO_READINGS()).items(props.items).values(props.values)

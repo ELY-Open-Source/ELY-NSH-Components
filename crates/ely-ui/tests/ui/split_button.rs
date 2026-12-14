@@ -1,6 +1,6 @@
 //! 0005 SplitButton: the main part presses; the chevron opens a menu whose items report their index; both parts take 44 pt touches.
 
-use ely_base::{Size, split_button};
+use ely_nsh_base::{Size, split_button};
 use nsh_core::prelude::*;
 
 use crate::{start, touch_target};

@@ -1,6 +1,6 @@
 //! 2442 WeatherRadar: the weather radar loop: radar frames to step through with their times, and the rain scale beside them. (compose 13cd6e1b)
 
-use ely_base::{CarouselVariant, ChartLegendVariant, PanelVariant, carousel, chart_legend, panel};
+use ely_nsh_base::{CarouselVariant, ChartLegendVariant, PanelVariant, carousel, chart_legend, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn WeatherRadar(props: WeatherRadarProps, cx: Scope<WeatherRadarEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::WR_TITLE()).meta(Prop::bind(move || props.times.with(|t| t.get(props.value.get() as usize).cloned().unwrap_or_default()))).variant(PanelVariant::Ruled)
                 .child(
                     carousel().label(copy::WR_LOOP()).images(props.frames).captions(props.times).value(props.value).labels(split(copy::WR_KEYS()))

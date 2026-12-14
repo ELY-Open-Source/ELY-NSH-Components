@@ -1,6 +1,6 @@
-//! 1725 ManualViewer: the owner's manual: its chapters down a ruled column, the one open marked, and the pages to read through. (compose 4ee7e6ac)
+//! 1725 ManualViewer: the owner's manual: its chapters down a ruled column, the one open marked, and the pages to read through. (compose eaaaed5c)
 
-use ely_base::{PdfViewerVariant, StackVariant, TableOfContentsVariant, pdf_viewer, stack, table_of_contents};
+use ely_nsh_base::{PdfViewerVariant, StackVariant, TableOfContentsVariant, pdf_viewer, stack, table_of_contents};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ManualViewer(props: ManualViewerProps, cx: Scope<ManualViewerEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     table_of_contents().title(copy::MW_TITLE()).headings(props.chapters).levels(props.levels).label(copy::MW_HERE()).variant(TableOfContentsVariant::Numbered)

@@ -1,6 +1,6 @@
 //! 1294 PanKnob: generated from compose; renders and answers its checks.
 
-use ely_audio::{pan_knob};
+use ely_nsh_audio::{pan_knob};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(pan_knob().name("Pan").value(-0.3).on_change(move |v: &f32| said.set(format!("pan {v}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(pan_knob().name("Pan").value(-0.3).on_change(move |v: &f32| said.set(format!("pan {v}").into())))))
 }

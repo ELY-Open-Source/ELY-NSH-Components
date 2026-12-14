@@ -1,6 +1,6 @@
 //! 0143 EditableTable: a kept edit reports row, column and text; a word in a number cell is refused and the cell keeps its number.
 
-use ely_base::editable_table;
+use ely_nsh_base::editable_table;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -16,7 +16,7 @@ fn Probe() -> impl IntoElement {
                 .rows(vec![vec!["CH01".into(), "12".into()], vec!["CH02".into(), "6".into()]])
                 .edit("edit {cell}")
                 .invalid("numbers only")
-                .on_change(move |e: &ely_base::EditableTableEvent| said.set(format!("{e:?}"))),
+                .on_change(move |e: &ely_nsh_base::EditableTableEvent| said.set(format!("{e:?}"))),
         )
         .child(text(move || format!("said:{}", said.get())))
 }

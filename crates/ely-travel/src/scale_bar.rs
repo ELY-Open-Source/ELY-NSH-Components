@@ -1,6 +1,6 @@
 //! 1809 ScaleBar: the map's scale: a rule with the distance it stands for over it, in metric or imperial. (compose f117ead0)
 
-use ely_base::{DividerVariant, SegmentedControlVariant, Size, StackVariant, divider, segmented_control, stack};
+use ely_nsh_base::{DividerVariant, SegmentedControlVariant, Size, StackVariant, divider, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,11 +43,11 @@ pub fn ScaleBar(props: ScaleBarProps, cx: Scope<ScaleBarEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let unit = signal(props.unit.get_untracked());
             effect(move || unit.set(props.unit.get()));
             let length = move || {
-              let a = ely_base::copy::parts(copy::SB_ABBR()).into_iter().collect::<Vec<_>>();
+              let a = ely_nsh_base::copy::parts(copy::SB_ABBR()).into_iter().collect::<Vec<_>>();
               let m = props.metres.get();
               let (v, u) = if unit.get() == 0 { if m >= 1000.0 { (m / 1000.0, 1) } else { (m, 0) } } else { let ft = m * 3.28084; if ft >= 5280.0 { (ft / 5280.0, 3) } else { (ft, 2) } };
               SharedString::from(format!("{} {}", if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v:.1}") }, a.get(u).cloned().unwrap_or_default()))

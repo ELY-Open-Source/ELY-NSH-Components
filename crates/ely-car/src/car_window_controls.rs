@@ -1,6 +1,6 @@
-//! 1677 CarWindowControls: the four windows, a tall slider each for how far it is open, and keys to close or vent all. (compose 4ee7e6ac)
+//! 1677 CarWindowControls: the four windows, a tall slider each for how far it is open, and keys to close or vent all. (compose eaaaed5c)
 
-use ely_base::{ButtonGroupVariant, NumberRange, SliderVariant, StackVariant, button_group, slider, stack};
+use ely_nsh_base::{ButtonGroupVariant, NumberRange, SliderVariant, StackVariant, button_group, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,8 +43,8 @@ pub fn CarWindowControls(props: CarWindowControlsProps, cx: Scope<CarWindowContr
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let names = ely_base::copy::parts(copy::WN_WINDOWS()).into_iter().collect::<Vec<_>>();
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let names = ely_nsh_base::copy::parts(copy::WN_WINDOWS()).into_iter().collect::<Vec<_>>();
             let window = move |i: u32| slider().label(names[i as usize].clone()).format(copy::WN_PERCENT()).value(Prop::bind(move || vec![props.open.with(|o| o.get(i as usize).copied().unwrap_or(0.0))])).range(NumberRange::new(0.0, 100.0, 5.0)).variant(SliderVariant::Vertical)
               .on_change(move |v: &Vec<f64>| cx.emit(CarWindowControlsEvent::Window(i, v.first().copied().unwrap_or(0.0))));
             stack().variant(StackVariant::Column)

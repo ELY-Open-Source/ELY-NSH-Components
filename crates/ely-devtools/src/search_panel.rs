@@ -1,6 +1,6 @@
-//! 1259 SearchPanel: searching a workspace: the query, a match case chip, a count of matches and files, and each matching line under its file with the match marked. (compose e899d93e)
+//! 1259 SearchPanel: searching a workspace: the query, a match case chip, a count of matches and files, and each matching line under its file with the match marked. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, ChipSelectVariant, HighlightVariant, Size, StackVariant, TextVariant, button, chip_select, highlight, search_field, stack, text};
+use ely_nsh_base::{ButtonVariant, ChipSelectVariant, HighlightVariant, Size, StackVariant, TextVariant, button, chip_select, highlight, search_field, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 0732 CycleCountTask: a blind count of one bin: the bin and item, the count entered without the system's figure, then the variance and a reason once submitted. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, CardVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, StackVariant, button, card, number_display, number_field, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, CardVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, StackVariant, button, card, number_display, number_field, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CycleCountTask(props: CycleCountTaskProps, cx: Scope<CycleCountTaskEvent>
             let counted = signal(0.0f64);
             let reason = signal(0u32);
             let done = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let after = dynamic(move || if !done.get() { stack().into_element() } else {
                 stack().variant(StackVariant::Column)
                     .child(number_display().label(copy::CC_VARIANCE()).value(counted.get() - props.system.get()).decimals(0).variant(NumberDisplayVariant::Delta))

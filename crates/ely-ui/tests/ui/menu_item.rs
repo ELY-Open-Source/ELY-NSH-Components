@@ -1,6 +1,6 @@
 //! 0115 MenuItem: a press chooses it, a disabled one ignores presses; the shortcut and the note show.
 
-use ely_base::menu_item;
+use ely_nsh_base::menu_item;
 use nsh_core::prelude::*;
 
 use crate::start;

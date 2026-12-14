@@ -1,6 +1,6 @@
 //! 2145 ClanPanel: a clan: its mark and tag, its creed, members online of all, the roster by rank, and keys to invite or leave. (compose d6285785)
 
-use ely_base::{ButtonVariant, DataTableVariant, HeadingVariant, LogoVariant, Size, StackVariant, button, data_table, heading, logo, stack, truncate};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, HeadingVariant, LogoVariant, Size, StackVariant, button, data_table, heading, logo, stack, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn ClanPanel(props: ClanPanelProps, cx: Scope<ClanPanelEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

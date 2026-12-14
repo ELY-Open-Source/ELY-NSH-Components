@@ -1,6 +1,6 @@
 //! 0240 PlaybackSpeed: a segment picks a rate, the readout follows and the normal tag leaves; the ruler steps a quarter per key.
 
-use ely_base::{PlaybackSpeedVariant, playback_speed};
+use ely_nsh_base::{PlaybackSpeedVariant, playback_speed};
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

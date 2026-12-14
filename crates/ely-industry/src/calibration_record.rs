@@ -1,6 +1,6 @@
 //! 2217 CalibrationRecord: an instrument's calibration: what it is and when it is next due, readings as found and as left at each test point, and whether it passed. (compose 0b56c0d9)
 
-use ely_base::{DataTableVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, TagVariant, data_table, description_list, heading, stack, tag};
+use ely_nsh_base::{DataTableVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, TagVariant, data_table, description_list, heading, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn CalibrationRecord(props: CalibrationRecordProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

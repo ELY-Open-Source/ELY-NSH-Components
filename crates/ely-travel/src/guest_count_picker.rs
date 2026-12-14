@@ -1,6 +1,6 @@
 //! 1797 GuestCountPicker: who is staying: a key naming the adults, children and rooms that opens a card with a stepper for each. (compose f117ead0)
 
-use ely_base::{NumberFieldVariant, NumberRange, PopoverVariant, number_field, popover};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, PopoverVariant, number_field, popover};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn GuestCountPicker(props: GuestCountPickerProps, cx: Scope<GuestCountPicker
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let counts = signal([props.adults.get_untracked(), props.children.get_untracked(), props.rooms.get_untracked()]);
             let set = move |k: usize, v: f64| { counts.update(|c| c[k] = v); cx.emit(GuestCountPickerEvent::Change(counts.get_untracked().iter().map(|n| *n as u32).collect())) };
             popover().trigger(Prop::bind(move || { let c = counts.get(); SharedString::from(copy::GC_SUMMARY().replace("{adults}", &c[0].to_string()).replace("{children}", &c[1].to_string()).replace("{rooms}", &c[2].to_string())) })).title(copy::GC_TITLE()).close(copy::GC_CLOSE())

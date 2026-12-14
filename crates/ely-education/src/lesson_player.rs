@@ -1,6 +1,6 @@
-//! 0934 LessonPlayer: a video lesson: the player with its captions, a speed control under it, the transcript that follows the playhead, and a key that marks the lesson done. (compose 9e9aacf1)
+//! 0934 LessonPlayer: a video lesson: the player with its captions, a speed control under it, the transcript that follows the playhead, and a key that marks the lesson done. (compose 0ca0a536)
 
-use ely_base::{PlaybackSpeedVariant, Size, StackVariant, SubtitleTrackVariant, ToggleButtonVariant, VideoPlayerVariant, playback_speed, stack, subtitle_track, toggle_button, video_player};
+use ely_nsh_base::{PlaybackSpeedVariant, Size, StackVariant, SubtitleTrackVariant, ToggleButtonVariant, VideoPlayerVariant, playback_speed, stack, subtitle_track, toggle_button, video_player};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn LessonPlayer(props: LessonPlayerProps, cx: Scope<LessonPlayerEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rate = signal(1.0f64);
             let done = signal(false);
             stack().variant(StackVariant::Column)

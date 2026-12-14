@@ -1,6 +1,6 @@
-//! 1692 ChargeLimitSlider: how full to charge: the limit to drag from 50 to 100, the charge now against it, and why 80 suits daily use. (compose 4ee7e6ac)
+//! 1692 ChargeLimitSlider: how full to charge: the limit to drag from 50 to 100, the charge now against it, and why 80 suits daily use. (compose eaaaed5c)
 
-use ely_base::{LedBarVariant, NumberRange, Size, SliderVariant, StackVariant, TextVariant, led_bar, slider, stack, text};
+use ely_nsh_base::{LedBarVariant, NumberRange, Size, SliderVariant, StackVariant, TextVariant, led_bar, slider, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

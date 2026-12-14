@@ -1,6 +1,6 @@
-//! 1176 ReleaseNotes: what a release holds: a menu of versions, the release date and change count, the changes under sticky feature, fix and breaking bands, and the files to download. (compose e899d93e)
+//! 1176 ReleaseNotes: what a release holds: a menu of versions, the release date and change count, the changes under sticky feature, fix and breaking bands, and the files to download. (compose 849b3d11)
 
-use ely_base::{DescriptionListVariant, DropdownMenuVariant, ListVariant, Size, StackVariant, StickyHeaderVariant, description_list, dropdown_menu, list, stack, sticky_header};
+use ely_nsh_base::{DescriptionListVariant, DropdownMenuVariant, ListVariant, Size, StackVariant, StickyHeaderVariant, description_list, dropdown_menu, list, stack, sticky_header};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn ReleaseNotes(props: ReleaseNotesProps, cx: Scope<ReleaseNotesEvent>) -> i
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let order = move || props.kinds.with(|k| { let mut o = (0..k.len()).collect::<Vec<_>>(); o.sort_by_key(|i| k[*i].min(2)); o });
             stack().variant(StackVariant::Column)
                 .child(

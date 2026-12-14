@@ -1,6 +1,6 @@
 //! 2510 RecyclingGuide: generated from compose; renders and answers its checks.
 
-use ely_gov::{recycling_guide};
+use ely_nsh_gov::{recycling_guide};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(recycling_guide().items(vec!["Glass bottle".into(), "Battery".into()]).bins(vec![0, 2]).notes(vec!["Rinse first".into(), "Tape the ends".into()]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(recycling_guide().items(vec!["Glass bottle".into(), "Battery".into()]).bins(vec![0, 2]).notes(vec!["Rinse first".into(), "Tape the ends".into()]))))
 }

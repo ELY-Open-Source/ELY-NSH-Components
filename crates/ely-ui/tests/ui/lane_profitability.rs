@@ -1,6 +1,6 @@
 //! 0816 LaneProfitability: generated from compose; renders and answers its checks.
 
-use ely_logistics::{lane_profitability};
+use ely_nsh_logistics::{lane_profitability};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(lane_profitability().lanes(vec!["OSL-BGO".into(), "OSL-TRD".into()]).volumes(vec![120.0, 80.0]).margins(vec![4.0, 11.5]).revenue(vec![98000.0, 61000.0]).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(lane_profitability().lanes(vec!["OSL-BGO".into(), "OSL-TRD".into()]).volumes(vec![120.0, 80.0]).margins(vec![4.0, 11.5]).revenue(vec![98000.0, 61000.0]).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }

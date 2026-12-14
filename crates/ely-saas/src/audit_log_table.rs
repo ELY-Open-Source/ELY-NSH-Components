@@ -1,6 +1,6 @@
-//! 1095 AuditLogTable: the audit trail: active filters as tags over a table of who did what to which item and when, paged, with a key to export. (compose 293114a8)
+//! 1095 AuditLogTable: the audit trail: active filters as tags over a table of who did what to which item and when, paged, with a key to export. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, filter_bar, pagination, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, filter_bar, pagination, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -68,7 +68,7 @@ pub fn AuditLogTable(props: AuditLogTableProps, cx: Scope<AuditLogTableEvent>) -
         copy::track();
         untracked(|| {
             let page = signal(1u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.actors.with(|a| a.iter().enumerate().map(|(i, who)| vec![props.times.with(|t| t.get(i).cloned().unwrap_or_default()), who.clone(), props.actions.with(|x| x.get(i).cloned().unwrap_or_default()), props.targets.with(|x| x.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

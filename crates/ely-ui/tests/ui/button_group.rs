@@ -1,6 +1,6 @@
 //! 0004 ButtonGroup: each segment reports its index; the row is one group; a segment takes 44 pt touches.
 
-use ely_base::{Size, button_group};
+use ely_nsh_base::{Size, button_group};
 use nsh_core::prelude::*;
 
 use crate::{start, touch_target};

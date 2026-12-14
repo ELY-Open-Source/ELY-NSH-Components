@@ -1,6 +1,6 @@
-//! 1164 CommitGraph: how branches split and meet: each commit plotted by order and branch lane, colored by branch, over the list of messages tagged with their branch. (compose e899d93e)
+//! 1164 CommitGraph: how branches split and meet: each commit plotted by order and branch lane, colored by branch, over the list of messages tagged with their branch. (compose 849b3d11)
 
-use ely_base::{ListVariant, ScatterChartVariant, Size, StackVariant, list, scatter_chart, stack};
+use ely_nsh_base::{ListVariant, ScatterChartVariant, Size, StackVariant, list, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CommitGraph(props: CommitGraphProps, cx: Scope<CommitGraphEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     scatter_chart().label(copy::CG_LABEL()).series(props.branches).units(split(copy::CG_UNITS()))

@@ -1,6 +1,6 @@
 //! 0787 LockerPickupCode: the code to open a parcel locker: big digits, the same as a QR code for the locker's reader, the locker named, the time left to collect, and a key to copy it. (compose ad5a89da)
 
-use ely_base::{CardVariant, CopyButtonVariant, CountdownVariant, QrCodeVariant, SegmentDisplayVariant, Size, card, copy_button, countdown, qr_code, segment_display};
+use ely_nsh_base::{CardVariant, CopyButtonVariant, CountdownVariant, QrCodeVariant, SegmentDisplayVariant, Size, card, copy_button, countdown, qr_code, segment_display};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn LockerPickupCode(props: LockerPickupCodeProps, cx: Scope<LockerPickupCode
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.locker).meta(copy::LK_TITLE()).variant(CardVariant::Ink)
                 .child(
                     segment_display().label(copy::LK_CODE()).value(props.code).places(6)

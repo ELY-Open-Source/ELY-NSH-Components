@@ -1,6 +1,6 @@
 //! 2025 RevenueChart: what a channel earns: ads, members, tips and shop stacked by month, with the total for the span. (compose 91068e5b)
 
-use ely_base::{BarChartVariant, DescriptionListVariant, NumberDisplayVariant, Size, StackVariant, bar_chart, description_list, number_display, stack};
+use ely_nsh_base::{BarChartVariant, DescriptionListVariant, NumberDisplayVariant, Size, StackVariant, bar_chart, description_list, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RevenueChart(props: RevenueChartProps, cx: Scope<RevenueChartEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     number_display().label(copy::RC_TOTAL()).unit(props.currency).decimals(2u32).variant(NumberDisplayVariant::Plain).size(Size::Large)

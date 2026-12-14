@@ -1,6 +1,6 @@
 //! 0390 AlgoOrderPanel: generated from compose; renders and answers its checks.
 
-use ely_finance::{algo_order_panel};
+use ely_nsh_finance::{algo_order_panel};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(algo_order_panel().qty(1000.0).filled(250.0).window(vec!["09:30".into(), "16:00".into()]).on_start(move |e: &ely_finance::AlgoOrderPanelEvent| { if let ely_finance::AlgoOrderPanelEvent::Start(s, r) = e { said.set(format!("start {s} {r}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(algo_order_panel().qty(1000.0).filled(250.0).window(vec!["09:30".into(), "16:00".into()]).on_start(move |e: &ely_nsh_finance::AlgoOrderPanelEvent| { if let ely_nsh_finance::AlgoOrderPanelEvent::Start(s, r) = e { said.set(format!("start {s} {r}").into()) } })))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(algo_order_panel().qty(1000.0).filled(250.0).window(vec!["09:30".into(), "16:00".into()]).on_start(move |e: &ely_finance::AlgoOrderPanelEvent| { if let ely_finance::AlgoOrderPanelEvent::Start(s, r) = e { said.set(format!("start {s} {r}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(algo_order_panel().qty(1000.0).filled(250.0).window(vec!["09:30".into(), "16:00".into()]).on_start(move |e: &ely_nsh_finance::AlgoOrderPanelEvent| { if let ely_nsh_finance::AlgoOrderPanelEvent::Start(s, r) = e { said.set(format!("start {s} {r}").into()) } })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(algo_order_panel().qty(1000.0).filled(250.0).window(vec!["09:30".into(), "16:00".into()]).on_start(move |e: &ely_finance::AlgoOrderPanelEvent| { if let ely_finance::AlgoOrderPanelEvent::Start(s, r) = e { said.set(format!("start {s} {r}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(algo_order_panel().qty(1000.0).filled(250.0).window(vec!["09:30".into(), "16:00".into()]).on_start(move |e: &ely_nsh_finance::AlgoOrderPanelEvent| { if let ely_nsh_finance::AlgoOrderPanelEvent::Start(s, r) = e { said.set(format!("start {s} {r}").into()) } })))
 }
 
 #[test]

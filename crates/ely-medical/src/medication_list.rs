@@ -1,6 +1,6 @@
 //! 0893 MedicationList: a patient's medicines, current or past with the count of each, each row swiped to pin, ask for a refill or stop it. (compose 3d84b62d)
 
-use ely_base::{StackVariant, SwipeActionsVariant, segmented_nav, stack, swipe_actions};
+use ely_nsh_base::{StackVariant, SwipeActionsVariant, segmented_nav, stack, swipe_actions};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn MedicationList(props: MedicationListProps, cx: Scope<MedicationListEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let view = signal(0u32);
             let keep = move || props.names.with(|n| (0..n.len()).filter(|i| props.past.with(|p| p.contains(&(*i as u32))) == (view.get() == 1)).collect::<Vec<_>>());
             let at = move |i: &u32| keep().get(*i as usize).copied().unwrap_or(0) as u32;

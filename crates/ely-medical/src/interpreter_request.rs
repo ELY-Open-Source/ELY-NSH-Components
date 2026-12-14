@@ -1,6 +1,6 @@
 //! 0853 InterpreterRequest: asking for an interpreter for a visit: the language found by typing, in person, by video or by phone, and a request key once a language is picked. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, MonoReadoutVariant, PanelVariant, SegmentedControlVariant, Size, button, list, mono_readout, panel, search_field, segmented_control};
+use ely_nsh_base::{ButtonVariant, MonoReadoutVariant, PanelVariant, SegmentedControlVariant, Size, button, list, mono_readout, panel, search_field, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn InterpreterRequest(props: InterpreterRequestProps, cx: Scope<InterpreterR
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let picked = signal(String::new());
             let mode = signal(0u32);

@@ -1,6 +1,6 @@
 //! 0766 DriverRoster: the drivers on today's roster as faces with their status, and each one's shift, vehicle and hours left in a table that opens them. (compose ad5a89da)
 
-use ely_base::{DataTableVariant, PresenceAvatarsVariant, Size, StackVariant, data_table, presence_avatars, stack};
+use ely_nsh_base::{DataTableVariant, PresenceAvatarsVariant, Size, StackVariant, data_table, presence_avatars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn DriverRoster(props: DriverRosterProps, cx: Scope<DriverRosterEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     presence_avatars().label(copy::DR_ON_SHIFT()).names(props.names).statuses(props.statuses).labels(split(copy::DR_WORDS())).max(6)

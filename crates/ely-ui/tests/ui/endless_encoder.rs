@@ -1,6 +1,6 @@
 //! 0302 EndlessEncoder: the parameters show; the up arrow steps to the next one.
 
-use ely_base::endless_encoder;
+use ely_nsh_base::endless_encoder;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

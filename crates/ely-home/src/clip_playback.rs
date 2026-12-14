@@ -1,6 +1,6 @@
 //! 1554 ClipPlayback: a recorded clip: the player with its notes on the rail, when it was taken, and a key to save it. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, CaptionVariant, Size, StackVariant, VideoPlayerVariant, button, caption, stack, video_player};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, Size, StackVariant, VideoPlayerVariant, button, caption, stack, video_player};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ClipPlayback(props: ClipPlaybackProps, cx: Scope<ClipPlaybackEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     video_player().src(props.src).title(props.title).labels(split(copy::CP_WORDS())).cues(props.cues).times(props.times)

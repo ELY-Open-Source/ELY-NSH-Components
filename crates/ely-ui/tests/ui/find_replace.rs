@@ -1,6 +1,6 @@
 //! 0264 FindReplace: a query counts its matches, none says so, and the close key reports Close.
 
-use ely_base::find_replace;
+use ely_nsh_base::find_replace;
 use nsh_core::prelude::*;
 
 use crate::start;

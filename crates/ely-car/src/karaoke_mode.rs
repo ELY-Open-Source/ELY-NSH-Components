@@ -1,6 +1,6 @@
-//! 1664 KaraokeMode: karaoke: the lyric at the playhead, the microphone levels, and the echo to dial in. (compose 4ee7e6ac)
+//! 1664 KaraokeMode: karaoke: the lyric at the playhead, the microphone levels, and the echo to dial in. (compose eaaaed5c)
 
-use ely_base::{Size, StackVariant, SubtitleTrackVariant, knob, peak_meter, stack, subtitle_track};
+use ely_nsh_base::{Size, StackVariant, SubtitleTrackVariant, knob, peak_meter, stack, subtitle_track};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn KaraokeMode(props: KaraokeModeProps, cx: Scope<KaraokeModeEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     subtitle_track().label(copy::KM_LABEL()).off(copy::KM_OFF()).tracks(split(copy::KM_TRACK())).cues(props.lyrics).times(props.times).at(props.at).value(1)

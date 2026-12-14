@@ -1,6 +1,6 @@
 //! 2224 WorkOrderBoard: work orders on a board: released, running, held and done as columns, each order a card to move along. (compose 0b56c0d9)
 
-use ely_base::{HeadingVariant, KanbanEvent, KanbanVariant, StackVariant, heading, kanban, stack};
+use ely_nsh_base::{HeadingVariant, KanbanEvent, KanbanVariant, StackVariant, heading, kanban, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn WorkOrderBoard(props: WorkOrderBoardProps, cx: Scope<WorkOrderBoardEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::WB_TITLE()).variant(HeadingVariant::Section)

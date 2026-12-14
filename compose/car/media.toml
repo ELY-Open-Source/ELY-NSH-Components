@@ -199,7 +199,7 @@ stack().variant(StackVariant::Column)
     .variant(Prop::bind(move || match props.variant.get() { SeatAudioZoneVariant::Bar => VolumeControlVariant::Bar, SeatAudioZoneVariant::Meter => VolumeControlVariant::Meter }))
     .on_change(move |v: &f64| cx.emit(SeatAudioZoneEvent::Volume(*v)))
 '''
-probe = 'scroll().h(px(1600.0)).child(seat_audio_zone().seats(vec![0]).volume(0.5).on_seat(move |e: &ely_car::SeatAudioZoneEvent| { if let ely_car::SeatAudioZoneEvent::Seat(i, on) = e { said.set(format!("seat {i} {on}").into()) } }))'
+probe = 'scroll().h(px(1600.0)).child(seat_audio_zone().seats(vec![0]).volume(0.5).on_seat(move |e: &ely_nsh_car::SeatAudioZoneEvent| { if let ely_nsh_car::SeatAudioZoneEvent::Seat(i, on) = e { said.set(format!("seat {i} {on}").into()) } }))'
 checks = ["press text:@^SZ_SEATS#2", "shows text:said:seat 2 true"]
 demo = '''
 <SeatAudioZone seats={[0, 1]} volume={0.6} />

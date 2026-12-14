@@ -1,6 +1,6 @@
 //! 2022 CreatorAnalytics: a channel's numbers: views, watch time, subscribers and revenue as readings with their change and trace, over a span chosen at the top. (compose 91068e5b)
 
-use ely_base::{SegmentedControlVariant, Size, StackVariant, StatCardVariant, segmented_control, stack, stat_card};
+use ely_nsh_base::{SegmentedControlVariant, Size, StackVariant, StatCardVariant, segmented_control, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CreatorAnalytics(props: CreatorAnalyticsProps, cx: Scope<CreatorAnalytics
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal(1u32);
             let cards = dynamic(move || { let look = match props.variant.get() { CreatorAnalyticsVariant::Plate => StatCardVariant::Plate, CreatorAnalyticsVariant::Ink => StatCardVariant::Ink }; let period = split(copy::CR_SPANS()).get(span.get() as usize).cloned().unwrap_or_default();
               stack().variant(StackVariant::Grid).columns(2u16).children(split(copy::CR_METRICS()).into_iter().enumerate().map(move |(i, m)|

@@ -1,6 +1,6 @@
-//! 1145 SupportInbox: the tickets waiting on the team: queues by status with counts, and the queue's tickets as conversations with requester and priority, urgent ones pinned. (compose 293114a8)
+//! 1145 SupportInbox: the tickets waiting on the team: queues by status with counts, and the queue's tickets as conversations with requester and priority, urgent ones pinned. (compose 3f0af7ff)
 
-use ely_base::{ConversationListVariant, Size, StackVariant, conversation_list, segmented_nav, stack};
+use ely_nsh_base::{ConversationListVariant, Size, StackVariant, conversation_list, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn SupportInbox(props: SupportInboxProps, cx: Scope<SupportInboxEvent>) -> i
         copy::track();
         untracked(|| {
             let queue = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.statuses.with(|st| st.iter().enumerate().filter(|(_, x)| **x == queue.get()).map(|(i, _)| i).collect::<Vec<_>>());
             let pick = move |v: &Vec<SharedString>| keep().into_iter().map(|i| v.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>();
             let level = move |i: usize| props.priorities.with(|p| p.get(i).copied().unwrap_or(1));
@@ -65,7 +65,7 @@ pub fn SupportInbox(props: SupportInboxProps, cx: Scope<SupportInboxEvent>) -> i
                 .child(
                     conversation_list().label(copy::SX_LABEL()).labels(split(copy::SX_WORDS()))
                         .names(Prop::bind(move || props.subjects.with(pick))).times(Prop::bind(move || props.updated.with(pick)))
-                        .previews(Prop::bind(move || props.requesters.with(|r| keep().into_iter().map(|i| SharedString::from(format!("{} · {}", r.get(i).cloned().unwrap_or_default(), ely_base::copy::parts(copy::SX_PRIORITIES()).into_iter().nth(level(i) as usize).unwrap_or_default()))).collect::<Vec<_>>())))
+                        .previews(Prop::bind(move || props.requesters.with(|r| keep().into_iter().map(|i| SharedString::from(format!("{} · {}", r.get(i).cloned().unwrap_or_default(), ely_nsh_base::copy::parts(copy::SX_PRIORITIES()).into_iter().nth(level(i) as usize).unwrap_or_default()))).collect::<Vec<_>>())))
                         .unread(Prop::bind(move || keep().into_iter().map(|i| u32::from(level(i) >= 2)).collect::<Vec<_>>()))
                         .marks(Prop::bind(move || keep().into_iter().map(|i| u32::from(level(i) == 3)).collect::<Vec<_>>()))
                         .variant(Prop::bind(move || match props.variant.get() { SupportInboxVariant::Rows => ConversationListVariant::Rows, SupportInboxVariant::Dense => ConversationListVariant::Dense }))

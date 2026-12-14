@@ -1,6 +1,6 @@
-//! 1201 TraceWaterfall: one request traced end to end: counts of spans and services with the total time, each span as a bar from its start, and the chosen span's service, start and duration. (compose e899d93e)
+//! 1201 TraceWaterfall: one request traced end to end: counts of spans and services with the total time, each span as a bar from its start, and the chosen span's service, start and duration. (compose 849b3d11)
 
-use ely_base::{DescriptionListVariant, GanttChartVariant, StackVariant, description_list, gantt_chart, kpi_strip, stack};
+use ely_nsh_base::{DescriptionListVariant, GanttChartVariant, StackVariant, description_list, gantt_chart, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn TraceWaterfall(props: TraceWaterfallProps, cx: Scope<TraceWaterfallEvent>
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let total = move || props.starts.with(|s| props.durations.with(|d| s.iter().zip(d).map(|(a, b)| a + b).max().unwrap_or(0)));
             let ms = |n: u32| SharedString::from(copy::TW_MS().replace("{n}", &n.to_string()));
             stack().variant(StackVariant::Column)

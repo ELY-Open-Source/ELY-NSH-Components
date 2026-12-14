@@ -1,6 +1,6 @@
 //! 2468 HospitalCapacity: hospital capacity: beds and intensive care in use at each hospital in bars, and each hospital's emergency wait. (compose 13cd6e1b)
 
-use ely_base::{BarChartVariant, IndicatorVariant, Size, StackVariant, bar_chart, indicator, list, stack};
+use ely_nsh_base::{BarChartVariant, IndicatorVariant, Size, StackVariant, bar_chart, indicator, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn HospitalCapacity(props: HospitalCapacityProps, cx: Scope<HospitalCapacity
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let full = move || props.icu.with(|v| v.iter().filter(|x| **x >= 95.0).count() as u32);
             stack().variant(StackVariant::Column)
                 .child(

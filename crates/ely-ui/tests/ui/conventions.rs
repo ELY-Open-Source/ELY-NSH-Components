@@ -1,6 +1,6 @@
 //! Conventions every component follows: durations from tokens, zero under reduce motion.
 
-use ely_base::motion;
+use ely_nsh_base::motion;
 use nsh_core::prelude::*;
 
 use crate::start;

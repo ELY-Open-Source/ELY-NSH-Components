@@ -1,6 +1,6 @@
 //! 0754 MultiWarehouseStock: one SKU list across every warehouse as a cross table with totals; a cell picked names its SKU and warehouse below. (compose ad5a89da)
 
-use ely_base::{PivotTableVariant, StackVariant, TextVariant, pivot_table, stack, text};
+use ely_nsh_base::{PivotTableVariant, StackVariant, TextVariant, pivot_table, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

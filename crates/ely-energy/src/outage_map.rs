@@ -1,6 +1,6 @@
 //! 2306 OutageMap: where the lights are out: totals in a strip, and customers out by area and hour in a grid of cells to open. (compose df1b3680)
 
-use ely_base::{HeadingVariant, HeatmapVariant, KpiStripVariant, StackVariant, heading, heatmap, kpi_strip, stack};
+use ely_nsh_base::{HeadingVariant, HeatmapVariant, KpiStripVariant, StackVariant, heading, heatmap, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn OutageMap(props: OutageMapProps, cx: Scope<OutageMapEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::OM_HEADING()).variant(HeadingVariant::Section)

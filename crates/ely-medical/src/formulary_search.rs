@@ -1,6 +1,6 @@
 //! 0905 FormularySearch: looking up the formulary: a medicine found by name and narrowed by tier, each row with tier, prior authorisation and quantity limit, and the picked one's terms set out below. (compose 3d84b62d)
 
-use ely_base::{DataTableVariant, DescriptionListVariant, Size, StackVariant, data_table, description_list, search_field, segmented_control, stack};
+use ely_nsh_base::{DataTableVariant, DescriptionListVariant, Size, StackVariant, data_table, description_list, search_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn FormularySearch(props: FormularySearchProps, cx: Scope<FormularySearchEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let tier = signal(0u32);
             let at = signal(None::<usize>);

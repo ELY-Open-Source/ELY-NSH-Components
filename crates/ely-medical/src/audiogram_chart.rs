@@ -1,6 +1,6 @@
 //! 0888 AudiogramChart: a hearing test: each ear's threshold in decibels across the test frequencies as lines, each ear's average loss, and the hearing band that average falls in. (compose 3d84b62d)
 
-use ely_base::{LineChartVariant, PanelVariant, kpi_strip, line_chart, panel};
+use ely_nsh_base::{LineChartVariant, PanelVariant, kpi_strip, line_chart, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn AudiogramChart(props: AudiogramChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mean = |v: &Vec<f64>| if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 };
             let band = move |db: f64| split(copy::AU_BANDS())[if db <= 25.0 { 0 } else if db <= 40.0 { 1 } else if db <= 70.0 { 2 } else { 3 }].clone();
             panel().title(copy::AU_TITLE()).variant(PanelVariant::Ruled)

@@ -1,6 +1,6 @@
 //! 0228 GaugeChart: reads the value, its unit and the scale's ends.
 
-use ely_base::{GaugeChartVariant, gauge_chart};
+use ely_nsh_base::{GaugeChartVariant, gauge_chart};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 0696 DiscountManager: the shop's discount codes as rows: each code, how far through its use limit as a bar, a switch to turn it on or off, and a key for a new one. (compose 797630f8)
+//! 0696 DiscountManager: the shop's discount codes as rows: each code, how far through its use limit as a bar, a switch to turn it on or off, and a key for a new one. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CodeVariant, PanelVariant, Size, StackVariant, SwitchVariant, button, code, panel, progress_bar, stack, switch};
+use ely_nsh_base::{ButtonVariant, CodeVariant, PanelVariant, Size, StackVariant, SwitchVariant, button, code, panel, progress_bar, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 0308 JogWheel: the arrow keys step a frame; the mode key switches to scrub.
 
-use ely_base::jog_wheel;
+use ely_nsh_base::jog_wheel;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

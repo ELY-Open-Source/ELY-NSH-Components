@@ -1,6 +1,6 @@
-//! 1335 PunchInOut: recording over part of a take: off, punch in, or punch in and out, the bars it records with two thumbs, a lamp while armed, and the range as words. (compose b2360637)
+//! 1335 PunchInOut: recording over part of a take: off, punch in, or punch in and out, the bars it records with two thumbs, a lamp while armed, and the range as words. (compose 39f40aa2)
 
-use ely_base::{LedIndicatorVariant, NumberRange, Size, SliderVariant, StackVariant, TextVariant, led_indicator, segmented_control, slider, stack, text};
+use ely_nsh_base::{LedIndicatorVariant, NumberRange, Size, SliderVariant, StackVariant, TextVariant, led_indicator, segmented_control, slider, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PunchInOut(props: PunchInOutProps, cx: Scope<PunchInOutEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mode = signal(0u32);
             let span = signal((props.start.get_untracked(), props.end.get_untracked()));
             let words = move || { let (a, b) = span.get(); SharedString::from(copy::PI_RANGE().replace("{start}", &format!("{a:.0}")).replace("{end}", &format!("{b:.0}"))) };

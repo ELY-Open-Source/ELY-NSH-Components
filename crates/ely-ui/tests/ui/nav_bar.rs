@@ -1,6 +1,6 @@
 //! 0163 NavBar: on a phone the destinations sit in the menu key's list; choosing one reports it.
 
-use ely_base::{nav_bar};
+use ely_nsh_base::{nav_bar};
 use nsh_core::prelude::*;
 
 use crate::start;

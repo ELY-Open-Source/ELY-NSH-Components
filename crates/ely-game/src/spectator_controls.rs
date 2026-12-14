@@ -1,6 +1,6 @@
 //! 2146 SpectatorControls: watching a match: the player followed, the camera mode, the replay's transport with its rail, and the playback speed. (compose d6285785)
 
-use ely_base::{DropdownMenuVariant, MediaControlsVariant, Size, StackVariant, dropdown_menu, media_controls, playback_speed, segmented_control, stack};
+use ely_nsh_base::{DropdownMenuVariant, MediaControlsVariant, Size, StackVariant, dropdown_menu, media_controls, playback_speed, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn SpectatorControls(props: SpectatorControlsProps, cx: Scope<SpectatorContr
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     dropdown_menu().label(copy::SE_FOLLOW()).trigger(copy::SE_FOLLOW()).items(props.players).checked(copy::SE_CHECKED()).variant(DropdownMenuVariant::Field)

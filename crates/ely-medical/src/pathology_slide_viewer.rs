@@ -1,6 +1,6 @@
 //! 0886 PathologySlideViewer: a pathology slide under two stains: a divider wiped across to compare the stains, the magnification picked from five to forty times, and the case and stain named. (compose 3d84b62d)
 
-use ely_base::{ImageCompareVariant, PanelVariant, image_compare, panel, segmented_control};
+use ely_nsh_base::{ImageCompareVariant, PanelVariant, image_compare, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PathologySlideViewer(props: PathologySlideViewerProps, cx: Scope<Patholog
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let zoom = signal(1u32);
             panel().title(props.case).meta(Prop::bind(move || split(copy::PV_ZOOMS())[zoom.get() as usize].clone())).variant(PanelVariant::Ink)
                 .child(

@@ -1,6 +1,6 @@
 //! 1814 DirectionsButton: the directions key: go by the mode chosen, a chevron for the other modes, and the time it takes beside it. (compose f117ead0)
 
-use ely_base::{BadgeVariant, SplitButtonVariant, StackVariant, badge, split_button, stack};
+use ely_nsh_base::{BadgeVariant, SplitButtonVariant, StackVariant, badge, split_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,12 +43,12 @@ pub fn DirectionsButton(props: DirectionsButtonProps, cx: Scope<DirectionsButton
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let by = signal(props.mode.get_untracked());
             effect(move || by.set(props.mode.get()));
             stack().variant(StackVariant::Row)
                 .child(
-                    split_button().label(Prop::bind(move || SharedString::from(copy::DN_GO().replace("{mode}", &ely_base::copy::part(copy::DN_MODES(), by.get() as usize))))).items(split(copy::DN_MODES())).more(copy::DN_MORE())
+                    split_button().label(Prop::bind(move || SharedString::from(copy::DN_GO().replace("{mode}", &ely_nsh_base::copy::part(copy::DN_MODES(), by.get() as usize))))).items(split(copy::DN_MODES())).more(copy::DN_MORE())
                         .variant(Prop::bind(move || match props.variant.get() { DirectionsButtonVariant::Primary => SplitButtonVariant::Primary, DirectionsButtonVariant::Accent => SplitButtonVariant::Accent }))
                         .on_press(move || cx.emit(DirectionsButtonEvent::Go(by.get_untracked()))).on_select(move |i: &u32| by.set(*i))
                 )

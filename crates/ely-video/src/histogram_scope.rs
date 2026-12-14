@@ -1,6 +1,6 @@
 //! 1412 HistogramScope: the histogram: the red, green and blue counts across the levels, with how much is clipped in the shadows and highlights. (compose dd463052)
 
-use ely_base::{LineChartVariant, StackVariant, StatusBarVariant, line_chart, stack, status_bar};
+use ely_nsh_base::{LineChartVariant, StackVariant, StatusBarVariant, line_chart, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,11 +40,11 @@ pub fn HistogramScope(props: HistogramScopeProps) -> impl IntoElement {
         untracked(|| {
             stack().variant(StackVariant::Column)
                 .child(
-                    line_chart().label(copy::HS_CHART()).series(Prop::bind(move || ely_base::copy::parts(copy::HS_CHANNELS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).values(props.values).ticks(props.bands).unit(copy::HS_UNIT())
+                    line_chart().label(copy::HS_CHART()).series(Prop::bind(move || ely_nsh_base::copy::parts(copy::HS_CHANNELS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).values(props.values).ticks(props.bands).unit(copy::HS_UNIT())
                         .variant(Prop::bind(move || match props.variant.get() { HistogramScopeVariant::Area => LineChartVariant::Area, HistogramScopeVariant::Line => LineChartVariant::Line }))
                 )
                 .child(
-                    status_bar().label(copy::HS_CLIP()).items(Prop::bind(move || ely_base::copy::parts(copy::HS_ENDS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).values(props.clipped).variant(StatusBarVariant::Ink)
+                    status_bar().label(copy::HS_CLIP()).items(Prop::bind(move || ely_nsh_base::copy::parts(copy::HS_ENDS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).values(props.clipped).variant(StatusBarVariant::Ink)
                 )
         })
     })

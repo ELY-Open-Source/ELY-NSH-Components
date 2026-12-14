@@ -1,6 +1,6 @@
 //! 0871 DischargeSummary: going home from hospital: the stay set out as terms, the medicines to take at home, the instructions ticked as understood, and a key to print once all are ticked. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, ListVariant, PanelVariant, button, checkbox_group, description_list, list, panel};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, ListVariant, PanelVariant, button, checkbox_group, description_list, list, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn DischargeSummary(props: DischargeSummaryProps, cx: Scope<DischargeSummary
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ticked = signal(0usize);
             panel().title(copy::DH_TITLE()).variant(PanelVariant::Ruled)
                 .child(

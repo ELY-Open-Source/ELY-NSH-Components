@@ -1,6 +1,6 @@
-//! 1025 IncidentReport: reporting something that happened at school: what kind, how serious, when and where, who was involved, what happened, photos, and a key that files the report once the kind and account are given. (compose 9e9aacf1)
+//! 1025 IncidentReport: reporting something that happened at school: what kind, how serious, when and where, who was involved, what happened, photos, and a key that files the report once the kind and account are given. (compose 0ca0a536)
 
-use ely_base::{DatePickerVariant, FileUploadVariant, FormVariant, SelectItem, Size, TagInputVariant, TextAreaVariant, date_picker, file_upload, form, segmented_control, select, tag_input, text_area, text_field};
+use ely_nsh_base::{DatePickerVariant, FileUploadVariant, FormVariant, SelectItem, Size, TagInputVariant, TextAreaVariant, date_picker, file_upload, form, segmented_control, select, tag_input, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn IncidentReport(props: IncidentReportProps, cx: Scope<IncidentReportEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kind = signal(None::<u32>);
             let severity = signal(0u32);
             let place = signal(String::new());
@@ -72,7 +72,7 @@ pub fn IncidentReport(props: IncidentReportProps, cx: Scope<IncidentReportEvent>
                     text_area().label(copy::IR_ACCOUNT()).placeholder(copy::IR_ACCOUNT_HINT()).max(2000).variant(TextAreaVariant::Grow).on_change(move |v: &String| account.set(v.clone()))
                 )
                 .child(
-                    file_upload().label(copy::IR_PHOTOS()).labels(ely_base::copy::parts_n(copy::IR_PHOTO_WORDS(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).limit(10_000_000.0).variant(FileUploadVariant::Compact).size(props.size).on_choose(move || cx.emit(IncidentReportEvent::Photos))
+                    file_upload().label(copy::IR_PHOTOS()).labels(ely_nsh_base::copy::parts_n(copy::IR_PHOTO_WORDS(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).limit(10_000_000.0).variant(FileUploadVariant::Compact).size(props.size).on_choose(move || cx.emit(IncidentReportEvent::Photos))
                 )
         })
     })

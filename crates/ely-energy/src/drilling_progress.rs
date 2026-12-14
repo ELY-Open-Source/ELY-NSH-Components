@@ -1,6 +1,6 @@
 //! 2397 DrillingProgress: drilling a well: the hole section reached, the bit depth now, and the depth drilled against the plan by day. (compose df1b3680)
 
-use ely_base::{LineChartVariant, MonoReadoutVariant, StackVariant, StepIndicatorVariant, line_chart, mono_readout, stack, step_indicator};
+use ely_nsh_base::{LineChartVariant, MonoReadoutVariant, StackVariant, StepIndicatorVariant, line_chart, mono_readout, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn DrillingProgress(props: DrillingProgressProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     step_indicator().items(split(copy::DP_SECTIONS())).value(props.section).step_label(copy::DP_STEP()).complete(copy::DP_COMPLETE()).current(copy::DP_CURRENT()).upcoming(copy::DP_UPCOMING())

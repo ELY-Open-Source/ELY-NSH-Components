@@ -1,6 +1,6 @@
 //! 1716 ServiceBooking: generated from compose; renders and answers its checks.
 
-use ely_car::{service_booking};
+use ely_nsh_car::{service_booking};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(service_booking().date("2026-05-14").on_book(move |e: &ely_car::ServiceBookingEvent| { let ely_car::ServiceBookingEvent::Book(_, d, _) = e; said.set(format!("book {d}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(service_booking().date("2026-05-14").on_book(move |e: &ely_nsh_car::ServiceBookingEvent| { let ely_nsh_car::ServiceBookingEvent::Book(_, d, _) = e; said.set(format!("book {d}").into()) }))))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_car::copy::register();
-    ely_base::copy::set("car", copy_overrides()).unwrap();
+    ely_nsh_car::copy::register();
+    ely_nsh_base::copy::set("car", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(service_booking().date("2026-05-14").on_book(move |e: &ely_car::ServiceBookingEvent| { let ely_car::ServiceBookingEvent::Book(_, d, _) = e; said.set(format!("book {d}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(service_booking().date("2026-05-14").on_book(move |e: &ely_nsh_car::ServiceBookingEvent| { let ely_nsh_car::ServiceBookingEvent::Book(_, d, _) = e; said.set(format!("book {d}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_car::copy::register(); ely_base::copy::set("car", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_car::copy::register(); ely_nsh_base::copy::set("car", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(service_booking().date("2026-05-14").on_book(move |e: &ely_car::ServiceBookingEvent| { let ely_car::ServiceBookingEvent::Book(_, d, _) = e; said.set(format!("book {d}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(service_booking().date("2026-05-14").on_book(move |e: &ely_nsh_car::ServiceBookingEvent| { let ely_nsh_car::ServiceBookingEvent::Book(_, d, _) = e; said.set(format!("book {d}").into()) }))))
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! 0106 ScrollArea: it keeps its height and names its region for screen readers.
 
-use ely_base::scroll_area;
+use ely_nsh_base::scroll_area;
 use nsh_core::prelude::*;
 
 use crate::start;

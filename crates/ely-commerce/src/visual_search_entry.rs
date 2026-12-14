@@ -1,6 +1,6 @@
-//! 0620 VisualSearchEntry: search by a photo: a key opens a full-screen camera to frame the thing, or an upload for a picture already taken. (compose 797630f8)
+//! 0620 VisualSearchEntry: search by a photo: a key opens a full-screen camera to frame the thing, or an upload for a picture already taken. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CameraCaptureVariant, FullscreenModalVariant, Size, StackVariant, TextVariant, button, camera_capture, fullscreen_modal, stack, text};
+use ely_nsh_base::{ButtonVariant, CameraCaptureVariant, FullscreenModalVariant, Size, StackVariant, TextVariant, button, camera_capture, fullscreen_modal, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn VisualSearchEntry(props: VisualSearchEntryProps, cx: Scope<VisualSearchEn
         copy::track();
         untracked(|| {
             let open = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     button().label(copy::VE_OPEN()).variant(ButtonVariant::Outline).size(props.size).on_press(move || open.set(true))

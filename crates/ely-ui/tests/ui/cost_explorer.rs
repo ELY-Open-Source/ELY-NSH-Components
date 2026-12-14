@@ -1,6 +1,6 @@
 //! 1247 CostExplorer: generated from compose; renders and answers its checks.
 
-use ely_devtools::{cost_explorer};
+use ely_nsh_devtools::{cost_explorer};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(cost_explorer().services(vec!["Compute".into(), "Storage".into()]).days(vec!["Mon".into(), "Tue".into()]).costs(vec![vec![10.0, 20.0], vec![5.0, 5.0]]).previous(32.0).currency("$"))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(cost_explorer().services(vec!["Compute".into(), "Storage".into()]).days(vec!["Mon".into(), "Tue".into()]).costs(vec![vec![10.0, 20.0], vec![5.0, 5.0]]).previous(32.0).currency("$"))))
 }

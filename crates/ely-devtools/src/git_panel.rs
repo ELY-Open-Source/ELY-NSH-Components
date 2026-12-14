@@ -1,6 +1,6 @@
-//! 1261 GitPanel: source control in an editor: the branch, the changed files with their status to tick for staging, a commit message, and a split key to commit or commit and push. (compose e899d93e)
+//! 1261 GitPanel: source control in an editor: the branch, the changed files with their status to tick for staging, a commit message, and a split key to commit or commit and push. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, CheckboxGroupVariant, Size, SplitButtonVariant, StackVariant, TextVariant, badge, checkbox_group, split_button, stack, text, text_area};
+use ely_nsh_base::{BadgeVariant, CheckboxGroupVariant, Size, SplitButtonVariant, StackVariant, TextVariant, badge, checkbox_group, split_button, stack, text, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn GitPanel(props: GitPanelProps, cx: Scope<GitPanelEvent>) -> impl IntoElem
             let message = signal(String::new());
             let staged = signal(props.staged.get_untracked());
             effect(move || staged.set(props.staged.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let send = move |k: u32| cx.emit(GitPanelEvent::Commit(k, message.get(), staged.get().iter().map(|x| x.to_string()).collect()));
             stack().variant(StackVariant::Column)
                 .child(

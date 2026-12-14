@@ -1,6 +1,6 @@
 //! 2389 PaymentHistoryEnergy: bill payments: the balance due, a key to pay it, and each payment with date, amount, method and status, to open. (compose df1b3680)
 
-use ely_base::{ButtonVariant, DataTableVariant, NumberDisplayVariant, StackVariant, button, data_table, number_display, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, NumberDisplayVariant, StackVariant, button, data_table, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn PaymentHistoryEnergy(props: PaymentHistoryEnergyProps, cx: Scope<PaymentH
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

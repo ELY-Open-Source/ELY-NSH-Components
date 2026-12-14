@@ -1,6 +1,6 @@
-//! 1084 InviteMembersDialog: inviting people by email with a role each, and a note of how many paid seats are left before the invites go out. (compose 293114a8)
+//! 1084 InviteMembersDialog: inviting people by email with a role each, and a note of how many paid seats are left before the invites go out. (compose 3f0af7ff)
 
-use ely_base::{InviteDialogEvent, InviteDialogVariant, StackVariant, invite_dialog, stack};
+use ely_nsh_base::{InviteDialogEvent, InviteDialogVariant, StackVariant, invite_dialog, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn InviteMembersDialog(props: InviteMembersDialogProps, cx: Scope<InviteMemb
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     invite_dialog().title(copy::IM_TITLE()).open(props.open).labels(split(copy::IM_WORDS()))

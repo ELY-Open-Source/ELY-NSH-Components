@@ -1,6 +1,6 @@
-//! 1313 FilterSection: the synth's filter: the type and response curve with cutoff and resonance, the envelope amount, and key tracking on or off. (compose b2360637)
+//! 1313 FilterSection: the synth's filter: the type and response curve with cutoff and resonance, the envelope amount, and key tracking on or off. (compose 39f40aa2)
 
-use ely_base::{FilterCurveEvent, FilterCurveVariant, Size, StackVariant, filter_curve, knob, stack, switch};
+use ely_nsh_base::{FilterCurveEvent, FilterCurveVariant, Size, StackVariant, filter_curve, knob, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -61,7 +61,7 @@ pub fn FilterSection(props: FilterSectionProps, cx: Scope<FilterSectionEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     filter_curve().label(copy::FS_CURVE()).types(props.types).value(props.kind).values(props.values).labels(split(copy::FS_WORDS())).size(Size::Small)

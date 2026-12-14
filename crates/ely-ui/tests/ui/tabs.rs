@@ -1,6 +1,6 @@
 //! 0166 Tabs: a press on a tab shows its panel; closing it falls back to the first.
 
-use ely_base::{tabs};
+use ely_nsh_base::{tabs};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 1369 FullscreenPlayer: the player filling the screen: the cover at full width, the track and artist, and the player with its wave and keys. (compose b2360637)
+//! 1369 FullscreenPlayer: the player filling the screen: the cover at full width, the track and artist, and the player with its wave and keys. (compose 39f40aa2)
 
-use ely_base::{AudioPlayerVariant, HeadingVariant, ImageVariant, StackVariant, audio_player, heading, image, stack};
+use ely_nsh_base::{AudioPlayerVariant, HeadingVariant, ImageVariant, StackVariant, audio_player, heading, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn FullscreenPlayer(props: FullscreenPlayerProps, cx: Scope<FullscreenPlayer
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     image().src(props.cover).alt(props.title).fallback(copy::FP_NO_COVER()).ratio(1.0).variant(ImageVariant::Bleed)

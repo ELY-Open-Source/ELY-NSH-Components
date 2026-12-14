@@ -1,6 +1,6 @@
-//! 0963 WordCloud: the words a class answers with: the prompt, each word as a tile sized by how many gave it, and a field to add one's own word. (compose 9e9aacf1)
+//! 0963 WordCloud: the words a class answers with: the prompt, each word as a tile sized by how many gave it, and a field to add one's own word. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, HeadingVariant, Size, StackVariant, TreemapVariant, button, heading, stack, text_field, treemap};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, Size, StackVariant, TreemapVariant, button, heading, stack, text_field, treemap};
 use nsh_core::prelude::*;
 
 use crate::copy;

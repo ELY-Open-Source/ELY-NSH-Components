@@ -1,6 +1,6 @@
 //! 1828 TravelDocuments: the trip's papers: passports, visas and tickets as files with their size and date, a warning when one runs out soon, and a key to add one. (compose f117ead0)
 
-use ely_base::{AlertVariant, ButtonVariant, FileListVariant, SpacerVariant, StackVariant, alert, button, file_list, spacer, stack};
+use ely_nsh_base::{AlertVariant, ButtonVariant, FileListVariant, SpacerVariant, StackVariant, alert, button, file_list, spacer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -60,7 +60,7 @@ pub fn TravelDocuments(props: TravelDocumentsProps, cx: Scope<TravelDocumentsEve
                     warn
                 )
                 .child(
-                    file_list().label(copy::TO_LABEL()).files(props.files).sizes(props.sizes).modified(props.modified).labels(ely_base::copy::parts_n(copy::TO_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_list().label(copy::TO_LABEL()).files(props.files).sizes(props.sizes).modified(props.modified).labels(ely_nsh_base::copy::parts_n(copy::TO_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { TravelDocumentsVariant::Table => FileListVariant::Table, TravelDocumentsVariant::Compact => FileListVariant::Compact }))
                         .on_open(move |i: &u32| cx.emit(TravelDocumentsEvent::Open(*i))).on_remove(move |i: &u32| cx.emit(TravelDocumentsEvent::Remove(*i)))
                 )

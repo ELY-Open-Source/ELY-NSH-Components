@@ -1,6 +1,6 @@
-//! 1179 PipelineRunList: recent pipeline runs: a filter by result, the run durations as a trace, and a table of runs with branch, result and duration. (compose e899d93e)
+//! 1179 PipelineRunList: recent pipeline runs: a filter by result, the run durations as a trace, and a table of runs with branch, result and duration. (compose 849b3d11)
 
-use ely_base::{DataTableVariant, Size, StackVariant, data_table, segmented_control, sparkline, stack};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, data_table, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,11 +52,11 @@ pub fn PipelineRunList(props: PipelineRunListProps, cx: Scope<PipelineRunListEve
         copy::track();
         untracked(|| {
             let show = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.states.with(|s| s.iter().enumerate().filter(|(_, x)| show.get() == 0 || **x + 1 == show.get()).map(|(i, _)| i).collect::<Vec<_>>());
             let rows = move || props.names.with(|n| props.branches.with(|b| props.states.with(|s| props.minutes.with(|m| keep().into_iter().map(|i| vec![
                 n.get(i).cloned().unwrap_or_default(), b.get(i).cloned().unwrap_or_default(),
-                SharedString::from(ely_base::copy::parts(copy::PL_STATES()).into_iter().nth(s.get(i).copied().unwrap_or(0).min(2) as usize).unwrap_or_default()),
+                SharedString::from(ely_nsh_base::copy::parts(copy::PL_STATES()).into_iter().nth(s.get(i).copied().unwrap_or(0).min(2) as usize).unwrap_or_default()),
                 SharedString::from(copy::PL_MINUTES().replace("{n}", &format!("{:.1}", m.get(i).copied().unwrap_or(0.0))))]).collect::<Vec<_>>()))));
             stack().variant(StackVariant::Column)
                 .child(

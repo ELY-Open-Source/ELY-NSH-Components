@@ -1,6 +1,6 @@
-//! 1311 SynthPanel: a synth's front panel: the patch name on a small screen, a knob per main control with its name, and a keyboard to play it. (compose b2360637)
+//! 1311 SynthPanel: a synth's front panel: the patch name on a small screen, a knob per main control with its name, and a keyboard to play it. (compose 39f40aa2)
 
-use ely_base::{KeyboardVariant, LcdReadoutVariant, SilkscreenLabelVariant, Size, StackVariant, keyboard, knob, lcd_readout, silkscreen_label, stack};
+use ely_nsh_base::{KeyboardVariant, LcdReadoutVariant, SilkscreenLabelVariant, Size, StackVariant, keyboard, knob, lcd_readout, silkscreen_label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SynthPanel(props: SynthPanelProps, cx: Scope<SynthPanelEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let knobs = dynamic(move || stack().variant(StackVariant::Row).children(props.controls.get().into_iter().enumerate().map(move |(i, c)| { let i = i as u32;
                 stack().variant(StackVariant::Column)
                     .child(knob().label(c.clone()).value(props.values.with(|v| v.get(i as usize).copied().unwrap_or(0.0))).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(SynthPanelEvent::Change(i, *v))))

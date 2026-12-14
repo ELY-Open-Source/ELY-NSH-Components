@@ -1,6 +1,6 @@
 //! 0751 StockAgingChart: generated from compose; renders and answers its checks.
 
-use ely_logistics::{stock_aging_chart};
+use ely_nsh_logistics::{stock_aging_chart};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(stock_aging_chart().warehouses(vec!["OSLO DC".into()]).bands(vec![vec![100.0], vec![40.0], vec![20.0], vec![12.0]])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(stock_aging_chart().warehouses(vec!["OSLO DC".into()]).bands(vec![vec![100.0], vec![40.0], vec![20.0], vec![12.0]])))
 }

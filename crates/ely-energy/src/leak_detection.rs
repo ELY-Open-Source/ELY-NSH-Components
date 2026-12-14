@@ -1,6 +1,6 @@
 //! 2402 LeakDetection: leak detection: an alarm with a key to send a patrol, the estimated leak site, and the line's mass balance over the last hours. (compose df1b3680)
 
-use ely_base::{AlertVariant, DescriptionListVariant, LineChartVariant, StackVariant, alert, description_list, line_chart, stack};
+use ely_nsh_base::{AlertVariant, DescriptionListVariant, LineChartVariant, StackVariant, alert, description_list, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn LeakDetection(props: LeakDetectionProps, cx: Scope<LeakDetectionEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     alert().title(copy::LD_TITLE()).body(copy::LD_BODY()).action(copy::LD_PATROL()).dismiss(copy::LD_DISMISS())

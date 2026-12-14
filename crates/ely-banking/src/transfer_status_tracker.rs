@@ -1,6 +1,6 @@
-//! 0509 TransferStatusTracker: a transfer on its way: its stop on a rail, a countdown to when it lands, a lamp while it moves and the reference to copy. (compose 49b3b462)
+//! 0509 TransferStatusTracker: a transfer on its way: its stop on a rail, a countdown to when it lands, a lamp while it moves and the reference to copy. (compose 4b766c6f)
 
-use ely_base::{CopyButtonVariant, CountdownVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, StepIndicatorVariant, TextVariant, copy_button, countdown, led_indicator, panel, stack, step_indicator, text};
+use ely_nsh_base::{CopyButtonVariant, CountdownVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, StepIndicatorVariant, TextVariant, copy_button, countdown, led_indicator, panel, stack, step_indicator, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn TransferStatusTracker(props: TransferStatusTrackerProps) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::TS_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     step_indicator().items(split(copy::TS_STOPS())).value(props.value).step_label(copy::TS_STEP()).complete(copy::TS_DONE()).current(copy::TS_NOW()).upcoming(copy::TS_NEXT())

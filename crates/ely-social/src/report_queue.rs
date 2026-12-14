@@ -1,6 +1,6 @@
 //! 1908 ReportQueue: the reports waiting for a moderator: open or closed ones in a table of what, why, who reported it and when, and keep and remove keys for the row chosen. (compose 514165b9)
 
-use ely_base::{ButtonVariant, CaptionVariant, DataTableVariant, Size, StackVariant, button, caption, data_table, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, DataTableVariant, Size, StackVariant, button, caption, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ReportQueue(props: ReportQueueProps, cx: Scope<ReportQueueEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(None::<u32>);
             let verdict = dynamic(move || match picked.get() {
               Some(i) => stack().variant(StackVariant::Row)

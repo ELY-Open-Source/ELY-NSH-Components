@@ -1,6 +1,6 @@
 //! 2296 LabSampleEntry: generated from compose; renders and answers its checks.
 
-use ely_industry::{LabSampleEntryEvent, lab_sample_entry};
+use ely_nsh_industry::{LabSampleEntryEvent, lab_sample_entry};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_industry::copy::register();
-    ely_base::copy::set("industry", copy_overrides()).unwrap();
+    ely_nsh_industry::copy::register();
+    ely_nsh_base::copy::set("industry", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(lab_sample_entry().point("Reactor R-2 outlet").on_save(move |e: &LabSampleEntryEvent| { let LabSampleEntryEvent::Save(_, p, _) = e; said.set(format!("save {p}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_industry::copy::register(); ely_base::copy::set("industry", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_industry::copy::register(); ely_nsh_base::copy::set("industry", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(lab_sample_entry().point("Reactor R-2 outlet").on_save(move |e: &LabSampleEntryEvent| { let LabSampleEntryEvent::Save(_, p, _) = e; said.set(format!("save {p}").into()) }))))
 }

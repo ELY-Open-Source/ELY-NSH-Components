@@ -1,6 +1,6 @@
-//! 0939 NoteTaking: a learner's notes on a lesson: a Markdown editor with edit and preview, tags that file the note, the lesson it hangs on, and a key that saves it. (compose 9e9aacf1)
+//! 0939 NoteTaking: a learner's notes on a lesson: a Markdown editor with edit and preview, tags that file the note, the lesson it hangs on, and a key that saves it. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, CaptionVariant, MarkdownEditorVariant, Size, StackVariant, TagInputVariant, button, caption, markdown_editor, stack, tag_input};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, MarkdownEditorVariant, Size, StackVariant, TagInputVariant, button, caption, markdown_editor, stack, tag_input};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn NoteTaking(props: NoteTakingProps, cx: Scope<NoteTakingEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let note = signal(String::new());
             effect(move || note.set(props.value.get().to_string()));
             stack().variant(StackVariant::Column)

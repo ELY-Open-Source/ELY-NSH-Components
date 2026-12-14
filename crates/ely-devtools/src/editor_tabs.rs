@@ -1,6 +1,6 @@
-//! 1254 EditorTabs: the files open in an editor: a tab per file with a dot on unsaved ones, the shown file's text, and a line counting unsaved files. (compose e899d93e)
+//! 1254 EditorTabs: the files open in an editor: a tab per file with a dot on unsaved ones, the shown file's text, and a line counting unsaved files. (compose 849b3d11)
 
-use ely_base::{StackVariant, TabbedDocumentVariant, TextVariant, stack, tabbed_document, text};
+use ely_nsh_base::{StackVariant, TabbedDocumentVariant, TextVariant, stack, tabbed_document, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn EditorTabs(props: EditorTabsProps, cx: Scope<EditorTabsEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     tabbed_document().label(copy::ET_LABEL()).names(props.names).bodies(props.bodies).edited(props.edited).labels(split(copy::ET_WORDS()))

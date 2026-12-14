@@ -1,6 +1,6 @@
 //! 1837 TravelInsurance: the trip's insurance: the policy and dates on an ink card, what is covered up to what in a table, a key to claim, and where to get help. (compose f117ead0)
 
-use ely_base::{CalloutVariant, CardVariant, DataTableVariant, callout, card, data_table};
+use ely_nsh_base::{CalloutVariant, CardVariant, DataTableVariant, callout, card, data_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn TravelInsurance(props: TravelInsuranceProps, cx: Scope<TravelInsuranceEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.policy).body(props.valid).action(copy::IN_CLAIM()).variant(CardVariant::Ink)
                 .on_action(move || cx.emit(TravelInsuranceEvent::Claim))
                 .child(

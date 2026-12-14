@@ -1,6 +1,6 @@
-//! 2627 PiiRedaction: hiding personal data: the kinds of data to hide, how many were found, and the text before and after side by side. (compose 1f3dca38)
+//! 2627 PiiRedaction: hiding personal data: the kinds of data to hide, how many were found, and the text before and after side by side. (compose 56501100)
 
-use ely_base::{CounterVariant, Size, SplitPaneVariant, StackVariant, chip_select, counter, split_pane, stack};
+use ely_nsh_base::{CounterVariant, Size, SplitPaneVariant, StackVariant, chip_select, counter, split_pane, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PiiRedaction(props: PiiRedactionProps, cx: Scope<PiiRedactionEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let masked = move || props.found.with(|f| f.iter().fold(props.text.get().to_string(), |t, x| t.replace(x.as_str(), &copy::PI_MASK())));
             stack().variant(StackVariant::Column)
                 .child(

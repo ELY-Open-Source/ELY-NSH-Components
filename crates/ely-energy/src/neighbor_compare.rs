@@ -1,6 +1,6 @@
 //! 2393 NeighborCompare: against the neighbours: a lamp while this home uses more than average, its use against average and efficient homes, and use month by month. (compose df1b3680)
 
-use ely_base::{BarChartVariant, DescriptionListVariant, HeadingVariant, LedIndicatorVariant, StackVariant, bar_chart, description_list, heading, led_indicator, stack};
+use ely_nsh_base::{BarChartVariant, DescriptionListVariant, HeadingVariant, LedIndicatorVariant, StackVariant, bar_chart, description_list, heading, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn NeighborCompare(props: NeighborCompareProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::NC_TITLE()).variant(HeadingVariant::Section)

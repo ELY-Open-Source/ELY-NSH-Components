@@ -1,6 +1,6 @@
 //! 2416 DocumentUploadGov: the documents a case needs: each needed paper marked received or missing with a bar for how many are in, a drop area for scans, and the files sent so far. (compose 13cd6e1b)
 
-use ely_base::{DropzoneVariant, FileListVariant, ProgressBarVariant, Size, StackVariant, dropzone, file_list, list, progress_bar, stack};
+use ely_nsh_base::{DropzoneVariant, FileListVariant, ProgressBarVariant, Size, StackVariant, dropzone, file_list, list, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn DocumentUploadGov(props: DocumentUploadGovProps, cx: Scope<DocumentUpload
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let states = move || props.needed.with(|n| (0..n.len()).map(|i| SharedString::from(if props.received.with(|r| r.contains(&(i as u32))) { copy::DU_IN() } else { copy::DU_MISSING() })).collect::<Vec<_>>());
             let share = move || { let n = props.needed.with(|n| n.len()).max(1) as f64; props.received.with(|r| r.len()) as f64 / n * 100.0 };
             stack().variant(StackVariant::Column)
@@ -68,7 +68,7 @@ pub fn DocumentUploadGov(props: DocumentUploadGovProps, cx: Scope<DocumentUpload
                         .on_drop(move |f: &Vec<SharedString>| cx.emit(DocumentUploadGovEvent::Add(f.iter().map(|x| x.to_string()).collect())))
                 )
                 .child(
-                    file_list().label(copy::DU_SENT()).files(props.files).sizes(props.sizes).labels(ely_base::copy::parts_n(copy::DU_FILE_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
+                    file_list().label(copy::DU_SENT()).files(props.files).sizes(props.sizes).labels(ely_nsh_base::copy::parts_n(copy::DU_FILE_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
                         .on_remove(move |i: &u32| cx.emit(DocumentUploadGovEvent::Remove(*i)))
                 )
         })

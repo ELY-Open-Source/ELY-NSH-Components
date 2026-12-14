@@ -1,6 +1,6 @@
 //! 0794 VehicleInspection: the walk-round check of a vehicle: each part marked pass or defect, the defects counted and called out, notes, submitted with a key. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, CalloutVariant, PanelVariant, SegmentedControlVariant, Size, StackVariant, TextAreaVariant, button, callout, panel, segmented_control, stack, text_area};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, PanelVariant, SegmentedControlVariant, Size, StackVariant, TextAreaVariant, button, callout, panel, segmented_control, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn VehicleInspection(props: VehicleInspectionProps, cx: Scope<VehicleInspect
         untracked(|| {
             let marks = signal(Vec::<u32>::new());
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let defects = move || marks.with(|m| m.iter().enumerate().filter(|(_, x)| **x == 1).map(|(i, _)| i as u32).collect::<Vec<_>>());
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.parts.get().into_iter().enumerate().map(|(i, part)|
                 segmented_control().label(part).items(split(copy::VI_MARKS())).value(marks.with(|m| m.get(i).copied().unwrap_or_default())).size(Size::Small)

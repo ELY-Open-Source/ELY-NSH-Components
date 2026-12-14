@@ -1,6 +1,6 @@
-//! 1144 NpsSurvey: how likely a user is to recommend the product: a 0 to 10 scale, then a follow-up question that fits the score given, sent or dismissed. (compose 293114a8)
+//! 1144 NpsSurvey: how likely a user is to recommend the product: a 0 to 10 scale, then a follow-up question that fits the score given, sent or dismissed. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, Size, StackVariant, StatCardVariant, SurveyQuestionVariant, button, stack, stat_card, survey_question, text_area};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, StatCardVariant, SurveyQuestionVariant, button, stack, stat_card, survey_question, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,9 +44,9 @@ pub fn NpsSurvey(props: NpsSurveyProps, cx: Scope<NpsSurveyEvent>) -> impl IntoE
         untracked(|| {
             let score = signal(None::<u32>);
             let reason = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let follow = dynamic(move || match score.get() { None => stack().variant(StackVariant::Column).into_element(), Some(s) => stack().variant(StackVariant::Column)
-                .child(text_area().label(SharedString::from(ely_base::copy::parts(copy::NP_FOLLOW()).into_iter().nth(if s <= 6 { 0 } else if s <= 8 { 1 } else { 2 }).unwrap_or_default())).max(500).value(reason.get()).on_change(move |v: &String| reason.set(v.clone())))
+                .child(text_area().label(SharedString::from(ely_nsh_base::copy::parts(copy::NP_FOLLOW()).into_iter().nth(if s <= 6 { 0 } else if s <= 8 { 1 } else { 2 }).unwrap_or_default())).max(500).value(reason.get()).on_change(move |v: &String| reason.set(v.clone())))
                 .child(button().label(copy::NP_SEND()).variant(ButtonVariant::Primary).on_press(move || cx.emit(NpsSurveyEvent::Submit(s, reason.get()))))
                 .into_element() });
             stack().variant(StackVariant::Column)

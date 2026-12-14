@@ -1,6 +1,6 @@
 //! 1569 WaterUsage: the water used this week against last, day by day, under the week's total. (compose 7fde77d6)
 
-use ely_base::{BarChartVariant, NumberDisplayVariant, StackVariant, bar_chart, number_display, stack};
+use ely_nsh_base::{BarChartVariant, NumberDisplayVariant, StackVariant, bar_chart, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn WaterUsage(props: WaterUsageProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     number_display().label(copy::WU_TOTAL()).value(props.total).decimals(0).unit(copy::WU_UNIT()).variant(NumberDisplayVariant::Plain)

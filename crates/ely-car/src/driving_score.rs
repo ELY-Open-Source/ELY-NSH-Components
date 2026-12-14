@@ -1,6 +1,6 @@
-//! 1722 DrivingScore: the driving score as a ring, and a radar of how smooth the acceleration, braking, cornering and speed were. (compose 4ee7e6ac)
+//! 1722 DrivingScore: the driving score as a ring, and a radar of how smooth the acceleration, braking, cornering and speed were. (compose eaaaed5c)
 
-use ely_base::{ProgressRingVariant, RadarChartVariant, Size, StackVariant, progress_ring, radar_chart, stack};
+use ely_nsh_base::{ProgressRingVariant, RadarChartVariant, Size, StackVariant, progress_ring, radar_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn DrivingScore(props: DrivingScoreProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     progress_ring().label(copy::DV_SCORE()).value(props.score).format(copy::DV_READ()).variant(ProgressRingVariant::Segments).size(Size::Large)

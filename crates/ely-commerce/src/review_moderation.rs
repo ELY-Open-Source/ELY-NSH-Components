@@ -1,6 +1,6 @@
-//! 0697 ReviewModeration: reviews waiting for a decision, the flagged ones first when asked, each with its author, stars and text and keys to publish or reject it. (compose 797630f8)
+//! 0697 ReviewModeration: reviews waiting for a decision, the flagged ones first when asked, each with its author, stars and text and keys to publish or reject it. (compose bb3b4726)
 
-use ely_base::{CardVariant, EmptyStateVariant, Size, StackVariant, button_group, card, empty_state, stack, toggle_chip};
+use ely_nsh_base::{CardVariant, EmptyStateVariant, Size, StackVariant, button_group, card, empty_state, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ReviewModeration(props: ReviewModerationProps, cx: Scope<ReviewModeration
         untracked(|| {
             let only = signal(false);
             let gone = signal(Vec::<u32>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let queue = dynamic(move || {
                 let flagged = props.flagged.get();
                 let left = props.authors.get().into_iter().enumerate().filter(|(i, _)| !gone.with(|g| g.contains(&(*i as u32))) && (!only.get() || flagged.contains(&(*i as u32)))).collect::<Vec<_>>();

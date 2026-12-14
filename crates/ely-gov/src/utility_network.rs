@@ -1,6 +1,6 @@
 //! 2448 UtilityNetwork: the underground utility network: the open leak count in a badge, and the networks broken down into their lines with size, depth and state. (compose 13cd6e1b)
 
-use ely_base::{BadgeVariant, PanelVariant, TreeTableVariant, badge, panel, tree_table};
+use ely_nsh_base::{BadgeVariant, PanelVariant, TreeTableVariant, badge, panel, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn UtilityNetwork(props: UtilityNetworkProps, cx: Scope<UtilityNetworkEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::UN_TITLE()).meta(copy::UN_META()).variant(PanelVariant::Ruled)
                 .child(
                     badge().label(Prop::bind(move || SharedString::from(copy::UN_LEAKS().replace("{n}", &props.leaks.get().to_string()))))

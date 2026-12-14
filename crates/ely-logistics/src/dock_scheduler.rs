@@ -1,6 +1,6 @@
 //! 0735 DockScheduler: dock bookings for the week on a calendar, a door picked on a menu narrowing it, and a key to book a new slot. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, StackVariant, WeekViewVariant, button, dropdown_menu, stack, week_view};
+use ely_nsh_base::{ButtonVariant, StackVariant, WeekViewVariant, button, dropdown_menu, stack, week_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn DockScheduler(props: DockSchedulerProps, cx: Scope<DockSchedulerEvent>) -
         copy::track();
         untracked(|| {
             let door = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || { let d = props.doors.with(|d| d.get(door.get() as usize).cloned().unwrap_or_default());
                 props.bookings.with(|b| b.iter().enumerate().filter(|(_, r)| r.get(4) == Some(&d)).map(|(i, _)| i).collect::<Vec<_>>()) };
             stack().variant(StackVariant::Column)

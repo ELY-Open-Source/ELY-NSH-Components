@@ -1,6 +1,6 @@
-//! 0946 InteractiveSimulation: a thrown ball to experiment with: sliders for launch angle and speed, the path it takes drawn as it changes, and its range, height and flight time read out. (compose 9e9aacf1)
+//! 0946 InteractiveSimulation: a thrown ball to experiment with: sliders for launch angle and speed, the path it takes drawn as it changes, and its range, height and flight time read out. (compose 0ca0a536)
 
-use ely_base::{KpiStripVariant, LineChartVariant, NumberRange, SliderVariant, StackVariant, kpi_strip, line_chart, slider, stack};
+use ely_nsh_base::{KpiStripVariant, LineChartVariant, NumberRange, SliderVariant, StackVariant, kpi_strip, line_chart, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn InteractiveSimulation(props: InteractiveSimulationProps, cx: Scope<Intera
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let angle = signal(45.0f64);
             let speed = signal(20.0f64);
             effect(move || angle.set(props.angle.get()));

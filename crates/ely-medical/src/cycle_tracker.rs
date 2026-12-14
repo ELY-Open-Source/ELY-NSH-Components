@@ -1,6 +1,6 @@
 //! 0922 CycleTracker: a menstrual cycle: the day of the cycle in cells, the phase it falls in from period to luteal, today's symptoms picked as chips, and a key to log them. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, ChipSelectVariant, CounterVariant, PanelVariant, StepIndicatorVariant, button, chip_select, counter, panel, step_indicator};
+use ely_nsh_base::{ButtonVariant, ChipSelectVariant, CounterVariant, PanelVariant, StepIndicatorVariant, button, chip_select, counter, panel, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CycleTracker(props: CycleTrackerProps, cx: Scope<CycleTrackerEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(Vec::<String>::new());
             let phase = move || { let (d, c) = (props.day.get(), props.cycle.get()); if d <= props.period.get() { 0 } else if d + 16 < c { 1 } else if d + 12 <= c { 2 } else { 3 } };
             panel().title(copy::CY_TITLE()).meta(Prop::bind(move || SharedString::from(copy::CY_LENGTH().replace("{n}", &props.cycle.get().to_string())))).variant(PanelVariant::Ruled)

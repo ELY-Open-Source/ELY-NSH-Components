@@ -1,6 +1,6 @@
-//! 0543 ChargebackCase: a chargeback against a merchant: its status and a countdown to the reply deadline, what happened on a ledger, the evidence filed, a reply sent. (compose 49b3b462)
+//! 0543 ChargebackCase: a chargeback against a merchant: its status and a countdown to the reply deadline, what happened on a ledger, the evidence filed, a reply sent. (compose 4b766c6f)
 
-use ely_base::{BadgeVariant, ButtonVariant, CountdownVariant, FileListVariant, PanelVariant, Size, StackVariant, TimelineVariant, badge, button, countdown, file_list, panel, stack, timeline};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, CountdownVariant, FileListVariant, PanelVariant, Size, StackVariant, TimelineVariant, badge, button, countdown, file_list, panel, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ChargebackCase(props: ChargebackCaseProps, cx: Scope<ChargebackCaseEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::CH_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Row)
@@ -70,7 +70,7 @@ pub fn ChargebackCase(props: ChargebackCaseProps, cx: Scope<ChargebackCaseEvent>
                         .variant(Prop::bind(move || match props.variant.get() { ChargebackCaseVariant::Ledger => TimelineVariant::Ledger, ChargebackCaseVariant::Rail => TimelineVariant::Rail }))
                 )
                 .child(
-                    file_list().label(copy::CH_EVIDENCE()).files(props.files).labels(ely_base::copy::parts_n(copy::CH_FILES(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
+                    file_list().label(copy::CH_EVIDENCE()).files(props.files).labels(ely_nsh_base::copy::parts_n(copy::CH_FILES(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
                         .on_open(move |i: &u32| cx.emit(ChargebackCaseEvent::Open(*i)))
                 )
                 .child(

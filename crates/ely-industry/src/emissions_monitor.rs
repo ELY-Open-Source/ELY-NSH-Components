@@ -1,6 +1,6 @@
 //! 2285 EmissionsMonitor: the stack emissions monitor: a pollutant over the day against its permit limit, the share of the year's permit used, and a warning when a reading crosses the limit. (compose 0b56c0d9)
 
-use ely_base::{CalloutVariant, HeadingVariant, LineChartVariant, ProgressBarVariant, StackVariant, callout, heading, line_chart, progress_bar, stack};
+use ely_nsh_base::{CalloutVariant, HeadingVariant, LineChartVariant, ProgressBarVariant, StackVariant, callout, heading, line_chart, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn EmissionsMonitor(props: EmissionsMonitorProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.pollutant).variant(HeadingVariant::Section)

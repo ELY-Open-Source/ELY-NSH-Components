@@ -1,6 +1,6 @@
-//! 0452 CounterpartyRiskCard: a counterparty: its credit on a gauge, exposure against limit and collateral listed, its CDS spread over a month. (compose 86876393)
+//! 0452 CounterpartyRiskCard: a counterparty: its credit on a gauge, exposure against limit and collateral listed, its CDS spread over a month. (compose b5d59089)
 
-use ely_base::{CardVariant, DescriptionListVariant, GaugeChartVariant, Size, StackVariant, card, description_list, gauge_chart, sparkline, stack};
+use ely_nsh_base::{CardVariant, DescriptionListVariant, GaugeChartVariant, Size, StackVariant, card, description_list, gauge_chart, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,10 +46,10 @@ pub fn CounterpartyRiskCard(props: CounterpartyRiskCardProps) -> impl IntoElemen
                 .child(
                     stack().variant(StackVariant::Row)
                         .child(
-                            gauge_chart().label(copy::CR_SCORE()).value(props.score).max(100.0).unit(copy::CR_UNIT()).marks(ely_base::copy::parts(copy::CR_MARKS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(GaugeChartVariant::Arc).size(Size::Small)
+                            gauge_chart().label(copy::CR_SCORE()).value(props.score).max(100.0).unit(copy::CR_UNIT()).marks(ely_nsh_base::copy::parts(copy::CR_MARKS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(GaugeChartVariant::Arc).size(Size::Small)
                         )
                         .child(
-                            description_list().title(copy::CR_TERMS()).terms(ely_base::copy::parts(copy::CR_TERM_NAMES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).details(props.terms).variant(DescriptionListVariant::Rows)
+                            description_list().title(copy::CR_TERMS()).terms(ely_nsh_base::copy::parts(copy::CR_TERM_NAMES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).details(props.terms).variant(DescriptionListVariant::Rows)
                         )
                 )
                 .child(

@@ -1,6 +1,6 @@
 //! 2255 CertificateOfAnalysis: a certificate of analysis: the product and lot, each test with its specification and result, a code to verify it, and a key to download it. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, DataTableVariant, HeadingVariant, QrCodeVariant, Size, StackVariant, button, data_table, heading, qr_code, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, HeadingVariant, QrCodeVariant, Size, StackVariant, button, data_table, heading, qr_code, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn CertificateOfAnalysis(props: CertificateOfAnalysisProps, cx: Scope<Certif
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.product).index(Prop::bind(move || SharedString::from(copy::CF_LOT().replace("{lot}", &props.lot.get())))).variant(HeadingVariant::Title)

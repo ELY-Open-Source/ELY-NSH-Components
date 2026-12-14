@@ -1,6 +1,6 @@
 //! 0179 AppSwitcher: the key opens the apps; choosing another reports it.
 
-use ely_base::{app_switcher};
+use ely_nsh_base::{app_switcher};
 use nsh_core::prelude::*;
 
 use crate::start;

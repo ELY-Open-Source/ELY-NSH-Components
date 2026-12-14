@@ -1,6 +1,6 @@
 //! 0758 InventoryValuation: what the stock is worth under the costing method picked on a segment: the total big, each category's share as tiles, and the figures by category in a table. (compose ad5a89da)
 
-use ely_base::{DataTableVariant, Size, StackVariant, TreemapVariant, data_table, number_display, segmented_control, stack, treemap};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, TreemapVariant, data_table, number_display, segmented_control, stack, treemap};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn InventoryValuation(props: InventoryValuationProps, cx: Scope<InventoryVal
         copy::track();
         untracked(|| {
             let method = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let now = move || props.values.with(|v| v.iter().map(|r| r.get(method.get() as usize).copied().unwrap_or_default()).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

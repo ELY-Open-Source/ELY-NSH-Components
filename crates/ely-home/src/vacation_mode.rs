@@ -1,6 +1,6 @@
 //! 1591 VacationMode: vacation mode: a power key, the dates away, and what the home does meanwhile. (compose 7fde77d6)
 
-use ely_base::{CheckboxGroupVariant, DatePickerVariant, Size, StackVariant, checkbox_group, date_picker, power_toggle, stack};
+use ely_nsh_base::{CheckboxGroupVariant, DatePickerVariant, Size, StackVariant, checkbox_group, date_picker, power_toggle, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn VacationMode(props: VacationModeProps, cx: Scope<VacationModeEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     power_toggle().label(copy::VM_LABEL()).on(copy::VM_ON()).off(copy::VM_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(VacationModeEvent::Change(*v)))

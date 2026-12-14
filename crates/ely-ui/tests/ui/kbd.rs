@@ -1,6 +1,6 @@
 //! 0065 Kbd: each legend shows on its cap; screen readers hear the legends and the action.
 
-use ely_base::kbd;
+use ely_nsh_base::kbd;
 use nsh_core::prelude::*;
 
 use crate::start;

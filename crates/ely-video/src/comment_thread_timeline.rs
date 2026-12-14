@@ -1,6 +1,6 @@
 //! 1466 CommentThreadTimeline: comments along the cut: a rail with a mark at each comment, and the thread of the one chosen with reply and resolve. (compose dd463052)
 
-use ely_base::{CommentThreadVariant, ScrubberVariant, StackVariant, comment_thread, scrubber, stack};
+use ely_nsh_base::{CommentThreadVariant, ScrubberVariant, StackVariant, comment_thread, scrubber, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn CommentThreadTimeline(props: CommentThreadTimelineProps, cx: Scope<Commen
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     scrubber().label(copy::CO_RAIL()).duration(props.duration).marks(props.marks).buffer_label(copy::CO_LOADED()).variant(ScrubberVariant::Chapters).on_seek(move |s: &f64| cx.emit(CommentThreadTimelineEvent::Seek(*s)))

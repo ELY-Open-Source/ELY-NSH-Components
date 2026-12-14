@@ -1,6 +1,6 @@
 //! 0917 WeightTrend: body weight over weeks: the latest weight and the change since the first week, the trend against the goal, and today's weight logged. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, LineChartVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, line_chart, number_display, number_field, stack};
+use ely_nsh_base::{ButtonVariant, LineChartVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, line_chart, number_display, number_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn WeightTrend(props: WeightTrendProps, cx: Scope<WeightTrendEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let last = move || props.weights.with(|w| w.last().copied().unwrap_or(0.0));
             let today = signal(0.0f64);
             effect(move || today.set(last()));

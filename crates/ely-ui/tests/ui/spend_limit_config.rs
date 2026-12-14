@@ -1,6 +1,6 @@
 //! 1117 SpendLimitConfig: generated from compose; renders and answers its checks.
 
-use ely_saas::{spend_limit_config};
+use ely_nsh_saas::{spend_limit_config};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(spend_limit_config().spent(250.0).max(5000.0).currency("USD").on_save(move |e: &ely_saas::SpendLimitConfigEvent| { let ely_saas::SpendLimitConfigEvent::Save(_, _, a) = e; said.set(format!("save {a}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(spend_limit_config().spent(250.0).max(5000.0).currency("USD").on_save(move |e: &ely_nsh_saas::SpendLimitConfigEvent| { let ely_nsh_saas::SpendLimitConfigEvent::Save(_, _, a) = e; said.set(format!("save {a}").into()) }))))
 }
 
 #[test]
@@ -27,17 +27,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(spend_limit_config().spent(250.0).max(5000.0).currency("USD").on_save(move |e: &ely_saas::SpendLimitConfigEvent| { let ely_saas::SpendLimitConfigEvent::Save(_, _, a) = e; said.set(format!("save {a}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(spend_limit_config().spent(250.0).max(5000.0).currency("USD").on_save(move |e: &ely_nsh_saas::SpendLimitConfigEvent| { let ely_nsh_saas::SpendLimitConfigEvent::Save(_, _, a) = e; said.set(format!("save {a}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(spend_limit_config().spent(250.0).max(5000.0).currency("USD").on_save(move |e: &ely_saas::SpendLimitConfigEvent| { let ely_saas::SpendLimitConfigEvent::Save(_, _, a) = e; said.set(format!("save {a}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(spend_limit_config().spent(250.0).max(5000.0).currency("USD").on_save(move |e: &ely_nsh_saas::SpendLimitConfigEvent| { let ely_nsh_saas::SpendLimitConfigEvent::Save(_, _, a) = e; said.set(format!("save {a}").into()) }))))
 }
 
 #[test]

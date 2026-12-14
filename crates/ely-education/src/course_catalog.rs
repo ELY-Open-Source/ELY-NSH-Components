@@ -1,6 +1,6 @@
-//! 0932 CourseCatalog: every course on offer: a search over titles, topic chips that narrow the shelf, the count found, and the matching courses as cards that open their page. (compose 9e9aacf1)
+//! 0932 CourseCatalog: every course on offer: a search over titles, topic chips that narrow the shelf, the count found, and the matching courses as cards that open their page. (compose 0ca0a536)
 
-use ely_base::{BadgeVariant, CardGridVariant, Size, StackVariant, badge, card_grid, chip_select, search_field, stack};
+use ely_nsh_base::{BadgeVariant, CardGridVariant, Size, StackVariant, badge, card_grid, chip_select, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

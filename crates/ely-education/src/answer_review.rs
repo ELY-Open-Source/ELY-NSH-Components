@@ -1,6 +1,6 @@
-//! 0981 AnswerReview: going back over a marked test: each question with the learner's answer, the right one and the mark in a table; the row chosen shows why the answer is right. (compose 9e9aacf1)
+//! 0981 AnswerReview: going back over a marked test: each question with the learner's answer, the right one and the mark in a table; the row chosen shows why the answer is right. (compose 0ca0a536)
 
-use ely_base::{CalloutVariant, DataTableVariant, StackVariant, callout, data_table, stack};
+use ely_nsh_base::{CalloutVariant, DataTableVariant, StackVariant, callout, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn AnswerReview(props: AnswerReviewProps, cx: Scope<AnswerReviewEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(None::<u32>);
             stack().variant(StackVariant::Column)
                 .child(

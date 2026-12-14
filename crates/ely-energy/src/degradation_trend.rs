@@ -1,6 +1,6 @@
 //! 2331 DegradationTrend: module degradation: the yearly rate, a note once capacity falls below the warranty, and capacity against the warranty line by year. (compose df1b3680)
 
-use ely_base::{CalloutVariant, LineChartVariant, NumberDisplayVariant, StackVariant, callout, line_chart, number_display, stack};
+use ely_nsh_base::{CalloutVariant, LineChartVariant, NumberDisplayVariant, StackVariant, callout, line_chart, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn DegradationTrend(props: DegradationTrendProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let below = move || props.measured.with(|m| m.iter().zip(props.warranty.get()).any(|(a, w)| *a < w));
             let note = dynamic(move || if below() { callout().title(copy::DG_BELOW()).body(copy::DG_BELOW_BODY()).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
             stack().variant(StackVariant::Column)

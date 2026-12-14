@@ -1,6 +1,6 @@
 //! 0789 CustomerContactBar: reaching the recipient from the road: their face and name, when they were last reached, and keys to call, text or ask the depot to. (compose ad5a89da)
 
-use ely_base::{AvatarVariant, ButtonGroupVariant, RelativeTimeVariant, Size, StackVariant, TextVariant, avatar, button_group, relative_time, stack, text};
+use ely_nsh_base::{AvatarVariant, ButtonGroupVariant, RelativeTimeVariant, Size, StackVariant, TextVariant, avatar, button_group, relative_time, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CustomerContactBar(props: CustomerContactBarProps, cx: Scope<CustomerCont
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let when = dynamic(move || if props.last.get() == 0.0 { text().text(copy::CB_NEVER()).variant(TextVariant::Muted).into_element() } else {
                 relative_time().time(props.last.get()).label(copy::CB_LAST()).units(split(copy::CB_UNITS())).variant(RelativeTimeVariant::Inline).into_element() });
             stack().variant(StackVariant::Row)

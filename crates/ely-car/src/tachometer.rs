@@ -1,6 +1,6 @@
-//! 1616 Tachometer: the engine speed on a needle gauge in thousands, with shift lamps that fill toward the redline. (compose 4ee7e6ac)
+//! 1616 Tachometer: the engine speed on a needle gauge in thousands, with shift lamps that fill toward the redline. (compose eaaaed5c)
 
-use ely_base::{AnalogGaugeVariant, LedBarVariant, Size, StackVariant, analog_gauge, led_bar, stack};
+use ely_nsh_base::{AnalogGaugeVariant, LedBarVariant, Size, StackVariant, analog_gauge, led_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn Tachometer(props: TachometerProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     analog_gauge().label(copy::TC_LABEL()).value(Prop::bind(move || props.rpm.get() / 1000.0)).min(0.0).max(Prop::bind(move || (props.redline.get() / 1000.0).ceil() + 1.0)).labels(split(copy::TC_WORDS())).size(Size::Large)

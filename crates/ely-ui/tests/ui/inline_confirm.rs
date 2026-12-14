@@ -1,6 +1,6 @@
 //! 0197 InlineConfirm: the key turns into its question; confirm shows the done line.
 
-use ely_base::{inline_confirm};
+use ely_nsh_base::{inline_confirm};
 use nsh_core::prelude::*;
 
 use crate::start;

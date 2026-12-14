@@ -1,6 +1,6 @@
-//! 0517 VirtualCardGenerator: a virtual card made to order: single-use, merchant-locked or recurring, a spending cap and expiry; the new number shows once made. (compose 49b3b462)
+//! 0517 VirtualCardGenerator: a virtual card made to order: single-use, merchant-locked or recurring, a spending cap and expiry; the new number shows once made. (compose 4b766c6f)
 
-use ely_base::{CalloutVariant, LoadingButtonVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, Size, StackVariant, callout, date_picker, loading_button, number_field, radio_group, stack};
+use ely_nsh_base::{CalloutVariant, LoadingButtonVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, Size, StackVariant, callout, date_picker, loading_button, number_field, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn VirtualCardGenerator(props: VirtualCardGeneratorProps, cx: Scope<VirtualC
             let cap = signal(100.0f64);
             let expiry = signal(String::new());
             let made = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let result = dynamic(move || if made.get() {
                 callout().title(copy::VG_MADE()).body(copy::VG_MADE_BODY()).variant(CalloutVariant::Note).into_element()
             } else { stack().variant(StackVariant::Plain).into_element() });

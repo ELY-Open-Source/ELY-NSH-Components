@@ -1,6 +1,6 @@
 //! 0256 MarkdownEditor: the preview key shows the rendered text; the count follows the words.
 
-use ely_base::{MarkdownEditorVariant, markdown_editor};
+use ely_nsh_base::{MarkdownEditorVariant, markdown_editor};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 0532 CheckoutPaymentSheet: the checkout sheet: the order's subtotal, tax and total, the method picked as cards, paid with a key that shows it is working. (compose 49b3b462)
+//! 0532 CheckoutPaymentSheet: the checkout sheet: the order's subtotal, tax and total, the method picked as cards, paid with a key that shows it is working. (compose 4b766c6f)
 
-use ely_base::{DescriptionListVariant, DrawerVariant, LoadingButtonVariant, RadioGroupVariant, Size, description_list, drawer, loading_button, radio_group};
+use ely_nsh_base::{DescriptionListVariant, DrawerVariant, LoadingButtonVariant, RadioGroupVariant, Size, description_list, drawer, loading_button, radio_group};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn CheckoutPaymentSheet(props: CheckoutPaymentSheetProps, cx: Scope<Checkout
         untracked(|| {
             let method = signal(0u32);
             let busy = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             drawer().open(props.open).title(copy::CK_TITLE()).close(copy::CK_CLOSE()).grabber(copy::CK_GRAB())
                 .variant(Prop::bind(move || match props.variant.get() { CheckoutPaymentSheetVariant::Bottom => DrawerVariant::Bottom, CheckoutPaymentSheetVariant::Right => DrawerVariant::Right }))
                 .on_close(move || cx.emit(CheckoutPaymentSheetEvent::Close))

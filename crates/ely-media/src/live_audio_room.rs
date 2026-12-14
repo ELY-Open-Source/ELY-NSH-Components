@@ -1,6 +1,6 @@
 //! 2008 LiveAudioRoom: a live talk room: its topic with a live badge, the speakers with their status, the listeners stacked with a count, a raise-hand key and a leave key. (compose 91068e5b)
 
-use ely_base::{AvatarGroupVariant, BadgeVariant, ButtonVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, avatar_group, badge, button, heading, presence_avatars, stack, toggle_button};
+use ely_nsh_base::{AvatarGroupVariant, BadgeVariant, ButtonVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, avatar_group, badge, button, heading, presence_avatars, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn LiveAudioRoom(props: LiveAudioRoomProps, cx: Scope<LiveAudioRoomEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let hand = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

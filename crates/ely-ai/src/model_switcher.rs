@@ -1,6 +1,6 @@
-//! 2535 ModelSwitcher: the model picker: a menu of models, and for the one picked its context window, speed and price. (compose 1f3dca38)
+//! 2535 ModelSwitcher: the model picker: a menu of models, and for the one picked its context window, speed and price. (compose 56501100)
 
-use ely_base::{DescriptionListVariant, DropdownMenuVariant, StackVariant, description_list, dropdown_menu, stack};
+use ely_nsh_base::{DescriptionListVariant, DropdownMenuVariant, StackVariant, description_list, dropdown_menu, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ModelSwitcher(props: ModelSwitcherProps, cx: Scope<ModelSwitcherEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move |v: Prop<Vec<SharedString>>| v.with(|l| l.get(props.value.get() as usize).cloned().unwrap_or_default());
             stack().variant(StackVariant::Column)
                 .child(

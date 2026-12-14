@@ -1,6 +1,6 @@
 //! 1570 GasUsage: the gas meter: its reading in digit cells, and the gas used each day this month as a trace. (compose 7fde77d6)
 
-use ely_base::{CounterVariant, Size, SparklineVariant, StackVariant, counter, sparkline, stack};
+use ely_nsh_base::{CounterVariant, Size, SparklineVariant, StackVariant, counter, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

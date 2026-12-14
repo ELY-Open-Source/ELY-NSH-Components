@@ -1,6 +1,6 @@
 //! 2282 ChillerPlant: the chiller plant: chilled water supply and return temperatures, plant efficiency in kilowatts per ton on an arc, and each chiller to stage on or off. (compose 0b56c0d9)
 
-use ely_base::{GaugeChartVariant, SegmentDisplayVariant, Size, StackVariant, gauge_chart, list, segment_display, stack};
+use ely_nsh_base::{GaugeChartVariant, SegmentDisplayVariant, Size, StackVariant, gauge_chart, list, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ChillerPlant(props: ChillerPlantProps, cx: Scope<ChillerPlantEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

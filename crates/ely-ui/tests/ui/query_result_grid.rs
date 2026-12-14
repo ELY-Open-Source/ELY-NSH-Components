@@ -1,6 +1,6 @@
 //! 1225 QueryResultGrid: generated from compose; renders and answers its checks.
 
-use ely_devtools::{query_result_grid};
+use ely_nsh_devtools::{query_result_grid};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(query_result_grid().columns(vec!["id".into()]).rows((1..=60).map(|i| vec![SharedString::from(i.to_string())]).collect::<Vec<_>>()).millis(12.0))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(query_result_grid().columns(vec!["id".into()]).rows((1..=60).map(|i| vec![SharedString::from(i.to_string())]).collect::<Vec<_>>()).millis(12.0))))
 }

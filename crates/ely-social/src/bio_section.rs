@@ -1,6 +1,6 @@
 //! 1884 BioSection: the about part of a profile: the bio folded to three lines, pronouns as tags, the place and join date, and the website as an outside link. (compose 514165b9)
 
-use ely_base::{DescriptionListVariant, LinkVariant, Size, StackVariant, TagVariant, description_list, link, stack, tag, truncate};
+use ely_nsh_base::{DescriptionListVariant, LinkVariant, Size, StackVariant, TagVariant, description_list, link, stack, tag, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn BioSection(props: BioSectionProps, cx: Scope<BioSectionEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.pronouns.get().into_iter().map(|p| tag().label(p).variant(TagVariant::Outline).size(Size::Small))).into_element());
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 2019 VisibilitySelector: who can see a video: public, unlisted, members or private as cards with what each means, and for members the tier needed. (compose 91068e5b)
 
-use ely_base::{RadioGroupVariant, SelectItem, SelectVariant, Size, StackVariant, radio_group, select, stack};
+use ely_nsh_base::{RadioGroupVariant, SelectItem, SelectVariant, Size, StackVariant, radio_group, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn VisibilitySelector(props: VisibilitySelectorProps, cx: Scope<VisibilitySe
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = signal(props.value.get_untracked());
             effect(move || pick.set(props.value.get()));
             let tier = dynamic(move || if pick.get() == 2 {

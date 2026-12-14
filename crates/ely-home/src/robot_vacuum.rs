@@ -1,6 +1,6 @@
 //! 1514 RobotVacuum: the robot vacuum: how much of the floor is done, a lamp while it runs, the suction, and keys to start, pause or send it home. (compose 7fde77d6)
 
-use ely_base::{LedIndicatorVariant, ProgressRingVariant, Size, StackVariant, button_group, led_indicator, progress_ring, segmented_control, stack};
+use ely_nsh_base::{LedIndicatorVariant, ProgressRingVariant, Size, StackVariant, button_group, led_indicator, progress_ring, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RobotVacuum(props: RobotVacuumProps, cx: Scope<RobotVacuumEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     progress_ring().label(copy::RV_DONE()).value(props.progress).format(copy::RV_PERCENT())

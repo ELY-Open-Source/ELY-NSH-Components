@@ -1,6 +1,6 @@
-//! 1235 ResourceList: a project's cloud resources: a find field, chips to keep some kinds, the resources as a table of name, kind, region and state, and a count of what shows. (compose e899d93e)
+//! 1235 ResourceList: a project's cloud resources: a find field, chips to keep some kinds, the resources as a table of name, kind, region and state, and a count of what shows. (compose 849b3d11)
 
-use ely_base::{ChipSelectVariant, DataTableVariant, Size, StackVariant, TextVariant, chip_select, data_table, search_field, stack, text};
+use ely_nsh_base::{ChipSelectVariant, DataTableVariant, Size, StackVariant, TextVariant, chip_select, data_table, search_field, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -64,8 +64,8 @@ pub fn ResourceList(props: ResourceListProps, cx: Scope<ResourceListEvent>) -> i
                     chip_select().label(copy::RX_KINDS()).items(Prop::bind(kinds)).variant(ChipSelectVariant::Outline).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
                 )
                 .child(
-                    data_table().label(copy::RX_LABEL()).columns(Prop::bind(move || ely_base::copy::parts(copy::RX_COLUMNS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).empty(copy::RX_EMPTY()).sort(copy::RX_SORT()).size(Size::Small)
-                        .rows(Prop::bind(move || props.names.with(|n| props.kinds.with(|k| props.regions.with(|r| props.states.with(|s| keep().into_iter().map(|i| vec![n[i].clone(), pick(k, i), pick(r, i), SharedString::from(ely_base::copy::parts(copy::RX_STATES()).into_iter().nth(s.get(i).copied().unwrap_or(1).min(2) as usize).unwrap_or_default())]).collect::<Vec<_>>()))))))
+                    data_table().label(copy::RX_LABEL()).columns(Prop::bind(move || ely_nsh_base::copy::parts(copy::RX_COLUMNS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).empty(copy::RX_EMPTY()).sort(copy::RX_SORT()).size(Size::Small)
+                        .rows(Prop::bind(move || props.names.with(|n| props.kinds.with(|k| props.regions.with(|r| props.states.with(|s| keep().into_iter().map(|i| vec![n[i].clone(), pick(k, i), pick(r, i), SharedString::from(ely_nsh_base::copy::parts(copy::RX_STATES()).into_iter().nth(s.get(i).copied().unwrap_or(1).min(2) as usize).unwrap_or_default())]).collect::<Vec<_>>()))))))
                         .variant(Prop::bind(move || match props.variant.get() { ResourceListVariant::Outline => DataTableVariant::Outline, ResourceListVariant::Striped => DataTableVariant::Striped, ResourceListVariant::Ledger => DataTableVariant::Ledger }))
                         .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(ResourceListEvent::Select(*x as u32)) } })
                 )

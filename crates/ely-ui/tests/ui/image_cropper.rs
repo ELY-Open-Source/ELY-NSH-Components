@@ -1,6 +1,6 @@
 //! 0237 ImageCropper: the arrow keys move the frame; the rotate key turns a quarter and the reset key brings it back.
 
-use ely_base::image_cropper;
+use ely_nsh_base::image_cropper;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

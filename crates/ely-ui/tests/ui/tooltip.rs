@@ -1,6 +1,6 @@
 //! 0080 Tooltip: a press pins the hint, a second press lets it go.
 
-use ely_base::tooltip;
+use ely_nsh_base::tooltip;
 use nsh_core::prelude::*;
 
 use crate::start;

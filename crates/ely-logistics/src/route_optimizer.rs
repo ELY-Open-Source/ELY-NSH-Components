@@ -1,6 +1,6 @@
 //! 0763 RouteOptimizer: a route before and after optimising: the distance and time saved as figures with their trends, the new stop order with arrival times on a rail, applied with a working key. (compose ad5a89da)
 
-use ely_base::{LoadingButtonVariant, StackVariant, StatCardVariant, TimelineVariant, loading_button, stack, stat_card, timeline};
+use ely_nsh_base::{LoadingButtonVariant, StackVariant, StatCardVariant, TimelineVariant, loading_button, stack, stat_card, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;

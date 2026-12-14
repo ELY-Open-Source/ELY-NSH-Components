@@ -1,6 +1,6 @@
 //! 1518 WaterHeater: generated from compose; renders and answers its checks.
 
-use ely_home::{water_heater};
+use ely_nsh_home::{water_heater};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_home::copy::register();
-    ely_base::copy::set("home", copy_overrides()).unwrap();
+    ely_nsh_home::copy::register();
+    ely_nsh_base::copy::set("home", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(water_heater().temperature(52.0).target(55.0).on_mode(move |i: &u32| said.set(format!("mode {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_home::copy::register(); ely_base::copy::set("home", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_home::copy::register(); ely_nsh_base::copy::set("home", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(water_heater().temperature(52.0).target(55.0).on_mode(move |i: &u32| said.set(format!("mode {i}").into())))))
 }

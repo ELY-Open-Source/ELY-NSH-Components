@@ -1,6 +1,6 @@
 //! 1771 RideCostMeter: what the ride costs so far: the amount on a readout, the unlock fee, the minute rate and the daily cap, and a ring of how close the cap is. (compose f117ead0)
 
-use ely_base::{DescriptionListVariant, MonoReadoutVariant, ProgressRingVariant, StackVariant, description_list, mono_readout, progress_ring, stack};
+use ely_nsh_base::{DescriptionListVariant, MonoReadoutVariant, ProgressRingVariant, StackVariant, description_list, mono_readout, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn RideCostMeter(props: RideCostMeterProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let cost = move || (props.unlock.get() + props.minutes.get() * props.per_minute.get()).min(props.cap.get().max(props.unlock.get()));
             stack().variant(StackVariant::Row)
                 .child(

@@ -1,6 +1,6 @@
-//! 2575 MemoryEditor: editing one memory: its title, whether it is about you or the project, the memory itself, its tags, and keys to save or forget it. (compose 1f3dca38)
+//! 2575 MemoryEditor: editing one memory: its title, whether it is about you or the project, the memory itself, its tags, and keys to save or forget it. (compose 56501100)
 
-use ely_base::{FormVariant, InlineConfirmVariant, Size, StackVariant, form, inline_confirm, segmented_control, stack, tag_input, text_area, text_field};
+use ely_nsh_base::{FormVariant, InlineConfirmVariant, Size, StackVariant, form, inline_confirm, segmented_control, stack, tag_input, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn MemoryEditor(props: MemoryEditorProps, cx: Scope<MemoryEditorEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let title = signal(props.title.get_untracked().to_string());
             effect(move || title.set(props.title.get().to_string()));
             let text = signal(props.text.get_untracked().to_string());

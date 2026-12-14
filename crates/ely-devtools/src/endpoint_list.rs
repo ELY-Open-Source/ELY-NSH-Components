@@ -1,6 +1,6 @@
-//! 1218 EndpointList: an API's endpoints under sticky tag bands: a find field over paths, each endpoint as its method and path, and a count of what matches. (compose e899d93e)
+//! 1218 EndpointList: an API's endpoints under sticky tag bands: a find field over paths, each endpoint as its method and path, and a count of what matches. (compose 849b3d11)
 
-use ely_base::{Size, StackVariant, StickyHeaderVariant, TextVariant, search_field, stack, sticky_header, text};
+use ely_nsh_base::{Size, StackVariant, StickyHeaderVariant, TextVariant, search_field, stack, sticky_header, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn EndpointList(props: EndpointListProps, cx: Scope<EndpointListEvent>) -> i
                 .child(
                     sticky_header().label(copy::EL_LABEL()).sections(props.tags)
                         .counts(Prop::bind(move || props.tags.with(|t| props.owners.with(|o| (0..t.len() as u32).map(|g| keep().into_iter().filter(|i| o.get(*i).copied().unwrap_or(0) == g).count() as u32).collect::<Vec<_>>()))))
-                        .rows(Prop::bind(move || props.paths.with(|p| props.methods.with(|m| keep().into_iter().map(|i| SharedString::from(format!("{} {}", ely_base::copy::parts(copy::AB_METHODS()).into_iter().nth(m.get(i).copied().unwrap_or(0).min(4) as usize).unwrap_or_default(), p[i]))).collect::<Vec<_>>()))))
+                        .rows(Prop::bind(move || props.paths.with(|p| props.methods.with(|m| keep().into_iter().map(|i| SharedString::from(format!("{} {}", ely_nsh_base::copy::parts(copy::AB_METHODS()).into_iter().nth(m.get(i).copied().unwrap_or(0).min(4) as usize).unwrap_or_default(), p[i]))).collect::<Vec<_>>()))))
                         .variant(Prop::bind(move || match props.variant.get() { EndpointListVariant::Band => StickyHeaderVariant::Band, EndpointListVariant::Rule => StickyHeaderVariant::Rule }))
                         .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(EndpointListEvent::Select(*x as u32)) } })
                 )

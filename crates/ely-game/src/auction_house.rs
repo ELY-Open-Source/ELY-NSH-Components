@@ -1,6 +1,6 @@
 //! 2162 AuctionHouse: the auction house: a search, the listings with quantity, current bid, buyout and time left, a bid to place on the chosen one, and a buyout key. (compose d6285785)
 
-use ely_base::{ButtonVariant, DataTableVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, data_table, number_field, search_field, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, data_table, number_field, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn AuctionHouse(props: AuctionHouseProps, cx: Scope<AuctionHouseEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(u32::MAX);
             let bid = signal(0.0f64);
             let floor = move || props.bids.with(|b| b.get(at.get() as usize).copied().unwrap_or(0.0)) + 1.0;

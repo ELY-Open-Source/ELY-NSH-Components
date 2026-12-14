@@ -1,6 +1,6 @@
 //! 0365 OrderBookLadder: generated from compose; renders and answers its checks.
 
-use ely_finance::{order_book_ladder};
+use ely_nsh_finance::{order_book_ladder};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,8 +27,8 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_book_ladder().bids(vec![vec![189.30, 400.0], vec![189.29, 900.0]]).asks(vec![vec![189.31, 300.0]]).decimals(2u32)
     .on_price(move |p: &f64| said.set(format!("price {p}").into()))))
@@ -36,7 +36,7 @@ fn PreCopyProbe() -> impl IntoElement {
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_book_ladder().bids(vec![vec![189.30, 400.0], vec![189.29, 900.0]]).asks(vec![vec![189.31, 300.0]]).decimals(2u32)
     .on_price(move |p: &f64| said.set(format!("price {p}").into()))))

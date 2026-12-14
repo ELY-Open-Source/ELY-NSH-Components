@@ -1,6 +1,6 @@
-//! 1626 OdometerTrip: the odometer total, and trip A or B on rolling wheels with a reset. (compose 4ee7e6ac)
+//! 1626 OdometerTrip: the odometer total, and trip A or B on rolling wheels with a reset. (compose eaaaed5c)
 
-use ely_base::{Size, StackVariant, TapeCounterVariant, number_display, segmented_control, stack, tape_counter};
+use ely_nsh_base::{Size, StackVariant, TapeCounterVariant, number_display, segmented_control, stack, tape_counter};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn OdometerTrip(props: OdometerTripProps, cx: Scope<OdometerTripEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(props.trip.get_untracked());
             effect(move || shown.set(props.trip.get()));
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
 //! 1435 FilmstripView: the clips one after another as a filmstrip, with the clip on show and its place in the strip. (compose dd463052)
 
-use ely_base::{CarouselVariant, MonoReadoutVariant, Size, StackVariant, carousel, mono_readout, stack};
+use ely_nsh_base::{CarouselVariant, MonoReadoutVariant, Size, StackVariant, carousel, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn FilmstripView(props: FilmstripViewProps, cx: Scope<FilmstripViewEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.current.get_untracked());
             effect(move || at.set(props.current.get()));
             stack().variant(StackVariant::Column)

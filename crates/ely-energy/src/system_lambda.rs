@@ -1,6 +1,6 @@
 //! 2316 SystemLambda: the system marginal price: the price now in a window, the unit that sets it, and the price for each interval in bars. (compose df1b3680)
 
-use ely_base::{BarChartVariant, SegmentDisplayVariant, StackVariant, TextVariant, bar_chart, segment_display, stack, text};
+use ely_nsh_base::{BarChartVariant, SegmentDisplayVariant, StackVariant, TextVariant, bar_chart, segment_display, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn SystemLambda(props: SystemLambdaProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

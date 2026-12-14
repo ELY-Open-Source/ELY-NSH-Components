@@ -1,6 +1,6 @@
 //! 1475 ExportPresetList: the export presets with what each makes, and an export key with the other presets in its menu. (compose dd463052)
 
-use ely_base::{ListVariant, Size, SplitButtonVariant, StackVariant, list, split_button, stack};
+use ely_nsh_base::{ListVariant, Size, SplitButtonVariant, StackVariant, list, split_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 1605 MeshTopology: the mesh network as an outline: the hub, the routers under it, and the devices under each, with link quality and hops. (compose 7fde77d6)
 
-use ely_base::{HeadingVariant, StackVariant, TreeTableVariant, heading, stack, tree_table};
+use ely_nsh_base::{HeadingVariant, StackVariant, TreeTableVariant, heading, stack, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MeshTopology(props: MeshTopologyProps, cx: Scope<MeshTopologyEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::MT_TITLE()).variant(HeadingVariant::Section)

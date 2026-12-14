@@ -1,6 +1,6 @@
-//! 0474 AccountClosureFlow: closing the account in three steps: why, where the assets go, then a held confirm; each step's fields swap in place. (compose 86876393)
+//! 0474 AccountClosureFlow: closing the account in three steps: why, where the assets go, then a held confirm; each step's fields swap in place. (compose b5d59089)
 
-use ely_base::{CalloutVariant, FormWizardVariant, HoldButtonVariant, RadioGroupVariant, StackVariant, callout, form_wizard, hold_button, radio_group, stack};
+use ely_nsh_base::{CalloutVariant, FormWizardVariant, HoldButtonVariant, RadioGroupVariant, StackVariant, callout, form_wizard, hold_button, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn AccountClosureFlow(props: AccountClosureFlowProps, cx: Scope<AccountClosu
             let step = signal(0u32);
             let reason = signal(0u32);
             let destination = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let fields = dynamic(move || match step.get() {
                 0 => radio_group().label(copy::AC_REASON()).items(split(copy::AC_REASONS())).value(Prop::bind(move || reason.get())).variant(RadioGroupVariant::List).on_change(move |i: &u32| reason.set(*i)).into_element(),
                 1 => radio_group().label(copy::AC_DESTINATION()).items(props.destinations).value(Prop::bind(move || destination.get())).variant(RadioGroupVariant::Card).on_change(move |i: &u32| destination.set(*i)).into_element(),

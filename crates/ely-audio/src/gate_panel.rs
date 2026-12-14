@@ -1,6 +1,6 @@
-//! 1354 GatePanel: a noise gate: the signal on a scope, the threshold that opens it, a lamp lit while it is open, and how far it closes. (compose b2360637)
+//! 1354 GatePanel: a noise gate: the signal on a scope, the threshold that opens it, a lamp lit while it is open, and how far it closes. (compose 39f40aa2)
 
-use ely_base::{LedIndicatorVariant, NumberRange, OscilloscopeVariant, Size, SliderVariant, StackVariant, knob, led_indicator, oscilloscope, slider, stack};
+use ely_nsh_base::{LedIndicatorVariant, NumberRange, OscilloscopeVariant, Size, SliderVariant, StackVariant, knob, led_indicator, oscilloscope, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

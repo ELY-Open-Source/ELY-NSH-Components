@@ -1,6 +1,6 @@
 //! 1474 DeliverySpec: what the master must be: the outlet, the container, codec, picture, sound and loudness, and a note on what gets turned back. (compose dd463052)
 
-use ely_base::{CalloutVariant, DescriptionListVariant, HeadingVariant, StackVariant, callout, description_list, heading, stack};
+use ely_nsh_base::{CalloutVariant, DescriptionListVariant, HeadingVariant, StackVariant, callout, description_list, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn DeliverySpec(props: DeliverySpecProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.outlet).index(copy::DS_INDEX()).variant(HeadingVariant::Section)

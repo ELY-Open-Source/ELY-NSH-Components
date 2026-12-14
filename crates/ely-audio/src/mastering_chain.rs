@@ -1,6 +1,6 @@
-//! 1382 MasteringChain: the final steps on the master: the chain from EQ to limiter with what each does, the loudness readings, and a key to compare with the unmastered mix. (compose b2360637)
+//! 1382 MasteringChain: the final steps on the master: the chain from EQ to limiter with what each does, the loudness readings, and a key to compare with the unmastered mix. (compose 39f40aa2)
 
-use ely_base::{KpiStripVariant, Size, StackVariant, StepsNavVariant, ToggleButtonVariant, kpi_strip, stack, steps_nav, toggle_button};
+use ely_nsh_base::{KpiStripVariant, Size, StackVariant, StepsNavVariant, ToggleButtonVariant, kpi_strip, stack, steps_nav, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn MasteringChain(props: MasteringChainProps, cx: Scope<MasteringChainEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     steps_nav().label(copy::MG_CHAIN()).steps(props.stages).descriptions(props.notes).current(props.current).step(copy::MG_STEP()).done(copy::MG_DONE())

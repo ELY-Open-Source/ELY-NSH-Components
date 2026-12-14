@@ -1,6 +1,6 @@
-//! 1117 SpendLimitConfig: a cap on monthly spend: a switch to turn it on, the cap dragged on a slider, what happens on reaching it, and this month's spend on a lamp bar against the cap. (compose 293114a8)
+//! 1117 SpendLimitConfig: a cap on monthly spend: a switch to turn it on, the cap dragged on a slider, what happens on reaching it, and this month's spend on a lamp bar against the cap. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, LedBarVariant, NumberRange, Size, SliderVariant, StackVariant, button, led_bar, radio_group, slider, stack, switch};
+use ely_nsh_base::{ButtonVariant, LedBarVariant, NumberRange, Size, SliderVariant, StackVariant, button, led_bar, radio_group, slider, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SpendLimitConfig(props: SpendLimitConfigProps, cx: Scope<SpendLimitConfig
             let on = signal(true);
             let cap = signal(1000.0f64);
             let action = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     switch().label(copy::SL_ON()).on(copy::SL_YES()).off(copy::SL_NO()).checked(Prop::bind(move || on.get())).on_change(move |v: &bool| on.set(*v))

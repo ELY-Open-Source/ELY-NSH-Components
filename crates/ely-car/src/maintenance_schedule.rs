@@ -1,6 +1,6 @@
-//! 1717 MaintenanceSchedule: the service plan as a path: each service with what it covers and when it falls due, the next one marked. (compose 4ee7e6ac)
+//! 1717 MaintenanceSchedule: the service plan as a path: each service with what it covers and when it falls due, the next one marked. (compose eaaaed5c)
 
-use ely_base::{HeadingVariant, StackVariant, StepsNavVariant, heading, stack, steps_nav};
+use ely_nsh_base::{HeadingVariant, StackVariant, StepsNavVariant, heading, stack, steps_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;

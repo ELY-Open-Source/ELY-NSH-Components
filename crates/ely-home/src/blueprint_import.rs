@@ -1,6 +1,6 @@
 //! 1595 BlueprintImport: bring in an automation blueprint: a link to paste, or a YAML or JSON file to drop. (compose 7fde77d6)
 
-use ely_base::{DropzoneVariant, StackVariant, TextFieldVariant, dropzone, stack, text_field};
+use ely_nsh_base::{DropzoneVariant, StackVariant, TextFieldVariant, dropzone, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn BlueprintImport(props: BlueprintImportProps, cx: Scope<BlueprintImportEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     text_field().label(copy::BI_URL()).value(props.url).placeholder(copy::BI_PLACEHOLDER()).hint(copy::BI_HINT()).invalid(props.invalid).variant(TextFieldVariant::Url)

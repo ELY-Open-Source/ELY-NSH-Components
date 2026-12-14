@@ -1,6 +1,6 @@
 //! 0008 CopyButton: a press puts the value on the clipboard and reports it.
 
-use ely_base::copy_button;
+use ely_nsh_base::copy_button;
 use nsh_core::prelude::*;
 
 use crate::start;

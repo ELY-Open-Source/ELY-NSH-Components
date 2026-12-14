@@ -1,6 +1,6 @@
 //! 2345 ThermalRunawayAlert: a thermal runaway warning: a banner naming the rack, the temperature, its rise and the gas reading, and a held key to isolate the rack. (compose df1b3680)
 
-use ely_base::{BannerVariant, DescriptionListVariant, HoldButtonVariant, LedIndicatorVariant, StackVariant, banner, description_list, hold_button, led_indicator, stack};
+use ely_nsh_base::{BannerVariant, DescriptionListVariant, HoldButtonVariant, LedIndicatorVariant, StackVariant, banner, description_list, hold_button, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ThermalRunawayAlert(props: ThermalRunawayAlertProps, cx: Scope<ThermalRun
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     banner().message(Prop::bind(move || SharedString::from(copy::TR_MESSAGE().replace("{rack}", &props.rack.get())))).variant(BannerVariant::Warning)

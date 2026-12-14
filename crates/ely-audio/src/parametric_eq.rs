@@ -1,6 +1,6 @@
-//! 1361 ParametricEq: a parametric equalizer worked one band at a time: the curve, the band picked, its width on a knob, and its frequency, gain and width as a list. (compose b2360637)
+//! 1361 ParametricEq: a parametric equalizer worked one band at a time: the curve, the band picked, its width on a knob, and its frequency, gain and width as a list. (compose 39f40aa2)
 
-use ely_base::{DescriptionListVariant, EqCurveEvent, EqCurveVariant, Size, StackVariant, description_list, eq_curve, knob, segmented_control, stack};
+use ely_nsh_base::{DescriptionListVariant, EqCurveEvent, EqCurveVariant, Size, StackVariant, description_list, eq_curve, knob, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ParametricEq(props: ParametricEqProps, cx: Scope<ParametricEqEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let band = signal(0u32);
             let last = signal((0u32, 1000.0f32, 0.0f32));
             let q = move || props.widths.with(|w| w.get(band.get() as usize).copied().unwrap_or(1.0));

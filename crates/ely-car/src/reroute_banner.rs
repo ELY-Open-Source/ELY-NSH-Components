@@ -1,6 +1,6 @@
-//! 1649 RerouteBanner: a banner when a faster route turns up, with the minutes it saves, a key to take it and a close key. (compose 4ee7e6ac)
+//! 1649 RerouteBanner: a banner when a faster route turns up, with the minutes it saves, a key to take it and a close key. (compose eaaaed5c)
 
-use ely_base::{BannerVariant, banner};
+use ely_nsh_base::{BannerVariant, banner};
 use nsh_core::prelude::*;
 
 use crate::copy;

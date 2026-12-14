@@ -1,6 +1,6 @@
 //! 1473 TaskFromComment: turning a comment into a task: the comment, who does it, when it is due, and a key to make the task. (compose dd463052)
 
-use ely_base::{ButtonVariant, CardVariant, DatePickerVariant, Size, button, card, date_picker, dropdown_menu};
+use ely_nsh_base::{ButtonVariant, CardVariant, DatePickerVariant, Size, button, card, date_picker, dropdown_menu};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn TaskFromComment(props: TaskFromCommentProps, cx: Scope<TaskFromCommentEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.author).body(props.comment).variant(Prop::bind(move || match props.variant.get() { TaskFromCommentVariant::Outline => CardVariant::Outline, TaskFromCommentVariant::Rail => CardVariant::Rail }))
                 .child(
                     dropdown_menu().label(copy::TF_ASSIGN()).trigger(copy::TF_PICK()).checked(copy::TF_CHECKED()).items(props.people).size(Size::Small).on_change(move |i: &u32| cx.emit(TaskFromCommentEvent::Assign(*i)))

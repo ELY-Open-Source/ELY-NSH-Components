@@ -1,6 +1,6 @@
 //! 2491 CallTaking: taking an emergency call: the caller's number, the address, the incident type, the priority, whether anyone is hurt, and what was said. (compose 13cd6e1b)
 
-use ely_base::{FormVariant, SegmentedControlVariant, SelectItem, TextAreaVariant, TextFieldVariant, checkbox, combobox, form, segmented_control, text_area, text_field};
+use ely_nsh_base::{FormVariant, SegmentedControlVariant, SelectItem, TextAreaVariant, TextFieldVariant, checkbox, combobox, form, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn CallTaking(props: CallTakingProps, cx: Scope<CallTakingEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let phone = signal(SharedString::default());
             let address = signal(SharedString::default());
             let kind = signal(Option::<SharedString>::None);

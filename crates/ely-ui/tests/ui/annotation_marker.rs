@@ -1,6 +1,6 @@
 //! 1082 AnnotationMarker: generated from compose; renders and answers its checks.
 
-use ely_saas::{annotation_marker};
+use ely_nsh_saas::{annotation_marker};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(annotation_marker().series(vec!["MRR".into()]).values(vec![vec![1.0, 2.0]]).ticks(vec!["Mon".into(), "Tue".into()]).notes(vec!["Launch".into()]).at(vec![1]).on_select(move |i: &u32| said.set(format!("note {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(annotation_marker().series(vec!["MRR".into()]).values(vec![vec![1.0, 2.0]]).ticks(vec!["Mon".into(), "Tue".into()]).notes(vec!["Launch".into()]).at(vec![1]).on_select(move |i: &u32| said.set(format!("note {i}").into())))))
 }

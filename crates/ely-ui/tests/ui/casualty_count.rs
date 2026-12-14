@@ -1,6 +1,6 @@
 //! 2461 CasualtyCount: generated from compose; renders and answers its checks.
 
-use ely_gov::{casualty_count};
+use ely_nsh_gov::{casualty_count};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(casualty_count().counts(vec![0, 14, 3, 120]).areas(vec!["Riverside".into()]).by_area(vec![vec![0.0], vec![14.0], vec![3.0], vec![120.0]]).updated("10:30"))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(casualty_count().counts(vec![0, 14, 3, 120]).areas(vec!["Riverside".into()]).by_area(vec![vec![0.0], vec![14.0], vec![3.0], vec![120.0]]).updated("10:30"))))
 }

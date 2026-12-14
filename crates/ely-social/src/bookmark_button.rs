@@ -1,6 +1,6 @@
 //! 1880 BookmarkButton: a save key that fills while saved and a folder key opening the collections; saving drops a notice with an undo key. (compose 514165b9)
 
-use ely_base::{ActionSheetVariant, IconButtonVariant, IconGlyph, Size, StackVariant, ToastVariant, ToggleButtonVariant, action_sheet, icon_button, stack, toast, toggle_button};
+use ely_nsh_base::{ActionSheetVariant, IconButtonVariant, IconGlyph, Size, StackVariant, ToastVariant, ToggleButtonVariant, action_sheet, icon_button, stack, toast, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;

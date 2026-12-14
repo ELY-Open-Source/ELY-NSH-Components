@@ -1,6 +1,6 @@
 //! 0784 PhotoProofCapture: photos as proof of delivery: the camera, the shots taken so far in a strip that opens each, and a key to send them once there is one. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, CameraCaptureVariant, ImageGalleryVariant, StackVariant, button, camera_capture, image_gallery, stack};
+use ely_nsh_base::{ButtonVariant, CameraCaptureVariant, ImageGalleryVariant, StackVariant, button, camera_capture, image_gallery, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn PhotoProofCapture(props: PhotoProofCaptureProps, cx: Scope<PhotoProofCapt
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     camera_capture().label(copy::PP_CAMERA()).src(props.src).labels(split(copy::PP_CONTROLS())).variant(CameraCaptureVariant::Photo).on_capture(move || cx.emit(PhotoProofCaptureEvent::Capture))

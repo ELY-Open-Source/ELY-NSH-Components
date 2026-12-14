@@ -1,6 +1,6 @@
 //! 1772 EndRidePhoto: ending the ride with proof: a frame for the parked scooter's photo, the parking checks to tick, and an end key that wakes once both are done. (compose f117ead0)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, ImageUploaderVariant, StackVariant, button, checkbox_group, image_uploader, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, ImageUploaderVariant, StackVariant, button, checkbox_group, image_uploader, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn EndRidePhoto(props: EndRidePhotoProps, cx: Scope<EndRidePhotoEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ticked = signal(props.checks.get_untracked().len());
             effect(move || ticked.set(props.checks.get().len()));
             stack().variant(StackVariant::Column)
@@ -58,7 +58,7 @@ pub fn EndRidePhoto(props: EndRidePhotoProps, cx: Scope<EndRidePhotoEvent>) -> i
                         .on_change(move |v: &Vec<String>| ticked.set(v.len()))
                 )
                 .child(
-                    button().label(copy::EP_END()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.src.with(|s| s.is_empty()) || ticked.get() < ely_base::copy::parts(copy::EP_ITEMS()).into_iter().count()))
+                    button().label(copy::EP_END()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.src.with(|s| s.is_empty()) || ticked.get() < ely_nsh_base::copy::parts(copy::EP_ITEMS()).into_iter().count()))
                         .on_press(move || cx.emit(EndRidePhotoEvent::End))
                 )
         })

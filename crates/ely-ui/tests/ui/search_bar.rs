@@ -1,6 +1,6 @@
 //! 0131 SearchBar: Return and the key search the chosen scope; a recent search searches itself.
 
-use ely_base::{SearchBarEvent, search_bar};
+use ely_nsh_base::{SearchBarEvent, search_bar};
 use nsh_core::prelude::*;
 
 use crate::start;

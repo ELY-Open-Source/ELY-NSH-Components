@@ -1,7 +1,7 @@
 //! Theme switches and the system appearance restyle the tree without creating or removing views; a theme switch keeps the app's light/dark.
 
-use ely_base::{ButtonVariant, StackVariant, button, stack, theme};
-use ely_finance::{HotkeyAction, trading_hotkey_bar};
+use ely_nsh_base::{ButtonVariant, StackVariant, button, stack, theme};
+use ely_nsh_finance::{HotkeyAction, trading_hotkey_bar};
 use nsh_core::{
     MountItem,
     element::{Appearance, set_color_scheme},
@@ -54,7 +54,7 @@ fn system_dark_mode_rebuilds_nothing() {
 
 #[test]
 fn themes_are_listed_and_unknown_ones_fail() {
-    let list = ely_base::Themes::list();
+    let list = ely_nsh_base::Themes::list();
     assert_eq!(list.len(), 10);
     assert_eq!(list[0].id.as_ref(), "orthographic");
     assert!(theme::apply("nope").unwrap_err().contains("unknown theme"));

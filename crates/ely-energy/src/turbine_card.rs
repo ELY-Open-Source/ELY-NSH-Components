@@ -1,6 +1,6 @@
 //! 2325 TurbineCard: one wind turbine: its output against rating on a ring, its state, wind, rotor speed, pitch and yaw, and a key to open it. (compose df1b3680)
 
-use ely_base::{CardVariant, DescriptionListVariant, LedRingVariant, Size, card, description_list, led_ring};
+use ely_nsh_base::{CardVariant, DescriptionListVariant, LedRingVariant, Size, card, description_list, led_ring};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn TurbineCard(props: TurbineCardProps, cx: Scope<TurbineCardEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.name).meta(props.state).action(copy::TC_OPEN())
                 .variant(Prop::bind(move || match props.variant.get() { TurbineCardVariant::Outline => CardVariant::Outline, TurbineCardVariant::Ink => CardVariant::Ink }))
                 .on_action(move || cx.emit(TurbineCardEvent::Open))

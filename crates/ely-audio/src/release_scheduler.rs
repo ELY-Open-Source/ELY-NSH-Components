@@ -1,6 +1,6 @@
-//! 1385 ReleaseScheduler: planning a release: the release date, the stores to send it to, a countdown to the day, and a key to schedule it. (compose b2360637)
+//! 1385 ReleaseScheduler: planning a release: the release date, the stores to send it to, a countdown to the day, and a key to schedule it. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, CountdownVariant, DatePickerVariant, Size, StackVariant, button, checkbox_group, countdown, date_picker, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, CountdownVariant, DatePickerVariant, Size, StackVariant, button, checkbox_group, countdown, date_picker, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ReleaseScheduler(props: ReleaseSchedulerProps, cx: Scope<ReleaseScheduler
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     date_picker().label(copy::RL_DATE()).value(props.date).keys(split(copy::RL_KEYS())).weekdays(split(copy::RL_WEEKDAYS())).months(split(copy::RL_MONTHS())).variant(DatePickerVariant::Single).size(Size::Small)

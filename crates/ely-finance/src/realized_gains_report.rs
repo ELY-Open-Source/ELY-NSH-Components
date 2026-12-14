@@ -1,6 +1,6 @@
-//! 0412 RealizedGainsReport: the year's realised gains split short and long term on a stacked bar per month, the totals and the CSV export. (compose 86876393)
+//! 0412 RealizedGainsReport: the year's realised gains split short and long term on a stacked bar per month, the totals and the CSV export. (compose b5d59089)
 
-use ely_base::{BarChartVariant, ButtonVariant, PanelVariant, Size, StackVariant, bar_chart, button, kpi_strip, panel, segmented_control, stack};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, PanelVariant, Size, StackVariant, bar_chart, button, kpi_strip, panel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn RealizedGainsReport(props: RealizedGainsReportProps, cx: Scope<RealizedGa
         untracked(|| {
             let year = signal(0u32);
             effect(move || year.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::RG_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Row)

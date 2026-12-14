@@ -1,6 +1,6 @@
 //! 0151 Timeline: a press opens an event's detail and reports it.
 
-use ely_base::timeline;
+use ely_nsh_base::timeline;
 use nsh_core::prelude::*;
 
 use crate::start;

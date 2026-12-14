@@ -1,6 +1,6 @@
 //! 1397 KeyframeLane: keyframes for one setting: the setting to show, its value over the clip as a line, and keys to step between keyframes or add one. (compose dd463052)
 
-use ely_base::{LineChartVariant, Size, StackVariant, button_group, dropdown_menu, line_chart, stack};
+use ely_nsh_base::{LineChartVariant, Size, StackVariant, button_group, dropdown_menu, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn KeyframeLane(props: KeyframeLaneProps, cx: Scope<KeyframeLaneEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(0u32);
             let name = move || props.parameters.with(|p| p.get(shown.get() as usize).cloned().unwrap_or_default());
             stack().variant(StackVariant::Column)

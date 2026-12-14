@@ -1,6 +1,6 @@
 //! 0235 Carousel: the next key moves a slide on and the counter follows.
 
-use ely_base::{CarouselVariant, carousel};
+use ely_nsh_base::{CarouselVariant, carousel};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 2015 ThumbnailPicker: choosing a video's cover: frames pulled from the video to pick from, the chosen one marked, and a key to upload a picture instead. (compose 91068e5b)
 
-use ely_base::{HeadingVariant, ImageUploaderVariant, StackVariant, ThumbnailVariant, heading, image_uploader, stack, thumbnail};
+use ely_nsh_base::{HeadingVariant, ImageUploaderVariant, StackVariant, ThumbnailVariant, heading, image_uploader, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ThumbnailPicker(props: ThumbnailPickerProps, cx: Scope<ThumbnailPickerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.value.get_untracked());
             effect(move || at.set(props.value.get()));
             let row = dynamic(move || { let look = match props.variant.get() { ThumbnailPickerVariant::Frame => ThumbnailVariant::Frame, ThumbnailPickerVariant::Film => ThumbnailVariant::Film };

@@ -1,6 +1,6 @@
 //! 0911 InsuranceCoverageCheck: checking whether a medicine is covered: the medicine found by name, its tier, copay and quantity limit on a strip, and a warning when it needs prior authorisation. (compose 3d84b62d)
 
-use ely_base::{CalloutVariant, KpiStripVariant, Size, StackVariant, callout, kpi_strip, list, search_field, stack};
+use ely_nsh_base::{CalloutVariant, KpiStripVariant, Size, StackVariant, callout, kpi_strip, list, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn InsuranceCoverageCheck(props: InsuranceCoverageCheckProps, cx: Scope<Insu
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let at = signal(None::<usize>);
             let keep = move || props.drugs.with(|d| (0..d.len()).filter(|i| { let q = query.with(|q| q.trim().to_lowercase()); q.is_empty() || d[*i].to_lowercase().contains(&q) }).collect::<Vec<_>>());

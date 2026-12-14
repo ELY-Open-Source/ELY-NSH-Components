@@ -1,6 +1,6 @@
 //! 0020 OtpInput: digits fill the cells; the last one completes the code.
 
-use ely_base::{OtpInputVariant, otp_input};
+use ely_nsh_base::{OtpInputVariant, otp_input};
 use nsh_core::prelude::*;
 
 use crate::start;

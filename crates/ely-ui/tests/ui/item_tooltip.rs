@@ -1,6 +1,6 @@
 //! 2111 ItemTooltip: generated from compose; renders and answers its checks.
 
-use ely_game::{item_tooltip};
+use ely_nsh_game::{item_tooltip};
 use nsh_core::prelude::*;
 
 use crate::start;

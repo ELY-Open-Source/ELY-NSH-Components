@@ -1,6 +1,6 @@
 //! 1526 SceneButton: generated from compose; renders and answers its checks.
 
-use ely_home::{scene_button};
+use ely_nsh_home::{scene_button};
 use nsh_core::prelude::*;
 
 use crate::start;

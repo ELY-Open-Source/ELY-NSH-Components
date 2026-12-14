@@ -1,6 +1,6 @@
 //! 0850 VisitReminder: a reminder of a coming visit: what and when, what to bring, keys to confirm or reschedule, and a switch for an earlier reminder. (compose 3d84b62d)
 
-use ely_base::{NotificationVariant, StackVariant, notification, stack, switch};
+use ely_nsh_base::{NotificationVariant, StackVariant, notification, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn VisitReminder(props: VisitReminderProps, cx: Scope<VisitReminderEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     notification().title(props.visit).body(props.bring).time(props.time).actions(split(copy::VR_KEYS())).dismiss(copy::VR_DISMISS()).unread(copy::VR_UNREAD()).lit(true)

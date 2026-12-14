@@ -1,6 +1,6 @@
-//! 1696 ChargerDetail: one charging site: its name and address, how drivers rate it, its connectors with power and state, and a key to go there. (compose 4ee7e6ac)
+//! 1696 ChargerDetail: one charging site: its name and address, how drivers rate it, its connectors with power and state, and a key to go there. (compose eaaaed5c)
 
-use ely_base::{CardVariant, Size, card, data_table, rating};
+use ely_nsh_base::{CardVariant, Size, card, data_table, rating};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn ChargerDetail(props: ChargerDetailProps, cx: Scope<ChargerDetailEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.name).body(props.address).action(copy::CD_GO())
                 .variant(Prop::bind(move || match props.variant.get() { ChargerDetailVariant::Outline => CardVariant::Outline, ChargerDetailVariant::Ink => CardVariant::Ink, ChargerDetailVariant::Rail => CardVariant::Rail }))
                 .on_action(move || cx.emit(ChargerDetailEvent::Go))

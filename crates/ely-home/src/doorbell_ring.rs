@@ -1,6 +1,6 @@
 //! 1543 DoorbellRing: someone rang: the doorbell's snapshot with the time, and keys to answer, send a quick reply or ignore. (compose 7fde77d6)
 
-use ely_base::{ButtonGroupVariant, HeadingVariant, ImageVariant, StackVariant, button_group, heading, image, stack};
+use ely_nsh_base::{ButtonGroupVariant, HeadingVariant, ImageVariant, StackVariant, button_group, heading, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn DoorbellRing(props: DoorbellRingProps, cx: Scope<DoorbellRingEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::DB_TITLE()).variant(HeadingVariant::Section)

@@ -1,6 +1,6 @@
-//! 1077 ReportBuilder: building a report: the field to group by, the figures to show as chips, the rules rows must meet, and a bar preview beside them. (compose 293114a8)
+//! 1077 ReportBuilder: building a report: the field to group by, the figures to show as chips, the rules rows must meet, and a bar preview beside them. (compose 3f0af7ff)
 
-use ely_base::{BarChartVariant, ButtonVariant, SelectItem, Size, StackVariant, bar_chart, button, chip_select, query_builder, select, stack};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, SelectItem, Size, StackVariant, bar_chart, button, chip_select, query_builder, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ReportBuilder(props: ReportBuilderProps, cx: Scope<ReportBuilderEvent>) -
             let group = signal(None::<SharedString>);
             let picked = signal(Vec::<String>::new());
             let rules = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.metrics.with(|m| m.iter().enumerate().filter(|(_, x)| picked.get().iter().any(|p| p.as_str() == x.as_ref())).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Row)
                 .child(

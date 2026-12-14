@@ -1,6 +1,6 @@
 //! 0127 AddressForm: typing reports the address in order; a postal code that cannot be one shows the error.
 
-use ely_base::address_form;
+use ely_nsh_base::address_form;
 use nsh_core::prelude::*;
 
 use crate::start;

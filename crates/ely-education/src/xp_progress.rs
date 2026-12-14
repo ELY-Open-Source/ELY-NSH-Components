@@ -1,6 +1,6 @@
-//! 1029 XpProgress: points toward the next level: the level reached, the points into it against what the next level needs on a lamp bar, and the latest points earned and what for. (compose 9e9aacf1)
+//! 1029 XpProgress: points toward the next level: the level reached, the points into it against what the next level needs on a lamp bar, and the latest points earned and what for. (compose 0ca0a536)
 
-use ely_base::{DescriptionListVariant, LedBarVariant, SegmentDisplayVariant, StackVariant, description_list, led_bar, segment_display, stack};
+use ely_nsh_base::{DescriptionListVariant, LedBarVariant, SegmentDisplayVariant, StackVariant, description_list, led_bar, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
-//! 1207 AlertTimeline: when alerts fire: totals for the period, each alert's firings per hour as a heat grid, and the latest firings on a ledger. (compose e899d93e)
+//! 1207 AlertTimeline: when alerts fire: totals for the period, each alert's firings per hour as a heat grid, and the latest firings on a ledger. (compose 849b3d11)
 
-use ely_base::{HeatmapVariant, KpiStripVariant, StackVariant, TimelineVariant, heatmap, kpi_strip, stack, timeline};
+use ely_nsh_base::{HeatmapVariant, KpiStripVariant, StackVariant, TimelineVariant, heatmap, kpi_strip, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn AlertTimeline(props: AlertTimelineProps, cx: Scope<AlertTimelineEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let busiest = move || props.counts.with(|c| props.hours.with(|h| (0..h.len()).max_by(|a, b| c.iter().map(|r| r.get(*a).copied().unwrap_or(0.0)).sum::<f64>().total_cmp(&c.iter().map(|r| r.get(*b).copied().unwrap_or(0.0)).sum::<f64>())).and_then(|i| h.get(i).cloned()).unwrap_or_default()));
             stack().variant(StackVariant::Column)
                 .child(

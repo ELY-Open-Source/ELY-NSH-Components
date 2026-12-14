@@ -1,6 +1,6 @@
-//! 0668 PromoBanner: a promotion across the top: its message and key, the time left counted inline, closed for the visit with a cross. (compose 797630f8)
+//! 0668 PromoBanner: a promotion across the top: its message and key, the time left counted inline, closed for the visit with a cross. (compose bb3b4726)
 
-use ely_base::{BannerVariant, CountdownVariant, Size, StackVariant, banner, countdown, stack};
+use ely_nsh_base::{BannerVariant, CountdownVariant, Size, StackVariant, banner, countdown, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PromoBanner(props: PromoBannerProps, cx: Scope<PromoBannerEvent>) -> impl
         copy::track();
         untracked(|| {
             let shut = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let bar = dynamic(move || if shut.get() { stack().into_element() } else {
                 stack().variant(StackVariant::Column)
                     .child(banner().message(props.message.get()).action(props.action.get()).dismiss(copy::PB_DISMISS())

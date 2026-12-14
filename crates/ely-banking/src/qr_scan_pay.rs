@@ -1,6 +1,6 @@
-//! 0506 QrScanPay: paying by scanning: the viewfinder framed for a code; once read, the merchant shows with an amount to pay. (compose 49b3b462)
+//! 0506 QrScanPay: paying by scanning: the viewfinder framed for a code; once read, the merchant shows with an amount to pay. (compose 4b766c6f)
 
-use ely_base::{CameraCaptureVariant, CardVariant, NumberFieldVariant, NumberRange, StackVariant, TextVariant, camera_capture, card, number_field, stack, text};
+use ely_nsh_base::{CameraCaptureVariant, CardVariant, NumberFieldVariant, NumberRange, StackVariant, TextVariant, camera_capture, card, number_field, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn QrScanPay(props: QrScanPayProps, cx: Scope<QrScanPayEvent>) -> impl IntoE
         untracked(|| {
             let read = signal(false);
             let amount = signal(0.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let found = dynamic(move || if !read.get() { text().text(copy::QS_AIM()).variant(TextVariant::Muted).into_element() } else {
                 card().title(props.merchant.get()).body(copy::QS_FOUND()).action(copy::QS_PAY()).variant(CardVariant::Rail)
                     .on_action(move || if amount.get() > 0.0 { cx.emit(QrScanPayEvent::Pay(amount.get())) })

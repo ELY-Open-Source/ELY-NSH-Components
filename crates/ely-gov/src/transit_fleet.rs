@@ -1,6 +1,6 @@
 //! 2477 TransitFleet: the bus fleet: on time, late and out of service as tabs with their counts, and the buses in the chosen state with route and delay. (compose 13cd6e1b)
 
-use ely_base::{CardVariant, ListVariant, SegmentedNavVariant, StackVariant, card, list, segmented_nav, stack};
+use ely_nsh_base::{CardVariant, ListVariant, SegmentedNavVariant, StackVariant, card, list, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TransitFleet(props: TransitFleetProps, cx: Scope<TransitFleetEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tab = signal(0u32);
             let shown = move || props.states.with(|s| s.iter().enumerate().filter(|(_, x)| **x == tab.get()).map(|(i, _)| i).collect::<Vec<_>>());
             let counts = move || (0..3u32).map(|k| SharedString::from(props.states.with(|s| s.iter().filter(|x| **x == k).count()).to_string())).collect::<Vec<_>>();

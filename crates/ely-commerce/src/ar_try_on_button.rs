@@ -1,6 +1,6 @@
-//! 0606 ArTryOnButton: a key that opens the camera in a sheet to try the product on, with how to frame yourself; without a camera feed it says the device cannot. (compose 797630f8)
+//! 0606 ArTryOnButton: a key that opens the camera in a sheet to try the product on, with how to frame yourself; without a camera feed it says the device cannot. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CalloutVariant, CameraCaptureVariant, DrawerVariant, Size, StackVariant, TextVariant, button, callout, camera_capture, drawer, stack, text};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, CameraCaptureVariant, DrawerVariant, Size, StackVariant, TextVariant, button, callout, camera_capture, drawer, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ArTryOnButton(props: ArTryOnButtonProps, cx: Scope<ArTryOnButtonEvent>) -
         copy::track();
         untracked(|| {
             let open = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let inside = dynamic(move || if props.src.with(|s| s.is_empty()) {
                 callout().title(copy::AR_NONE()).body(copy::AR_NONE_BODY()).variant(CalloutVariant::Warning).into_element()
             } else {

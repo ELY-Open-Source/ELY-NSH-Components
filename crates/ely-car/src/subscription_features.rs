@@ -1,6 +1,6 @@
-//! 1726 SubscriptionFeatures: features bought by subscription, each with its price and whether it is on, on trial or off, and a key to subscribe. (compose 4ee7e6ac)
+//! 1726 SubscriptionFeatures: features bought by subscription, each with its price and whether it is on, on trial or off, and a key to subscribe. (compose eaaaed5c)
 
-use ely_base::{PanelVariant, Size, StackVariant, TagVariant, button, label, panel, stack, tag};
+use ely_nsh_base::{PanelVariant, Size, StackVariant, TagVariant, button, label, panel, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn SubscriptionFeatures(props: SubscriptionFeaturesProps, cx: Scope<Subscrip
         copy::track();
         untracked(|| {
             let rows = dynamic(move || {
-              let words = ely_base::copy::parts(copy::SF_STATES()).into_iter().collect::<Vec<_>>();
+              let words = ely_nsh_base::copy::parts(copy::SF_STATES()).into_iter().collect::<Vec<_>>();
               let look = match props.variant.get() { SubscriptionFeaturesVariant::Outline => TagVariant::Outline, SubscriptionFeaturesVariant::Ink => TagVariant::Ink };
               let prices = props.prices.get();
               let states = props.states.get();

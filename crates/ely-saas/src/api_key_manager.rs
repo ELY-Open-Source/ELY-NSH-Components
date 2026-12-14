@@ -1,6 +1,6 @@
-//! 1097 ApiKeyManager: API keys: a table of each key's name, prefix, scopes and last use, and a row to make another with its scopes, shown once in full with a warning to copy it. (compose 293114a8)
+//! 1097 ApiKeyManager: API keys: a table of each key's name, prefix, scopes and last use, and a row to make another with its scopes, shown once in full with a warning to copy it. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, CalloutVariant, ChipSelectVariant, CodeVariant, DataTableVariant, Size, StackVariant, button, callout, chip_select, code, copy_button, data_table, stack, text_field};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, ChipSelectVariant, CodeVariant, DataTableVariant, Size, StackVariant, button, callout, chip_select, code, copy_button, data_table, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -59,7 +59,7 @@ pub fn ApiKeyManager(props: ApiKeyManagerProps, cx: Scope<ApiKeyManagerEvent>) -
         untracked(|| {
             let name = signal(String::new());
             let picked = signal(Vec::<String>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.names.with(|n| n.iter().enumerate().map(|(i, x)| vec![x.clone(), props.prefixes.with(|p| p.get(i).cloned().unwrap_or_default()), props.scopes.with(|s| s.get(i).cloned().unwrap_or_default()), props.used.with(|u| u.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>());
             let shown = dynamic(move || if props.fresh.get().is_empty() { stack().variant(StackVariant::Column).into_element() } else { stack().variant(StackVariant::Column)
                 .child(callout().title(copy::AK_ONCE()).body(copy::AK_ONCE_BODY()).variant(CalloutVariant::Warning))

@@ -1,6 +1,6 @@
 //! 1545 AlarmPanel: the alarm keypad: a lamp for armed, the mode, and the PIN cells; a full PIN asks to apply the mode. (compose 7fde77d6)
 
-use ely_base::{LedIndicatorVariant, ModeSelectorVariant, OtpInputVariant, StackVariant, led_indicator, mode_selector, otp_input, stack};
+use ely_nsh_base::{LedIndicatorVariant, ModeSelectorVariant, OtpInputVariant, StackVariant, led_indicator, mode_selector, otp_input, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn AlarmPanel(props: AlarmPanelProps, cx: Scope<AlarmPanelEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_indicator().label(copy::AP_STATE()).lit(Prop::bind(move || props.mode.get() > 0)).on(copy::AP_ARMED()).off(copy::AP_DISARMED()).variant(LedIndicatorVariant::Signal)

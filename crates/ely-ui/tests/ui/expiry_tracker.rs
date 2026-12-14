@@ -1,6 +1,6 @@
 //! 0745 ExpiryTracker: generated from compose; renders and answers its checks.
 
-use ely_logistics::{expiry_tracker};
+use ely_nsh_logistics::{expiry_tracker};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(expiry_tracker().weeks(vec!["W1".into()]).units(vec![12.0]).lots(vec!["LOT 2611".into(), "LOT 2702".into()]).dates(vec!["DEC 14".into(), "MAR 3".into()]).within(vec![1, 10])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(expiry_tracker().weeks(vec!["W1".into()]).units(vec![12.0]).lots(vec!["LOT 2611".into(), "LOT 2702".into()]).dates(vec!["DEC 14".into(), "MAR 3".into()]).within(vec![1, 10])))
 }

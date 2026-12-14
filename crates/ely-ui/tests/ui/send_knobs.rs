@@ -1,6 +1,6 @@
 //! 1295 SendKnobs: generated from compose; renders and answers its checks.
 
-use ely_audio::{send_knobs};
+use ely_nsh_audio::{send_knobs};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(send_knobs().sends(vec!["Verb".into(), "Echo".into()]).levels(vec![0.3, 0.1]).taps(vec![0, 1]).on_tap(move |e: &ely_audio::SendKnobsEvent| { if let ely_audio::SendKnobsEvent::Tap(i, k) = e { said.set(format!("tap {i} {k}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(send_knobs().sends(vec!["Verb".into(), "Echo".into()]).levels(vec![0.3, 0.1]).taps(vec![0, 1]).on_tap(move |e: &ely_nsh_audio::SendKnobsEvent| { if let ely_nsh_audio::SendKnobsEvent::Tap(i, k) = e { said.set(format!("tap {i} {k}").into()) } }))))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(send_knobs().sends(vec!["Verb".into(), "Echo".into()]).levels(vec![0.3, 0.1]).taps(vec![0, 1]).on_tap(move |e: &ely_audio::SendKnobsEvent| { if let ely_audio::SendKnobsEvent::Tap(i, k) = e { said.set(format!("tap {i} {k}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(send_knobs().sends(vec!["Verb".into(), "Echo".into()]).levels(vec![0.3, 0.1]).taps(vec![0, 1]).on_tap(move |e: &ely_nsh_audio::SendKnobsEvent| { if let ely_nsh_audio::SendKnobsEvent::Tap(i, k) = e { said.set(format!("tap {i} {k}").into()) } }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(send_knobs().sends(vec!["Verb".into(), "Echo".into()]).levels(vec![0.3, 0.1]).taps(vec![0, 1]).on_tap(move |e: &ely_audio::SendKnobsEvent| { if let ely_audio::SendKnobsEvent::Tap(i, k) = e { said.set(format!("tap {i} {k}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(send_knobs().sends(vec!["Verb".into(), "Echo".into()]).levels(vec![0.3, 0.1]).taps(vec![0, 1]).on_tap(move |e: &ely_nsh_audio::SendKnobsEvent| { if let ely_nsh_audio::SendKnobsEvent::Tap(i, k) = e { said.set(format!("tap {i} {k}").into()) } }))))
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! 2212 ConditionMonitoring: condition across the fleet: each asset by each measure as a health grid, worst in the strongest tone, with a legend, a cell to open, and the asset that needs care first. (compose 0b56c0d9)
 
-use ely_base::{CalloutVariant, HeadingVariant, HeatmapVariant, StackVariant, callout, heading, heatmap, stack};
+use ely_nsh_base::{CalloutVariant, HeadingVariant, HeatmapVariant, StackVariant, callout, heading, heatmap, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ConditionMonitoring(props: ConditionMonitoringProps, cx: Scope<ConditionM
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let worst = move || props.values.with(|v| v.iter().enumerate().map(|(i, r)| (i, r.iter().cloned().fold(0.0, f64::max))).max_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| i));
             stack().variant(StackVariant::Column)
                 .child(

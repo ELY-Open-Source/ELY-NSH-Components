@@ -1,6 +1,6 @@
-//! 1186 CoverageReport: how much code the tests reach: the total on a gauge, the change against the base branch, and the folders and files with their lines and coverage. (compose e899d93e)
+//! 1186 CoverageReport: how much code the tests reach: the total on a gauge, the change against the base branch, and the folders and files with their lines and coverage. (compose 849b3d11)
 
-use ely_base::{GaugeChartVariant, Size, StackVariant, TreeTableVariant, gauge_chart, stack, stat_card, tree_table};
+use ely_nsh_base::{GaugeChartVariant, Size, StackVariant, TreeTableVariant, gauge_chart, stack, stat_card, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CoverageReport(props: CoverageReportProps, cx: Scope<CoverageReportEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let top = move || props.depths.with(|d| d.iter().enumerate().filter(|(_, x)| **x == 0).map(|(i, _)| i).collect::<Vec<_>>());
             let total = move || props.lines.with(|l| props.covered.with(|c| { let (a, b) = top().into_iter().fold((0.0, 0.0), |(a, b), i| (a + l.get(i).copied().unwrap_or(0.0), b + c.get(i).copied().unwrap_or(0.0))); if a > 0.0 { b * 100.0 / a } else { 0.0 } }));
             let delta = move || total() - props.base.get();

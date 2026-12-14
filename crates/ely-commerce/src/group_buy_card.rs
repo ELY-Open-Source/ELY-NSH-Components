@@ -1,6 +1,6 @@
-//! 0673 GroupBuyCard: a group deal: the group price against the solo price, who has joined as avatars, how many more are needed, time left, and keys to join or invite. (compose 797630f8)
+//! 0673 GroupBuyCard: a group deal: the group price against the solo price, who has joined as avatars, how many more are needed, time left, and keys to join or invite. (compose bb3b4726)
 
-use ely_base::{AvatarGroupVariant, ButtonVariant, CardVariant, CountdownVariant, HeadingVariant, Size, StackVariant, TextVariant, avatar_group, button, card, countdown, heading, stack, text};
+use ely_nsh_base::{AvatarGroupVariant, ButtonVariant, CardVariant, CountdownVariant, HeadingVariant, Size, StackVariant, TextVariant, avatar_group, button, card, countdown, heading, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn GroupBuyCard(props: GroupBuyCardProps, cx: Scope<GroupBuyCardEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let short = move || props.needed.get().saturating_sub(props.names.with(|n| n.len() as u32));
             card().title(copy::GB_TITLE()).variant(CardVariant::Outline)
                 .child(

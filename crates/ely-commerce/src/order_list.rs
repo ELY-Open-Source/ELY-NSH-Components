@@ -1,6 +1,6 @@
-//! 0646 OrderList: past orders as a table narrowed by status tabs, each row its number, date, total and status; a row opens the order. (compose 797630f8)
+//! 0646 OrderList: past orders as a table narrowed by status tabs, each row its number, date, total and status; a row opens the order. (compose bb3b4726)
 
-use ely_base::{DataTableVariant, StackVariant, data_table, segmented_nav, stack};
+use ely_nsh_base::{DataTableVariant, StackVariant, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn OrderList(props: OrderListProps, cx: Scope<OrderListEvent>) -> impl IntoE
         copy::track();
         untracked(|| {
             let tab = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.states.with(|s| (0..props.rows.with(|r| r.len())).filter(|&i| tab.get() == 0 || s.get(i).copied() == Some(tab.get())).collect::<Vec<_>>());
             let counts = move || props.states.with(|s| (0..4u32).map(|t| SharedString::from(if t == 0 { s.len() } else { s.iter().filter(|&&x| x == t).count() }.to_string())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

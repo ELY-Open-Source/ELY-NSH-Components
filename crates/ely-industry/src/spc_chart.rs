@@ -1,6 +1,6 @@
 //! 2242 SpcChart: a control chart: subgroup means over time with the upper, centre and lower control lines, and a lamp when a point falls outside them. (compose 0b56c0d9)
 
-use ely_base::{CaptionVariant, LedIndicatorVariant, LineChartVariant, StackVariant, caption, led_indicator, line_chart, stack};
+use ely_nsh_base::{CaptionVariant, LedIndicatorVariant, LineChartVariant, StackVariant, caption, led_indicator, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn SpcChart(props: SpcChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let lim = move |i: usize| props.limits.with(|l| l.get(i).copied().unwrap_or(0.0));
             let out = move || props.means.with(|m| m.iter().filter(|v| **v > lim(0) || **v < lim(2)).count());
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
 //! 0098 Stack: the row look's gap follows its size; the fold look stacks on a phone; the grid look keeps its columns.
 
-use ely_base::{Size, StackVariant, button, stack};
+use ely_nsh_base::{Size, StackVariant, button, stack};
 use nsh_core::prelude::*;
 
 use crate::{frame, start};
@@ -31,13 +31,13 @@ fn looks_lay_children_out() {
 
 #[component]
 fn NarrowCards() -> impl IntoElement {
-    view().px(ely_base::tokens::space::S6).child(
+    view().px(ely_nsh_base::tokens::space::S6).child(
         stack()
             .variant(StackVariant::Grid)
             .columns(3)
-            .child(ely_base::card().title("production"))
-            .child(ely_base::card().title("staging"))
-            .child(ely_base::card().title("preview")),
+            .child(ely_nsh_base::card().title("production"))
+            .child(ely_nsh_base::card().title("staging"))
+            .child(ely_nsh_base::card().title("preview")),
     )
 }
 

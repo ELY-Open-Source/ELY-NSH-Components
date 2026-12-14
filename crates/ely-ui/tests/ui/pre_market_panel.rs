@@ -1,6 +1,6 @@
 //! 0379 PreMarketPanel: generated from compose; renders and answers its checks.
 
-use ely_finance::{pre_market_panel};
+use ely_nsh_finance::{pre_market_panel};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,8 +28,8 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pre_market_panel().sessions(vec![vec!["190.10".into(), "+0.4%".into(), "1.2M".into()], vec!["188.70".into(), "-0.3%".into(), "0.8M".into()]])
     .on_session(move |i: &u32| said.set(format!("session {i}").into()))))
@@ -37,7 +37,7 @@ fn PreCopyProbe() -> impl IntoElement {
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pre_market_panel().sessions(vec![vec!["190.10".into(), "+0.4%".into(), "1.2M".into()], vec!["188.70".into(), "-0.3%".into(), "0.8M".into()]])
     .on_session(move |i: &u32| said.set(format!("session {i}").into()))))

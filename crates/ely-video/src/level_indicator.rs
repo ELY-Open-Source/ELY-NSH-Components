@@ -1,6 +1,6 @@
 //! 1454 LevelIndicator: the camera's level: the roll on a gauge, the pitch as a readout, and a key to set level here. (compose dd463052)
 
-use ely_base::{AnalogGaugeVariant, ButtonVariant, MonoReadoutVariant, Size, StackVariant, analog_gauge, button, mono_readout, stack};
+use ely_nsh_base::{AnalogGaugeVariant, ButtonVariant, MonoReadoutVariant, Size, StackVariant, analog_gauge, button, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn LevelIndicator(props: LevelIndicatorProps, cx: Scope<LevelIndicatorEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     analog_gauge().label(copy::LI_ROLL()).value(props.roll).min(-45.0).max(45.0).labels(split(copy::LI_SCALE())).size(Size::Small)

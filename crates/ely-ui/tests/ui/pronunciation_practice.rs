@@ -1,6 +1,6 @@
 //! 0944 PronunciationPractice: generated from compose; renders and answers its checks.
 
-use ely_education::{pronunciation_practice};
+use ely_nsh_education::{pronunciation_practice};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pronunciation_practice().phrase("Bonjour, ça va ?").sound("/bɔ̃ʒuʁ sa va/").peaks(vec![0.2, 0.6, 0.4]).score(0.8)))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pronunciation_practice().phrase("Bonjour, ça va ?").sound("/bɔ̃ʒuʁ sa va/").peaks(vec![0.2, 0.6, 0.4]).score(0.8)))
 }

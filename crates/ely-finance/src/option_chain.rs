@@ -1,6 +1,6 @@
-//! 0375 OptionChain: calls and puts either side of the strike column for one expiry, in-the-money rows marked; a press picks a contract. (compose 86876393)
+//! 0375 OptionChain: calls and puts either side of the strike column for one expiry, in-the-money rows marked; a press picks a contract. (compose b5d59089)
 
-use ely_base::{DataTableVariant, SelectItem, Size, StackVariant, data_table, select, stack};
+use ely_nsh_base::{DataTableVariant, SelectItem, Size, StackVariant, data_table, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 1475 ExportPresetList: generated from compose; renders and answers its checks.
 
-use ely_video::{export_preset_list};
+use ely_nsh_video::{export_preset_list};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_video::copy::register();
-    ely_base::copy::set("video", copy_overrides()).unwrap();
+    ely_nsh_video::copy::register();
+    ely_nsh_base::copy::set("video", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(export_preset_list().presets(vec!["H.264 1080p".into(), "ProRes HQ".into()]).details(vec!["Web".into(), "Master".into()]).on_export(move |i: &u32| said.set(format!("export {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_video::copy::register(); ely_base::copy::set("video", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_video::copy::register(); ely_nsh_base::copy::set("video", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(export_preset_list().presets(vec!["H.264 1080p".into(), "ProRes HQ".into()]).details(vec!["Web".into(), "Master".into()]).on_export(move |i: &u32| said.set(format!("export {i}").into())))))
 }

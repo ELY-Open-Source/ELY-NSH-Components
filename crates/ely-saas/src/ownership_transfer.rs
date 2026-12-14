@@ -1,6 +1,6 @@
-//! 1101 OwnershipTransfer: handing a workspace to a new owner: the person chosen, a warning of what changes, the workspace's name typed to confirm, and a key held to transfer. (compose 293114a8)
+//! 1101 OwnershipTransfer: handing a workspace to a new owner: the person chosen, a warning of what changes, the workspace's name typed to confirm, and a key held to transfer. (compose 3f0af7ff)
 
-use ely_base::{CalloutVariant, HoldButtonVariant, PanelVariant, Size, callout, hold_button, panel, radio_group, text_field};
+use ely_nsh_base::{CalloutVariant, HoldButtonVariant, PanelVariant, Size, callout, hold_button, panel, radio_group, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
-//! 0566 RateComparisonTable: lenders' rates side by side: each one's APR as a bar, then their rate, fees and terms in columns, the lowest APR marked. (compose 49b3b462)
+//! 0566 RateComparisonTable: lenders' rates side by side: each one's APR as a bar, then their rate, fees and terms in columns, the lowest APR marked. (compose 4b766c6f)
 
-use ely_base::{BarChartVariant, ComparisonVariant, StackVariant, bar_chart, comparison, stack};
+use ely_nsh_base::{BarChartVariant, ComparisonVariant, StackVariant, bar_chart, comparison, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RateComparisonTable(props: RateComparisonTableProps, cx: Scope<RateCompar
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let best = move || props.aprs.with(|a| a.iter().enumerate().min_by(|x, y| x.1.total_cmp(y.1)).map(|(i, _)| i as u32).unwrap_or_default());
             stack().variant(StackVariant::Column)
                 .child(

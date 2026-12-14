@@ -1,6 +1,6 @@
 //! 1534 PresenceIndicator: who is home: each person's face with a home or away dot, and a tag with how many are in. (compose 7fde77d6)
 
-use ely_base::{BadgeVariant, PresenceAvatarsVariant, Size, StackVariant, badge, presence_avatars, stack};
+use ely_nsh_base::{BadgeVariant, PresenceAvatarsVariant, Size, StackVariant, badge, presence_avatars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn PresenceIndicator(props: PresenceIndicatorProps, cx: Scope<PresenceIndica
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let home = move || SharedString::from(copy::PI_HOME().replace("{n}", &props.statuses.with(|s| s.iter().filter(|v| **v == 0).count()).to_string()));
             stack().variant(StackVariant::Row)
                 .child(

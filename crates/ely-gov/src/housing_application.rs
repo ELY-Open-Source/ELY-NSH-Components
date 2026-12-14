@@ -1,6 +1,6 @@
 //! 2518 HousingApplication: applying for public housing: the household and income, the kind of housing wanted, then a declaration, each in a section that opens in turn. (compose 13cd6e1b)
 
-use ely_base::{FormSectionVariant, FormVariant, NumberFieldVariant, NumberRange, checkbox, form, form_section, number_field, radio_group};
+use ely_nsh_base::{FormSectionVariant, FormVariant, NumberFieldVariant, NumberRange, checkbox, form, form_section, number_field, radio_group};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn HousingApplication(props: HousingApplicationProps, cx: Scope<HousingAppli
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let size = signal(1.0f64);
             let income = signal(0.0f64);
             let kind = signal(0u32);

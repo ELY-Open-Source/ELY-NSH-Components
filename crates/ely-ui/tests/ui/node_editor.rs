@@ -1,6 +1,6 @@
 //! 0266 NodeEditor: modules come chained; add and delete report the board; two sockets connect.
 
-use ely_base::node_editor;
+use ely_nsh_base::node_editor;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -16,8 +16,8 @@ fn Probe() -> impl IntoElement {
                 .nodes(vec!["OSC".into(), "VCA".into(), "OUT".into()])
                 .ports(vec!["IN".into(), "OUT".into(), "CV".into(), "GATE".into()])
                 .labels(vec!["add".into(), "delete".into(), "drag a cable".into(), "zoom".into()])
-                .on_change(move |e: &ely_base::NodeEditorEvent| said.set(format!("{e:?}")))
-                .on_connect(move |e: &ely_base::NodeEditorEvent| said.set(format!("{e:?}"))),
+                .on_change(move |e: &ely_nsh_base::NodeEditorEvent| said.set(format!("{e:?}")))
+                .on_connect(move |e: &ely_nsh_base::NodeEditorEvent| said.set(format!("{e:?}"))),
         )
 }
 

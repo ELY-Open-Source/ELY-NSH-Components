@@ -1,6 +1,6 @@
 //! 0002 IconButton: presses by its label; the close look shows the close glyph whatever `glyph` says.
 
-use ely_base::{IconButtonVariant, IconGlyph, icon_button};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, icon_button};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 0497 TransferReview: the last look before money leaves: the amount large, every term listed, a warning that it cannot be recalled, a held key to send. (compose 49b3b462)
+//! 0497 TransferReview: the last look before money leaves: the amount large, every term listed, a warning that it cannot be recalled, a held key to send. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, HeadingVariant, HoldButtonVariant, PanelVariant, StackVariant, button, callout, description_list, heading, hold_button, panel, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, HeadingVariant, HoldButtonVariant, PanelVariant, StackVariant, button, callout, description_list, heading, hold_button, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn TransferReview(props: TransferReviewProps, cx: Scope<TransferReviewEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::TR_TITLE())
                 .variant(Prop::bind(move || match props.variant.get() { TransferReviewVariant::Ruled => PanelVariant::Ruled, TransferReviewVariant::Ink => PanelVariant::Ink }))
                 .child(

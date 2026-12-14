@@ -1,6 +1,6 @@
-//! 1260 ReplacePreview: replace across a file before doing it: find and replace fields, the file before and after the replace as a diff, and a key to replace all. (compose e899d93e)
+//! 1260 ReplacePreview: replace across a file before doing it: find and replace fields, the file before and after the replace as a diff, and a key to replace all. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, DiffViewerVariant, Size, StackVariant, button, diff_viewer, stack, text_field};
+use ely_nsh_base::{ButtonVariant, DiffViewerVariant, Size, StackVariant, button, diff_viewer, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn ReplacePreview(props: ReplacePreviewProps, cx: Scope<ReplacePreviewEvent>
             effect(move || find.set(props.find.get().to_string()));
             let put = signal(props.replace.get_untracked().to_string());
             effect(move || put.set(props.replace.get().to_string()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let hit = move || props.lines.with(|l| find.with(|f| (0..l.len()).filter(|i| !f.is_empty() && l[*i].contains(f.as_str())).collect::<Vec<_>>()));
             stack().variant(StackVariant::Column)
                 .child(

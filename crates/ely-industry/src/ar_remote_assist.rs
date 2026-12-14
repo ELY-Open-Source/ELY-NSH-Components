@@ -1,6 +1,6 @@
 //! 2222 ArRemoteAssist: remote help through augmented reality: the field camera live, tools to mark up what it shows, and the call keys. (compose 0b56c0d9)
 
-use ely_base::{CallControlsVariant, IconGlyph, Size, StackVariant, VideoFrameVariant, call_controls, stack, toolbar, video_frame};
+use ely_nsh_base::{CallControlsVariant, IconGlyph, Size, StackVariant, VideoFrameVariant, call_controls, stack, toolbar, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ArRemoteAssist(props: ArRemoteAssistProps, cx: Scope<ArRemoteAssistEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     video_frame().src(props.src).title(Prop::bind(move || SharedString::from(copy::AA_WITH().replace("{name}", &props.expert.get())))).live(copy::AA_LIVE()).paused(copy::AA_PAUSED()).play(copy::AA_PLAY()).pause(copy::AA_PAUSE())

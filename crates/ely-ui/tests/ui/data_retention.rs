@@ -1,6 +1,6 @@
 //! 1137 DataRetention: generated from compose; renders and answers its checks.
 
-use ely_saas::{data_retention};
+use ely_nsh_saas::{data_retention};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1000.0)).child(data_retention().kinds(vec!["Logs".into(), "Files".into()]).days(vec![30.0, 365.0]).max(730.0).on_save(move |v: &Vec<f64>| said.set(format!("save {v:?}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1000.0)).child(data_retention().kinds(vec!["Logs".into(), "Files".into()]).days(vec![30.0, 365.0]).max(730.0).on_save(move |v: &Vec<f64>| said.set(format!("save {v:?}").into())))))
 }

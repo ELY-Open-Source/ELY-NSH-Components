@@ -1,6 +1,6 @@
-//! 1615 Speedometer: the road speed on a dial that sweeps to each reading, with the same speed in digits under it. (compose 4ee7e6ac)
+//! 1615 Speedometer: the road speed on a dial that sweeps to each reading, with the same speed in digits under it. (compose eaaaed5c)
 
-use ely_base::{GaugeChartVariant, SegmentDisplayVariant, Size, StackVariant, gauge_chart, segment_display, stack};
+use ely_nsh_base::{GaugeChartVariant, SegmentDisplayVariant, Size, StackVariant, gauge_chart, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn Speedometer(props: SpeedometerProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     gauge_chart().label(copy::SP_LABEL()).value(props.speed).max(props.max).unit(copy::SP_UNIT()).marks(split(copy::SP_MARKS())).size(Size::Large)

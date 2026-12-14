@@ -1,6 +1,6 @@
 //! 0295 LargeTitleHeader: the title and content show; the add key and the filter report.
 
-use ely_base::large_title_header;
+use ely_nsh_base::large_title_header;
 use nsh_core::prelude::*;
 
 use crate::start;

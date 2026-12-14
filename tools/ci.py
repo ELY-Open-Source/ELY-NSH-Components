@@ -19,7 +19,9 @@ import tokens
 from source import (BASE_CRATE, CATALOG, CRATES, FACADE_CRATE, MANIFEST, PRIMITIVES, ROOT, code, components, crate_of,
                     source_files, snake)
 
-DOMAIN_DEPENDENCIES = {BASE_CRATE, "nsh-core", "log"}
+BASE_PKG = "ely-nsh-base"
+FACADE_PKG = "ely-nsh-ui"
+DOMAIN_DEPENDENCIES = {BASE_PKG, "nsh-core", "log"}
 LAST_BASE = 360
 MAX_PROPS = 8
 SHOWN = 10
@@ -42,7 +44,7 @@ TITLES = {
 }
 
 ENUM = re.compile(r"pub enum (\w+Variant) \{(.*?)\n\}", re.S)
-IMPORT = re.compile(r"use ely_base::\{?([^;}]*)\}?;")
+IMPORT = re.compile(r"use ely_nsh_base::\{?([^;}]*)\}?;")
 BEHAVIOR = CRATES / "ely-base" / "src" / "behavior"
 PRIMITIVE_CALL = re.compile(rf"(?<![\w.:])((?:\w+::)*)({'|'.join(PRIMITIVES)})\(")
 PRIMITIVE_IMPORT = re.compile(rf"use nsh_core::[^;]*\b(?:{'|'.join(PRIMITIVES)})\b[^;]*;")
@@ -170,7 +172,7 @@ def metadata():
 def check_dependencies(packages):
     failures = []
     for package in packages:
-        if package["name"] in (BASE_CRATE, FACADE_CRATE) or not Path(package["manifest_path"]).is_relative_to(CRATES):
+        if package["name"] in (BASE_PKG, FACADE_PKG) or not Path(package["manifest_path"]).is_relative_to(CRATES):
             continue
         for dep in package["dependencies"]:
             if dep["kind"] is None and dep["name"] not in DOMAIN_DEPENDENCIES:
@@ -188,12 +190,12 @@ def check_composition(found):
             continue
         imported = {name.strip() for group in IMPORT.findall(c.source) for name in group.split(",")}
         for n, line in code(c.source):
-            if "nsh_base" in line:
+            if re.search(r"\bnsh_base\b", line):
                 failures.append(f"{c.path.name}:{n}: 使用 nsh_base")
             if PRIMITIVE_IMPORT.search(line):
                 failures.append(f"{c.path.name}:{n}: 导入底层控件")
             for path, name in PRIMITIVE_CALL.findall(line):
-                if path.startswith("ely_base::") or (not path and name in imported):
+                if path.startswith("ely_nsh_base::") or (not path and name in imported):
                     continue
                 failures.append(f"{c.path.name}:{n}: 底层控件 {path}{name}()")
     return failures
@@ -234,7 +236,7 @@ def access(c, accessible_base):
     if any(re.search(rf"(?<![\w.:]){name}\(", c.source) for name in accessible_base):
         return []
     text = c.source + "".join(module.read_text(encoding="utf-8") for module in behaviors(c.source))
-    native = "nsh_base::" in text
+    native = bool(re.search(r"\bnsh_base::", text))
     names = {name for name, _ in c.props}
     lacks = []
     if not native and ".role(" not in text:

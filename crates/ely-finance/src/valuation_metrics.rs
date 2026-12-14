@@ -1,6 +1,6 @@
-//! 0424 ValuationMetrics: valuation multiples against the sector median on a radar, each multiple and its percentile listed. (compose 86876393)
+//! 0424 ValuationMetrics: valuation multiples against the sector median on a radar, each multiple and its percentile listed. (compose b5d59089)
 
-use ely_base::{DescriptionListVariant, PanelVariant, RadarChartVariant, description_list, panel, radar_chart};
+use ely_nsh_base::{DescriptionListVariant, PanelVariant, RadarChartVariant, description_list, panel, radar_chart};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn ValuationMetrics(props: ValuationMetricsProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::VM_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     radar_chart().label(copy::VM_TITLE()).axes(split(copy::VM_AXES())).series(split(copy::VM_SERIES()))

@@ -1,6 +1,6 @@
 //! 1739 TripShare: sharing the ride live: a switch to share, who sees it, and a sheet with the link and where to send it. (compose f117ead0)
 
-use ely_base::{AvatarGroupVariant, ShareSheetVariant, StackVariant, SwitchVariant, avatar_group, share_sheet, stack, switch};
+use ely_nsh_base::{AvatarGroupVariant, ShareSheetVariant, StackVariant, SwitchVariant, avatar_group, share_sheet, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn TripShare(props: TripShareProps, cx: Scope<TripShareEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     switch().label(copy::TS_LABEL()).hint(copy::TS_HINT()).on(copy::TS_ON()).off(copy::TS_OFF()).checked(props.checked).variant(SwitchVariant::Dot)

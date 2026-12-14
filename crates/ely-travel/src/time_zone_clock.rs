@@ -1,6 +1,6 @@
 //! 1833 TimeZoneClock: home and away: two running clocks, the zone where the trip goes picked from a list, and the hours between them. (compose f117ead0)
 
-use ely_base::{ClockDisplayVariant, StackVariant, TextVariant, TimezonePickerVariant, clock_display, stack, text, timezone_picker};
+use ely_nsh_base::{ClockDisplayVariant, StackVariant, TextVariant, TimezonePickerVariant, clock_display, stack, text, timezone_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TimeZoneClock(props: TimeZoneClockProps, cx: Scope<TimeZoneClockEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move |i: usize| props.times.with(|t| t.get(i).copied().unwrap_or(0));
             let look = move || match props.variant.get() { TimeZoneClockVariant::Led => ClockDisplayVariant::Led, TimeZoneClockVariant::Lcd => ClockDisplayVariant::Lcd };
             let gap = move || { let d = (at(1) as i64 - at(0) as i64) / 3600; SharedString::from(copy::TZ_GAP().replace("{hours}", &format!("{d:+}"))) };

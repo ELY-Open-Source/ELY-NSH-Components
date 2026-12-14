@@ -1,6 +1,6 @@
-//! 1014 TranscriptView: a student's academic record: the terms as tabs, the courses taken that term with credits and grades, the term and overall grade point average with credits earned, and a key to download it. (compose 9e9aacf1)
+//! 1014 TranscriptView: a student's academic record: the terms as tabs, the courses taken that term with credits and grades, the term and overall grade point average with credits earned, and a key to download it. (compose 0ca0a536)
 
-use ely_base::{DataTableVariant, IconButtonVariant, IconGlyph, KpiStripVariant, SegmentedNavVariant, Size, StackVariant, data_table, icon_button, kpi_strip, segmented_nav, stack};
+use ely_nsh_base::{DataTableVariant, IconButtonVariant, IconGlyph, KpiStripVariant, SegmentedNavVariant, Size, StackVariant, data_table, icon_button, kpi_strip, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn TranscriptView(props: TranscriptViewProps, cx: Scope<TranscriptViewEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let term = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

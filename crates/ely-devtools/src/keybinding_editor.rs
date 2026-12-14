@@ -1,6 +1,6 @@
-//! 1272 KeybindingEditor: an editor's key bindings: a find field over commands, the bindings as a table of command, keys and when, the chosen binding's keys as caps, a field for new keys, and a save key. (compose e899d93e)
+//! 1272 KeybindingEditor: an editor's key bindings: a find field over commands, the bindings as a table of command, keys and when, the chosen binding's keys as caps, a field for new keys, and a save key. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, DataTableVariant, KbdVariant, Size, StackVariant, button, data_table, kbd, search_field, stack, text_field};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, KbdVariant, Size, StackVariant, button, data_table, kbd, search_field, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn KeybindingEditor(props: KeybindingEditorProps, cx: Scope<KeybindingEditor
             let query = signal(String::new());
             let at = signal(None::<usize>);
             let next = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.commands.with(|c| (0..c.len()).filter(|i| query.with(|q| c[*i].to_lowercase().contains(&q.to_lowercase()))).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

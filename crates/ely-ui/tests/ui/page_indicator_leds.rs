@@ -1,6 +1,6 @@
 //! 0359 PageIndicatorLeds: the keys step pages and the row reports the page.
 
-use ely_base::page_indicator_leds;
+use ely_nsh_base::page_indicator_leds;
 use nsh_core::prelude::*;
 
 use crate::start;

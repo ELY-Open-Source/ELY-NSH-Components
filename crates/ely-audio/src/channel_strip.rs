@@ -1,6 +1,6 @@
-//! 1293 ChannelStrip: one channel top to bottom: input gain and pan knobs, mute and solo keys, the fader beside its peak meter, and the channel name. (compose b2360637)
+//! 1293 ChannelStrip: one channel top to bottom: input gain and pan knobs, mute and solo keys, the fader beside its peak meter, and the channel name. (compose 39f40aa2)
 
-use ely_base::{FaderVariant, PeakMeterVariant, SilkscreenLabelVariant, Size, StackVariant, ToggleButtonVariant, fader, knob, peak_meter, silkscreen_label, stack, toggle_button};
+use ely_nsh_base::{FaderVariant, PeakMeterVariant, SilkscreenLabelVariant, Size, StackVariant, ToggleButtonVariant, fader, knob, peak_meter, silkscreen_label, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -64,7 +64,7 @@ pub fn ChannelStrip(props: ChannelStripProps, cx: Scope<ChannelStripEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     knob().label(copy::CS_GAIN()).value(props.gain).min(-24.0).max(24.0).step(0.5).size(Size::Small).on_change(move |v: &f32| cx.emit(ChannelStripEvent::Gain(*v)))

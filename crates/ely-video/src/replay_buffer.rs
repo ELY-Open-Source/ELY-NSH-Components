@@ -1,6 +1,6 @@
 //! 1493 ReplayBuffer: the replay buffer: a switch to keep the last moments, a lamp while it records, how many seconds it keeps, and a key to save a replay. (compose dd463052)
 
-use ely_base::{ButtonVariant, LedIndicatorVariant, NumberRange, Size, SliderVariant, StackVariant, button, led_indicator, slider, stack, switch};
+use ely_nsh_base::{ButtonVariant, LedIndicatorVariant, NumberRange, Size, SliderVariant, StackVariant, button, led_indicator, slider, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;

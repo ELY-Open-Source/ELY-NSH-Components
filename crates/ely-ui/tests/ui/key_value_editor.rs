@@ -1,6 +1,6 @@
 //! 0136 KeyValueEditor: a repeated key shows the note; values and removals report the pairs.
 
-use ely_base::key_value_editor;
+use ely_nsh_base::key_value_editor;
 use nsh_core::prelude::*;
 
 use crate::start;

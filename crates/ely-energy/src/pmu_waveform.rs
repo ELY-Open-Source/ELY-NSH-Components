@@ -1,6 +1,6 @@
 //! 2313 PmuWaveform: a phasor measurement unit: the waveform it samples on a scope, and its magnitude, angle, frequency and rate of change in a backlit window. (compose df1b3680)
 
-use ely_base::{LcdReadoutVariant, OscilloscopeVariant, StackVariant, lcd_readout, oscilloscope, stack};
+use ely_nsh_base::{LcdReadoutVariant, OscilloscopeVariant, StackVariant, lcd_readout, oscilloscope, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

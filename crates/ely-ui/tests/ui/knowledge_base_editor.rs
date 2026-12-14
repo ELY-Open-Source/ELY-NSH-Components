@@ -1,6 +1,6 @@
 //! 1149 KnowledgeBaseEditor: generated from compose; renders and answers its checks.
 
-use ely_saas::{knowledge_base_editor};
+use ely_nsh_saas::{knowledge_base_editor};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1400.0)).child(knowledge_base_editor().sections(vec!["Billing".into()]).title("Add a seat").text("Open billing").tags(vec!["seats".into()]).on_save(move |e: &ely_saas::KnowledgeBaseEditorEvent| { let ely_saas::KnowledgeBaseEditorEvent::Save(t, _, _, g, s) = e; said.set(format!("save {t} {} {s}", g.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1400.0)).child(knowledge_base_editor().sections(vec!["Billing".into()]).title("Add a seat").text("Open billing").tags(vec!["seats".into()]).on_save(move |e: &ely_nsh_saas::KnowledgeBaseEditorEvent| { let ely_nsh_saas::KnowledgeBaseEditorEvent::Save(t, _, _, g, s) = e; said.set(format!("save {t} {} {s}", g.len()).into()) }))))
 }
 
 #[test]
@@ -27,17 +27,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1400.0)).child(knowledge_base_editor().sections(vec!["Billing".into()]).title("Add a seat").text("Open billing").tags(vec!["seats".into()]).on_save(move |e: &ely_saas::KnowledgeBaseEditorEvent| { let ely_saas::KnowledgeBaseEditorEvent::Save(t, _, _, g, s) = e; said.set(format!("save {t} {} {s}", g.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1400.0)).child(knowledge_base_editor().sections(vec!["Billing".into()]).title("Add a seat").text("Open billing").tags(vec!["seats".into()]).on_save(move |e: &ely_nsh_saas::KnowledgeBaseEditorEvent| { let ely_nsh_saas::KnowledgeBaseEditorEvent::Save(t, _, _, g, s) = e; said.set(format!("save {t} {} {s}", g.len()).into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1400.0)).child(knowledge_base_editor().sections(vec!["Billing".into()]).title("Add a seat").text("Open billing").tags(vec!["seats".into()]).on_save(move |e: &ely_saas::KnowledgeBaseEditorEvent| { let ely_saas::KnowledgeBaseEditorEvent::Save(t, _, _, g, s) = e; said.set(format!("save {t} {} {s}", g.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1400.0)).child(knowledge_base_editor().sections(vec!["Billing".into()]).title("Add a seat").text("Open billing").tags(vec!["seats".into()]).on_save(move |e: &ely_nsh_saas::KnowledgeBaseEditorEvent| { let ely_nsh_saas::KnowledgeBaseEditorEvent::Save(t, _, _, g, s) = e; said.set(format!("save {t} {} {s}", g.len()).into()) }))))
 }
 
 #[test]

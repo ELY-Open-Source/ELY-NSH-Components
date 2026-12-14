@@ -1,6 +1,6 @@
 //! 0843 CheckInKiosk: checking in at a kiosk: by booking code typed in cells or by scanning the code from the confirmation, then the last name to match, and a check-in key once both are in. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, CameraCaptureVariant, OtpInputVariant, PanelVariant, Size, button, camera_capture, otp_input, panel, segmented_control, text_field};
+use ely_nsh_base::{ButtonVariant, CameraCaptureVariant, OtpInputVariant, PanelVariant, Size, button, camera_capture, otp_input, panel, segmented_control, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CheckInKiosk(props: CheckInKioskProps, cx: Scope<CheckInKioskEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let way = signal(0u32);
             let code = signal(String::new());
             let name = signal(String::new());

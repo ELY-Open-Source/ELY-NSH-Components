@@ -1,6 +1,6 @@
 //! 2026 CommentModeration: comments waiting on a creator: a filter for held, reported or all, the chosen comment's thread with reply and resolve, and approve, hide and ban keys. (compose 91068e5b)
 
-use ely_base::{ButtonGroupVariant, CommentThreadVariant, SegmentedControlVariant, Size, StackVariant, button_group, comment_thread, segmented_control, stack};
+use ely_nsh_base::{ButtonGroupVariant, CommentThreadVariant, SegmentedControlVariant, Size, StackVariant, button_group, comment_thread, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CommentModeration(props: CommentModerationProps, cx: Scope<CommentModerat
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let filter = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

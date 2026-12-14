@@ -1,6 +1,6 @@
 //! 1776 ReservationHold: a vehicle held for the user: what is held, the time left to reach it, a key to hold it longer, and a cancel that asks first. (compose f117ead0)
 
-use ely_base::{CardVariant, CountdownVariant, InlineConfirmVariant, card, countdown, inline_confirm};
+use ely_nsh_base::{CardVariant, CountdownVariant, InlineConfirmVariant, card, countdown, inline_confirm};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn ReservationHold(props: ReservationHoldProps, cx: Scope<ReservationHoldEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(copy::RH_TITLE()).body(props.vehicle).action(copy::RH_EXTEND()).variant(CardVariant::Rail)
                 .on_action(move || cx.emit(ReservationHoldEvent::Extend))
                 .child(

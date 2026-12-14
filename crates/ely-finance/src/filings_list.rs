@@ -1,6 +1,6 @@
-//! 0427 FilingsList: regulatory filings as documents with size and date, the form types filtered on chips; a press opens one. (compose 86876393)
+//! 0427 FilingsList: regulatory filings as documents with size and date, the form types filtered on chips; a press opens one. (compose b5d59089)
 
-use ely_base::{FileListVariant, Size, StackVariant, chip_select, file_list, stack};
+use ely_nsh_base::{FileListVariant, Size, StackVariant, chip_select, file_list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,13 +49,13 @@ pub fn FilingsList(props: FilingsListProps, cx: Scope<FilingsListEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     chip_select().label(copy::FL_FORMS()).items(split(copy::FL_FORM_TYPES())).size(Size::Small).on_change(move |f: &Vec<String>| cx.emit(FilingsListEvent::Forms(f.clone())))
                 )
                 .child(
-                    file_list().label(copy::FL_TITLE()).files(props.filings).sizes(props.sizes).modified(props.dates).labels(ely_base::copy::parts_n(copy::FL_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_list().label(copy::FL_TITLE()).files(props.filings).sizes(props.sizes).modified(props.dates).labels(ely_nsh_base::copy::parts_n(copy::FL_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { FilingsListVariant::Table => FileListVariant::Table, FilingsListVariant::Compact => FileListVariant::Compact }))
                         .on_open(move |i: &u32| cx.emit(FilingsListEvent::Open(*i)))
                 )

@@ -1,6 +1,6 @@
 //! 2310 ReserveMargin: spinning reserve: the reserve on a dial against twice the requirement, a lamp while it covers the requirement, and its trend. (compose df1b3680)
 
-use ely_base::{GaugeChartVariant, LedIndicatorVariant, SparklineVariant, StackVariant, gauge_chart, led_indicator, sparkline, stack};
+use ely_nsh_base::{GaugeChartVariant, LedIndicatorVariant, SparklineVariant, StackVariant, gauge_chart, led_indicator, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn ReserveMargin(props: ReserveMarginProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     gauge_chart().label(copy::RM_TITLE()).value(props.reserve).max(Prop::bind(move || props.required.get() * 2.0)).unit(copy::RM_MW()).marks(split(copy::RM_MARKS()))

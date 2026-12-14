@@ -1,6 +1,6 @@
-//! 2562 ErrorRecovery: an error the agent cannot get past: what went wrong and its code, the ways to go on, and a key to go on that way. (compose 1f3dca38)
+//! 2562 ErrorRecovery: an error the agent cannot get past: what went wrong and its code, the ways to go on, and a key to go on that way. (compose 56501100)
 
-use ely_base::{ButtonVariant, CalloutVariant, CodeVariant, RadioGroupVariant, StackVariant, button, callout, code, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, CodeVariant, RadioGroupVariant, StackVariant, button, callout, code, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ErrorRecovery(props: ErrorRecoveryProps, cx: Scope<ErrorRecoveryEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

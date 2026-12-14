@@ -1,6 +1,6 @@
-//! 1699 ChargeSessionHistory: past charging sessions in a table of date, place, energy and cost, a page at a time. (compose 4ee7e6ac)
+//! 1699 ChargeSessionHistory: past charging sessions in a table of date, place, energy and cost, a page at a time. (compose eaaaed5c)
 
-use ely_base::{DataTableVariant, StackVariant, data_table, pagination, stack};
+use ely_nsh_base::{DataTableVariant, StackVariant, data_table, pagination, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ChargeSessionHistory(props: ChargeSessionHistoryProps, cx: Scope<ChargeSe
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     data_table().label(copy::CI_LABEL()).columns(split(copy::CI_COLUMNS())).rows(props.rows).empty(copy::CI_EMPTY()).sort(copy::CI_SORT())

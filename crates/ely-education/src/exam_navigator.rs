@@ -1,6 +1,6 @@
-//! 0979 ExamNavigator: every question in a test as numbered cells: answered, flagged and open counted on a strip, the current one marked, a flag key for it, and previous and next keys. (compose 9e9aacf1)
+//! 0979 ExamNavigator: every question in a test as numbered cells: answered, flagged and open counted on a strip, the current one marked, a flag key for it, and previous and next keys. (compose 0ca0a536)
 
-use ely_base::{KpiStripVariant, PaginationVariant, Size, StackVariant, ToggleChipVariant, kpi_strip, pagination, stack, toggle_chip};
+use ely_nsh_base::{KpiStripVariant, PaginationVariant, Size, StackVariant, ToggleChipVariant, kpi_strip, pagination, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ExamNavigator(props: ExamNavigatorProps, cx: Scope<ExamNavigatorEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let flags = signal(Vec::<u32>::new());
             effect(move || at.set(props.current.get()));

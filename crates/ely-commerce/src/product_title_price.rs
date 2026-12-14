@@ -1,6 +1,6 @@
-//! 0592 ProductTitlePrice: the top of a product page: brand, name, stars with the review count as a link, the price large and a cut badge when it is marked down. (compose 797630f8)
+//! 0592 ProductTitlePrice: the top of a product page: brand, name, stars with the review count as a link, the price large and a cut badge when it is marked down. (compose bb3b4726)
 
-use ely_base::{BadgeVariant, HeadingVariant, RatingVariant, Size, StackVariant, TextVariant, badge, heading, link, number_display, rating, stack, text};
+use ely_nsh_base::{BadgeVariant, HeadingVariant, RatingVariant, Size, StackVariant, TextVariant, badge, heading, link, number_display, rating, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

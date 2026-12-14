@@ -1,6 +1,6 @@
 //! 2038 PayPerView: buying one show: the poster in a drafting frame, what it is and when it starts, the count to the start, the price and a buy key. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CountdownVariant, FrameVariant, HeadingVariant, ImageVariant, Size, StackVariant, button, countdown, frame, heading, image, stack};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, FrameVariant, HeadingVariant, ImageVariant, Size, StackVariant, button, countdown, frame, heading, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PayPerView(props: PayPerViewProps, cx: Scope<PayPerViewEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             frame().tag(copy::PV_TAG())
                 .variant(Prop::bind(move || match props.variant.get() { PayPerViewVariant::Bracket => FrameVariant::Bracket, PayPerViewVariant::Ruler => FrameVariant::Ruler }))
                 .child(

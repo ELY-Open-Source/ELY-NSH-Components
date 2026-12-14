@@ -1,6 +1,6 @@
-//! 1022 StudentIdCard: a student's ID on screen: the school, the photo, name and number, the programme and expiry, a lamp showing it is valid, the barcode for doors and loans, and a key to add it to a wallet. (compose 9e9aacf1)
+//! 1022 StudentIdCard: a student's ID on screen: the school, the photo, name and number, the programme and expiry, a lamp showing it is valid, the barcode for doors and loans, and a key to add it to a wallet. (compose 0ca0a536)
 
-use ely_base::{AvatarVariant, BarcodeVariant, ButtonVariant, DescriptionListVariant, HeadingVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, avatar, barcode, button, description_list, heading, led_indicator, panel, stack};
+use ely_nsh_base::{AvatarVariant, BarcodeVariant, ButtonVariant, DescriptionListVariant, HeadingVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, avatar, barcode, button, description_list, heading, led_indicator, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn StudentIdCard(props: StudentIdCardProps, cx: Scope<StudentIdCardEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.school).meta(copy::ID_KIND())
                 .variant(Prop::bind(move || match props.variant.get() { StudentIdCardVariant::Inset => PanelVariant::Inset, StudentIdCardVariant::Ruled => PanelVariant::Ruled }))
                 .child(

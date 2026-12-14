@@ -1,6 +1,6 @@
 //! 1492 MultistreamTargets: the platforms the stream goes to: a switch and a state dot for each, and a key to add another. (compose dd463052)
 
-use ely_base::{ButtonVariant, Size, StackVariant, StatusDotVariant, SwitchVariant, button, stack, status_dot, switch};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, StatusDotVariant, SwitchVariant, button, stack, status_dot, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn MultistreamTargets(props: MultistreamTargetsProps, cx: Scope<MultistreamT
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.targets.get().into_iter().enumerate().map(move |(i, n)| { let at = i as u32; let state = props.states.with(|s| s.get(i).copied().unwrap_or(3));
               stack().variant(StackVariant::Row)
                 .child(switch().label(n).on(copy::MT_ON()).off(copy::MT_OFF()).checked(props.on.with(|o| o.contains(&at))).variant(Prop::bind(look)).size(Size::Small).on_change(move |v: &bool| cx.emit(MultistreamTargetsEvent::Toggle(at, *v))))
-                .child(status_dot().label(SharedString::from(ely_base::copy::parts(copy::MT_STATES()).into_iter().nth(state as usize).unwrap_or_default())).variant(match state { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }).size(Size::Small))
+                .child(status_dot().label(SharedString::from(ely_nsh_base::copy::parts(copy::MT_STATES()).into_iter().nth(state as usize).unwrap_or_default())).variant(match state { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }).size(Size::Small))
                 .into_element() }).collect::<Vec<_>>()));
             stack().variant(StackVariant::Column)
                 .child(

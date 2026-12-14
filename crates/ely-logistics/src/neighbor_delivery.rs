@@ -1,6 +1,6 @@
 //! 0795 NeighborDelivery: leaving a parcel with a neighbour: their name and house number, a switch to tell the recipient, handed over once both are filled. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, CardVariant, SwitchVariant, button, card, switch, text_field};
+use ely_nsh_base::{ButtonVariant, CardVariant, SwitchVariant, button, card, switch, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;

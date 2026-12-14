@@ -1,6 +1,6 @@
-//! 0970 AssignmentSubmit: handing work in: the assignment, a drop area for files, the files added with their sizes, a note to the teacher, a pledge that the work is one's own, and a key that hands it in once the pledge is ticked. (compose 9e9aacf1)
+//! 0970 AssignmentSubmit: handing work in: the assignment, a drop area for files, the files added with their sizes, a note to the teacher, a pledge that the work is one's own, and a key that hands it in once the pledge is ticked. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, DropzoneVariant, FileListVariant, HeadingVariant, StackVariant, TextAreaVariant, button, checkbox, dropzone, file_list, heading, stack, text_area};
+use ely_nsh_base::{ButtonVariant, DropzoneVariant, FileListVariant, HeadingVariant, StackVariant, TextAreaVariant, button, checkbox, dropzone, file_list, heading, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn AssignmentSubmit(props: AssignmentSubmitProps, cx: Scope<AssignmentSubmit
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let note = signal(String::new());
             let pledged = signal(false);
             stack().variant(StackVariant::Column)
@@ -65,7 +65,7 @@ pub fn AssignmentSubmit(props: AssignmentSubmitProps, cx: Scope<AssignmentSubmit
                         .on_drop(move |f: &Vec<SharedString>| cx.emit(AssignmentSubmitEvent::Drop(f.clone())))
                 )
                 .child(
-                    file_list().label(copy::AS_FILES()).files(props.files).sizes(props.sizes).labels(ely_base::copy::parts_n(copy::AS_FILE_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
+                    file_list().label(copy::AS_FILES()).files(props.files).sizes(props.sizes).labels(ely_nsh_base::copy::parts_n(copy::AS_FILE_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
                         .on_remove(move |i: &u32| cx.emit(AssignmentSubmitEvent::Remove(*i)))
                 )
                 .child(

@@ -1,6 +1,6 @@
-//! 0634 ShippingAddressForm: where to ship: the address in a form, a phone number for the courier, and a tick to keep it in the address book. (compose 797630f8)
+//! 0634 ShippingAddressForm: where to ship: the address in a form, a phone number for the courier, and a tick to keep it in the address book. (compose bb3b4726)
 
-use ely_base::{AddressFormVariant, FormVariant, TextFieldVariant, address_form, checkbox, form, text_field};
+use ely_nsh_base::{AddressFormVariant, FormVariant, TextFieldVariant, address_form, checkbox, form, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ShippingAddressForm(props: ShippingAddressFormProps, cx: Scope<ShippingAd
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let address = signal(Vec::<String>::new());
             effect(move || address.set(props.value.get().iter().map(|s| s.to_string()).collect()));
             let phone = signal(String::new());

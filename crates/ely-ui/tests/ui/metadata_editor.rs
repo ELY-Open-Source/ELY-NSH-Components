@@ -1,6 +1,6 @@
 //! 1383 MetadataEditor: generated from compose; renders and answers its checks.
 
-use ely_audio::{metadata_editor};
+use ely_nsh_audio::{metadata_editor};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(metadata_editor().values(vec!["Night Drive".into(), "Halden".into()]).genres(vec!["Pop".into(), "Ambient".into()]).on_save(move |e: &ely_audio::MetadataEditorEvent| { let ely_audio::MetadataEditorEvent::Save(v, g) = e; said.set(format!("save {} {g}", v.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(metadata_editor().values(vec!["Night Drive".into(), "Halden".into()]).genres(vec!["Pop".into(), "Ambient".into()]).on_save(move |e: &ely_nsh_audio::MetadataEditorEvent| { let ely_nsh_audio::MetadataEditorEvent::Save(v, g) = e; said.set(format!("save {} {g}", v.len()).into()) }))))
 }
 
 #[test]
@@ -27,17 +27,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(metadata_editor().values(vec!["Night Drive".into(), "Halden".into()]).genres(vec!["Pop".into(), "Ambient".into()]).on_save(move |e: &ely_audio::MetadataEditorEvent| { let ely_audio::MetadataEditorEvent::Save(v, g) = e; said.set(format!("save {} {g}", v.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(metadata_editor().values(vec!["Night Drive".into(), "Halden".into()]).genres(vec!["Pop".into(), "Ambient".into()]).on_save(move |e: &ely_nsh_audio::MetadataEditorEvent| { let ely_nsh_audio::MetadataEditorEvent::Save(v, g) = e; said.set(format!("save {} {g}", v.len()).into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(metadata_editor().values(vec!["Night Drive".into(), "Halden".into()]).genres(vec!["Pop".into(), "Ambient".into()]).on_save(move |e: &ely_audio::MetadataEditorEvent| { let ely_audio::MetadataEditorEvent::Save(v, g) = e; said.set(format!("save {} {g}", v.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(metadata_editor().values(vec!["Night Drive".into(), "Halden".into()]).genres(vec!["Pop".into(), "Ambient".into()]).on_save(move |e: &ely_nsh_audio::MetadataEditorEvent| { let ely_nsh_audio::MetadataEditorEvent::Save(v, g) = e; said.set(format!("save {} {g}", v.len()).into()) }))))
 }
 
 #[test]

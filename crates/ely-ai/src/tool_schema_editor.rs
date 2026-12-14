@@ -1,6 +1,6 @@
-//! 2566 ToolSchemaEditor: a tool's input schema: the JSON in an editor, the errors found in it each linked to its field, and a key to save it. (compose 1f3dca38)
+//! 2566 ToolSchemaEditor: a tool's input schema: the JSON in an editor, the errors found in it each linked to its field, and a key to save it. (compose 56501100)
 
-use ely_base::{ButtonVariant, CodeEditorVariant, Size, StackVariant, ValidationSummaryVariant, button, code_editor, stack, validation_summary};
+use ely_nsh_base::{ButtonVariant, CodeEditorVariant, Size, StackVariant, ValidationSummaryVariant, button, code_editor, stack, validation_summary};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ToolSchemaEditor(props: ToolSchemaEditorProps, cx: Scope<ToolSchemaEditor
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     code_editor().label(copy::TS_TITLE()).value(props.value).filename(copy::TS_FILE()).labels(split(copy::TS_WORDS())).size(Size::Small)

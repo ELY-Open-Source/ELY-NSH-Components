@@ -1,6 +1,6 @@
 //! 1567 HumidityGauge: the humidity in a room on a gauge, with whether it is too dry, comfortable or too damp. (compose 7fde77d6)
 
-use ely_base::{CaptionVariant, GaugeChartVariant, StackVariant, caption, gauge_chart, stack};
+use ely_nsh_base::{CaptionVariant, GaugeChartVariant, StackVariant, caption, gauge_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,8 +35,8 @@ pub fn HumidityGauge(props: HumidityGaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let band = move || { let v = props.value.get(); SharedString::from(ely_base::copy::parts(copy::HG_BANDS()).into_iter().nth(if v < 30.0 { 0 } else if v <= 60.0 { 1 } else { 2 }).unwrap_or_default()) };
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let band = move || { let v = props.value.get(); SharedString::from(ely_nsh_base::copy::parts(copy::HG_BANDS()).into_iter().nth(if v < 30.0 { 0 } else if v <= 60.0 { 1 } else { 2 }).unwrap_or_default()) };
             stack().variant(StackVariant::Column)
                 .child(
                     gauge_chart().label(props.room).value(props.value).max(100.0).unit(copy::HG_UNIT()).marks(split(copy::HG_MARKS()))

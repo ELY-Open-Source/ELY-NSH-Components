@@ -1,6 +1,6 @@
 //! 1227 ErDiagram: generated from compose; renders and answers its checks.
 
-use ely_devtools::{er_diagram};
+use ely_nsh_devtools::{er_diagram};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(er_diagram().tables(vec!["users".into(), "orders".into()]).columns(vec!["id".into(), "user_id".into()]).owners(vec![0, 1]).types(vec!["int".into(), "int".into()]).relations(vec!["orders.user_id → users.id".into()]).on_table(move |i: &u32| said.set(format!("t {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(er_diagram().tables(vec!["users".into(), "orders".into()]).columns(vec!["id".into(), "user_id".into()]).owners(vec![0, 1]).types(vec!["int".into(), "int".into()]).relations(vec!["orders.user_id → users.id".into()]).on_table(move |i: &u32| said.set(format!("t {i}").into())))))
 }

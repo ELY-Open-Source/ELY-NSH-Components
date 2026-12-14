@@ -1,6 +1,6 @@
 //! 2390 CommunitySolar: a community solar share: the project, the share of it subscribed, credits this year, and a key to manage the subscription. (compose df1b3680)
 
-use ely_base::{CardVariant, DescriptionListVariant, ProgressRingVariant, card, description_list, progress_ring};
+use ely_nsh_base::{CardVariant, DescriptionListVariant, ProgressRingVariant, card, description_list, progress_ring};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn CommunitySolar(props: CommunitySolarProps, cx: Scope<CommunitySolarEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.project).body(props.location).meta(copy::CS_META()).action(copy::CS_MANAGE())
                 .variant(Prop::bind(move || match props.variant.get() { CommunitySolarVariant::Outline => CardVariant::Outline, CommunitySolarVariant::Rail => CardVariant::Rail }))
                 .on_action(move || cx.emit(CommunitySolarEvent::Manage))

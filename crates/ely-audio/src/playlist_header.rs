@@ -1,6 +1,6 @@
-//! 1375 PlaylistHeader: the top of a playlist: the cover, the name, who made it and what it is for, its track count, length and saves, and keys to play or shuffle. (compose b2360637)
+//! 1375 PlaylistHeader: the top of a playlist: the cover, the name, who made it and what it is for, its track count, length and saves, and keys to play or shuffle. (compose 39f40aa2)
 
-use ely_base::{ButtonGroupVariant, HeadingVariant, ImageVariant, KpiStripVariant, Size, StackVariant, TextVariant, button_group, heading, image, kpi_strip, stack, text};
+use ely_nsh_base::{ButtonGroupVariant, HeadingVariant, ImageVariant, KpiStripVariant, Size, StackVariant, TextVariant, button_group, heading, image, kpi_strip, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PlaylistHeader(props: PlaylistHeaderProps, cx: Scope<PlaylistHeaderEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     image().src(props.cover).alt(props.name).fallback(copy::PL_NO_COVER()).ratio(1.0)

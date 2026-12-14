@@ -1,6 +1,6 @@
 //! 2483 RoadWorks: road works: a notice of works closing roads now, and every job on a timeline with its dates and detour. (compose 13cd6e1b)
 
-use ely_base::{AlertVariant, StackVariant, TimelineVariant, alert, stack, timeline};
+use ely_nsh_base::{AlertVariant, StackVariant, TimelineVariant, alert, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;

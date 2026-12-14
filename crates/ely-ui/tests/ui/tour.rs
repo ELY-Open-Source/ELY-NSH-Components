@@ -1,6 +1,6 @@
 //! 0195 Tour: start, next and done walk the stops.
 
-use ely_base::{tour};
+use ely_nsh_base::{tour};
 use nsh_core::prelude::*;
 
 use crate::start;

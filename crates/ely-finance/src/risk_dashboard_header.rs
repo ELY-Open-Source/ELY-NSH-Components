@@ -1,6 +1,6 @@
-//! 0437 RiskDashboardHeader: the book's risk at a glance: VaR, gross, net, leverage and margin used in a strip, the level on a badge and the limits lamp. (compose 86876393)
+//! 0437 RiskDashboardHeader: the book's risk at a glance: VaR, gross, net, leverage and margin used in a strip, the level on a badge and the limits lamp. (compose b5d59089)
 
-use ely_base::{BadgeVariant, HeadingVariant, KpiStripVariant, LedIndicatorVariant, StackVariant, badge, heading, kpi_strip, led_indicator, stack};
+use ely_nsh_base::{BadgeVariant, HeadingVariant, KpiStripVariant, LedIndicatorVariant, StackVariant, badge, heading, kpi_strip, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,8 +38,8 @@ pub fn RiskDashboardHeader(props: RiskDashboardHeaderProps) -> impl IntoElement 
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let level = move || ely_base::copy::parts(copy::RD_LEVELS()).into_iter().nth(props.level.get() as usize).unwrap_or_default().to_owned();
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let level = move || ely_nsh_base::copy::parts(copy::RD_LEVELS()).into_iter().nth(props.level.get() as usize).unwrap_or_default().to_owned();
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

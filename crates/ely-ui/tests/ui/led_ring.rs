@@ -1,6 +1,6 @@
 //! 0323 LedRing: a press steps the mode; the arrow keys step the level by one LED.
 
-use ely_base::led_ring;
+use ely_nsh_base::led_ring;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

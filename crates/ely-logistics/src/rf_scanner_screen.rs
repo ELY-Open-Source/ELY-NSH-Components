@@ -1,6 +1,6 @@
 //! 0739 RfScannerScreen: a handheld scanner's screen: signal and battery up top, the prompt on a lit two-line display, a field the code is scanned into and the function keys below. (compose ad5a89da)
 
-use ely_base::{LcdReadoutVariant, PanelVariant, Size, StackVariant, battery_gauge, button_group, lcd_readout, panel, signal_bars, stack, text_field};
+use ely_nsh_base::{LcdReadoutVariant, PanelVariant, Size, StackVariant, battery_gauge, button_group, lcd_readout, panel, signal_bars, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn RfScannerScreen(props: RfScannerScreenProps, cx: Scope<RfScannerScreenEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::RF_TITLE()).variant(PanelVariant::Ink)
                 .child(
                     stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
-//! 0487 InterestEarnedCard: interest earned this year as a figure, each month's interest as a line, the rate and payment day listed. (compose 49b3b462)
+//! 0487 InterestEarnedCard: interest earned this year as a figure, each month's interest as a line, the rate and payment day listed. (compose 4b766c6f)
 
-use ely_base::{DescriptionListVariant, LineChartVariant, PanelVariant, Size, description_list, line_chart, number_display, panel};
+use ely_nsh_base::{DescriptionListVariant, LineChartVariant, PanelVariant, Size, description_list, line_chart, number_display, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn InterestEarnedCard(props: InterestEarnedCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::IE_TITLE()).variant(PanelVariant::Inset)
                 .child(
                     number_display().value(props.total).decimals(2).label(copy::IE_YEAR()).unit(props.currency).size(Size::Large)

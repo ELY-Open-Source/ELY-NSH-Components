@@ -1,6 +1,6 @@
 //! 1377 EqualizerPresets: generated from compose; renders and answers its checks.
 
-use ely_audio::{equalizer_presets};
+use ely_nsh_audio::{equalizer_presets};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(equalizer_presets().presets(vec!["Flat".into(), "Bass".into()]).curves(vec![vec![0.0, 0.0], vec![6.0, 0.0]]).on_choose(move |i: &u32| said.set(format!("preset {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(equalizer_presets().presets(vec!["Flat".into(), "Bass".into()]).curves(vec![vec![0.0, 0.0], vec![6.0, 0.0]]).on_choose(move |i: &u32| said.set(format!("preset {i}").into())))))
 }

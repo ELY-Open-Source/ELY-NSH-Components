@@ -1,6 +1,6 @@
 //! 0273 TypingIndicator: one, two and many writers each get their sentence.
 
-use ely_base::typing_indicator;
+use ely_nsh_base::typing_indicator;
 use nsh_core::prelude::*;
 
 use crate::start;

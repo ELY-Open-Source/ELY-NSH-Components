@@ -1,6 +1,6 @@
 //! 0821 VisitSummary: what happened at a visit: the clinician and date, the reason, diagnosis and plan set out as terms, the clinician's note folded to a few lines, and a key to download it. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, button, description_list, panel, truncate};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, PanelVariant, button, description_list, panel, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn VisitSummary(props: VisitSummaryProps, cx: Scope<VisitSummaryEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.clinician).meta(props.date).variant(PanelVariant::Ruled)
                 .child(
                     description_list().title(copy::VS_TITLE()).terms(split(copy::VS_TERMS())).details(props.details)

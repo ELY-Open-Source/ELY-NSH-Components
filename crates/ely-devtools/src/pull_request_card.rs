@@ -1,6 +1,6 @@
-//! 1166 PullRequestCard: a pull request at a glance: title, number and author, its state, the reviewers, the comment count, how many checks pass, and a key to open it. (compose e899d93e)
+//! 1166 PullRequestCard: a pull request at a glance: title, number and author, its state, the reviewers, the comment count, how many checks pass, and a key to open it. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, CardVariant, Size, StackVariant, avatar_group, badge, card, indicator, progress_bar, stack};
+use ely_nsh_base::{BadgeVariant, CardVariant, Size, StackVariant, avatar_group, badge, card, indicator, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn PullRequestCard(props: PullRequestCardProps, cx: Scope<PullRequestCardEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let word = move || SharedString::from(ely_base::copy::parts(copy::PR_STATES()).into_iter().nth(props.state.get().min(3) as usize).unwrap_or_default());
+            let word = move || SharedString::from(ely_nsh_base::copy::parts(copy::PR_STATES()).into_iter().nth(props.state.get().min(3) as usize).unwrap_or_default());
             let pass = move || props.checks.with(|c| match (c.first(), c.get(1)) { (Some(p), Some(t)) if *t > 0 => *p as f64 * 100.0 / *t as f64, _ => 0.0 });
             card().title(props.title).meta(Prop::bind(word)).action(copy::PR_OPEN())
                 .body(Prop::bind(move || SharedString::from(copy::PR_BY().replace("{n}", &props.number.get().to_string()).replace("{author}", &props.author.get()))))

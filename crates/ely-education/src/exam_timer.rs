@@ -1,6 +1,6 @@
-//! 0978 ExamTimer: the clock on a timed test: the time left in keycaps, the share of time used on a lamp bar, a warning once five minutes remain, and a note that the test hands itself in at zero. (compose 9e9aacf1)
+//! 0978 ExamTimer: the clock on a timed test: the time left in keycaps, the share of time used on a lamp bar, a warning once five minutes remain, and a note that the test hands itself in at zero. (compose 0ca0a536)
 
-use ely_base::{BannerVariant, CountdownVariant, LedBarVariant, StackVariant, banner, countdown, led_bar, stack};
+use ely_nsh_base::{BannerVariant, CountdownVariant, LedBarVariant, StackVariant, banner, countdown, led_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,9 +44,9 @@ pub fn ExamTimer(props: ExamTimerProps, cx: Scope<ExamTimerEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let now = signal(nsh_core::time::unix_ms());
-            set_interval(std::time::Duration::from_millis(ely_base::tokens::motion::TICK as u64), move || now.set(nsh_core::time::unix_ms()));
+            set_interval(std::time::Duration::from_millis(ely_nsh_base::tokens::motion::TICK as u64), move || now.set(nsh_core::time::unix_ms()));
             let left = move || (props.ends.get() - now.get()).max(0.0);
             let used = move || { let span = (props.ends.get() - props.starts.get()).max(1.0); (1.0 - left() / span).clamp(0.0, 1.0) as f32 };
             let warned = signal(false);

@@ -1,6 +1,6 @@
 //! 0153 Kanban: a move key steps a card to the next column and reports; the add key reports its column; an empty column says so.
 
-use ely_base::kanban;
+use ely_nsh_base::kanban;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -18,7 +18,7 @@ fn Probe() -> impl IntoElement {
                 .add("add")
                 .shift("move {card} to {column}")
                 .empty("no tasks")
-                .on_move(move |e: &ely_base::KanbanEvent| said.set(format!("{e:?}")))
+                .on_move(move |e: &ely_nsh_base::KanbanEvent| said.set(format!("{e:?}")))
                 .on_add(move |c: &u32| said.set(format!("add {c}"))),
         )
         .child(text(move || format!("said:{}", said.get())))

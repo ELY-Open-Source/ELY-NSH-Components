@@ -1,6 +1,6 @@
-//! 1049 ForgotPassword: asking for a reset link: the email it goes to, a send key that turns to send-again once used, and a link back to sign in. (compose 293114a8)
+//! 1049 ForgotPassword: asking for a reset link: the email it goes to, a send key that turns to send-again once used, and a link back to sign in. (compose 3f0af7ff)
 
-use ely_base::{HeadingVariant, LoadingButtonVariant, Size, StackVariant, TextFieldVariant, TextVariant, heading, link, loading_button, stack, text, text_field};
+use ely_nsh_base::{HeadingVariant, LoadingButtonVariant, Size, StackVariant, TextFieldVariant, TextVariant, heading, link, loading_button, stack, text, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 2080 HitIndicator: where the last hits came from: a ring of eight sectors lit by how hard each side was hit, and the hardest side named. (compose d6285785)
 
-use ely_base::{CaptionVariant, RadarChartVariant, StackVariant, caption, radar_chart, stack};
+use ely_nsh_base::{CaptionVariant, RadarChartVariant, StackVariant, caption, radar_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -32,7 +32,7 @@ pub fn HitIndicator(props: HitIndicatorProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let worst = move || props.sides.with(|s| s.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).filter(|(_, v)| **v > 0.0).map(|(i, _)| i));
             stack().variant(StackVariant::Column)
                 .child(
@@ -42,7 +42,7 @@ pub fn HitIndicator(props: HitIndicatorProps) -> impl IntoElement {
                 )
                 .child(
                     caption().variant(CaptionVariant::Note)
-                        .text(Prop::bind(move || SharedString::from(match worst() { Some(i) => copy::HI_FROM().replace("{side}", &ely_base::copy::part(copy::HI_SIDES(), i)), None => copy::HI_CLEAR().to_string() })))
+                        .text(Prop::bind(move || SharedString::from(match worst() { Some(i) => copy::HI_FROM().replace("{side}", &ely_nsh_base::copy::part(copy::HI_SIDES(), i)), None => copy::HI_CLEAR().to_string() })))
                 )
         })
     })

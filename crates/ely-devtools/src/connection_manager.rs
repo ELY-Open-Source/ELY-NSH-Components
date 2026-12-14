@@ -1,6 +1,6 @@
-//! 1231 ConnectionManager: saved database connections: each with its lamp, host and a connect key, then fields for a new one with a key that tests and saves it. (compose e899d93e)
+//! 1231 ConnectionManager: saved database connections: each with its lamp, host and a connect key, then fields for a new one with a key that tests and saves it. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, DividerVariant, LoadingButtonVariant, PanelVariant, Size, StackVariant, StatusDotVariant, TextVariant, button, divider, loading_button, panel, stack, status_dot, text, text_field};
+use ely_nsh_base::{ButtonVariant, DividerVariant, LoadingButtonVariant, PanelVariant, Size, StackVariant, StatusDotVariant, TextVariant, button, divider, loading_button, panel, stack, status_dot, text, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn ConnectionManager(props: ConnectionManagerProps, cx: Scope<ConnectionMana
             let user = signal(String::new());
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let s = props.states.with(|x| x.get(i).copied().unwrap_or(1).min(2));
                 stack().variant(StackVariant::Row)
-                    .child(status_dot().label(SharedString::from(ely_base::copy::parts(copy::CN_STATES()).into_iter().nth(s as usize).unwrap_or_default())).size(Size::Small)
+                    .child(status_dot().label(SharedString::from(ely_nsh_base::copy::parts(copy::CN_STATES()).into_iter().nth(s as usize).unwrap_or_default())).size(Size::Small)
                         .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Busy }))
                     .child(text().text(n))
                     .child(text().variant(TextVariant::Muted).text(props.hosts.with(|h| h.get(i).cloned().unwrap_or_default())))

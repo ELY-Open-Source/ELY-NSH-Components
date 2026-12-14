@@ -1,6 +1,6 @@
-//! 2547 ToolCallCard: one tool call: the tool and how long it took, a tag for running, done or failed, the arguments as a tree, and a key to run it again. (compose 1f3dca38)
+//! 2547 ToolCallCard: one tool call: the tool and how long it took, a tag for running, done or failed, the arguments as a tree, and a key to run it again. (compose 56501100)
 
-use ely_base::{BadgeVariant, CardVariant, JsonViewerVariant, Size, badge, card, json_viewer};
+use ely_nsh_base::{BadgeVariant, CardVariant, JsonViewerVariant, Size, badge, card, json_viewer};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ToolCallCard(props: ToolCallCardProps, cx: Scope<ToolCallCardEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.tool).meta(props.duration).action(copy::TC_RERUN()).variant(CardVariant::Outline).on_action(move || cx.emit(ToolCallCardEvent::Rerun))
                 .child(
                     badge().size(Size::Small)

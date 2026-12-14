@@ -1,6 +1,6 @@
 //! 1597 PairingScan: looking for new devices nearby: a spinner while it looks, the devices found with their protocol, and a key to stop or look again. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, CaptionVariant, ListVariant, Size, SpinnerVariant, StackVariant, button, caption, list, spinner, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, ListVariant, Size, SpinnerVariant, StackVariant, button, caption, list, spinner, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

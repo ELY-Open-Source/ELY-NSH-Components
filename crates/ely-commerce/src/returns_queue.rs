@@ -1,6 +1,6 @@
-//! 0701 ReturnsQueue: returns waiting on the shop as a table; a row opens its reason and photos below, with keys to approve the refund or reject it. (compose 797630f8)
+//! 0701 ReturnsQueue: returns waiting on the shop as a table; a row opens its reason and photos below, with keys to approve the refund or reject it. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, DataTableVariant, ImageGalleryVariant, StackVariant, TextVariant, button, data_table, image_gallery, stack, text};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, ImageGalleryVariant, StackVariant, TextVariant, button, data_table, image_gallery, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn ReturnsQueue(props: ReturnsQueueProps, cx: Scope<ReturnsQueueEvent>) -> i
         copy::track();
         untracked(|| {
             let open = signal(None::<u32>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let detail = dynamic(move || match open.get() {
                 Some(i) => stack().variant(StackVariant::Column)
                     .child(text().text(props.notes.with(|n| n.get(i as usize).cloned().unwrap_or_default())).variant(TextVariant::Body))

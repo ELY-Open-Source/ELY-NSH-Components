@@ -1,6 +1,6 @@
-//! 1709 EfficiencyTips: ways to go further, a page each with a step meter, to swipe through and skip. (compose 4ee7e6ac)
+//! 1709 EfficiencyTips: ways to go further, a page each with a step meter, to swipe through and skip. (compose eaaaed5c)
 
-use ely_base::{OnboardingPagerVariant, onboarding_pager};
+use ely_nsh_base::{OnboardingPagerVariant, onboarding_pager};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn EfficiencyTips(props: EfficiencyTipsProps, cx: Scope<EfficiencyTipsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             onboarding_pager().titles(split(copy::ET_TITLES())).bodies(split(copy::ET_BODIES())).labels(split(copy::ET_WORDS())).value(props.page)
                 .variant(Prop::bind(move || match props.variant.get() { EfficiencyTipsVariant::Paper => OnboardingPagerVariant::Paper, EfficiencyTipsVariant::Ink => OnboardingPagerVariant::Ink }))
                 .on_change(move |i: &u32| cx.emit(EfficiencyTipsEvent::Change(*i)))

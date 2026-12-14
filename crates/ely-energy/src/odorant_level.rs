@@ -1,6 +1,6 @@
 //! 2408 OdorantLevel: the odorant tank: its level on a ring of lamps, a lamp once it runs low, and the injection rate to set. (compose df1b3680)
 
-use ely_base::{LedIndicatorVariant, LedRingVariant, NumberFieldVariant, NumberRange, StackVariant, led_indicator, led_ring, number_field, stack};
+use ely_nsh_base::{LedIndicatorVariant, LedRingVariant, NumberFieldVariant, NumberRange, StackVariant, led_indicator, led_ring, number_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn OdorantLevel(props: OdorantLevelProps, cx: Scope<OdorantLevelEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     led_ring().label(copy::OL_LEVEL()).modes(split(copy::OL_MODES())).value(props.level).mode(1).readout(copy::OL_READOUT())

@@ -1,6 +1,6 @@
 //! 2404 PigTracking: a pig in the line: where it is on the run past each valve and station, and when it reaches the receiver. (compose df1b3680)
 
-use ely_base::{CountdownVariant, HeadingVariant, ScrubberVariant, Size, StackVariant, countdown, heading, scrubber, stack};
+use ely_nsh_base::{CountdownVariant, HeadingVariant, ScrubberVariant, Size, StackVariant, countdown, heading, scrubber, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn PigTracking(props: PigTrackingProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::PT_TITLE()).variant(HeadingVariant::Section)

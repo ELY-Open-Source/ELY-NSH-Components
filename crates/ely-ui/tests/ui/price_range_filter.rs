@@ -1,6 +1,6 @@
 //! 0612 PriceRangeFilter: generated from compose; renders and answers its checks.
 
-use ely_commerce::{price_range_filter};
+use ely_nsh_commerce::{price_range_filter};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(price_range_filter().min(0.0).max(500.0).value(vec![40.0, 300.0]).spread(vec![4.0, 9.0, 3.0]).currency("USD")))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(price_range_filter().min(0.0).max(500.0).value(vec![40.0, 300.0]).spread(vec![4.0, 9.0, 3.0]).currency("USD")))
 }

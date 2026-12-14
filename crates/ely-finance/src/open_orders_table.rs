@@ -1,6 +1,6 @@
 //! 0386 OpenOrdersTable: orders in a sortable, virtualized table; 0387 OrderHistoryTable is its `history` variant.
 
-use ely_base::{DataTableVariant, Size, data_table};
+use ely_nsh_base::{DataTableVariant, Size, data_table};
 use nsh_core::prelude::*;
 
 use crate::copy;

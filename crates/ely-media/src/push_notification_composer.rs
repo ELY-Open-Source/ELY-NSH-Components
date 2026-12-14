@@ -1,6 +1,6 @@
 //! 2060 PushNotificationComposer: writing a push alert: the title and text within their limits, who gets it, when it goes, a preview as it lands on a phone, and a send key. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, DatePickerVariant, NotificationVariant, RadioGroupVariant, Size, StackVariant, TextAreaVariant, button, date_picker, notification, radio_group, stack, text_area, text_field};
+use ely_nsh_base::{ButtonVariant, DatePickerVariant, NotificationVariant, RadioGroupVariant, Size, StackVariant, TextAreaVariant, button, date_picker, notification, radio_group, stack, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PushNotificationComposer(props: PushNotificationComposerProps, cx: Scope<
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let title = signal(SharedString::default());
             let words = signal(SharedString::default());
             let audience = signal(0u32);

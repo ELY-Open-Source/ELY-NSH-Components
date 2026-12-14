@@ -1,6 +1,6 @@
 //! 2367 ImbalanceCost: imbalance charges: the cost this month and its change, the long and short volumes each day, and the imbalance prices. (compose df1b3680)
 
-use ely_base::{BarChartVariant, DescriptionListVariant, StackVariant, StatCardVariant, bar_chart, description_list, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, DescriptionListVariant, StackVariant, StatCardVariant, bar_chart, description_list, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn ImbalanceCost(props: ImbalanceCostProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::IM_COST()).value(props.cost).delta(props.delta).up(copy::IM_UP()).down(copy::IM_DOWN()).period(copy::IM_PERIOD())

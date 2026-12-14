@@ -1,6 +1,6 @@
 //! 2372 RiskLimitsEnergy: energy risk limits: each limit's use on a dial, and a lamp once any limit is breached. (compose df1b3680)
 
-use ely_base::{GaugeChartVariant, LedIndicatorVariant, Size, StackVariant, gauge_chart, led_indicator, stack};
+use ely_nsh_base::{GaugeChartVariant, LedIndicatorVariant, Size, StackVariant, gauge_chart, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn RiskLimitsEnergy(props: RiskLimitsEnergyProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let dials = dynamic(move || stack().variant(StackVariant::Grid).columns(2).children(props.limits.get().into_iter().enumerate().map(move |(i, l)|
               gauge_chart().label(l).value(props.used.with(|u| u.get(i).copied().unwrap_or(0.0))).max(100.0).unit(copy::RL_PERCENT()).marks(split(copy::RL_MARKS())).size(Size::Small)
                 .variant(match props.variant.get() { RiskLimitsEnergyVariant::Arc => GaugeChartVariant::Arc, RiskLimitsEnergyVariant::Meter => GaugeChartVariant::Meter }).into_element()).collect::<Vec<_>>()));

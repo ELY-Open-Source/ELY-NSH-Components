@@ -1,6 +1,6 @@
 //! 1505 ThermostatDial: the thermostat: a dial for the set point, the room temperature now, and the heat, cool, auto or off mode. (compose 7fde77d6)
 
-use ely_base::{KnobVariant, SegmentDisplayVariant, Size, StackVariant, knob, mode_selector, segment_display, stack};
+use ely_nsh_base::{KnobVariant, SegmentDisplayVariant, Size, StackVariant, knob, mode_selector, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ThermostatDial(props: ThermostatDialProps, cx: Scope<ThermostatDialEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     knob().label(copy::TH_TARGET()).value(props.target).min(10.0).max(30.0).step(0.5).size(Size::Large)

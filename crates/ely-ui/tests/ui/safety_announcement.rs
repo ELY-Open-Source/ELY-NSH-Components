@@ -1,6 +1,6 @@
 //! 2506 SafetyAnnouncement: generated from compose; renders and answers its checks.
 
-use ely_gov::{safety_announcement};
+use ely_nsh_gov::{safety_announcement};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(safety_announcement().title("Phone scam warning").body("Police never ask for transfers.").issued("Dec 9").earlier(vec!["Ice on bridges".into()]).dates(vec!["Dec 2".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(safety_announcement().title("Phone scam warning").body("Police never ask for transfers.").issued("Dec 9").earlier(vec!["Ice on bridges".into()]).dates(vec!["Dec 2".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))))
 }

@@ -1,6 +1,6 @@
-//! 1217 ResponseViewer: what came back: the status code with its class, the time and size, and a switch between the body as a JSON tree and the headers. (compose e899d93e)
+//! 1217 ResponseViewer: what came back: the status code with its class, the time and size, and a switch between the body as a JSON tree and the headers. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, DescriptionListVariant, JsonViewerVariant, Size, StackVariant, badge, description_list, json_viewer, kpi_strip, segmented_control, stack};
+use ely_nsh_base::{BadgeVariant, DescriptionListVariant, JsonViewerVariant, Size, StackVariant, badge, description_list, json_viewer, kpi_strip, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ResponseViewer(props: ResponseViewerProps) -> impl IntoElement {
         copy::track();
         untracked(|| {
             let tab = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let part = dynamic(move || if tab.get() == 0 {
                 json_viewer().label(copy::RE_BODY()).source(props.body.get()).expand(copy::RE_EXPAND()).collapse(copy::RE_COLLAPSE()).copy(copy::RE_COPY()).copied(copy::RE_COPIED())
                     .variant(match props.variant.get() { ResponseViewerVariant::Tree => JsonViewerVariant::Tree, ResponseViewerVariant::Text => JsonViewerVariant::Text }).into_element()

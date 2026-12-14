@@ -1,6 +1,6 @@
-//! 2620 OutputSchemaView: what a workflow returns: a switch between the schema and an example, the JSON as a tree, and whether the last output matched. (compose 1f3dca38)
+//! 2620 OutputSchemaView: what a workflow returns: a switch between the schema and an example, the JSON as a tree, and whether the last output matched. (compose 56501100)
 
-use ely_base::{JsonViewerVariant, LedIndicatorVariant, Size, StackVariant, json_viewer, led_indicator, segmented_control, stack};
+use ely_nsh_base::{JsonViewerVariant, LedIndicatorVariant, Size, StackVariant, json_viewer, led_indicator, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn OutputSchemaView(props: OutputSchemaViewProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let view = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

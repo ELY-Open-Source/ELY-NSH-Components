@@ -1,6 +1,6 @@
 //! 2593 RegressionAlert: generated from compose; renders and answers its checks.
 
-use ely_ai::{regression_alert};
+use ely_nsh_ai::{regression_alert};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(regression_alert().suite("Refunds").drop("0.84 to 0.71").ticks(vec!["R-11".into(), "R-12".into()]).scores(vec![0.84, 0.71]).baseline(0.82).on_mute(move || said.set("mute".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(regression_alert().suite("Refunds").drop("0.84 to 0.71").ticks(vec!["R-11".into(), "R-12".into()]).scores(vec![0.84, 0.71]).baseline(0.82).on_mute(move || said.set("mute".into())))))
 }

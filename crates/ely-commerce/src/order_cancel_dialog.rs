@@ -1,6 +1,6 @@
-//! 0661 OrderCancelDialog: cancelling an order in a dialog: the reason picked, what happens to the payment, and a cancel that asks again in place before it goes. (compose 797630f8)
+//! 0661 OrderCancelDialog: cancelling an order in a dialog: the reason picked, what happens to the payment, and a cancel that asks again in place before it goes. (compose bb3b4726)
 
-use ely_base::{DialogVariant, InlineConfirmVariant, Size, TextVariant, dialog, inline_confirm, radio_group, text};
+use ely_nsh_base::{DialogVariant, InlineConfirmVariant, Size, TextVariant, dialog, inline_confirm, radio_group, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn OrderCancelDialog(props: OrderCancelDialogProps, cx: Scope<OrderCancelDia
         copy::track();
         untracked(|| {
             let reason = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             dialog().open(props.open).size(Size::Small).title(Prop::bind(move || SharedString::from(copy::CC_TITLE().replace("{order}", &props.order.get()))))
                 .variant(Prop::bind(move || match props.variant.get() { OrderCancelDialogVariant::Outline => DialogVariant::Outline, OrderCancelDialogVariant::Destructive => DialogVariant::Destructive }))
                 .on_close(move || cx.emit(OrderCancelDialogEvent::Close))

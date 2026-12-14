@@ -1,6 +1,6 @@
 //! 0086 Counter: the cells hold all nines above their reach; screen readers hear the true count.
 
-use ely_base::counter;
+use ely_nsh_base::counter;
 use nsh_core::prelude::*;
 
 use crate::start;

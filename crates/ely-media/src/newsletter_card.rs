@@ -1,6 +1,6 @@
 //! 1975 NewsletterCard: a newsletter sign-up: its name, how often it comes and a line about it, an email field and the sign-up key, then a thank-you. (compose 91068e5b)
 
-use ely_base::{CardVariant, FormVariant, StackVariant, TextFieldVariant, TextVariant, card, form, stack, text, text_field};
+use ely_nsh_base::{CardVariant, FormVariant, StackVariant, TextFieldVariant, TextVariant, card, form, stack, text, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;

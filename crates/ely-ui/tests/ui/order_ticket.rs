@@ -1,6 +1,6 @@
 //! 0380 OrderTicket: generated from compose; renders and answers its checks.
 
-use ely_finance::{order_ticket};
+use ely_nsh_finance::{order_ticket};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_ticket().symbol("AAPL").price(10.0).power(1000.0).on_submit(move |e: &ely_finance::OrderTicketEvent| { let ely_finance::OrderTicketEvent::Submit(s, k, q, _) = e; said.set(format!("send {s} {k} {q}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_ticket().symbol("AAPL").price(10.0).power(1000.0).on_submit(move |e: &ely_nsh_finance::OrderTicketEvent| { let ely_nsh_finance::OrderTicketEvent::Submit(s, k, q, _) = e; said.set(format!("send {s} {k} {q}").into()) })))
 }
 
 #[test]
@@ -26,17 +26,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_ticket().symbol("AAPL").price(10.0).power(1000.0).on_submit(move |e: &ely_finance::OrderTicketEvent| { let ely_finance::OrderTicketEvent::Submit(s, k, q, _) = e; said.set(format!("send {s} {k} {q}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_ticket().symbol("AAPL").price(10.0).power(1000.0).on_submit(move |e: &ely_nsh_finance::OrderTicketEvent| { let ely_nsh_finance::OrderTicketEvent::Submit(s, k, q, _) = e; said.set(format!("send {s} {k} {q}").into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_ticket().symbol("AAPL").price(10.0).power(1000.0).on_submit(move |e: &ely_finance::OrderTicketEvent| { let ely_finance::OrderTicketEvent::Submit(s, k, q, _) = e; said.set(format!("send {s} {k} {q}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_ticket().symbol("AAPL").price(10.0).power(1000.0).on_submit(move |e: &ely_nsh_finance::OrderTicketEvent| { let ely_nsh_finance::OrderTicketEvent::Submit(s, k, q, _) = e; said.set(format!("send {s} {k} {q}").into()) })))
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! 2086 Scoreboard: the match table: both teams' scores up top, then every player's kills, deaths, assists and score, sorted by a column, the player's row picked out. (compose d6285785)
 
-use ely_base::{DataTableVariant, Size, StackVariant, data_table, kpi_strip, stack};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, data_table, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn Scoreboard(props: ScoreboardProps, cx: Scope<ScoreboardEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let side = move |i: usize| props.teams.with(|t| t.get(i).cloned().unwrap_or_default());
             let pts = move |i: usize| props.scores.with(|s| s.get(i).copied().unwrap_or(0));
             stack().variant(StackVariant::Column)

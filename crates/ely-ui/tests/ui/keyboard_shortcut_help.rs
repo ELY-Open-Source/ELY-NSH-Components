@@ -1,6 +1,6 @@
 //! 0291 KeyboardShortcutHelp: the filter narrows the rows and names a query with no match; close reports.
 
-use ely_base::{KeyboardShortcutHelpVariant, keyboard_shortcut_help};
+use ely_nsh_base::{KeyboardShortcutHelpVariant, keyboard_shortcut_help};
 use nsh_core::prelude::*;
 
 use crate::start;

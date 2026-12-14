@@ -1,6 +1,6 @@
 //! 2449 ConstructionSites: the city's building sites: their schedules on a chart with today marked, and the open site notices. (compose 13cd6e1b)
 
-use ely_base::{GanttChartVariant, Size, StackVariant, gantt_chart, list, stack};
+use ely_nsh_base::{GanttChartVariant, Size, StackVariant, gantt_chart, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn ConstructionSites(props: ConstructionSitesProps, cx: Scope<ConstructionSi
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     gantt_chart().label(copy::CS_PLAN()).tasks(props.sites).starts(props.starts).durations(props.durations).today(props.today).marks(split(copy::CS_MARKS())).bar(copy::CS_BAR())

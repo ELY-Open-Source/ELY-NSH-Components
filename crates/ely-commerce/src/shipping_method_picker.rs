@@ -1,6 +1,6 @@
-//! 0636 ShippingMethodPicker: how to ship, picked from rows with when each arrives and what it costs, and a countdown to the cut-off for next-day. (compose 797630f8)
+//! 0636 ShippingMethodPicker: how to ship, picked from rows with when each arrives and what it costs, and a countdown to the cut-off for next-day. (compose bb3b4726)
 
-use ely_base::{CountdownVariant, RadioGroupVariant, Size, StackVariant, countdown, radio_group, stack};
+use ely_nsh_base::{CountdownVariant, RadioGroupVariant, Size, StackVariant, countdown, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ShippingMethodPicker(props: ShippingMethodPickerProps, cx: Scope<Shipping
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::SM_LABEL()).items(props.methods).hints(props.windows).meta(props.prices).value(props.value)

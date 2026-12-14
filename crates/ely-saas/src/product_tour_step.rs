@@ -1,6 +1,6 @@
-//! 1058 ProductTourStep: one stop of a product tour: a bubble pointing at a control with what it does, dots for the stops, and keys to go back, on or finish. (compose 293114a8)
+//! 1058 ProductTourStep: one stop of a product tour: a bubble pointing at a control with what it does, dots for the stops, and keys to go back, on or finish. (compose 3f0af7ff)
 
-use ely_base::{CoachmarkVariant, Size, StackVariant, button_group, coachmark, page_dots, stack};
+use ely_nsh_base::{CoachmarkVariant, Size, StackVariant, button_group, coachmark, page_dots, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ProductTourStep(props: ProductTourStepProps, cx: Scope<ProductTourStepEve
             let total = move || props.targets.with(|t| t.len() as u32);
             let pick = move |v: &Prop<Vec<SharedString>>| v.with(|x| x.get(at.get() as usize).cloned().unwrap_or_default());
             let go = move |i: u32| { if i >= total() { cx.emit(ProductTourStepEvent::Finish) } else { at.set(i); cx.emit(ProductTourStepEvent::Step(i)) } };
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     coachmark().target(Prop::bind(move || pick(&props.targets))).title(Prop::bind(move || pick(&props.titles))).body(Prop::bind(move || pick(&props.bodies))).dismiss(copy::PT_GOT())

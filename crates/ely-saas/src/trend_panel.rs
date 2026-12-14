@@ -1,6 +1,6 @@
-//! 1068 TrendPanel: a figure over time on a panel: the grain picked by day, week or month, a legend whose keys hide or show each series, and the lines or areas. (compose 293114a8)
+//! 1068 TrendPanel: a figure over time on a panel: the grain picked by day, week or month, a legend whose keys hide or show each series, and the lines or areas. (compose 3f0af7ff)
 
-use ely_base::{ChartLegendEvent, LineChartVariant, PanelVariant, Size, chart_legend, line_chart, panel, segmented_control};
+use ely_nsh_base::{ChartLegendEvent, LineChartVariant, PanelVariant, Size, chart_legend, line_chart, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TrendPanel(props: TrendPanelProps, cx: Scope<TrendPanelEvent>) -> impl In
             let grain = signal(0u32);
             let hidden = signal(Vec::<u32>::new());
             let shown = move || props.series.with(|s| (0..s.len() as u32).filter(|i| !hidden.get().contains(i)).collect::<Vec<_>>());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::TP_TITLE()).meta(props.unit).variant(PanelVariant::Ruled)
                 .child(
                     segmented_control().label(copy::TP_GRAIN()).items(split(copy::TP_GRAINS())).value(Prop::bind(move || grain.get())).size(Size::Small)

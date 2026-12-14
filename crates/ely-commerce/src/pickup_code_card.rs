@@ -1,6 +1,6 @@
-//! 0662 PickupCodeCard: collecting in store: the pickup code as a QR and large digits, the store and its hours, and how long the order is held. (compose 797630f8)
+//! 0662 PickupCodeCard: collecting in store: the pickup code as a QR and large digits, the store and its hours, and how long the order is held. (compose bb3b4726)
 
-use ely_base::{CountdownVariant, PanelVariant, QrCodeVariant, SegmentDisplayVariant, Size, TextVariant, countdown, panel, qr_code, segment_display, text};
+use ely_nsh_base::{CountdownVariant, PanelVariant, QrCodeVariant, SegmentDisplayVariant, Size, TextVariant, countdown, panel, qr_code, segment_display, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn PickupCodeCard(props: PickupCodeCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::PK_TITLE()).meta(props.store).variant(PanelVariant::Ruled)
                 .child(
                     qr_code().value(props.code).label(copy::PK_QR()).size(props.size)

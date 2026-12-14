@@ -1,6 +1,6 @@
 //! 0895 DoseSchedule: the day's doses as a grid: each medicine in a row against morning, midday, evening and night, the tablets in each cell shaded by count. (compose 3d84b62d)
 
-use ely_base::{HeatmapVariant, PanelVariant, heatmap, panel};
+use ely_nsh_base::{HeatmapVariant, PanelVariant, heatmap, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn DoseSchedule(props: DoseScheduleProps, cx: Scope<DoseScheduleEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let total = move || props.doses.with(|d| d.iter().flatten().sum::<f64>());
             panel().title(copy::DD_TITLE()).meta(Prop::bind(move || SharedString::from(copy::DD_TOTAL().replace("{n}", &format!("{:.0}", total()))))).variant(PanelVariant::Ruled)
                 .child(

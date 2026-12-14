@@ -1,6 +1,6 @@
-//! 1038 WeeklyReport: a learner's week in review: the week's dates, study time, lessons, quizzes and streak each with the change from last week, the study minutes by day, a line on the week's best moment, and a key to share it. (compose 9e9aacf1)
+//! 1038 WeeklyReport: a learner's week in review: the week's dates, study time, lessons, quizzes and streak each with the change from last week, the study minutes by day, a line on the week's best moment, and a key to share it. (compose 0ca0a536)
 
-use ely_base::{BlockquoteVariant, ButtonVariant, HeadingVariant, Size, StackVariant, StatCardVariant, blockquote, button, heading, stack, stat_card};
+use ely_nsh_base::{BlockquoteVariant, ButtonVariant, HeadingVariant, Size, StackVariant, StatCardVariant, blockquote, button, heading, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn WeeklyReport(props: WeeklyReportProps, cx: Scope<WeeklyReportEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let names = ely_base::copy::parts(copy::WR_ITEMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let names = ely_nsh_base::copy::parts(copy::WR_ITEMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
             let cards = dynamic(move || {
                 let look = match props.variant.get() { WeeklyReportVariant::Plate => StatCardVariant::Plate, WeeklyReportVariant::Ink => StatCardVariant::Ink };
                 let (values, deltas, minutes) = (props.values.get(), props.deltas.get(), props.minutes.get());

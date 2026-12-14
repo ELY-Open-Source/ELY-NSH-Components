@@ -1,6 +1,6 @@
 //! 0281 VideoGrid: the speaker and the muted are heard; pinning reports; the rest fold into a count tile.
 
-use ely_base::video_grid;
+use ely_nsh_base::video_grid;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -18,7 +18,7 @@ fn Probe() -> impl IntoElement {
                 .speaker(0u32)
                 .labels(vec!["{name} muted".into(), "{name} speaking".into(), "pin".into(), "unpin".into(), "+{n}".into()])
                 .max(3u32)
-                .on_pin(move |e: &ely_base::VideoGridEvent| said.set(format!("{e:?}"))),
+                .on_pin(move |e: &ely_nsh_base::VideoGridEvent| said.set(format!("{e:?}"))),
         )
 }
 

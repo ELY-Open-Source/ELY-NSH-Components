@@ -1,6 +1,6 @@
 //! 2394 WellheadStatus: a wellhead: tubing and casing pressure, a lamp for each valve while it is open, the choke to set, and a held key to shut the well in. (compose df1b3680)
 
-use ely_base::{DescriptionListVariant, HoldButtonVariant, LedIndicatorVariant, PanelVariant, StackVariant, SteppedKnobVariant, description_list, hold_button, led_indicator, panel, stack, stepped_knob};
+use ely_nsh_base::{DescriptionListVariant, HoldButtonVariant, LedIndicatorVariant, PanelVariant, StackVariant, SteppedKnobVariant, description_list, hold_button, led_indicator, panel, stack, stepped_knob};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn WellheadStatus(props: WellheadStatusProps, cx: Scope<WellheadStatusEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let valves = dynamic(move || stack().variant(StackVariant::Row).children(split(copy::WH_VALVES()).into_iter().enumerate().map(move |(i, v)|
               led_indicator().label(v).lit(props.flowing.with(|o| o.contains(&(i as u32)))).on(copy::WH_OPEN()).off(copy::WH_SHUT()).variant(LedIndicatorVariant::Signal).into_element()).collect::<Vec<_>>()));
             panel().title(props.well).meta(copy::WH_META()).variant(PanelVariant::Ruled)

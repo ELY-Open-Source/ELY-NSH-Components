@@ -1,6 +1,6 @@
-//! 0446 TradeSurveillanceList: trades flagged by surveillance rules, the rules filtered on chips and the open alerts counted on a badge. (compose 86876393)
+//! 0446 TradeSurveillanceList: trades flagged by surveillance rules, the rules filtered on chips and the open alerts counted on a badge. (compose b5d59089)
 
-use ely_base::{BadgeVariant, DataTableVariant, Size, StackVariant, badge, chip_select, data_table, stack};
+use ely_nsh_base::{BadgeVariant, DataTableVariant, Size, StackVariant, badge, chip_select, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TradeSurveillanceList(props: TradeSurveillanceListProps, cx: Scope<TradeS
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column).size(props.size)
                 .child(
                     stack().variant(StackVariant::Row).size(props.size)

@@ -1,6 +1,6 @@
 //! 0833 ConsentFormSign: consent before a procedure: the terms read to the end and accepted, then signed on the glass, with the signature kept once there is ink. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, ConsentFormVariant, Size, StackVariant, button, consent_form, signature_pad, stack};
+use ely_nsh_base::{ButtonVariant, ConsentFormVariant, Size, StackVariant, button, consent_form, signature_pad, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

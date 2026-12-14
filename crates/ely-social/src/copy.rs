@@ -1,6 +1,6 @@
-//! The writer's copy for compose/social/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/social/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "social",
     AC_END => "End call",
     AC_LIVE => "Live call",

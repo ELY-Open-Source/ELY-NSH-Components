@@ -1,6 +1,6 @@
-//! 0552 LoanOfferCard: a loan offer: the rate in a segment window, a pre-approved stamp, amount, term and monthly payment listed, taken with the card's key. (compose 49b3b462)
+//! 0552 LoanOfferCard: a loan offer: the rate in a segment window, a pre-approved stamp, amount, term and monthly payment listed, taken with the card's key. (compose 4b766c6f)
 
-use ely_base::{BadgeVariant, CardVariant, DescriptionListVariant, LinkVariant, SegmentDisplayVariant, StackVariant, badge, card, description_list, link, segment_display, stack};
+use ely_nsh_base::{BadgeVariant, CardVariant, DescriptionListVariant, LinkVariant, SegmentDisplayVariant, StackVariant, badge, card, description_list, link, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn LoanOfferCard(props: LoanOfferCardProps, cx: Scope<LoanOfferCardEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.lender).meta(copy::LO_OFFER()).action(copy::LO_ACCEPT())
                 .variant(Prop::bind(move || match props.variant.get() { LoanOfferCardVariant::Outline => CardVariant::Outline, LoanOfferCardVariant::Ink => CardVariant::Ink }))
                 .on_action(move || cx.emit(LoanOfferCardEvent::Accept))

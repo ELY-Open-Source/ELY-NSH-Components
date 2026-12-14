@@ -1,6 +1,6 @@
 //! 0149 PropertyGrid: an edit reports every value, the reset key restores the first one, the search hides other rows.
 
-use ely_base::property_grid;
+use ely_nsh_base::property_grid;
 use nsh_core::prelude::*;
 
 use crate::start;

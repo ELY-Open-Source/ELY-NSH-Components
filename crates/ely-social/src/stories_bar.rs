@@ -1,6 +1,6 @@
 //! 1872 StoriesBar: the stories along the top of a feed: an add key for your own, then each person's avatar and name, a lamp on those not yet seen. (compose 514165b9)
 
-use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, IconButtonVariant, IconGlyph, LedIndicatorVariant, Size, StackVariant, avatar, button, caption, icon_button, led_indicator, stack};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, CaptionVariant, IconButtonVariant, IconGlyph, LedIndicatorVariant, Size, StackVariant, avatar, button, caption, icon_button, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

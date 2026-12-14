@@ -1,6 +1,6 @@
 //! 2214 TechnicianDispatch: sending a technician: who is on shift and free, the open jobs with their places, and a key to assign the chosen technician to the chosen job. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, PresenceAvatarsVariant, RadioGroupVariant, StackVariant, button, presence_avatars, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, PresenceAvatarsVariant, RadioGroupVariant, StackVariant, button, presence_avatars, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TechnicianDispatch(props: TechnicianDispatchProps, cx: Scope<TechnicianDi
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let who = signal(u32::MAX);
             let job = signal(0u32);
             stack().variant(StackVariant::Column)

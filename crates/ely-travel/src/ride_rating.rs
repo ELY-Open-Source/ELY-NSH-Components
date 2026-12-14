@@ -1,6 +1,6 @@
 //! 1741 RideRating: rating the ride: five pads to light, chips for what went well, a note, and a key to send. (compose f117ead0)
 
-use ely_base::{ChipSelectVariant, FormVariant, RatingVariant, Size, TextAreaVariant, chip_select, form, rating, text_area};
+use ely_nsh_base::{ChipSelectVariant, FormVariant, RatingVariant, Size, TextAreaVariant, chip_select, form, rating, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RideRating(props: RideRatingProps, cx: Scope<RideRatingEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let chosen = signal(props.praise.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
             effect(move || chosen.set(props.praise.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
             form().title(copy::RA_TITLE()).submit(copy::RA_SEND()).reset(copy::RA_CLEAR()).variant(FormVariant::Bare)

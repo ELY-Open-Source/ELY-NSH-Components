@@ -1,6 +1,6 @@
 //! 1829 ExpenseSplit: sharing the trip's costs: what each person paid as bars, what each owes or is owed in a ledger, and a key to settle up. (compose f117ead0)
 
-use ely_base::{BarChartVariant, ButtonVariant, DataTableVariant, StackVariant, bar_chart, button, data_table, stack};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, DataTableVariant, StackVariant, bar_chart, button, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn ExpenseSplit(props: ExpenseSplitProps, cx: Scope<ExpenseSplitEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let balances = move || {
               let paid = props.paid.get();
               let share = if paid.is_empty() { 0.0 } else { paid.iter().sum::<f64>() / paid.len() as f64 };

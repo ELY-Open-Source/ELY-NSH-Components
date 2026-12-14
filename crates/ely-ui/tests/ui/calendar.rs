@@ -1,6 +1,6 @@
 //! 0199 Calendar: a press picks a day; a range takes two presses; the picked day keeps its ink under the pointer.
 
-use ely_base::calendar;
+use ely_nsh_base::calendar;
 use nsh_core::prelude::*;
 
 use crate::{start, start_desktop};

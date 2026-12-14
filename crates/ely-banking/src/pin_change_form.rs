@@ -1,6 +1,6 @@
-//! 0518 PinChangeForm: a new card PIN: the current one, the new one and the new one again, each in masked cells; a mismatch is named before it is sent. (compose 49b3b462)
+//! 0518 PinChangeForm: a new card PIN: the current one, the new one and the new one again, each in masked cells; a mismatch is named before it is sent. (compose 4b766c6f)
 
-use ely_base::{FormVariant, OtpInputVariant, Size, form, otp_input};
+use ely_nsh_base::{FormVariant, OtpInputVariant, Size, form, otp_input};
 use nsh_core::prelude::*;
 
 use crate::copy;

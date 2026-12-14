@@ -1,6 +1,6 @@
 //! 1062 PlanPickerOnboarding: generated from compose; renders and answers its checks.
 
-use ely_saas::{plan_picker_onboarding};
+use ely_nsh_saas::{plan_picker_onboarding};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(plan_picker_onboarding().plans(vec!["Free".into(), "Pro".into()]).features(vec!["Seats".into()]).values(vec![vec!["1".into(), "10".into()]]).on_free(move || said.set("free".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(plan_picker_onboarding().plans(vec!["Free".into(), "Pro".into()]).features(vec!["Seats".into()]).values(vec![vec!["1".into(), "10".into()]]).on_free(move || said.set("free".into())))))
 }

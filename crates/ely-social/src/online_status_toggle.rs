@@ -1,6 +1,6 @@
 //! 1954 OnlineStatusToggle: whether others see you online: a switch, who may see it, and a preview of the lamp and last-seen line they get. (compose 514165b9)
 
-use ely_base::{CaptionVariant, SegmentedControlVariant, Size, StackVariant, StatusDotVariant, caption, power_toggle, segmented_control, stack, status_dot};
+use ely_nsh_base::{CaptionVariant, SegmentedControlVariant, Size, StackVariant, StatusDotVariant, caption, power_toggle, segmented_control, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn OnlineStatusToggle(props: OnlineStatusToggleProps, cx: Scope<OnlineStatus
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let on = signal(props.checked.get_untracked());
             effect(move || on.set(props.checked.get()));
             stack().variant(StackVariant::Column)

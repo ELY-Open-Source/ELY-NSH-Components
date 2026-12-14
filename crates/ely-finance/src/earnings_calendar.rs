@@ -1,6 +1,6 @@
-//! 0420 EarningsCalendar: upcoming earnings on an agenda by day, before or after the bell on each, a chip keeping only the watchlist's. (compose 86876393)
+//! 0420 EarningsCalendar: upcoming earnings on an agenda by day, before or after the bell on each, a chip keeping only the watchlist's. (compose b5d59089)
 
-use ely_base::{AgendaViewVariant, Size, StackVariant, agenda_view, stack, toggle_chip};
+use ely_nsh_base::{AgendaViewVariant, Size, StackVariant, agenda_view, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn EarningsCalendar(props: EarningsCalendarProps, cx: Scope<EarningsCalendar
         copy::track();
         untracked(|| {
             let mine = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.reports.with(|r| (0..r.len()).filter(|i| !mine.get() || props.watched.with(|w| w.contains(&(*i as u32)))).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

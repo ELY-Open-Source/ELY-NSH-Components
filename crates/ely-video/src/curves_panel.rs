@@ -1,6 +1,6 @@
 //! 1407 CurvesPanel: the grade's curves: the channel to shape, its curve, and a key to reset it. (compose dd463052)
 
-use ely_base::{ButtonVariant, CurveEditorVariant, SegmentedControlVariant, Size, StackVariant, button, curve_editor, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CurveEditorVariant, SegmentedControlVariant, Size, StackVariant, button, curve_editor, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CurvesPanel(props: CurvesPanelProps, cx: Scope<CurvesPanelEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let curve = signal(props.points.get_untracked());
             effect(move || curve.set(props.points.get()));
             stack().variant(StackVariant::Column)

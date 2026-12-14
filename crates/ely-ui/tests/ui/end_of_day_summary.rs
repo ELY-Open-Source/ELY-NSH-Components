@@ -1,6 +1,6 @@
 //! 0797 EndOfDaySummary: generated from compose; renders and answers its checks.
 
-use ely_logistics::{end_of_day_summary};
+use ely_nsh_logistics::{end_of_day_summary};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(end_of_day_summary().values(vec!["38".into(), "4".into(), "112 KM".into(), "8.5 H".into()]).returns(vec!["1Z999AA1".into()])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(end_of_day_summary().values(vec!["38".into(), "4".into(), "112 KM".into(), "8.5 H".into()]).returns(vec!["1Z999AA1".into()])))
 }

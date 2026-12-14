@@ -1,6 +1,6 @@
-//! 0675 BundleBuilder: build-your-own set: pick a fixed number of products as chips, a counter of how many are in, the set price, and an add key that wakes when the set is full. (compose 797630f8)
+//! 0675 BundleBuilder: build-your-own set: pick a fixed number of products as chips, a counter of how many are in, the set price, and an add key that wakes when the set is full. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, ChipSelectVariant, CounterVariant, PanelVariant, Size, StackVariant, button, chip_select, counter, number_display, panel, stack};
+use ely_nsh_base::{ButtonVariant, ChipSelectVariant, CounterVariant, PanelVariant, Size, StackVariant, button, chip_select, counter, number_display, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

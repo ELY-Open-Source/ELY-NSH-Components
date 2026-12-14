@@ -1,6 +1,6 @@
 //! 1606 ProtocolBadge: the protocol a device speaks as a tag, with its radio band beside it. (compose 7fde77d6)
 
-use ely_base::{BadgeVariant, CodeVariant, Size, StackVariant, badge, code, stack};
+use ely_nsh_base::{BadgeVariant, CodeVariant, Size, StackVariant, badge, code, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -32,7 +32,7 @@ pub fn ProtocolBadge(props: ProtocolBadgeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let pick = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let pick = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             stack().variant(StackVariant::Row)
                 .child(
                     badge().label(Prop::bind(move || pick(copy::PR_NAMES(), props.protocol.get()))).announce(Prop::bind(move || pick(copy::PR_NAMES(), props.protocol.get()))).size(Size::Small)

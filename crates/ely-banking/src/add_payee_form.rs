@@ -1,6 +1,6 @@
-//! 0511 AddPayeeForm: a new payee: name, account and routing numbers in their masks, saved as a favourite if ticked. (compose 49b3b462)
+//! 0511 AddPayeeForm: a new payee: name, account and routing numbers in their masks, saved as a favourite if ticked. (compose 4b766c6f)
 
-use ely_base::{FormVariant, Size, checkbox, form, masked_input, text_field};
+use ely_nsh_base::{FormVariant, Size, checkbox, form, masked_input, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;

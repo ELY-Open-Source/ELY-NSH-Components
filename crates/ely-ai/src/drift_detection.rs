@@ -1,6 +1,6 @@
-//! 2638 DriftDetection: inputs drifting from what the model saw before: the drift score on a dial, each feature's spread then and now, and a lamp once it passes the limit. (compose 1f3dca38)
+//! 2638 DriftDetection: inputs drifting from what the model saw before: the drift score on a dial, each feature's spread then and now, and a lamp once it passes the limit. (compose 56501100)
 
-use ely_base::{BoxPlotVariant, GaugeChartVariant, LedIndicatorVariant, Size, StackVariant, box_plot, gauge_chart, led_indicator, stack};
+use ely_nsh_base::{BoxPlotVariant, GaugeChartVariant, LedIndicatorVariant, Size, StackVariant, box_plot, gauge_chart, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn DriftDetection(props: DriftDetectionProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
-//! 1064 DashboardHeader: the top of a dashboard: the trail to it, its title, when its data last refreshed, and a share key with more actions behind a chevron. (compose 293114a8)
+//! 1064 DashboardHeader: the top of a dashboard: the trail to it, its title, when its data last refreshed, and a share key with more actions behind a chevron. (compose 3f0af7ff)
 
-use ely_base::{BreadcrumbVariant, HeadingVariant, Size, SplitButtonVariant, StackVariant, TextVariant, breadcrumb, heading, split_button, stack, text};
+use ely_nsh_base::{BreadcrumbVariant, HeadingVariant, Size, SplitButtonVariant, StackVariant, TextVariant, breadcrumb, heading, split_button, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn DashboardHeader(props: DashboardHeaderProps, cx: Scope<DashboardHeaderEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     breadcrumb().items(Prop::bind(move || { let mut p = props.path.get(); p.push(props.title.get()); p })).label(copy::DH_PATH()).expand(copy::DH_EXPAND())

@@ -1,6 +1,6 @@
 //! 2016 TitleDescriptionForm: a video's title and description: a title field with its count, a growing description, a list of what is still missing, and save. (compose 91068e5b)
 
-use ely_base::{FormVariant, StackVariant, TextAreaVariant, ValidationSummaryVariant, form, stack, text_area, validation_summary};
+use ely_nsh_base::{FormVariant, StackVariant, TextAreaVariant, ValidationSummaryVariant, form, stack, text_area, validation_summary};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TitleDescriptionForm(props: TitleDescriptionFormProps, cx: Scope<TitleDes
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let name = signal(props.title.get_untracked());
             effect(move || name.set(props.title.get()));
             let about = signal(props.description.get_untracked());

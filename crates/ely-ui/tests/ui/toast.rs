@@ -2,7 +2,7 @@
 
 use std::time::{Duration, SystemTime};
 
-use ely_base::{ToastVariant, toast, tokens::motion};
+use ely_nsh_base::{ToastVariant, toast, tokens::motion};
 use nsh_core::{prelude::*, time::Clock};
 
 use crate::{SCREEN, start_on};
@@ -15,7 +15,7 @@ fn Probe() -> impl IntoElement {
             open.set(false);
             closed.update(|n| *n += 1);
         }))
-        .child(ely_base::button().label("raise").on_press(move || open.set(true)))
+        .child(ely_nsh_base::button().label("raise").on_press(move || open.set(true)))
         .child(text(move || format!("closed:{}", closed.get())))
 }
 
@@ -37,7 +37,7 @@ fn Snack() -> impl IntoElement {
     let open = signal(false);
     view()
         .child(toast().open(open).variant(ToastVariant::Snack).title("stored in slot 04").action("undo"))
-        .child(ely_base::button().label("raise").on_press(move || open.set(true)))
+        .child(ely_nsh_base::button().label("raise").on_press(move || open.set(true)))
 }
 
 #[test]

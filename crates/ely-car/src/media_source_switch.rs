@@ -1,6 +1,6 @@
-//! 1653 MediaSourceSwitch: where the sound comes from: radio, phone, USB or streaming, each a coded tile, the one playing marked. (compose 4ee7e6ac)
+//! 1653 MediaSourceSwitch: where the sound comes from: radio, phone, USB or streaming, each a coded tile, the one playing marked. (compose eaaaed5c)
 
-use ely_base::{AppSwitcherVariant, app_switcher};
+use ely_nsh_base::{AppSwitcherVariant, app_switcher};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn MediaSourceSwitch(props: MediaSourceSwitchProps, cx: Scope<MediaSourceSwi
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             app_switcher().label(copy::MS_LABEL()).apps(split(copy::MS_SOURCES())).descriptions(split(copy::MS_HINTS())).current(props.current).open(copy::MS_OPEN())
                 .variant(Prop::bind(move || match props.variant.get() { MediaSourceSwitchVariant::Grid => AppSwitcherVariant::Grid, MediaSourceSwitchVariant::Strip => AppSwitcherVariant::Strip }))
                 .on_switch(move |i: &u32| cx.emit(MediaSourceSwitchEvent::Switch(*i)))

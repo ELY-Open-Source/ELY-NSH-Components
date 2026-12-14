@@ -1,6 +1,6 @@
 //! 1562 BatteryStorage: the home battery: its charge, the power in or out now, and the mode it runs in. (compose 7fde77d6)
 
-use ely_base::{BatteryGaugeVariant, NumberDisplayVariant, RadioGroupVariant, Size, StackVariant, battery_gauge, number_display, radio_group, stack};
+use ely_nsh_base::{BatteryGaugeVariant, NumberDisplayVariant, RadioGroupVariant, Size, StackVariant, battery_gauge, number_display, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn BatteryStorage(props: BatteryStorageProps, cx: Scope<BatteryStorageEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

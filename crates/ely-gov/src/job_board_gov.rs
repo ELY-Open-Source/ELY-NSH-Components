@@ -1,6 +1,6 @@
 //! 2519 JobBoardGov: the public job board: the sectors to show as chips, the matching jobs with employer, district and pay, and an apply key for the chosen job. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, ChipSelectVariant, DataTableVariant, Size, StackVariant, button, chip_select, data_table, stack};
+use ely_nsh_base::{ButtonVariant, ChipSelectVariant, DataTableVariant, Size, StackVariant, button, chip_select, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn JobBoardGov(props: JobBoardGovProps, cx: Scope<JobBoardGovEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown_sectors = signal(props.sectors.get_untracked());
             effect(move || shown_sectors.set(props.sectors.get()));
             let at = signal(Option::<u32>::None);

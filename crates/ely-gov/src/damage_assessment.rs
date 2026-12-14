@@ -1,6 +1,6 @@
 //! 2469 DamageAssessment: assessing damage to a building: before and after pictures with a divider to compare, the damage grade, notes, and a key to record it. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, CardVariant, ImageCompareVariant, button, card, image_compare, segmented_control, text_area};
+use ely_nsh_base::{ButtonVariant, CardVariant, ImageCompareVariant, button, card, image_compare, segmented_control, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn DamageAssessment(props: DamageAssessmentProps, cx: Scope<DamageAssessment
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let grade = signal(0u32);
             let notes = signal(SharedString::default());
             card().title(props.address).meta(copy::DA_META()).variant(CardVariant::Rail)

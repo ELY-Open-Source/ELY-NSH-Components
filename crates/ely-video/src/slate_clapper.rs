@@ -1,6 +1,6 @@
 //! 1461 SlateClapper: the slate: production, roll, scene and take in cells, the timecode, and a key to clap that moves on to the next take. (compose dd463052)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, SegmentDisplayVariant, StackVariant, button, description_list, segment_display, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, SegmentDisplayVariant, StackVariant, button, description_list, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SlateClapper(props: SlateClapperProps, cx: Scope<SlateClapperEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let take = signal(props.take.get_untracked());
             effect(move || take.set(props.take.get()));
             let code = move || { let f = props.frames.get() as u64; SharedString::from(format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24)) };

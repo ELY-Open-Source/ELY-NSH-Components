@@ -1,6 +1,6 @@
 //! 2245 InspectionForm: an inspection to record: each characteristic with its nominal and tolerance and a cell for the measured value, how many are in tolerance, and a key to submit. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, StackVariant, button, editable_table, heading, stack};
+use ely_nsh_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, StackVariant, button, editable_table, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn InspectionForm(props: InspectionFormProps, cx: Scope<InspectionFormEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ok = move || props.rows.with(|r| r.iter().filter(|c| { let n = |i: usize| c.get(i).and_then(|v| v.trim().parse::<f64>().ok()); match (n(1), n(2), n(3)) { (Some(a), Some(t), Some(m)) => (m - a).abs() <= t, _ => false } }).count());
             stack().variant(StackVariant::Column)
                 .child(

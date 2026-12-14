@@ -1,6 +1,6 @@
 //! 1895 ProfileVisitors: who has looked at a profile: this week's visits with their change and trace, then the recent visitors with when they came. (compose 514165b9)
 
-use ely_base::{ListVariant, StackVariant, StatCardVariant, list, stack, stat_card};
+use ely_nsh_base::{ListVariant, StackVariant, StatCardVariant, list, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;

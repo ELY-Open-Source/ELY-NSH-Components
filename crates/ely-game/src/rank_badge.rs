@@ -1,6 +1,6 @@
 //! 2142 RankBadge: a competitive rank as a stamp: the tier's mark, the tier and division, and the division's steps lit. (compose d6285785)
 
-use ely_base::{LogoVariant, SilkscreenLabelVariant, Size, StackVariant, logo, rating, silkscreen_label, stack};
+use ely_nsh_base::{LogoVariant, SilkscreenLabelVariant, Size, StackVariant, logo, rating, silkscreen_label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn RankBadge(props: RankBadgeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let name = move || SharedString::from(ely_base::copy::parts(copy::RB_TIERS()).into_iter().nth(props.tier.get() as usize).unwrap_or_default());
+            let name = move || SharedString::from(ely_nsh_base::copy::parts(copy::RB_TIERS()).into_iter().nth(props.tier.get() as usize).unwrap_or_default());
             stack().variant(StackVariant::Column)
                 .child(
                     logo().mark(Prop::bind(name)).label(Prop::bind(move || SharedString::from(copy::RB_SAYS().replace("{tier}", &name()).replace("{n}", &props.division.get().to_string())))).size(props.size)

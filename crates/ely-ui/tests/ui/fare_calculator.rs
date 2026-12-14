@@ -1,6 +1,6 @@
 //! 1755 FareCalculator: generated from compose; renders and answers its checks.
 
-use ely_travel::{fare_calculator};
+use ely_nsh_travel::{fare_calculator};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_travel::copy::register();
-    ely_base::copy::set("travel", copy_overrides()).unwrap();
+    ely_nsh_travel::copy::register();
+    ely_nsh_base::copy::set("travel", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(fare_calculator().zones(vec!["1".into(), "2".into(), "3".into()]).to(2).base(2.0).per_zone(1.0).on_change(move |v: &f64| said.set(format!("fare {v}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_travel::copy::register(); ely_base::copy::set("travel", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_travel::copy::register(); ely_nsh_base::copy::set("travel", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(fare_calculator().zones(vec!["1".into(), "2".into(), "3".into()]).to(2).base(2.0).per_zone(1.0).on_change(move |v: &f64| said.set(format!("fare {v}").into())))))
 }

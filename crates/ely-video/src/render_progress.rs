@@ -1,6 +1,6 @@
 //! 1477 RenderProgress: one render running: how far it is, the frame, speed, time spent and time left, and a key to cancel. (compose dd463052)
 
-use ely_base::{ButtonVariant, KpiStripVariant, ProgressRingVariant, Size, StackVariant, button, kpi_strip, progress_ring, stack};
+use ely_nsh_base::{ButtonVariant, KpiStripVariant, ProgressRingVariant, Size, StackVariant, button, kpi_strip, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn RenderProgress(props: RenderProgressProps, cx: Scope<RenderProgressEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     progress_ring().label(copy::RG_LABEL()).value(props.progress).format(copy::RG_RING())

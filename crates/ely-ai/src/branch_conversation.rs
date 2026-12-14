@@ -1,6 +1,6 @@
-//! 2545 BranchConversation: branches of a reply: your prompt, the reply on the branch shown with which branch of how many, dots to move between them, and a key to start a branch. (compose 1f3dca38)
+//! 2545 BranchConversation: branches of a reply: your prompt, the reply on the branch shown with which branch of how many, dots to move between them, and a key to start a branch. (compose 56501100)
 
-use ely_base::{ButtonVariant, MessageBubbleVariant, PageDotsVariant, Size, StackVariant, button, message_bubble, page_dots, stack};
+use ely_nsh_base::{ButtonVariant, MessageBubbleVariant, PageDotsVariant, Size, StackVariant, button, message_bubble, page_dots, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 2034 MemberBenefits: what members get: each benefit with a tick and a line, those of higher tiers locked with the tier that opens them. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, IconGlyph, IconVariant, Size, StackVariant, TextVariant, button, caption, heading, icon, stack, text};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, HeadingVariant, IconGlyph, IconVariant, Size, StackVariant, TextVariant, button, caption, heading, icon, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn MemberBenefits(props: MemberBenefitsProps, cx: Scope<MemberBenefitsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || { let mine = props.tier.get(); let look = match props.variant.get() { MemberBenefitsVariant::Body => TextVariant::Body, MemberBenefitsVariant::Card => TextVariant::Card };
               stack().variant(StackVariant::Column).children(props.benefits.get().into_iter().enumerate().map(move |(i, b)| { let need = props.tiers.with(|t| t.get(i).copied().unwrap_or(0)); let open = need <= mine;
                 stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 2577 PromptLibrary: generated from compose; renders and answers its checks.
 
-use ely_ai::{prompt_library};
+use ely_nsh_ai::{prompt_library};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(prompt_library().names(vec!["Summarize".into(), "Translate".into()]).versions(vec!["v2".into(), "v5".into()]).texts(vec!["Sum up {text}".into(), "Translate {text}".into()]).on_use(move |i: &u32| said.set(format!("use {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(prompt_library().names(vec!["Summarize".into(), "Translate".into()]).versions(vec!["v2".into(), "v5".into()]).texts(vec!["Sum up {text}".into(), "Translate {text}".into()]).on_use(move |i: &u32| said.set(format!("use {i}").into())))))
 }

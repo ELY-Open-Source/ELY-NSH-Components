@@ -1,6 +1,6 @@
-//! 1001 StandardsAlignment: which standards a unit's lessons cover: lessons down, standards across, how strongly each lesson teaches each standard as a heat grid, and the standards no lesson covers yet. (compose 9e9aacf1)
+//! 1001 StandardsAlignment: which standards a unit's lessons cover: lessons down, standards across, how strongly each lesson teaches each standard as a heat grid, and the standards no lesson covers yet. (compose 0ca0a536)
 
-use ely_base::{HeatmapVariant, ListVariant, Size, StackVariant, heatmap, list, stack};
+use ely_nsh_base::{HeatmapVariant, ListVariant, Size, StackVariant, heatmap, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn StandardsAlignment(props: StandardsAlignmentProps, cx: Scope<StandardsAli
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let gaps = move || props.standards.with(|s| props.coverage.with(|c| s.iter().enumerate().filter(|(j, _)| c.iter().all(|r| r.get(*j).copied().unwrap_or(0.0) == 0.0)).map(|(_, x)| x.clone()).collect::<Vec<_>>()));
             stack().variant(StackVariant::Column)
                 .child(

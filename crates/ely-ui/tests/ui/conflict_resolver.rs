@@ -1,6 +1,6 @@
 //! 1171 ConflictResolver: generated from compose; renders and answers its checks.
 
-use ely_devtools::{conflict_resolver};
+use ely_nsh_devtools::{conflict_resolver};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(conflict_resolver().path("a.rs").ours(vec!["let x = 1;".into()]).theirs(vec!["let x = 2;".into()]).on_resolve(move |e: &ely_devtools::ConflictResolverEvent| { let ely_devtools::ConflictResolverEvent::Resolve(c, t) = e; said.set(format!("resolve {c} {}", t.lines().count()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(conflict_resolver().path("a.rs").ours(vec!["let x = 1;".into()]).theirs(vec!["let x = 2;".into()]).on_resolve(move |e: &ely_nsh_devtools::ConflictResolverEvent| { let ely_nsh_devtools::ConflictResolverEvent::Resolve(c, t) = e; said.set(format!("resolve {c} {}", t.lines().count()).into()) }))))
 }
 
 #[test]
@@ -27,17 +27,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(conflict_resolver().path("a.rs").ours(vec!["let x = 1;".into()]).theirs(vec!["let x = 2;".into()]).on_resolve(move |e: &ely_devtools::ConflictResolverEvent| { let ely_devtools::ConflictResolverEvent::Resolve(c, t) = e; said.set(format!("resolve {c} {}", t.lines().count()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(conflict_resolver().path("a.rs").ours(vec!["let x = 1;".into()]).theirs(vec!["let x = 2;".into()]).on_resolve(move |e: &ely_nsh_devtools::ConflictResolverEvent| { let ely_nsh_devtools::ConflictResolverEvent::Resolve(c, t) = e; said.set(format!("resolve {c} {}", t.lines().count()).into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(conflict_resolver().path("a.rs").ours(vec!["let x = 1;".into()]).theirs(vec!["let x = 2;".into()]).on_resolve(move |e: &ely_devtools::ConflictResolverEvent| { let ely_devtools::ConflictResolverEvent::Resolve(c, t) = e; said.set(format!("resolve {c} {}", t.lines().count()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(conflict_resolver().path("a.rs").ours(vec!["let x = 1;".into()]).theirs(vec!["let x = 2;".into()]).on_resolve(move |e: &ely_nsh_devtools::ConflictResolverEvent| { let ely_nsh_devtools::ConflictResolverEvent::Resolve(c, t) = e; said.set(format!("resolve {c} {}", t.lines().count()).into()) }))))
 }
 
 #[test]

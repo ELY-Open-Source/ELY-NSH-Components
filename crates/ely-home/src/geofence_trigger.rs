@@ -1,6 +1,6 @@
 //! 1583 GeofenceTrigger: run when people arrive or leave: arrive or leave, how far from home counts, and whose phones. (compose 7fde77d6)
 
-use ely_base::{ChipSelectVariant, NumberRange, Size, SliderVariant, StackVariant, chip_select, segmented_control, slider, stack};
+use ely_nsh_base::{ChipSelectVariant, NumberRange, Size, SliderVariant, StackVariant, chip_select, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn GeofenceTrigger(props: GeofenceTriggerProps, cx: Scope<GeofenceTriggerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::GF_WHEN()).items(split(copy::GF_MOMENTS())).value(0).size(Size::Small).on_change(move |i: &u32| cx.emit(GeofenceTriggerEvent::When(*i)))

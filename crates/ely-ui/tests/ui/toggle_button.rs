@@ -1,6 +1,6 @@
 //! 0003 ToggleButton: a press reports the flipped state; screen readers hear it pressed.
 
-use ely_base::toggle_button;
+use ely_nsh_base::toggle_button;
 use nsh_core::prelude::*;
 
 use crate::start;

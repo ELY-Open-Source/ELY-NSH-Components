@@ -1,6 +1,6 @@
 //! 0849 ReferralCard: a referral to a specialist: the specialty and clinic, why, until when it is valid, how far it has got from referred to seen, and a key to book. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, CardVariant, StepIndicatorVariant, TextVariant, button, card, step_indicator, text};
+use ely_nsh_base::{ButtonVariant, CardVariant, StepIndicatorVariant, TextVariant, button, card, step_indicator, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ReferralCard(props: ReferralCardProps, cx: Scope<ReferralCardEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let valid = move || SharedString::from(copy::RF_VALID().replace("{date}", &props.expires.get()));
             card().title(props.specialty).body(props.reason).meta(Prop::bind(valid)).variant(CardVariant::Rail)
                 .child(

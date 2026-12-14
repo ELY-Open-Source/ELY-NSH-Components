@@ -1,6 +1,6 @@
-//! 1059 WelcomeModal: the first look after signing up: a dialog greeting the person by name over a picture, with a few first moves to pick from. (compose 293114a8)
+//! 1059 WelcomeModal: the first look after signing up: a dialog greeting the person by name over a picture, with a few first moves to pick from. (compose 3f0af7ff)
 
-use ely_base::{ButtonGroupVariant, DialogVariant, ImageVariant, button_group, dialog, image, text};
+use ely_nsh_base::{ButtonGroupVariant, DialogVariant, ImageVariant, button_group, dialog, image, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn WelcomeModal(props: WelcomeModalProps, cx: Scope<WelcomeModalEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             dialog().open(props.open).title(Prop::bind(move || SharedString::from(copy::WM_TITLE().replace("{name}", &props.name.get())))).variant(DialogVariant::Outline).on_close(move || cx.emit(WelcomeModalEvent::Close))
                 .child(
                     image().src(props.src).alt(copy::WM_ALT()).ratio(1.78)

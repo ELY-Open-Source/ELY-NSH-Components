@@ -1,6 +1,6 @@
 //! 0301 Knob: a vertical drag and the keys turn it; a drag past a stop stays at the stop.
 
-use ely_base::knob;
+use ely_nsh_base::knob;
 use nsh_core::{platform::Os, prelude::*};
 
 use nsh_testing::DragOptions;

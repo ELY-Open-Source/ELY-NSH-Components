@@ -1,6 +1,6 @@
-//! 0977 QuestionMath: a worked maths answer: the problem, a formula field with the usual functions, the value it works out to, and a key that checks it against the answer within a tolerance. (compose 9e9aacf1)
+//! 0977 QuestionMath: a worked maths answer: the problem, a formula field with the usual functions, the value it works out to, and a key that checks it against the answer within a tolerance. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, FormulaInputVariant, HeadingVariant, LedIndicatorVariant, NumberDisplayVariant, Size, StackVariant, button, formula_input, heading, led_indicator, number_display, stack};
+use ely_nsh_base::{ButtonVariant, FormulaInputVariant, HeadingVariant, LedIndicatorVariant, NumberDisplayVariant, Size, StackVariant, button, formula_input, heading, led_indicator, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn QuestionMath(props: QuestionMathProps, cx: Scope<QuestionMathEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let formula = signal(String::new());
             let value = signal(None::<f64>);
             let checked = signal(false);

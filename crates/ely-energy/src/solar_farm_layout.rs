@@ -1,6 +1,6 @@
 //! 2318 SolarFarmLayout: the solar farm by block: each block as a tile with its output, to open. (compose df1b3680)
 
-use ely_base::{CardGridVariant, HeadingVariant, StackVariant, card_grid, heading, stack};
+use ely_nsh_base::{CardGridVariant, HeadingVariant, StackVariant, card_grid, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 0067 Blockquote: the quotation and its source show in both looks.
 
-use ely_base::{BlockquoteVariant, blockquote};
+use ely_nsh_base::{BlockquoteVariant, blockquote};
 use nsh_core::prelude::*;
 
 use crate::start;

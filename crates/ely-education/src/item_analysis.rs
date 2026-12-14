@@ -1,6 +1,6 @@
-//! 1042 ItemAnalysis: how each test question behaved: each question placed by difficulty and discrimination, a table with both figures and a flag for questions to review, and the question chosen. (compose 9e9aacf1)
+//! 1042 ItemAnalysis: how each test question behaved: each question placed by difficulty and discrimination, a table with both figures and a flag for questions to review, and the question chosen. (compose 0ca0a536)
 
-use ely_base::{DataTableVariant, ScatterChartVariant, Size, StackVariant, data_table, scatter_chart, stack};
+use ely_nsh_base::{DataTableVariant, ScatterChartVariant, Size, StackVariant, data_table, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ItemAnalysis(props: ItemAnalysisProps, cx: Scope<ItemAnalysisEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     scatter_chart().label(copy::IA_CHART()).series(split(copy::IA_SERIES())).points(props.points).units(split(copy::IA_UNITS()))

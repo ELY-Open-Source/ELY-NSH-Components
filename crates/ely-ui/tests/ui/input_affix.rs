@@ -1,6 +1,6 @@
 //! 0023 InputAffix: the prefix and suffix stand beside the text the field reports.
 
-use ely_base::input_affix;
+use ely_nsh_base::input_affix;
 use nsh_core::prelude::*;
 
 use crate::start;

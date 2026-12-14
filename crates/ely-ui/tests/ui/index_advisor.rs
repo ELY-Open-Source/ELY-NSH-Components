@@ -1,6 +1,6 @@
 //! 1232 IndexAdvisor: generated from compose; renders and answers its checks.
 
-use ely_devtools::{index_advisor};
+use ely_nsh_devtools::{index_advisor};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(index_advisor().targets(vec!["orders(user_id)".into(), "users(email)".into()]).reasons(vec!["Scan".into(), "Lookup".into()]).gains(vec![40.0, 12.0]).statements(vec!["CREATE INDEX a".into(), "CREATE INDEX b".into()]).on_create(move |i: &u32| said.set(format!("make {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(index_advisor().targets(vec!["orders(user_id)".into(), "users(email)".into()]).reasons(vec!["Scan".into(), "Lookup".into()]).gains(vec![40.0, 12.0]).statements(vec!["CREATE INDEX a".into(), "CREATE INDEX b".into()]).on_create(move |i: &u32| said.set(format!("make {i}").into())))))
 }

@@ -1,6 +1,6 @@
-//! 1340 TimeStretch: changing a clip's length without changing its pitch: the stretch ratio on a knob, the old and new tempo, and the stretch method. (compose b2360637)
+//! 1340 TimeStretch: changing a clip's length without changing its pitch: the stretch ratio on a knob, the old and new tempo, and the stretch method. (compose 39f40aa2)
 
-use ely_base::{MonoReadoutVariant, Size, StackVariant, knob, mono_readout, radio_group, stack};
+use ely_nsh_base::{MonoReadoutVariant, Size, StackVariant, knob, mono_readout, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

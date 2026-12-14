@@ -1,6 +1,6 @@
-//! 1636 RouteOverview: the route before setting off: time, distance and arrival in a strip, the roads it takes in order, and a key to start. (compose 4ee7e6ac)
+//! 1636 RouteOverview: the route before setting off: time, distance and arrival in a strip, the roads it takes in order, and a key to start. (compose eaaaed5c)
 
-use ely_base::{ButtonVariant, KpiStripVariant, StackVariant, TimelineVariant, button, kpi_strip, stack, timeline};
+use ely_nsh_base::{ButtonVariant, KpiStripVariant, StackVariant, TimelineVariant, button, kpi_strip, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn RouteOverview(props: RouteOverviewProps, cx: Scope<RouteOverviewEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::RO_LABEL()).items(split(copy::RO_ITEMS())).values(props.figures).variant(KpiStripVariant::Ink)

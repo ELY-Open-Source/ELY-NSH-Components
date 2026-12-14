@@ -1,6 +1,6 @@
-//! 2553 PermissionPrompt: a tool asking for access: which tool and what it may reach, the choice to allow once, always or deny, and a key to answer. (compose 1f3dca38)
+//! 2553 PermissionPrompt: a tool asking for access: which tool and what it may reach, the choice to allow once, always or deny, and a key to answer. (compose 56501100)
 
-use ely_base::{ButtonVariant, HeadingVariant, RadioGroupVariant, StackVariant, TextVariant, button, heading, radio_group, stack, text};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, RadioGroupVariant, StackVariant, TextVariant, button, heading, radio_group, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn PermissionPrompt(props: PermissionPromptProps, cx: Scope<PermissionPrompt
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 1579 ConditionBuilder: the conditions that must hold before an automation runs, as rules joined by all or any, read back below. (compose 7fde77d6)
 
-use ely_base::{PanelVariant, panel, query_builder};
+use ely_nsh_base::{PanelVariant, panel, query_builder};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn ConditionBuilder(props: ConditionBuilderProps, cx: Scope<ConditionBuilder
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::CB_TITLE()).meta(copy::CB_META())
                 .variant(Prop::bind(move || match props.variant.get() { ConditionBuilderVariant::Ruled => PanelVariant::Ruled, ConditionBuilderVariant::Inset => PanelVariant::Inset }))
                 .child(

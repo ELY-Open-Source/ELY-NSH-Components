@@ -1,6 +1,6 @@
 //! 0876 LabResultTable: a set of lab results: how many in all and how many high or low on a strip, a switch to show only those out of range, and test, value, unit, range and flag in rows. (compose 3d84b62d)
 
-use ely_base::{DataTableVariant, KpiStripVariant, StackVariant, data_table, kpi_strip, stack, switch};
+use ely_nsh_base::{DataTableVariant, KpiStripVariant, StackVariant, data_table, kpi_strip, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn LabResultTable(props: LabResultTableProps, cx: Scope<LabResultTableEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let only = signal(false);
             let flag = move |r: &Vec<SharedString>| r.get(4).cloned().unwrap_or_default();
             let keep = move || props.rows.with(|r| (0..r.len()).filter(|i| !only.get() || !flag(&r[*i]).is_empty()).collect::<Vec<_>>());

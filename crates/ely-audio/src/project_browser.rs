@@ -1,6 +1,6 @@
-//! 1291 ProjectBrowser: the projects on disk: a search over them, the folders and project files, and the chosen project's tempo, length and last save. (compose b2360637)
+//! 1291 ProjectBrowser: the projects on disk: a search over them, the folders and project files, and the chosen project's tempo, length and last save. (compose 39f40aa2)
 
-use ely_base::{DescriptionListVariant, FileBrowserVariant, Size, StackVariant, description_list, file_browser, search_field, stack};
+use ely_nsh_base::{DescriptionListVariant, FileBrowserVariant, Size, StackVariant, description_list, file_browser, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn ProjectBrowser(props: ProjectBrowserProps, cx: Scope<ProjectBrowserEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(0u32);
             let facts = move || props.details.with(|d| d.get(shown.get() as usize).cloned().unwrap_or_default());
             stack().variant(StackVariant::Column)
@@ -63,7 +63,7 @@ pub fn ProjectBrowser(props: ProjectBrowserProps, cx: Scope<ProjectBrowserEvent>
                     search_field().label(copy::PJ_SEARCH()).placeholder(copy::PJ_SEARCH_HINT()).clear(copy::PJ_CLEAR()).size(Size::Small).on_change(move |q: &String| cx.emit(ProjectBrowserEvent::Search(q.clone())))
                 )
                 .child(
-                    file_browser().label(copy::PJ_FILES()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_base::copy::parts_n(copy::PJ_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_browser().label(copy::PJ_FILES()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_nsh_base::copy::parts_n(copy::PJ_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { ProjectBrowserVariant::List => FileBrowserVariant::List, ProjectBrowserVariant::Grid => FileBrowserVariant::Grid }))
                         .on_open(move |i: &u32| { shown.set(*i); cx.emit(ProjectBrowserEvent::Open(*i)) })
                         .on_enter(move |i: &u32| cx.emit(ProjectBrowserEvent::Enter(*i)))

@@ -1,6 +1,6 @@
-//! 1238 ClusterOverview: a Kubernetes cluster at a glance: its version, node and pod counts, cluster CPU and memory on two gauges, and a grid of every node's CPU, memory and pod load. (compose e899d93e)
+//! 1238 ClusterOverview: a Kubernetes cluster at a glance: its version, node and pod counts, cluster CPU and memory on two gauges, and a grid of every node's CPU, memory and pod load. (compose 849b3d11)
 
-use ely_base::{GaugeChartVariant, HeatmapVariant, KpiStripVariant, Size, StackVariant, gauge_chart, heatmap, kpi_strip, stack};
+use ely_nsh_base::{GaugeChartVariant, HeatmapVariant, KpiStripVariant, Size, StackVariant, gauge_chart, heatmap, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ClusterOverview(props: ClusterOverviewProps, cx: Scope<ClusterOverviewEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mean = |v: &Vec<f64>| if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 };
             stack().variant(StackVariant::Column)
                 .child(

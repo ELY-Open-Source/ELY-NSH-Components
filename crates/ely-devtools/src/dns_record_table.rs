@@ -1,6 +1,6 @@
-//! 1243 DnsRecordTable: a zone's DNS records: the zone's name, the records as cells to edit in place, and a row to add a record by type, name and value. (compose e899d93e)
+//! 1243 DnsRecordTable: a zone's DNS records: the zone's name, the records as cells to edit in place, and a row to add a record by type, name and value. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, Size, StackVariant, button, editable_table, heading, segmented_control, stack, text_field};
+use ely_nsh_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, Size, StackVariant, button, editable_table, heading, segmented_control, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn DnsRecordTable(props: DnsRecordTableProps, cx: Scope<DnsRecordTableEvent>
             let kind = signal(0u32);
             let name = signal(String::new());
             let value = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             stack().variant(StackVariant::Column)
                 .child(

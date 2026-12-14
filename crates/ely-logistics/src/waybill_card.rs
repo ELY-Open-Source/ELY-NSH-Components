@@ -1,6 +1,6 @@
 //! 0704 WaybillCard: one waybill: its number as bars, the carrier, where it goes from and to on what service, its status lamp and a key to track it. (compose ad5a89da)
 
-use ely_base::{BadgeVariant, BarcodeVariant, CardVariant, DescriptionListVariant, badge, barcode, card, description_list};
+use ely_nsh_base::{BadgeVariant, BarcodeVariant, CardVariant, DescriptionListVariant, badge, barcode, card, description_list};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn WaybillCard(props: WaybillCardProps, cx: Scope<WaybillCardEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.number).meta(props.carrier).action(copy::WB_TRACK()).variant(CardVariant::Outline).on_action(move || cx.emit(WaybillCardEvent::Track))
                 .child(
                     barcode().value(props.number).label(copy::WB_BARS())

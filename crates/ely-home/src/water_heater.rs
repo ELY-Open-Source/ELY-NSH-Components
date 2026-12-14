@@ -1,6 +1,6 @@
 //! 1518 WaterHeater: the water heater: the tank temperature on a gauge, the set point, and the eco, boost or holiday mode. (compose 7fde77d6)
 
-use ely_base::{GaugeChartVariant, NumberRange, Size, SliderVariant, StackVariant, gauge_chart, segmented_control, slider, stack};
+use ely_nsh_base::{GaugeChartVariant, NumberRange, Size, SliderVariant, StackVariant, gauge_chart, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn WaterHeater(props: WaterHeaterProps, cx: Scope<WaterHeaterEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     gauge_chart().label(copy::WH_TANK()).value(props.temperature).max(80.0).unit(copy::WH_UNIT()).marks(split(copy::WH_MARKS()))

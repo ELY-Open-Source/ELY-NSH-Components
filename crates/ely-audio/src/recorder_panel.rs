@@ -1,6 +1,6 @@
-//! 1330 RecorderPanel: a recorder: the take name, record and stop keys, the tape count, the input levels, and a lamp lit while recording. (compose b2360637)
+//! 1330 RecorderPanel: a recorder: the take name, record and stop keys, the tape count, the input levels, and a lamp lit while recording. (compose 39f40aa2)
 
-use ely_base::{LedIndicatorVariant, PeakMeterVariant, Size, StackVariant, TapeCounterVariant, TransportKeyVariant, led_indicator, peak_meter, stack, tape_counter, transport_key};
+use ely_nsh_base::{LedIndicatorVariant, PeakMeterVariant, Size, StackVariant, TapeCounterVariant, TransportKeyVariant, led_indicator, peak_meter, stack, tape_counter, transport_key};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn RecorderPanel(props: RecorderPanelProps, cx: Scope<RecorderPanelEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rolling = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

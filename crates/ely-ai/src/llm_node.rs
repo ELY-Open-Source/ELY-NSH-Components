@@ -1,6 +1,6 @@
-//! 2605 LlmNode: an LLM step on the board: its name and model, the prompt it sends, its tokens in and out and its time on the last run, and a key to edit it. (compose 1f3dca38)
+//! 2605 LlmNode: an LLM step on the board: its name and model, the prompt it sends, its tokens in and out and its time on the last run, and a key to edit it. (compose 56501100)
 
-use ely_base::{ButtonVariant, CodeVariant, KpiStripVariant, PanelVariant, Size, button, code, kpi_strip, panel};
+use ely_nsh_base::{ButtonVariant, CodeVariant, KpiStripVariant, PanelVariant, Size, button, code, kpi_strip, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn LlmNode(props: LlmNodeProps, cx: Scope<LlmNodeEvent>) -> impl IntoElement
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.name).meta(props.model)
                 .variant(Prop::bind(move || match props.variant.get() { LlmNodeVariant::Ruled => PanelVariant::Ruled, LlmNodeVariant::Ink => PanelVariant::Ink, LlmNodeVariant::Inset => PanelVariant::Inset }))
                 .child(

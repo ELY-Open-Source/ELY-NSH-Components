@@ -1,6 +1,6 @@
-//! 1096 SessionManager: where an account is signed in: each device with its place and last activity, this one tagged, a revoke key that asks first, and a key to sign out everywhere else. (compose 293114a8)
+//! 1096 SessionManager: where an account is signed in: each device with its place and last activity, this one tagged, a revoke key that asks first, and a key to sign out everywhere else. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, InlineConfirmVariant, ListVariant, Size, StackVariant, button, inline_confirm, list, stack};
+use ely_nsh_base::{ButtonVariant, InlineConfirmVariant, ListVariant, Size, StackVariant, button, inline_confirm, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

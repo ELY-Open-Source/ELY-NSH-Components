@@ -1,6 +1,6 @@
 //! 2161 TradeWindow: trading with another player: what each side puts up with coin added, a lock on each side, and the trade going through once both have accepted. (compose d6285785)
 
-use ely_base::{CaptionVariant, LedIndicatorVariant, ListVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, ToggleButtonVariant, caption, led_indicator, list, number_field, panel, stack, toggle_button};
+use ely_nsh_base::{CaptionVariant, LedIndicatorVariant, ListVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, ToggleButtonVariant, caption, led_indicator, list, number_field, panel, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;

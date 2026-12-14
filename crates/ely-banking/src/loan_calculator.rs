@@ -1,6 +1,6 @@
-//! 0551 LoanCalculator: a loan worked out as it is set: amount and term on sliders, the rate typed, the monthly payment large and the split of principal and interest as a donut. (compose 49b3b462)
+//! 0551 LoanCalculator: a loan worked out as it is set: amount and term on sliders, the rate typed, the monthly payment large and the split of principal and interest as a donut. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, PieChartVariant, Size, SliderVariant, button, number_display, number_field, panel, pie_chart, slider};
+use ely_nsh_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, PieChartVariant, Size, SliderVariant, button, number_display, number_field, panel, pie_chart, slider};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn LoanCalculator(props: LoanCalculatorProps, cx: Scope<LoanCalculatorEvent>
             let term = signal(0.0f64);
             let rate = signal(0.0f64);
             effect(move || { amount.set(props.amount.get()); term.set(props.term.get()); rate.set(props.rate.get()); });
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let monthly = move || { let (p, n, r) = (amount.get(), term.get().max(1.0), rate.get() / 1200.0); if r > 0.0 { p * r / (1.0 - (1.0 + r).powf(-n)) } else { p / n } };
             panel().title(copy::LC_TITLE()).variant(PanelVariant::Ruled)
                 .child(

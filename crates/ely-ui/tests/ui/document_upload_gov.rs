@@ -1,6 +1,6 @@
 //! 2416 DocumentUploadGov: generated from compose; renders and answers its checks.
 
-use ely_gov::{document_upload_gov};
+use ely_nsh_gov::{document_upload_gov};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(document_upload_gov().needed(vec!["Passport copy".into(), "Lease".into()]).received(vec![0]).files(vec!["passport.pdf".into()]).sizes(vec![182000.0]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(document_upload_gov().needed(vec!["Passport copy".into(), "Lease".into()]).received(vec![0]).files(vec!["passport.pdf".into()]).sizes(vec![182000.0]))))
 }

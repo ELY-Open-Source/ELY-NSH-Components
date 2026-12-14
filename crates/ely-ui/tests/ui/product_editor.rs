@@ -1,6 +1,6 @@
 //! 0687 ProductEditor: generated from compose; renders and answers its checks.
 
-use ely_commerce::{product_editor};
+use ely_nsh_commerce::{product_editor};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(product_editor().title("LAMP").price(49.0).currency("USD").tags(vec!["OAK".into()]).on_save(move |v: &Vec<String>| said.set(format!("save {} {}", v[0], v.len()).into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(product_editor().title("LAMP").price(49.0).currency("USD").tags(vec!["OAK".into()]).on_save(move |v: &Vec<String>| said.set(format!("save {} {}", v[0], v.len()).into()))))
 }

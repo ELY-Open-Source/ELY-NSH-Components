@@ -1,6 +1,6 @@
 //! 2021 ContentCalendar: what goes out when: a week of posts as blocks on the hour grid, or the same posts day by day, with a switch between the two. (compose 91068e5b)
 
-use ely_base::{AgendaViewVariant, SegmentedControlVariant, Size, StackVariant, WeekViewVariant, agenda_view, segmented_control, stack, week_view};
+use ely_nsh_base::{AgendaViewVariant, SegmentedControlVariant, Size, StackVariant, WeekViewVariant, agenda_view, segmented_control, stack, week_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ContentCalendar(props: ContentCalendarProps, cx: Scope<ContentCalendarEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let view = signal(0u32);
             let shown = dynamic(move || if view.get() == 0 {
               week_view().label(copy::CC_LABEL()).start(props.start.get()).events(props.posts.get()).weekdays(split(copy::CC_WEEKDAYS())).now(copy::CC_NOW())

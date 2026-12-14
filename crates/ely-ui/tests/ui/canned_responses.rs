@@ -1,6 +1,6 @@
 //! 1148 CannedResponses: generated from compose; renders and answers its checks.
 
-use ely_saas::{canned_responses};
+use ely_nsh_saas::{canned_responses};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,15 +28,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(canned_responses().folders(vec!["Billing".into()]).titles(vec!["Refund issued".into()]).members(vec![0]).bodies(vec!["We refunded you.".into()]).on_insert(move |i: &u32| said.set(format!("insert {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(canned_responses().folders(vec!["Billing".into()]).titles(vec!["Refund issued".into()]).members(vec![0]).bodies(vec!["We refunded you.".into()]).on_insert(move |i: &u32| said.set(format!("insert {i}").into()))))
 }

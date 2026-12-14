@@ -1,6 +1,6 @@
-//! 2551 SubagentTree: the agents a run spawned as an outline: each agent under the one that started it, with its task, its state and the tokens it used. (compose 1f3dca38)
+//! 2551 SubagentTree: the agents a run spawned as an outline: each agent under the one that started it, with its task, its state and the tokens it used. (compose 56501100)
 
-use ely_base::{PanelVariant, TreeTableVariant, panel, tree_table};
+use ely_nsh_base::{PanelVariant, TreeTableVariant, panel, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SubagentTree(props: SubagentTreeProps, cx: Scope<SubagentTreeEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
             panel().title(copy::SA_TITLE()).meta(Prop::bind(move || SharedString::from(props.agents.with(|a| a.len()).to_string()))).variant(PanelVariant::Ruled)
                 .child(

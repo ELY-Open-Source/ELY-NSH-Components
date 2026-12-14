@@ -1,6 +1,6 @@
 //! 0862 ClinicalAlertBanner: a clinical decision alert across the chart: what was found and why it matters at its severity, a key to review, and an override that asks once before it goes. (compose 3d84b62d)
 
-use ely_base::{AlertVariant, BannerVariant, InlineConfirmVariant, Size, StackVariant, alert, banner, inline_confirm, stack};
+use ely_nsh_base::{AlertVariant, BannerVariant, InlineConfirmVariant, Size, StackVariant, alert, banner, inline_confirm, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

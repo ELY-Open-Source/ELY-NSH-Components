@@ -1,6 +1,6 @@
-//! 1694 ChargingCurve: the charging power against the charge so far, with the peak, average and energy added beside it. (compose 4ee7e6ac)
+//! 1694 ChargingCurve: the charging power against the charge so far, with the peak, average and energy added beside it. (compose eaaaed5c)
 
-use ely_base::{DescriptionListVariant, FrameVariant, LineChartVariant, StackVariant, description_list, frame, line_chart, stack};
+use ely_nsh_base::{DescriptionListVariant, FrameVariant, LineChartVariant, StackVariant, description_list, frame, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn ChargingCurve(props: ChargingCurveProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             frame().tag(copy::CV_TAG()).variant(FrameVariant::Ruler)
                 .child(
                     stack().variant(StackVariant::Column)

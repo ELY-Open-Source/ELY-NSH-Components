@@ -1,6 +1,6 @@
 //! 1793 HotelSearch: searching stays: a search bar over city, hotel or landmark with recent searches, the stay's dates, and the star ratings to show. (compose f117ead0)
 
-use ely_base::{ChipSelectVariant, DatePickerVariant, SearchBarEvent, SearchBarVariant, Size, StackVariant, chip_select, date_picker, search_bar, stack};
+use ely_nsh_base::{ChipSelectVariant, DatePickerVariant, SearchBarEvent, SearchBarVariant, Size, StackVariant, chip_select, date_picker, search_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn HotelSearch(props: HotelSearchProps, cx: Scope<HotelSearchEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     search_bar().placeholder(copy::HS_PLACEHOLDER()).scopes(split(copy::HS_SCOPES())).scope_label(copy::HS_SCOPE()).submit(copy::HS_SUBMIT()).recent_heading(copy::HS_RECENT()).recent(props.recent).clear(copy::HS_CLEAR())

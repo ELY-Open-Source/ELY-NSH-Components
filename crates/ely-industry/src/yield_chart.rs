@@ -1,6 +1,6 @@
 //! 2259 YieldChart: first-pass yield over time: the latest yield as a figure, the yield against the target as a chart, and how many periods fell short. (compose 0b56c0d9)
 
-use ely_base::{CaptionVariant, LineChartVariant, NumberDisplayVariant, StackVariant, caption, line_chart, number_display, stack};
+use ely_nsh_base::{CaptionVariant, LineChartVariant, NumberDisplayVariant, StackVariant, caption, line_chart, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn YieldChart(props: YieldChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     number_display().label(copy::YC_LATEST()).value(Prop::bind(move || props.yields.with(|y| y.last().copied().unwrap_or(0.0)))).decimals(1u32).unit(copy::YC_PERCENT()).variant(NumberDisplayVariant::Delta)

@@ -1,6 +1,6 @@
-//! 1178 PipelineGraph: a pipeline run as stages: the stages as steps with how many jobs each holds and the one in progress, then each stage's jobs as a column with their state. (compose e899d93e)
+//! 1178 PipelineGraph: a pipeline run as stages: the stages as steps with how many jobs each holds and the one in progress, then each stage's jobs as a column with their state. (compose 849b3d11)
 
-use ely_base::{ListVariant, Size, StackVariant, StepsNavVariant, list, stack, steps_nav};
+use ely_nsh_base::{ListVariant, Size, StackVariant, StepsNavVariant, list, stack, steps_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PipelineGraph(props: PipelineGraphProps, cx: Scope<PipelineGraphEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let word = |i: u32| SharedString::from(ely_base::copy::parts(copy::PG_STATES()).into_iter().nth(i.min(3) as usize).unwrap_or_default());
+            let word = |i: u32| SharedString::from(ely_nsh_base::copy::parts(copy::PG_STATES()).into_iter().nth(i.min(3) as usize).unwrap_or_default());
             let jobs_in = move |s: usize| props.lanes.with(|l| l.iter().enumerate().filter(|(_, x)| **x as usize == s).map(|(i, _)| i).collect::<Vec<_>>());
             let live = move || props.stages.with(|g| (0..g.len()).position(|s| props.states.with(|st| jobs_in(s).iter().any(|i| st.get(*i).copied().unwrap_or(3) != 0))).unwrap_or(g.len().saturating_sub(1)) as u32);
             let board = dynamic(move || stack().variant(StackVariant::Row).children(props.stages.get().into_iter().enumerate().map(move |(s, name)| { let at = jobs_in(s);

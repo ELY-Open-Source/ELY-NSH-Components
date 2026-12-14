@@ -1,6 +1,6 @@
-//! 1080 FunnelPanel: a conversion funnel on a panel: the stages narrowing with their counts, the overall rate in the header, and the rate from each stage to the next listed below, split by segment. (compose 293114a8)
+//! 1080 FunnelPanel: a conversion funnel on a panel: the stages narrowing with their counts, the overall rate in the header, and the rate from each stage to the next listed below, split by segment. (compose 3f0af7ff)
 
-use ely_base::{DescriptionListVariant, FunnelChartVariant, PanelVariant, Size, description_list, funnel_chart, panel, segmented_control};
+use ely_nsh_base::{DescriptionListVariant, FunnelChartVariant, PanelVariant, Size, description_list, funnel_chart, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn FunnelPanel(props: FunnelPanelProps, cx: Scope<FunnelPanelEvent>) -> impl
         copy::track();
         untracked(|| {
             let segment = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rate = |a: f64, b: f64| SharedString::from(format!("{:.1}%", if a > 0.0 { b / a * 100.0 } else { 0.0 }));
             panel().title(copy::FN_TITLE()).variant(PanelVariant::Ruled)
                 .meta(Prop::bind(move || props.values.with(|v| rate(v.first().copied().unwrap_or(0.0), v.last().copied().unwrap_or(0.0)))))

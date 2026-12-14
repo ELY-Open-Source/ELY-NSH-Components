@@ -1,6 +1,6 @@
-//! 2591 GraderConfig: how answers are graded: the grader kind, the rubric a judge follows, the score to pass, and a key to save it. (compose 1f3dca38)
+//! 2591 GraderConfig: how answers are graded: the grader kind, the rubric a judge follows, the score to pass, and a key to save it. (compose 56501100)
 
-use ely_base::{ButtonVariant, NumberRange, RadioGroupVariant, StackVariant, button, radio_group, slider, stack, text_area};
+use ely_nsh_base::{ButtonVariant, NumberRange, RadioGroupVariant, StackVariant, button, radio_group, slider, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn GraderConfig(props: GraderConfigProps, cx: Scope<GraderConfigEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kind = signal(props.kind.get_untracked());
             effect(move || kind.set(props.kind.get()));
             let rubric = signal(props.rubric.get_untracked().to_string());

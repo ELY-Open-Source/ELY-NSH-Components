@@ -1,6 +1,6 @@
 //! 2478 BikeLaneUsage: bike lane use: riders by hour on each lane, and each lane's total for the day in bars. (compose 13cd6e1b)
 
-use ely_base::{LineChartVariant, StackVariant, bar_chart, line_chart, stack};
+use ely_nsh_base::{LineChartVariant, StackVariant, bar_chart, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn BikeLaneUsage(props: BikeLaneUsageProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     line_chart().label(copy::BL_HOURLY()).series(props.lanes).values(props.hourly).ticks(props.hours).unit(copy::BL_UNIT())

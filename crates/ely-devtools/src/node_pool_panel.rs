@@ -1,6 +1,6 @@
-//! 1240 NodePoolPanel: a cluster's node pools: the pools with machine type and size, then for the chosen pool its node count, an autoscale switch, the autoscale bounds on a two-thumb slider, and a save key. (compose e899d93e)
+//! 1240 NodePoolPanel: a cluster's node pools: the pools with machine type and size, then for the chosen pool its node count, an autoscale switch, the autoscale bounds on a two-thumb slider, and a save key. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, ListVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, SliderVariant, button, list, number_field, panel, slider, switch};
+use ely_nsh_base::{ButtonVariant, ListVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, SliderVariant, button, list, number_field, panel, slider, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -68,7 +68,7 @@ pub fn NodePoolPanel(props: NodePoolPanelProps, cx: Scope<NodePoolPanelEvent>) -
                     switch().label(copy::NP_AUTO()).hint(copy::NP_AUTO_HINT()).on(copy::NP_ON()).off(copy::NP_OFF()).checked(Prop::bind(move || auto.get())).size(Size::Small).on_change(move |v: &bool| auto.set(*v))
                 )
                 .child(
-                    slider().label(copy::NP_BOUNDS()).value(Prop::bind(move || bounds.get())).range(Prop::bind(move || NumberRange::new(0.0, props.limit.get().max(1) as f64, 1.0))).format(copy::NP_FORMAT()).thumbs(Prop::bind(move || ely_base::copy::parts(copy::NP_THUMBS()).into_iter().map(SharedString::from).collect::<Vec<_>>()))
+                    slider().label(copy::NP_BOUNDS()).value(Prop::bind(move || bounds.get())).range(Prop::bind(move || NumberRange::new(0.0, props.limit.get().max(1) as f64, 1.0))).format(copy::NP_FORMAT()).thumbs(Prop::bind(move || ely_nsh_base::copy::parts(copy::NP_THUMBS()).into_iter().map(SharedString::from).collect::<Vec<_>>()))
                         .variant(SliderVariant::Range).size(Size::Small).on_change(move |v: &Vec<f64>| bounds.set(v.clone()))
                 )
                 .child(

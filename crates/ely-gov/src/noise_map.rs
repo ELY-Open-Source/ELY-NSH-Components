@@ -1,6 +1,6 @@
 //! 2444 NoiseMap: noise at the monitoring sites: the sites as tabs with their level, the chosen site's level on a lamp bar, and its day against the limit. (compose 13cd6e1b)
 
-use ely_base::{LedBarVariant, SegmentedNavVariant, StackVariant, led_bar, line_chart, segmented_nav, stack};
+use ely_nsh_base::{LedBarVariant, SegmentedNavVariant, StackVariant, led_bar, line_chart, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn NoiseMap(props: NoiseMapProps, cx: Scope<NoiseMapEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let level = move || props.levels.with(|l| l.get(at.get() as usize).copied().unwrap_or(0.0));
             stack().variant(StackVariant::Column)

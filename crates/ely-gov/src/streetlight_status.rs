@@ -1,6 +1,6 @@
 //! 2511 StreetlightStatus: the streetlights: how many are on, off and faulty, the faulty lights with their street and fault, and a key to order a repair. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, DataTableVariant, PieChartVariant, Size, StackVariant, button, data_table, pie_chart, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, PieChartVariant, Size, StackVariant, button, data_table, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn StreetlightStatus(props: StreetlightStatusProps, cx: Scope<StreetlightSta
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(Option::<u32>::None);
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
-//! 2598 LabelingQueue: labeling one item after another: how many are done of the queue, the item, the labels to pick, and keys to skip or submit. (compose 1f3dca38)
+//! 2598 LabelingQueue: labeling one item after another: how many are done of the queue, the item, the labels to pick, and keys to skip or submit. (compose 56501100)
 
-use ely_base::{ButtonVariant, CardVariant, ProgressRingVariant, Size, StackVariant, SurveyQuestionVariant, button, card, progress_ring, stack, survey_question};
+use ely_nsh_base::{ButtonVariant, CardVariant, ProgressRingVariant, Size, StackVariant, SurveyQuestionVariant, button, card, progress_ring, stack, survey_question};
 use nsh_core::prelude::*;
 
 use crate::copy;

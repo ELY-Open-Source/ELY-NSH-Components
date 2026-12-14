@@ -1,6 +1,6 @@
 //! 2481 SpeedCamera: a speed camera: the last speed on a dial against the limit, speeds by hour as boxes, and the latest captures. (compose 13cd6e1b)
 
-use ely_base::{AnalogGaugeVariant, BoxPlotVariant, PanelVariant, Size, StackVariant, analog_gauge, box_plot, list, panel, stack};
+use ely_nsh_base::{AnalogGaugeVariant, BoxPlotVariant, PanelVariant, Size, StackVariant, analog_gauge, box_plot, list, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn SpeedCamera(props: SpeedCameraProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.camera).meta(Prop::bind(move || SharedString::from(copy::SC_LIMIT().replace("{n}", &format!("{:.0}", props.limit.get()))))).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Row)

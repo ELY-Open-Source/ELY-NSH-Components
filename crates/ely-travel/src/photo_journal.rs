@@ -1,6 +1,6 @@
 //! 1840 PhotoJournal: the trip's photos: a numbered grid of them with their captions, each opening full screen to step through. (compose f117ead0)
 
-use ely_base::{HeadingVariant, ImageGalleryVariant, LightboxVariant, StackVariant, heading, image_gallery, lightbox, stack};
+use ely_nsh_base::{HeadingVariant, ImageGalleryVariant, LightboxVariant, StackVariant, heading, image_gallery, lightbox, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn PhotoJournal(props: PhotoJournalProps, cx: Scope<PhotoJournalEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(None::<u32>);
             stack().variant(StackVariant::Column)
                 .child(

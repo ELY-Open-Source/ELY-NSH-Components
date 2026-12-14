@@ -1,6 +1,6 @@
-//! 2563 BackgroundJobs: jobs the agent runs in the background: how many are running, then each job with its state, progress and time left, to retry or cancel. (compose 1f3dca38)
+//! 2563 BackgroundJobs: jobs the agent runs in the background: how many are running, then each job with its state, progress and time left, to retry or cancel. (compose 56501100)
 
-use ely_base::{HeadingVariant, StackVariant, UploadProgressVariant, heading, stack, upload_progress};
+use ely_nsh_base::{HeadingVariant, StackVariant, UploadProgressVariant, heading, stack, upload_progress};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn BackgroundJobs(props: BackgroundJobsProps, cx: Scope<BackgroundJobsEvent>
                         .index(Prop::bind(move || SharedString::from(copy::BJ_RUNNING().replace("{n}", &props.states.with(|s| s.iter().filter(|&&x| x == 1).count()).to_string()))))
                 )
                 .child(
-                    upload_progress().label(copy::BJ_TITLE()).files(props.jobs).progress(props.progress).states(props.states).etas(props.etas).labels(ely_base::copy::parts_n(copy::BJ_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    upload_progress().label(copy::BJ_TITLE()).files(props.jobs).progress(props.progress).states(props.states).etas(props.etas).labels(ely_nsh_base::copy::parts_n(copy::BJ_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { BackgroundJobsVariant::Stack => UploadProgressVariant::Stack, BackgroundJobsVariant::Summary => UploadProgressVariant::Summary }))
                         .on_retry(move |i: &u32| cx.emit(BackgroundJobsEvent::Retry(*i)))
                         .on_cancel(move |i: &u32| cx.emit(BackgroundJobsEvent::Cancel(*i)))

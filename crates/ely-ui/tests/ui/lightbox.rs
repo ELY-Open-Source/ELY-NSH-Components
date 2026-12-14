@@ -1,6 +1,6 @@
 //! 0188 Lightbox: the next key and the left arrow step through the pictures.
 
-use ely_base::{lightbox};
+use ely_nsh_base::{lightbox};
 use nsh_core::prelude::*;
 
 use crate::start;

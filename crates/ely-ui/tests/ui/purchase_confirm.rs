@@ -1,6 +1,6 @@
 //! 2151 PurchaseConfirm: generated from compose; renders and answers its checks.
 
-use ely_game::{purchase_confirm};
+use ely_nsh_game::{purchase_confirm};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_game::copy::register();
-    ely_base::copy::set("game", copy_overrides()).unwrap();
+    ely_nsh_game::copy::register();
+    ely_nsh_base::copy::set("game", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(purchase_confirm().open(true).item("Cape").price(300.0).coin(900.0).on_confirm(move || said.set("buy".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_game::copy::register(); ely_base::copy::set("game", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_game::copy::register(); ely_nsh_base::copy::set("game", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(purchase_confirm().open(true).item("Cape").price(300.0).coin(900.0).on_confirm(move || said.set("buy".into())))))
 }

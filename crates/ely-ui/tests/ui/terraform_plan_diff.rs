@@ -1,6 +1,6 @@
 //! 1252 TerraformPlanDiff: generated from compose; renders and answers its checks.
 
-use ely_devtools::{terraform_plan_diff};
+use ely_nsh_devtools::{terraform_plan_diff};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(terraform_plan_diff().resources(vec!["+ aws_s3_bucket.logs".into(), "- aws_instance.old".into()]).before(vec![vec![], vec!["ami = a".into()]]).after(vec![vec!["acl = private".into()], vec![]]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(terraform_plan_diff().resources(vec!["+ aws_s3_bucket.logs".into(), "- aws_instance.old".into()]).before(vec![vec![], vec!["ami = a".into()]]).after(vec![vec!["acl = private".into()], vec![]]))))
 }

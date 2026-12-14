@@ -1,6 +1,6 @@
-//! 0681 DailyCheckIn: a week of check-ins as seven lamps with each day's points, the streak counted, and a check-in key for today that latches once used. (compose 797630f8)
+//! 0681 DailyCheckIn: a week of check-ins as seven lamps with each day's points, the streak counted, and a check-in key for today that latches once used. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CounterVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, TextVariant, button, counter, led_indicator, panel, stack, text};
+use ely_nsh_base::{ButtonVariant, CounterVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, TextVariant, button, counter, led_indicator, panel, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn DailyCheckIn(props: DailyCheckInProps, cx: Scope<DailyCheckInEvent>) -> i
             let done = signal(0u32);
             effect(move || done.set(props.streak.get()));
             let checked = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let week = dynamic(move || stack().variant(StackVariant::Grid).columns(7).children(split(copy::DC_DAYS()).into_iter().enumerate().map(|(i, day)|
                 stack().variant(StackVariant::Column)
                     .child(led_indicator().label(day).lit((i as u32) < done.get()).on(copy::DC_IN()).off(copy::DC_OUT()).size(Size::Small)

@@ -1,6 +1,6 @@
 //! 0064 CodeBlock: one numbered row per line; the copy key copies and reports; in a row on a phone it narrows.
 
-use ely_base::{CodeBlockVariant, StackVariant, code_block, slider, stack};
+use ely_nsh_base::{CodeBlockVariant, StackVariant, code_block, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 2159 ItemPreview3D: an item seen from the front, side and top as drafted views, turned by a dial, zoomed by a slider, with a key to try it on. (compose d6285785)
 
-use ely_base::{ButtonVariant, ImageVariant, NumberRange, Size, StackVariant, button, image, knob, segmented_control, slider, stack};
+use ely_nsh_base::{ButtonVariant, ImageVariant, NumberRange, Size, StackVariant, button, image, knob, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ItemPreview3D(props: ItemPreview3DProps, cx: Scope<ItemPreview3DEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

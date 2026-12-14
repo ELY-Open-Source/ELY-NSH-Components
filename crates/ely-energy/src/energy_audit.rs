@@ -1,6 +1,6 @@
 //! 2385 EnergyAudit: a home energy audit: how the home scores in each area against similar homes, the fixes with their savings, and a key to book a visit. (compose df1b3680)
 
-use ely_base::{ButtonVariant, ListVariant, RadarChartVariant, StackVariant, button, list, radar_chart, stack};
+use ely_nsh_base::{ButtonVariant, ListVariant, RadarChartVariant, StackVariant, button, list, radar_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn EnergyAudit(props: EnergyAuditProps, cx: Scope<EnergyAuditEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radar_chart().label(copy::EA_TITLE()).axes(split(copy::EA_AREAS())).series(split(copy::EA_SERIES())).values(props.scores)

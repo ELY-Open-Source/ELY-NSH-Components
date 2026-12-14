@@ -1,6 +1,6 @@
 //! 2040 SponsorBadge: a sponsor's mark by a name: a badge for how long they have backed the creator, its card on hover with the tier and months. (compose 91068e5b)
 
-use ely_base::{BadgeVariant, HoverCardVariant, Size, StackVariant, badge, hover_card, stack};
+use ely_nsh_base::{BadgeVariant, HoverCardVariant, Size, StackVariant, badge, hover_card, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn SponsorBadge(props: SponsorBadgeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let band = move || { let m = props.months.get(); if m >= 24 { 3 } else if m >= 12 { 2 } else if m >= 6 { 1 } else { 0 } };
             stack().variant(StackVariant::Row)
                 .child(

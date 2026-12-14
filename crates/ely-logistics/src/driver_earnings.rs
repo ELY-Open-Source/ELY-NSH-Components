@@ -1,6 +1,6 @@
 //! 0792 DriverEarnings: what a driver has earned: today's total with its trend, each day of the week as bars, the split into base, tips and bonus, and a key to cash out. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, ButtonVariant, DescriptionListVariant, StackVariant, StatCardVariant, bar_chart, button, description_list, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, DescriptionListVariant, StackVariant, StatCardVariant, bar_chart, button, description_list, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn DriverEarnings(props: DriverEarningsProps, cx: Scope<DriverEarningsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let words = |s: SharedString| ely_base::copy::parts(s);
+            let words = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::DE_TODAY()).value(props.today).up(copy::DE_UP()).down(copy::DE_DOWN()).trend(props.trend)

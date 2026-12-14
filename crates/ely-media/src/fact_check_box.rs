@@ -1,6 +1,6 @@
 //! 1972 FactCheckBox: a fact check: the claim and who made it, the verdict on a five-step scale, and the sources behind it. (compose 91068e5b)
 
-use ely_base::{BlockquoteVariant, CardVariant, ListVariant, RatingVariant, Size, StackVariant, blockquote, card, list, rating, stack};
+use ely_nsh_base::{BlockquoteVariant, CardVariant, ListVariant, RatingVariant, Size, StackVariant, blockquote, card, list, rating, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn FactCheckBox(props: FactCheckBoxProps, cx: Scope<FactCheckBoxEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let word = move || split(copy::FC_VERDICTS()).get((props.verdict.get().clamp(1, 5) - 1) as usize).cloned().unwrap_or_default();
             card().title(copy::FC_TITLE()).meta(Prop::bind(word)).variant(CardVariant::Outline)
                 .child(

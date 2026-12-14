@@ -1,6 +1,6 @@
-//! 2573 VectorSearchTest: trying a vector search: a query against a picked collection, the nearest results plotted near the query, and the results with their scores. (compose 1f3dca38)
+//! 2573 VectorSearchTest: trying a vector search: a query against a picked collection, the nearest results plotted near the query, and the results with their scores. (compose 56501100)
 
-use ely_base::{ScatterChartVariant, SearchBarEvent, SearchBarVariant, Size, StackVariant, list, scatter_chart, search_bar, stack};
+use ely_nsh_base::{ScatterChartVariant, SearchBarEvent, SearchBarVariant, Size, StackVariant, list, scatter_chart, search_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn VectorSearchTest(props: VectorSearchTestProps, cx: Scope<VectorSearchTest
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     search_bar().placeholder(copy::VS_HINT()).scopes(props.collections).scope_label(copy::VS_SCOPES()).submit(copy::VS_SEARCH()).recent_heading(copy::VS_RECENT()).clear(copy::VS_CLEAR()).variant(SearchBarVariant::Docked)

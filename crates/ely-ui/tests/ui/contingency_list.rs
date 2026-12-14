@@ -1,6 +1,6 @@
 //! 2311 ContingencyList: generated from compose; renders and answers its checks.
 
-use ely_energy::{contingency_list};
+use ely_nsh_energy::{contingency_list};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_energy::copy::register();
-    ely_base::copy::set("energy", copy_overrides()).unwrap();
+    ely_nsh_energy::copy::register();
+    ely_nsh_base::copy::set("energy", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(contingency_list().outages(vec!["Line A–B".into(), "T2".into()]).elements(vec!["Line C–D".into(), "T1".into()]).loading(vec![92.0, 118.0]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_energy::copy::register(); ely_base::copy::set("energy", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_energy::copy::register(); ely_nsh_base::copy::set("energy", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(contingency_list().outages(vec!["Line A–B".into(), "T2".into()]).elements(vec!["Line C–D".into(), "T1".into()]).loading(vec![92.0, 118.0]))))
 }

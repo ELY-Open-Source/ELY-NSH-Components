@@ -1,6 +1,6 @@
 //! 1766 TripPlannerForm: planning a trip: from and to with a key to swap them, leave now, depart at or arrive by, the time, the modes to use, and a key to plan. (compose f117ead0)
 
-use ely_base::{ChipSelectVariant, FormVariant, IconButtonVariant, IconGlyph, SegmentedControlVariant, StackVariant, TimePickerVariant, chip_select, form, icon_button, segmented_control, stack, text_field, time_picker};
+use ely_nsh_base::{ChipSelectVariant, FormVariant, IconButtonVariant, IconGlyph, SegmentedControlVariant, StackVariant, TimePickerVariant, chip_select, form, icon_button, segmented_control, stack, text_field, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TripPlannerForm(props: TripPlannerFormProps, cx: Scope<TripPlannerFormEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let start = signal(props.from.get_untracked().to_string());
             effect(move || start.set(props.from.get().to_string()));
             let end = signal(props.to.get_untracked().to_string());

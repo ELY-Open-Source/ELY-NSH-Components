@@ -1,6 +1,6 @@
 //! 0232 VideoPlayer: the full-screen key lifts the picture into an overlay and its twin brings it back; the play key reports.
 
-use ely_base::video_player;
+use ely_nsh_base::video_player;
 use nsh_core::prelude::*;
 
 use crate::start;

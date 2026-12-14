@@ -1,6 +1,6 @@
 //! 2069 VersionHistory: the saved versions of a story: who saved each and when, two versions compared line by line, and a key to restore the older. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, DiffViewerVariant, ListVariant, Size, StackVariant, button, diff_viewer, list, stack};
+use ely_nsh_base::{ButtonVariant, DiffViewerVariant, ListVariant, Size, StackVariant, button, diff_viewer, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn VersionHistory(props: VersionHistoryProps, cx: Scope<VersionHistoryEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(1u32);
             stack().variant(StackVariant::Column)
                 .child(

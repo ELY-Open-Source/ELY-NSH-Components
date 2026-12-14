@@ -1,6 +1,6 @@
 //! 2053 ArticleEditor: writing a story: the headline, the standfirst, the body in a formatted editor, the section and tags, and keys to save a draft or send for edit. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, RichTextEditorVariant, SelectItem, Size, StackVariant, TagInputVariant, TextAreaVariant, button, rich_text_editor, select, stack, tag_input, text_area, text_field};
+use ely_nsh_base::{ButtonVariant, RichTextEditorVariant, SelectItem, Size, StackVariant, TagInputVariant, TextAreaVariant, button, rich_text_editor, select, stack, tag_input, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ArticleEditor(props: ArticleEditorProps, cx: Scope<ArticleEditorEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let head = signal(SharedString::default());
             let typed = signal(false);
             let title = move || if typed.get() { head.get() } else { props.headline.get() };

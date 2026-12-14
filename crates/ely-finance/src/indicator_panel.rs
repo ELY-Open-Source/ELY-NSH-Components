@@ -1,6 +1,6 @@
-//! 0370 IndicatorPanel: an oscillator under the price, the study picked from a menu and its period set on a knob. (compose 86876393)
+//! 0370 IndicatorPanel: an oscillator under the price, the study picked from a menu and its period set on a knob. (compose b5d59089)
 
-use ely_base::{PanelVariant, Size, StackVariant, dropdown_menu, knob, line_chart, panel, stack};
+use ely_nsh_base::{PanelVariant, Size, StackVariant, dropdown_menu, knob, line_chart, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

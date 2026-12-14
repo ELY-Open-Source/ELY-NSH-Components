@@ -1,6 +1,6 @@
 //! 1556 EmergencyCall: generated from compose; renders and answers its checks.
 
-use ely_home::{emergency_call};
+use ely_nsh_home::{emergency_call};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_home::copy::register();
-    ely_base::copy::set("home", copy_overrides()).unwrap();
+    ely_nsh_home::copy::register();
+    ely_nsh_base::copy::set("home", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(emergency_call().address("12 Maple Road").on_service(move |i: &u32| said.set(format!("svc {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_home::copy::register(); ely_base::copy::set("home", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_home::copy::register(); ely_nsh_base::copy::set("home", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(emergency_call().address("12 Maple Road").on_service(move |i: &u32| said.set(format!("svc {i}").into())))))
 }

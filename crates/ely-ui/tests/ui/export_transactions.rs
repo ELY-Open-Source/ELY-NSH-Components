@@ -1,6 +1,6 @@
 //! 0493 ExportTransactions: generated from compose; renders and answers its checks.
 
-use ely_banking::{export_transactions};
+use ely_nsh_banking::{export_transactions};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_banking::copy::register();
-    ely_base::copy::set("banking", copy_overrides()).unwrap();
+    ely_nsh_banking::copy::register();
+    ely_nsh_base::copy::set("banking", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(export_transactions()))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_banking::copy::register(); ely_base::copy::set("banking", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_banking::copy::register(); ely_nsh_base::copy::set("banking", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(export_transactions()))
 }

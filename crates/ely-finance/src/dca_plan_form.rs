@@ -1,6 +1,6 @@
-//! 0398 DcaPlanForm: a recurring buy: amount, frequency and start date set, the contributions over the next year drawn as bars. (compose 86876393)
+//! 0398 DcaPlanForm: a recurring buy: amount, frequency and start date set, the contributions over the next year drawn as bars. (compose b5d59089)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, Size, bar_chart, date_picker, form, number_field, segmented_control};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, Size, bar_chart, date_picker, form, number_field, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn DcaPlanForm(props: DcaPlanFormProps, cx: Scope<DcaPlanFormEvent>) -> impl
             effect(move || amount.set(props.amount.get()));
             let frequency = signal(2u32);
             let start = signal(SharedString::default());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let per_month = move || amount.get() * [52.0 / 12.0, 26.0 / 12.0, 1.0][frequency.get() as usize % 3];
             let cumulative = move || (1..=12).map(|m| per_month() * m as f64).collect::<Vec<_>>();
             form().title(Prop::bind(move || SharedString::from(copy::DP_TITLE().replace("{symbol}", &props.symbol.get())))).submit(copy::DP_SAVE())

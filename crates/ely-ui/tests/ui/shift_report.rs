@@ -1,6 +1,6 @@
 //! 2225 ShiftReport: generated from compose; renders and answers its checks.
 
-use ely_industry::{shift_report};
+use ely_nsh_industry::{shift_report};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_industry::copy::register();
-    ely_base::copy::set("industry", copy_overrides()).unwrap();
+    ely_nsh_industry::copy::register();
+    ely_nsh_base::copy::set("industry", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(shift_report().shift("Shift B").date("Apr 4").figures(vec!["1,204".into(), "18".into(), "42 min".into()]).notes("Die 7 worn").on_handover(move |t: &String| said.set(format!("hand {t}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_industry::copy::register(); ely_base::copy::set("industry", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_industry::copy::register(); ely_nsh_base::copy::set("industry", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(shift_report().shift("Shift B").date("Apr 4").figures(vec!["1,204".into(), "18".into(), "42 min".into()]).notes("Die 7 worn").on_handover(move |t: &String| said.set(format!("hand {t}").into())))))
 }

@@ -1,6 +1,6 @@
-//! 0625 BarcodeScanSearch: find a product by its barcode: scanned with the camera or typed, the code drawn back as bars, then searched. (compose 797630f8)
+//! 0625 BarcodeScanSearch: find a product by its barcode: scanned with the camera or typed, the code drawn back as bars, then searched. (compose bb3b4726)
 
-use ely_base::{BarcodeVariant, ButtonVariant, CameraCaptureVariant, StackVariant, TextVariant, barcode, button, camera_capture, stack, text, text_field};
+use ely_nsh_base::{BarcodeVariant, ButtonVariant, CameraCaptureVariant, StackVariant, TextVariant, barcode, button, camera_capture, stack, text, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn BarcodeScanSearch(props: BarcodeScanSearchProps, cx: Scope<BarcodeScanSea
         copy::track();
         untracked(|| {
             let code = signal(SharedString::default());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let result = dynamic(move || if code.with(|c| c.is_empty()) { text().text(copy::BS_HINT()).variant(TextVariant::Muted).into_element() } else {
                 stack().variant(StackVariant::Column)
                     .child(barcode().value(code.get()).label(copy::BS_CODE()).variant(match props.variant.get() { BarcodeScanSearchVariant::Ink => BarcodeVariant::Ink, BarcodeScanSearchVariant::Plate => BarcodeVariant::Plate }))

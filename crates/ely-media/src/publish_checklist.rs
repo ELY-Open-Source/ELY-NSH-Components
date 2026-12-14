@@ -1,6 +1,6 @@
 //! 2070 PublishChecklist: the checks before a story goes out: each with a tick, how many are done, the ones still open called out, and a publish key that waits for the required ones. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, ProgressBarVariant, Size, StackVariant, button, checkbox, progress_bar, stack};
+use ely_nsh_base::{ButtonVariant, ProgressBarVariant, Size, StackVariant, button, checkbox, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 1780 RentalAgreement: the rental agreement: the clauses to read through, the boxes to accept, and a pad to sign on. (compose f117ead0)
 
-use ely_base::{ConsentFormVariant, SignaturePadVariant, StackVariant, consent_form, signature_pad, stack};
+use ely_nsh_base::{ConsentFormVariant, SignaturePadVariant, StackVariant, consent_form, signature_pad, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
-//! 1299 AuxReturn: an effect return channel: its name, the effect it runs, a double knob for level and pan, and a mute key. (compose b2360637)
+//! 1299 AuxReturn: an effect return channel: its name, the effect it runs, a double knob for level and pan, and a mute key. (compose 39f40aa2)
 
-use ely_base::{DualKnobEvent, PanelVariant, Size, ToggleButtonVariant, dropdown_menu, dual_knob, panel, toggle_button};
+use ely_nsh_base::{DualKnobEvent, PanelVariant, Size, ToggleButtonVariant, dropdown_menu, dual_knob, panel, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn AuxReturn(props: AuxReturnProps, cx: Scope<AuxReturnEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.name).meta(copy::AX_META()).variant(Prop::bind(move || match props.variant.get() { AuxReturnVariant::Ruled => PanelVariant::Ruled, AuxReturnVariant::Inset => PanelVariant::Inset }))
                 .child(
                     dropdown_menu().label(copy::AX_EFFECT()).trigger(copy::AX_PICK()).checked(copy::AX_CHECKED()).items(props.effects).value(props.effect).size(Size::Small).on_change(move |i: &u32| cx.emit(AuxReturnEvent::Effect(*i)))

@@ -1,6 +1,6 @@
 //! 1762 NearbyStops: stops near the user: keys to show bus, tram or rail, and the stops with their distance and lines. (compose f117ead0)
 
-use ely_base::{HeadingVariant, ListVariant, SegmentedControlVariant, Size, StackVariant, heading, list, segmented_control, stack};
+use ely_nsh_base::{HeadingVariant, ListVariant, SegmentedControlVariant, Size, StackVariant, heading, list, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn NearbyStops(props: NearbyStopsProps, cx: Scope<NearbyStopsEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::NS_TITLE()).variant(HeadingVariant::Section)

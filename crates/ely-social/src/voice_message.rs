@@ -1,6 +1,6 @@
 //! 1848 VoiceMessage: a voice note: a play key, its waveform with the playhead, the length, and a speed key that steps 1x, 1.5x and 2x. (compose 514165b9)
 
-use ely_base::{ButtonVariant, CodeVariant, IconButtonVariant, IconGlyph, Size, StackVariant, WaveformVariant, button, code, icon_button, stack, waveform};
+use ely_nsh_base::{ButtonVariant, CodeVariant, IconButtonVariant, IconGlyph, Size, StackVariant, WaveformVariant, button, code, icon_button, stack, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn VoiceMessage(props: VoiceMessageProps, cx: Scope<VoiceMessageEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let playing = signal(false);
             let speed = signal(0u32);
             stack().variant(StackVariant::Row)
@@ -65,7 +65,7 @@ pub fn VoiceMessage(props: VoiceMessageProps, cx: Scope<VoiceMessageEvent>) -> i
                 )
                 .child(
                     button().variant(ButtonVariant::Outline).size(Size::Small)
-                        .label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::VM_SPEEDS()).into_iter().nth(speed.get() as usize).unwrap_or_default())))
+                        .label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::VM_SPEEDS()).into_iter().nth(speed.get() as usize).unwrap_or_default())))
                         .on_press(move || { speed.update(|s| *s = (*s + 1) % 3); cx.emit(VoiceMessageEvent::Speed(speed.get_untracked())) })
                 )
         })

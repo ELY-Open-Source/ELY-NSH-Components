@@ -1,6 +1,6 @@
 //! 2396 ReservoirMap: the reservoir in plan: the property to show, its value across the grid, and a cell to open. (compose df1b3680)
 
-use ely_base::{HeatmapVariant, Size, StackVariant, heatmap, segmented_control, stack};
+use ely_nsh_base::{HeatmapVariant, Size, StackVariant, heatmap, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ReservoirMap(props: ReservoirMapProps, cx: Scope<ReservoirMapEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::RV_PROPERTY()).items(split(copy::RV_PROPERTIES())).value(props.property).size(Size::Small).on_change(move |i: &u32| cx.emit(ReservoirMapEvent::Property(*i)))

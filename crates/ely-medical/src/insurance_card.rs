@@ -1,6 +1,6 @@
 //! 0825 InsuranceCard: a health insurance card on screen: the insurer, the member, their member and group numbers, the member number as a barcode for the desk, and a key to copy it. (compose 3d84b62d)
 
-use ely_base::{BarcodeVariant, DescriptionListVariant, PanelVariant, barcode, copy_button, description_list, panel};
+use ely_nsh_base::{BarcodeVariant, DescriptionListVariant, PanelVariant, barcode, copy_button, description_list, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn InsuranceCard(props: InsuranceCardProps, cx: Scope<InsuranceCardEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.insurer).variant(PanelVariant::Ink)
                 .child(
                     description_list().title(copy::IC_TITLE()).terms(split(copy::IC_TERMS())).details(Prop::bind(move || vec![props.member.get(), props.id.get(), props.group.get()])).variant(DescriptionListVariant::Cells)

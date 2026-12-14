@@ -1,6 +1,6 @@
 //! 2492 UnitStatus: setting a unit's status: units with their status, the status keys for the chosen unit, and how many units are in each status. (compose 13cd6e1b)
 
-use ely_base::{SegmentedControlVariant, Size, StackVariant, StatusBarVariant, list, segmented_control, stack, status_bar};
+use ely_nsh_base::{SegmentedControlVariant, Size, StackVariant, StatusBarVariant, list, segmented_control, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,8 +43,8 @@ pub fn UnitStatus(props: UnitStatusProps, cx: Scope<UnitStatusEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let at = signal(0u32);
             let state = move |i: u32| props.states.with(|s| s.get(i as usize).copied().unwrap_or(3));
             stack().variant(StackVariant::Column)

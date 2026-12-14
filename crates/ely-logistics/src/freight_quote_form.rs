@@ -1,6 +1,6 @@
 //! 0715 FreightQuoteForm: asking for a freight price: origin and destination, the mode on a segment, the weight, and the quote shown big once it comes back. (compose ad5a89da)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, Size, TextVariant, form, number_display, number_field, segmented_control, text, text_field};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, Size, TextVariant, form, number_display, number_field, segmented_control, text, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn FreightQuoteForm(props: FreightQuoteFormProps, cx: Scope<FreightQuoteForm
             let dest = signal(String::new());
             let mode = signal(0u32);
             let weight = signal(100.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let quoted = dynamic(move || if props.quote.get() > 0.0 {
                 number_display().label(copy::FQ_QUOTE()).value(props.quote.get()).decimals(2).unit(props.currency.get()).size(Size::Large).into_element()
             } else { text().text(copy::FQ_HINT()).variant(TextVariant::Muted).into_element() });

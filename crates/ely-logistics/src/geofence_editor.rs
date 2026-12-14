@@ -1,6 +1,6 @@
 //! 0777 GeofenceEditor: drawing a geofence: its centre placed on a pad, its radius on a slider, a name, and which crossings raise an alert, saved with a key. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, NumberRange, PanelVariant, XYPadEvent, XYPadVariant, button, checkbox_group, panel, slider, text_field, xy_pad};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, NumberRange, PanelVariant, XYPadEvent, XYPadVariant, button, checkbox_group, panel, slider, text_field, xy_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn GeofenceEditor(props: GeofenceEditorProps, cx: Scope<GeofenceEditorEvent>
             let name = signal(String::new());
             effect(move || name.set(props.name.get().to_string()));
             let alerts = signal(Vec::<SharedString>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::GF_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     text_field().label(copy::GF_NAME()).value(Prop::bind(move || SharedString::from(name.get()))).placeholder(copy::GF_NAME_HINT()).on_change(move |v: &String| name.set(v.clone()))

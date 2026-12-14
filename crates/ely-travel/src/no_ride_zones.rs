@@ -1,6 +1,6 @@
 //! 1774 NoRideZones: where riding stops or slows: each area with its rule on a badge, and the speed allowed in slow areas on a needle gauge. (compose f117ead0)
 
-use ely_base::{AnalogGaugeVariant, BadgeVariant, StackVariant, TextVariant, analog_gauge, badge, stack, text};
+use ely_nsh_base::{AnalogGaugeVariant, BadgeVariant, StackVariant, TextVariant, analog_gauge, badge, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,13 +38,13 @@ pub fn NoRideZones(props: NoRideZonesProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || {
               let rules = props.rules.get();
               stack().variant(StackVariant::Column).children(props.areas.get().into_iter().enumerate().map(|(i, a)| {
                 let r = rules.get(i).copied().unwrap_or(0).min(2);
                 let look = [BadgeVariant::Accent, BadgeVariant::Outline, BadgeVariant::Ink][r as usize];
-                stack().variant(StackVariant::Row).child(badge().label(ely_base::copy::parts(copy::NZ_RULES()).into_iter().nth(r as usize).unwrap_or_default()).variant(look)).child(text().text(a).variant(TextVariant::Body)).into_element()
+                stack().variant(StackVariant::Row).child(badge().label(ely_nsh_base::copy::parts(copy::NZ_RULES()).into_iter().nth(r as usize).unwrap_or_default()).variant(look)).child(text().text(a).variant(TextVariant::Body)).into_element()
               }).collect::<Vec<_>>())
             });
             stack().variant(StackVariant::Row)

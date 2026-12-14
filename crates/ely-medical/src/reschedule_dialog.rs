@@ -1,6 +1,6 @@
 //! 0848 RescheduleDialog: moving an appointment in a dialog: the current time shown, a new date and time picked, and keys to move it or keep it. (compose 3d84b62d)
 
-use ely_base::{ButtonGroupVariant, DatePickerVariant, MonoReadoutVariant, button_group, date_picker, dialog, mono_readout, stack, time_picker};
+use ely_nsh_base::{ButtonGroupVariant, DatePickerVariant, MonoReadoutVariant, button_group, date_picker, dialog, mono_readout, stack, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn RescheduleDialog(props: RescheduleDialogProps, cx: Scope<RescheduleDialog
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let day = signal(String::new());
             effect(move || day.set(props.date.get().to_string()));
             let time = signal(String::from("09:00"));

@@ -1,6 +1,6 @@
-//! 1332 InputMonitor: hearing the input while recording: off, auto or always, the monitor volume with a mute key, and the input level. (compose b2360637)
+//! 1332 InputMonitor: hearing the input while recording: off, auto or always, the monitor volume with a mute key, and the input level. (compose 39f40aa2)
 
-use ely_base::{PeakMeterVariant, Size, StackVariant, VolumeControlVariant, peak_meter, segmented_control, stack, volume_control};
+use ely_nsh_base::{PeakMeterVariant, Size, StackVariant, VolumeControlVariant, peak_meter, segmented_control, stack, volume_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn InputMonitor(props: InputMonitorProps, cx: Scope<InputMonitorEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::IM_MODE()).items(props.modes).value(props.mode).size(Size::Small).on_change(move |i: &u32| cx.emit(InputMonitorEvent::Mode(*i)))

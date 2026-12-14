@@ -1,6 +1,6 @@
 //! 1529 FavoritesRow: the favorite devices as chips that switch them, under a heading with a key to edit the row. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, ChipSelectVariant, HeadingVariant, Size, StackVariant, button, chip_select, heading, stack};
+use ely_nsh_base::{ButtonVariant, ChipSelectVariant, HeadingVariant, Size, StackVariant, button, chip_select, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

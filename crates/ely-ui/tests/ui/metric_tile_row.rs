@@ -1,6 +1,6 @@
 //! 1067 MetricTileRow: generated from compose; renders and answers its checks.
 
-use ely_saas::{metric_tile_row};
+use ely_nsh_saas::{metric_tile_row};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(metric_tile_row().labels(vec!["MRR".into(), "Churn".into()]).values(vec!["48k".into(), "2.1%".into()]).on_period(move |i: &u32| said.set(format!("period {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(metric_tile_row().labels(vec!["MRR".into(), "Churn".into()]).values(vec!["48k".into(), "2.1%".into()]).on_period(move |i: &u32| said.set(format!("period {i}").into()))))
 }

@@ -1,6 +1,6 @@
 //! 0156 StatCard: screen readers hear the reading with a rise or a fall from the sign of the change.
 
-use ely_base::stat_card;
+use ely_nsh_base::stat_card;
 use nsh_core::prelude::*;
 
 use crate::start;

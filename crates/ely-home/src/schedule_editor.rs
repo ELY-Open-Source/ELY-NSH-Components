@@ -1,6 +1,6 @@
 //! 1581 ScheduleEditor: when an automation runs: the time, and the days of the week as chips. (compose 7fde77d6)
 
-use ely_base::{ChipSelectVariant, StackVariant, TimePickerVariant, chip_select, stack, time_picker};
+use ely_nsh_base::{ChipSelectVariant, StackVariant, TimePickerVariant, chip_select, stack, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ScheduleEditor(props: ScheduleEditorProps, cx: Scope<ScheduleEditorEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     time_picker().label(copy::SH_AT()).value(props.at).variant(TimePickerVariant::Period).on_change(move |t: &String| cx.emit(ScheduleEditorEvent::Time(t.clone())))

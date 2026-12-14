@@ -1,6 +1,6 @@
 //! 0061 Label: the unit and the required tag show and join the label screen readers hear.
 
-use ely_base::label;
+use ely_nsh_base::label;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 1821 OfflineRegion: maps kept for use offline: each region's download with its bar and state, a retry or cancel, and how much storage they take. (compose f117ead0)
 
-use ely_base::{ProgressBarVariant, StackVariant, UploadProgressVariant, progress_bar, stack, upload_progress};
+use ely_nsh_base::{ProgressBarVariant, StackVariant, UploadProgressVariant, progress_bar, stack, upload_progress};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn OfflineRegion(props: OfflineRegionProps, cx: Scope<OfflineRegionEvent>) -
         untracked(|| {
             stack().variant(StackVariant::Column)
                 .child(
-                    upload_progress().label(copy::OR_LABEL()).files(props.regions).progress(props.progress).states(props.states).labels(ely_base::copy::parts_n(copy::OR_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    upload_progress().label(copy::OR_LABEL()).files(props.regions).progress(props.progress).states(props.states).labels(ely_nsh_base::copy::parts_n(copy::OR_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { OfflineRegionVariant::Stack => UploadProgressVariant::Stack, OfflineRegionVariant::Summary => UploadProgressVariant::Summary }))
                         .on_retry(move |i: &u32| cx.emit(OfflineRegionEvent::Retry(*i))).on_cancel(move |i: &u32| cx.emit(OfflineRegionEvent::Cancel(*i)))
                 )

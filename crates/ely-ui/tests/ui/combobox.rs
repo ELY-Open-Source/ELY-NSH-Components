@@ -1,7 +1,7 @@
 //! 0029 Combobox: typing filters the list and reports the query; a row chooses its value.
 
-use ely_base::combobox;
-use ely_base::SelectItem;
+use ely_nsh_base::combobox;
+use ely_nsh_base::SelectItem;
 use nsh_core::prelude::*;
 
 use crate::start;

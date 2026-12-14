@@ -1,6 +1,6 @@
-//! 0561 LoanStatusTimeline: a loan application's progress: its stage stamped, each stage dated on a rail, the loan officer's card to message or call. (compose 49b3b462)
+//! 0561 LoanStatusTimeline: a loan application's progress: its stage stamped, each stage dated on a rail, the loan officer's card to message or call. (compose 4b766c6f)
 
-use ely_base::{BadgeVariant, PanelVariant, TimelineVariant, UserCardVariant, badge, panel, timeline, user_card};
+use ely_nsh_base::{BadgeVariant, PanelVariant, TimelineVariant, UserCardVariant, badge, panel, timeline, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,10 +47,10 @@ pub fn LoanStatusTimeline(props: LoanStatusTimelineProps, cx: Scope<LoanStatusTi
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::LT_TITLE()).variant(PanelVariant::Ruled)
                 .child(
-                    badge().variant(BadgeVariant::Live).label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::LT_STAGES()).into_iter().nth(props.value.get() as usize).unwrap_or_default())))
+                    badge().variant(BadgeVariant::Live).label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::LT_STAGES()).into_iter().nth(props.value.get() as usize).unwrap_or_default())))
                 )
                 .child(
                     timeline().label(copy::LT_TITLE()).events(split(copy::LT_STAGES())).times(props.times).details(split(copy::LT_STAGE_HINTS())).now(copy::LT_NOW()).current(props.value)

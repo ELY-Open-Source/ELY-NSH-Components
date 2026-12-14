@@ -1,6 +1,6 @@
 //! 2599 PreferencePair: generated from compose; renders and answers its checks.
 
-use ely_ai::{PreferencePairEvent, preference_pair};
+use ely_nsh_ai::{PreferencePairEvent, preference_pair};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(preference_pair().prompt("Name a cat").answers(vec!["Miso".into(), "Cat".into()]).on_prefer(move |e: &PreferencePairEvent| { let PreferencePairEvent::Prefer(c, _) = e; said.set(format!("prefer {c}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(preference_pair().prompt("Name a cat").answers(vec!["Miso".into(), "Cat".into()]).on_prefer(move |e: &PreferencePairEvent| { let PreferencePairEvent::Prefer(c, _) = e; said.set(format!("prefer {c}").into()) }))))
 }

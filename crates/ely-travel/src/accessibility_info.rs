@@ -1,6 +1,6 @@
 //! 1760 AccessibilityInfo: getting through a station without steps: a lamp for each access feature, lit while it works, and a note on where to find help. (compose f117ead0)
 
-use ely_base::{CalloutVariant, HeadingVariant, LedIndicatorVariant, StackVariant, callout, heading, led_indicator, stack};
+use ely_nsh_base::{CalloutVariant, HeadingVariant, LedIndicatorVariant, StackVariant, callout, heading, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

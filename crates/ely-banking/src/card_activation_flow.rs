@@ -1,6 +1,6 @@
-//! 0520 CardActivationFlow: a new card switched on in three steps: its last four digits and expiry, the code sent by text, then a PIN of its own. (compose 49b3b462)
+//! 0520 CardActivationFlow: a new card switched on in three steps: its last four digits and expiry, the code sent by text, then a PIN of its own. (compose 4b766c6f)
 
-use ely_base::{FormWizardVariant, OtpInputVariant, Size, StackVariant, form_wizard, masked_input, otp_input, stack};
+use ely_nsh_base::{FormWizardVariant, OtpInputVariant, Size, StackVariant, form_wizard, masked_input, otp_input, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CardActivationFlow(props: CardActivationFlowProps, cx: Scope<CardActivati
             let expiry = signal(String::new());
             let code = signal(String::new());
             let pin = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let fields = dynamic(move || match step.get() {
                 0 => stack().variant(StackVariant::Column)
                     .child(masked_input().label(copy::CA_LAST4()).mask("####").value(last4.get()).size(props.size).on_change(move |v: &String| last4.set(v.clone())))

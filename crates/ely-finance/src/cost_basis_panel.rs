@@ -1,6 +1,6 @@
-//! 0405 CostBasisPanel: average cost against the last price on one slider rail, the method picked and the per-share and total basis listed. (compose 86876393)
+//! 0405 CostBasisPanel: average cost against the last price on one slider rail, the method picked and the per-share and total basis listed. (compose b5d59089)
 
-use ely_base::{DescriptionListVariant, NumberRange, PanelVariant, RadioGroupVariant, Size, SliderVariant, description_list, panel, radio_group, slider};
+use ely_nsh_base::{DescriptionListVariant, NumberRange, PanelVariant, RadioGroupVariant, Size, SliderVariant, description_list, panel, radio_group, slider};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn CostBasisPanel(props: CostBasisPanelProps, cx: Scope<CostBasisPanelEvent>
         untracked(|| {
             let method = signal(0u32);
             effect(move || method.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let low = move || props.cost.get().min(props.last.get()) * 0.9;
             let high = move || props.cost.get().max(props.last.get()) * 1.1;
             panel().title(copy::CB_TITLE())

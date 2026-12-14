@@ -1,6 +1,6 @@
 //! 2287 EnergyPerUnit: energy per unit made: this month's figure with its change and trend, and each line's figure against last month. (compose 0b56c0d9)
 
-use ely_base::{BarChartVariant, HeadingVariant, StackVariant, StatCardVariant, bar_chart, heading, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, HeadingVariant, StackVariant, StatCardVariant, bar_chart, heading, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn EnergyPerUnit(props: EnergyPerUnitProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::EU_TITLE()).variant(HeadingVariant::Section)

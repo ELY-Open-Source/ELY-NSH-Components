@@ -1,6 +1,6 @@
 //! 2016 TitleDescriptionForm: generated from compose; renders and answers its checks.
 
-use ely_media::{title_description_form};
+use ely_nsh_media::{title_description_form};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_media::copy::register();
-    ely_base::copy::set("media", copy_overrides()).unwrap();
+    ely_nsh_media::copy::register();
+    ely_nsh_base::copy::set("media", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(title_description_form().max(100))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_media::copy::register(); ely_base::copy::set("media", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_media::copy::register(); ely_nsh_base::copy::set("media", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(title_description_form().max(100))))
 }

@@ -1,6 +1,6 @@
-//! 2604 NodePalette: the nodes to add: a search, and the node kinds grouped by category, each added to the board when picked. (compose 1f3dca38)
+//! 2604 NodePalette: the nodes to add: a search, and the node kinds grouped by category, each added to the board when picked. (compose 56501100)
 
-use ely_base::{SideBarVariant, Size, StackVariant, search_field, side_bar, stack};
+use ely_nsh_base::{SideBarVariant, Size, StackVariant, search_field, side_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn NodePalette(props: NodePaletteProps, cx: Scope<NodePaletteEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     search_field().label(copy::NP_SEARCH()).placeholder(copy::NP_HINT()).clear(copy::NP_CLEAR()).size(Size::Small).on_submit(move |q: &String| cx.emit(NodePaletteEvent::Search(q.clone())))

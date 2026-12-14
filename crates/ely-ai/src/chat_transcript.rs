@@ -1,6 +1,6 @@
-//! 2527 ChatTranscript: a conversation with an agent: the thread's title with its message count, the messages under a day rule with your own on the right, and who is writing now. (compose 1f3dca38)
+//! 2527 ChatTranscript: a conversation with an agent: the thread's title with its message count, the messages under a day rule with your own on the right, and who is writing now. (compose 56501100)
 
-use ely_base::{ChatThreadVariant, HeadingVariant, StackVariant, TypingIndicatorVariant, chat_thread, heading, stack, typing_indicator};
+use ely_nsh_base::{ChatThreadVariant, HeadingVariant, StackVariant, TypingIndicatorVariant, chat_thread, heading, stack, typing_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn ChatTranscript(props: ChatTranscriptProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.title).variant(HeadingVariant::Section)

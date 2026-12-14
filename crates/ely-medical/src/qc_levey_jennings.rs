@@ -1,6 +1,6 @@
 //! 0892 QcLeveyJennings: a lab quality control chart: each control run against the mean and the one, two and three standard deviation lines, the mean, deviation and spread, and a warning lamp when a run falls outside three. (compose 3d84b62d)
 
-use ely_base::{LedIndicatorVariant, LineChartVariant, PanelVariant, StackVariant, kpi_strip, led_indicator, line_chart, panel, stack};
+use ely_nsh_base::{LedIndicatorVariant, LineChartVariant, PanelVariant, StackVariant, kpi_strip, led_indicator, line_chart, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn QcLeveyJennings(props: QcLeveyJenningsProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let out = move || props.values.with(|v| v.iter().filter(|x| (**x - props.mean.get()).abs() > 3.0 * props.sd.get()).count());
             let flat = move |k: f64| props.values.with(|v| vec![props.mean.get() + k * props.sd.get(); v.len()]);
             panel().title(copy::QC_TITLE()).variant(PanelVariant::Ruled)

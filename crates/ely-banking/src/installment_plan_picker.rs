@@ -1,6 +1,6 @@
-//! 0526 InstallmentPlanPicker: a purchase turned into instalments: each plan's monthly payment, fee and total side by side, the cheapest marked, one picked. (compose 49b3b462)
+//! 0526 InstallmentPlanPicker: a purchase turned into instalments: each plan's monthly payment, fee and total side by side, the cheapest marked, one picked. (compose 4b766c6f)
 
-use ely_base::{ComparisonVariant, StackVariant, comparison, number_display, stack};
+use ely_nsh_base::{ComparisonVariant, StackVariant, comparison, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn InstallmentPlanPicker(props: InstallmentPlanPickerProps, cx: Scope<Instal
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let plan = move |i: usize| { let m = props.months.with(|v| v.get(i).copied().unwrap_or(1)).max(1) as f64; let f = props.fees.with(|v| v.get(i).copied().unwrap_or_default()); let fee = props.amount.get() * f / 100.0; (props.amount.get() / m + fee, fee * m) };
             let cells = move || {
                 let n = props.months.with(Vec::len);

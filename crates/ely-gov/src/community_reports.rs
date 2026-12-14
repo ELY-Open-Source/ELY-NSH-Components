@@ -1,6 +1,6 @@
 //! 2505 CommunityReports: tip-offs from the public: a search over them, each report with its latest line, time and unread count, pinned and muted ones marked. (compose 13cd6e1b)
 
-use ely_base::{ConversationListVariant, PanelVariant, conversation_list, panel};
+use ely_nsh_base::{ConversationListVariant, PanelVariant, conversation_list, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CommunityReports(props: CommunityReportsProps, cx: Scope<CommunityReports
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::CQ_TITLE()).meta(Prop::bind(move || SharedString::from(copy::CQ_UNREAD().replace("{n}", &props.unread.with(|u| u.iter().sum::<u32>()).to_string())))).variant(PanelVariant::Inset)
                 .child(
                     conversation_list().label(copy::CQ_LIST()).names(props.titles).previews(props.previews).times(props.times).unread(props.unread).marks(props.marks).labels(split(copy::CQ_WORDS()))

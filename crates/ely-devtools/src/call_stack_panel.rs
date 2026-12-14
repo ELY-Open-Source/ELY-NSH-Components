@@ -1,6 +1,6 @@
-//! 1265 CallStackPanel: the call stack when paused: a pick of thread, the frames from innermost out, and the chosen frame's function, file, line and module. (compose e899d93e)
+//! 1265 CallStackPanel: the call stack when paused: a pick of thread, the frames from innermost out, and the chosen frame's function, file, line and module. (compose 849b3d11)
 
-use ely_base::{DescriptionListVariant, ListVariant, SelectItem, SelectVariant, Size, StackVariant, description_list, list, select, stack};
+use ely_nsh_base::{DescriptionListVariant, ListVariant, SelectItem, SelectVariant, Size, StackVariant, description_list, list, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn CallStackPanel(props: CallStackPanelProps, cx: Scope<CallStackPanelEvent>
         untracked(|| {
             let at = signal(0usize);
             let thread = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 0130 PaymentCardForm: a failed checksum shows its error; the key flags what is missing and reports a valid card.
 
-use ely_base::{PaymentCardFormEvent, payment_card_form};
+use ely_nsh_base::{PaymentCardFormEvent, payment_card_form};
 use nsh_core::prelude::*;
 
 use crate::start;

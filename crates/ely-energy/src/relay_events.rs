@@ -1,6 +1,6 @@
 //! 2312 RelayEvents: protection relay events: a count of trips, and the event log to filter by level and follow. (compose df1b3680)
 
-use ely_base::{BadgeVariant, HeadingVariant, LogViewerVariant, StackVariant, badge, heading, log_viewer, stack};
+use ely_nsh_base::{BadgeVariant, HeadingVariant, LogViewerVariant, StackVariant, badge, heading, log_viewer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -32,7 +32,7 @@ pub fn RelayEvents(props: RelayEventsProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let trips = move || { let level = split(copy::RE_LEVELS()).get(1).cloned().unwrap_or_default(); props.lines.with(|l| l.iter().filter(|x| x.starts_with(&format!("{level}:"))).count()) };
             stack().variant(StackVariant::Column)
                 .child(

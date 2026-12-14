@@ -1,6 +1,6 @@
-//! 0399 PortfolioSummary: the portfolio's value with its day change and trend on a stat card, cash, invested and P&L in a strip beside. (compose 86876393)
+//! 0399 PortfolioSummary: the portfolio's value with its day change and trend on a stat card, cash, invested and P&L in a strip beside. (compose b5d59089)
 
-use ely_base::{StackVariant, StatCardVariant, kpi_strip, stack, stat_card};
+use ely_nsh_base::{StackVariant, StatCardVariant, kpi_strip, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn PortfolioSummary(props: PortfolioSummaryProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::PS_VALUE()).value(props.value).delta(props.change).up(copy::PS_UP()).down(copy::PS_DOWN()).period(copy::PS_PERIOD()).trend(props.trend)

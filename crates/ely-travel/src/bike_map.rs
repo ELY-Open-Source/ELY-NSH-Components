@@ -1,6 +1,6 @@
 //! 1767 BikeMap: bikes and docks around the user: views for bikes, e-bikes and docks with their counts, the points plotted, and a legend to hide a kind. (compose f117ead0)
 
-use ely_base::{ChartLegendVariant, ScatterChartVariant, SegmentedNavVariant, StackVariant, chart_legend, scatter_chart, segmented_nav, stack};
+use ely_nsh_base::{ChartLegendVariant, ScatterChartVariant, SegmentedNavVariant, StackVariant, chart_legend, scatter_chart, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn BikeMap(props: BikeMapProps, cx: Scope<BikeMapEvent>) -> impl IntoElement
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_nav().label(copy::BM_VIEWS()).items(split(copy::BM_KINDS())).counts(props.counts).current(props.mode).variant(SegmentedNavVariant::Strip)

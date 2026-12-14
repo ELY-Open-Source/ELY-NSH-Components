@@ -2,7 +2,7 @@
 
 use std::time::SystemTime;
 
-use ely_base::qr_code;
+use ely_nsh_base::qr_code;
 use nsh_core::{prelude::*, time::Clock};
 
 use crate::start_on;

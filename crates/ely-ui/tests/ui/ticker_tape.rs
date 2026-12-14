@@ -1,6 +1,6 @@
 //! 0363 TickerTape: generated from compose; renders and answers its checks.
 
-use ely_finance::{ticker_tape};
+use ely_nsh_finance::{ticker_tape};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(ticker_tape().quotes(vec!["AAPL 189.30 +1.2%".into(), "MSFT 411.20 -0.4%".into()]).live(true)))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(ticker_tape().quotes(vec!["AAPL 189.30 +1.2%".into(), "MSFT 411.20 -0.4%".into()]).live(true)))
 }

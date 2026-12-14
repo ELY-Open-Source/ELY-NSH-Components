@@ -1,6 +1,6 @@
 //! 2427 PolicyQa: asking about a policy: the questions and answers so far, suggested questions to ask in one press, and a box to ask another. (compose 13cd6e1b)
 
-use ely_base::{ButtonGroupVariant, ChatThreadVariant, ComposerVariant, Size, StackVariant, button_group, chat_thread, composer, stack};
+use ely_nsh_base::{ButtonGroupVariant, ChatThreadVariant, ComposerVariant, Size, StackVariant, button_group, chat_thread, composer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn PolicyQa(props: PolicyQaProps, cx: Scope<PolicyQaEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     chat_thread().label(copy::PQ_THREAD()).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::PQ_WORDS())).size(Size::Small)

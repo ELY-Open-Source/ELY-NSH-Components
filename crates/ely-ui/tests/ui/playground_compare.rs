@@ -1,6 +1,6 @@
 //! 2587 PlaygroundCompare: generated from compose; renders and answers its checks.
 
-use ely_ai::{playground_compare};
+use ely_nsh_ai::{playground_compare};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(playground_compare().models(vec!["Atlas".into(), "Lumen".into()]).outputs(vec!["Take the 9:10".into(), "Fly at noon".into()]).latencies(vec![1.2, 0.8]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(playground_compare().models(vec!["Atlas".into(), "Lumen".into()]).outputs(vec!["Take the 9:10".into(), "Fly at noon".into()]).latencies(vec![1.2, 0.8]))))
 }

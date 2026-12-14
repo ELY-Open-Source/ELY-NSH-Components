@@ -1,6 +1,6 @@
 //! 1116 TaxIdForm: generated from compose; renders and answers its checks.
 
-use ely_saas::{tax_id_form};
+use ely_nsh_saas::{tax_id_form};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(tax_id_form().countries(vec!["Norway".into()]).masks(vec!["NO#########MVA".into()]).on_save(move |_e: &ely_saas::TaxIdFormEvent| said.set("save".into())))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(tax_id_form().countries(vec!["Norway".into()]).masks(vec!["NO#########MVA".into()]).on_save(move |_e: &ely_nsh_saas::TaxIdFormEvent| said.set("save".into())))))
 }
 
 #[test]
@@ -26,17 +26,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(tax_id_form().countries(vec!["Norway".into()]).masks(vec!["NO#########MVA".into()]).on_save(move |_e: &ely_saas::TaxIdFormEvent| said.set("save".into())))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(tax_id_form().countries(vec!["Norway".into()]).masks(vec!["NO#########MVA".into()]).on_save(move |_e: &ely_nsh_saas::TaxIdFormEvent| said.set("save".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(tax_id_form().countries(vec!["Norway".into()]).masks(vec!["NO#########MVA".into()]).on_save(move |_e: &ely_saas::TaxIdFormEvent| said.set("save".into())))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(tax_id_form().countries(vec!["Norway".into()]).masks(vec!["NO#########MVA".into()]).on_save(move |_e: &ely_nsh_saas::TaxIdFormEvent| said.set("save".into())))))
 }
 
 #[test]

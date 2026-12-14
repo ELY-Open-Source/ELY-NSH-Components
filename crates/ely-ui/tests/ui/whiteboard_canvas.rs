@@ -1,6 +1,6 @@
 //! 0265 WhiteboardCanvas: a drag draws a shape, undo takes it back, and the tool in hand names itself.
 
-use ely_base::whiteboard_canvas;
+use ely_nsh_base::whiteboard_canvas;
 use nsh_core::prelude::*;
 use nsh_testing::DragOptions;
 

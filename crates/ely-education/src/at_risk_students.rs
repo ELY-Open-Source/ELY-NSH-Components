@@ -1,6 +1,6 @@
-//! 1034 AtRiskStudents: students who may fall behind: a filter by risk level, a table of each with their risk score and why, and a key to alert the student's advisor about the one chosen. (compose 9e9aacf1)
+//! 1034 AtRiskStudents: students who may fall behind: a filter by risk level, a table of each with their risk score and why, and a key to alert the student's advisor about the one chosen. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, DataTableVariant, SegmentedNavVariant, Size, StackVariant, button, data_table, segmented_nav, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, SegmentedNavVariant, Size, StackVariant, button, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn AtRiskStudents(props: AtRiskStudentsProps, cx: Scope<AtRiskStudentsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let level = signal(0u32);
             let at = signal(None::<usize>);
             let keep = move || props.levels.with(|l| (0..l.len()).filter(|i| l[*i] == level.get()).collect::<Vec<_>>());

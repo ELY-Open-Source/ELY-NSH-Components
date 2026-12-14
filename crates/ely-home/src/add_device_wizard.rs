@@ -1,6 +1,6 @@
 //! 1596 AddDeviceWizard: adding a device step by step: pick the kind, put it in pairing mode, find it, name it, with what to do on each step. (compose 7fde77d6)
 
-use ely_base::{FormWizardVariant, TextVariant, form_wizard, text};
+use ely_nsh_base::{FormWizardVariant, TextVariant, form_wizard, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn AddDeviceWizard(props: AddDeviceWizardProps, cx: Scope<AddDeviceWizardEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let step = signal(props.value.get_untracked());
             effect(move || step.set(props.value.get()));
             form_wizard().steps(split(copy::WZ_STEPS())).value(Prop::bind(move || step.get())).next(copy::WZ_NEXT()).back(copy::WZ_BACK()).finish(copy::WZ_FINISH()).step_label(copy::WZ_STEP())
@@ -50,7 +50,7 @@ pub fn AddDeviceWizard(props: AddDeviceWizardProps, cx: Scope<AddDeviceWizardEve
                 .on_change(move |i: &u32| { step.set(*i); cx.emit(AddDeviceWizardEvent::Step(*i)) })
                 .on_finish(move || cx.emit(AddDeviceWizardEvent::Finish))
                 .child(
-                    text().text(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::WZ_HINTS()).into_iter().nth(step.get() as usize).unwrap_or_default()))).variant(TextVariant::Body)
+                    text().text(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::WZ_HINTS()).into_iter().nth(step.get() as usize).unwrap_or_default()))).variant(TextVariant::Body)
                 )
         })
     })

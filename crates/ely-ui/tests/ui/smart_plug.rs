@@ -1,6 +1,6 @@
 //! 1509 SmartPlug: generated from compose; renders and answers its checks.
 
-use ely_home::{smart_plug};
+use ely_nsh_home::{smart_plug};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_home::copy::register();
-    ely_base::copy::set("home", copy_overrides()).unwrap();
+    ely_nsh_home::copy::register();
+    ely_nsh_base::copy::set("home", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(smart_plug().name("Kettle").watts(1840.0).today(vec![0.0, 1840.0]).on_power(move |v: &bool| said.set(format!("power {v}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_home::copy::register(); ely_base::copy::set("home", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_home::copy::register(); ely_nsh_base::copy::set("home", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(smart_plug().name("Kettle").watts(1840.0).today(vec![0.0, 1840.0]).on_power(move |v: &bool| said.set(format!("power {v}").into())))))
 }

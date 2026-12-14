@@ -1,6 +1,6 @@
 //! 1968 ReadingProgress: how far through a story the reader is: a bar along the top with the share read and the minutes left. (compose 91068e5b)
 
-use ely_base::{CaptionVariant, ProgressBarVariant, Size, StackVariant, caption, progress_bar, stack};
+use ely_nsh_base::{CaptionVariant, ProgressBarVariant, Size, StackVariant, caption, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

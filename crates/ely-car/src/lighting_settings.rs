@@ -1,6 +1,6 @@
-//! 1681 LightingSettings: the lights: the headlamp switch on a click knob, and the extras to turn on. (compose 4ee7e6ac)
+//! 1681 LightingSettings: the lights: the headlamp switch on a click knob, and the extras to turn on. (compose eaaaed5c)
 
-use ely_base::{CheckboxGroupVariant, StackVariant, checkbox_group, stack, stepped_knob};
+use ely_nsh_base::{CheckboxGroupVariant, StackVariant, checkbox_group, stack, stepped_knob};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn LightingSettings(props: LightingSettingsProps, cx: Scope<LightingSettings
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     stepped_knob().label(copy::LI_HEADLAMPS()).positions(split(copy::LI_MODES())).value(props.mode).on_change(move |i: &u32| cx.emit(LightingSettingsEvent::Mode(*i)))

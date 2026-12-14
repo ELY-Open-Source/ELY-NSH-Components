@@ -1,6 +1,6 @@
 //! 2350 EnergyThroughput: energy through the battery: the energy charged and discharged, and where it came from and went as flows. (compose df1b3680)
 
-use ely_base::{HeadingVariant, KpiStripVariant, SankeyChartVariant, StackVariant, heading, kpi_strip, sankey_chart, stack};
+use ely_nsh_base::{HeadingVariant, KpiStripVariant, SankeyChartVariant, StackVariant, heading, kpi_strip, sankey_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn EnergyThroughput(props: EnergyThroughputProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::ET_TITLE()).variant(HeadingVariant::Section)

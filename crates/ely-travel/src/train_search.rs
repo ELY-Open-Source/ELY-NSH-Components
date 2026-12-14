@@ -1,6 +1,6 @@
 //! 1798 TrainSearch: searching trains: the stations from and to, the day and time, a switch for a return, a railcard, and a key to search. (compose f117ead0)
 
-use ely_base::{DatePickerVariant, FormVariant, SelectItem, SelectVariant, StackVariant, SwitchVariant, TimePickerVariant, date_picker, form, select, stack, switch, text_field, time_picker};
+use ely_nsh_base::{DatePickerVariant, FormVariant, SelectItem, SelectVariant, StackVariant, SwitchVariant, TimePickerVariant, date_picker, form, select, stack, switch, text_field, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,8 +52,8 @@ pub fn TrainSearch(props: TrainSearchProps, cx: Scope<TrainSearchEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let cards = ely_base::copy::parts(copy::TN_CARDS()).into_iter().enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>();
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let cards = ely_nsh_base::copy::parts(copy::TN_CARDS()).into_iter().enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>();
             let start = signal(props.from.get_untracked().to_string());
             effect(move || start.set(props.from.get().to_string()));
             let end = signal(props.to.get_untracked().to_string());

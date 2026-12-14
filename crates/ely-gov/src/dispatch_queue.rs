@@ -1,6 +1,6 @@
 //! 2490 DispatchQueue: the calls waiting for a unit: how many wait, the order to sort them in, and each call with priority, type, address and wait, to take. (compose 13cd6e1b)
 
-use ely_base::{DataTableVariant, IndicatorVariant, Size, SortDirection, SortMenuEvent, SortMenuVariant, StackVariant, data_table, indicator, sort_menu, stack};
+use ely_nsh_base::{DataTableVariant, IndicatorVariant, Size, SortDirection, SortMenuEvent, SortMenuVariant, StackVariant, data_table, indicator, sort_menu, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn DispatchQueue(props: DispatchQueueProps, cx: Scope<DispatchQueueEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let key = signal(0u32);
             let order = signal(SortDirection::Ascending);
             let sorted = move || { let k = key.get() as usize; let mut idx: Vec<usize> = props.calls.with(|c| (0..c.len()).collect()); props.calls.with(|c| idx.sort_by(|a, b| c[*a].get(k).map(|s| s.as_str()).cmp(&c[*b].get(k).map(|s| s.as_str())))); if order.get() == SortDirection::Descending { idx.reverse(); } idx };

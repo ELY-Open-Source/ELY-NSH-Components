@@ -1,6 +1,6 @@
-//! 1712 RemoteClimate: cooling or warming the car before getting in: a power key, the temperature to step, and extras to add. (compose 4ee7e6ac)
+//! 1712 RemoteClimate: cooling or warming the car before getting in: a power key, the temperature to step, and extras to add. (compose eaaaed5c)
 
-use ely_base::{ChipSelectVariant, NumberFieldVariant, NumberRange, StackVariant, chip_select, number_field, power_toggle, stack};
+use ely_nsh_base::{ChipSelectVariant, NumberFieldVariant, NumberRange, StackVariant, chip_select, number_field, power_toggle, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn RemoteClimate(props: RemoteClimateProps, cx: Scope<RemoteClimateEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

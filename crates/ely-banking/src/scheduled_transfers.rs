@@ -1,6 +1,6 @@
-//! 0499 ScheduledTransfers: scheduled transfers on a calendar: a picked day lists what leaves on it; one is opened by its row. (compose 49b3b462)
+//! 0499 ScheduledTransfers: scheduled transfers on a calendar: a picked day lists what leaves on it; one is opened by its row. (compose 4b766c6f)
 
-use ely_base::{CalendarVariant, ListVariant, StackVariant, calendar, list, stack};
+use ely_nsh_base::{CalendarVariant, ListVariant, StackVariant, calendar, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ScheduledTransfers(props: ScheduledTransfersProps, cx: Scope<ScheduledTra
         untracked(|| {
             let day = signal(SharedString::default());
             effect(move || day.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kept = move || props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| row.first() == Some(&day.get())).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Fold)
                 .child(

@@ -1,6 +1,6 @@
-//! 0524 CreditCardStatement: a credit card statement: balance, minimum due, due date and limit in a strip, the period's charges in a table, paid with one key. (compose 49b3b462)
+//! 0524 CreditCardStatement: a credit card statement: balance, minimum due, due date and limit in a strip, the period's charges in a table, paid with one key. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, DataTableVariant, KpiStripVariant, PanelVariant, Size, button, data_table, kpi_strip, panel};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, KpiStripVariant, PanelVariant, Size, button, data_table, kpi_strip, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CreditCardStatement(props: CreditCardStatementProps, cx: Scope<CreditCard
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::CS_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     kpi_strip().label(copy::CS_FIGURES()).items(split(copy::CS_FIGURE_NAMES())).values(props.figures).variant(KpiStripVariant::Ink)

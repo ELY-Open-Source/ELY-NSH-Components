@@ -1,6 +1,6 @@
-//! 0601 QaSection: shoppers' questions narrowed by a search as you type, each with its answer count under it, and a box to ask a new one. (compose 797630f8)
+//! 0601 QaSection: shoppers' questions narrowed by a search as you type, each with its answer count under it, and a box to ask a new one. (compose bb3b4726)
 
-use ely_base::{ComposerVariant, HeadingVariant, ListVariant, StackVariant, composer, heading, list, search_field, stack};
+use ely_nsh_base::{ComposerVariant, HeadingVariant, ListVariant, StackVariant, composer, heading, list, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

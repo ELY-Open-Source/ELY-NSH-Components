@@ -1,6 +1,6 @@
 //! 1455 RecordTimer: the recording clock: the time running, a REC lamp while recording, and the time left on the card. (compose dd463052)
 
-use ely_base::{ClockDisplayVariant, LedIndicatorVariant, Size, StackVariant, TextVariant, clock_display, led_indicator, stack, text};
+use ely_nsh_base::{ClockDisplayVariant, LedIndicatorVariant, Size, StackVariant, TextVariant, clock_display, led_indicator, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RecordTimer(props: RecordTimerProps, cx: Scope<RecordTimerEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     led_indicator().label(copy::RC_REC()).lit(props.running).on(copy::RC_ON()).off(copy::RC_OFF()).variant(LedIndicatorVariant::Accent)

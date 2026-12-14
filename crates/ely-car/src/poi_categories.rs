@@ -1,6 +1,6 @@
-//! 1644 PoiCategories: what is nearby by kind, a card for each with how many there are. (compose 4ee7e6ac)
+//! 1644 PoiCategories: what is nearby by kind, a card for each with how many there are. (compose eaaaed5c)
 
-use ely_base::{CardGridVariant, card_grid};
+use ely_nsh_base::{CardGridVariant, card_grid};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn PoiCategories(props: PoiCategoriesProps, cx: Scope<PoiCategoriesEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card_grid().label(copy::PC_LABEL()).titles(split(copy::PC_KINDS())).meta(props.counts)
                 .variant(Prop::bind(move || match props.variant.get() { PoiCategoriesVariant::Grid => CardGridVariant::Grid, PoiCategoriesVariant::Masonry => CardGridVariant::Masonry }))
                 .on_select(move |i: &u32| cx.emit(PoiCategoriesEvent::Pick(*i)))

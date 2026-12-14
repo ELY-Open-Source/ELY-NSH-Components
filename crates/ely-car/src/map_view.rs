@@ -1,6 +1,6 @@
-//! 1634 MapView: the map around the car as a grid of tiles shaded by traffic, keys to zoom out and in, and north up or heading up. (compose 4ee7e6ac)
+//! 1634 MapView: the map around the car as a grid of tiles shaded by traffic, keys to zoom out and in, and north up or heading up. (compose eaaaed5c)
 
-use ely_base::{FrameVariant, HeatmapVariant, Size, StackVariant, button_group, frame, heatmap, segmented_control, stack};
+use ely_nsh_base::{FrameVariant, HeatmapVariant, Size, StackVariant, button_group, frame, heatmap, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn MapView(props: MapViewProps, cx: Scope<MapViewEvent>) -> impl IntoElement
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             frame().tag(copy::MV_TAG()).variant(FrameVariant::Ruler)
                 .child(
                     stack().variant(StackVariant::Column)

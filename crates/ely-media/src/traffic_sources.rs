@@ -1,6 +1,6 @@
 //! 2024 TrafficSources: where viewers come from: search, suggested, external, browse and direct as a ring with the total views, and a legend that hides a source. (compose 91068e5b)
 
-use ely_base::{ChartLegendEvent, ChartLegendVariant, PieChartVariant, StackVariant, chart_legend, pie_chart, stack};
+use ely_nsh_base::{ChartLegendEvent, ChartLegendVariant, PieChartVariant, StackVariant, chart_legend, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

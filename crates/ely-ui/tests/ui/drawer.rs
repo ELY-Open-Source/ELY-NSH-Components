@@ -1,6 +1,6 @@
 //! 0183 Drawer: the close key asks it to close.
 
-use ely_base::{drawer};
+use ely_nsh_base::{drawer};
 use nsh_core::prelude::*;
 
 use crate::start;

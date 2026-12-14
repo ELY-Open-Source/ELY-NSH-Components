@@ -230,7 +230,7 @@ panel().title(copy::NP_TITLE).meta(Prop::bind(move || SharedString::from(copy::N
   button().label(copy::NP_SAVE).variant(ButtonVariant::Primary).size(Size::Small)
     .on_press(move || { let b = bounds.get(); cx.emit(NodePoolPanelEvent::Save(at.get(), nodes.get() as u32, auto.get(), b.first().copied().unwrap_or(0.0) as u32, b.get(1).copied().unwrap_or(0.0) as u32)) })
 '''
-probe = 'scroll().h(px(1600.0)).child(node_pool_panel().pools(vec!["default".into(), "gpu".into()]).machines(vec!["e2".into(), "a2".into()]).counts(vec![3, 2]).limit(10).on_save(move |e: &ely_devtools::NodePoolPanelEvent| { let ely_devtools::NodePoolPanelEvent::Save(p, n, a, lo, hi) = e; said.set(format!("save {p} {n} {a} {lo} {hi}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(node_pool_panel().pools(vec!["default".into(), "gpu".into()]).machines(vec!["e2".into(), "a2".into()]).counts(vec![3, 2]).limit(10).on_save(move |e: &ely_nsh_devtools::NodePoolPanelEvent| { let ely_nsh_devtools::NodePoolPanelEvent::Save(p, n, a, lo, hi) = e; said.set(format!("save {p} {n} {a} {lo} {hi}").into()) }))'
 checks = ["press text:GPU", "press text:@^NP_SAVE", "shows text:said:save 1 2 false 1 5"]
 demo = '''
 <NodePoolPanel pools={sample.node_pools} machines={sample.pool_machines} counts={sample.pool_counts} limit={20} />
@@ -342,7 +342,7 @@ stack().variant(StackVariant::Column)
     text_field().label(copy::DN_VALUE).placeholder(copy::DN_VALUE_HINT).size(Size::Small).on_change(move |v: &String| value.set(v.clone()))
     button().label(copy::DN_ADD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(DnsRecordTableEvent::Add(kind.get(), name.get(), value.get())))
 '''
-probe = 'scroll().h(px(1200.0)).child(dns_record_table().zone("acme.dev").names(vec!["www".into()]).kinds(vec!["CNAME".into()]).values(vec!["acme.dev.".into()]).ttls(vec![300]).on_add(move |e: &ely_devtools::DnsRecordTableEvent| { if let ely_devtools::DnsRecordTableEvent::Add(k, n, v) = e { said.set(format!("add {k} {} {}", n.len(), v.len()).into()) } }))'
+probe = 'scroll().h(px(1200.0)).child(dns_record_table().zone("acme.dev").names(vec!["www".into()]).kinds(vec!["CNAME".into()]).values(vec!["acme.dev.".into()]).ttls(vec![300]).on_add(move |e: &ely_nsh_devtools::DnsRecordTableEvent| { if let ely_nsh_devtools::DnsRecordTableEvent::Add(k, n, v) = e { said.set(format!("add {k} {} {}", n.len(), v.len()).into()) } }))'
 checks = ["press text:@^DN_KINDS#1", "press text:@^DN_ADD", "shows text:said:add 1 0 0"]
 demo = '''
 <DnsRecordTable zone={sample.dns_zone} names={sample.dns_names} kinds={sample.dns_kinds} values={sample.dns_values} ttls={sample.dns_ttls} />
@@ -420,7 +420,7 @@ form().title(copy::LB_TITLE).submit(copy::LB_SAVE).reset("").message("").invalid
   text_field().label(copy::LB_PATH).value(props.path).placeholder(copy::LB_PATH_HINT).size(Size::Small).on_change(move |v: &String| path.set(v.clone()))
   number_field().label(copy::LB_INTERVAL).hint(copy::LB_INTERVAL_HINT).value(props.interval).range(NumberRange::new(1.0, 300.0, 1.0)).units(split(copy::LB_UNITS)).variant(NumberFieldVariant::Unit).size(Size::Small).on_change(move |v: &f64| every.set(*v))
 '''
-probe = 'scroll().h(px(1600.0)).child(load_balancer_config().targets(vec!["10.0.0.4:80".into(), "10.0.0.5:80".into()]).path("/health").interval(10.0).on_save(move |e: &ely_devtools::LoadBalancerConfigEvent| { let ely_devtools::LoadBalancerConfigEvent::Save(m, t, p, i) = e; said.set(format!("save {m} {} {p} {i}", t.len()).into()) }))'
+probe = 'scroll().h(px(1600.0)).child(load_balancer_config().targets(vec!["10.0.0.4:80".into(), "10.0.0.5:80".into()]).path("/health").interval(10.0).on_save(move |e: &ely_nsh_devtools::LoadBalancerConfigEvent| { let ely_nsh_devtools::LoadBalancerConfigEvent::Save(m, t, p, i) = e; said.set(format!("save {m} {} {p} {i}", t.len()).into()) }))'
 checks = ["press text:@^LB_METHODS#1", "press text:@^LB_SAVE", "shows text:said:save 1 2 /health 10"]
 demo = '''
 <LoadBalancerConfig targets={sample.lb_targets} path={sample.health_path} interval={15} />
@@ -649,7 +649,7 @@ stack().variant(StackVariant::Column)
     radio_group().label(copy::FW_ACTION).items(split(copy::FW_VERDICTS)).value(Prop::bind(move || verdict.get())).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| verdict.set(*i))
     button().label(copy::FW_ADD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FirewallRulesEvent::Add(way.get(), port.get(), source.get(), verdict.get())))
 '''
-probe = 'scroll().h(px(1600.0)).child(firewall_rules().directions(vec![0, 1]).ports(vec!["443".into(), "53".into()]).sources(vec!["0.0.0.0/0".into(), "192.168.0.0/16".into()]).actions(vec![0, 1]).on_add(move |e: &ely_devtools::FirewallRulesEvent| { if let ely_devtools::FirewallRulesEvent::Add(w, p, s, a) = e { said.set(format!("add {w} {} {} {a}", p.len(), s.len()).into()) } }))'
+probe = 'scroll().h(px(1600.0)).child(firewall_rules().directions(vec![0, 1]).ports(vec!["443".into(), "53".into()]).sources(vec!["0.0.0.0/0".into(), "192.168.0.0/16".into()]).actions(vec![0, 1]).on_add(move |e: &ely_nsh_devtools::FirewallRulesEvent| { if let ely_nsh_devtools::FirewallRulesEvent::Add(w, p, s, a) = e { said.set(format!("add {w} {} {} {a}", p.len(), s.len()).into()) } }))'
 checks = ["hides text:192.168.0.0/16", "press text:@^FW_WAYS#1", "shows text:192.168.0.0/16", "press text:@^FW_ADD", "shows text:said:add 1 0 0 0"]
 demo = '''
 <FirewallRules directions={sample.fw_directions} ports={sample.fw_ports} sources={sample.fw_sources} actions={sample.fw_actions} />

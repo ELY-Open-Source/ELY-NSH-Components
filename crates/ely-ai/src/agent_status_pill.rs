@@ -1,6 +1,6 @@
-//! 2560 AgentStatusPill: an agent's state at a glance: a dot for idle, running, waiting or failed, and a key that shows what it is doing. (compose 1f3dca38)
+//! 2560 AgentStatusPill: an agent's state at a glance: a dot for idle, running, waiting or failed, and a key that shows what it is doing. (compose 56501100)
 
-use ely_base::{Size, StackVariant, StatusDotVariant, TooltipVariant, stack, status_dot, tooltip};
+use ely_nsh_base::{Size, StackVariant, StatusDotVariant, TooltipVariant, stack, status_dot, tooltip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn AgentStatusPill(props: AgentStatusPillProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let word = move || split(copy::AS_STATES()).get(props.state.get() as usize).cloned().unwrap_or_default();
             stack().variant(StackVariant::Row)
                 .child(

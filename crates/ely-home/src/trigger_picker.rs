@@ -1,6 +1,6 @@
 //! 1578 TriggerPicker: what starts an automation: time, the sun, where people are, a device or a sensor, each with a line on it, and a key to go on. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, RadioGroupVariant, Size, StackVariant, button, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, RadioGroupVariant, Size, StackVariant, button, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn TriggerPicker(props: TriggerPickerProps, cx: Scope<TriggerPickerEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::TP_LABEL()).items(split(copy::TP_KINDS())).hints(split(copy::TP_HINTS())).value(props.value)

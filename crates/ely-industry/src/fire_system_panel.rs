@@ -1,6 +1,6 @@
 //! 2277 FireSystemPanel: the fire alarm panel: the latest events on its display, each zone lit when in fire, and the panel keys to silence, reset or evacuate. (compose 0b56c0d9)
 
-use ely_base::{LcdReadoutVariant, LedIndicatorVariant, Size, StackVariant, button_group, lcd_readout, led_indicator, stack};
+use ely_nsh_base::{LcdReadoutVariant, LedIndicatorVariant, Size, StackVariant, button_group, lcd_readout, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn FireSystemPanel(props: FireSystemPanelProps, cx: Scope<FireSystemPanelEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     lcd_readout().label(copy::FS_DISPLAY()).lines(props.events).labels(split(copy::FS_WORDS()))

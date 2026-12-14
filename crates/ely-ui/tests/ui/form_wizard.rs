@@ -1,6 +1,6 @@
 //! 0125 FormWizard: next walks the steps, back returns, the last step's key finishes.
 
-use ely_base::form_wizard;
+use ely_nsh_base::form_wizard;
 use nsh_core::prelude::*;
 
 use crate::start;

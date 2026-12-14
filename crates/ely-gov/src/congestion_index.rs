@@ -1,6 +1,6 @@
 //! 2473 CongestionIndex: the city congestion index: the index now with its change and trace, its level as a badge, and today against a usual day by hour. (compose 13cd6e1b)
 
-use ely_base::{BadgeVariant, StackVariant, StatCardVariant, badge, line_chart, stack, stat_card};
+use ely_nsh_base::{BadgeVariant, StackVariant, StatCardVariant, badge, line_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,8 +44,8 @@ pub fn CongestionIndex(props: CongestionIndexProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let level = move || { let v = props.index.get(); if v < 3.0 { 0 } else if v < 5.0 { 1 } else if v < 7.0 { 2 } else { 3 } };
             stack().variant(StackVariant::Column)
                 .child(

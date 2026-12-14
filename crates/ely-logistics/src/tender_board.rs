@@ -1,6 +1,6 @@
 //! 0769 TenderBoard: loads tendered to carriers in a table; the picked tender's time to answer counting down, accepted or declined from a key pair. (compose ad5a89da)
 
-use ely_base::{CountdownVariant, DataTableVariant, Size, StackVariant, button_group, countdown, data_table, stack};
+use ely_nsh_base::{CountdownVariant, DataTableVariant, Size, StackVariant, button_group, countdown, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn TenderBoard(props: TenderBoardProps, cx: Scope<TenderBoardEvent>) -> impl
         copy::track();
         untracked(|| {
             let pick = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     data_table().label(copy::TB_LABEL()).columns(split(copy::TB_COLUMNS())).rows(props.rows).empty(copy::TB_EMPTY()).variant(DataTableVariant::Striped).size(Size::Small)

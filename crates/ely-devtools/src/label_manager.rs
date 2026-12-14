@@ -1,6 +1,6 @@
-//! 1174 LabelManager: a repository's labels: the labels as chips with remove keys, a field to add one, the swatch it will wear, and a line on how labels are used. (compose e899d93e)
+//! 1174 LabelManager: a repository's labels: the labels as chips with remove keys, a field to add one, the swatch it will wear, and a line on how labels are used. (compose 849b3d11)
 
-use ely_base::{ColorSwatchPickerVariant, Size, StackVariant, TagInputVariant, TextVariant, color_swatch_picker, stack, tag_input, text};
+use ely_nsh_base::{ColorSwatchPickerVariant, Size, StackVariant, TagInputVariant, TextVariant, color_swatch_picker, stack, tag_input, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn LabelManager(props: LabelManagerProps, cx: Scope<LabelManagerEvent>) -> i
         copy::track();
         untracked(|| {
             let color = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     tag_input().label(copy::LM_LABEL()).tags(props.names).add(copy::LM_ADD()).placeholder(copy::LM_HINT()).remove(copy::LM_REMOVE()).size(Size::Small)

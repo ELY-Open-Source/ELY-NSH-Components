@@ -1,6 +1,6 @@
-//! 1188 EnvironmentCards: each environment as a card: the version it runs and when it changed, a health lamp, its response times as a trace, and a key to deploy to it. (compose e899d93e)
+//! 1188 EnvironmentCards: each environment as a card: the version it runs and when it changed, a health lamp, its response times as a trace, and a key to deploy to it. (compose 849b3d11)
 
-use ely_base::{CardVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, card, heading, sparkline, stack, status_dot};
+use ely_nsh_base::{CardVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, card, heading, sparkline, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -60,7 +60,7 @@ pub fn EnvironmentCards(props: EnvironmentCardsProps, cx: Scope<EnvironmentCards
                     .meta(props.times.with(|t| t.get(i).cloned().unwrap_or_default()))
                     .variant(match props.variant.get() { EnvironmentCardsVariant::Outline => CardVariant::Outline, EnvironmentCardsVariant::Ink => CardVariant::Ink, EnvironmentCardsVariant::Rail => CardVariant::Rail })
                     .on_action(move || cx.emit(EnvironmentCardsEvent::Deploy(i as u32)))
-                    .child(status_dot().label(SharedString::from(ely_base::copy::parts(copy::EC_HEALTH()).into_iter().nth(h as usize).unwrap_or_default())).size(Size::Small)
+                    .child(status_dot().label(SharedString::from(ely_nsh_base::copy::parts(copy::EC_HEALTH()).into_iter().nth(h as usize).unwrap_or_default())).size(Size::Small)
                         .variant(match h { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Busy }))
                     .child(sparkline().label(copy::EC_LATENCY()).unit(copy::EC_UNIT()).values(props.latency.with(|l| l.get(i).cloned().unwrap_or_default())).size(Size::Small)) })).into_element());
             stack().variant(StackVariant::Column)

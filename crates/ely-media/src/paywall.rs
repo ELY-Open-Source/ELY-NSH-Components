@@ -1,6 +1,6 @@
 //! 1971 Paywall: where a story stops for readers without a plan: the free stories left this month, what a plan gives, the subscribe key and a sign-in link. (compose 91068e5b)
 
-use ely_base::{DescriptionListVariant, EmptyStateVariant, LinkVariant, StackVariant, description_list, empty_state, link, stack};
+use ely_nsh_base::{DescriptionListVariant, EmptyStateVariant, LinkVariant, StackVariant, description_list, empty_state, link, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

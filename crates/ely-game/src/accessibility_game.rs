@@ -1,6 +1,6 @@
 //! 2101 AccessibilityGame: play your way: a colour filter, aim assist strength, game speed, and the helps to turn on, such as holding instead of mashing and less camera shake. (compose d6285785)
 
-use ely_base::{CheckboxGroupVariant, NumberRange, RadioGroupVariant, Size, SliderVariant, checkbox_group, form, radio_group, slider};
+use ely_nsh_base::{CheckboxGroupVariant, NumberRange, RadioGroupVariant, Size, SliderVariant, checkbox_group, form, radio_group, slider};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn AccessibilityGame(props: AccessibilityGameProps, cx: Scope<AccessibilityG
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::AG_TITLE())
                 .child(
                     radio_group().label(copy::AG_FILTER()).items(split(copy::AG_FILTERS())).value(props.filter).size(Size::Small)

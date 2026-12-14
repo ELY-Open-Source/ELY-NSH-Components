@@ -1,6 +1,6 @@
 //! 1782 DamageReport: reporting damage: the parts hit as chips, how bad it is, photos attached, a line on what happened, and a key to send. (compose f117ead0)
 
-use ely_base::{AttachmentBarVariant, ChipSelectVariant, FormVariant, SegmentedControlVariant, TextAreaVariant, attachment_bar, chip_select, form, segmented_control, text_area};
+use ely_nsh_base::{AttachmentBarVariant, ChipSelectVariant, FormVariant, SegmentedControlVariant, TextAreaVariant, attachment_bar, chip_select, form, segmented_control, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn DamageReport(props: DamageReportProps, cx: Scope<DamageReportEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let hit = signal(props.parts.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
             effect(move || hit.set(props.parts.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
             form().title(copy::DR_TITLE()).submit(copy::DR_SEND()).loading(props.loading).variant(FormVariant::Sheet)
@@ -65,7 +65,7 @@ pub fn DamageReport(props: DamageReportProps, cx: Scope<DamageReportEvent>) -> i
                     segmented_control().label(copy::DR_SEVERITY()).items(split(copy::DR_LEVELS())).value(0u32).variant(SegmentedControlVariant::Solid)
                 )
                 .child(
-                    attachment_bar().label(copy::DR_PHOTOS()).files(props.files).sizes(props.sizes).max(4u32).labels(ely_base::copy::parts_n(copy::DR_ATTACH(), 5).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(AttachmentBarVariant::Rail)
+                    attachment_bar().label(copy::DR_PHOTOS()).files(props.files).sizes(props.sizes).max(4u32).labels(ely_nsh_base::copy::parts_n(copy::DR_ATTACH(), 5).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(AttachmentBarVariant::Rail)
                         .on_add(move || cx.emit(DamageReportEvent::Attach))
                 )
                 .child(

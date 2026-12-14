@@ -1,6 +1,6 @@
 //! 1310 ChannelEq: generated from compose; renders and answers its checks.
 
-use ely_audio::{channel_eq};
+use ely_nsh_audio::{channel_eq};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(channel_eq().bands(vec!["Low".into(), "Mid".into(), "High mid".into(), "High".into()]).values(vec![0.1, 0.0, 0.4, 0.2, 0.6, -0.1, 0.9, 0.3]).spectrum(vec![0.5, 0.6, 0.4]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(channel_eq().bands(vec!["Low".into(), "Mid".into(), "High mid".into(), "High".into()]).values(vec![0.1, 0.0, 0.4, 0.2, 0.6, -0.1, 0.9, 0.3]).spectrum(vec![0.5, 0.6, 0.4]))))
 }

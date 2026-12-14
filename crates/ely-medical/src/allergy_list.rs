@@ -1,6 +1,6 @@
 //! 0824 AllergyList: what a patient reacts to: each allergen with its reaction and a severity word, a warning while any is severe, and a key to add one. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, CalloutVariant, ListVariant, StackVariant, button, callout, list, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, ListVariant, StackVariant, button, callout, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn AllergyList(props: AllergyListProps, cx: Scope<AllergyListEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let severe = move || props.severities.with(|s| s.iter().any(|x| *x >= 2));
             let notes = move || { let words = split(copy::AL_LEVELS()); props.reactions.with(|r| props.severities.with(|s| r.iter().enumerate().map(|(i, x)| SharedString::from(format!("{} · {}", words[s.get(i).copied().unwrap_or(0).min(2) as usize], x))).collect::<Vec<_>>())) };
             let warn = dynamic(move || if severe() { callout().title(copy::AL_SEVERE()).body(copy::AL_SEVERE_BODY()).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });

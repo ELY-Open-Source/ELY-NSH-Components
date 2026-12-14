@@ -1,6 +1,6 @@
 //! 2398 MudLog: the mud log: total gas down the hole, and each depth interval with its rock, gas and shows, to open. (compose df1b3680)
 
-use ely_base::{DataTableVariant, Size, SparklineVariant, StackVariant, data_table, sparkline, stack};
+use ely_nsh_base::{DataTableVariant, Size, SparklineVariant, StackVariant, data_table, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MudLog(props: MudLogProps, cx: Scope<MudLogEvent>) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     sparkline().label(copy::ML_GAS()).values(props.gas).unit(copy::ML_UNITS()).variant(SparklineVariant::Line).size(Size::Large)

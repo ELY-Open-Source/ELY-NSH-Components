@@ -1,6 +1,6 @@
 //! 0768 CarrierSelector: generated from compose; renders and answers its checks.
 
-use ely_logistics::{carrier_selector};
+use ely_nsh_logistics::{carrier_selector};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(carrier_selector().carriers(vec!["NORDPOST".into(), "FJORDEX".into()]).scores(vec![4, 3]).on_book(move |i: &u32| said.set(format!("book {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(carrier_selector().carriers(vec!["NORDPOST".into(), "FJORDEX".into()]).scores(vec![4, 3]).on_book(move |i: &u32| said.set(format!("book {i}").into()))))
 }

@@ -1,6 +1,6 @@
 //! 0878 TrendLabChart: lab results over time as lines, one per test, shown over three months, a year or all, with the unit on the axis. (compose 3d84b62d)
 
-use ely_base::{LineChartVariant, Size, StackVariant, line_chart, segmented_control, stack};
+use ely_nsh_base::{LineChartVariant, Size, StackVariant, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn TrendLabChart(props: TrendLabChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal(2u32);
             let from = move || { let n = props.dates.with(|d| d.len()); n.saturating_sub(match span.get() { 0 => 3, 1 => 12, _ => n }) };
             stack().variant(StackVariant::Column)

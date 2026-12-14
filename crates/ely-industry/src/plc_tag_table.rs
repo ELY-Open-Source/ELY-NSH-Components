@@ -1,6 +1,6 @@
 //! 2198 PlcTagTable: PLC tags to read and write: a search over them, and each tag's address, value and quality in a table whose values can be written. (compose 0b56c0d9)
 
-use ely_base::{EditableTableEvent, EditableTableVariant, Size, StackVariant, editable_table, search_field, stack};
+use ely_nsh_base::{EditableTableEvent, EditableTableVariant, Size, StackVariant, editable_table, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn PlcTagTable(props: PlcTagTableProps, cx: Scope<PlcTagTableEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     search_field().label(copy::PT_SEARCH()).placeholder(copy::PT_HINT()).clear(copy::PT_CLEAR()).size(Size::Small).on_submit(move |v: &String| cx.emit(PlcTagTableEvent::Search(v.clone())))

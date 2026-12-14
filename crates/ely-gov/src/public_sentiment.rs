@@ -1,6 +1,6 @@
 //! 2450 PublicSentiment: public sentiment on city matters: the mood over the last days, today's share of each mood, and the latest posts. (compose 13cd6e1b)
 
-use ely_base::{FeedVariant, LineChartVariant, PieChartVariant, StackVariant, feed, line_chart, pie_chart, stack};
+use ely_nsh_base::{FeedVariant, LineChartVariant, PieChartVariant, StackVariant, feed, line_chart, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn PublicSentiment(props: PublicSentimentProps, cx: Scope<PublicSentimentEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let today = move || props.moods.with(|m| m.iter().map(|s| s.last().copied().unwrap_or(0.0)).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

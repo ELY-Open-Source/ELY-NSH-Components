@@ -1,6 +1,6 @@
-//! 1341 PitchShift: moving a sound up or down in pitch: semitones and cents on a double knob, the shift as a big figure, and keeping the voice's formants. (compose b2360637)
+//! 1341 PitchShift: moving a sound up or down in pitch: semitones and cents on a double knob, the shift as a big figure, and keeping the voice's formants. (compose 39f40aa2)
 
-use ely_base::{DualKnobEvent, SegmentDisplayVariant, Size, StackVariant, dual_knob, segment_display, stack, switch};
+use ely_nsh_base::{DualKnobEvent, SegmentDisplayVariant, Size, StackVariant, dual_knob, segment_display, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PitchShift(props: PitchShiftProps, cx: Scope<PitchShiftEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shift = signal((props.semitones.get_untracked(), props.cents.get_untracked()));
             let figure = move || { let (s, c) = shift.get(); SharedString::from(format!("{:.0}.{:02.0}", s, c.abs())) };
             stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 0844 WaitTimeIndicator: how long the wait is: a meter of the expected minutes, how many are ahead, and how long ago the estimate was made. (compose 3d84b62d)
 
-use ely_base::{GaugeChartVariant, RelativeTimeVariant, Size, StackVariant, gauge_chart, number_display, relative_time, stack};
+use ely_nsh_base::{GaugeChartVariant, RelativeTimeVariant, Size, StackVariant, gauge_chart, number_display, relative_time, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn WaitTimeIndicator(props: WaitTimeIndicatorProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     gauge_chart().label(copy::WT_WAIT()).value(props.minutes).max(120.0).unit(copy::WT_MIN()).marks(split(copy::WT_MARKS())).size(props.size)

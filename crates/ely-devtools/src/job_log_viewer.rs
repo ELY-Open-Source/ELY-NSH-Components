@@ -1,6 +1,6 @@
-//! 1180 JobLogViewer: one job's log: its steps down the side with their state, and the chosen step's output filtered by level and kept at the newest line. (compose e899d93e)
+//! 1180 JobLogViewer: one job's log: its steps down the side with their state, and the chosen step's output filtered by level and kept at the newest line. (compose 849b3d11)
 
-use ely_base::{ListVariant, LogViewerVariant, Size, StackVariant, list, log_viewer, stack};
+use ely_nsh_base::{ListVariant, LogViewerVariant, Size, StackVariant, list, log_viewer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,11 +47,11 @@ pub fn JobLogViewer(props: JobLogViewerProps, cx: Scope<JobLogViewerEvent>) -> i
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     list().label(copy::JL_STEPS()).items(props.steps).empty(copy::JL_NONE()).variant(ListVariant::Index).size(Size::Small)
-                        .descriptions(Prop::bind(move || props.states.with(|s| s.iter().map(|x| SharedString::from(ely_base::copy::parts(copy::JL_STATES()).into_iter().nth((*x).min(3) as usize).unwrap_or_default())).collect::<Vec<_>>())))
+                        .descriptions(Prop::bind(move || props.states.with(|s| s.iter().map(|x| SharedString::from(ely_nsh_base::copy::parts(copy::JL_STATES()).into_iter().nth((*x).min(3) as usize).unwrap_or_default())).collect::<Vec<_>>())))
                         .on_select(move |i: &u32| { at.set(*i); cx.emit(JobLogViewerEvent::Step(*i)) })
                 )
                 .child(

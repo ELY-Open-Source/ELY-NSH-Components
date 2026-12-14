@@ -1,6 +1,6 @@
-//! 1214 ProfilerTimeline: frame by frame through a recording: each frame's time as a bar, a rail to step to a frame, that frame's script, layout and paint time, and how many frames ran over budget. (compose e899d93e)
+//! 1214 ProfilerTimeline: frame by frame through a recording: each frame's time as a bar, a rail to step to a frame, that frame's script, layout and paint time, and how many frames ran over budget. (compose 849b3d11)
 
-use ely_base::{BarChartVariant, DescriptionListVariant, ScrubberVariant, StackVariant, TextVariant, bar_chart, description_list, scrubber, stack, text};
+use ely_nsh_base::{BarChartVariant, DescriptionListVariant, ScrubberVariant, StackVariant, TextVariant, bar_chart, description_list, scrubber, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn ProfilerTimeline(props: ProfilerTimelineProps, cx: Scope<ProfilerTimeline
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let last = move || props.frames.with(|f| f.len().saturating_sub(1)) as f64;
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
-//! 0682 FlashDealStrip: today's deals run along a dot-matrix strip one after another, the time left beside it, a key opening the deal on show. (compose 797630f8)
+//! 0682 FlashDealStrip: today's deals run along a dot-matrix strip one after another, the time left beside it, a key opening the deal on show. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CountdownVariant, DotMatrixDisplayVariant, Size, StackVariant, button, countdown, dot_matrix_display, stack};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, DotMatrixDisplayVariant, Size, StackVariant, button, countdown, dot_matrix_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn FlashDealStrip(props: FlashDealStripProps, cx: Scope<FlashDealStripEvent>
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     dot_matrix_display().label(copy::FD_LABEL()).messages(props.deals).value(Prop::bind(move || at.get())).on_change(move |i: &u32| at.set(*i))

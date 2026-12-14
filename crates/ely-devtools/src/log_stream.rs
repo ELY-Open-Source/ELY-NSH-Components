@@ -1,6 +1,6 @@
-//! 1200 LogStream: logs as they arrive: a live lamp, a switch between services, a count of lines, and the stream filtered by level and pinned to the newest line. (compose e899d93e)
+//! 1200 LogStream: logs as they arrive: a live lamp, a switch between services, a count of lines, and the stream filtered by level and pinned to the newest line. (compose 849b3d11)
 
-use ely_base::{LedIndicatorVariant, LogViewerVariant, Size, StackVariant, TextVariant, led_indicator, log_viewer, segmented_control, stack, text};
+use ely_nsh_base::{LedIndicatorVariant, LogViewerVariant, Size, StackVariant, TextVariant, led_indicator, log_viewer, segmented_control, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn LogStream(props: LogStreamProps) -> impl IntoElement {
         copy::track();
         untracked(|| {
             let show = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.lines.with(|l| props.sources.with(|s| l.iter().enumerate().filter(|(i, _)| show.get() == 0 || s.get(*i).copied().unwrap_or(0) + 1 == show.get()).map(|(_, x)| x.clone()).collect::<Vec<_>>()));
             stack().variant(StackVariant::Column)
                 .child(

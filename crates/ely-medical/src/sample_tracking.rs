@@ -1,6 +1,6 @@
 //! 0891 SampleTracking: where a sample is: its accession, the stage from collected to resulted, and each scan on a rail with time and place. (compose 3d84b62d)
 
-use ely_base::{PanelVariant, StepIndicatorVariant, TimelineVariant, panel, step_indicator, timeline};
+use ely_nsh_base::{PanelVariant, StepIndicatorVariant, TimelineVariant, panel, step_indicator, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn SampleTracking(props: SampleTrackingProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.accession).variant(PanelVariant::Ruled)
                 .child(
                     step_indicator().items(split(copy::ST_STAGES())).value(props.stage).step_label(copy::ST_STEP()).complete(copy::ST_DONE()).current(copy::ST_NOW()).upcoming(copy::ST_NEXT())

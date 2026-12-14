@@ -1,6 +1,6 @@
-//! 0533 PaymentMethodList: the saved ways to pay: one marked default, one removed after a confirm, a new one added. (compose 49b3b462)
+//! 0533 PaymentMethodList: the saved ways to pay: one marked default, one removed after a confirm, a new one added. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, InlineConfirmVariant, ListBoxVariant, SelectItem, Size, StackVariant, button, inline_confirm, list_box, stack};
+use ely_nsh_base::{ButtonVariant, InlineConfirmVariant, ListBoxVariant, SelectItem, Size, StackVariant, button, inline_confirm, list_box, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 1463 ReviewPlayer: the review cut playing with captions, and the speed to watch it at. (compose dd463052)
 
-use ely_base::{PlaybackSpeedVariant, Size, StackVariant, VideoPlayerVariant, playback_speed, stack, video_player};
+use ely_nsh_base::{PlaybackSpeedVariant, Size, StackVariant, VideoPlayerVariant, playback_speed, stack, video_player};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn ReviewPlayer(props: ReviewPlayerProps, cx: Scope<ReviewPlayerEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     video_player().src(props.src).title(props.title).poster(props.poster).labels(split(copy::RP_WORDS())).cues(props.cues).times(props.times)

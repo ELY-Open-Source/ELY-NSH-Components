@@ -1,6 +1,6 @@
 //! 0259 EmojiPicker: a query narrows the grid, return chooses the lit emoji and RECENT appears; no match says so.
 
-use ely_base::emoji_picker;
+use ely_nsh_base::emoji_picker;
 use nsh_core::prelude::*;
 
 use crate::start;

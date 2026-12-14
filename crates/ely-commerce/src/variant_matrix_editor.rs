@@ -1,6 +1,6 @@
-//! 0688 VariantMatrixEditor: every colour and size pair of a product as rows of an editable sheet, its SKU, price and stock typed in place. (compose 797630f8)
+//! 0688 VariantMatrixEditor: every colour and size pair of a product as rows of an editable sheet, its SKU, price and stock typed in place. (compose bb3b4726)
 
-use ely_base::{EditableTableEvent, EditableTableVariant, editable_table};
+use ely_nsh_base::{EditableTableEvent, EditableTableVariant, editable_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn VariantMatrixEditor(props: VariantMatrixEditorProps, cx: Scope<VariantMat
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || { let (colors, sizes, cells) = (props.colors.get(), props.sizes.get(), props.cells.get());
                 colors.iter().flat_map(|c| sizes.iter().map(move |s| (c.clone(), s.clone()))).enumerate()
                     .map(|(i, (c, s))| std::iter::once(SharedString::from(copy::VM_PAIR().replace("{color}", &c).replace("{size}", &s))).chain(cells.get(i).cloned().unwrap_or_else(|| vec![SharedString::default(); 3])).collect::<Vec<_>>())

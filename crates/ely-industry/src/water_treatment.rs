@@ -1,6 +1,6 @@
 //! 2284 WaterTreatment: the water treatment train: the stage the water is at, the readings for pH, turbidity and chlorine, and turbidity over the shift. (compose 0b56c0d9)
 
-use ely_base::{DescriptionListVariant, LineChartVariant, StackVariant, StepIndicatorVariant, description_list, line_chart, stack, step_indicator};
+use ely_nsh_base::{DescriptionListVariant, LineChartVariant, StackVariant, StepIndicatorVariant, description_list, line_chart, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn WaterTreatment(props: WaterTreatmentProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     step_indicator().items(split(copy::WR_STAGES())).value(props.stage).step_label(copy::WR_STEP()).complete(copy::WR_DONE()).current(copy::WR_NOW()).upcoming(copy::WR_NEXT())

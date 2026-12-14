@@ -1,6 +1,6 @@
-//! 1274 TrackHeader: the head of a track: a lamp lit while it plays, its mute, solo and record keys, and a volume knob. (compose b2360637)
+//! 1274 TrackHeader: the head of a track: a lamp lit while it plays, its mute, solo and record keys, and a volume knob. (compose 39f40aa2)
 
-use ely_base::{LedIndicatorVariant, Size, StackVariant, ToggleButtonVariant, knob, led_indicator, stack, toggle_button};
+use ely_nsh_base::{LedIndicatorVariant, Size, StackVariant, ToggleButtonVariant, knob, led_indicator, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TrackHeader(props: TrackHeaderProps, cx: Scope<TrackHeaderEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let keys = dynamic(move || stack().variant(StackVariant::Row).children(ely_base::copy::parts(copy::TH_KEYS()).into_iter().enumerate().map(move |(i, k)| { let i = i as u32;
+            let keys = dynamic(move || stack().variant(StackVariant::Row).children(ely_nsh_base::copy::parts(copy::TH_KEYS()).into_iter().enumerate().map(move |(i, k)| { let i = i as u32;
                 toggle_button().label(k).pressed(props.held.with(|h| h.contains(&i))).size(Size::Small)
                     .variant(if i == 2 { ToggleButtonVariant::Accent } else { match props.variant.get() { TrackHeaderVariant::Ink => ToggleButtonVariant::Ink, TrackHeaderVariant::Accent => ToggleButtonVariant::Accent } })
                     .on_change(move |v: &bool| cx.emit(TrackHeaderEvent::Key(i, *v))) })).into_element());

@@ -1,6 +1,6 @@
 //! 0751 StockAgingChart: how long stock has sat: each warehouse's units split into age bands as bars, with the units past ninety days as a number. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, Size, StackVariant, bar_chart, number_display, stack};
+use ely_nsh_base::{BarChartVariant, Size, StackVariant, bar_chart, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn StockAgingChart(props: StockAgingChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let old = move || props.bands.with(|b| b.last().map(|r| r.iter().sum::<f64>()).unwrap_or_default());
             stack().variant(StackVariant::Column)
                 .child(

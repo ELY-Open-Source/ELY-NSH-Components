@@ -1,6 +1,6 @@
 //! 0472 NotificationPreferences: generated from compose; renders and answers its checks.
 
-use ely_finance::{notification_preferences};
+use ely_nsh_finance::{notification_preferences};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(notification_preferences().values(vec![vec![0]]).on_change(move |e: &ely_finance::NotificationPreferencesEvent| { let ely_finance::NotificationPreferencesEvent::Change(a, b, c) = e; said.set(format!("pref {a} {b} {c}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(notification_preferences().values(vec![vec![0]]).on_change(move |e: &ely_nsh_finance::NotificationPreferencesEvent| { let ely_nsh_finance::NotificationPreferencesEvent::Change(a, b, c) = e; said.set(format!("pref {a} {b} {c}").into()) })))
 }
 
 #[test]
@@ -23,17 +23,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(notification_preferences().values(vec![vec![0]]).on_change(move |e: &ely_finance::NotificationPreferencesEvent| { let ely_finance::NotificationPreferencesEvent::Change(a, b, c) = e; said.set(format!("pref {a} {b} {c}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(notification_preferences().values(vec![vec![0]]).on_change(move |e: &ely_nsh_finance::NotificationPreferencesEvent| { let ely_nsh_finance::NotificationPreferencesEvent::Change(a, b, c) = e; said.set(format!("pref {a} {b} {c}").into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(notification_preferences().values(vec![vec![0]]).on_change(move |e: &ely_finance::NotificationPreferencesEvent| { let ely_finance::NotificationPreferencesEvent::Change(a, b, c) = e; said.set(format!("pref {a} {b} {c}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(notification_preferences().values(vec![vec![0]]).on_change(move |e: &ely_nsh_finance::NotificationPreferencesEvent| { let ely_nsh_finance::NotificationPreferencesEvent::Change(a, b, c) = e; said.set(format!("pref {a} {b} {c}").into()) })))
 }
 
 #[test]

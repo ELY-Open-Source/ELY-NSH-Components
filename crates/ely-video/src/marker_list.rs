@@ -1,6 +1,6 @@
 //! 1398 MarkerList: the edit's markers as a table of timecode, name and note, with the color for a new marker. (compose dd463052)
 
-use ely_base::{DataTableVariant, Size, StackVariant, color_swatch_picker, data_table, stack};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, color_swatch_picker, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MarkerList(props: MarkerListProps, cx: Scope<MarkerListEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     data_table().label(copy::ML_TABLE()).columns(split(copy::ML_COLUMNS())).rows(props.markers).empty(copy::ML_EMPTY()).sort(copy::ML_SORT()).size(Size::Small)

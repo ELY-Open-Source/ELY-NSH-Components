@@ -1,6 +1,6 @@
 //! 2337 BmsOverview: the battery management system at a glance: the state of charge, the pack's voltage, current, power and hottest cell, and the active warnings. (compose df1b3680)
 
-use ely_base::{BatteryGaugeVariant, KpiStripVariant, ListVariant, PanelVariant, Size, battery_gauge, kpi_strip, list, panel};
+use ely_nsh_base::{BatteryGaugeVariant, KpiStripVariant, ListVariant, PanelVariant, Size, battery_gauge, kpi_strip, list, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn BmsOverview(props: BmsOverviewProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::BO_TITLE()).meta(copy::BO_META()).variant(PanelVariant::Ruled)
                 .child(
                     battery_gauge().label(copy::BO_SOC()).value(props.soc).charging(props.charging).labels(split(copy::BO_GAUGE()))

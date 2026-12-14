@@ -1,6 +1,6 @@
 //! 1765 LastTrainWarning: the last train home: how long until it leaves, a warning to set off, and a link to the night bus. (compose f117ead0)
 
-use ely_base::{AlertVariant, CountdownVariant, LinkVariant, PanelVariant, alert, countdown, link, panel};
+use ely_nsh_base::{AlertVariant, CountdownVariant, LinkVariant, PanelVariant, alert, countdown, link, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn LastTrainWarning(props: LastTrainWarningProps, cx: Scope<LastTrainWarning
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::LT_TITLE()).meta(props.line).variant(PanelVariant::Ink)
                 .child(
                     countdown().label(copy::LT_LEAVES()).target(props.departs).units(split(copy::LT_UNITS())).done(copy::LT_GONE())

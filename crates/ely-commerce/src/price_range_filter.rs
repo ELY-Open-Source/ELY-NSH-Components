@@ -1,6 +1,6 @@
-//! 0612 PriceRangeFilter: a price range on a two-thumbed slider over the spread of prices, its ends typed in as amounts too, both kept in step. (compose 797630f8)
+//! 0612 PriceRangeFilter: a price range on a two-thumbed slider over the spread of prices, its ends typed in as amounts too, both kept in step. (compose bb3b4726)
 
-use ely_base::{BarChartVariant, NumberFieldVariant, NumberRange, PanelVariant, SliderVariant, StackVariant, bar_chart, number_field, panel, slider, stack};
+use ely_nsh_base::{BarChartVariant, NumberFieldVariant, NumberRange, PanelVariant, SliderVariant, StackVariant, bar_chart, number_field, panel, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn PriceRangeFilter(props: PriceRangeFilterProps, cx: Scope<PriceRangeFilter
             effect(move || range.set(props.value.get()));
             let end = move |i: usize| range.with(|r| r.get(i).copied().unwrap_or_default());
             let set = move |i: usize, x: f64| { range.update(|r| { r.resize(2, 0.0); r[i] = x; }); cx.emit(PriceRangeFilterEvent::Change(range.get())) };
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let bands = move || (0..props.spread.with(|s| s.len())).map(|i| SharedString::from((i + 1).to_string())).collect::<Vec<_>>();
             panel().title(copy::PR_TITLE()).variant(PanelVariant::Ruled)
                 .child(

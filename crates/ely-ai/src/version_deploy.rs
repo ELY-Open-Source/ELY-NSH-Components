@@ -1,6 +1,6 @@
-//! 2614 VersionDeploy: shipping a workflow version: the version to ship with its notes, where it has got from draft to production, and keys held down to deploy or press to roll back. (compose 1f3dca38)
+//! 2614 VersionDeploy: shipping a workflow version: the version to ship with its notes, where it has got from draft to production, and keys held down to deploy or press to roll back. (compose 56501100)
 
-use ely_base::{ButtonVariant, HoldButtonVariant, ListVariant, Size, StackVariant, StepIndicatorVariant, button, hold_button, list, stack, step_indicator};
+use ely_nsh_base::{ButtonVariant, HoldButtonVariant, ListVariant, Size, StackVariant, StepIndicatorVariant, button, hold_button, list, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn VersionDeploy(props: VersionDeployProps, cx: Scope<VersionDeployEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

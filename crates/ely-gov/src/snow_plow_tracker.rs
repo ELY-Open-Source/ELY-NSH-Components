@@ -1,6 +1,6 @@
 //! 2484 SnowPlowTracker: tracking the snow ploughs: when positions last came in, the ploughs plotted by what they are doing, and each plough's route and progress. (compose 13cd6e1b)
 
-use ely_base::{RelativeTimeVariant, ScatterChartVariant, Size, StackVariant, data_table, relative_time, scatter_chart, stack};
+use ely_nsh_base::{RelativeTimeVariant, ScatterChartVariant, Size, StackVariant, data_table, relative_time, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SnowPlowTracker(props: SnowPlowTrackerProps, cx: Scope<SnowPlowTrackerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let marks = move || props.points.with(|p| p.iter().map(|r| { let mut r = r.clone(); r.resize(3, 0.0); r.push(1.0); r }).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

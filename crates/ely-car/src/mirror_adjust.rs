@@ -1,6 +1,6 @@
-//! 1679 MirrorAdjust: the door mirrors: which mirror, a pad to aim it, and a switch to fold them in. (compose 4ee7e6ac)
+//! 1679 MirrorAdjust: the door mirrors: which mirror, a pad to aim it, and a switch to fold them in. (compose eaaaed5c)
 
-use ely_base::{Size, StackVariant, XYPadEvent, XYPadVariant, segmented_control, stack, switch, xy_pad};
+use ely_nsh_base::{Size, StackVariant, XYPadEvent, XYPadVariant, segmented_control, stack, switch, xy_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn MirrorAdjust(props: MirrorAdjustProps, cx: Scope<MirrorAdjustEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::MA_MIRROR()).items(split(copy::MA_SIDES())).value(props.side).size(Size::Small).on_change(move |i: &u32| cx.emit(MirrorAdjustEvent::Side(*i)))

@@ -1,6 +1,6 @@
-//! 1173 IssueDetail: one issue: its title and number with an open or closed badge, who it is assigned to, its labels and milestone, the report, the discussion, and a key to close or reopen it. (compose e899d93e)
+//! 1173 IssueDetail: one issue: its title and number with an open or closed badge, who it is assigned to, its labels and milestone, the report, the discussion, and a key to close or reopen it. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, ButtonVariant, CommentThreadVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, badge, button, comment_thread, description_list, heading, stack, text};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, CommentThreadVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, badge, button, comment_thread, description_list, heading, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -62,8 +62,8 @@ pub fn IssueDetail(props: IssueDetailProps, cx: Scope<IssueDetailEvent>) -> impl
         copy::track();
         untracked(|| {
             let shut = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let word = |s: SharedString, b: bool| ely_base::copy::part(s, b as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let word = |s: SharedString, b: bool| ely_nsh_base::copy::part(s, b as usize);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

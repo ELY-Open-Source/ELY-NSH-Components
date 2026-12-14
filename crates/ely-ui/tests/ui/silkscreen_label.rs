@@ -1,6 +1,6 @@
 //! 0358 SilkscreenLabel: the legend is read as text.
 
-use ely_base::{SilkscreenLabelVariant, silkscreen_label};
+use ely_nsh_base::{SilkscreenLabelVariant, silkscreen_label};
 use nsh_core::prelude::*;
 
 use crate::start;

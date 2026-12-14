@@ -1,6 +1,6 @@
 //! 2456 AlertBroadcast: issuing a public warning: the warning level, the areas it covers, the message, the channels to send on, and a confirm before sending. (compose 13cd6e1b)
 
-use ely_base::{ChipSelectVariant, FormVariant, InlineConfirmVariant, SegmentedControlVariant, checkbox_group, chip_select, form, inline_confirm, segmented_control, text_area};
+use ely_nsh_base::{ChipSelectVariant, FormVariant, InlineConfirmVariant, SegmentedControlVariant, checkbox_group, chip_select, form, inline_confirm, segmented_control, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn AlertBroadcast(props: AlertBroadcastProps, cx: Scope<AlertBroadcastEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let level = signal(0u32);
             let picked = signal(Vec::<SharedString>::new());
             let words = signal(SharedString::default());

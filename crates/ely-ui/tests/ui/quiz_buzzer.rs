@@ -1,6 +1,6 @@
 //! 0954 QuizBuzzer: generated from compose; renders and answers its checks.
 
-use ely_education::{quiz_buzzer};
+use ely_nsh_education::{quiz_buzzer};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(quiz_buzzer().question("Capital of Peru?").names(vec!["Lina".into()]).times(vec!["1.2 s".into()]).on_buzz(move || said.set("buzz".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(quiz_buzzer().question("Capital of Peru?").names(vec!["Lina".into()]).times(vec!["1.2 s".into()]).on_buzz(move || said.set("buzz".into()))))
 }

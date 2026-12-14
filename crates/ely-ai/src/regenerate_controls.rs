@@ -1,6 +1,6 @@
-//! 2537 RegenerateControls: the controls under a reply: which version of it you are on, a key to write it again or rewrite it shorter, longer or plainer, and a key to copy it. (compose 1f3dca38)
+//! 2537 RegenerateControls: the controls under a reply: which version of it you are on, a key to write it again or rewrite it shorter, longer or plainer, and a key to copy it. (compose 56501100)
 
-use ely_base::{CopyButtonVariant, PaginationVariant, Size, SplitButtonVariant, StackVariant, copy_button, pagination, split_button, stack};
+use ely_nsh_base::{CopyButtonVariant, PaginationVariant, Size, SplitButtonVariant, StackVariant, copy_button, pagination, split_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn RegenerateControls(props: RegenerateControlsProps, cx: Scope<RegenerateCo
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     pagination().page(props.version).total(props.versions).label(copy::RG_VERSIONS()).previous(copy::RG_PREVIOUS()).next(copy::RG_NEXT()).page_label(copy::RG_PAGE()).ellipsis(copy::RG_ELLIPSIS())

@@ -1,6 +1,6 @@
 //! 1426 MediaGrid: the clips as a grid of pictures with name and length; one is chosen at a time. (compose dd463052)
 
-use ely_base::{StackVariant, ThumbnailVariant, stack, thumbnail};
+use ely_nsh_base::{StackVariant, ThumbnailVariant, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 1822 LayerPicker: how the map looks: the base map as segments, and the layers over it as boxes with a line on each. (compose f117ead0)
 
-use ely_base::{CheckboxGroupVariant, SegmentedControlVariant, StackVariant, checkbox_group, segmented_control, stack};
+use ely_nsh_base::{CheckboxGroupVariant, SegmentedControlVariant, StackVariant, checkbox_group, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn LayerPicker(props: LayerPickerProps, cx: Scope<LayerPickerEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::LP_BASE()).items(split(copy::LP_BASES())).value(props.base).variant(SegmentedControlVariant::Solid)

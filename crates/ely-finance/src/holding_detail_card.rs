@@ -1,6 +1,6 @@
-//! 0404 HoldingDetailCard: one holding: its value and return on a stat card, the position's terms listed and close or add one press away. (compose 86876393)
+//! 0404 HoldingDetailCard: one holding: its value and return on a stat card, the position's terms listed and close or add one press away. (compose b5d59089)
 
-use ely_base::{ButtonVariant, CardVariant, DescriptionListVariant, StackVariant, button, card, description_list, stack, stat_card};
+use ely_nsh_base::{ButtonVariant, CardVariant, DescriptionListVariant, StackVariant, button, card, description_list, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn HoldingDetailCard(props: HoldingDetailCardProps, cx: Scope<HoldingDetailC
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.symbol).meta(copy::HD_TITLE())
                 .variant(Prop::bind(move || match props.variant.get() { HoldingDetailCardVariant::Outline => CardVariant::Outline, HoldingDetailCardVariant::Ink => CardVariant::Ink }))
                 .child(

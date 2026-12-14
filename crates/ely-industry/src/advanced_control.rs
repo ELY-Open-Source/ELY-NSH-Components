@@ -1,6 +1,6 @@
 //! 2291 AdvancedControl: the advanced controller: off, advisory or closed loop, and each controlled variable's value against its target, one picked to read out. (compose 0b56c0d9)
 
-use ely_base::{ParameterReadoutVariant, SegmentedControlVariant, StackVariant, parameter_readout, segmented_control, stack};
+use ely_nsh_base::{ParameterReadoutVariant, SegmentedControlVariant, StackVariant, parameter_readout, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn AdvancedControl(props: AdvancedControlProps, cx: Scope<AdvancedControlEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let focus = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

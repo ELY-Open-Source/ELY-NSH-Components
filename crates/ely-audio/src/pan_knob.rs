@@ -1,6 +1,6 @@
-//! 1294 PanKnob: where a sound sits left to right: the pan knob, the position as L, C or R with a number, and a key to center it. (compose b2360637)
+//! 1294 PanKnob: where a sound sits left to right: the pan knob, the position as L, C or R with a number, and a key to center it. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, KnobVariant, Size, StackVariant, button, knob, mono_readout, stack};
+use ely_nsh_base::{ButtonVariant, KnobVariant, Size, StackVariant, button, knob, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn PanKnob(props: PanKnobProps, cx: Scope<PanKnobEvent>) -> impl IntoElement
         untracked(|| {
             let pan = signal(props.value.get_untracked());
             effect(move || pan.set(props.value.get()));
-            let readout = move || { let p = (pan.get() * 100.0).round() as i32; let side = ely_base::copy::parts(copy::PK_SIDES()).into_iter().nth(if p < 0 { 0 } else if p == 0 { 1 } else { 2 }).unwrap_or_default(); SharedString::from(if p == 0 { side.to_string() } else { format!("{side}{}", p.abs()) }) };
+            let readout = move || { let p = (pan.get() * 100.0).round() as i32; let side = ely_nsh_base::copy::parts(copy::PK_SIDES()).into_iter().nth(if p < 0 { 0 } else if p == 0 { 1 } else { 2 }).unwrap_or_default(); SharedString::from(if p == 0 { side.to_string() } else { format!("{side}{}", p.abs()) }) };
             stack().variant(StackVariant::Column)
                 .child(
                     knob().label(props.name).value(Prop::bind(move || pan.get())).min(-1.0).max(1.0).step(0.01)

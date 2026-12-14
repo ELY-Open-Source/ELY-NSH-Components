@@ -1,6 +1,6 @@
 //! 0799 CostPerShipment: what a shipment costs: the average now and its change, and each month's cost split into linehaul, fuel, handling and accessorials as stacked bars. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, StackVariant, StatCardVariant, bar_chart, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, StackVariant, StatCardVariant, bar_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn CostPerShipment(props: CostPerShipmentProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::CP_AVERAGE()).value(props.average).delta(props.change).up(copy::CP_UP()).down(copy::CP_DOWN()).period(copy::CP_PERIOD()).variant(StatCardVariant::Plate)

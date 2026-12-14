@@ -1,6 +1,6 @@
 //! 0322 LedBar: the level reads as a percent.
 
-use ely_base::led_bar;
+use ely_nsh_base::led_bar;
 use nsh_core::prelude::*;
 
 use crate::start;

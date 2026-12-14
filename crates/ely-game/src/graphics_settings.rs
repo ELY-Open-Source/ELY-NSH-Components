@@ -1,6 +1,6 @@
 //! 2096 GraphicsSettings: graphics settings: a quality preset, render scale and field of view on sliders, the effects to turn on, a frame cap, and an apply key. (compose d6285785)
 
-use ely_base::{ButtonVariant, DropdownMenuVariant, NumberRange, SegmentedControlVariant, button, chip_select, dropdown_menu, form, segmented_control, slider};
+use ely_nsh_base::{ButtonVariant, DropdownMenuVariant, NumberRange, SegmentedControlVariant, button, chip_select, dropdown_menu, form, segmented_control, slider};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn GraphicsSettings(props: GraphicsSettingsProps, cx: Scope<GraphicsSettings
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::GS_TITLE())
                 .child(
                     segmented_control().label(copy::GS_PRESET()).items(split(copy::GS_PRESETS())).value(props.preset)

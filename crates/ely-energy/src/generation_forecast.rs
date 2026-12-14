@@ -1,6 +1,6 @@
 //! 2329 GenerationForecast: the generation forecast: the horizon to show, and the P90, P50 and P10 forecasts across it. (compose df1b3680)
 
-use ely_base::{LineChartVariant, PanelVariant, Size, line_chart, panel, segmented_control};
+use ely_nsh_base::{LineChartVariant, PanelVariant, Size, line_chart, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn GenerationForecast(props: GenerationForecastProps, cx: Scope<GenerationFo
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::GF_TITLE()).variant(PanelVariant::Inset)
                 .child(
                     line_chart().label(copy::GF_TITLE()).series(split(copy::GF_SERIES())).values(props.values).ticks(props.ticks).unit(copy::GF_MW())

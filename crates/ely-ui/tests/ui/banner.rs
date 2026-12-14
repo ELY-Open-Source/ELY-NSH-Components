@@ -1,6 +1,6 @@
 //! 0192 Banner: the action and close keys report.
 
-use ely_base::{banner};
+use ely_nsh_base::{banner};
 use nsh_core::prelude::*;
 
 use crate::start;

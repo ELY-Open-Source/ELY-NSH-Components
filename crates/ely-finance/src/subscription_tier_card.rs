@@ -1,6 +1,6 @@
-//! 0466 SubscriptionTierCard: market data plans: monthly or yearly billing, each tier with its price and what it includes, the chosen one subscribed. (compose 86876393)
+//! 0466 SubscriptionTierCard: market data plans: monthly or yearly billing, each tier with its price and what it includes, the chosen one subscribed. (compose b5d59089)
 
-use ely_base::{ButtonVariant, PanelVariant, RadioGroupVariant, Size, button, panel, radio_group, segmented_control};
+use ely_nsh_base::{ButtonVariant, PanelVariant, RadioGroupVariant, Size, button, panel, radio_group, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SubscriptionTierCard(props: SubscriptionTierCardProps, cx: Scope<Subscrip
             let billing = signal(0u32);
             let tier = signal(0u32);
             effect(move || tier.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::SU_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     segmented_control().label(copy::SU_BILLING()).items(split(copy::SU_BILLINGS())).value(Prop::bind(move || billing.get())).size(Size::Small).on_change(move |i: &u32| billing.set(*i))

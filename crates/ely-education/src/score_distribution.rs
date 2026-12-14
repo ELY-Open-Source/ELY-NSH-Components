@@ -1,6 +1,6 @@
-//! 1036 ScoreDistribution: how a test's scores spread: how many fell in each band as a histogram, the spread by class as box plots, and the mean, median and standard deviation. (compose 9e9aacf1)
+//! 1036 ScoreDistribution: how a test's scores spread: how many fell in each band as a histogram, the spread by class as box plots, and the mean, median and standard deviation. (compose 0ca0a536)
 
-use ely_base::{BarChartVariant, BoxPlotVariant, KpiStripVariant, StackVariant, bar_chart, box_plot, kpi_strip, stack};
+use ely_nsh_base::{BarChartVariant, BoxPlotVariant, KpiStripVariant, StackVariant, bar_chart, box_plot, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn ScoreDistribution(props: ScoreDistributionProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let stats = move || props.scores.with(|s| { let mut all: Vec<f64> = s.iter().flatten().copied().collect(); all.sort_by(f64::total_cmp);
                 let n = all.len().max(1) as f64; let mean = all.iter().sum::<f64>() / n; let mid = if all.is_empty() { 0.0 } else if all.len() % 2 == 1 { all[all.len() / 2] } else { (all[all.len() / 2 - 1] + all[all.len() / 2]) / 2.0 };
                 let sd = (all.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / n).sqrt();

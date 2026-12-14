@@ -1,6 +1,6 @@
-//! 1165 BranchSelector: the branch or tag in view: a key naming it that opens a pane with a switch between branches and tags, a find box over them, and a key to create a branch from what was typed. (compose e899d93e)
+//! 1165 BranchSelector: the branch or tag in view: a key naming it that opens a pane with a switch between branches and tags, a find box over them, and a key to create a branch from what was typed. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, PopoverVariant, SelectItem, Size, button, combobox, popover, segmented_control};
+use ely_nsh_base::{ButtonVariant, PopoverVariant, SelectItem, Size, button, combobox, popover, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn BranchSelector(props: BranchSelectorProps, cx: Scope<BranchSelectorEvent>
         untracked(|| {
             let kind = signal(0u32);
             let query = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let names = move || if kind.get() == 0 { props.branches.get() } else { props.tags.get() };
             popover().trigger(props.current).title(copy::BS_TITLE()).close(copy::BS_CLOSE())
                 .variant(Prop::bind(move || match props.variant.get() { BranchSelectorVariant::Card => PopoverVariant::Card, BranchSelectorVariant::Ink => PopoverVariant::Ink }))

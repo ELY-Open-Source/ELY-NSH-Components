@@ -1,6 +1,6 @@
-//! 0503 RequestMoneyCard: asking someone for money: their avatar on a card, the amount and what it is for, sent with the card's key. (compose 49b3b462)
+//! 0503 RequestMoneyCard: asking someone for money: their avatar on a card, the amount and what it is for, sent with the card's key. (compose 4b766c6f)
 
-use ely_base::{AvatarVariant, CardVariant, NumberFieldVariant, NumberRange, Size, TextAreaVariant, avatar, card, number_field, text_area};
+use ely_nsh_base::{AvatarVariant, CardVariant, NumberFieldVariant, NumberRange, Size, TextAreaVariant, avatar, card, number_field, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;

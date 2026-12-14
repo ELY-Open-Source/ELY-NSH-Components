@@ -1,6 +1,6 @@
 //! 2451 EmergencyCommand: the emergency command board: the incident and its response level, the headline figures, and the response tasks moved across a board. (compose 13cd6e1b)
 
-use ely_base::{KanbanEvent, KanbanVariant, KpiStripVariant, PanelVariant, kanban, kpi_strip, panel};
+use ely_nsh_base::{KanbanEvent, KanbanVariant, KpiStripVariant, PanelVariant, kanban, kpi_strip, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,8 +52,8 @@ pub fn EmergencyCommand(props: EmergencyCommandProps, cx: Scope<EmergencyCommand
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             panel().title(props.incident).meta(Prop::bind(move || nth(copy::EM_LEVELS(), props.level.get()))).variant(PanelVariant::Ink)
                 .child(
                     kpi_strip().label(copy::EM_FIGURES()).items(split(copy::EM_TERMS())).values(props.figures).variant(KpiStripVariant::Ink)

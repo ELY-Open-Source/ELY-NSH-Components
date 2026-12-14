@@ -1,6 +1,6 @@
 //! 1487 AudioMixerLive: the live sound: a meter per input over a fader per input and the program fader. (compose dd463052)
 
-use ely_base::{FaderBankEvent, FaderBankVariant, PeakMeterVariant, Size, StackVariant, fader_bank, peak_meter, stack};
+use ely_nsh_base::{FaderBankEvent, FaderBankVariant, PeakMeterVariant, Size, StackVariant, fader_bank, peak_meter, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn AudioMixerLive(props: AudioMixerLiveProps, cx: Scope<AudioMixerLiveEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     peak_meter().label(copy::AM_METERS()).channels(props.inputs).values(props.levels).labels(split(copy::AM_METER_WORDS())).variant(PeakMeterVariant::Zones).size(Size::Small)

@@ -1,6 +1,6 @@
 //! 0344 Oscilloscope: an image named by its label, drawn from its samples.
 
-use ely_base::oscilloscope;
+use ely_nsh_base::oscilloscope;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 2480 ViolationReview: reviewing a traffic violation: the evidence photos, the plate, offence, place and time, a reason when rejecting, and approve or reject keys. (compose 13cd6e1b)
 
-use ely_base::{DescriptionListVariant, ImageGalleryVariant, PanelVariant, Size, button_group, description_list, image_gallery, panel, radio_group};
+use ely_nsh_base::{DescriptionListVariant, ImageGalleryVariant, PanelVariant, Size, button_group, description_list, image_gallery, panel, radio_group};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ViolationReview(props: ViolationReviewProps, cx: Scope<ViolationReviewEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let reason = signal(0u32);
             panel().title(props.case).meta(copy::VV_META()).variant(PanelVariant::Ruled)
                 .child(

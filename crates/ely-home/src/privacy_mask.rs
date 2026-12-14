@@ -1,6 +1,6 @@
 //! 1553 PrivacyMask: a camera's privacy mask: the picture with and without the mask side by side under a divider, and a switch to turn the mask on. (compose 7fde77d6)
 
-use ely_base::{ImageCompareVariant, Size, StackVariant, image_compare, stack, switch};
+use ely_nsh_base::{ImageCompareVariant, Size, StackVariant, image_compare, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PrivacyMask(props: PrivacyMaskProps, cx: Scope<PrivacyMaskEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     image_compare().before(props.before).after(props.after).labels(split(copy::PM_WORDS())).value(0.5).ratio(1.333)

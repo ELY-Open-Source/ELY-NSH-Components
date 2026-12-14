@@ -1,6 +1,6 @@
 //! 1450 WhiteBalanceSelector: white balance: the presets as a column of modes, and the color temperature to drag. (compose dd463052)
 
-use ely_base::{ModeSelectorVariant, NumberRange, Size, StackVariant, mode_selector, scrubbable_number, stack};
+use ely_nsh_base::{ModeSelectorVariant, NumberRange, Size, StackVariant, mode_selector, scrubbable_number, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn WhiteBalanceSelector(props: WhiteBalanceSelectorProps, cx: Scope<WhiteBal
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     mode_selector().label(copy::WB_PRESETS()).modes(props.presets).value(props.value).labels(split(copy::WB_WORDS())).size(Size::Small)

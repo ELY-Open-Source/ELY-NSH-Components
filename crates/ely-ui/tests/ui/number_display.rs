@@ -1,6 +1,6 @@
 //! 0070 NumberDisplay: screen readers hear the formatted number; a new value reaches the label.
 
-use ely_base::{NumberDisplayVariant, number_display};
+use ely_nsh_base::{NumberDisplayVariant, number_display};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -10,7 +10,7 @@ fn Probe() -> impl IntoElement {
     let value = signal(-3.5);
     view()
         .child(number_display().value(value).decimals(1).label("bus").unit("dbfs").variant(NumberDisplayVariant::Delta))
-        .child(ely_base::button().label("raise").on_press(move || value.set(12.0)))
+        .child(ely_nsh_base::button().label("raise").on_press(move || value.set(12.0)))
 }
 
 #[test]

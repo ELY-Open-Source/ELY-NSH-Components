@@ -1,6 +1,6 @@
 //! 2450 PublicSentiment: generated from compose; renders and answers its checks.
 
-use ely_gov::{public_sentiment};
+use ely_nsh_gov::{public_sentiment};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(public_sentiment().moods(vec![vec![30.0], vec![50.0], vec![20.0]]).days(vec!["Mon".into()]).authors(vec!["@riverside".into()]).posts(vec!["New bus lane works well".into()]).times(vec!["10:02".into()]).on_more(move || said.set("more".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(public_sentiment().moods(vec![vec![30.0], vec![50.0], vec![20.0]]).days(vec!["Mon".into()]).authors(vec!["@riverside".into()]).posts(vec!["New bus lane works well".into()]).times(vec!["10:02".into()]).on_more(move || said.set("more".into())))))
 }

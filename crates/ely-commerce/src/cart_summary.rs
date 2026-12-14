@@ -1,6 +1,6 @@
-//! 0630 CartSummary: what the cart comes to: subtotal, discount, shipping and tax as rows, the total large under them, a checkout key that works while it hands off. (compose 797630f8)
+//! 0630 CartSummary: what the cart comes to: subtotal, discount, shipping and tax as rows, the total large under them, a checkout key that works while it hands off. (compose bb3b4726)
 
-use ely_base::{DescriptionListVariant, DividerVariant, LoadingButtonVariant, PanelVariant, Size, description_list, divider, loading_button, number_display, panel};
+use ely_nsh_base::{DescriptionListVariant, DividerVariant, LoadingButtonVariant, PanelVariant, Size, description_list, divider, loading_button, number_display, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CartSummary(props: CartSummaryProps, cx: Scope<CartSummaryEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move |i: usize| props.amounts.with(|a| a.get(i).copied().unwrap_or_default());
             let total = move || at(0) - at(1) + at(2) + at(3);
             panel().title(copy::CS_TITLE()).variant(PanelVariant::Ruled)

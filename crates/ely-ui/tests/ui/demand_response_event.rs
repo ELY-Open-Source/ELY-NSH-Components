@@ -1,6 +1,6 @@
 //! 2314 DemandResponseEvent: generated from compose; renders and answers its checks.
 
-use ely_energy::{demand_response_event};
+use ely_nsh_energy::{demand_response_event};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_energy::copy::register();
-    ely_base::copy::set("energy", copy_overrides()).unwrap();
+    ely_nsh_energy::copy::register();
+    ely_nsh_base::copy::set("energy", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(demand_response_event().title("Peak shave").checked(true).on_join(move |b: &bool| said.set(format!("join {b}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_energy::copy::register(); ely_base::copy::set("energy", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_energy::copy::register(); ely_nsh_base::copy::set("energy", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(demand_response_event().title("Peak shave").checked(true).on_join(move |b: &bool| said.set(format!("join {b}").into())))))
 }

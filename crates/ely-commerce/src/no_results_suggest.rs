@@ -1,6 +1,6 @@
-//! 0621 NoResultsSuggest: a search that found nothing: the empty plate saying so, a spelling it may have meant, and popular departments to try. (compose 797630f8)
+//! 0621 NoResultsSuggest: a search that found nothing: the empty plate saying so, a spelling it may have meant, and popular departments to try. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, EmptyStateVariant, Size, StackVariant, TextVariant, button, empty_state, link, stack, text};
+use ely_nsh_base::{ButtonVariant, EmptyStateVariant, Size, StackVariant, TextVariant, button, empty_state, link, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

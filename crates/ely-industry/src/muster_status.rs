@@ -1,6 +1,6 @@
 //! 2274 MusterStatus: the muster roll call: the share accounted for on a ring, the total, safe and missing counts, and each missing person to mark found. (compose 0b56c0d9)
 
-use ely_base::{ProgressRingVariant, Size, StackVariant, kpi_strip, list, progress_ring, stack};
+use ely_nsh_base::{ProgressRingVariant, Size, StackVariant, kpi_strip, list, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn MusterStatus(props: MusterStatusProps, cx: Scope<MusterStatusEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

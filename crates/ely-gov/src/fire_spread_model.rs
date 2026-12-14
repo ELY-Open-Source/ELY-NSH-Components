@@ -1,6 +1,6 @@
 //! 2460 FireSpreadModel: a wildfire spread forecast: the weather driving it, the chance of fire reaching each sector by hour in a grid, and the burned area over the hours. (compose 13cd6e1b)
 
-use ely_base::{HeatmapVariant, KpiStripVariant, LineChartVariant, StackVariant, heatmap, kpi_strip, line_chart, stack};
+use ely_nsh_base::{HeatmapVariant, KpiStripVariant, LineChartVariant, StackVariant, heatmap, kpi_strip, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn FireSpreadModel(props: FireSpreadModelProps, cx: Scope<FireSpreadModelEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::FS_WEATHER()).items(split(copy::FS_TERMS())).values(props.conditions).variant(KpiStripVariant::Strip)

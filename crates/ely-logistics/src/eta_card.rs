@@ -1,6 +1,6 @@
 //! 0708 EtaCard: when a parcel arrives: a countdown to it, the delivery window, how sure the estimate is as a bar and the leg it is on as stops. (compose ad5a89da)
 
-use ely_base::{CountdownVariant, PanelVariant, ProgressBarVariant, Size, countdown, panel, progress_bar, step_indicator};
+use ely_nsh_base::{CountdownVariant, PanelVariant, ProgressBarVariant, Size, countdown, panel, progress_bar, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn EtaCard(props: EtaCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::EC_TITLE()).meta(props.window).variant(PanelVariant::Inset)
                 .child(
                     countdown().label(copy::EC_COUNTDOWN()).target(props.target).units(split(copy::EC_UNITS())).done(copy::EC_ARRIVED()).size(props.size)

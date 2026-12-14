@@ -1,6 +1,6 @@
-//! 1223 RateLimitPanel: how close a client is to its rate limit: requests used on a gauge, what is left, the limit, window and reset, and the request rate over time. (compose e899d93e)
+//! 1223 RateLimitPanel: how close a client is to its rate limit: requests used on a gauge, what is left, the limit, window and reset, and the request rate over time. (compose 849b3d11)
 
-use ely_base::{DescriptionListVariant, GaugeChartVariant, LineChartVariant, Size, StackVariant, description_list, gauge_chart, line_chart, stack};
+use ely_nsh_base::{DescriptionListVariant, GaugeChartVariant, LineChartVariant, Size, StackVariant, description_list, gauge_chart, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn RateLimitPanel(props: RateLimitPanelProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let left = move || props.limit.get().saturating_sub(props.used.get());
             stack().variant(StackVariant::Column)
                 .child(

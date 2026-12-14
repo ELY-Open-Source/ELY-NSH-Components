@@ -1,6 +1,6 @@
 //! 2127 CompanionPanel: the companions along: each one's portrait and role, how much they trust the player, and what they are told to do: follow, hold or attack. (compose d6285785)
 
-use ely_base::{AvatarVariant, HeadingVariant, ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, avatar, heading, label, progress_bar, segmented_control, stack};
+use ely_nsh_base::{AvatarVariant, HeadingVariant, ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, avatar, heading, label, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CompanionPanel(props: CompanionPanelProps, cx: Scope<CompanionPanelEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let k = i as u32;
               stack().variant(StackVariant::Row)
                 .child(avatar().name(n.clone()).variant(AvatarVariant::Round))

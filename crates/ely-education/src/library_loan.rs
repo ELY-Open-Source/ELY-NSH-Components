@@ -1,6 +1,6 @@
-//! 1020 LibraryLoan: a reader's library account: the card's barcode, the books out with due dates and renewals used, fines owed, and keys to renew one book or all of them. (compose 9e9aacf1)
+//! 1020 LibraryLoan: a reader's library account: the card's barcode, the books out with due dates and renewals used, fines owed, and keys to renew one book or all of them. (compose 0ca0a536)
 
-use ely_base::{BarcodeVariant, ButtonVariant, DataTableVariant, Size, StackVariant, barcode, button, data_table, number_display, stack};
+use ely_nsh_base::{BarcodeVariant, ButtonVariant, DataTableVariant, Size, StackVariant, barcode, button, data_table, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn LibraryLoan(props: LibraryLoanProps, cx: Scope<LibraryLoanEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(None::<u32>);
             stack().variant(StackVariant::Column)
                 .child(

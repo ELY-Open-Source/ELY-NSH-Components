@@ -1,6 +1,6 @@
 //! 1832 WeatherForecastTrip: the weather where the trip goes: the temperature now on a segment readout with a line on it, and the days ahead as highs and lows. (compose f117ead0)
 
-use ely_base::{LineChartVariant, SegmentDisplayVariant, StackVariant, TextVariant, line_chart, segment_display, stack, text};
+use ely_nsh_base::{LineChartVariant, SegmentDisplayVariant, StackVariant, TextVariant, line_chart, segment_display, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn WeatherForecastTrip(props: WeatherForecastTripProps) -> impl IntoElement 
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

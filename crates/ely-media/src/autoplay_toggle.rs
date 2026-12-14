@@ -1,6 +1,6 @@
 //! 1992 AutoplayToggle: what plays next on its own: the autoplay switch, the next video's frame and title, the seconds until it starts, and a cancel key. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, Size, StackVariant, SwitchVariant, button, label, stack, switch, thumbnail};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, SwitchVariant, button, label, stack, switch, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;

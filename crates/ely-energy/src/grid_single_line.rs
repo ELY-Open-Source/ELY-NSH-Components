@@ -1,6 +1,6 @@
 //! 2299 GridSingleLine: the single-line diagram: the buses patched on a board, a link drawn between two of them, and each bus with its voltage. (compose df1b3680)
 
-use ely_base::{DescriptionListVariant, NodeEditorEvent, NodeEditorVariant, StackVariant, description_list, node_editor, stack};
+use ely_nsh_base::{DescriptionListVariant, NodeEditorEvent, NodeEditorVariant, StackVariant, description_list, node_editor, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn GridSingleLine(props: GridSingleLineProps, cx: Scope<GridSingleLineEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     node_editor().label(copy::GL_TITLE()).nodes(props.buses).ports(split(copy::GL_PORTS())).labels(split(copy::GL_WORDS()))

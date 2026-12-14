@@ -1,6 +1,6 @@
 //! 0138 SignaturePad: a drag draws a stroke and reports it; undo takes it back.
 
-use ely_base::signature_pad;
+use ely_nsh_base::signature_pad;
 use nsh_core::prelude::*;
 use nsh_testing::DragOptions;
 

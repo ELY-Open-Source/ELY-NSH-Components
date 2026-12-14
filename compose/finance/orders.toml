@@ -43,7 +43,7 @@ form().title(props.symbol).submit(Prop::bind(move || SharedString::from(if side.
   description_list().title(copy::OT_SUMMARY).terms(terms).variant(DescriptionListVariant::Rows)
     .details(Prop::bind(move || vec![format!("{:.2}", cost()).into(), format!("{:.2}", props.power.get()).into()]))
 '''
-probe = 'order_ticket().symbol("AAPL").price(10.0).power(1000.0).on_submit(move |e: &ely_finance::OrderTicketEvent| { let ely_finance::OrderTicketEvent::Submit(s, k, q, _) = e; said.set(format!("send {s} {k} {q}").into()) })'
+probe = 'order_ticket().symbol("AAPL").price(10.0).power(1000.0).on_submit(move |e: &ely_nsh_finance::OrderTicketEvent| { let ely_nsh_finance::OrderTicketEvent::Submit(s, k, q, _) = e; said.set(format!("send {s} {k} {q}").into()) })'
 checks = ["shows text:10.00", "press text:@^OT_SEND_BUY", "shows text:said:send 0 0 1"]
 demo = '''
 <OrderTicket symbol={sample.symbol} price={189.34} power={25000} />
@@ -144,7 +144,7 @@ form().title(copy::BO_TITLE).submit(copy::BO_SUBMIT)
   description_list().title(copy::BO_RISK).terms(terms).variant(DescriptionListVariant::Cells)
     .details(Prop::bind(move || vec![format!("{:.2}", (at(1) - at(0)) * props.qty.get()).into(), format!("{:.2}", (at(2) - at(1)) * props.qty.get()).into(), format!("{:.2}", ratio()).into()]))
 '''
-probe = '{ let price = signal(100.0f64); view().child(ely_base::button().label("tick").on_press(move || price.update(|p| *p += 1.0))).child(scroll().h(px(1600.0)).child(bracket_order_form().price(price).qty(10.0).on_submit(move |e: &ely_finance::BracketOrderFormEvent| { let ely_finance::BracketOrderFormEvent::Submit(s, _, t) = e; said.set(format!("bracket {s:.0} {t:.0}").into()) }))) }'
+probe = '{ let price = signal(100.0f64); view().child(ely_nsh_base::button().label("tick").on_press(move || price.update(|p| *p += 1.0))).child(scroll().h(px(1600.0)).child(bracket_order_form().price(price).qty(10.0).on_submit(move |e: &ely_nsh_finance::BracketOrderFormEvent| { let ely_nsh_finance::BracketOrderFormEvent::Submit(s, _, t) = e; said.set(format!("bracket {s:.0} {t:.0}").into()) }))) }'
 checks = ["shows text:2.00", "press text:@^BO_SUBMIT", "shows text:said:bracket 97 106", "press text:TICK", "press text:@^BO_SUBMIT", "shows text:said:bracket 98 107", "press text:TICK", "key tab", "key tab", "key home", "press text:TICK", "press text:@^BO_SUBMIT", "shows text:said:bracket 82 108"]
 demo = '''
 <BracketOrderForm price={189.34} qty={100} />
@@ -255,7 +255,7 @@ toast().open(props.open).title(copy::FN_TITLE).action(copy::FN_VIEW).dismiss(cop
   .on_action(move || cx.emit(FillNotificationEvent::View))
   .on_close(move || cx.emit(FillNotificationEvent::Close))
 '''
-probe = '{ let open = signal(false); view().child(ely_base::button().label("raise").on_press(move || open.set(true))).child(fill_notification().open(open).fill(vec!["BOUGHT".into(), "100".into(), "AAPL".into(), "189.30".into()]).on_view(move || said.set("view".into()))) }'
+probe = '{ let open = signal(false); view().child(ely_nsh_base::button().label("raise").on_press(move || open.set(true))).child(fill_notification().open(open).fill(vec!["BOUGHT".into(), "100".into(), "AAPL".into(), "189.30".into()]).on_view(move || said.set("view".into()))) }'
 checks = ["press RAISE", "wait 100", "shows text:@^FN_TITLE", "press text:@^FN_VIEW", "wait 200", "shows text:said:view"]
 demo = '''
 const open = signal(false);
@@ -337,7 +337,7 @@ panel().title(copy::AO_TITLE).meta(Prop::bind(move || SharedString::from(copy::A
   toggle_button().label(Prop::bind(move || SharedString::from(if props.running.get() { copy::AO_PAUSE } else { copy::AO_START_ALGO }))).pressed(props.running).variant(ToggleButtonVariant::Accent).size(props.size)
     .on_change(move |on: &bool| if *on { cx.emit(AlgoOrderPanelEvent::Start(strategy.get(), rate.with(|r| r[0]))) } else { cx.emit(AlgoOrderPanelEvent::Pause) })
 '''
-probe = 'algo_order_panel().qty(1000.0).filled(250.0).window(vec!["09:30".into(), "16:00".into()]).on_start(move |e: &ely_finance::AlgoOrderPanelEvent| { if let ely_finance::AlgoOrderPanelEvent::Start(s, r) = e { said.set(format!("start {s} {r}").into()) } })'
+probe = 'algo_order_panel().qty(1000.0).filled(250.0).window(vec!["09:30".into(), "16:00".into()]).on_start(move |e: &ely_nsh_finance::AlgoOrderPanelEvent| { if let ely_nsh_finance::AlgoOrderPanelEvent::Start(s, r) = e { said.set(format!("start {s} {r}").into()) } })'
 checks = ["press text:@^AO_START_ALGO", "shows text:said:start 0 10"]
 demo = '''
 <AlgoOrderPanel qty={50000} filled={18250} running window={sample.algo_window} />
@@ -382,7 +382,7 @@ form().title(copy::CO_TITLE).submit(copy::CO_ARM).message(Prop::bind(move || Sha
     segmented_control().label(copy::CO_SIDE).items(split(copy::CO_SIDES)).value(Prop::bind(move || side.get())).variant(SegmentedControlVariant::Solid).size(props.size).on_change(move |i: &u32| side.set(*i))
     number_field().label(copy::CO_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(1.0, 1e6, 1.0)).variant(NumberFieldVariant::Stepper).size(props.size).on_change(move |v: &f64| qty.set(*v))
 '''
-probe = 'conditional_order_form().symbol("AAPL").price(100.0).on_submit(move |e: &ely_finance::ConditionalOrderFormEvent| { let ely_finance::ConditionalOrderFormEvent::Submit(t, c, h, s, q) = e; said.set(format!("arm {t} {c} {h} {s} {q}").into()) })'
+probe = 'conditional_order_form().symbol("AAPL").price(100.0).on_submit(move |e: &ely_nsh_finance::ConditionalOrderFormEvent| { let ely_nsh_finance::ConditionalOrderFormEvent::Submit(t, c, h, s, q) = e; said.set(format!("arm {t} {c} {h} {s} {q}").into()) })'
 checks = ["press text:@^CO_ARM", "shows text:said:arm 0 0 100 0 1"]
 demo = '''
 <ConditionalOrderForm symbol={sample.symbol} price={189.34} />
@@ -565,7 +565,7 @@ form().title(Prop::bind(move || SharedString::from(copy::DP_TITLE.replace("{symb
   bar_chart().label(copy::DP_PROJECTION).series(split(copy::DP_SERIES)).categories(split(copy::DP_MONTHS)).unit(copy::DP_UNIT)
     .values(Prop::bind(move || vec![cumulative()]))
 '''
-probe = 'dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_finance::DcaPlanFormEvent| { let ely_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })'
+probe = 'dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_nsh_finance::DcaPlanFormEvent| { let ely_nsh_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })'
 checks = ["press text:@^DP_SAVE", "shows text:said:plan 100 2"]
 demo = '''
 <DcaPlanForm symbol={sample.fund} amount={250} />

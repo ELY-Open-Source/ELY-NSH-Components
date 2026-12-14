@@ -1,6 +1,6 @@
 //! 0921 WorkoutSummary: a finished workout: its kind, duration, distance, energy and average heart rate on a strip, pace per split as bars, heart rate across it as a line, and a key to share. (compose 3d84b62d)
 
-use ely_base::{BarChartVariant, ButtonVariant, KpiStripVariant, LineChartVariant, PanelVariant, bar_chart, button, kpi_strip, line_chart, panel};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, KpiStripVariant, LineChartVariant, PanelVariant, bar_chart, button, kpi_strip, line_chart, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn WorkoutSummary(props: WorkoutSummaryProps, cx: Scope<WorkoutSummaryEvent>
         untracked(|| {
             panel().title(props.kind).variant(PanelVariant::Ruled)
                 .child(
-                    kpi_strip().label(copy::WK_STATS()).items(Prop::bind(move || ely_base::copy::parts(copy::WK_FIELDS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).values(props.stats)
+                    kpi_strip().label(copy::WK_STATS()).items(Prop::bind(move || ely_nsh_base::copy::parts(copy::WK_FIELDS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).values(props.stats)
                         .variant(Prop::bind(move || match props.variant.get() { WorkoutSummaryVariant::Strip => KpiStripVariant::Strip, WorkoutSummaryVariant::Ink => KpiStripVariant::Ink }))
                 )
                 .child(

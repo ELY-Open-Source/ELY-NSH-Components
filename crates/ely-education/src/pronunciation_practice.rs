@@ -1,6 +1,6 @@
-//! 0944 PronunciationPractice: saying a phrase aloud: the phrase and how it sounds, the learner's last take as a waveform, a key held to record, and the match score on a lamp bar. (compose 9e9aacf1)
+//! 0944 PronunciationPractice: saying a phrase aloud: the phrase and how it sounds, the learner's last take as a waveform, a key held to record, and the match score on a lamp bar. (compose 0ca0a536)
 
-use ely_base::{BlockquoteVariant, HoldButtonVariant, LedBarVariant, StackVariant, WaveformVariant, blockquote, hold_button, led_bar, stack, waveform};
+use ely_nsh_base::{BlockquoteVariant, HoldButtonVariant, LedBarVariant, StackVariant, WaveformVariant, blockquote, hold_button, led_bar, stack, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PronunciationPractice(props: PronunciationPracticeProps, cx: Scope<Pronun
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     blockquote().text(props.phrase).cite(props.sound).variant(BlockquoteVariant::Mark)

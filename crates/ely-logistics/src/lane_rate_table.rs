@@ -1,6 +1,6 @@
 //! 0775 LaneRateTable: contracted rates per lane in an editable sheet of origin, destination, mode, rate and valid-to, narrowed by a search; each edit reported. (compose ad5a89da)
 
-use ely_base::{SearchFieldVariant, SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, search_field, spreadsheet_grid, stack};
+use ely_nsh_base::{SearchFieldVariant, SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, search_field, spreadsheet_grid, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn LaneRateTable(props: LaneRateTableProps, cx: Scope<LaneRateTableEvent>) -
         copy::track();
         untracked(|| {
             let query = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.rows.with(|r| { let q = query.get().to_lowercase(); (0..r.len()).filter(|&i| q.is_empty() || r[i].iter().take(2).any(|c| c.to_lowercase().contains(&q))).collect::<Vec<_>>() });
             stack().variant(StackVariant::Column)
                 .child(

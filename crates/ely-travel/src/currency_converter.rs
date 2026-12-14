@@ -1,6 +1,6 @@
 //! 1830 CurrencyConverter: changing money: the amount in one currency, the currencies from and to with a swap key, the amount it makes, and the rate used. (compose f117ead0)
 
-use ely_base::{CaptionVariant, DropdownMenuVariant, IconButtonVariant, IconGlyph, NumberDisplayVariant, Size, StackVariant, caption, dropdown_menu, icon_button, input_affix, number_display, stack};
+use ely_nsh_base::{CaptionVariant, DropdownMenuVariant, IconButtonVariant, IconGlyph, NumberDisplayVariant, Size, StackVariant, caption, dropdown_menu, icon_button, input_affix, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

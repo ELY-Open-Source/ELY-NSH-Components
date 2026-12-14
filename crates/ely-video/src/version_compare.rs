@@ -1,6 +1,6 @@
 //! 1468 VersionCompare: two versions side by side: the versions to set left and right, and a divider to wipe between their frames. (compose dd463052)
 
-use ely_base::{ImageCompareVariant, Size, StackVariant, dropdown_menu, image_compare, stack};
+use ely_nsh_base::{ImageCompareVariant, Size, StackVariant, dropdown_menu, image_compare, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn VersionCompare(props: VersionCompareProps, cx: Scope<VersionCompareEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let left = signal(0u32);
             let right = signal(1u32);
             let pick = move |i: u32| props.frames.with(|f| f.get(i as usize).cloned().unwrap_or_default());

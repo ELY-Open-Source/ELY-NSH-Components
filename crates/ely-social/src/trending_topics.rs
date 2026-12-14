@@ -1,6 +1,6 @@
 //! 1876 TrendingTopics: what is talked about now: a ranked list of topics, each with its category and post count, and a key for more. (compose 514165b9)
 
-use ely_base::{ButtonVariant, ListVariant, PanelVariant, StackVariant, button, list, panel, stack};
+use ely_nsh_base::{ButtonVariant, ListVariant, PanelVariant, StackVariant, button, list, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

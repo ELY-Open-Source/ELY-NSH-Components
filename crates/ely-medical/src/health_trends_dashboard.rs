@@ -1,6 +1,6 @@
 //! 0928 HealthTrendsDashboard: health trends at a glance: the period picked, goals met this period against the last on a radar, and each tracked reading as a small trace in a grid. (compose 3d84b62d)
 
-use ely_base::{RadarChartVariant, SparklineVariant, StackVariant, radar_chart, segmented_control, sparkline, stack};
+use ely_nsh_base::{RadarChartVariant, SparklineVariant, StackVariant, radar_chart, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn HealthTrendsDashboard(props: HealthTrendsDashboardProps, cx: Scope<Health
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let period = signal(0u32);
             let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(2)
               .children(props.metrics.get().into_iter().enumerate().map(|(i, m)| sparkline().label(m).values(props.series.with(|s| s.get(i).cloned().unwrap_or_default())).unit(props.units.with(|u| u.get(i).cloned().unwrap_or_default())).variant(SparklineVariant::Line)))

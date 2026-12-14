@@ -1,6 +1,6 @@
 //! 0124 FormSection: the header folds and opens the section and reports it; screen readers hear the state; an open card's ink header keeps its ink under the pointer.
 
-use ely_base::{FormSectionVariant, form_section};
+use ely_nsh_base::{FormSectionVariant, form_section};
 use nsh_core::prelude::*;
 
 use crate::{start, start_desktop};

@@ -1,6 +1,6 @@
-//! 1039 ParentReport: a term report for a family: the student and term, the grade in each subject with effort, attendance on a gauge, the teacher's comment, and keys to download it or confirm it was read. (compose 9e9aacf1)
+//! 1039 ParentReport: a term report for a family: the student and term, the grade in each subject with effort, attendance on a gauge, the teacher's comment, and keys to download it or confirm it was read. (compose 0ca0a536)
 
-use ely_base::{BlockquoteVariant, DataTableVariant, GaugeChartVariant, HeadingVariant, Size, StackVariant, blockquote, button_group, data_table, gauge_chart, heading, stack};
+use ely_nsh_base::{BlockquoteVariant, DataTableVariant, GaugeChartVariant, HeadingVariant, Size, StackVariant, blockquote, button_group, data_table, gauge_chart, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn ParentReport(props: ParentReportProps, cx: Scope<ParentReportEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.student).index(props.term).variant(HeadingVariant::Title)

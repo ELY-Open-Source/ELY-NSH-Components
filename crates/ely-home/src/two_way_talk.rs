@@ -1,6 +1,6 @@
 //! 1544 TwoWayTalk: talking through a camera: its live picture, and keys to mute, turn the picture off and hang up. (compose 7fde77d6)
 
-use ely_base::{CallControlsVariant, StackVariant, VideoFrameVariant, call_controls, stack, video_frame};
+use ely_nsh_base::{CallControlsVariant, StackVariant, VideoFrameVariant, call_controls, stack, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn TwoWayTalk(props: TwoWayTalkProps, cx: Scope<TwoWayTalkEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     video_frame().src(props.src).title(props.name).timecode(copy::TT_TIME()).live(copy::TT_LIVE()).paused(copy::TT_PAUSED()).play(copy::TT_PLAY()).pause(copy::TT_PAUSE()).variant(VideoFrameVariant::Bare)

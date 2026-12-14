@@ -1,6 +1,6 @@
 //! 1503 ColorTempSlider: a light's white from warm to cool: the color temperature to drag, and keys for warm, neutral and daylight. (compose 7fde77d6)
 
-use ely_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, segmented_control, slider, stack};
+use ely_nsh_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn ColorTempSlider(props: ColorTempSliderProps, cx: Scope<ColorTempSliderEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             const PRESETS: [f64; 3] = [2700.0, 4000.0, 6500.0];
             let kelvin = signal(props.kelvin.get_untracked());
             effect(move || kelvin.set(props.kelvin.get()));

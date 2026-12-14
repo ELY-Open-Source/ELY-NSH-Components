@@ -1,6 +1,6 @@
 //! 0016 SearchField: the query is reported; the clear key and Escape empty it.
 
-use ely_base::search_field;
+use ely_nsh_base::search_field;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 1628 DriveModeIndicator: the drive mode in use, its name scrolling across a dot matrix. (compose 4ee7e6ac)
+//! 1628 DriveModeIndicator: the drive mode in use, its name scrolling across a dot matrix. (compose eaaaed5c)
 
-use ely_base::{DotMatrixDisplayVariant, SilkscreenLabelVariant, StackVariant, dot_matrix_display, silkscreen_label, stack};
+use ely_nsh_base::{DotMatrixDisplayVariant, SilkscreenLabelVariant, StackVariant, dot_matrix_display, silkscreen_label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -37,7 +37,7 @@ pub fn DriveModeIndicator(props: DriveModeIndicatorProps) -> impl IntoElement {
                     silkscreen_label().text(copy::DM_LABEL()).variant(SilkscreenLabelVariant::Boxed)
                 )
                 .child(
-                    dot_matrix_display().label(copy::DM_LABEL()).messages(ely_base::copy::parts(copy::DM_MODES()).into_iter().map(|m| SharedString::from(m.to_uppercase())).collect::<Vec<_>>()).value(props.mode)
+                    dot_matrix_display().label(copy::DM_LABEL()).messages(ely_nsh_base::copy::parts(copy::DM_MODES()).into_iter().map(|m| SharedString::from(m.to_uppercase())).collect::<Vec<_>>()).value(props.mode)
                         .variant(Prop::bind(move || match props.variant.get() { DriveModeIndicatorVariant::Ink => DotMatrixDisplayVariant::Ink, DriveModeIndicatorVariant::Paper => DotMatrixDisplayVariant::Paper }))
                 )
         })

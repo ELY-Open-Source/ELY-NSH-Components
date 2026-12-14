@@ -1,6 +1,6 @@
 //! 1416 ChromaKey: the green screen key: the key color, knobs for tolerance, softness and spill, and the picture against its matte. (compose dd463052)
 
-use ely_base::{ColorPickerVariant, ImageCompareVariant, KnobVariant, Size, StackVariant, color_picker, image_compare, knob, stack};
+use ely_nsh_base::{ColorPickerVariant, ImageCompareVariant, KnobVariant, Size, StackVariant, color_picker, image_compare, knob, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,8 +52,8 @@ pub fn ChromaKey(props: ChromaKeyProps, cx: Scope<ChromaKeyEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let knobs = dynamic(move || stack().variant(StackVariant::Row).children(ely_base::copy::parts(copy::CK_KNOBS()).into_iter().enumerate().map(move |(i, n)| { let at = i as u32;
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let knobs = dynamic(move || stack().variant(StackVariant::Row).children(ely_nsh_base::copy::parts(copy::CK_KNOBS()).into_iter().enumerate().map(move |(i, n)| { let at = i as u32;
               knob().label(n.clone()).value(props.values.with(|v| v.get(i).copied().unwrap_or(0.5))).min(0.0).max(1.0).step(0.01).size(Size::Small)
                 .variant(Prop::bind(move || match props.variant.get() { ChromaKeyVariant::Outline => KnobVariant::Outline, ChromaKeyVariant::Inverse => KnobVariant::Inverse }))
                 .on_change(move |v: &f32| cx.emit(ChromaKeyEvent::Change(at, *v))).into_element() }).collect::<Vec<_>>()));

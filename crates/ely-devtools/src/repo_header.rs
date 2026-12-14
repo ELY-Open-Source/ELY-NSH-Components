@@ -1,6 +1,6 @@
-//! 1159 RepoHeader: the head of a repository page: its name, whether it is public, the description, the counts of stars, forks, issues and pull requests, and keys to star, fork and copy the clone URL. (compose e899d93e)
+//! 1159 RepoHeader: the head of a repository page: its name, whether it is public, the description, the counts of stars, forks, issues and pull requests, and keys to star, fork and copy the clone URL. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, CopyButtonVariant, PanelVariant, Size, StackVariant, button, copy_button, kpi_strip, panel, stack, text, toggle_button};
+use ely_nsh_base::{ButtonVariant, CopyButtonVariant, PanelVariant, Size, StackVariant, button, copy_button, kpi_strip, panel, stack, text, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,8 +57,8 @@ pub fn RepoHeader(props: RepoHeaderProps, cx: Scope<RepoHeaderEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            panel().title(props.name).meta(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::RH_VISIBILITY()).into_iter().nth(props.visibility.get().min(1) as usize).unwrap_or_default())))
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            panel().title(props.name).meta(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::RH_VISIBILITY()).into_iter().nth(props.visibility.get().min(1) as usize).unwrap_or_default())))
                 .variant(Prop::bind(move || match props.variant.get() { RepoHeaderVariant::Ruled => PanelVariant::Ruled, RepoHeaderVariant::Ink => PanelVariant::Ink }))
                 .child(
                     text().text(props.description)

@@ -1,6 +1,6 @@
-//! 1147 TicketStatusBadge: where a ticket stands at a glance: a lamp and a word for its status, and while it is open, the time left before its response is due. (compose 293114a8)
+//! 1147 TicketStatusBadge: where a ticket stands at a glance: a lamp and a word for its status, and while it is open, the time left before its response is due. (compose 3f0af7ff)
 
-use ely_base::{BadgeVariant, CountdownVariant, Size, StackVariant, StatusDotVariant, badge, countdown, stack, status_dot};
+use ely_nsh_base::{BadgeVariant, CountdownVariant, Size, StackVariant, StatusDotVariant, badge, countdown, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,18 +38,18 @@ pub fn TicketStatusBadge(props: TicketStatusBadgeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let due = dynamic(move || if props.status.get() < 3 && props.due.get() > 0.0 {
                 countdown().label(copy::TS_DUE()).target(props.due.get()).units(split(copy::TS_UNITS())).done(copy::TS_LATE()).size(Size::Small)
                     .variant(match props.variant.get() { TicketStatusBadgeVariant::Inline => CountdownVariant::Inline, TicketStatusBadgeVariant::Segments => CountdownVariant::Segments }).into_element()
             } else { stack().variant(StackVariant::Row).into_element() });
             stack().variant(StackVariant::Row)
                 .child(
-                    status_dot().size(props.size).label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::TS_NAMES()).into_iter().nth(props.status.get() as usize).unwrap_or_default())))
+                    status_dot().size(props.size).label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::TS_NAMES()).into_iter().nth(props.status.get() as usize).unwrap_or_default())))
                         .variant(Prop::bind(move || match props.status.get() { 0 => StatusDotVariant::Busy, 1 => StatusDotVariant::Online, 2 => StatusDotVariant::Idle, _ => StatusDotVariant::Offline }))
                 )
                 .child(
-                    badge().size(props.size).label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::TS_NAMES()).into_iter().nth(props.status.get() as usize).unwrap_or_default())))
+                    badge().size(props.size).label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::TS_NAMES()).into_iter().nth(props.status.get() as usize).unwrap_or_default())))
                         .variant(Prop::bind(move || match props.status.get() { 0 => BadgeVariant::Accent, 1 | 2 => BadgeVariant::Ink, _ => BadgeVariant::Outline }))
                 )
                 .child(

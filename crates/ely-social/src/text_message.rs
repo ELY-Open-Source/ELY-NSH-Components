@@ -1,6 +1,6 @@
 //! 1846 TextMessage: one text message in its bubble, long ones folded to a few lines with a key to open them, and a copy key beside the time. (compose 514165b9)
 
-use ely_base::{CopyButtonVariant, MessageBubbleVariant, Size, StackVariant, copy_button, message_bubble, stack, truncate};
+use ely_nsh_base::{CopyButtonVariant, MessageBubbleVariant, Size, StackVariant, copy_button, message_bubble, stack, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn TextMessage(props: TextMessageProps, cx: Scope<TextMessageEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     message_bubble().author(props.author).time(props.time).statuses(split(copy::TM_STATUSES())).status(props.status)

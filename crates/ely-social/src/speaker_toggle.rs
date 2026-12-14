@@ -1,6 +1,6 @@
 //! 1924 SpeakerToggle: where the call is heard: earpiece, speaker or headset as segments, and the call volume beneath. (compose 514165b9)
 
-use ely_base::{IconGlyph, IconVariant, SegmentedControlVariant, StackVariant, VolumeControlVariant, icon, segmented_control, stack, volume_control};
+use ely_nsh_base::{IconGlyph, IconVariant, SegmentedControlVariant, StackVariant, VolumeControlVariant, icon, segmented_control, stack, volume_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SpeakerToggle(props: SpeakerToggleProps, cx: Scope<SpeakerToggleEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     icon().glyph(IconGlyph::Volume).variant(IconVariant::Muted)

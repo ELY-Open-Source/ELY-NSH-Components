@@ -1,6 +1,6 @@
-//! 0464 BeneficiaryForm: a beneficiary: name, relationship, birth date and share of the account, the share checked against what is left. (compose 86876393)
+//! 0464 BeneficiaryForm: a beneficiary: name, relationship, birth date and share of the account, the share checked against what is left. (compose b5d59089)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, date_picker, form, number_field, select, text_field};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, date_picker, form, number_field, select, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,8 +47,8 @@ pub fn BeneficiaryForm(props: BeneficiaryFormProps, cx: Scope<BeneficiaryFormEve
             let relation = signal(Option::<SharedString>::None);
             let born = signal(SharedString::default());
             let share = signal(0.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let relations = ely_base::copy::parts(copy::BF_RELATIONS()).into_iter().map(|r| SelectItem::new(r.clone(), r)).collect::<Vec<_>>();
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let relations = ely_nsh_base::copy::parts(copy::BF_RELATIONS()).into_iter().map(|r| SelectItem::new(r.clone(), r)).collect::<Vec<_>>();
             let over = move || share.get() > props.left.get();
             form().title(copy::BF_TITLE()).submit(copy::BF_SAVE())
                 .invalid(Prop::bind(move || over() || name.with(|n| n.is_empty()))).message(Prop::bind(move || SharedString::from(if over() { copy::BF_OVER() } else { SharedString::default() })))

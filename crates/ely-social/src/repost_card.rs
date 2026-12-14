@@ -1,6 +1,6 @@
 //! 1867 RepostCard: a post shared on: who reposted it and what they added, then the original post on a card of its own with a key to open it. (compose 514165b9)
 
-use ely_base::{CaptionVariant, CardVariant, IconGlyph, IconVariant, Size, StackVariant, TextVariant, caption, card, icon, stack, text};
+use ely_nsh_base::{CaptionVariant, CardVariant, IconGlyph, IconVariant, Size, StackVariant, TextVariant, caption, card, icon, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

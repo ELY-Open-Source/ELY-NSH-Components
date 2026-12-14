@@ -1,6 +1,6 @@
-//! 0647 OrderCard: one order as a card: number, date and total, its products as a row of thumbnails, the status on a badge and a split key for track, return or buy again. (compose 797630f8)
+//! 0647 OrderCard: one order as a card: number, date and total, its products as a row of thumbnails, the status on a badge and a split key for track, return or buy again. (compose bb3b4726)
 
-use ely_base::{BadgeVariant, CardVariant, Size, SplitButtonVariant, StackVariant, badge, card, split_button, stack, thumbnail};
+use ely_nsh_base::{BadgeVariant, CardVariant, Size, SplitButtonVariant, StackVariant, badge, card, split_button, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn OrderCard(props: OrderCardProps, cx: Scope<OrderCardEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let thumbs = dynamic(move || stack().variant(StackVariant::Row).children(props.photos.get().into_iter().enumerate().map(|(i, src)|
                 thumbnail().src(src).label(SharedString::from(copy::OC_ITEM().replace("{n}", &(i + 1).to_string()))).size(Size::Small))).into_element());
             card().title(props.order).meta(Prop::bind(move || SharedString::from(copy::OC_META().replace("{date}", &props.date.get()).replace("{total}", &props.total.get()))))

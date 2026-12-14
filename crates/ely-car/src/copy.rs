@@ -1,6 +1,6 @@
-//! The writer's copy for compose/car/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/car/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "car",
     AD_CLEAR => "Clear search",
     AD_CLOSE => "Close app drawer",

@@ -1,6 +1,6 @@
-//! 2534 AttachmentChips: the files attached to a prompt: a chip for each with its size, how much of the upload limit they fill, and the total. (compose 1f3dca38)
+//! 2534 AttachmentChips: the files attached to a prompt: a chip for each with its size, how much of the upload limit they fill, and the total. (compose 56501100)
 
-use ely_base::{AttachmentBarVariant, ProgressBarVariant, Size, StackVariant, attachment_bar, progress_bar, stack};
+use ely_nsh_base::{AttachmentBarVariant, ProgressBarVariant, Size, StackVariant, attachment_bar, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn AttachmentChips(props: AttachmentChipsProps, cx: Scope<AttachmentChipsEve
             let total = move || props.sizes.with(|s| s.iter().sum::<f64>());
             stack().variant(StackVariant::Column)
                 .child(
-                    attachment_bar().label(copy::AT_LABEL()).files(props.files).sizes(props.sizes).max(props.max).labels(ely_base::copy::parts_n(copy::AT_WORDS(), 5).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    attachment_bar().label(copy::AT_LABEL()).files(props.files).sizes(props.sizes).max(props.max).labels(ely_nsh_base::copy::parts_n(copy::AT_WORDS(), 5).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { AttachmentChipsVariant::Chips => AttachmentBarVariant::Chips, AttachmentChipsVariant::Rail => AttachmentBarVariant::Rail }))
                         .on_add(move || cx.emit(AttachmentChipsEvent::Add))
                         .on_open(move |i: &u32| cx.emit(AttachmentChipsEvent::Open(*i)))

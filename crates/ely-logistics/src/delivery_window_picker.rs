@@ -1,6 +1,6 @@
 //! 0790 DeliveryWindowPicker: picking when to receive a parcel: day and time window on wheels, the fee for that window shown, chosen with a key. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, PickerWheelEvent, PickerWheelVariant, StackVariant, button, number_display, picker_wheel, stack};
+use ely_nsh_base::{ButtonVariant, PickerWheelEvent, PickerWheelVariant, StackVariant, button, number_display, picker_wheel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn DeliveryWindowPicker(props: DeliveryWindowPickerProps, cx: Scope<Delivery
         untracked(|| {
             let day = signal(0u32);
             let slot = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     picker_wheel().label(copy::DW_LABEL()).names(split(copy::DW_NAMES())).columns(Prop::bind(move || vec![props.days.get(), props.windows.get()]))

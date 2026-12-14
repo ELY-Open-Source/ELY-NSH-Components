@@ -1,6 +1,6 @@
 //! 2400 PressureProfile: pressure along the line: operating pressure against the maximum allowed by distance, and a lamp once it runs over anywhere. (compose df1b3680)
 
-use ely_base::{LedIndicatorVariant, LineChartVariant, StackVariant, led_indicator, line_chart, stack};
+use ely_nsh_base::{LedIndicatorVariant, LineChartVariant, StackVariant, led_indicator, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn PressureProfile(props: PressureProfileProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_indicator().label(copy::PF_OVER()).lit(Prop::bind(move || props.operating.with(|o| o.iter().zip(props.allowed.get()).any(|(a, m)| *a > m)))).on(copy::PF_YES()).off(copy::PF_NO()).variant(LedIndicatorVariant::Accent)

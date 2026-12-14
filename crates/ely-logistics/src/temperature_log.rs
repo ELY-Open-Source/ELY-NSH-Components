@@ -1,6 +1,6 @@
 //! 0771 TemperatureLog: a reefer's temperature over the trip as a trace between its low and high limits, a lamp lit while it is out of range, and each excursion listed. (compose ad5a89da)
 
-use ely_base::{LedIndicatorVariant, LineChartVariant, ListVariant, Size, StackVariant, led_indicator, line_chart, list, stack};
+use ely_nsh_base::{LedIndicatorVariant, LineChartVariant, ListVariant, Size, StackVariant, led_indicator, line_chart, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn TemperatureLog(props: TemperatureLogProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let limit = move |i: usize| props.limits.with(|l| l.get(i).copied().unwrap_or_default());
             let flat = move |x: f64| vec![x; props.readings.with(|r| r.len())];
             let out = move || props.readings.with(|r| r.last().map(|t| *t < limit(0) || *t > limit(1)).unwrap_or(false));

@@ -1,6 +1,6 @@
-//! 1085 RoleEditor: one role's definition: its name edited in place, what it is for, and the permissions it grants ticked by area, saved with a key. (compose 293114a8)
+//! 1085 RoleEditor: one role's definition: its name edited in place, what it is for, and the permissions it grants ticked by area, saved with a key. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, InlineEditVariant, Size, StackVariant, button, checkbox_group, inline_edit, stack, text_area};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, InlineEditVariant, Size, StackVariant, button, checkbox_group, inline_edit, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;

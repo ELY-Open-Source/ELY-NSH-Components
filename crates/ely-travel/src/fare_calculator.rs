@@ -1,6 +1,6 @@
 //! 1755 FareCalculator: what a trip costs: drums for the start and end zones, who is riding, and the fare worked out on a readout. (compose f117ead0)
 
-use ely_base::{NumberDisplayVariant, PickerWheelEvent, PickerWheelVariant, SegmentedControlVariant, Size, StackVariant, number_display, picker_wheel, segmented_control, stack};
+use ely_nsh_base::{NumberDisplayVariant, PickerWheelEvent, PickerWheelVariant, SegmentedControlVariant, Size, StackVariant, number_display, picker_wheel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn FareCalculator(props: FareCalculatorProps, cx: Scope<FareCalculatorEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ends = signal((props.from.get_untracked(), props.to.get_untracked()));
             let rider = signal(0u32);
             let fare = move || { let (a, b) = ends.get(); ((props.base.get() + props.per_zone.get() * a.abs_diff(b) as f64) * DISCOUNT[(rider.get() as usize).min(2)] * 100.0).round() / 100.0 };

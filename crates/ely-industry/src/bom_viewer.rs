@@ -1,6 +1,6 @@
 //! 2231 BomViewer: a bill of materials: the product and its revision, the parts nested by assembly with quantity and unit, and how many lines it holds. (compose 0b56c0d9)
 
-use ely_base::{CaptionVariant, HeadingVariant, StackVariant, TreeTableVariant, caption, heading, stack, tree_table};
+use ely_nsh_base::{CaptionVariant, HeadingVariant, StackVariant, TreeTableVariant, caption, heading, stack, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn BomViewer(props: BomViewerProps, cx: Scope<BomViewerEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.product).index(props.revision).variant(HeadingVariant::Title)

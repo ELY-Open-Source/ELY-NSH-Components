@@ -1,6 +1,6 @@
 //! 1871 ShareButton: a share key that opens the share sheet: where to send it, the link with its copy key, and who may open it. (compose 514165b9)
 
-use ely_base::{IconButtonVariant, IconGlyph, ShareSheetVariant, StackVariant, icon_button, share_sheet, stack};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, ShareSheetVariant, StackVariant, icon_button, share_sheet, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ShareButton(props: ShareButtonProps, cx: Scope<ShareButtonEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let open = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 1436 SearchByTranscript: finding a moment by its words: a search, and each transcript line that matches with the words marked and its time to jump to. (compose dd463052)
 
-use ely_base::{ButtonVariant, HighlightVariant, Size, StackVariant, TextVariant, button, highlight, search_field, stack, text};
+use ely_nsh_base::{ButtonVariant, HighlightVariant, Size, StackVariant, TextVariant, button, highlight, search_field, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

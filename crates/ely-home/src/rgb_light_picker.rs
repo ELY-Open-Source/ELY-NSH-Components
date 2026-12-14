@@ -1,6 +1,6 @@
 //! 1504 RgbLightPicker: a color light: the color to pick, and its brightness. (compose 7fde77d6)
 
-use ely_base::{ColorPickerVariant, NumberRange, Size, SliderVariant, StackVariant, color_picker, slider, stack};
+use ely_nsh_base::{ColorPickerVariant, NumberRange, Size, SliderVariant, StackVariant, color_picker, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RgbLightPicker(props: RgbLightPickerProps, cx: Scope<RgbLightPickerEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     color_picker().label(copy::RG_LABEL()).value(props.value).labels(split(copy::RG_WORDS()))

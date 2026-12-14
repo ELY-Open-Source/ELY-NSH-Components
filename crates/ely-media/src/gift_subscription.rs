@@ -1,6 +1,6 @@
 //! 2039 GiftSubscription: giving a membership: who it is for, how many months, a note, the total, and a send key. (compose 91068e5b)
 
-use ely_base::{FormVariant, SegmentedControlVariant, TextAreaVariant, TextFieldVariant, form, segmented_control, text_area, text_field};
+use ely_nsh_base::{FormVariant, SegmentedControlVariant, TextAreaVariant, TextFieldVariant, form, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn GiftSubscription(props: GiftSubscriptionProps, cx: Scope<GiftSubscription
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let to = signal(SharedString::default());
             let months = signal(0u32);
             let note = signal(SharedString::default());

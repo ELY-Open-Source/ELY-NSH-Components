@@ -1,6 +1,6 @@
-//! 2571 EmbeddingStatus: embedding a knowledge base: a ring for the share embedded, the documents, chunks, vectors and failures, a lamp while it runs, and a key to embed again. (compose 1f3dca38)
+//! 2571 EmbeddingStatus: embedding a knowledge base: a ring for the share embedded, the documents, chunks, vectors and failures, a lamp while it runs, and a key to embed again. (compose 56501100)
 
-use ely_base::{ButtonVariant, KpiStripVariant, LedIndicatorVariant, ProgressRingVariant, Size, StackVariant, button, kpi_strip, led_indicator, progress_ring, stack};
+use ely_nsh_base::{ButtonVariant, KpiStripVariant, LedIndicatorVariant, ProgressRingVariant, Size, StackVariant, button, kpi_strip, led_indicator, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn EmbeddingStatus(props: EmbeddingStatusProps, cx: Scope<EmbeddingStatusEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 0718 PackageDimensionsInput: a parcel's length, width, height and weight in fields that share a unit, with the dimensional weight worked out beside them. (compose ad5a89da)
 
-use ely_base::{NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, number_display, number_field, panel, segmented_control, stack};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, number_display, number_field, panel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PackageDimensionsInput(props: PackageDimensionsInputProps, cx: Scope<Pack
             let dims = signal(vec![0.0f64; 4]);
             effect(move || dims.set(props.value.get()));
             let unit = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move |i: usize| dims.with(|d| d.get(i).copied().unwrap_or_default());
             let set = move |i: usize, x: f64| { dims.update(|d| { d.resize(4, 0.0); d[i] = x; }); cx.emit(PackageDimensionsInputEvent::Change(dims.get())) };
             let look = move || match props.variant.get() { PackageDimensionsInputVariant::Spin => NumberFieldVariant::Spin, PackageDimensionsInputVariant::Stepper => NumberFieldVariant::Stepper };

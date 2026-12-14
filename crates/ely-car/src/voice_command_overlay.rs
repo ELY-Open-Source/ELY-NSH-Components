@@ -1,6 +1,6 @@
-//! 1668 VoiceCommandOverlay: the voice assistant over the screen: the listening dots, what was heard so far, things to try, and a key to stop. (compose 4ee7e6ac)
+//! 1668 VoiceCommandOverlay: the voice assistant over the screen: the listening dots, what was heard so far, things to try, and a key to stop. (compose eaaaed5c)
 
-use ely_base::{OverlayVariant, Size, StackVariant, list, overlay, stack, typing_indicator};
+use ely_nsh_base::{OverlayVariant, Size, StackVariant, list, overlay, stack, typing_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn VoiceCommandOverlay(props: VoiceCommandOverlayProps, cx: Scope<VoiceComma
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             overlay().open(props.open).message(copy::VC_LISTENING()).detail(props.heard).dismiss(copy::VC_STOP())
                 .variant(Prop::bind(move || match props.variant.get() { VoiceCommandOverlayVariant::Dim => OverlayVariant::Dim, VoiceCommandOverlayVariant::Hatch => OverlayVariant::Hatch }))
                 .on_dismiss(move || cx.emit(VoiceCommandOverlayEvent::Stop))

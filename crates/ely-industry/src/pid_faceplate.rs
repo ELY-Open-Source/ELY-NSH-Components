@@ -1,6 +1,6 @@
 //! 2193 PidFaceplate: a PID loop's faceplate: process value, setpoint and output as readings, the process value as a bar, the setpoint to drag, the loop mode, and the tuning gains. (compose 0b56c0d9)
 
-use ely_base::{HeadingVariant, NumberRange, ParameterReadoutVariant, Size, StackVariant, heading, kpi_strip, led_bar, parameter_readout, segmented_control, slider, stack};
+use ely_nsh_base::{HeadingVariant, NumberRange, ParameterReadoutVariant, Size, StackVariant, heading, kpi_strip, led_bar, parameter_readout, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn PidFaceplate(props: PidFaceplateProps, cx: Scope<PidFaceplateEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.tag).variant(HeadingVariant::Section)

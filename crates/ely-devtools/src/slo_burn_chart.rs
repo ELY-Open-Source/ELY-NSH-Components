@@ -1,6 +1,6 @@
-//! 1211 SloBurnChart: how fast an objective spends its error budget: the budget left on a meter, the burn rate against the target, a warning while it burns too fast, and the budget left day by day. (compose e899d93e)
+//! 1211 SloBurnChart: how fast an objective spends its error budget: the budget left on a meter, the burn rate against the target, a warning while it burns too fast, and the budget left day by day. (compose 849b3d11)
 
-use ely_base::{AlertVariant, GaugeChartVariant, LineChartVariant, Size, StackVariant, alert, gauge_chart, line_chart, stack, stat_card};
+use ely_nsh_base::{AlertVariant, GaugeChartVariant, LineChartVariant, Size, StackVariant, alert, gauge_chart, line_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,9 +41,9 @@ pub fn SloBurnChart(props: SloBurnChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let left = move || props.remaining.with(|r| r.last().copied().unwrap_or(0.0));
-            let word = |s: SharedString, hot: bool| ely_base::copy::part(s, hot as usize);
+            let word = |s: SharedString, hot: bool| ely_nsh_base::copy::part(s, hot as usize);
             let hot = move || props.burn.get() > 1.0;
             stack().variant(StackVariant::Column)
                 .child(

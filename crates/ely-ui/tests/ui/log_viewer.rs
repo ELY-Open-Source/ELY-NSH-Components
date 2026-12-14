@@ -1,6 +1,6 @@
 //! 0161 LogViewer: a level filter keeps its lines, the text filter narrows them, the follow key pauses.
 
-use ely_base::log_viewer;
+use ely_nsh_base::log_viewer;
 use nsh_core::prelude::*;
 
 use crate::start;

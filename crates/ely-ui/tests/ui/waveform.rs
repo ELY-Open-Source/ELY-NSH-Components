@@ -1,6 +1,6 @@
 //! 0343 Waveform: the time shows the playhead; the zoom keys report the zoom.
 
-use ely_base::waveform;
+use ely_nsh_base::waveform;
 use nsh_core::prelude::*;
 
 use crate::start;

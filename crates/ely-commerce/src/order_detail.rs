@@ -1,6 +1,6 @@
-//! 0648 OrderDetail: everything about one order: its facts as pairs, its lines as a table, and what has happened to it as a timeline; a help key at the foot. (compose 797630f8)
+//! 0648 OrderDetail: everything about one order: its facts as pairs, its lines as a table, and what has happened to it as a timeline; a help key at the foot. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, DataTableVariant, DescriptionListVariant, Size, StackVariant, TimelineVariant, button, data_table, description_list, stack, timeline};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, DescriptionListVariant, Size, StackVariant, TimelineVariant, button, data_table, description_list, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn OrderDetail(props: OrderDetailProps, cx: Scope<OrderDetailEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(copy::OD_TITLE()).terms(split(copy::OD_TERMS())).details(props.details).variant(DescriptionListVariant::Cells)

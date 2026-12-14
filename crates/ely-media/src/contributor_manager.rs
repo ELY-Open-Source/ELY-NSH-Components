@@ -1,6 +1,6 @@
 //! 2066 ContributorManager: the writers and their rights: each with avatar, role, stories this month and whether they are active, a role to change, and a key to invite one. (compose 91068e5b)
 
-use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, SelectItem, Size, StackVariant, StatusDotVariant, TextVariant, avatar, button, caption, heading, select, stack, status_dot, text};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, SelectItem, Size, StackVariant, StatusDotVariant, TextVariant, avatar, button, caption, heading, select, stack, status_dot, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ContributorManager(props: ContributorManagerProps, cx: Scope<ContributorM
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || { let look = match props.variant.get() { ContributorManagerVariant::Square => AvatarVariant::Square, ContributorManagerVariant::Round => AvatarVariant::Round };
               stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let on = props.active.with(|a| a.contains(&(i as u32)));
                 stack().variant(StackVariant::Row)

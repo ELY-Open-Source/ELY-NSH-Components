@@ -1,6 +1,6 @@
 //! 2351 RoundTripEfficiency: round-trip efficiency: this month's figure and its change, and the spread of daily efficiency month by month. (compose df1b3680)
 
-use ely_base::{BoxPlotVariant, NumberDisplayVariant, Size, StackVariant, box_plot, number_display, stack};
+use ely_nsh_base::{BoxPlotVariant, NumberDisplayVariant, Size, StackVariant, box_plot, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

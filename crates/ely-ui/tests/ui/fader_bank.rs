@@ -1,6 +1,6 @@
 //! 0307 FaderBank: the channel names show; a fader's arrow key reports its channel.
 
-use ely_base::fader_bank;
+use ely_nsh_base::fader_bank;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -16,7 +16,7 @@ fn Probe() -> impl IntoElement {
                 .channels(vec!["ch 01".into(), "ch 02".into()])
                 .labels(vec!["main".into(), "{value} db".into()])
                 .values(vec![0.0, 0.0, 0.0])
-                .on_change(move |ely_base::FaderBankEvent::Change(c, v): &ely_base::FaderBankEvent| said.set(format!("change {c} {v:.1}"))),
+                .on_change(move |ely_nsh_base::FaderBankEvent::Change(c, v): &ely_nsh_base::FaderBankEvent| said.set(format!("change {c} {v:.1}"))),
         )
 }
 

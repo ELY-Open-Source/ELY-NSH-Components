@@ -1,6 +1,6 @@
-//! 2603 WorkflowCanvas: the workflow board: a key to run it, the nodes patched into a chain to wire and rearrange, and a status line with the node count and the last run. (compose 1f3dca38)
+//! 2603 WorkflowCanvas: the workflow board: a key to run it, the nodes patched into a chain to wire and rearrange, and a status line with the node count and the last run. (compose 56501100)
 
-use ely_base::{LoadingButtonVariant, NodeEditorEvent, NodeEditorVariant, Size, StackVariant, StatusBarVariant, loading_button, node_editor, stack, status_bar};
+use ely_nsh_base::{LoadingButtonVariant, NodeEditorEvent, NodeEditorVariant, Size, StackVariant, StatusBarVariant, loading_button, node_editor, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn WorkflowCanvas(props: WorkflowCanvasProps, cx: Scope<WorkflowCanvasEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     loading_button().label(copy::WC_RUN()).loading(props.running).variant(LoadingButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WorkflowCanvasEvent::Run))

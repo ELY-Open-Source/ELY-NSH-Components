@@ -1,6 +1,6 @@
 //! 1901 GroupMembers: a group's members by role: admins, moderators and members as sections whose heads pin while their rows pass under. (compose 514165b9)
 
-use ely_base::{CaptionVariant, StackVariant, StickyHeaderVariant, caption, stack, sticky_header};
+use ely_nsh_base::{CaptionVariant, StackVariant, StickyHeaderVariant, caption, stack, sticky_header};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn GroupMembers(props: GroupMembersProps, cx: Scope<GroupMembersEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let order = move || props.names.with(|n| { let mut ix: Vec<u32> = (0..n.len() as u32).collect(); ix.sort_by_key(|i| props.roles.with(|r| r.get(*i as usize).copied().unwrap_or(2).min(2))); ix });
             stack().variant(StackVariant::Column)
                 .child(

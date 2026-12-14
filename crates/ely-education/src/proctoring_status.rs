@@ -1,6 +1,6 @@
-//! 0980 ProctoringStatus: what a remotely watched test can see: the webcam view, lamps for camera, microphone, screen share and identity check, the connection strength, and a key to call for help. (compose 9e9aacf1)
+//! 0980 ProctoringStatus: what a remotely watched test can see: the webcam view, lamps for camera, microphone, screen share and identity check, the connection strength, and a key to call for help. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, LedIndicatorVariant, SignalBarsVariant, Size, StackVariant, VideoFrameVariant, button, led_indicator, signal_bars, stack, video_frame};
+use ely_nsh_base::{ButtonVariant, LedIndicatorVariant, SignalBarsVariant, Size, StackVariant, VideoFrameVariant, button, led_indicator, signal_bars, stack, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ProctoringStatus(props: ProctoringStatusProps, cx: Scope<ProctoringStatus
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let names = ely_base::copy::parts(copy::PS_CHECKS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let names = ely_nsh_base::copy::parts(copy::PS_CHECKS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
             let lamps = dynamic(move || {
                 let look = match props.variant.get() { ProctoringStatusVariant::Accent => LedIndicatorVariant::Accent, ProctoringStatusVariant::Signal => LedIndicatorVariant::Signal };
                 let ok = props.checks.get();

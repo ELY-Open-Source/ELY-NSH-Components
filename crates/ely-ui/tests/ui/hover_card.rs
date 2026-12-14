@@ -1,6 +1,6 @@
 //! 0187 HoverCard: a press on the name reports it.
 
-use ely_base::{hover_card};
+use ely_nsh_base::{hover_card};
 use nsh_core::prelude::*;
 
 use crate::start;

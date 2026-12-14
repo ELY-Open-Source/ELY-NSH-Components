@@ -1,6 +1,6 @@
 //! 1403 JklControls: the J, K and L keys for shuttling: back faster, stop, on faster, with the speed shown. (compose dd463052)
 
-use ely_base::{KeyCapVariant, NumberDisplayVariant, StackVariant, key_cap, number_display, stack};
+use ely_nsh_base::{KeyCapVariant, NumberDisplayVariant, StackVariant, key_cap, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn JklControls(props: JklControlsProps, cx: Scope<JklControlsEvent>) -> impl
             effect(move || speed.set(props.speed.get()));
             let push = move |k: usize| { let s = speed.get(); let n = match k { 0 => if s >= 0.0 { -1.0 } else { (s * 2.0).max(-8.0) }, 1 => 0.0, _ => if s <= 0.0 { 1.0 } else { (s * 2.0).min(8.0) } }; speed.set(n); cx.emit(JklControlsEvent::Shuttle(n)) };
             let look = move || match props.variant.get() { JklControlsVariant::Outline => KeyCapVariant::Outline, JklControlsVariant::Primary => KeyCapVariant::Primary };
-            let keys = dynamic(move || stack().variant(StackVariant::Row).children(ely_base::copy::parts(copy::JK_KEYS()).into_iter().enumerate().map(move |(i, k)| key_cap().label(SharedString::from(k)).variant(Prop::bind(look)).on_press(move || push(i)).into_element()).collect::<Vec<_>>()));
+            let keys = dynamic(move || stack().variant(StackVariant::Row).children(ely_nsh_base::copy::parts(copy::JK_KEYS()).into_iter().enumerate().map(move |(i, k)| key_cap().label(SharedString::from(k)).variant(Prop::bind(look)).on_press(move || push(i)).into_element()).collect::<Vec<_>>()));
             stack().variant(StackVariant::Column)
                 .child(
                     keys

@@ -1,6 +1,6 @@
-//! 0624 PersonalizedFeed: products picked for this shopper, tabbed for you, new and deals, each with why it was picked, loading more at the foot. (compose 797630f8)
+//! 0624 PersonalizedFeed: products picked for this shopper, tabbed for you, new and deals, each with why it was picked, loading more at the foot. (compose bb3b4726)
 
-use ely_base::{InfiniteScrollVariant, StackVariant, infinite_scroll, segmented_nav, stack};
+use ely_nsh_base::{InfiniteScrollVariant, StackVariant, infinite_scroll, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PersonalizedFeed(props: PersonalizedFeedProps, cx: Scope<PersonalizedFeed
         copy::track();
         untracked(|| {
             let tab = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_nav().label(copy::PF_TABS()).items(split(copy::PF_TAB_NAMES())).current(Prop::bind(move || tab.get()))

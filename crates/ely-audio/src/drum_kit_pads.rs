@@ -1,6 +1,6 @@
-//! 1321 DrumKitPads: a drum kit to play by hand: the kit picker, the last hit's velocity, and a pad per drum, four to a row. (compose b2360637)
+//! 1321 DrumKitPads: a drum kit to play by hand: the kit picker, the last hit's velocity, and a pad per drum, four to a row. (compose 39f40aa2)
 
-use ely_base::{DrumPadEvent, DrumPadVariant, Size, StackVariant, dropdown_menu, drum_pad, signal_bars, stack};
+use ely_nsh_base::{DrumPadEvent, DrumPadVariant, Size, StackVariant, dropdown_menu, drum_pad, signal_bars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn DrumKitPads(props: DrumKitPadsProps, cx: Scope<DrumKitPadsEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let last = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

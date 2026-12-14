@@ -72,7 +72,7 @@ form().title(copy::GN_TITLE).submit(copy::GN_SAVE)
     .on_change(move |v: &String| zone.set(Some(v.clone())))
   segmented_control().label(copy::GN_LANGUAGE).items(props.languages).value(Prop::bind(move || lang.get())).size(Size::Small).on_change(move |i: &u32| lang.set(*i))
 '''
-probe = 'scroll().h(px(900.0)).child(general_settings().name("Acme").slug("acme").domain("app.example.com").languages(vec!["English".into(), "Norsk".into()]).zone("Europe/Oslo").on_save(move |e: &ely_saas::GeneralSettingsEvent| { let ely_saas::GeneralSettingsEvent::Save(n, s, _, l) = e; said.set(format!("save {n} {s} {l}").into()) }))'
+probe = 'scroll().h(px(900.0)).child(general_settings().name("Acme").slug("acme").domain("app.example.com").languages(vec!["English".into(), "Norsk".into()]).zone("Europe/Oslo").on_save(move |e: &ely_nsh_saas::GeneralSettingsEvent| { let ely_nsh_saas::GeneralSettingsEvent::Save(n, s, _, l) = e; said.set(format!("save {n} {s} {l}").into()) }))'
 checks = ["press text:NORSK", "press text:@^GN_SAVE", "shows text:said:save Acme acme 1"]
 demo = '''
 <GeneralSettings name={sample.workspace} slug={sample.workspace_slug} domain="app.example.com" zones={sample.zones} zone={sample.zones[0][0]} languages={sample.languages} />
@@ -145,7 +145,7 @@ stack().variant(StackVariant::Column)
     .on_change(move |v: &Vec<String>| { let ids: Vec<u32> = props.events.with(|e| e.iter().enumerate().filter(|(_, x)| v.iter().any(|s| s.as_str() == x.as_ref())).map(|(i, _)| i as u32).collect()); let mut a = all(); let c = channel.get() as usize; if a.len() <= c { a.resize(c + 1, Vec::new()) } a[c] = ids.clone(); picked.set(Some(a)); cx.emit(NotificationSettingsEvent::Change(channel.get(), ids)) })
   radio_group().label(copy::NS_DIGEST).items(split(copy::NS_DIGESTS)).value(Prop::bind(move || digest.get())).size(Size::Small).on_change(move |i: &u32| { digest.set(*i); cx.emit(NotificationSettingsEvent::Digest(*i)) })
 '''
-probe = 'scroll().h(px(900.0)).child(notification_settings().channels(vec!["Email".into(), "Slack".into()]).events(vec!["Invoice paid".into(), "Seat added".into()]).on(vec![vec![0], vec![]]).on_change(move |e: &ely_saas::NotificationSettingsEvent| { if let ely_saas::NotificationSettingsEvent::Change(c, v) = e { said.set(format!("ch {c} {v:?}").into()) } }))'
+probe = 'scroll().h(px(900.0)).child(notification_settings().channels(vec!["Email".into(), "Slack".into()]).events(vec!["Invoice paid".into(), "Seat added".into()]).on(vec![vec![0], vec![]]).on_change(move |e: &ely_nsh_saas::NotificationSettingsEvent| { if let ely_nsh_saas::NotificationSettingsEvent::Change(c, v) = e { said.set(format!("ch {c} {v:?}").into()) } }))'
 checks = ["press text:SLACK", "press label:Seat added", "shows text:said:ch 1 [1]"]
 demo = '''
 <NotificationSettings channels={sample.alert_channels} events={sample.notify_events} hints={sample.notify_hints} on={sample.notify_on} />
@@ -457,7 +457,7 @@ stack().variant(StackVariant::Column)
     .variant(Prop::bind(move || match props.variant.get() { DataExportPanelVariant::Stack => UploadProgressVariant::Stack, DataExportPanelVariant::Summary => UploadProgressVariant::Summary }))
     .on_cancel(move |i: &u32| cx.emit(DataExportPanelEvent::Cancel(*i)))
 '''
-probe = 'scroll().h(px(1000.0)).child(data_export_panel().sets(vec!["Members".into(), "Invoices".into()]).on_export(move |e: &ely_saas::DataExportPanelEvent| { if let ely_saas::DataExportPanelEvent::Export(s, f, _) = e { said.set(format!("export {s:?} {f}").into()) } }))'
+probe = 'scroll().h(px(1000.0)).child(data_export_panel().sets(vec!["Members".into(), "Invoices".into()]).on_export(move |e: &ely_nsh_saas::DataExportPanelEvent| { if let ely_nsh_saas::DataExportPanelEvent::Export(s, f, _) = e { said.set(format!("export {s:?} {f}").into()) } }))'
 checks = ["press label:Invoices", "press text:@^DE_FORMATS#1", "press text:@^DE_EXPORT", "shows text:said:export [\"Invoices\"] 1"]
 demo = '''
 <DataExportPanel sets={sample.export_sets} files={sample.export_files} progress={[1, 0.42, 0]} states={[2, 1, 0]} />
@@ -532,7 +532,7 @@ stack().variant(StackVariant::Column)
     switch().label(copy::WA_ON).on(copy::WA_RUNS).off(copy::WA_STOPPED).checked(Prop::bind(move || on.get())).on_change(move |v: &bool| on.set(*v))
     button().label(copy::WA_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(WorkflowAutomationEvent::Save(trigger.get(), query.get(), steps.get().unwrap_or_else(|| props.steps.get().iter().map(|s| s.to_string()).collect()), on.get())))
 '''
-probe = 'scroll().h(px(1200.0)).child(workflow_automation().triggers(vec!["Invoice overdue".into(), "Seat added".into()]).fields(vec!["Plan".into()]).operators(vec!["is".into()]).steps(vec!["Email owner".into()]).on_save(move |e: &ely_saas::WorkflowAutomationEvent| { let ely_saas::WorkflowAutomationEvent::Save(t, _, s, _) = e; said.set(format!("save {t} {}", s.len()).into()) }))'
+probe = 'scroll().h(px(1200.0)).child(workflow_automation().triggers(vec!["Invoice overdue".into(), "Seat added".into()]).fields(vec!["Plan".into()]).operators(vec!["is".into()]).steps(vec!["Email owner".into()]).on_save(move |e: &ely_nsh_saas::WorkflowAutomationEvent| { let ely_nsh_saas::WorkflowAutomationEvent::Save(t, _, s, _) = e; said.set(format!("save {t} {}", s.len()).into()) }))'
 checks = ["press text:SEAT ADDED", "press text:@^WA_SAVE", "shows text:said:save 1 1"]
 demo = '''
 <WorkflowAutomation triggers={sample.triggers} fields={sample.rule_fields} operators={sample.rule_operators} steps={sample.rule_steps} />
@@ -575,7 +575,7 @@ stack().variant(StackVariant::Column)
     button().label(copy::ET_TEST).variant(ButtonVariant::Outline).on_press(move || cx.emit(EmailTemplateEditorEvent::Test(pick.get())))
     button().label(copy::ET_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(EmailTemplateEditorEvent::Save(pick.get(), subject.get().unwrap_or_else(|| props.subjects.with(at).to_string()), text.get().unwrap_or_else(|| props.bodies.with(at).to_string()))))
 '''
-probe = 'scroll().h(px(1200.0)).child(email_template_editor().templates(vec!["Welcome".into()]).subjects(vec!["Hi there".into()]).bodies(vec!["Glad you joined".into()]).on_save(move |e: &ely_saas::EmailTemplateEditorEvent| { if let ely_saas::EmailTemplateEditorEvent::Save(_, s, _) = e { said.set(format!("save {s}").into()) } }))'
+probe = 'scroll().h(px(1200.0)).child(email_template_editor().templates(vec!["Welcome".into()]).subjects(vec!["Hi there".into()]).bodies(vec!["Glad you joined".into()]).on_save(move |e: &ely_nsh_saas::EmailTemplateEditorEvent| { if let ely_nsh_saas::EmailTemplateEditorEvent::Save(_, s, _) = e { said.set(format!("save {s}").into()) } }))'
 checks = ["press text:@^ET_SAVE", "shows text:said:save Hi there"]
 demo = '''
 <EmailTemplateEditor templates={sample.email_templates} subjects={sample.email_subjects} bodies={sample.email_bodies} placeholders={sample.email_placeholders} />
@@ -617,7 +617,7 @@ form().title(copy::LO_TITLE).submit(copy::LO_SAVE).variant(FormVariant::Bare)
   segmented_control().label(copy::LO_WEEK).items(split(copy::LO_DAYS)).value(Prop::bind(move || week.get())).size(Size::Small).on_change(move |i: &u32| week.set(*i))
   text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::LO_SAMPLE.replace("{date}", &props.dates.with(|d| d.get(date.get() as usize).cloned().unwrap_or_default())).replace("{number}", &props.numbers.with(|n| n.get(number.get() as usize).cloned().unwrap_or_default())))))
 '''
-probe = 'scroll().h(px(1200.0)).child(localization_settings().languages(vec!["English".into()]).dates(vec!["2026-12-10".into(), "10.12.2026".into()]).numbers(vec!["1,234.5".into()]).on_save(move |e: &ely_saas::LocalizationSettingsEvent| { let ely_saas::LocalizationSettingsEvent::Save(_, _, d, _, _) = e; said.set(format!("date {d}").into()) }))'
+probe = 'scroll().h(px(1200.0)).child(localization_settings().languages(vec!["English".into()]).dates(vec!["2026-12-10".into(), "10.12.2026".into()]).numbers(vec!["1,234.5".into()]).on_save(move |e: &ely_nsh_saas::LocalizationSettingsEvent| { let ely_nsh_saas::LocalizationSettingsEvent::Save(_, _, d, _, _) = e; said.set(format!("date {d}").into()) }))'
 checks = ["press text:10.12.2026", "shows text:/10.12.2026 · 1,234.5$/", "press text:@^LO_SAVE", "shows text:said:date 1"]
 demo = '''
 <LocalizationSettings languages={sample.languages} dates={sample.date_formats} numbers={sample.number_formats} />
@@ -726,7 +726,7 @@ stack().variant(StackVariant::Column)
     search_field().label(copy::FF_FIND).placeholder(copy::FF_FIND_HINT).clear(copy::FF_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
   rows
 '''
-probe = 'scroll().h(px(900.0)).child(feature_flags().flags(vec!["New editor".into()]).envs(vec!["Prod".into(), "Staging".into()]).on(vec![vec![], vec![0]]).rollout(vec![25.0]).on_toggle(move |e: &ely_saas::FeatureFlagsEvent| { let ely_saas::FeatureFlagsEvent::Toggle(n, f, v) = e; said.set(format!("flag {n} {f} {v}").into()) }))'
+probe = 'scroll().h(px(900.0)).child(feature_flags().flags(vec!["New editor".into()]).envs(vec!["Prod".into(), "Staging".into()]).on(vec![vec![], vec![0]]).rollout(vec![25.0]).on_toggle(move |e: &ely_nsh_saas::FeatureFlagsEvent| { let ely_nsh_saas::FeatureFlagsEvent::Toggle(n, f, v) = e; said.set(format!("flag {n} {f} {v}").into()) }))'
 checks = ["press label:New editor", "shows text:said:flag 0 0 true"]
 demo = '''
 <FeatureFlags flags={sample.flags} hints={sample.flag_hints} envs={sample.envs} on={sample.flags_on} rollout={sample.flag_rollout} />

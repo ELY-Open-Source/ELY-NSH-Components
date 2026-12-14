@@ -1,6 +1,6 @@
 //! 1604 HubStatus: the hub: a lamp while it is online, its uptime, devices, CPU and memory, and a key held to restart it. (compose 7fde77d6)
 
-use ely_base::{HoldButtonVariant, LedIndicatorVariant, Size, StackVariant, StatusBarVariant, hold_button, led_indicator, stack, status_bar};
+use ely_nsh_base::{HoldButtonVariant, LedIndicatorVariant, Size, StackVariant, StatusBarVariant, hold_button, led_indicator, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn HubStatus(props: HubStatusProps, cx: Scope<HubStatusEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_indicator().label(copy::HB_LABEL()).lit(props.connected).on(copy::HB_ONLINE()).off(copy::HB_OFFLINE()).variant(LedIndicatorVariant::Signal)

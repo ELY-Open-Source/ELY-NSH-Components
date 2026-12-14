@@ -1,6 +1,6 @@
 //! 2221 MeterReading: a meter to read on a round: the last reading on segments, the new reading to enter, how much it moved, and a key to save it. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, NumberFieldVariant, NumberRange, SegmentDisplayVariant, StackVariant, button, caption, heading, number_field, segment_display, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, HeadingVariant, NumberFieldVariant, NumberRange, SegmentDisplayVariant, StackVariant, button, caption, heading, number_field, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

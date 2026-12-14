@@ -1,6 +1,6 @@
-//! 1007 TimetableGrid: a week's timetable: the class picked from a menu, periods down and weekdays across with the subject and room in each cell, and the period chosen read out day by day. (compose 9e9aacf1)
+//! 1007 TimetableGrid: a week's timetable: the class picked from a menu, periods down and weekdays across with the subject and room in each cell, and the period chosen read out day by day. (compose 0ca0a536)
 
-use ely_base::{DataTableVariant, DescriptionListVariant, SelectItem, Size, StackVariant, data_table, description_list, select, stack};
+use ely_nsh_base::{DataTableVariant, DescriptionListVariant, SelectItem, Size, StackVariant, data_table, description_list, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn TimetableGrid(props: TimetableGridProps, cx: Scope<TimetableGridEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let class = signal(0u32);
             let period = signal(None::<u32>);
             let grid = move || props.cells.with(|c| c.get(class.get() as usize).cloned().unwrap_or_default());

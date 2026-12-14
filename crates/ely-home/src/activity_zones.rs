@@ -1,6 +1,6 @@
 //! 1552 ActivityZones: the zone a camera watches for motion, framed on its picture, and how keen it is. (compose 7fde77d6)
 
-use ely_base::{ImageCropperVariant, SegmentedControlVariant, Size, StackVariant, image_cropper, segmented_control, stack};
+use ely_nsh_base::{ImageCropperVariant, SegmentedControlVariant, Size, StackVariant, image_cropper, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ActivityZones(props: ActivityZonesProps, cx: Scope<ActivityZonesEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     image_cropper().src(props.src).label(copy::AZ_SHAPE()).aspects(split(copy::AZ_ASPECTS())).labels(split(copy::AZ_WORDS())).value(props.zone)

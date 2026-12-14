@@ -1,6 +1,6 @@
 //! 2076 GameMinimap: the map around the player: allies, foes and goals as points on a grid, with keys to zoom in and out. (compose d6285785)
 
-use ely_base::{CaptionVariant, IconButtonVariant, IconGlyph, ScatterChartVariant, Size, StackVariant, caption, icon_button, scatter_chart, stack};
+use ely_nsh_base::{CaptionVariant, IconButtonVariant, IconGlyph, ScatterChartVariant, Size, StackVariant, caption, icon_button, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn GameMinimap(props: GameMinimapProps, cx: Scope<GameMinimapEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let zoom = signal(props.zoom.get_untracked().clamp(1, 4));
             effect(move || zoom.set(props.zoom.get().clamp(1, 4)));
             let step = move |d: i32| { zoom.set((zoom.get_untracked() as i32 + d).clamp(1, 4) as u32); cx.emit(GameMinimapEvent::Zoom(zoom.get_untracked())) };

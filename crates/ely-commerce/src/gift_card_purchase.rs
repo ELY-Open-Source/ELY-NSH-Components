@@ -1,6 +1,6 @@
-//! 0676 GiftCardPurchase: buying a gift card: the amount picked from presets or typed, who it is for, a note and the send date, the card drawn with the amount as you go. (compose 797630f8)
+//! 0676 GiftCardPurchase: buying a gift card: the amount picked from presets or typed, who it is for, a note and the send date, the card drawn with the amount as you go. (compose bb3b4726)
 
-use ely_base::{CardVariant, DatePickerVariant, FormVariant, NumberFieldVariant, NumberRange, TextAreaVariant, TextFieldVariant, card, date_picker, form, number_field, segmented_control, text_area, text_field};
+use ely_nsh_base::{CardVariant, DatePickerVariant, FormVariant, NumberFieldVariant, NumberRange, TextAreaVariant, TextFieldVariant, card, date_picker, form, number_field, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn GiftCardPurchase(props: GiftCardPurchaseProps, cx: Scope<GiftCardPurchase
             let amount = signal(0.0f64);
             effect(move || amount.set(props.amounts.with(|a| a.first().copied().unwrap_or_default())));
             let email = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let presets = move || props.amounts.with(|a| a.iter().map(|x| SharedString::from(format!("{x:.0}"))).collect::<Vec<_>>());
             form().title(copy::GP_TITLE()).submit(copy::GP_BUY())
                 .variant(Prop::bind(move || match props.variant.get() { GiftCardPurchaseVariant::Sheet => FormVariant::Sheet, GiftCardPurchaseVariant::Bare => FormVariant::Bare }))

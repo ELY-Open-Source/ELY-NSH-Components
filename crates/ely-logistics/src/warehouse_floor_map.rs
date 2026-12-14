@@ -1,6 +1,6 @@
 //! 0722 WarehouseFloorMap: the warehouse floor as a heat grid of aisles by bays, each cell as full as its racks; a cell picked names its zone below. (compose ad5a89da)
 
-use ely_base::{HeatmapVariant, MonoReadoutVariant, StackVariant, TextVariant, heatmap, mono_readout, stack, text};
+use ely_nsh_base::{HeatmapVariant, MonoReadoutVariant, StackVariant, TextVariant, heatmap, mono_readout, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn WarehouseFloorMap(props: WarehouseFloorMapProps, cx: Scope<WarehouseFloor
         copy::track();
         untracked(|| {
             let picked = signal(None::<u32>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let readout = dynamic(move || match picked.get() {
                 Some(i) => {
                     let per = props.bays.with(|b| b.len()).max(1);

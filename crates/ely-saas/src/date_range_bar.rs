@@ -1,6 +1,6 @@
-//! 1065 DateRangeBar: the period a dashboard covers: preset ranges in a segmented strip, a custom range on a calendar, and a switch to compare with the period before. (compose 293114a8)
+//! 1065 DateRangeBar: the period a dashboard covers: preset ranges in a segmented strip, a custom range on a calendar, and a switch to compare with the period before. (compose 3f0af7ff)
 
-use ely_base::{DatePickerVariant, SegmentedControlVariant, Size, StackVariant, date_picker, segmented_control, stack, switch};
+use ely_nsh_base::{DatePickerVariant, SegmentedControlVariant, Size, StackVariant, date_picker, segmented_control, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn DateRangeBar(props: DateRangeBarProps, cx: Scope<DateRangeBarEvent>) -> i
         copy::track();
         untracked(|| {
             let preset = signal(1u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     segmented_control().label(copy::DR_PERIOD()).items(split(copy::DR_PRESETS())).value(Prop::bind(move || preset.get())).size(props.size)

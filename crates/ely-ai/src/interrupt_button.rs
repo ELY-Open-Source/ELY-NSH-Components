@@ -1,6 +1,6 @@
-//! 2555 InterruptButton: stopping a running agent: a lamp lit while it runs with the seconds so far, a key held down to stop it, and the shortcut that does the same. (compose 1f3dca38)
+//! 2555 InterruptButton: stopping a running agent: a lamp lit while it runs with the seconds so far, a key held down to stop it, and the shortcut that does the same. (compose 56501100)
 
-use ely_base::{HoldButtonVariant, KbdVariant, LedIndicatorVariant, MonoReadoutVariant, Size, StackVariant, hold_button, kbd, led_indicator, mono_readout, stack};
+use ely_nsh_base::{HoldButtonVariant, KbdVariant, LedIndicatorVariant, MonoReadoutVariant, Size, StackVariant, hold_button, kbd, led_indicator, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn InterruptButton(props: InterruptButtonProps, cx: Scope<InterruptButtonEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     led_indicator().label(copy::IB_STATE()).lit(props.running).on(copy::IB_RUNNING()).off(copy::IB_IDLE()).variant(LedIndicatorVariant::Signal)

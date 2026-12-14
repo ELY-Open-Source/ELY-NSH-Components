@@ -1,6 +1,6 @@
 //! 1891 VerifiedBadge: a verified mark beside a name: the tick and its kind, with a hint that says who confirmed it and when. (compose 514165b9)
 
-use ely_base::{IconGlyph, IconVariant, Size, StackVariant, TooltipVariant, icon, stack, tooltip};
+use ely_nsh_base::{IconGlyph, IconVariant, Size, StackVariant, TooltipVariant, icon, stack, tooltip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn VerifiedBadge(props: VerifiedBadgeProps) -> impl IntoElement {
                 )
                 .child(
                     tooltip().size(props.size)
-                        .label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::VB_KINDS()).into_iter().nth(props.kind.get().min(2) as usize).unwrap_or_default())))
+                        .label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::VB_KINDS()).into_iter().nth(props.kind.get().min(2) as usize).unwrap_or_default())))
                         .text(Prop::bind(move || SharedString::from(copy::VB_HINT().replace("{date}", &props.since.get()))))
                         .variant(Prop::bind(move || match props.variant.get() { VerifiedBadgeVariant::Ink => TooltipVariant::Ink, VerifiedBadgeVariant::Outline => TooltipVariant::Outline }))
                 )

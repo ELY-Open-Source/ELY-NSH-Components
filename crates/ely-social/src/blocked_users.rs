@@ -1,6 +1,6 @@
 //! 1899 BlockedUsers: the people you have blocked, each with an unblock key that asks first, and an empty plate when there are none. (compose 514165b9)
 
-use ely_base::{AvatarVariant, EmptyStateVariant, InlineConfirmVariant, PanelVariant, Size, StackVariant, avatar, empty_state, inline_confirm, label, panel, stack};
+use ely_nsh_base::{AvatarVariant, EmptyStateVariant, InlineConfirmVariant, PanelVariant, Size, StackVariant, avatar, empty_state, inline_confirm, label, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

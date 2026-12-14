@@ -1,6 +1,6 @@
 //! 0924 BreathingExercise: a guided breathing exercise: the pattern and the number of rounds picked, the current phase from inhale to hold on stops, the phase filling on a ring, and a key to start or stop. (compose 3d84b62d)
 
-use ely_base::{NumberFieldVariant, NumberRange, PanelVariant, ProgressRingVariant, Size, ToggleButtonVariant, number_field, panel, progress_ring, segmented_control, step_indicator, toggle_button};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, PanelVariant, ProgressRingVariant, Size, ToggleButtonVariant, number_field, panel, progress_ring, segmented_control, step_indicator, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn BreathingExercise(props: BreathingExerciseProps, cx: Scope<BreathingExerc
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pattern = signal(0u32);
             let rounds = signal(4.0f64);
             let running = signal(false);

@@ -1,6 +1,6 @@
 //! 0089 AvatarGroup: past the most it counts the rest; screen readers hear the shown names and the count.
 
-use ely_base::avatar_group;
+use ely_nsh_base::avatar_group;
 use nsh_core::prelude::*;
 
 use crate::start;

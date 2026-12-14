@@ -1,6 +1,6 @@
 //! 2097 GameAudioSettings: the game's volumes: music, effects, voice and interface on faders with the master beside them, the output device, and a key to play a test sound. (compose d6285785)
 
-use ely_base::{ButtonVariant, DropdownMenuVariant, FaderBankEvent, FaderBankVariant, Size, StackVariant, button, dropdown_menu, fader_bank, stack};
+use ely_nsh_base::{ButtonVariant, DropdownMenuVariant, FaderBankEvent, FaderBankVariant, Size, StackVariant, button, dropdown_menu, fader_bank, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn GameAudioSettings(props: GameAudioSettingsProps, cx: Scope<GameAudioSetti
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     fader_bank().label(copy::GA_TITLE()).channels(split(copy::GA_CHANNELS())).labels(split(copy::GA_MAIN())).values(props.levels)

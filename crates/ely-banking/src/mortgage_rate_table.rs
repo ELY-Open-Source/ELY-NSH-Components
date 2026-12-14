@@ -1,6 +1,6 @@
-//! 0560 MortgageRateTable: mortgage rates by product: fixed or adjustable picked, rows sorted by rate, APR, points or term. (compose 49b3b462)
+//! 0560 MortgageRateTable: mortgage rates by product: fixed or adjustable picked, rows sorted by rate, APR, points or term. (compose 4b766c6f)
 
-use ely_base::{DataTableVariant, Size, SortDirection, SortMenuEvent, SortMenuVariant, StackVariant, data_table, segmented_control, sort_menu, stack};
+use ely_nsh_base::{DataTableVariant, Size, SortDirection, SortMenuEvent, SortMenuVariant, StackVariant, data_table, segmented_control, sort_menu, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,9 +43,9 @@ pub fn MortgageRateTable(props: MortgageRateTableProps, cx: Scope<MortgageRateTa
             let kind = signal(0u32);
             let key = signal(0u32);
             let order = signal(SortDirection::Ascending);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kept = move || props.rows.with(|r| {
-                let mut idx = r.iter().enumerate().filter(|(_, row)| kind.get() == 0 || row.get(1).cloned() == ely_base::copy::parts(copy::MR_KINDS()).into_iter().nth(kind.get() as usize)).map(|(i, _)| i).collect::<Vec<_>>();
+                let mut idx = r.iter().enumerate().filter(|(_, row)| kind.get() == 0 || row.get(1).cloned() == ely_nsh_base::copy::parts(copy::MR_KINDS()).into_iter().nth(kind.get() as usize)).map(|(i, _)| i).collect::<Vec<_>>();
                 let cell = |i: usize| r[i].get(key.get() as usize + 2).and_then(|s| s.trim_end_matches('%').parse::<f64>().ok()).unwrap_or_default();
                 idx.sort_by(|a, b| cell(*a).total_cmp(&cell(*b)));
                 if order.get() == SortDirection::Descending { idx.reverse(); }

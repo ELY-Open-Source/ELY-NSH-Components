@@ -1,6 +1,6 @@
 //! 0852 DoctorRating: rating a doctor after a visit: the doctor named with their face, a score, what went well picked as chips, a review written, and a key to post it once scored. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, ChipSelectVariant, HeadingVariant, RatingVariant, StackVariant, avatar, button, chip_select, heading, rating, stack, text_area};
+use ely_nsh_base::{ButtonVariant, ChipSelectVariant, HeadingVariant, RatingVariant, StackVariant, avatar, button, chip_select, heading, rating, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn DoctorRating(props: DoctorRatingProps, cx: Scope<DoctorRatingEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let score = signal(0u32);
             let praise = signal(Vec::<String>::new());
             let review = signal(String::new());

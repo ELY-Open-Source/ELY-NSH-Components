@@ -1,6 +1,6 @@
-//! 1673 SeatHeatVent: seat heating and cooling for the front seats, a lever each that clicks through off and three levels. (compose 4ee7e6ac)
+//! 1673 SeatHeatVent: seat heating and cooling for the front seats, a lever each that clicks through off and three levels. (compose eaaaed5c)
 
-use ely_base::{ToggleLeverEvent, ToggleLeverVariant, toggle_lever};
+use ely_nsh_base::{ToggleLeverEvent, ToggleLeverVariant, toggle_lever};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn SeatHeatVent(props: SeatHeatVentProps, cx: Scope<SeatHeatVentEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             toggle_lever().labels(split(copy::SH_LEVERS())).positions(vec![split(copy::SH_LEVELS()); 4]).values(props.values)
                 .variant(Prop::bind(move || match props.variant.get() { SeatHeatVentVariant::Bat => ToggleLeverVariant::Bat, SeatHeatVentVariant::Rocker => ToggleLeverVariant::Rocker }))
                 .on_change(move |e: &ToggleLeverEvent| { let ToggleLeverEvent::Change(l, v) = e; cx.emit(SeatHeatVentEvent::Change(*l, *v)) })

@@ -1,6 +1,6 @@
 //! 2415 ApplicationForm: applying for a service in three steps: who applies, what is asked, then a review of the answers and a declaration. (compose 13cd6e1b)
 
-use ely_base::{DescriptionListVariant, FormWizardVariant, RadioGroupVariant, Size, StackVariant, checkbox, description_list, form_wizard, radio_group, stack, text_area, text_field};
+use ely_nsh_base::{DescriptionListVariant, FormWizardVariant, RadioGroupVariant, Size, StackVariant, checkbox, description_list, form_wizard, radio_group, stack, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,8 +49,8 @@ pub fn ApplicationForm(props: ApplicationFormProps, cx: Scope<ApplicationFormEve
             let kind = signal(0u32);
             let details = signal(SharedString::default());
             let agreed = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let fields = dynamic(move || match step.get() {
                 0 => stack().variant(StackVariant::Column)
                     .child(text_field().label(copy::AF_NAME()).value(name.get()).hint(copy::AF_NAME_HINT()).size(props.size).on_change(move |v: &String| name.set(SharedString::from(v.clone()))))

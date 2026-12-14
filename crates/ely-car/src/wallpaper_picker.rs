@@ -1,6 +1,6 @@
-//! 1670 WallpaperPicker: the screen's wallpaper: a plate for each, the one in use framed, and which screens it goes on. (compose 4ee7e6ac)
+//! 1670 WallpaperPicker: the screen's wallpaper: a plate for each, the one in use framed, and which screens it goes on. (compose eaaaed5c)
 
-use ely_base::{HeadingVariant, Size, StackVariant, ThumbnailVariant, heading, segmented_control, stack, thumbnail};
+use ely_nsh_base::{HeadingVariant, Size, StackVariant, ThumbnailVariant, heading, segmented_control, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn WallpaperPicker(props: WallpaperPickerProps, cx: Scope<WallpaperPickerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let plates = dynamic(move || {
               let look = match props.variant.get() { WallpaperPickerVariant::Frame => ThumbnailVariant::Frame, WallpaperPickerVariant::Film => ThumbnailVariant::Film };
               let names = props.names.get();

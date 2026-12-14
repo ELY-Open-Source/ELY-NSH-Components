@@ -1,6 +1,6 @@
 //! 0039 ColorSwatchPicker: ten theme swatches; a press chooses one and reports its index.
 
-use ely_base::color_swatch_picker;
+use ely_nsh_base::color_swatch_picker;
 use nsh_core::prelude::*;
 
 use crate::start;

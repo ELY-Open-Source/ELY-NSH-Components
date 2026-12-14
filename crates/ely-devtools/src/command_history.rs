@@ -1,6 +1,6 @@
-//! 1268 CommandHistory: commands run before: a find field, the commands as a table of command, exit code, time taken and when, and keys to copy or run again the chosen one. (compose e899d93e)
+//! 1268 CommandHistory: commands run before: a find field, the commands as a table of command, exit code, time taken and when, and keys to copy or run again the chosen one. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, CopyButtonVariant, DataTableVariant, SearchFieldVariant, Size, StackVariant, button, copy_button, data_table, search_field, stack};
+use ely_nsh_base::{ButtonVariant, CopyButtonVariant, DataTableVariant, SearchFieldVariant, Size, StackVariant, button, copy_button, data_table, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn CommandHistory(props: CommandHistoryProps, cx: Scope<CommandHistoryEvent>
         untracked(|| {
             let query = signal(String::new());
             let at = signal(None::<usize>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.commands.with(|c| (0..c.len()).filter(|i| query.with(|q| c[*i].contains(q.as_str()))).collect::<Vec<_>>());
             let chosen = move || at.get().or_else(|| keep().first().copied());
             stack().variant(StackVariant::Column)

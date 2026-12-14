@@ -1,6 +1,6 @@
 //! 0515 CardFreezeToggle: generated from compose; renders and answers its checks.
 
-use ely_banking::{card_freeze_toggle};
+use ely_nsh_banking::{card_freeze_toggle};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_banking::copy::register();
-    ely_base::copy::set("banking", copy_overrides()).unwrap();
+    ely_nsh_banking::copy::register();
+    ely_nsh_base::copy::set("banking", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(card_freeze_toggle().card("DEBIT").on_change(move |v: &bool| said.set(format!("frozen {v}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_banking::copy::register(); ely_base::copy::set("banking", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_banking::copy::register(); ely_nsh_base::copy::set("banking", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(card_freeze_toggle().card("DEBIT").on_change(move |v: &bool| said.set(format!("frozen {v}").into()))))
 }

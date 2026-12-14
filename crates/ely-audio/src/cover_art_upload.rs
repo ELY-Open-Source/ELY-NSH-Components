@@ -1,6 +1,6 @@
-//! 1384 CoverArtUpload: a release's cover art: the picture frame to upload or replace it, the upload progress, and the size and format stores ask for. (compose b2360637)
+//! 1384 CoverArtUpload: a release's cover art: the picture frame to upload or replace it, the upload progress, and the size and format stores ask for. (compose 39f40aa2)
 
-use ely_base::{DescriptionListVariant, ImageUploaderVariant, StackVariant, description_list, image_uploader, stack};
+use ely_nsh_base::{DescriptionListVariant, ImageUploaderVariant, StackVariant, description_list, image_uploader, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn CoverArtUpload(props: CoverArtUploadProps, cx: Scope<CoverArtUploadEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     image_uploader().label(copy::CA_LABEL()).src(props.src).progress(props.progress).labels(split(copy::CA_WORDS()))

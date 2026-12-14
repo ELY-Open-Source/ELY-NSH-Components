@@ -1,6 +1,6 @@
-//! 1295 SendKnobs: a channel's sends to the effect returns: a knob per send with its name, and whether each send taps before or after the fader. (compose b2360637)
+//! 1295 SendKnobs: a channel's sends to the effect returns: a knob per send with its name, and whether each send taps before or after the fader. (compose 39f40aa2)
 
-use ely_base::{HeadingVariant, KnobVariant, SilkscreenLabelVariant, Size, StackVariant, heading, knob, segmented_control, silkscreen_label, stack};
+use ely_nsh_base::{HeadingVariant, KnobVariant, SilkscreenLabelVariant, Size, StackVariant, heading, knob, segmented_control, silkscreen_label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SendKnobs(props: SendKnobsProps, cx: Scope<SendKnobsEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let knobs = dynamic(move || stack().variant(StackVariant::Row).children(props.sends.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32;
                 stack().variant(StackVariant::Column)
                     .child(knob().label(s.clone()).value(props.levels.with(|l| l.get(i as usize).copied().unwrap_or(0.0))).min(0.0).max(1.0).step(0.01).size(Size::Small)

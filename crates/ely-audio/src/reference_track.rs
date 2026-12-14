@@ -1,6 +1,6 @@
-//! 1308 ReferenceTrack: a finished song to compare the mix against: the reference picker, A/B keys for the mix and the reference, the reference's waveform, and the loudness gap with a key to match it. (compose b2360637)
+//! 1308 ReferenceTrack: a finished song to compare the mix against: the reference picker, A/B keys for the mix and the reference, the reference's waveform, and the loudness gap with a key to match it. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, Size, StackVariant, TextVariant, WaveformVariant, button, dropdown_menu, segmented_control, stack, text, waveform};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, TextVariant, WaveformVariant, button, dropdown_menu, segmented_control, stack, text, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn ReferenceTrack(props: ReferenceTrackProps, cx: Scope<ReferenceTrackEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let gap = move || SharedString::from(copy::RT_GAP().replace("{n}", &format!("{:+.1}", props.gap.get())));
             stack().variant(StackVariant::Column)
                 .child(

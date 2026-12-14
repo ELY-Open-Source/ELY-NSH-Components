@@ -1,6 +1,6 @@
 //! 0808 LaborProductivity: units per hour per zone as box plots of every worker's rate, and the top workers in a table. (compose ad5a89da)
 
-use ely_base::{BoxPlotVariant, DataTableVariant, Size, StackVariant, box_plot, data_table, stack};
+use ely_nsh_base::{BoxPlotVariant, DataTableVariant, Size, StackVariant, box_plot, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn LaborProductivity(props: LaborProductivityProps, cx: Scope<LaborProductiv
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     box_plot().label(copy::LA_CHART()).groups(props.zones).values(props.rates).unit(copy::LA_UNIT())

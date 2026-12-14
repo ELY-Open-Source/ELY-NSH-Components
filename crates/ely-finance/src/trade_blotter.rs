@@ -1,6 +1,6 @@
-//! 0389 TradeBlotter: the day's executions in a ledger with removable filters, the count, volume and notional totalled above. (compose 86876393)
+//! 0389 TradeBlotter: the day's executions in a ledger with removable filters, the count, volume and notional totalled above. (compose b5d59089)
 
-use ely_base::{DataTableVariant, Size, StackVariant, data_table, filter_bar, kpi_strip, stack};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, data_table, filter_bar, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn TradeBlotter(props: TradeBlotterProps, cx: Scope<TradeBlotterEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column).size(props.size)
                 .child(
                     kpi_strip().label(copy::TB_TOTALS()).items(split(copy::TB_TOTAL_NAMES())).values(props.totals)

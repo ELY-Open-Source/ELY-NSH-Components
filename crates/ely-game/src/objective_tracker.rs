@@ -1,6 +1,6 @@
 //! 2078 ObjectiveTracker: the quest being tracked: its name, its steps on a track with the done ones filled, how many are done, and a key to pin it. (compose d6285785)
 
-use ely_base::{HeadingVariant, PanelVariant, Size, StepIndicatorVariant, heading, panel, step_indicator, toggle_button};
+use ely_nsh_base::{HeadingVariant, PanelVariant, Size, StepIndicatorVariant, heading, panel, step_indicator, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;

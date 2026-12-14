@@ -1,6 +1,6 @@
 //! 0182 AlertDialog: confirm and Escape answer it.
 
-use ely_base::{alert_dialog};
+use ely_nsh_base::{alert_dialog};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 0735 DockScheduler: generated from compose; renders and answers its checks.
 
-use ely_logistics::{dock_scheduler};
+use ely_nsh_logistics::{dock_scheduler};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dock_scheduler().start("2026-12-07").doors(vec!["D1".into()]).bookings(vec![vec!["0".into(), "09:00".into(), "10:00".into(), "NORDPOST".into(), "D1".into()]]).on_book(move || said.set("book".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dock_scheduler().start("2026-12-07").doors(vec!["D1".into()]).bookings(vec![vec!["0".into(), "09:00".into(), "10:00".into(), "NORDPOST".into(), "D1".into()]]).on_book(move || said.set("book".into()))))
 }

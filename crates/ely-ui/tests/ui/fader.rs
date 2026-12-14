@@ -1,6 +1,6 @@
 //! 0305 Fader: a drag of the cap and the keys move it, snapping to its step.
 
-use ely_base::fader;
+use ely_nsh_base::fader;
 use nsh_core::{platform::Os, prelude::*};
 
 use nsh_testing::DragOptions;

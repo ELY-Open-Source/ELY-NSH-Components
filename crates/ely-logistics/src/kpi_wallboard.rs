@@ -1,6 +1,6 @@
 //! 0814 KpiWallboard: the operation's numbers for a wall screen: a running clock, a grid of figures each with change and trend, and a status bar along the foot. (compose ad5a89da)
 
-use ely_base::{ClockDisplayVariant, StackVariant, StatCardVariant, StatusBarVariant, clock_display, stack, stat_card, status_bar};
+use ely_nsh_base::{ClockDisplayVariant, StackVariant, StatCardVariant, StatusBarVariant, clock_display, stack, stat_card, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn KpiWallboard(props: KpiWallboardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             let tiles = dynamic(move || stack().variant(StackVariant::Grid).columns(2).children(props.names.get().into_iter().enumerate().map(|(i, name)|
                 stat_card().label(name).value(props.values.with(|v| at(v, i))).delta(props.deltas.with(|d| at(d, i))).up(copy::KW_UP()).down(copy::KW_DOWN()).period(copy::KW_PERIOD())

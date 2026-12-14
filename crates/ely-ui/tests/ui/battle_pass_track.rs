@@ -1,6 +1,6 @@
 //! 2157 BattlePassTrack: generated from compose; renders and answers its checks.
 
-use ely_game::{BattlePassTrackEvent, battle_pass_track};
+use ely_nsh_game::{BattlePassTrackEvent, battle_pass_track};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_game::copy::register();
-    ely_base::copy::set("game", copy_overrides()).unwrap();
+    ely_nsh_game::copy::register();
+    ely_nsh_base::copy::set("game", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(battle_pass_track().free(vec!["Coins".into()]).paid(vec!["Cape".into()]).level(1).premium(true).on_claim(move |e: &BattlePassTrackEvent| { let BattlePassTrackEvent::Claim(l, t) = e; said.set(format!("claim {l} {t}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_game::copy::register(); ely_base::copy::set("game", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_game::copy::register(); ely_nsh_base::copy::set("game", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(battle_pass_track().free(vec!["Coins".into()]).paid(vec!["Cape".into()]).level(1).premium(true).on_claim(move |e: &BattlePassTrackEvent| { let BattlePassTrackEvent::Claim(l, t) = e; said.set(format!("claim {l} {t}").into()) }))))
 }

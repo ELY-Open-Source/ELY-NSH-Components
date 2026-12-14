@@ -1,6 +1,6 @@
 //! 0109 Card: the action key reports.
 
-use ely_base::card;
+use ely_nsh_base::card;
 use nsh_core::prelude::*;
 
 use crate::start;

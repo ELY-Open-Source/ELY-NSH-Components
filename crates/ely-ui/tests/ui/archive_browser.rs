@@ -1,6 +1,6 @@
 //! 1440 ArchiveBrowser: generated from compose; renders and answers its checks.
 
-use ely_video::{archive_browser};
+use ely_nsh_video::{archive_browser};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_video::copy::register();
-    ely_base::copy::set("video", copy_overrides()).unwrap();
+    ely_nsh_video::copy::register();
+    ely_nsh_base::copy::set("video", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(archive_browser().month("2026-11").projects(vec![vec!["Harbour doc".into(), "Nov 4".into(), "2.4 TB".into()]]).on_restore(move || said.set("restore".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_video::copy::register(); ely_base::copy::set("video", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_video::copy::register(); ely_nsh_base::copy::set("video", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(archive_browser().month("2026-11").projects(vec![vec!["Harbour doc".into(), "Nov 4".into(), "2.4 TB".into()]]).on_restore(move || said.set("restore".into())))))
 }

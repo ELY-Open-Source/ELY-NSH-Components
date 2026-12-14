@@ -1,6 +1,6 @@
 //! 1453 GridOverlay: guides over the frame: the grid to draw, and chips for a center cross and a horizon line. (compose dd463052)
 
-use ely_base::{DropdownMenuVariant, Size, StackVariant, ToggleChipVariant, dropdown_menu, stack, toggle_chip};
+use ely_nsh_base::{DropdownMenuVariant, Size, StackVariant, ToggleChipVariant, dropdown_menu, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 2503 RadioChannels: the police radio: the channels with who is on each, the signal, and a key held down to talk. (compose 13cd6e1b)
 
-use ely_base::{HoldButtonVariant, RadioGroupVariant, SignalBarsVariant, Size, StackVariant, hold_button, radio_group, signal_bars, stack};
+use ely_nsh_base::{HoldButtonVariant, RadioGroupVariant, SignalBarsVariant, Size, StackVariant, hold_button, radio_group, signal_bars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn RadioChannels(props: RadioChannelsProps, cx: Scope<RadioChannelsEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     signal_bars().label(copy::RC_SIGNAL()).value(props.signal).total(5).labels(split(copy::RC_BARS())).variant(SignalBarsVariant::Signal).size(Size::Small)

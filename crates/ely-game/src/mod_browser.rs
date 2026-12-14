@@ -1,6 +1,6 @@
 //! 2183 ModBrowser: mods made by players: a search, the sort, the mods as cards with author and downloads, and a key to subscribe to the chosen one. (compose d6285785)
 
-use ely_base::{ButtonVariant, CardGridVariant, DropdownMenuVariant, Size, StackVariant, button, card_grid, dropdown_menu, search_field, stack};
+use ely_nsh_base::{ButtonVariant, CardGridVariant, DropdownMenuVariant, Size, StackVariant, button, card_grid, dropdown_menu, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ModBrowser(props: ModBrowserProps, cx: Scope<ModBrowserEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(u32::MAX);
             stack().variant(StackVariant::Column)
                 .child(

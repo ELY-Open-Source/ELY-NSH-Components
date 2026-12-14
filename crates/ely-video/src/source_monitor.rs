@@ -1,6 +1,6 @@
 //! 1399 SourceMonitor: the source clip before it goes in: the picture with its timecode, a rail with the in and out, and keys to insert or overwrite. (compose dd463052)
 
-use ely_base::{ButtonGroupVariant, ScrubberVariant, Size, StackVariant, VideoFrameVariant, button_group, scrubber, stack, video_frame};
+use ely_nsh_base::{ButtonGroupVariant, ScrubberVariant, Size, StackVariant, VideoFrameVariant, button_group, scrubber, stack, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SourceMonitor(props: SourceMonitorProps, cx: Scope<SourceMonitorEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     video_frame().src(props.src).title(props.name).timecode(copy::SM_TIMECODE()).live(copy::SM_LIVE()).paused(copy::SM_PAUSED()).play(copy::SM_PLAY()).pause(copy::SM_PAUSE())

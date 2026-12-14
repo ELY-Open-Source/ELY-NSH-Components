@@ -1,6 +1,6 @@
 //! 2380 NetMetering: net metering: the net energy this period, energy imported and exported month by month, and the credits banked. (compose df1b3680)
 
-use ely_base::{DescriptionListVariant, LineChartVariant, NumberDisplayVariant, StackVariant, description_list, line_chart, number_display, stack};
+use ely_nsh_base::{DescriptionListVariant, LineChartVariant, NumberDisplayVariant, StackVariant, description_list, line_chart, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn NetMetering(props: NetMeteringProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     number_display().value(props.net).decimals(0).label(copy::NM_NET()).unit(copy::NM_KWH()).variant(NumberDisplayVariant::Delta)

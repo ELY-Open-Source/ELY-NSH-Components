@@ -1,6 +1,6 @@
 //! 0355 PatchCable: a tap on a jack moves the plug there and the plug's name follows.
 
-use ely_base::patch_cable;
+use ely_nsh_base::patch_cable;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -16,7 +16,7 @@ fn Probe() -> impl IntoElement {
                 .jacks(vec!["OUT A".into(), "OUT B".into(), "CV IN".into(), "FM IN".into()])
                 .values(vec![0, 2])
                 .labels(vec!["Patch from {from} to {to}".into()])
-                .on_change(move |ely_base::PatchCableEvent::Change(f, t): &ely_base::PatchCableEvent| said.set(format!("change {f} {t}"))),
+                .on_change(move |ely_nsh_base::PatchCableEvent::Change(f, t): &ely_nsh_base::PatchCableEvent| said.set(format!("change {f} {t}"))),
         )
 }
 

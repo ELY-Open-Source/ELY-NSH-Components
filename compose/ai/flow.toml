@@ -495,7 +495,7 @@ stack().variant(StackVariant::Column)
     .on_change(move |v: &Vec<String>| pairs.set(v.clone()))
   button().label(copy::EN_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(EnvironmentVarsEvent::Save(pairs.get_untracked())))
 '''
-probe = '{ let pairs = signal(vec![SharedString::from("REGION=eu")]); view().child(ely_base::button().label("swap").on_press(move || pairs.set(vec!["REGION=us".into(), "TIER=gold".into()]))).child(scroll().h(px(1600.0)).child(environment_vars().pairs(pairs).on_save(move |v: &Vec<String>| said.set(format!("save {}", v.join(" ")).into())))) }'
+probe = '{ let pairs = signal(vec![SharedString::from("REGION=eu")]); view().child(ely_nsh_base::button().label("swap").on_press(move || pairs.set(vec!["REGION=us".into(), "TIER=gold".into()]))).child(scroll().h(px(1600.0)).child(environment_vars().pairs(pairs).on_save(move |v: &Vec<String>| said.set(format!("save {}", v.join(" ")).into())))) }'
 checks = ["press text:@^EN_SAVE", "shows text:said:save REGION=eu", "press text:SWAP", "press text:@^EN_SAVE", "shows text:said:save REGION=us TIER=gold"]
 demo = '''
 <EnvironmentVars pairs={sample.env_pairs} environment={0} />

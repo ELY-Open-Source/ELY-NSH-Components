@@ -1,6 +1,6 @@
 //! 0788 LockerMap: parcel lockers nearby plotted around you, each with its free compartments and distance to pick from, chosen with a key. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, RadioGroupVariant, ScatterChartVariant, StackVariant, button, radio_group, scatter_chart, stack};
+use ely_nsh_base::{ButtonVariant, RadioGroupVariant, ScatterChartVariant, StackVariant, button, radio_group, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn LockerMap(props: LockerMapProps, cx: Scope<LockerMapEvent>) -> impl IntoE
         copy::track();
         untracked(|| {
             let pick = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     scatter_chart().label(copy::LX_MAP()).series(split(copy::LX_SERIES())).units(split(copy::LX_UNITS()))

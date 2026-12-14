@@ -1,6 +1,6 @@
 //! 2105 GameOverScreen: the run has ended: the defeat in large type, how long the player lasted with the foes beaten and score, and keys to retry, load the last save or quit. (compose d6285785)
 
-use ely_base::{ButtonVariant, FullscreenModalVariant, HeadingVariant, button, fullscreen_modal, heading, kpi_strip};
+use ely_nsh_base::{ButtonVariant, FullscreenModalVariant, HeadingVariant, button, fullscreen_modal, heading, kpi_strip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn GameOverScreen(props: GameOverScreenProps, cx: Scope<GameOverScreenEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             fullscreen_modal().open(props.open).title(copy::GO_TITLE()).close(copy::GO_QUIT()).action(copy::GO_RETRY())
                 .variant(Prop::bind(move || match props.variant.get() { GameOverScreenVariant::Card => FullscreenModalVariant::Card, GameOverScreenVariant::Ink => FullscreenModalVariant::Ink }))
                 .on_action(move || cx.emit(GameOverScreenEvent::Retry)).on_close(move || cx.emit(GameOverScreenEvent::Quit))

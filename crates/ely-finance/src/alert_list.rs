@@ -1,6 +1,6 @@
-//! 0461 AlertList: price alerts as rows that swipe to pause, share or delete, a deleted one undoable for a moment. (compose 86876393)
+//! 0461 AlertList: price alerts as rows that swipe to pause, share or delete, a deleted one undoable for a moment. (compose b5d59089)
 
-use ely_base::{SwipeActionsVariant, swipe_actions};
+use ely_nsh_base::{SwipeActionsVariant, swipe_actions};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn AlertList(props: AlertListProps, cx: Scope<AlertListEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            swipe_actions().label(copy::AL_TITLE()).titles(props.alerts).details(props.states).labels(ely_base::copy::parts(copy::AL_LABELS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+            swipe_actions().label(copy::AL_TITLE()).titles(props.alerts).details(props.states).labels(ely_nsh_base::copy::parts(copy::AL_LABELS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { AlertListVariant::Solid => SwipeActionsVariant::Solid, AlertListVariant::Plates => SwipeActionsVariant::Plates }))
                 .on_pin(move |i: &u32| cx.emit(AlertListEvent::Pause(*i)))
                 .on_export(move |i: &u32| cx.emit(AlertListEvent::Share(*i)))

@@ -1,6 +1,6 @@
 //! 0859 SoapNoteEditor: writing a SOAP note: subjective, objective, assessment and plan as sections, each with its own page kept while moving between them, and a key to sign the note. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, PanelVariant, RichTextEditorVariant, button, panel, rich_text_editor, segmented_nav};
+use ely_nsh_base::{ButtonVariant, PanelVariant, RichTextEditorVariant, button, panel, rich_text_editor, segmented_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn SoapNoteEditor(props: SoapNoteEditorProps, cx: Scope<SoapNoteEditorEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let pages = signal(vec![String::new(); 4]);
             let page = dynamic(move || {

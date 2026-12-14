@@ -1,6 +1,6 @@
 //! 1775 BatteryRangeCard: how far the charge will go: the battery charging or not, the range and ride time left, and a warning when it is low. (compose f117ead0)
 
-use ely_base::{BatteryGaugeVariant, CalloutVariant, DescriptionListVariant, PanelVariant, Size, SpacerVariant, StackVariant, battery_gauge, callout, description_list, panel, spacer, stack};
+use ely_nsh_base::{BatteryGaugeVariant, CalloutVariant, DescriptionListVariant, PanelVariant, Size, SpacerVariant, StackVariant, battery_gauge, callout, description_list, panel, spacer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn BatteryRangeCard(props: BatteryRangeCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let warn = dynamic(move || if props.charge.get() < LOW { callout().title(copy::BR_LOW()).body(copy::BR_LOW_BODY()).variant(CalloutVariant::Warning).into_element() } else { spacer().variant(SpacerVariant::Blank).into_element() });
             panel().title(copy::BR_TITLE()).meta(Prop::bind(move || SharedString::from(copy::BR_PERCENT().replace("{value}", &format!("{:.0}", props.charge.get() * 100.0))))).variant(PanelVariant::Ruled)
                 .child(

@@ -1,6 +1,6 @@
-//! 2633 DataResidency: where data is kept: the region to pick with its latency, where storage, processing and backups then sit, and a note on what moves. (compose 1f3dca38)
+//! 2633 DataResidency: where data is kept: the region to pick with its latency, where storage, processing and backups then sit, and a note on what moves. (compose 56501100)
 
-use ely_base::{CalloutVariant, DescriptionListVariant, RadioGroupVariant, StackVariant, callout, description_list, radio_group, stack};
+use ely_nsh_base::{CalloutVariant, DescriptionListVariant, RadioGroupVariant, StackVariant, callout, description_list, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn DataResidency(props: DataResidencyProps, cx: Scope<DataResidencyEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::DR_REGION()).items(props.regions).meta(props.latencies).value(props.value)

@@ -1,6 +1,6 @@
 //! 2445 BuildingInfo: a building's record: its photo, name and address, its key facts, and tabs for owners, inspections and permits. (compose 13cd6e1b)
 
-use ely_base::{CardVariant, DescriptionListVariant, ImageVariant, TabsVariant, card, description_list, image, tabs};
+use ely_nsh_base::{CardVariant, DescriptionListVariant, ImageVariant, TabsVariant, card, description_list, image, tabs};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn BuildingInfo(props: BuildingInfoProps, cx: Scope<BuildingInfoEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.name).meta(props.address)
                 .variant(Prop::bind(move || match props.variant.get() { BuildingInfoVariant::Outline => CardVariant::Outline, BuildingInfoVariant::Ink => CardVariant::Ink }))
                 .child(

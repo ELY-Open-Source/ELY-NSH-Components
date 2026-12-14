@@ -1,6 +1,6 @@
 //! 0392 PositionCloseDialog: closes part or all of a position at market, the share set on a fader.
 
-use ely_base::{ButtonVariant, DialogVariant, FaderVariant, Size, StackVariant, TextVariant, button, dialog, fader, stack, text};
+use ely_nsh_base::{ButtonVariant, DialogVariant, FaderVariant, Size, StackVariant, TextVariant, button, dialog, fader, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

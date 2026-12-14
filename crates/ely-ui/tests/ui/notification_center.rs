@@ -1,6 +1,6 @@
 //! 0191 NotificationCenter: mark-all reports; clear empties the list.
 
-use ely_base::{notification_center, NotificationCenterVariant};
+use ely_nsh_base::{notification_center, NotificationCenterVariant};
 use nsh_core::prelude::*;
 
 use crate::start;

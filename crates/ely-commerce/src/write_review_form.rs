@@ -1,6 +1,6 @@
-//! 0657 WriteReviewForm: a review of a product: stars on pads, a headline and the review in boxes, refused until it has stars, then sent. (compose 797630f8)
+//! 0657 WriteReviewForm: a review of a product: stars on pads, a headline and the review in boxes, refused until it has stars, then sent. (compose bb3b4726)
 
-use ely_base::{RatingVariant, TextAreaVariant, form, rating, text_area, text_field};
+use ely_nsh_base::{RatingVariant, TextAreaVariant, form, rating, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;

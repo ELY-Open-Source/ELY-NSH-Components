@@ -1,6 +1,6 @@
 //! 0215 PieChart: the legend gives each share; a legend key picks a slice and the donut's hole reads it.
 
-use ely_base::{PieChartVariant, pie_chart};
+use ely_nsh_base::{PieChartVariant, pie_chart};
 use nsh_core::prelude::*;
 
 use crate::start;

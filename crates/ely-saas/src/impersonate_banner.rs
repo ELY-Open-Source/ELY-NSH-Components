@@ -1,6 +1,6 @@
-//! 1098 ImpersonateBanner: a support agent signed in as a customer: a banner naming who is being viewed, the time left before the session ends, and a key to go back. (compose 293114a8)
+//! 1098 ImpersonateBanner: a support agent signed in as a customer: a banner naming who is being viewed, the time left before the session ends, and a key to go back. (compose 3f0af7ff)
 
-use ely_base::{BannerVariant, CountdownVariant, Size, StackVariant, banner, countdown, stack};
+use ely_nsh_base::{BannerVariant, CountdownVariant, Size, StackVariant, banner, countdown, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn ImpersonateBanner(props: ImpersonateBannerProps, cx: Scope<ImpersonateBan
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     banner().message(Prop::bind(move || SharedString::from(copy::IB_MESSAGE().replace("{name}", &props.name.get())))).action(copy::IB_EXIT())

@@ -1,6 +1,6 @@
 //! 2366 HedgeBook: generated from compose; renders and answers its checks.
 
-use ely_energy::{hedge_book};
+use ely_nsh_energy::{hedge_book};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_energy::copy::register();
-    ely_base::copy::set("energy", copy_overrides()).unwrap();
+    ely_nsh_energy::copy::register();
+    ely_nsh_base::copy::set("energy", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(hedge_book().ratio(68.0).hedges(vec![vec!["Swap".into(), "Cal-27".into(), "20 MW".into(), "€71.40".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_energy::copy::register(); ely_base::copy::set("energy", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_energy::copy::register(); ely_nsh_base::copy::set("energy", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(hedge_book().ratio(68.0).hedges(vec![vec!["Swap".into(), "Cal-27".into(), "20 MW".into(), "€71.40".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))))
 }

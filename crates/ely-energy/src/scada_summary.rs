@@ -1,6 +1,6 @@
 //! 2336 ScadaSummary: the SCADA overview: fleet totals, a view per technology with its count, and each site with output, availability and alarms, to open. (compose df1b3680)
 
-use ely_base::{KpiStripVariant, SegmentedNavVariant, Size, StackVariant, data_table, kpi_strip, segmented_nav, stack};
+use ely_nsh_base::{KpiStripVariant, SegmentedNavVariant, Size, StackVariant, data_table, kpi_strip, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ScadaSummary(props: ScadaSummaryProps, cx: Scope<ScadaSummaryEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::SC_TOTALS()).items(split(copy::SC_ITEMS())).values(props.totals).variant(KpiStripVariant::Ink)

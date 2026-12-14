@@ -1,6 +1,6 @@
 //! 2470 TrafficFlowMap: the traffic flow map: the road detectors plotted by speed band, sized by speed or by volume, with the bands in a legend. (compose 13cd6e1b)
 
-use ely_base::{ChartLegendVariant, ScatterChartVariant, Size, StackVariant, chart_legend, scatter_chart, segmented_control, stack};
+use ely_nsh_base::{ChartLegendVariant, ScatterChartVariant, Size, StackVariant, chart_legend, scatter_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TrafficFlowMap(props: TrafficFlowMapProps, cx: Scope<TrafficFlowMapEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let measure = signal(0u32);
             let band = |v: f64| if v >= 40.0 { 0.0 } else if v >= 20.0 { 1.0 } else { 2.0 };
             let marks = move || props.points.with(|p| (0..p.len()).map(|i| { let s = props.speeds.with(|v| v.get(i).copied().unwrap_or(0.0)); let size = if measure.get() == 0 { s } else { props.volumes.with(|v| v.get(i).copied().unwrap_or(0.0)) }; vec![band(s), p[i].first().copied().unwrap_or(0.0), p[i].get(1).copied().unwrap_or(0.0), size] }).collect::<Vec<_>>());

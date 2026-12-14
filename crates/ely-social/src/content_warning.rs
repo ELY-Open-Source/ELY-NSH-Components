@@ -1,6 +1,6 @@
 //! 1879 ContentWarning: a post held behind a hatched screen with the reason it may upset, a show key that lifts the screen, and a hide key to lay it back. (compose 514165b9)
 
-use ely_base::{ButtonVariant, CaptionVariant, OverlayVariant, Size, StackVariant, TextVariant, button, caption, overlay, stack, text};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, OverlayVariant, Size, StackVariant, TextVariant, button, caption, overlay, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

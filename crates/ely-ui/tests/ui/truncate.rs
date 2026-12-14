@@ -1,6 +1,6 @@
 //! 0068 Truncate: the key opens and closes it and its word follows.
 
-use ely_base::truncate;
+use ely_nsh_base::truncate;
 use nsh_core::prelude::*;
 
 use crate::start;

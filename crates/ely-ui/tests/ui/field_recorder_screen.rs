@@ -1,6 +1,6 @@
 //! 1347 FieldRecorderScreen: generated from compose; renders and answers its checks.
 
-use ely_audio::{field_recorder_screen};
+use ely_nsh_audio::{field_recorder_screen};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(field_recorder_screen().lines(vec!["ZOOM0042.WAV".into(), "48K 24BIT".into()]).levels(vec![-12.0, -14.0]).battery(0.6))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(field_recorder_screen().lines(vec!["ZOOM0042.WAV".into(), "48K 24BIT".into()]).levels(vec![-12.0, -14.0]).battery(0.6))))
 }

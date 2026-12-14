@@ -1,6 +1,6 @@
-//! 1024 TransportRoute: a school bus route: the bus number in lit digits, the time to the student's stop, the stops in order with their times and where the bus is now, and a switch for an alert when it is near. (compose 9e9aacf1)
+//! 1024 TransportRoute: a school bus route: the bus number in lit digits, the time to the student's stop, the stops in order with their times and where the bus is now, and a switch for an alert when it is near. (compose 0ca0a536)
 
-use ely_base::{CountdownVariant, SegmentDisplayVariant, Size, StackVariant, TimelineVariant, countdown, segment_display, stack, switch, timeline};
+use ely_nsh_base::{CountdownVariant, SegmentDisplayVariant, Size, StackVariant, TimelineVariant, countdown, segment_display, stack, switch, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn TransportRoute(props: TransportRouteProps, cx: Scope<TransportRouteEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

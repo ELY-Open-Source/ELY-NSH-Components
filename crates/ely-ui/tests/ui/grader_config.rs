@@ -1,6 +1,6 @@
 //! 2591 GraderConfig: generated from compose; renders and answers its checks.
 
-use ely_ai::{GraderConfigEvent, grader_config};
+use ely_nsh_ai::{GraderConfigEvent, grader_config};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(grader_config().pass(0.7).on_save(move |e: &GraderConfigEvent| { let GraderConfigEvent::Save(k, _, p) = e; said.set(format!("save {k} {p}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(grader_config().pass(0.7).on_save(move |e: &GraderConfigEvent| { let GraderConfigEvent::Save(k, _, p) = e; said.set(format!("save {k} {p}").into()) }))))
 }

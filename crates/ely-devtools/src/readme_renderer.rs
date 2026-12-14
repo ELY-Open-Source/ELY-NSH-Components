@@ -1,6 +1,6 @@
-//! 1177 ReadmeRenderer: a README drawn as a page: the headings as a contents rail, then the text with headings, paragraphs, bullet lists and code blocks from its Markdown. (compose e899d93e)
+//! 1177 ReadmeRenderer: a README drawn as a page: the headings as a contents rail, then the text with headings, paragraphs, bullet lists and code blocks from its Markdown. (compose 849b3d11)
 
-use ely_base::{CodeBlockVariant, HeadingVariant, Size, StackVariant, TableOfContentsVariant, code_block, heading, list, stack, table_of_contents, text};
+use ely_nsh_base::{CodeBlockVariant, HeadingVariant, Size, StackVariant, TableOfContentsVariant, code_block, heading, list, stack, table_of_contents, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

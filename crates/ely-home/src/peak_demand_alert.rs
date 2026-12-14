@@ -1,6 +1,6 @@
 //! 1575 PeakDemandAlert: the home is near its peak power limit: a warning with the draw now, a key to shed loads, and how close it is as a row of lamps. (compose 7fde77d6)
 
-use ely_base::{AlertVariant, LedBarVariant, StackVariant, alert, led_bar, stack};
+use ely_nsh_base::{AlertVariant, LedBarVariant, StackVariant, alert, led_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

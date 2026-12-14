@@ -1,6 +1,6 @@
-//! 1279 TimeRuler: the song's time ruler: a rail to move the playhead, the position as a big readout in bars or in minutes, and a key to switch. (compose b2360637)
+//! 1279 TimeRuler: the song's time ruler: a rail to move the playhead, the position as a big readout in bars or in minutes, and a key to switch. (compose 39f40aa2)
 
-use ely_base::{ScrubberVariant, SegmentDisplayVariant, Size, StackVariant, scrubber, segment_display, segmented_control, stack};
+use ely_nsh_base::{ScrubberVariant, SegmentDisplayVariant, Size, StackVariant, scrubber, segment_display, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TimeRuler(props: TimeRulerProps, cx: Scope<TimeRulerEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let head = signal(props.at.get_untracked());
             effect(move || head.set(props.at.get()));
             let format = signal(0u32);
@@ -58,7 +58,7 @@ pub fn TimeRuler(props: TimeRulerProps, cx: Scope<TimeRulerEvent>) -> impl IntoE
                 .child(
                     stack().variant(StackVariant::Row)
                         .child(
-                            segment_display().label(copy::TR_POSITION()).value(Prop::bind(move || SharedString::from(readout()))).unit(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::TR_UNITS()).into_iter().nth(format.get() as usize).unwrap_or_default()))).places(8).size(Size::Small)
+                            segment_display().label(copy::TR_POSITION()).value(Prop::bind(move || SharedString::from(readout()))).unit(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::TR_UNITS()).into_iter().nth(format.get() as usize).unwrap_or_default()))).places(8).size(Size::Small)
                                 .variant(Prop::bind(move || match props.variant.get() { TimeRulerVariant::Led => SegmentDisplayVariant::Led, TimeRulerVariant::Lcd => SegmentDisplayVariant::Lcd }))
                         )
                         .child(

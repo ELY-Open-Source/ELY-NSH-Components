@@ -1,6 +1,6 @@
 //! 0011 KeyCap: presses by its legend; at least square.
 
-use ely_base::{IconGlyph, key_cap};
+use ely_nsh_base::{IconGlyph, key_cap};
 use nsh_core::prelude::*;
 
 use crate::{frame, start};

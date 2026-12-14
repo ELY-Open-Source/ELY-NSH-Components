@@ -1,6 +1,6 @@
-//! 0479 SpendingSummary: what was spent this week, month or year against the budget, a bar of the budget used and a trace of the days. (compose 49b3b462)
+//! 0479 SpendingSummary: what was spent this week, month or year against the budget, a bar of the budget used and a trace of the days. (compose 4b766c6f)
 
-use ely_base::{PanelVariant, ProgressBarVariant, Size, number_display, panel, progress_bar, segmented_control, sparkline};
+use ely_nsh_base::{PanelVariant, ProgressBarVariant, Size, number_display, panel, progress_bar, segmented_control, sparkline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn SpendingSummary(props: SpendingSummaryProps, cx: Scope<SpendingSummaryEve
         copy::track();
         untracked(|| {
             let period = signal(1u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move |v: Vec<f64>| v.get(period.get() as usize).copied().unwrap_or_default();
             panel().title(copy::SS_TITLE()).variant(PanelVariant::Ruled)
                 .child(

@@ -1,6 +1,6 @@
-//! 0943 VocabularyCard: one word to learn: the word large, how it sounds, a key that plays it, its part of speech, meaning and an example in a list, and a key that saves it to the learner's list. (compose 9e9aacf1)
+//! 0943 VocabularyCard: one word to learn: the word large, how it sounds, a key that plays it, its part of speech, meaning and an example in a list, and a key that saves it to the learner's list. (compose 0ca0a536)
 
-use ely_base::{CodeVariant, DescriptionListVariant, HeadingVariant, IconButtonVariant, IconGlyph, StackVariant, ToggleChipVariant, code, description_list, heading, icon_button, stack, toggle_chip};
+use ely_nsh_base::{CodeVariant, DescriptionListVariant, HeadingVariant, IconButtonVariant, IconGlyph, StackVariant, ToggleChipVariant, code, description_list, heading, icon_button, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn VocabularyCard(props: VocabularyCardProps, cx: Scope<VocabularyCardEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kept = signal(false);
             effect(move || kept.set(props.saved.get()));
             stack().variant(StackVariant::Column)

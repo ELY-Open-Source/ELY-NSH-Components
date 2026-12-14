@@ -1,6 +1,6 @@
 //! 1854 ReadReceipts: who has read a message: a delivery line with ticks, the readers' avatars in a stack, and a key that lists each reader with the time. (compose 514165b9)
 
-use ely_base::{AvatarGroupVariant, CaptionVariant, DescriptionListVariant, IconGlyph, IconVariant, Size, StackVariant, avatar_group, caption, description_list, icon, spacer, stack};
+use ely_nsh_base::{AvatarGroupVariant, CaptionVariant, DescriptionListVariant, IconGlyph, IconVariant, Size, StackVariant, avatar_group, caption, description_list, icon, spacer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

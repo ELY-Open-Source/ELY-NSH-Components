@@ -1,6 +1,6 @@
 //! 0076 Spinner: screen readers hear a progress bar named by the label.
 
-use ely_base::spinner;
+use ely_nsh_base::spinner;
 use std::time::SystemTime;
 
 use nsh_core::{prelude::*, time::Clock};

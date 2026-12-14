@@ -1,6 +1,6 @@
 //! 2112 EquipmentPaperdoll: what the character wears: a slot for head, chest, hands, legs, feet, weapon, off hand and ring around the portrait, and the gear score they add up to. (compose d6285785)
 
-use ely_base::{ImageVariant, NumberDisplayVariant, Size, StackVariant, ThumbnailVariant, image, number_display, stack, thumbnail};
+use ely_nsh_base::{ImageVariant, NumberDisplayVariant, Size, StackVariant, ThumbnailVariant, image, number_display, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn EquipmentPaperdoll(props: EquipmentPaperdollProps, cx: Scope<EquipmentPap
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let slots = move |from: usize, to: usize| dynamic(move || stack().variant(StackVariant::Column).children(ely_base::copy::parts(copy::EP_SLOTS()).into_iter().enumerate().skip(from).take(to - from).map(move |(i, s)| { let n = i as u32;
+            let slots = move |from: usize, to: usize| dynamic(move || stack().variant(StackVariant::Column).children(ely_nsh_base::copy::parts(copy::EP_SLOTS()).into_iter().enumerate().skip(from).take(to - from).map(move |(i, s)| { let n = i as u32;
               let item = props.worn.with(|w| w.get(i).cloned().unwrap_or_default());
               thumbnail().src(props.icons.with(|c| c.get(i).cloned().unwrap_or_default())).label(if item.is_empty() { s.clone() } else { item }).duration(s).announce(copy::EP_ANNOUNCE()).size(Size::Small)
                 .variant(match props.variant.get() { EquipmentPaperdollVariant::Frame => ThumbnailVariant::Frame, EquipmentPaperdollVariant::Film => ThumbnailVariant::Film })

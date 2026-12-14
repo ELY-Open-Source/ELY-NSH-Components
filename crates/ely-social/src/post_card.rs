@@ -1,6 +1,6 @@
 //! 1862 PostCard: one post on a card: the author's avatar, name, handle and time, the text folded to four lines, and like, comment and share keys with their counts. (compose 514165b9)
 
-use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, CardVariant, IconButtonVariant, IconGlyph, Size, StackVariant, avatar, button, caption, card, icon_button, stack, truncate};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, CaptionVariant, CardVariant, IconButtonVariant, IconGlyph, Size, StackVariant, avatar, button, caption, card, icon_button, stack, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -60,7 +60,7 @@ pub fn PostCard(props: PostCardProps, cx: Scope<PostCardEvent>) -> impl IntoElem
         copy::track();
         untracked(|| {
             let count = move |i: usize| props.counts.with(|c| c.get(i).copied().unwrap_or(0));
-            let keys = dynamic(move || stack().variant(StackVariant::Row).children(ely_base::copy::parts(copy::PC_ACTIONS()).into_iter().enumerate().map(move |(i, k)|
+            let keys = dynamic(move || stack().variant(StackVariant::Row).children(ely_nsh_base::copy::parts(copy::PC_ACTIONS()).into_iter().enumerate().map(move |(i, k)|
                 button().label(SharedString::from(format!("{k} {}", count(i)))).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PostCardEvent::Act(i as u32))))).into_element());
             card().title(props.author).meta(props.time)
                 .variant(Prop::bind(move || match props.variant.get() { PostCardVariant::Outline => CardVariant::Outline, PostCardVariant::Ink => CardVariant::Ink, PostCardVariant::Rail => CardVariant::Rail }))

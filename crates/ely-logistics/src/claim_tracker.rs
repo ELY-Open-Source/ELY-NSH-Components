@@ -1,6 +1,6 @@
 //! 0805 ClaimTracker: a claim's progress as stops from filed to paid, claimed, approved and paid amounts as readings, and the messages with the carrier listed. (compose ad5a89da)
 
-use ely_base::{KpiStripVariant, ListVariant, PanelVariant, StepIndicatorVariant, kpi_strip, list, panel, step_indicator};
+use ely_nsh_base::{KpiStripVariant, ListVariant, PanelVariant, StepIndicatorVariant, kpi_strip, list, panel, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ClaimTracker(props: ClaimTrackerProps, cx: Scope<ClaimTrackerEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.claim).meta(copy::CL_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     step_indicator().items(split(copy::CL_STAGES())).value(props.stage).step_label(copy::CL_STEP()).complete(copy::CL_DONE()).current(copy::CL_NOW()).upcoming(copy::CL_NEXT())

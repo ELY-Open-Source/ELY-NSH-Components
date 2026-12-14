@@ -1,6 +1,6 @@
-//! 0361 QuoteHeader: an instrument's last price ticking with its change, the intraday trend drawing in and the session's open, high, low and volume. (compose 86876393)
+//! 0361 QuoteHeader: an instrument's last price ticking with its change, the intraday trend drawing in and the session's open, high, low and volume. (compose b5d59089)
 
-use ely_base::{NumberDisplayVariant, PanelVariant, Size, StackVariant, kpi_strip, number_display, panel, sparkline, stack};
+use ely_nsh_base::{NumberDisplayVariant, PanelVariant, Size, StackVariant, kpi_strip, number_display, panel, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 0626 CompareTray: generated from compose; renders and answers its checks.
 
-use ely_commerce::{compare_tray};
+use ely_nsh_commerce::{compare_tray};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(compare_tray().products(vec!["LAMP".into(), "DESK".into()]).features(vec!["WATTS".into()]).values(vec![vec!["9".into(), "12".into()]]).on_remove(move |i: &u32| said.set(format!("out {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(compare_tray().products(vec!["LAMP".into(), "DESK".into()]).features(vec!["WATTS".into()]).values(vec![vec!["9".into(), "12".into()]]).on_remove(move |i: &u32| said.set(format!("out {i}").into()))))
 }

@@ -1,6 +1,6 @@
 //! 2379 SolarSavings: what the panels save: savings this month, over their life and in carbon, the solar used at home against exported, and savings month by month. (compose df1b3680)
 
-use ely_base::{BarChartVariant, KpiStripVariant, PieChartVariant, StackVariant, bar_chart, kpi_strip, pie_chart, stack};
+use ely_nsh_base::{BarChartVariant, KpiStripVariant, PieChartVariant, StackVariant, bar_chart, kpi_strip, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn SolarSavings(props: SolarSavingsProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::SA_SAVINGS()).items(split(copy::SA_ITEMS())).values(props.savings).variant(KpiStripVariant::Ink)

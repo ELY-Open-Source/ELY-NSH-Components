@@ -1,6 +1,6 @@
-//! 2565 ToolRegistry: the tools an agent can call: a search over them, each tool with where it comes from, its calls this week and its state, and a key to add one. (compose 1f3dca38)
+//! 2565 ToolRegistry: the tools an agent can call: a search over them, each tool with where it comes from, its calls this week and its state, and a key to add one. (compose 56501100)
 
-use ely_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, search_field, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn ToolRegistry(props: ToolRegistryProps, cx: Scope<ToolRegistryEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 1738 InRideMap: the ride under way: the route drawn as a trace of distance left, the time and distance to go, and the next turn. (compose f117ead0)
 
-use ely_base::{CalloutVariant, KpiStripVariant, LineChartVariant, StackVariant, callout, kpi_strip, line_chart, stack};
+use ely_nsh_base::{CalloutVariant, KpiStripVariant, LineChartVariant, StackVariant, callout, kpi_strip, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn InRideMap(props: InRideMapProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     line_chart().label(copy::IR_ROUTE()).series(split(copy::IR_SERIES())).values(Prop::bind(move || vec![props.left.get()])).unit(copy::IR_UNIT())

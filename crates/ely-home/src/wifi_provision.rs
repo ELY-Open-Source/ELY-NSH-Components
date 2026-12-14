@@ -1,6 +1,6 @@
 //! 1599 WifiProvision: giving a new device the Wi‑Fi: the network with its signal, the password, and a key to connect, busy while it joins. (compose 7fde77d6)
 
-use ely_base::{LoadingButtonVariant, SelectItem, SelectVariant, SignalBarsVariant, Size, StackVariant, loading_button, password_field, select, signal_bars, stack};
+use ely_nsh_base::{LoadingButtonVariant, SelectItem, SelectVariant, SignalBarsVariant, Size, StackVariant, loading_button, password_field, select, signal_bars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn WifiProvision(props: WifiProvisionProps, cx: Scope<WifiProvisionEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.networks.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
             let pass = signal(String::new());
             stack().variant(StackVariant::Column)

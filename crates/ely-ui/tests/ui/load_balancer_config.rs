@@ -1,6 +1,6 @@
 //! 1245 LoadBalancerConfig: generated from compose; renders and answers its checks.
 
-use ely_devtools::{load_balancer_config};
+use ely_nsh_devtools::{load_balancer_config};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(load_balancer_config().targets(vec!["10.0.0.4:80".into(), "10.0.0.5:80".into()]).path("/health").interval(10.0).on_save(move |e: &ely_devtools::LoadBalancerConfigEvent| { let ely_devtools::LoadBalancerConfigEvent::Save(m, t, p, i) = e; said.set(format!("save {m} {} {p} {i}", t.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(load_balancer_config().targets(vec!["10.0.0.4:80".into(), "10.0.0.5:80".into()]).path("/health").interval(10.0).on_save(move |e: &ely_nsh_devtools::LoadBalancerConfigEvent| { let ely_nsh_devtools::LoadBalancerConfigEvent::Save(m, t, p, i) = e; said.set(format!("save {m} {} {p} {i}", t.len()).into()) }))))
 }
 
 #[test]
@@ -27,17 +27,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(load_balancer_config().targets(vec!["10.0.0.4:80".into(), "10.0.0.5:80".into()]).path("/health").interval(10.0).on_save(move |e: &ely_devtools::LoadBalancerConfigEvent| { let ely_devtools::LoadBalancerConfigEvent::Save(m, t, p, i) = e; said.set(format!("save {m} {} {p} {i}", t.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(load_balancer_config().targets(vec!["10.0.0.4:80".into(), "10.0.0.5:80".into()]).path("/health").interval(10.0).on_save(move |e: &ely_nsh_devtools::LoadBalancerConfigEvent| { let ely_nsh_devtools::LoadBalancerConfigEvent::Save(m, t, p, i) = e; said.set(format!("save {m} {} {p} {i}", t.len()).into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(load_balancer_config().targets(vec!["10.0.0.4:80".into(), "10.0.0.5:80".into()]).path("/health").interval(10.0).on_save(move |e: &ely_devtools::LoadBalancerConfigEvent| { let ely_devtools::LoadBalancerConfigEvent::Save(m, t, p, i) = e; said.set(format!("save {m} {} {p} {i}", t.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(load_balancer_config().targets(vec!["10.0.0.4:80".into(), "10.0.0.5:80".into()]).path("/health").interval(10.0).on_save(move |e: &ely_nsh_devtools::LoadBalancerConfigEvent| { let ely_nsh_devtools::LoadBalancerConfigEvent::Save(m, t, p, i) = e; said.set(format!("save {m} {} {p} {i}", t.len()).into()) }))))
 }
 
 #[test]

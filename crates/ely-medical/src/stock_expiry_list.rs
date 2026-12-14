@@ -1,6 +1,6 @@
 //! 0906 StockExpiryList: pharmacy stock running out of date: how many packs expire in each coming month as bars, the lots inside the window picked, and each lot with medicine, lot, date and quantity. (compose 3d84b62d)
 
-use ely_base::{BarChartVariant, DataTableVariant, Size, StackVariant, bar_chart, data_table, segmented_control, stack};
+use ely_nsh_base::{BarChartVariant, DataTableVariant, Size, StackVariant, bar_chart, data_table, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn StockExpiryList(props: StockExpiryListProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let window = signal(0u32);
             let limit = move || [30, 60, 90][window.get().min(2) as usize];
             stack().variant(StackVariant::Column)

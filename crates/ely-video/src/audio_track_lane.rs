@@ -1,6 +1,6 @@
 //! 1389 AudioTrackLane: one sound track under the picture: its name, mute and clip lamp, the wave with the playhead, and a meter. (compose dd463052)
 
-use ely_base::{LedIndicatorVariant, PeakMeterVariant, RockerSwitchVariant, SilkscreenLabelVariant, Size, StackVariant, WaveformVariant, led_indicator, peak_meter, rocker_switch, silkscreen_label, stack, waveform};
+use ely_nsh_base::{LedIndicatorVariant, PeakMeterVariant, RockerSwitchVariant, SilkscreenLabelVariant, Size, StackVariant, WaveformVariant, led_indicator, peak_meter, rocker_switch, silkscreen_label, stack, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn AudioTrackLane(props: AudioTrackLaneProps, cx: Scope<AudioTrackLaneEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
-//! 1189 ApprovalGate: a deploy waiting for sign-off: what goes where and who asked, the approvers, a ring of approvals against those required, a comment, and keys to approve or reject. (compose e899d93e)
+//! 1189 ApprovalGate: a deploy waiting for sign-off: what goes where and who asked, the approvers, a ring of approvals against those required, a comment, and keys to approve or reject. (compose 849b3d11)
 
-use ely_base::{DescriptionListVariant, PanelVariant, Size, StackVariant, avatar_group, button_group, description_list, panel, progress_ring, stack, text_area};
+use ely_nsh_base::{DescriptionListVariant, PanelVariant, Size, StackVariant, avatar_group, button_group, description_list, panel, progress_ring, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn ApprovalGate(props: ApprovalGateProps, cx: Scope<ApprovalGateEvent>) -> i
         copy::track();
         untracked(|| {
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let share = move || if props.required.get() == 0 { 100.0 } else { (props.approvals.get() as f64 * 100.0 / props.required.get() as f64).min(100.0) };
             panel().title(copy::AG_TITLE()).meta(Prop::bind(move || SharedString::from(copy::AG_COUNT().replace("{n}", &props.approvals.get().to_string()).replace("{total}", &props.required.get().to_string()))))
                 .variant(Prop::bind(move || match props.variant.get() { ApprovalGateVariant::Ruled => PanelVariant::Ruled, ApprovalGateVariant::Ink => PanelVariant::Ink }))

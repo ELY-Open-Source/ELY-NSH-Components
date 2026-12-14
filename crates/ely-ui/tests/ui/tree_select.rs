@@ -1,7 +1,7 @@
 //! 0037 TreeSelect: a press on a folder's text folds it open without choosing it; a press on a leaf's label chooses it; the list reopens on that leaf.
 
-use ely_base::tree_select;
-use ely_base::TreeItem;
+use ely_nsh_base::tree_select;
+use ely_nsh_base::TreeItem;
 use nsh_core::prelude::*;
 
 use crate::start;

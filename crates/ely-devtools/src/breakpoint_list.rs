@@ -1,6 +1,6 @@
-//! 1263 BreakpointList: the breakpoints set: each as a box to tick on or off with its file, line and condition, a switch to stop on thrown errors, and a confirm to remove them all. (compose e899d93e)
+//! 1263 BreakpointList: the breakpoints set: each as a box to tick on or off with its file, line and condition, a switch to stop on thrown errors, and a confirm to remove them all. (compose 849b3d11)
 
-use ely_base::{CheckboxGroupVariant, InlineConfirmVariant, Size, StackVariant, checkbox_group, inline_confirm, stack, switch};
+use ely_nsh_base::{CheckboxGroupVariant, InlineConfirmVariant, Size, StackVariant, checkbox_group, inline_confirm, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;

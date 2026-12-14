@@ -1,6 +1,6 @@
 //! 1476 RenderQueue: the renders waiting: each job with its preset, state and time, and keys to start, pause or clear done jobs. (compose dd463052)
 
-use ely_base::{DataTableVariant, Size, StackVariant, button_group, data_table, stack};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, button_group, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn RenderQueue(props: RenderQueueProps, cx: Scope<RenderQueueEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     button_group().label(copy::RQ_ACTIONS()).items(split(copy::RQ_KEYS())).size(Size::Small).on_press(move |k: &u32| cx.emit(RenderQueueEvent::Act(*k)))

@@ -1,6 +1,6 @@
 //! 1835 VisaRequirement: whether a visa is needed: the answer on a banner coloured by it, how long one may stay, the cost and the wait, and a link to the official source. (compose f117ead0)
 
-use ely_base::{AlertVariant, DescriptionListVariant, LinkVariant, StackVariant, alert, description_list, link, stack};
+use ely_nsh_base::{AlertVariant, DescriptionListVariant, LinkVariant, StackVariant, alert, description_list, link, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,10 +44,10 @@ pub fn VisaRequirement(props: VisaRequirementProps, cx: Scope<VisaRequirementEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
-                    alert().title(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::VI_RESULTS()).into_iter().nth(props.result.get().min(2) as usize).unwrap_or_default()))).body(copy::VI_BODY()).variant(Prop::bind(move || LOOKS[props.result.get().min(2) as usize]))
+                    alert().title(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::VI_RESULTS()).into_iter().nth(props.result.get().min(2) as usize).unwrap_or_default()))).body(copy::VI_BODY()).variant(Prop::bind(move || LOOKS[props.result.get().min(2) as usize]))
                 )
                 .child(
                     description_list().title(copy::VI_TITLE()).terms(split(copy::VI_TERMS())).details(props.details)

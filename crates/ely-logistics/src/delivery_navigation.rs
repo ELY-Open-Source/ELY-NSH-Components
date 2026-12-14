@@ -1,6 +1,6 @@
 //! 0781 DeliveryNavigation: turn-by-turn to the next stop: the next turn scrolling on a dot display, the distance to it, the stop's address and window, and keys to call or mark arrival. (compose ad5a89da)
 
-use ely_base::{ButtonGroupVariant, DotMatrixDisplayVariant, PanelVariant, SegmentDisplayVariant, button_group, dot_matrix_display, panel, segment_display};
+use ely_nsh_base::{ButtonGroupVariant, DotMatrixDisplayVariant, PanelVariant, SegmentDisplayVariant, button_group, dot_matrix_display, panel, segment_display};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn DeliveryNavigation(props: DeliveryNavigationProps, cx: Scope<DeliveryNavi
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.stop).meta(props.window).variant(PanelVariant::Ink)
                 .child(
                     dot_matrix_display().label(copy::DN_TURN()).messages(props.turns).value(0)

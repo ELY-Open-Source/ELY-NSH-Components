@@ -1,6 +1,6 @@
 //! 0797 EndOfDaySummary: the day closed out: delivered, failed, kilometres and hours as readings, the outcomes as a donut, parcels going back to the depot listed, the shift ended by holding. (compose ad5a89da)
 
-use ely_base::{HoldButtonVariant, KpiStripVariant, ListVariant, PanelVariant, PieChartVariant, Size, hold_button, kpi_strip, list, panel, pie_chart};
+use ely_nsh_base::{HoldButtonVariant, KpiStripVariant, ListVariant, PanelVariant, PieChartVariant, Size, hold_button, kpi_strip, list, panel, pie_chart};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn EndOfDaySummary(props: EndOfDaySummaryProps, cx: Scope<EndOfDaySummaryEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::ED_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     kpi_strip().label(copy::ED_READINGS()).items(split(copy::ED_NAMES())).values(props.values).variant(KpiStripVariant::Ink)

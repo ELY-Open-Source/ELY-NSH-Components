@@ -1,6 +1,6 @@
-//! 1288 SessionGrid: a session of clips: totals for tracks, clips and tempo, then the grid of clip slots with a stop key under each track. (compose b2360637)
+//! 1288 SessionGrid: a session of clips: totals for tracks, clips and tempo, then the grid of clip slots with a stop key under each track. (compose 39f40aa2)
 
-use ely_base::{ClipLauncherEvent, ClipLauncherVariant, KpiStripVariant, Size, StackVariant, clip_launcher, kpi_strip, stack};
+use ely_nsh_base::{ClipLauncherEvent, ClipLauncherVariant, KpiStripVariant, Size, StackVariant, clip_launcher, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SessionGrid(props: SessionGridProps, cx: Scope<SessionGridEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let totals = move || vec![SharedString::from(props.tracks.with(|t| t.len()).to_string()), SharedString::from(props.clips.with(|c| c.iter().filter(|x| !x.is_empty()).count()).to_string()), SharedString::from(format!("{:.0}", props.tempo.get()))];
             stack().variant(StackVariant::Column)
                 .child(

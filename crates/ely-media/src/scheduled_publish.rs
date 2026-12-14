@@ -1,6 +1,6 @@
 //! 2018 ScheduledPublish: setting when a video goes live: the date and time, the time zone in use, the count to that moment, and a schedule key. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CaptionVariant, CountdownVariant, DatePickerVariant, Size, StackVariant, button, caption, countdown, date_picker, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, CountdownVariant, DatePickerVariant, Size, StackVariant, button, caption, countdown, date_picker, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ScheduledPublish(props: ScheduledPublishProps, cx: Scope<ScheduledPublish
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.when.get_untracked());
             effect(move || at.set(props.when.get()));
             stack().variant(StackVariant::Column)

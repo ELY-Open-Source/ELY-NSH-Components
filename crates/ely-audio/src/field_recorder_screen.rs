@@ -1,6 +1,6 @@
-//! 1347 FieldRecorderScreen: the screen of a handheld recorder: the file, format and time on a small LCD, the input levels, the battery, and a record lamp. (compose b2360637)
+//! 1347 FieldRecorderScreen: the screen of a handheld recorder: the file, format and time on a small LCD, the input levels, the battery, and a record lamp. (compose 39f40aa2)
 
-use ely_base::{BatteryGaugeVariant, LcdReadoutVariant, LedIndicatorVariant, PeakMeterVariant, Size, StackVariant, battery_gauge, lcd_readout, led_indicator, peak_meter, stack};
+use ely_nsh_base::{BatteryGaugeVariant, LcdReadoutVariant, LedIndicatorVariant, PeakMeterVariant, Size, StackVariant, battery_gauge, lcd_readout, led_indicator, peak_meter, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn FieldRecorderScreen(props: FieldRecorderScreenProps, cx: Scope<FieldRecor
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

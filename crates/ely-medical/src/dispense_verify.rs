@@ -1,6 +1,6 @@
 //! 0904 DispenseVerify: the last check before handing over a medicine: the pack's barcode typed or scanned and matched to the prescription on a lamp, the five rights ticked, and a key to verify once all agree. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, LedIndicatorVariant, PanelVariant, button, checkbox_group, led_indicator, panel, text_field};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, LedIndicatorVariant, PanelVariant, button, checkbox_group, led_indicator, panel, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn DispenseVerify(props: DispenseVerifyProps, cx: Scope<DispenseVerifyEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let code = signal(String::new());
             let ticks = signal(0usize);
             let hit = move || !code.with(|c| c.trim().is_empty()) && code.with(|c| c.trim() == props.expected.get().as_ref());

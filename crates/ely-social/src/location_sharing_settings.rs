@@ -1,6 +1,6 @@
 //! 1952 LocationSharingSettings: when the app may know where you are, whether it is exact, and the people you share a live location with until a set time, each with a stop key. (compose 514165b9)
 
-use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, RadioGroupVariant, Size, StackVariant, SwitchVariant, avatar, button, caption, heading, label, radio_group, stack, switch};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, RadioGroupVariant, Size, StackVariant, SwitchVariant, avatar, button, caption, heading, label, radio_group, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn LocationSharingSettings(props: LocationSharingSettingsProps, cx: Scope<Lo
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shares = dynamic(move || if props.people.with(|p| p.is_empty()) { caption().text(copy::LS_NOBODY()).variant(CaptionVariant::Note).into_element() } else {
               stack().variant(StackVariant::Column).children(props.people.get().into_iter().enumerate().map(move |(i, n)| stack().variant(StackVariant::Row)
                 .child(avatar().name(n.clone()).variant(AvatarVariant::Round).size(Size::Small))

@@ -1,6 +1,6 @@
-//! 0994 AssignmentCreator: setting new homework: the title, the instructions in a rich editor, the due date, the points, how it is handed in, whether late work is taken, and keys to assign it now or save a draft. (compose 9e9aacf1)
+//! 0994 AssignmentCreator: setting new homework: the title, the instructions in a rich editor, the due date, the points, how it is handed in, whether late work is taken, and keys to assign it now or save a draft. (compose 0ca0a536)
 
-use ely_base::{DatePickerVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, RichTextEditorVariant, SelectItem, Size, SplitButtonVariant, StackVariant, date_picker, multi_select, number_field, radio_group, rich_text_editor, split_button, stack, switch, text_field};
+use ely_nsh_base::{DatePickerVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, RichTextEditorVariant, SelectItem, Size, SplitButtonVariant, StackVariant, date_picker, multi_select, number_field, radio_group, rich_text_editor, split_button, stack, switch, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn AssignmentCreator(props: AssignmentCreatorProps, cx: Scope<AssignmentCrea
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let title = signal(String::new());
             let due = signal(String::new());
             let points = signal(10.0f64);

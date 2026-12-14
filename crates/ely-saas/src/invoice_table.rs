@@ -1,6 +1,6 @@
-//! 1110 InvoiceTable: past and open invoices: the amount still owed on top, a status filter, and a table of number, date, amount and status; choosing a row downloads it. (compose 293114a8)
+//! 1110 InvoiceTable: past and open invoices: the amount still owed on top, a status filter, and a table of number, date, amount and status; choosing a row downloads it. (compose 3f0af7ff)
 
-use ely_base::{DataTableVariant, NumberDisplayVariant, Size, StackVariant, data_table, number_display, segmented_control, stack};
+use ely_nsh_base::{DataTableVariant, NumberDisplayVariant, Size, StackVariant, data_table, number_display, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,12 +55,12 @@ pub fn InvoiceTable(props: InvoiceTableProps, cx: Scope<InvoiceTableEvent>) -> i
         copy::track();
         untracked(|| {
             let status = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.statuses.with(|s| s.iter().enumerate().filter(|(_, x)| status.get() == 0 || **x + 1 == status.get()).map(|(i, _)| i).collect::<Vec<_>>());
             let owed = move || props.amounts.with(|a| props.statuses.with(|s| a.iter().zip(s.iter()).filter(|(_, x)| **x > 0).map(|(v, _)| *v).sum::<f64>()));
             let rows = move || keep().into_iter().map(|i| vec![props.numbers.with(|n| n.get(i).cloned().unwrap_or_default()), props.dates.with(|d| d.get(i).cloned().unwrap_or_default()),
                 SharedString::from(format!("{:.2} {}", props.amounts.with(|a| a.get(i).copied().unwrap_or(0.0)), props.currency.get())),
-                SharedString::from(ely_base::copy::parts(copy::IT_STATUSES()).into_iter().nth(props.statuses.with(|s| s.get(i).copied().unwrap_or(0)) as usize + 1).unwrap_or_default())]).collect::<Vec<_>>();
+                SharedString::from(ely_nsh_base::copy::parts(copy::IT_STATUSES()).into_iter().nth(props.statuses.with(|s| s.get(i).copied().unwrap_or(0)) as usize + 1).unwrap_or_default())]).collect::<Vec<_>>();
             stack().variant(StackVariant::Column)
                 .child(
                     number_display().label(copy::IT_OWED()).value(Prop::bind(owed)).decimals(2).unit(props.currency).variant(NumberDisplayVariant::Plain)

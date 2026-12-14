@@ -1,6 +1,6 @@
 //! 1938 PrivacySettings: privacy by category: a rail of account, messages and profile beside switch and audience rows, with a reset. (compose 514165b9)
 
-use ely_base::{PreferencesWindowEvent, PreferencesWindowVariant, preferences_window};
+use ely_nsh_base::{PreferencesWindowEvent, PreferencesWindowVariant, preferences_window};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn PrivacySettings(props: PrivacySettingsProps, cx: Scope<PrivacySettingsEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let values = signal(props.values.get_untracked());
             effect(move || values.set(props.values.get()));
             preferences_window().labels(split(copy::PY_WORDS())).categories(split(copy::PY_CATEGORIES())).members(vec![0, 1, 1, 2, 2]).rows(split(copy::PY_ROWS())).hints(split(copy::PY_HINTS()))

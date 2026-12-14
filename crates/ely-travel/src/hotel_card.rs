@@ -1,6 +1,6 @@
 //! 1794 HotelCard: one hotel: its photos to swipe, the name, area and price a night, its stars, and a key to see the rooms. (compose f117ead0)
 
-use ely_base::{CardVariant, CarouselVariant, RatingVariant, Size, card, carousel, rating};
+use ely_nsh_base::{CardVariant, CarouselVariant, RatingVariant, Size, card, carousel, rating};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn HotelCard(props: HotelCardProps, cx: Scope<HotelCardEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.name).body(props.area).meta(props.price).action(copy::HC_VIEW()).variant(CardVariant::Outline)
                 .on_action(move || cx.emit(HotelCardEvent::View))
                 .child(

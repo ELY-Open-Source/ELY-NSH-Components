@@ -1,6 +1,6 @@
 //! 1970 AudioArticle: a story read aloud: the narrator and length over a waveform deck, and the reading speed. (compose 91068e5b)
 
-use ely_base::{AudioPlayerVariant, CaptionVariant, IconGlyph, IconVariant, SegmentedControlVariant, Size, StackVariant, audio_player, caption, icon, segmented_control, stack};
+use ely_nsh_base::{AudioPlayerVariant, CaptionVariant, IconGlyph, IconVariant, SegmentedControlVariant, Size, StackVariant, audio_player, caption, icon, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn AudioArticle(props: AudioArticleProps, cx: Scope<AudioArticleEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let speed = signal(1u32);
             stack().variant(StackVariant::Column)
                 .child(

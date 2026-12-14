@@ -1,6 +1,6 @@
 //! 2510 RecyclingGuide: which bin to use: a field to look an item up, the four bins as tabs with how many items each takes, and the matching items. (compose 13cd6e1b)
 
-use ely_base::{ListVariant, SegmentedNavVariant, StackVariant, list, search_field, segmented_nav, stack};
+use ely_nsh_base::{ListVariant, SegmentedNavVariant, StackVariant, list, search_field, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn RecyclingGuide(props: RecyclingGuideProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(SharedString::default());
             let bin = signal(0u32);
             let shown = move || { let q = query.get().to_lowercase(); props.items.with(|it| (0..it.len()).filter(|i| props.bins.with(|b| b.get(*i).copied() == Some(bin.get())) && it[*i].to_lowercase().contains(&q)).collect::<Vec<_>>()) };

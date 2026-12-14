@@ -1,6 +1,6 @@
 //! 0479 SpendingSummary: generated from compose; renders and answers its checks.
 
-use ely_banking::{spending_summary};
+use ely_nsh_banking::{spending_summary};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_banking::copy::register();
-    ely_base::copy::set("banking", copy_overrides()).unwrap();
+    ely_nsh_banking::copy::register();
+    ely_nsh_base::copy::set("banking", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(spending_summary().spent(vec![100.0, 1500.0, 9000.0]).budgets(vec![200.0, 2000.0, 24000.0]).daily(vec![10.0, 20.0]).currency("USD")))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_banking::copy::register(); ely_base::copy::set("banking", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_banking::copy::register(); ely_nsh_base::copy::set("banking", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(spending_summary().spent(vec![100.0, 1500.0, 9000.0]).budgets(vec![200.0, 2000.0, 24000.0]).daily(vec![10.0, 20.0]).currency("USD")))
 }

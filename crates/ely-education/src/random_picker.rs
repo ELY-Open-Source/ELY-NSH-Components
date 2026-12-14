@@ -1,6 +1,6 @@
-//! 0962 RandomPicker: picking a student at random: the class on a wheel, a key that spins it, the name it lands on large, and a switch that leaves out anyone already picked. (compose 9e9aacf1)
+//! 0962 RandomPicker: picking a student at random: the class on a wheel, a key that spins it, the name it lands on large, and a switch that leaves out anyone already picked. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, HeadingVariant, PickerWheelEvent, PickerWheelVariant, Size, StackVariant, button, heading, picker_wheel, stack, switch};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, PickerWheelEvent, PickerWheelVariant, Size, StackVariant, button, heading, picker_wheel, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 1395 TransitionPicker: the transitions to put on a cut as cards with their kind, the length to drag, and where it sits on the cut. (compose dd463052)
 
-use ely_base::{CardGridVariant, NumberRange, Size, SliderVariant, StackVariant, card_grid, segmented_control, slider, stack};
+use ely_nsh_base::{CardGridVariant, NumberRange, Size, SliderVariant, StackVariant, card_grid, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TransitionPicker(props: TransitionPickerProps, cx: Scope<TransitionPicker
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     card_grid().label(copy::TP_LABEL()).titles(props.names).meta(props.kinds)

@@ -1,6 +1,6 @@
 //! 0088 Avatar: the initials come from the first two words of the name.
 
-use ely_base::avatar;
+use ely_nsh_base::avatar;
 use nsh_core::prelude::*;
 
 use crate::start;

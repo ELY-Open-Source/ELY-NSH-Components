@@ -1,6 +1,6 @@
-//! 2588 EvalSuiteList: the eval suites: each suite with its cases, its scores over recent runs as a trace, and a key to run it. (compose 1f3dca38)
+//! 2588 EvalSuiteList: the eval suites: each suite with its cases, its scores over recent runs as a trace, and a key to run it. (compose 56501100)
 
-use ely_base::{ButtonVariant, HeadingVariant, Size, SparklineVariant, StackVariant, button, heading, label, sparkline, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, Size, SparklineVariant, StackVariant, button, heading, label, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 0260 ColorPicker: the contrast badge reads the start color; a typed hex value reports the color.
 
-use ely_base::color_picker;
+use ely_nsh_base::color_picker;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 2616 WebhookTrigger: starting a workflow from a webhook: the address to call with a key to copy it, the signing secret, the recent calls with status and time, and a key to send a test call. (compose 1f3dca38)
+//! 2616 WebhookTrigger: starting a workflow from a webhook: the address to call with a key to copy it, the signing secret, the recent calls with status and time, and a key to send a test call. (compose 56501100)
 
-use ely_base::{ButtonVariant, CopyButtonVariant, DataTableVariant, PasswordFieldVariant, Size, StackVariant, button, copy_button, data_table, input_affix, password_field, stack};
+use ely_nsh_base::{ButtonVariant, CopyButtonVariant, DataTableVariant, PasswordFieldVariant, Size, StackVariant, button, copy_button, data_table, input_affix, password_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn WebhookTrigger(props: WebhookTriggerProps, cx: Scope<WebhookTriggerEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

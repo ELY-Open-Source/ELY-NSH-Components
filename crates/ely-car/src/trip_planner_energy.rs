@@ -1,6 +1,6 @@
-//! 1705 TripPlannerEnergy: a long trip's energy: the charge on arrival, the charging stops and the total time in a strip, then each leg with the charge it ends on. (compose 4ee7e6ac)
+//! 1705 TripPlannerEnergy: a long trip's energy: the charge on arrival, the charging stops and the total time in a strip, then each leg with the charge it ends on. (compose eaaaed5c)
 
-use ely_base::{KpiStripVariant, ListVariant, StackVariant, kpi_strip, list, stack};
+use ely_nsh_base::{KpiStripVariant, ListVariant, StackVariant, kpi_strip, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TripPlannerEnergy(props: TripPlannerEnergyProps, cx: Scope<TripPlannerEne
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::TE_LABEL()).items(split(copy::TE_ITEMS())).values(props.figures).variant(KpiStripVariant::Strip)

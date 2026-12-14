@@ -1,6 +1,6 @@
-//! 2600 HallucinationFlag: flagging a made-up claim: the answer with the claim marked, what the sources say, the kinds of error to tick, and a key to flag it. (compose 1f3dca38)
+//! 2600 HallucinationFlag: flagging a made-up claim: the answer with the claim marked, what the sources say, the kinds of error to tick, and a key to flag it. (compose 56501100)
 
-use ely_base::{ButtonVariant, CalloutVariant, HighlightVariant, Size, StackVariant, button, callout, checkbox_group, highlight, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, HighlightVariant, Size, StackVariant, button, callout, checkbox_group, highlight, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn HallucinationFlag(props: HallucinationFlagProps, cx: Scope<HallucinationF
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kinds = signal(Vec::<String>::new());
             stack().variant(StackVariant::Column)
                 .child(

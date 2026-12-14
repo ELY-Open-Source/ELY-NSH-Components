@@ -1,6 +1,6 @@
 //! 2360 PositionLedger: the position ledger: the net position, and each product with its volume, energy and value, to open. (compose df1b3680)
 
-use ely_base::{DataTableVariant, DescriptionListVariant, StackVariant, data_table, description_list, stack};
+use ely_nsh_base::{DataTableVariant, DescriptionListVariant, StackVariant, data_table, description_list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn PositionLedger(props: PositionLedgerProps, cx: Scope<PositionLedgerEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(copy::PL_NET()).terms(split(copy::PL_TERMS())).details(props.net).variant(DescriptionListVariant::Cells)

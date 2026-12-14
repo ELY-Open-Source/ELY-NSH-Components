@@ -1,6 +1,6 @@
-//! 2621 WorkflowAnalytics: how a workflow is doing: runs, success rate, p95 time and cost, runs each day, and failures by node. (compose 1f3dca38)
+//! 2621 WorkflowAnalytics: how a workflow is doing: runs, success rate, p95 time and cost, runs each day, and failures by node. (compose 56501100)
 
-use ely_base::{BarChartVariant, KpiStripVariant, LineChartVariant, StackVariant, bar_chart, kpi_strip, line_chart, stack};
+use ely_nsh_base::{BarChartVariant, KpiStripVariant, LineChartVariant, StackVariant, bar_chart, kpi_strip, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn WorkflowAnalytics(props: WorkflowAnalyticsProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::WA_TITLE()).items(split(copy::WA_TERMS())).values(props.figures).variant(KpiStripVariant::Ink)

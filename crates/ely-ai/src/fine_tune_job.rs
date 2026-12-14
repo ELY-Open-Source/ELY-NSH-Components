@@ -1,6 +1,6 @@
-//! 2596 FineTuneJob: a fine-tuning job: its stage from queued to done, how far training is, the training and validation loss by step, and a key to cancel it. (compose 1f3dca38)
+//! 2596 FineTuneJob: a fine-tuning job: its stage from queued to done, how far training is, the training and validation loss by step, and a key to cancel it. (compose 56501100)
 
-use ely_base::{ButtonVariant, LineChartVariant, ProgressBarVariant, Size, StackVariant, StepIndicatorVariant, button, line_chart, progress_bar, stack, step_indicator};
+use ely_nsh_base::{ButtonVariant, LineChartVariant, ProgressBarVariant, Size, StackVariant, StepIndicatorVariant, button, line_chart, progress_bar, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn FineTuneJob(props: FineTuneJobProps, cx: Scope<FineTuneJobEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     step_indicator().items(split(copy::FJ_STAGES())).value(props.stage).step_label(copy::FJ_STEP()).complete(copy::FJ_COMPLETE()).current(copy::FJ_CURRENT()).upcoming(copy::FJ_UPCOMING()).variant(StepIndicatorVariant::Stops)

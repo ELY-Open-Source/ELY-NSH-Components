@@ -1,6 +1,6 @@
 //! 2130 FriendsListGame: friends in the game's own list: a search, everyone online with what they are playing, a key to join those in a match and to invite the rest, and the offline ones below. (compose d6285785)
 
-use ely_base::{ButtonVariant, CaptionVariant, SearchFieldVariant, Size, StackVariant, StatusDotVariant, button, caption, label, search_field, stack, status_dot};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, SearchFieldVariant, Size, StackVariant, StatusDotVariant, button, caption, label, search_field, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
-//! 2544 ContextWindowMeter: how full the context window is: tokens used of the limit, the share as cells, what fills it in tiles, and a lamp when it is near the limit. (compose 1f3dca38)
+//! 2544 ContextWindowMeter: how full the context window is: tokens used of the limit, the share as cells, what fills it in tiles, and a lamp when it is near the limit. (compose 56501100)
 
-use ely_base::{LedIndicatorVariant, MonoReadoutVariant, ProgressBarVariant, Size, StackVariant, TreemapVariant, led_indicator, mono_readout, progress_bar, stack, treemap};
+use ely_nsh_base::{LedIndicatorVariant, MonoReadoutVariant, ProgressBarVariant, Size, StackVariant, TreemapVariant, led_indicator, mono_readout, progress_bar, stack, treemap};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn ContextWindowMeter(props: ContextWindowMeterProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let share = move || { let l = props.limit.get(); if l <= 0.0 { 0.0 } else { (props.used.get() / l * 100.0).clamp(0.0, 100.0) } };
             stack().variant(StackVariant::Column)
                 .child(

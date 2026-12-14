@@ -1,6 +1,6 @@
-//! 1000 ResourceLibrary: a department's teaching files: the folder path, its folders and files with size, date and kind as a list or grid, and a key to upload into the folder shown. (compose 9e9aacf1)
+//! 1000 ResourceLibrary: a department's teaching files: the folder path, its folders and files with size, date and kind as a list or grid, and a key to upload into the folder shown. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, FileBrowserVariant, HeadingVariant, Size, StackVariant, button, file_browser, heading, stack};
+use ely_nsh_base::{ButtonVariant, FileBrowserVariant, HeadingVariant, Size, StackVariant, button, file_browser, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -65,7 +65,7 @@ pub fn ResourceLibrary(props: ResourceLibraryProps, cx: Scope<ResourceLibraryEve
                         )
                 )
                 .child(
-                    file_browser().label(copy::RL_LABEL()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_base::copy::parts_n(copy::RL_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_browser().label(copy::RL_LABEL()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_nsh_base::copy::parts_n(copy::RL_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { ResourceLibraryVariant::List => FileBrowserVariant::List, ResourceLibraryVariant::Grid => FileBrowserVariant::Grid }))
                         .on_enter(move |i: &u32| cx.emit(ResourceLibraryEvent::Enter(*i)))
                         .on_open(move |i: &u32| cx.emit(ResourceLibraryEvent::Open(*i)))

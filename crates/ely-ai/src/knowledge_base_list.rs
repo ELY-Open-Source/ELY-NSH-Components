@@ -1,6 +1,6 @@
-//! 2569 KnowledgeBaseList: the knowledge bases: totals of bases, documents and chunks, each base with its documents and last update, and a key to make a new one. (compose 1f3dca38)
+//! 2569 KnowledgeBaseList: the knowledge bases: totals of bases, documents and chunks, each base with its documents and last update, and a key to make a new one. (compose 56501100)
 
-use ely_base::{ButtonVariant, KpiStripVariant, ListVariant, Size, StackVariant, button, kpi_strip, list, stack};
+use ely_nsh_base::{ButtonVariant, KpiStripVariant, ListVariant, Size, StackVariant, button, kpi_strip, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn KnowledgeBaseList(props: KnowledgeBaseListProps, cx: Scope<KnowledgeBaseL
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::KB_TOTALS()).items(split(copy::KB_TERMS())).values(props.totals).variant(KpiStripVariant::Strip)

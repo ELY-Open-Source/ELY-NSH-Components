@@ -1,6 +1,6 @@
 //! 1270 AiChatSidebar: generated from compose; renders and answers its checks.
 
-use ely_devtools::{ai_chat_sidebar};
+use ely_nsh_devtools::{ai_chat_sidebar};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(ai_chat_sidebar().authors(vec!["me".into(), "ai".into()]).messages(vec!["Why does this panic?".into(), "The index is out of range.".into()]).times(vec!["09:12".into(), "09:12".into()]).me("me").files(vec!["main.rs".into()]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(ai_chat_sidebar().authors(vec!["me".into(), "ai".into()]).messages(vec!["Why does this panic?".into(), "The index is out of range.".into()]).times(vec!["09:12".into(), "09:12".into()]).me("me").files(vec!["main.rs".into()]))))
 }

@@ -1,6 +1,6 @@
-//! 0570 OnboardingWelcome: the first screens of a new account: the bank's lockup over pages that say what it offers, skipped or started. (compose 49b3b462)
+//! 0570 OnboardingWelcome: the first screens of a new account: the bank's lockup over pages that say what it offers, skipped or started. (compose 4b766c6f)
 
-use ely_base::{LogoVariant, OnboardingPagerVariant, StackVariant, logo, onboarding_pager, stack};
+use ely_nsh_base::{LogoVariant, OnboardingPagerVariant, StackVariant, logo, onboarding_pager, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn OnboardingWelcome(props: OnboardingWelcomeProps, cx: Scope<OnboardingWelc
         copy::track();
         untracked(|| {
             let page = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Center)
                 .child(
                     logo().mark(props.bank).tagline(copy::OW_TAGLINE()).label(props.bank).variant(LogoVariant::Lockup)

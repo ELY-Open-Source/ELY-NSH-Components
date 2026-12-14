@@ -1,6 +1,6 @@
 //! 1533 FamilyMembers: the people in the home: their faces in a row, each with a role, and a key to invite someone. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, ListVariant, Size, StackVariant, avatar_group, button, list, stack};
+use ely_nsh_base::{ButtonVariant, ListVariant, Size, StackVariant, avatar_group, button, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

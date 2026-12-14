@@ -1,6 +1,6 @@
 //! 0870 TriageForm: triage at the front door: the chief complaint, pulse, blood pressure and temperature, the acuity level picked from one to five, and a key to send the patient on. (compose 3d84b62d)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, StackVariant, form, number_field, radio_group, stack, text_field};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, StackVariant, form, number_field, radio_group, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -37,7 +37,7 @@ pub fn TriageForm(props: TriageFormProps, cx: Scope<TriageFormEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let complaint = signal(String::new());
             let vitals = signal(vec![0.0f64; 3]);
             let level = signal(2u32);

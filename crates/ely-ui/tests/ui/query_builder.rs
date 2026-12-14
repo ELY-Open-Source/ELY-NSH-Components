@@ -1,6 +1,6 @@
 //! 0135 QueryBuilder: a typed value, a new rule and the join read back in the query.
 
-use ely_base::query_builder;
+use ely_nsh_base::query_builder;
 use nsh_core::prelude::*;
 
 use crate::start;

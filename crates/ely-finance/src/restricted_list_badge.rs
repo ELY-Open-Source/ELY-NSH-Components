@@ -1,6 +1,6 @@
-//! 0448 RestrictedListBadge: a restricted instrument marked by a live badge and stop icon, the restriction's reason on its tooltip. (compose 86876393)
+//! 0448 RestrictedListBadge: a restricted instrument marked by a live badge and stop icon, the restriction's reason on its tooltip. (compose b5d59089)
 
-use ely_base::{BadgeVariant, IconGlyph, IconVariant, Size, StackVariant, badge, icon, stack, tooltip};
+use ely_nsh_base::{BadgeVariant, IconGlyph, IconVariant, Size, StackVariant, badge, icon, stack, tooltip};
 use nsh_core::prelude::*;
 
 use crate::copy;

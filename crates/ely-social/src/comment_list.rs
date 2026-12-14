@@ -1,6 +1,6 @@
 //! 1868 CommentList: the comments on a post: the count and a top or newest switch over a recycled list that loads more as its end nears. (compose 514165b9)
 
-use ely_base::{HeadingVariant, InfiniteScrollVariant, SegmentedControlVariant, Size, StackVariant, heading, infinite_scroll, segmented_control, stack};
+use ely_nsh_base::{HeadingVariant, InfiniteScrollVariant, SegmentedControlVariant, Size, StackVariant, heading, infinite_scroll, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn CommentList(props: CommentListProps, cx: Scope<CommentListEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let order = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

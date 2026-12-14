@@ -1,6 +1,6 @@
-//! 0622 StoreLocatorMap: stores plotted by their offset from you with a table of name, distance and hours beside; a row sets the store and shows its details. (compose 797630f8)
+//! 0622 StoreLocatorMap: stores plotted by their offset from you with a table of name, distance and hours beside; a row sets the store and shows its details. (compose bb3b4726)
 
-use ely_base::{DataTableVariant, DescriptionListVariant, ScatterChartVariant, Size, StackVariant, TextVariant, data_table, description_list, scatter_chart, stack, text};
+use ely_nsh_base::{DataTableVariant, DescriptionListVariant, ScatterChartVariant, Size, StackVariant, TextVariant, data_table, description_list, scatter_chart, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn StoreLocatorMap(props: StoreLocatorMapProps, cx: Scope<StoreLocatorMapEve
         copy::track();
         untracked(|| {
             let picked = signal(None::<u32>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let dist = move |i: usize| props.points.with(|p| p.get(i).map(|xy| xy.iter().map(|v| v * v).sum::<f64>().sqrt()).unwrap_or_default());
             let rows = move || props.names.get().into_iter().enumerate().map(|(i, n)| vec![n, SharedString::from(copy::SL_KM().replace("{km}", &format!("{:.1}", dist(i)))), props.hours.with(|h| h.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>();
             let detail = dynamic(move || match picked.get() {

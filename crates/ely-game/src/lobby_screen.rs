@@ -1,6 +1,6 @@
 //! 2128 LobbyScreen: the lobby before a match: who is in it and how many are ready, the mode and map, a ready key for everyone and a start key for the host. (compose d6285785)
 
-use ely_base::{AvatarGroupVariant, ButtonVariant, DropdownMenuVariant, PanelVariant, StackVariant, ToggleButtonVariant, avatar_group, button, dropdown_menu, panel, segmented_control, stack, toggle_button};
+use ely_nsh_base::{AvatarGroupVariant, ButtonVariant, DropdownMenuVariant, PanelVariant, StackVariant, ToggleButtonVariant, avatar_group, button, dropdown_menu, panel, segmented_control, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -60,7 +60,7 @@ pub fn LobbyScreen(props: LobbyScreenProps, cx: Scope<LobbyScreenEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::LB_TITLE()).variant(PanelVariant::Ruled)
                 .meta(Prop::bind(move || SharedString::from(copy::LB_READY().replace("{n}", &props.ready.get().to_string()).replace("{total}", &props.players.with(|p| p.len()).to_string()))))
                 .child(

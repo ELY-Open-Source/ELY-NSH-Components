@@ -1,6 +1,6 @@
 //! 0072 MonoReadout: the reading shows over its ghost segments; screen readers hear only the reading.
 
-use ely_base::{MonoReadoutVariant, mono_readout};
+use ely_nsh_base::{MonoReadoutVariant, mono_readout};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 0453 LiquidityRiskPanel: how fast the book could be sold: value by days to liquidate as a histogram, the share sellable in a day on a ring. (compose 86876393)
+//! 0453 LiquidityRiskPanel: how fast the book could be sold: value by days to liquidate as a histogram, the share sellable in a day on a ring. (compose b5d59089)
 
-use ely_base::{BarChartVariant, PanelVariant, ProgressRingVariant, StackVariant, bar_chart, panel, progress_ring, stack};
+use ely_nsh_base::{BarChartVariant, PanelVariant, ProgressRingVariant, StackVariant, bar_chart, panel, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

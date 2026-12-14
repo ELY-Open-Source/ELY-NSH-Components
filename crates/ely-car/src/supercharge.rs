@@ -1,6 +1,6 @@
-//! 1707 Supercharge: a fast charge in progress: a ring of the charge, the power now in big digits, and the energy and cost so far. (compose 4ee7e6ac)
+//! 1707 Supercharge: a fast charge in progress: a ring of the charge, the power now in big digits, and the energy and cost so far. (compose eaaaed5c)
 
-use ely_base::{KpiStripVariant, MonoReadoutVariant, ProgressRingVariant, Size, StackVariant, kpi_strip, mono_readout, progress_ring, stack};
+use ely_nsh_base::{KpiStripVariant, MonoReadoutVariant, ProgressRingVariant, Size, StackVariant, kpi_strip, mono_readout, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn Supercharge(props: SuperchargeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     progress_ring().label(copy::SC_CHARGE()).value(props.charge).format(copy::SC_PERCENT()).size(Size::Large)

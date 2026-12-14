@@ -1,6 +1,6 @@
-//! 1290 TakeLanes: the takes recorded over one passage: a key per take, the chosen take's waveform, a rating for it, and a key to keep it in the comp. (compose b2360637)
+//! 1290 TakeLanes: the takes recorded over one passage: a key per take, the chosen take's waveform, a rating for it, and a key to keep it in the comp. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, Size, StackVariant, WaveformVariant, button, rating, segmented_control, stack, waveform};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, WaveformVariant, button, rating, segmented_control, stack, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn TakeLanes(props: TakeLanesProps, cx: Scope<TakeLanesEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.chosen.get_untracked());
             effect(move || at.set(props.chosen.get()));
             let wave = dynamic(move || { let k = at.get(); waveform().label(props.takes.with(|t| t.get(k as usize).cloned().unwrap_or_default())).peaks(props.peaks.with(|p| p.get(k as usize).cloned().unwrap_or_default())).duration(props.duration.get()).labels(split(copy::TK_WORDS())).size(Size::Small)

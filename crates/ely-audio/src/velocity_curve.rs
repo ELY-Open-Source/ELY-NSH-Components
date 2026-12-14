@@ -1,6 +1,6 @@
-//! 1324 VelocityCurve: how hard playing maps to loudness: the curve from played to sent velocity with presets, a slider to try a velocity, and the velocity it sends. (compose b2360637)
+//! 1324 VelocityCurve: how hard playing maps to loudness: the curve from played to sent velocity with presets, a slider to try a velocity, and the velocity it sends. (compose 39f40aa2)
 
-use ely_base::{CurveEditorVariant, NumberRange, Size, SliderVariant, StackVariant, curve_editor, mono_readout, slider, stack};
+use ely_nsh_base::{CurveEditorVariant, NumberRange, Size, SliderVariant, StackVariant, curve_editor, mono_readout, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn VelocityCurve(props: VelocityCurveProps, cx: Scope<VelocityCurveEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let curve = signal(props.points.get_untracked());
             effect(move || curve.set(props.points.get()));
             let probe = signal(64.0f64);

@@ -2,7 +2,7 @@
 
 use std::time::{Duration, SystemTime};
 
-use ely_base::bpm_display;
+use ely_nsh_base::bpm_display;
 use nsh_core::{prelude::*, time::Clock};
 
 use crate::start_on;

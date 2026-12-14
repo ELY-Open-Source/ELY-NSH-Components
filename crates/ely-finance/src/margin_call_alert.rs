@@ -1,6 +1,6 @@
-//! 0440 MarginCallAlert: a margin call: what is owed and by when, counting down; deposit or reduce positions one press away. (compose 86876393)
+//! 0440 MarginCallAlert: a margin call: what is owed and by when, counting down; deposit or reduce positions one press away. (compose b5d59089)
 
-use ely_base::{AlertVariant, CountdownVariant, DescriptionListVariant, StackVariant, alert, countdown, description_list, stack};
+use ely_nsh_base::{AlertVariant, CountdownVariant, DescriptionListVariant, StackVariant, alert, countdown, description_list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn MarginCallAlert(props: MarginCallAlertProps, cx: Scope<MarginCallAlertEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     alert().title(copy::MC_TITLE()).body(copy::MC_BODY()).action(copy::MC_DEPOSIT()).dismiss(copy::MC_REDUCE())

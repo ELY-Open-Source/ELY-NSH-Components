@@ -1,6 +1,6 @@
 //! 2359 BidCurveEditor: a bid curve: the price-quantity curve to drag point by point or start from a preset, and a key to submit it. (compose df1b3680)
 
-use ely_base::{ButtonVariant, CurveEditorVariant, HeadingVariant, StackVariant, button, curve_editor, heading, stack};
+use ely_nsh_base::{ButtonVariant, CurveEditorVariant, HeadingVariant, StackVariant, button, curve_editor, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn BidCurveEditor(props: BidCurveEditorProps, cx: Scope<BidCurveEditorEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let curve = signal(props.points.get_untracked());
             effect(move || curve.set(props.points.get()));
             stack().variant(StackVariant::Column)

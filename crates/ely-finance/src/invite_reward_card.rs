@@ -1,6 +1,6 @@
-//! 0470 InviteRewardCard: a referral: the invite code as a QR and a copy key, friends joined and rewards earned in a strip, sharing one press away. (compose 86876393)
+//! 0470 InviteRewardCard: a referral: the invite code as a QR and a copy key, friends joined and rewards earned in a strip, sharing one press away. (compose b5d59089)
 
-use ely_base::{ButtonVariant, CardVariant, QrCodeVariant, StackVariant, button, card, copy_button, kpi_strip, qr_code, stack};
+use ely_nsh_base::{ButtonVariant, CardVariant, QrCodeVariant, StackVariant, button, card, copy_button, kpi_strip, qr_code, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn InviteRewardCard(props: InviteRewardCardProps, cx: Scope<InviteRewardCard
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(copy::IR_TITLE()).body(copy::IR_BODY()).variant(CardVariant::Rail)
                 .child(
                     stack().variant(StackVariant::Row)

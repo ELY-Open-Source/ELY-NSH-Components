@@ -1,6 +1,6 @@
 //! 1900 GroupHeader: the top of a group: its cover, name, public or private stamp, who is here now with the member count, and join and invite keys. (compose 514165b9)
 
-use ely_base::{BadgeVariant, ButtonVariant, CaptionVariant, HeadingVariant, ImageVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, badge, button, caption, heading, image, presence_avatars, stack, toggle_button};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, CaptionVariant, HeadingVariant, ImageVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, badge, button, caption, heading, image, presence_avatars, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn GroupHeader(props: GroupHeaderProps, cx: Scope<GroupHeaderEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let joined = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

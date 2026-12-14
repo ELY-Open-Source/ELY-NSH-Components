@@ -1,6 +1,6 @@
-//! 2564 HandoffToHuman: handing a conversation to a person: why the agent is handing off, who is on hand and their status, your place in the queue, and keys to hand off or stay. (compose 1f3dca38)
+//! 2564 HandoffToHuman: handing a conversation to a person: why the agent is handing off, who is on hand and their status, your place in the queue, and keys to hand off or stay. (compose 56501100)
 
-use ely_base::{ButtonVariant, CalloutVariant, CounterVariant, PresenceAvatarsVariant, Size, StackVariant, button, callout, counter, presence_avatars, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, CounterVariant, PresenceAvatarsVariant, Size, StackVariant, button, callout, counter, presence_avatars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn HandoffToHuman(props: HandoffToHumanProps, cx: Scope<HandoffToHumanEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     callout().title(copy::HH_TITLE()).body(props.reason).variant(CalloutVariant::Note)

@@ -1,6 +1,6 @@
-//! 2640 ComplianceReport: an AI compliance report: the share of controls passed on a ring, the controls passed, failed and in review, each control with its framework, status and evidence, and a key to export. (compose 1f3dca38)
+//! 2640 ComplianceReport: an AI compliance report: the share of controls passed on a ring, the controls passed, failed and in review, each control with its framework, status and evidence, and a key to export. (compose 56501100)
 
-use ely_base::{ButtonVariant, DataTableVariant, KpiStripVariant, ProgressRingVariant, Size, StackVariant, button, data_table, kpi_strip, progress_ring, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, KpiStripVariant, ProgressRingVariant, Size, StackVariant, button, data_table, kpi_strip, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ComplianceReport(props: ComplianceReportProps, cx: Scope<ComplianceReport
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 0263 SlashMenu: a slash lists the commands, typing narrows them, and return runs the first.
 
-use ely_base::slash_menu;
+use ely_nsh_base::slash_menu;
 use nsh_core::prelude::*;
 
 use crate::start;

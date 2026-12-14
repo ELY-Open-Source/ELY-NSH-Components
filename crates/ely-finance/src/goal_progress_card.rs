@@ -1,6 +1,6 @@
-//! 0417 GoalProgressCard: a savings goal: saved against target on a ring, the date it is on track for and the monthly amount that would close the gap. (compose 86876393)
+//! 0417 GoalProgressCard: a savings goal: saved against target on a ring, the date it is on track for and the monthly amount that would close the gap. (compose b5d59089)
 
-use ely_base::{ButtonVariant, CardVariant, DescriptionListVariant, ProgressRingVariant, StackVariant, button, card, description_list, progress_ring, stack};
+use ely_nsh_base::{ButtonVariant, CardVariant, DescriptionListVariant, ProgressRingVariant, StackVariant, button, card, description_list, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn GoalProgressCard(props: GoalProgressCardProps, cx: Scope<GoalProgressCard
                                 .variant(Prop::bind(move || match props.variant.get() { GoalProgressCardVariant::Ticks => ProgressRingVariant::Ticks, GoalProgressCardVariant::Segments => ProgressRingVariant::Segments }))
                         )
                         .child(
-                            description_list().title(copy::GP_PLAN()).terms(ely_base::copy::parts(copy::GP_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).details(props.terms).variant(DescriptionListVariant::Rows)
+                            description_list().title(copy::GP_PLAN()).terms(ely_nsh_base::copy::parts(copy::GP_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).details(props.terms).variant(DescriptionListVariant::Rows)
                         )
                 )
                 .child(

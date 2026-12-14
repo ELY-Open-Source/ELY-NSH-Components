@@ -1,6 +1,6 @@
 //! 2020 DraftList: unfinished uploads: a table of drafts with their state and last edit, a press opening one, and a new-draft key. (compose 91068e5b)
 
-use ely_base::{BadgeVariant, ButtonVariant, DataTableVariant, HeadingVariant, Size, StackVariant, badge, button, data_table, heading, stack};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, DataTableVariant, HeadingVariant, Size, StackVariant, badge, button, data_table, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn DraftList(props: DraftListProps, cx: Scope<DraftListEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 0152 Feed: posts list by author; the new-posts key and the more key report.
 
-use ely_base::feed;
+use ely_nsh_base::feed;
 use nsh_core::prelude::*;
 
 use crate::start;

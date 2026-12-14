@@ -1,6 +1,6 @@
 //! 0867 FluidBalanceChart: a patient's fluid balance: intake and output by hour as bars, the totals in and out, and the net balance signed. (compose 3d84b62d)
 
-use ely_base::{BarChartVariant, NumberDisplayVariant, PanelVariant, StackVariant, bar_chart, number_display, panel, stack};
+use ely_nsh_base::{BarChartVariant, NumberDisplayVariant, PanelVariant, StackVariant, bar_chart, number_display, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn FluidBalanceChart(props: FluidBalanceChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let total_in = move || props.intake.with(|v| v.iter().sum::<f64>());
             let total_out = move || props.output.with(|v| v.iter().sum::<f64>());
             panel().title(copy::FB_TITLE()).variant(PanelVariant::Ruled)

@@ -1,6 +1,6 @@
 //! 0181 Dialog: shown while open, closed by Escape and by the backdrop.
 
-use ely_base::{button, dialog};
+use ely_nsh_base::{button, dialog};
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

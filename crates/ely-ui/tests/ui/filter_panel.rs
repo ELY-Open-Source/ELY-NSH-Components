@@ -1,6 +1,6 @@
 //! 0133 FilterPanel: chips report the chosen options of every group; apply reports them, reset clears them.
 
-use ely_base::filter_panel;
+use ely_nsh_base::filter_panel;
 use nsh_core::prelude::*;
 
 use crate::start;

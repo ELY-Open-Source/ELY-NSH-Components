@@ -1,6 +1,6 @@
 //! 2258 ControlPlan: the control plan for a part: the phase to show, and each characteristic with its specification, how it is checked, how often, and what to do when it fails. (compose 0b56c0d9)
 
-use ely_base::{DataTableVariant, HeadingVariant, Size, StackVariant, data_table, heading, segmented_control, stack};
+use ely_nsh_base::{DataTableVariant, HeadingVariant, Size, StackVariant, data_table, heading, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ControlPlan(props: ControlPlanProps, cx: Scope<ControlPlanEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.part).variant(HeadingVariant::Section)

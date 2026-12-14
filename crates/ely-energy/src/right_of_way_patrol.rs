@@ -1,6 +1,6 @@
 //! 2410 RightOfWayPatrol: a right-of-way patrol: photos from the walk, the findings to tick, notes, and a key to file the report. (compose df1b3680)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, ImageGalleryVariant, StackVariant, button, checkbox_group, image_gallery, stack, text_area};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, ImageGalleryVariant, StackVariant, button, checkbox_group, image_gallery, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn RightOfWayPatrol(props: RightOfWayPatrolProps, cx: Scope<RightOfWayPatrol
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let found = signal(Vec::<SharedString>::new());
             let notes = signal(SharedString::default());
             stack().variant(StackVariant::Column)

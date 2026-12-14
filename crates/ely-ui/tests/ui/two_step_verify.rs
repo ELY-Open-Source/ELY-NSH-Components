@@ -1,6 +1,6 @@
 //! 1955 TwoStepVerify: generated from compose; renders and answers its checks.
 
-use ely_social::{two_step_verify};
+use ely_nsh_social::{two_step_verify};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_social::copy::register();
-    ely_base::copy::set("social", copy_overrides()).unwrap();
+    ely_nsh_social::copy::register();
+    ely_nsh_base::copy::set("social", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(two_step_verify().secret("JBSWY3DPEHPK3PXP").on_method(move |i: &u32| said.set(format!("method {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_social::copy::register(); ely_base::copy::set("social", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_social::copy::register(); ely_nsh_base::copy::set("social", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(two_step_verify().secret("JBSWY3DPEHPK3PXP").on_method(move |i: &u32| said.set(format!("method {i}").into())))))
 }

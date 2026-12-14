@@ -1,6 +1,6 @@
 //! 1136 LocalizationSettings: generated from compose; renders and answers its checks.
 
-use ely_saas::{localization_settings};
+use ely_nsh_saas::{localization_settings};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(localization_settings().languages(vec!["English".into()]).dates(vec!["2026-12-10".into(), "10.12.2026".into()]).numbers(vec!["1,234.5".into()]).on_save(move |e: &ely_saas::LocalizationSettingsEvent| { let ely_saas::LocalizationSettingsEvent::Save(_, _, d, _, _) = e; said.set(format!("date {d}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(localization_settings().languages(vec!["English".into()]).dates(vec!["2026-12-10".into(), "10.12.2026".into()]).numbers(vec!["1,234.5".into()]).on_save(move |e: &ely_nsh_saas::LocalizationSettingsEvent| { let ely_nsh_saas::LocalizationSettingsEvent::Save(_, _, d, _, _) = e; said.set(format!("date {d}").into()) }))))
 }
 
 #[test]
@@ -28,17 +28,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(localization_settings().languages(vec!["English".into()]).dates(vec!["2026-12-10".into(), "10.12.2026".into()]).numbers(vec!["1,234.5".into()]).on_save(move |e: &ely_saas::LocalizationSettingsEvent| { let ely_saas::LocalizationSettingsEvent::Save(_, _, d, _, _) = e; said.set(format!("date {d}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(localization_settings().languages(vec!["English".into()]).dates(vec!["2026-12-10".into(), "10.12.2026".into()]).numbers(vec!["1,234.5".into()]).on_save(move |e: &ely_nsh_saas::LocalizationSettingsEvent| { let ely_nsh_saas::LocalizationSettingsEvent::Save(_, _, d, _, _) = e; said.set(format!("date {d}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(localization_settings().languages(vec!["English".into()]).dates(vec!["2026-12-10".into(), "10.12.2026".into()]).numbers(vec!["1,234.5".into()]).on_save(move |e: &ely_saas::LocalizationSettingsEvent| { let ely_saas::LocalizationSettingsEvent::Save(_, _, d, _, _) = e; said.set(format!("date {d}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(localization_settings().languages(vec!["English".into()]).dates(vec!["2026-12-10".into(), "10.12.2026".into()]).numbers(vec!["1,234.5".into()]).on_save(move |e: &ely_nsh_saas::LocalizationSettingsEvent| { let ely_nsh_saas::LocalizationSettingsEvent::Save(_, _, d, _, _) = e; said.set(format!("date {d}").into()) }))))
 }
 
 #[test]

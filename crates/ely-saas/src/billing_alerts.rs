@@ -1,6 +1,6 @@
-//! 1118 BillingAlerts: warnings about spend: the shares of the budget that trigger one as chips, where they are sent, and who receives them. (compose 293114a8)
+//! 1118 BillingAlerts: warnings about spend: the shares of the budget that trigger one as chips, where they are sent, and who receives them. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, ChipSelectVariant, Size, StackVariant, TextVariant, button, checkbox_group, chip_select, stack, tag_input, text};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, ChipSelectVariant, Size, StackVariant, TextVariant, button, checkbox_group, chip_select, stack, tag_input, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,10 +46,10 @@ pub fn BillingAlerts(props: BillingAlertsProps, cx: Scope<BillingAlertsEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let marks = signal(ely_base::copy::parts(copy::BL_MARKS()).into_iter().take(3).map(|p| p.to_string()).collect::<Vec<_>>());
+            let marks = signal(ely_nsh_base::copy::parts(copy::BL_MARKS()).into_iter().take(3).map(|p| p.to_string()).collect::<Vec<_>>());
             let via = signal(Vec::<String>::new());
             let people = signal(Vec::<SharedString>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     text().text(Prop::bind(move || SharedString::from(copy::BL_BUDGET().replace("{amount}", &format!("{:.0} {}", props.budget.get(), props.currency.get()))))).variant(TextVariant::Muted)

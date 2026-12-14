@@ -1,6 +1,6 @@
 //! 0815 DwellTimeHistogram: generated from compose; renders and answers its checks.
 
-use ely_logistics::{dwell_time_histogram};
+use ely_nsh_logistics::{dwell_time_histogram};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dwell_time_histogram().buckets(vec!["0-2".into()]).counts(vec![14.0]).values(vec!["3.4 H".into(), "12%".into()])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dwell_time_histogram().buckets(vec!["0-2".into()]).counts(vec![14.0]).values(vec!["3.4 H".into(), "12%".into()])))
 }

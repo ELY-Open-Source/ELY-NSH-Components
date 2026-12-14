@@ -1,6 +1,6 @@
 //! 2377 BillPrediction: the next bill: the bill expected and its change, how far through the billing period, and the cost so far against the projection. (compose df1b3680)
 
-use ely_base::{LineChartVariant, ProgressBarVariant, StackVariant, StatCardVariant, line_chart, progress_bar, stack, stat_card};
+use ely_nsh_base::{LineChartVariant, ProgressBarVariant, StackVariant, StatCardVariant, line_chart, progress_bar, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn BillPrediction(props: BillPredictionProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::BP_PREDICTED()).value(props.predicted).delta(props.delta).up(copy::BP_UP()).down(copy::BP_DOWN()).period(copy::BP_PERIOD())

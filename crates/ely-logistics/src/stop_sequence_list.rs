@@ -1,6 +1,6 @@
 //! 0780 StopSequenceList: the order of the day's stops, each a slot moved up or down or removed, with the next stop named above. (compose ad5a89da)
 
-use ely_base::{DynamicFieldListVariant, MonoReadoutVariant, StackVariant, dynamic_field_list, mono_readout, stack};
+use ely_nsh_base::{DynamicFieldListVariant, MonoReadoutVariant, StackVariant, dynamic_field_list, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn StopSequenceList(props: StopSequenceListProps, cx: Scope<StopSequenceList
         untracked(|| {
             let order = signal(Vec::<String>::new());
             effect(move || order.set(props.stops.with(|s| s.iter().map(|x| x.to_string()).collect())));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     mono_readout().label(copy::SQ_NEXT()).value(Prop::bind(move || SharedString::from(order.with(|o| o.first().cloned().unwrap_or_default())))).variant(MonoReadoutVariant::Frame)

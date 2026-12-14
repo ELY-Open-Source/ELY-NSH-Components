@@ -1,6 +1,6 @@
 //! 0450 RiskDisclosureSheet: generated from compose; renders and answers its checks.
 
-use ely_finance::{risk_disclosure_sheet};
+use ely_nsh_finance::{risk_disclosure_sheet};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(risk_disclosure_sheet().sections(vec!["LEVERAGE".into()]).bodies(vec!["Losses can exceed deposits.".into()]).on_acknowledge(move || said.set("ack".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(risk_disclosure_sheet().sections(vec!["LEVERAGE".into()]).bodies(vec!["Losses can exceed deposits.".into()]).on_acknowledge(move || said.set("ack".into()))))
 }

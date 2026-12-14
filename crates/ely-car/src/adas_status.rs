@@ -1,6 +1,6 @@
-//! 1622 AdasStatus: each driver assist with a lamp for off, standby or active, and its name. (compose 4ee7e6ac)
+//! 1622 AdasStatus: each driver assist with a lamp for off, standby or active, and its name. (compose eaaaed5c)
 
-use ely_base::{PanelVariant, Size, StackVariant, StatusDotVariant, panel, stack, status_dot, text};
+use ely_nsh_base::{PanelVariant, Size, StackVariant, StatusDotVariant, panel, stack, status_dot, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -32,9 +32,9 @@ pub fn AdasStatus(props: AdasStatusProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let words = ely_base::copy::parts(copy::AS_STATES()).into_iter().collect::<Vec<_>>();
+            let words = ely_nsh_base::copy::parts(copy::AS_STATES()).into_iter().collect::<Vec<_>>();
             let rows = dynamic(move || {
-              stack().variant(StackVariant::Column).children(ely_base::copy::parts(copy::AS_ASSISTS()).into_iter().zip(props.states.get()).map(|(n, s)| {
+              stack().variant(StackVariant::Column).children(ely_nsh_base::copy::parts(copy::AS_ASSISTS()).into_iter().zip(props.states.get()).map(|(n, s)| {
                 let dot = match s { 2 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Offline };
                 stack().variant(StackVariant::Row).child(text().text(n)).child(status_dot().label(words[(s as usize).min(2)].clone()).variant(dot).size(Size::Small)).into_element()
               }).collect::<Vec<_>>())

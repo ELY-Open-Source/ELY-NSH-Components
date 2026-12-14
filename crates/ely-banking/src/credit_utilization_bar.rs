@@ -1,6 +1,6 @@
-//! 0527 CreditUtilizationBar: how much of the credit limit is in use as a scanned bar, a lamp past the advised line, used, limit and left in a strip. (compose 49b3b462)
+//! 0527 CreditUtilizationBar: how much of the credit limit is in use as a scanned bar, a lamp past the advised line, used, limit and left in a strip. (compose 4b766c6f)
 
-use ely_base::{LedIndicatorVariant, ProgressBarVariant, StackVariant, kpi_strip, led_indicator, progress_bar, stack};
+use ely_nsh_base::{LedIndicatorVariant, ProgressBarVariant, StackVariant, kpi_strip, led_indicator, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn CreditUtilizationBar(props: CreditUtilizationBarProps) -> impl IntoElemen
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let share = move || if props.limit.get() > 0.0 { (props.used.get() / props.limit.get() * 100.0).min(100.0) } else { 0.0 };
             let money = move |v: f64| SharedString::from(format!("{v:.2} {}", props.currency.get()));
             stack().variant(StackVariant::Column)

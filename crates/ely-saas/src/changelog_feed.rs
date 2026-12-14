@@ -1,6 +1,6 @@
-//! 1141 ChangelogFeed: what changed in the product, newest first: posts filtered by kind, each tagged new, improved or fixed with its date, a key for older ones and a key to subscribe. (compose 293114a8)
+//! 1141 ChangelogFeed: what changed in the product, newest first: posts filtered by kind, each tagged new, improved or fixed with its date, a key for older ones and a key to subscribe. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, FeedVariant, Size, StackVariant, button, feed, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, FeedVariant, Size, StackVariant, button, feed, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ChangelogFeed(props: ChangelogFeedProps, cx: Scope<ChangelogFeedEvent>) -
         copy::track();
         untracked(|| {
             let kind = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.kinds.with(|k| k.iter().enumerate().filter(|(_, x)| kind.get() == 0 || **x + 1 == kind.get()).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(
@@ -62,7 +62,7 @@ pub fn ChangelogFeed(props: ChangelogFeedProps, cx: Scope<ChangelogFeedEvent>) -
                 )
                 .child(
                     feed().label(copy::CL_LABEL()).more(copy::CL_MORE()).fresh(copy::CL_FRESH())
-                        .authors(Prop::bind(move || props.kinds.with(|k| keep().into_iter().map(|i| SharedString::from(ely_base::copy::parts(copy::CL_KINDS()).into_iter().nth(k[i] as usize + 1).unwrap_or_default())).collect::<Vec<_>>())))
+                        .authors(Prop::bind(move || props.kinds.with(|k| keep().into_iter().map(|i| SharedString::from(ely_nsh_base::copy::parts(copy::CL_KINDS()).into_iter().nth(k[i] as usize + 1).unwrap_or_default())).collect::<Vec<_>>())))
                         .posts(Prop::bind(move || props.titles.with(|t| keep().into_iter().map(|i| t.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>())))
                         .times(Prop::bind(move || props.dates.with(|d| keep().into_iter().map(|i| d.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>())))
                         .variant(Prop::bind(move || match props.variant.get() { ChangelogFeedVariant::Stream => FeedVariant::Stream, ChangelogFeedVariant::Cards => FeedVariant::Cards }))

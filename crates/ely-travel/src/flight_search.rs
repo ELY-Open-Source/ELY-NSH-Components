@@ -1,6 +1,6 @@
 //! 1786 FlightSearch: searching flights: return, one way or multi-city, the airports from and to with a swap key, the dates, travellers and cabin, and a search key. (compose f117ead0)
 
-use ely_base::{ButtonVariant, DatePickerVariant, DropdownMenuVariant, IconButtonVariant, IconGlyph, NumberFieldVariant, NumberRange, PanelVariant, SegmentedControlVariant, SelectItem, Size, StackVariant, button, combobox, date_picker, dropdown_menu, icon_button, number_field, panel, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, DatePickerVariant, DropdownMenuVariant, IconButtonVariant, IconGlyph, NumberFieldVariant, NumberRange, PanelVariant, SegmentedControlVariant, SelectItem, Size, StackVariant, button, combobox, date_picker, dropdown_menu, icon_button, number_field, panel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn FlightSearch(props: FlightSearchProps, cx: Scope<FlightSearchEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let from = signal(0usize);
             let to = signal(1usize);
             let cabin = signal(0u32);

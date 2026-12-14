@@ -1,6 +1,6 @@
 //! 0877 ReferenceRangeBar: where a result sits against its reference range: the range drawn as a band on a rail, the result as a marker on a rail of the same span, and the value with its unit. (compose 3d84b62d)
 
-use ely_base::{NumberRange, Size, SliderVariant, StackVariant, number_display, slider, stack};
+use ely_nsh_base::{NumberRange, Size, SliderVariant, StackVariant, number_display, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ReferenceRangeBar(props: ReferenceRangeBarProps) -> impl IntoElement {
                     number_display().label(copy::RB_RESULT()).value(props.value).decimals(1).unit(props.unit)
                 )
                 .child(
-                    slider().label(copy::RB_RANGE()).value(Prop::bind(move || vec![props.low.get(), props.high.get()])).range(Prop::bind(span)).format(copy::RB_FORMAT()).thumbs(Prop::bind(move || ely_base::copy::parts(copy::RB_ENDS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(SliderVariant::Range).size(props.size).disabled(true)
+                    slider().label(copy::RB_RANGE()).value(Prop::bind(move || vec![props.low.get(), props.high.get()])).range(Prop::bind(span)).format(copy::RB_FORMAT()).thumbs(Prop::bind(move || ely_nsh_base::copy::parts(copy::RB_ENDS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(SliderVariant::Range).size(props.size).disabled(true)
                 )
                 .child(
                     slider().label(copy::RB_HERE()).value(Prop::bind(move || vec![props.value.get().clamp(props.min.get(), props.max.get())])).range(Prop::bind(span)).format(copy::RB_FORMAT()).variant(SliderVariant::Bar).size(props.size).disabled(true)

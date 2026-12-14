@@ -1,6 +1,6 @@
 //! 2061 SocialScheduler: posts queued for the social accounts: a calendar of the month, the posts on the chosen day with their network and time, and a key to add one. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CalendarVariant, ListVariant, Size, StackVariant, button, calendar, list, stack};
+use ely_nsh_base::{ButtonVariant, CalendarVariant, ListVariant, Size, StackVariant, button, calendar, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn SocialScheduler(props: SocialSchedulerProps, cx: Scope<SocialSchedulerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     calendar().label(copy::SS_LABEL()).value(props.day).controls(split(copy::SS_CONTROLS())).weekdays(split(copy::SS_WEEKDAYS())).months(split(copy::SS_MONTHS()))

@@ -1,6 +1,6 @@
-//! 2581 DataSourceSync: keeping sources in sync: how often they sync, then each source with its state, when it last synced, and a key to sync it now. (compose 1f3dca38)
+//! 2581 DataSourceSync: keeping sources in sync: how often they sync, then each source with its state, when it last synced, and a key to sync it now. (compose 56501100)
 
-use ely_base::{LoadingButtonVariant, Size, StackVariant, StatusDotVariant, dropdown_menu, label, loading_button, stack, status_dot};
+use ely_nsh_base::{LoadingButtonVariant, Size, StackVariant, StatusDotVariant, dropdown_menu, label, loading_button, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn DataSourceSync(props: DataSourceSyncProps, cx: Scope<DataSourceSyncEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.sources.get().into_iter().enumerate().map(move |(i, s)| { let st = props.states.with(|v| v.get(i).copied().unwrap_or(0));
               stack().variant(StackVariant::Row)
                 .child(status_dot().size(Size::Small).label(split(copy::DS_STATES()).get(st as usize).cloned().unwrap_or_default())

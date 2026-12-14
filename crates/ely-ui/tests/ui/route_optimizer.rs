@@ -1,6 +1,6 @@
 //! 0763 RouteOptimizer: generated from compose; renders and answers its checks.
 
-use ely_logistics::{route_optimizer};
+use ely_nsh_logistics::{route_optimizer};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(route_optimizer().stops(vec!["DEPOT".into(), "OSLO S".into()]).times(vec!["08:00".into(), "08:40".into()]).saved(vec!["-12 KM".into(), "-18 MIN".into()]).on_apply(move || said.set("apply".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(route_optimizer().stops(vec!["DEPOT".into(), "OSLO S".into()]).times(vec!["08:00".into(), "08:40".into()]).saved(vec!["-12 KM".into(), "-18 MIN".into()]).on_apply(move || said.set("apply".into()))))
 }

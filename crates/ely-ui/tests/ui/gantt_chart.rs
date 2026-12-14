@@ -1,6 +1,6 @@
 //! 0162 GanttChart: the scale counts days, today is tagged, a bar press reports its task.
 
-use ely_base::gantt_chart;
+use ely_nsh_base::gantt_chart;
 use nsh_core::prelude::*;
 
 use crate::start;

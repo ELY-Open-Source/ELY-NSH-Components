@@ -1,6 +1,6 @@
 //! 2275 SafetyKpiBoard: the safety board: days without a lost-time injury on big wheels, the recordable and lost-time rates with near misses, and the trend of incidents. (compose 0b56c0d9)
 
-use ely_base::{CounterVariant, Size, SparklineVariant, StackVariant, counter, kpi_strip, sparkline, stack};
+use ely_nsh_base::{CounterVariant, Size, SparklineVariant, StackVariant, counter, kpi_strip, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn SafetyKpiBoard(props: SafetyKpiBoardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     counter().label(copy::SK_DAYS()).value(props.days).places(4u32).size(Size::Large)

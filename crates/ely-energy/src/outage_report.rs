@@ -1,6 +1,6 @@
 //! 2387 OutageReport: reporting an outage: what is wrong, the address, what was seen, a box for updates, and a key to send the report. (compose df1b3680)
 
-use ely_base::{FormVariant, checkbox, form, radio_group, text_area, text_field};
+use ely_nsh_base::{FormVariant, checkbox, form, radio_group, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn OutageReport(props: OutageReportProps, cx: Scope<OutageReportEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let problem = signal(0u32);
             let place = signal(props.address.get_untracked());
             effect(move || place.set(props.address.get()));

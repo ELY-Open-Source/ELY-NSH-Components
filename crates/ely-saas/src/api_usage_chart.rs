@@ -1,6 +1,6 @@
-//! 1130 ApiUsageChart: calls to a workspace's API over time: totals and the error share on a strip, calls per day traced by outcome, and the share of the rate limit used. (compose 293114a8)
+//! 1130 ApiUsageChart: calls to a workspace's API over time: totals and the error share on a strip, calls per day traced by outcome, and the share of the rate limit used. (compose 3f0af7ff)
 
-use ely_base::{KpiStripVariant, LineChartVariant, PanelVariant, ProgressBarVariant, Size, kpi_strip, line_chart, panel, progress_bar};
+use ely_nsh_base::{KpiStripVariant, LineChartVariant, PanelVariant, ProgressBarVariant, Size, kpi_strip, line_chart, panel, progress_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn ApiUsageChart(props: ApiUsageChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let sum = |v: &Vec<f64>| v.iter().sum::<f64>();
             let totals = move || { let (a, b, c) = (props.ok.with(sum), props.client.with(sum), props.server.with(sum)); let all = a + b + c;
                 vec![SharedString::from(format!("{all:.0}")), SharedString::from(format!("{:.1}%", if all > 0.0 { (b + c) / all * 100.0 } else { 0.0 })), SharedString::from(format!("{c:.0}"))] };

@@ -1,6 +1,6 @@
 //! 0129 SignupForm: a bad email and a mismatch show their errors; the key reports only a valid form.
 
-use ely_base::{SignupFormEvent, signup_form};
+use ely_nsh_base::{SignupFormEvent, signup_form};
 use nsh_core::prelude::*;
 
 use crate::start;

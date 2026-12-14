@@ -1,6 +1,6 @@
 //! 0267 SpreadsheetGrid: pressing a cell selects it; the formula bar writes it and a formula reads other cells.
 
-use ely_base::spreadsheet_grid;
+use ely_nsh_base::spreadsheet_grid;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -16,8 +16,8 @@ fn Probe() -> impl IntoElement {
                 .columns(vec!["ch".into(), "db".into()])
                 .rows(vec![vec!["A".into(), "2".into()], vec!["B".into(), "3".into()], vec!["SUM".into(), "=SUM(B1:B2)".into()]])
                 .labels(vec!["sheet".into(), "formula".into(), "cell {name}".into(), "sum".into(), "avg".into()])
-                .on_select(move |e: &ely_base::SpreadsheetGridEvent| said.update(|s| *s += &format!("{e:?};")))
-                .on_edit(move |e: &ely_base::SpreadsheetGridEvent| said.update(|s| *s += &format!("{e:?};"))),
+                .on_select(move |e: &ely_nsh_base::SpreadsheetGridEvent| said.update(|s| *s += &format!("{e:?};")))
+                .on_edit(move |e: &ely_nsh_base::SpreadsheetGridEvent| said.update(|s| *s += &format!("{e:?};"))),
         )
 }
 

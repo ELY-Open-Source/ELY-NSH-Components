@@ -1,6 +1,6 @@
 //! 1989 EpisodeList: a season's episodes: each with its still, number and title, length, and a synopsis that folds open, the watched ones ticked. (compose 91068e5b)
 
-use ely_base::{CardVariant, Size, StackVariant, card, stack, thumbnail, truncate};
+use ely_nsh_base::{CardVariant, Size, StackVariant, card, stack, thumbnail, truncate};
 use nsh_core::prelude::*;
 
 use crate::copy;

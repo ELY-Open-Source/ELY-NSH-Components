@@ -1,6 +1,6 @@
-//! 0680 TieredDiscountBar: spend-more-save-more: a bar of the subtotal against the top tier, each tier a lamp that lights when reached, and what the next one needs. (compose 797630f8)
+//! 0680 TieredDiscountBar: spend-more-save-more: a bar of the subtotal against the top tier, each tier a lamp that lights when reached, and what the next one needs. (compose bb3b4726)
 
-use ely_base::{LedIndicatorVariant, ProgressBarVariant, StackVariant, TextVariant, led_indicator, progress_bar, stack, text};
+use ely_nsh_base::{LedIndicatorVariant, ProgressBarVariant, StackVariant, TextVariant, led_indicator, progress_bar, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

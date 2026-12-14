@@ -1,6 +1,6 @@
 //! 0905 FormularySearch: generated from compose; renders and answers its checks.
 
-use ely_medical::{formulary_search};
+use ely_nsh_medical::{formulary_search};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(formulary_search().rows(vec![vec!["Atorvastatin".into(), "1".into(), "No".into(), "90/30d".into()], vec!["Adalimumab".into(), "3".into(), "Yes".into(), "2/28d".into()]])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(formulary_search().rows(vec![vec!["Atorvastatin".into(), "1".into(), "No".into(), "90/30d".into()], vec!["Adalimumab".into(), "3".into(), "Yes".into(), "2/28d".into()]])))
 }

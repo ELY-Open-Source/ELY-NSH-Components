@@ -1,6 +1,6 @@
 //! 0231 AudioPlayer: the deck shows its title and times, the play key reports and flips, the transport keys report.
 
-use ely_base::{AudioPlayerVariant, audio_player};
+use ely_nsh_base::{AudioPlayerVariant, audio_player};
 use nsh_core::prelude::*;
 
 use crate::start;

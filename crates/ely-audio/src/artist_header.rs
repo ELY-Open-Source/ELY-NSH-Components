@@ -1,6 +1,6 @@
-//! 1373 ArtistHeader: the top of an artist's page: the photo, the name in large type, monthly listeners, and keys to play and follow. (compose b2360637)
+//! 1373 ArtistHeader: the top of an artist's page: the photo, the name in large type, monthly listeners, and keys to play and follow. (compose 39f40aa2)
 
-use ely_base::{AvatarVariant, ButtonVariant, HeadingVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, avatar, button, heading, stack, text, toggle_button};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, HeadingVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, avatar, button, heading, stack, text, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;

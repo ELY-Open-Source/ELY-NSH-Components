@@ -1,6 +1,6 @@
-//! 0391 ConditionalOrderForm: an order held until a condition fires: the trigger, its comparison and threshold, then the order it sends, read back as one sentence. (compose 86876393)
+//! 0391 ConditionalOrderForm: an order held until a condition fires: the trigger, its comparison and threshold, then the order it sends, read back as one sentence. (compose b5d59089)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, SelectItem, Size, StackVariant, form, number_field, segmented_control, select, stack};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, SelectItem, Size, StackVariant, form, number_field, segmented_control, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ConditionalOrderForm(props: ConditionalOrderFormProps, cx: Scope<Conditio
             effect(move || threshold.set(props.price.get()));
             let side = signal(0u32);
             let qty = signal(1.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let triggers = split(copy::CO_TRIGGERS()).into_iter().enumerate().map(|(i, t)| SelectItem::new(i.to_string(), t)).collect::<Vec<_>>();
             let index = move || trigger.with(|t| t.as_ref().and_then(|v| v.parse::<u32>().ok()).unwrap_or_default());
             let pick = move |list: SharedString, i: u32| list.split(" | ").nth(i as usize).unwrap_or_default().to_owned();

@@ -1,6 +1,6 @@
 //! 2384 DemandChargeAlert: a demand charge warning: a notice with keys to shed load or dismiss, and demand now on a dial against the peak that sets the charge. (compose df1b3680)
 
-use ely_base::{GaugeChartVariant, NotificationVariant, StackVariant, gauge_chart, notification, stack};
+use ely_nsh_base::{GaugeChartVariant, NotificationVariant, StackVariant, gauge_chart, notification, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn DemandChargeAlert(props: DemandChargeAlertProps, cx: Scope<DemandChargeAl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     notification().title(copy::DC_TITLE()).body(copy::DC_BODY()).time(props.time).actions(split(copy::DC_ACTIONS())).dismiss(copy::DC_DISMISS()).unread(copy::DC_UNREAD()).lit(true)

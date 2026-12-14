@@ -1,6 +1,6 @@
-//! 0687 ProductEditor: editing a product in sections: the name and description, the photo uploaded into a frame, the price, and its tags; saved as one. (compose 797630f8)
+//! 0687 ProductEditor: editing a product in sections: the name and description, the photo uploaded into a frame, the price, and its tags; saved as one. (compose bb3b4726)
 
-use ely_base::{FormSectionVariant, FormVariant, ImageUploaderVariant, NumberFieldVariant, NumberRange, TextAreaVariant, form, form_section, image_uploader, number_field, tag_input, text_area, text_field};
+use ely_nsh_base::{FormSectionVariant, FormVariant, ImageUploaderVariant, NumberFieldVariant, NumberRange, TextAreaVariant, form, form_section, image_uploader, number_field, tag_input, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn ProductEditor(props: ProductEditorProps, cx: Scope<ProductEditorEvent>) -
             let price = signal(0.0f64);
             let tags = signal(Vec::<SharedString>::new());
             effect(move || { name.set(props.title.get().to_string()); text.set(props.description.get().to_string()); price.set(props.price.get()); tags.set(props.tags.get()); });
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let look = move || match props.variant.get() { ProductEditorVariant::Rule => FormSectionVariant::Rule, ProductEditorVariant::Card => FormSectionVariant::Card };
             form().title(copy::PE_TITLE()).submit(copy::PE_SAVE()).variant(FormVariant::Bare)
                 .on_submit(move || cx.emit(ProductEditorEvent::Save([name.get(), text.get(), format!("{:.2}", price.get())].into_iter().chain(tags.get().iter().map(|t| t.to_string())).collect())))

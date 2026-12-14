@@ -1,6 +1,6 @@
 //! 2366 HedgeBook: the hedge book: the share of exposure hedged in a ring, and each hedge with its instrument, tenor, volume and price, to open. (compose df1b3680)
 
-use ely_base::{DataTableVariant, ProgressRingVariant, Size, StackVariant, data_table, progress_ring, stack};
+use ely_nsh_base::{DataTableVariant, ProgressRingVariant, Size, StackVariant, data_table, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn HedgeBook(props: HedgeBookProps, cx: Scope<HedgeBookEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     progress_ring().label(copy::HB_RATIO()).value(props.ratio).format(copy::HB_FORMAT()).size(Size::Large)

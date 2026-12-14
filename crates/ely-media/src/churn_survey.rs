@@ -1,6 +1,6 @@
 //! 2049 ChurnSurvey: asking why someone leaves: the reasons to pick from, a line for more, and keys to stay with an offer or to cancel. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CalloutVariant, StackVariant, SurveyQuestionVariant, TextAreaVariant, button, callout, stack, survey_question, text_area};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, StackVariant, SurveyQuestionVariant, TextAreaVariant, button, callout, stack, survey_question, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn ChurnSurvey(props: ChurnSurveyProps, cx: Scope<ChurnSurveyEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(Vec::<u32>::new());
             let note = signal(SharedString::default());
             let missing = signal(false);

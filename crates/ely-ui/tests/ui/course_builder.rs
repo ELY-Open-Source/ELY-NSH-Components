@@ -1,6 +1,6 @@
 //! 1005 CourseBuilder: generated from compose; renders and answers its checks.
 
-use ely_education::{course_builder};
+use ely_nsh_education::{course_builder};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(course_builder().modules(vec!["Basics".into(), "Charts".into()]).counts(vec!["1 item".into(), "1 item".into()]).items(vec!["Intro video".into(), "Bar charts".into()]).homes(vec![0, 1])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(course_builder().modules(vec!["Basics".into(), "Charts".into()]).counts(vec!["1 item".into(), "1 item".into()]).items(vec!["Intro video".into(), "Bar charts".into()]).homes(vec![0, 1])))
 }

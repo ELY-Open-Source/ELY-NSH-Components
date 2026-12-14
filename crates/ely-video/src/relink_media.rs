@@ -1,6 +1,6 @@
 //! 1439 RelinkMedia: clips whose files went missing: each missing file to jump to, a folder to search, and a key to relink them all. (compose dd463052)
 
-use ely_base::{ButtonVariant, Size, StackVariant, ValidationSummaryVariant, button, stack, text_field, validation_summary};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, ValidationSummaryVariant, button, stack, text_field, validation_summary};
 use nsh_core::prelude::*;
 
 use crate::copy;

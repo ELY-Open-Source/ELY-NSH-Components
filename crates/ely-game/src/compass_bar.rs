@@ -1,6 +1,6 @@
 //! 2077 CompassBar: the heading as a strip from 0 to 360 with goals marked on it, the point of the compass, and the bearing in degrees. (compose d6285785)
 
-use ely_base::{HeadingVariant, ScrubberVariant, Size, StackVariant, heading, mono_readout, scrubber, stack};
+use ely_nsh_base::{HeadingVariant, ScrubberVariant, Size, StackVariant, heading, mono_readout, scrubber, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn CompassBar(props: CompassBarProps, cx: Scope<CompassBarEvent>) -> impl In
         copy::track();
         untracked(|| {
             const TURN: f64 = 360.0;
-            let point = move || { let i = ((props.heading.get().rem_euclid(TURN) + 22.5) / 45.0) as usize % 8; ely_base::copy::parts(copy::CB_POINTS()).into_iter().nth(i).unwrap_or_default() };
+            let point = move || { let i = ((props.heading.get().rem_euclid(TURN) + 22.5) / 45.0) as usize % 8; ely_nsh_base::copy::parts(copy::CB_POINTS()).into_iter().nth(i).unwrap_or_default() };
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

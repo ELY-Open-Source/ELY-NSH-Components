@@ -1,6 +1,6 @@
-//! 2583 FileIngestQueue: files going into a knowledge base: a drop area for the file types taken, then each file with its state, progress, speed and time left, to retry or cancel. (compose 1f3dca38)
+//! 2583 FileIngestQueue: files going into a knowledge base: a drop area for the file types taken, then each file with its state, progress, speed and time left, to retry or cancel. (compose 56501100)
 
-use ely_base::{DropzoneVariant, PanelVariant, UploadProgressVariant, dropzone, panel, upload_progress};
+use ely_nsh_base::{DropzoneVariant, PanelVariant, UploadProgressVariant, dropzone, panel, upload_progress};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn FileIngestQueue(props: FileIngestQueueProps, cx: Scope<FileIngestQueueEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::FI_TITLE()).meta(Prop::bind(move || SharedString::from(props.files.with(|f| f.len()).to_string()))).variant(PanelVariant::Inset)
                 .child(
                     dropzone().label(copy::FI_DROP()).labels(split(copy::FI_DROP_WORDS())).accept(split(copy::FI_TYPES()))
@@ -66,7 +66,7 @@ pub fn FileIngestQueue(props: FileIngestQueueProps, cx: Scope<FileIngestQueueEve
                         .on_drop(move |f: &Vec<SharedString>| cx.emit(FileIngestQueueEvent::Drop(f.clone())))
                 )
                 .child(
-                    upload_progress().label(copy::FI_TITLE()).files(props.files).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(ely_base::copy::parts_n(copy::FI_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
+                    upload_progress().label(copy::FI_TITLE()).files(props.files).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(ely_nsh_base::copy::parts_n(copy::FI_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
                         .on_retry(move |i: &u32| cx.emit(FileIngestQueueEvent::Retry(*i)))
                         .on_cancel(move |i: &u32| cx.emit(FileIngestQueueEvent::Cancel(*i)))
                 )

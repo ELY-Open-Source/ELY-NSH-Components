@@ -1,6 +1,6 @@
 //! 1912 JoinRequest: one request to join a group: the person and how long they have had an account, their answers to the entry questions, and approve and decline keys. (compose 514165b9)
 
-use ely_base::{AvatarVariant, ButtonVariant, DescriptionListVariant, StackVariant, avatar, button, description_list, label, stack};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, DescriptionListVariant, StackVariant, avatar, button, description_list, label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

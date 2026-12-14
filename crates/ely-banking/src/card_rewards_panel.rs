@@ -1,6 +1,6 @@
-//! 0522 CardRewardsPanel: reward points in a segment window, the bar to the next tier, the ways to spend them listed and one redeemed with a key. (compose 49b3b462)
+//! 0522 CardRewardsPanel: reward points in a segment window, the bar to the next tier, the ways to spend them listed and one redeemed with a key. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, ListVariant, PanelVariant, ProgressBarVariant, SegmentDisplayVariant, button, list, panel, progress_bar, segment_display};
+use ely_nsh_base::{ButtonVariant, ListVariant, PanelVariant, ProgressBarVariant, SegmentDisplayVariant, button, list, panel, progress_bar, segment_display};
 use nsh_core::prelude::*;
 
 use crate::copy;

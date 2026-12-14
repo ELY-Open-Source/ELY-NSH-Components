@@ -1,6 +1,6 @@
-//! 2624 UsageByTeam: who uses the tokens: each team's share in a pie or donut, and a table of teams with tokens and share. (compose 1f3dca38)
+//! 2624 UsageByTeam: who uses the tokens: each team's share in a pie or donut, and a table of teams with tokens and share. (compose 56501100)
 
-use ely_base::{PieChartVariant, Size, StackVariant, data_table, pie_chart, stack};
+use ely_nsh_base::{PieChartVariant, Size, StackVariant, data_table, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn UsageByTeam(props: UsageByTeamProps, cx: Scope<UsageByTeamEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     pie_chart().label(copy::UT_TITLE()).slices(props.teams).values(props.tokens).unit(copy::UT_UNIT()).total(copy::UT_TOTAL())

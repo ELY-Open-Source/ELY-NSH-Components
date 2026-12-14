@@ -1,6 +1,6 @@
-//! 0991 LessonPlanner: planning one lesson: its title and date, the objective, the steps in order with room to add and reorder them, the materials as tags, and a key that saves the plan. (compose 9e9aacf1)
+//! 0991 LessonPlanner: planning one lesson: its title and date, the objective, the steps in order with room to add and reorder them, the materials as tags, and a key that saves the plan. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, DatePickerVariant, DynamicFieldListVariant, HeadingVariant, Size, StackVariant, TagInputVariant, TextAreaVariant, button, date_picker, dynamic_field_list, heading, stack, tag_input, text_area};
+use ely_nsh_base::{ButtonVariant, DatePickerVariant, DynamicFieldListVariant, HeadingVariant, Size, StackVariant, TagInputVariant, TextAreaVariant, button, date_picker, dynamic_field_list, heading, stack, tag_input, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn LessonPlanner(props: LessonPlannerProps, cx: Scope<LessonPlannerEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let date = signal(String::new());
             let goal = signal(String::new());
             let steps = signal(Vec::<String>::new());

@@ -1,6 +1,6 @@
-//! 0465 TradingPermissionsCard: what the account may trade: each permission ticked with its status, new ones requested in one go. (compose 86876393)
+//! 0465 TradingPermissionsCard: what the account may trade: each permission ticked with its status, new ones requested in one go. (compose b5d59089)
 
-use ely_base::{ButtonVariant, CardVariant, CheckboxGroupVariant, button, card, checkbox_group};
+use ely_nsh_base::{ButtonVariant, CardVariant, CheckboxGroupVariant, button, card, checkbox_group};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn TradingPermissionsCard(props: TradingPermissionsCardProps, cx: Scope<Trad
         untracked(|| {
             let picked = signal(Vec::<String>::new());
             effect(move || picked.set(props.granted.with(|g| g.iter().map(|s| s.to_string()).collect())));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(copy::TP_TITLE()).variant(CardVariant::Outline)
                 .child(
                     checkbox_group().label(copy::TP_TITLE()).items(split(copy::TP_PERMISSIONS())).hints(split(copy::TP_HINTS())).meta(props.statuses)

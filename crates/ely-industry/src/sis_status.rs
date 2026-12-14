@@ -1,6 +1,6 @@
 //! 2276 SisStatus: the safety instrumented system: each safety function with its state — healthy, bypassed or tripped — when its proof test falls due, and how many stand bypassed. (compose 0b56c0d9)
 
-use ely_base::{BadgeVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, StatusDotVariant, badge, heading, icon_button, label, stack, status_dot};
+use ely_nsh_base::{BadgeVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, StatusDotVariant, badge, heading, icon_button, label, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SisStatus(props: SisStatusProps, cx: Scope<SisStatusEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

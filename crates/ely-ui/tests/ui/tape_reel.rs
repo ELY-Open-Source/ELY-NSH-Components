@@ -1,6 +1,6 @@
 //! 0352 TapeReel: the transport keys report; the counter shows the position.
 
-use ely_base::tape_reel;
+use ely_nsh_base::tape_reel;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -16,8 +16,8 @@ fn Probe() -> impl IntoElement {
                 .value(65.0)
                 .speeds(vec!["7.5IPS".into(), "15IPS".into()])
                 .labels(vec!["Play tape".into(), "Stop tape".into(), "Rewind tape".into(), "Fast forward".into(), "TC {time}".into()])
-                .on_transport(move |e: &ely_base::TapeReelEvent| {
-                    if let ely_base::TapeReelEvent::Transport(m, _) = e {
+                .on_transport(move |e: &ely_nsh_base::TapeReelEvent| {
+                    if let ely_nsh_base::TapeReelEvent::Transport(m, _) = e {
                         said.set(format!("transport {m}"))
                     }
                 })

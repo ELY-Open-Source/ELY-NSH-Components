@@ -1,6 +1,6 @@
 //! 0764 FleetMap: the fleet on a plotted plane coloured by state, a strip that narrows to moving, idle or stopped with counts, and the vehicles in that state listed. (compose ad5a89da)
 
-use ely_base::{ListVariant, ScatterChartVariant, Size, StackVariant, list, scatter_chart, segmented_nav, stack};
+use ely_nsh_base::{ListVariant, ScatterChartVariant, Size, StackVariant, list, scatter_chart, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn FleetMap(props: FleetMapProps, cx: Scope<FleetMapEvent>) -> impl IntoElem
         copy::track();
         untracked(|| {
             let state = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.states.with(|s| (0..props.vehicles.with(|v| v.len())).filter(|&i| s.get(i).copied() == Some(state.get())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 0869 GrowthChart: a child's growth against the reference curves: the 3rd, 50th and 97th percentile lines by age, the child's own measures over them, and where the latest falls. (compose 3d84b62d)
 
-use ely_base::{LineChartVariant, StackVariant, line_chart, number_display, stack};
+use ely_nsh_base::{LineChartVariant, StackVariant, line_chart, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn GrowthChart(props: GrowthChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     number_display().label(copy::GC_PERCENTILE()).value(props.percentile).unit(copy::GC_TH())

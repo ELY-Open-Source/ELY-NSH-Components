@@ -1,6 +1,6 @@
-//! 0988 TeacherDashboard: a teacher's day at a glance: classes, students, work to mark and the average on a strip, today's lessons on an agenda, and the students who need attention with the reason. (compose 9e9aacf1)
+//! 0988 TeacherDashboard: a teacher's day at a glance: classes, students, work to mark and the average on a strip, today's lessons on an agenda, and the students who need attention with the reason. (compose 0ca0a536)
 
-use ely_base::{AgendaViewVariant, KpiStripVariant, ListVariant, StackVariant, agenda_view, kpi_strip, list, stack};
+use ely_nsh_base::{AgendaViewVariant, KpiStripVariant, ListVariant, StackVariant, agenda_view, kpi_strip, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TeacherDashboard(props: TeacherDashboardProps, cx: Scope<TeacherDashboard
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::TD_TODAY()).items(split(copy::TD_ITEMS())).values(props.values).variant(KpiStripVariant::Ink)

@@ -1,6 +1,6 @@
 //! 0158 Comparison: cells line up under products, the recommended one is tagged, a product press reports.
 
-use ely_base::comparison;
+use ely_nsh_base::comparison;
 use nsh_core::prelude::*;
 
 use crate::start;

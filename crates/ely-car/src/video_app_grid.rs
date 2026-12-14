@@ -1,6 +1,6 @@
-//! 1663 VideoAppGrid: the video apps as a grid of keys, under a note that video plays only while parked. (compose 4ee7e6ac)
+//! 1663 VideoAppGrid: the video apps as a grid of keys, under a note that video plays only while parked. (compose eaaaed5c)
 
-use ely_base::{ButtonVariant, CalloutVariant, Size, StackVariant, button, callout, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, Size, StackVariant, button, callout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

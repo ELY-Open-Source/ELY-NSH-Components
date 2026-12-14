@@ -1,6 +1,6 @@
-//! 1184 TestResultsTable: a test run's results: a donut of passed, failed and skipped, a strip to show one result with its count, and the tests with suite, result and time. (compose e899d93e)
+//! 1184 TestResultsTable: a test run's results: a donut of passed, failed and skipped, a strip to show one result with its count, and the tests with suite, result and time. (compose 849b3d11)
 
-use ely_base::{DataTableVariant, PieChartVariant, Size, StackVariant, data_table, pie_chart, segmented_nav, stack};
+use ely_nsh_base::{DataTableVariant, PieChartVariant, Size, StackVariant, data_table, pie_chart, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,12 +50,12 @@ pub fn TestResultsTable(props: TestResultsTableProps, cx: Scope<TestResultsTable
         copy::track();
         untracked(|| {
             let show = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tally = move |k: u32| props.results.with(|r| r.iter().filter(|x| (**x).min(2) == k).count());
             let keep = move || props.results.with(|r| r.iter().enumerate().filter(|(_, x)| show.get() == 0 || (**x).min(2) + 1 == show.get()).map(|(i, _)| i).collect::<Vec<_>>());
             let rows = move || props.tests.with(|t| props.suites.with(|s| props.results.with(|r| props.millis.with(|m| keep().into_iter().map(|i| vec![
                 t.get(i).cloned().unwrap_or_default(), s.get(i).cloned().unwrap_or_default(),
-                SharedString::from(ely_base::copy::parts(copy::TR_RESULTS()).into_iter().nth(r.get(i).copied().unwrap_or(0).min(2) as usize).unwrap_or_default()),
+                SharedString::from(ely_nsh_base::copy::parts(copy::TR_RESULTS()).into_iter().nth(r.get(i).copied().unwrap_or(0).min(2) as usize).unwrap_or_default()),
                 SharedString::from(copy::TR_MILLIS().replace("{n}", &format!("{:.0}", m.get(i).copied().unwrap_or(0.0))))]).collect::<Vec<_>>()))));
             stack().variant(StackVariant::Column)
                 .child(

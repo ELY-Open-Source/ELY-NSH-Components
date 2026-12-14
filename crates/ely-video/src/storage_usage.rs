@@ -1,6 +1,6 @@
 //! 1438 StorageUsage: where the space goes: the space free as a reading with its trend, and the media, proxies, cache and renders as slices by size. (compose dd463052)
 
-use ely_base::{PieChartVariant, StackVariant, StatCardVariant, pie_chart, stack, stat_card};
+use ely_nsh_base::{PieChartVariant, StackVariant, StatCardVariant, pie_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;

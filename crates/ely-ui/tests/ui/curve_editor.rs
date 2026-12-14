@@ -1,6 +1,6 @@
 //! 0261 CurveEditor: a preset reports its points; a point moves with the arrow keys.
 
-use ely_base::curve_editor;
+use ely_nsh_base::curve_editor;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

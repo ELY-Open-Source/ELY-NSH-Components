@@ -1,6 +1,6 @@
 //! 0311 ToggleLever: a press throws the lever to the next position.
 
-use ely_base::toggle_lever;
+use ely_nsh_base::toggle_lever;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -15,7 +15,7 @@ fn Probe() -> impl IntoElement {
                 .labels(vec!["phantom".into(), "slope".into()])
                 .positions(vec![vec!["on".into(), "off".into()], vec!["12".into(), "24".into(), "48".into()]])
                 .values(vec![0, 2])
-                .on_change(move |ely_base::ToggleLeverEvent::Change(l, p): &ely_base::ToggleLeverEvent| said.set(format!("change {l} {p}"))),
+                .on_change(move |ely_nsh_base::ToggleLeverEvent::Change(l, p): &ely_nsh_base::ToggleLeverEvent| said.set(format!("change {l} {p}"))),
         )
 }
 

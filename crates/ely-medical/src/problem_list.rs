@@ -1,6 +1,6 @@
 //! 0857 ProblemList: a patient's problem list: each problem with its code, onset and status, shown active, resolved or all, and a key to add one. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, DataTableVariant, PanelVariant, Size, StackVariant, button, data_table, panel, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, PanelVariant, Size, StackVariant, button, data_table, panel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ProblemList(props: ProblemListProps, cx: Scope<ProblemListEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let show = signal(0u32);
             let keep = move || props.rows.with(|r| (0..r.len()).filter(|i| { let done = props.resolved.with(|d| d.contains(&(*i as u32))); match show.get() { 0 => !done, 1 => done, _ => true } }).collect::<Vec<_>>());
             panel().title(copy::PL_TITLE()).variant(PanelVariant::Ruled)

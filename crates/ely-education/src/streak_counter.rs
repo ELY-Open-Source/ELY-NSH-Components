@@ -1,6 +1,6 @@
-//! 1028 StreakCounter: days in a row of study: the streak in counter cells, a lamp for each day this week, the best streak so far, the freezes left, and a key that spends one to save the streak. (compose 9e9aacf1)
+//! 1028 StreakCounter: days in a row of study: the streak in counter cells, a lamp for each day this week, the best streak so far, the freezes left, and a key that spends one to save the streak. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, CounterVariant, LedIndicatorVariant, Size, StackVariant, TextVariant, button, counter, led_indicator, stack, text};
+use ely_nsh_base::{ButtonVariant, CounterVariant, LedIndicatorVariant, Size, StackVariant, TextVariant, button, counter, led_indicator, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn StreakCounter(props: StreakCounterProps, cx: Scope<StreakCounterEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let names = ely_base::copy::parts(copy::SC_DAYS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let names = ely_nsh_base::copy::parts(copy::SC_DAYS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
             let lamps = dynamic(move || {
                 let lit = props.week.get();
                 stack().variant(StackVariant::Row)

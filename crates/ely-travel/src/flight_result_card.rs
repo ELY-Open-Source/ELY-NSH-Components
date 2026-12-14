@@ -1,6 +1,6 @@
 //! 1787 FlightResultCard: one flight found: leave and land times, the airline, the airports in order, the stops on a badge, the price, and a key to pick it. (compose f117ead0)
 
-use ely_base::{BadgeVariant, BreadcrumbVariant, CardVariant, StackVariant, badge, breadcrumb, card, stack};
+use ely_nsh_base::{BadgeVariant, BreadcrumbVariant, CardVariant, StackVariant, badge, breadcrumb, card, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -60,7 +60,7 @@ pub fn FlightResultCard(props: FlightResultCardProps, cx: Scope<FlightResultCard
                             breadcrumb().items(props.airports).label(copy::FR_ROUTE()).expand(copy::FR_MORE()).variant(BreadcrumbVariant::Slash)
                         )
                         .child(
-                            badge().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::FR_STOPS()).into_iter().nth(props.stops.get().min(2) as usize).unwrap_or_default()))).variant(BadgeVariant::Outline)
+                            badge().label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::FR_STOPS()).into_iter().nth(props.stops.get().min(2) as usize).unwrap_or_default()))).variant(BadgeVariant::Outline)
                         )
                 )
         })

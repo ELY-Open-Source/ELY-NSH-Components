@@ -1,6 +1,6 @@
-//! 0999 AnnouncementComposer: a notice to classes: the headline, the text in a rich editor, which classes see it, when it goes out, whether it stays pinned, and keys to post now or schedule. (compose 9e9aacf1)
+//! 0999 AnnouncementComposer: a notice to classes: the headline, the text in a rich editor, which classes see it, when it goes out, whether it stays pinned, and keys to post now or schedule. (compose 0ca0a536)
 
-use ely_base::{ChipSelectVariant, DatePickerVariant, RichTextEditorVariant, Size, SplitButtonVariant, StackVariant, chip_select, date_picker, rich_text_editor, split_button, stack, switch, text_field};
+use ely_nsh_base::{ChipSelectVariant, DatePickerVariant, RichTextEditorVariant, Size, SplitButtonVariant, StackVariant, chip_select, date_picker, rich_text_editor, split_button, stack, switch, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn AnnouncementComposer(props: AnnouncementComposerProps, cx: Scope<Announce
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let headline = signal(String::new());
             let body = signal(String::new());
             let to = signal(Vec::<String>::new());

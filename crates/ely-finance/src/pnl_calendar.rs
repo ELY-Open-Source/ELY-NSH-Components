@@ -1,6 +1,6 @@
-//! 0402 PnlCalendar: daily P&L on a month grid shaded by gain and loss, the month stepped with the arrows and its total on a readout. (compose 86876393)
+//! 0402 PnlCalendar: daily P&L on a month grid shaded by gain and loss, the month stepped with the arrows and its total on a readout. (compose b5d59089)
 
-use ely_base::{HeatmapVariant, IconButtonVariant, IconGlyph, PanelVariant, Size, StackVariant, heatmap, icon_button, mono_readout, panel, stack};
+use ely_nsh_base::{HeatmapVariant, IconButtonVariant, IconGlyph, PanelVariant, Size, StackVariant, heatmap, icon_button, mono_readout, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn PnlCalendar(props: PnlCalendarProps, cx: Scope<PnlCalendarEvent>) -> impl
         untracked(|| {
             let month = signal(0u32);
             effect(move || month.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let weeks = move || props.days.with(|d| d.get(month.get() as usize).map(|m| m.chunks(5).map(<[f64]>::to_vec).collect::<Vec<_>>()).unwrap_or_default());
             let go = move |by: i32| { let n = props.months.with(Vec::len) as i32; if n > 0 { let m = (month.get() as i32 + by).rem_euclid(n) as u32; month.set(m); cx.emit(PnlCalendarEvent::Month(m)); } };
             panel().title(Prop::bind(move || props.months.with(|m| m.get(month.get() as usize).cloned().unwrap_or_default()))).meta(copy::PC_TITLE()).variant(PanelVariant::Ruled)

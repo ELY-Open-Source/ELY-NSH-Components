@@ -1,6 +1,6 @@
-//! 0667 CouponCenter: every coupon on offer, filtered by kind on a strip, as cards that fold to the width; a card's key claims it and turns to claimed. (compose 797630f8)
+//! 0667 CouponCenter: every coupon on offer, filtered by kind on a strip, as cards that fold to the width; a card's key claims it and turns to claimed. (compose bb3b4726)
 
-use ely_base::{CardVariant, HeadingVariant, StackVariant, card, heading, segmented_nav, stack};
+use ely_nsh_base::{CardVariant, HeadingVariant, StackVariant, card, heading, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn CouponCenter(props: CouponCenterProps, cx: Scope<CouponCenterEvent>) -> i
         untracked(|| {
             let kind = signal(0u32);
             let claimed = signal(Vec::<u32>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let cards = dynamic(move || {
                 let k = kind.get();
                 let kinds = props.kinds.get();

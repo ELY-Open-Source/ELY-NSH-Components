@@ -1,6 +1,6 @@
 //! 2170 SceneHierarchy: the scene's objects as an outline: each with its kind and whether it shows, children folded under parents, a filter, and a key to add an object. (compose d6285785)
 
-use ely_base::{HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, TreeTableVariant, heading, icon_button, stack, tree_table};
+use ely_nsh_base::{HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, TreeTableVariant, heading, icon_button, stack, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn SceneHierarchy(props: SceneHierarchyProps, cx: Scope<SceneHierarchyEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

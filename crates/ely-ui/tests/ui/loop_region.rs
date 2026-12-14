@@ -1,6 +1,6 @@
 //! 1282 LoopRegion: generated from compose; renders and answers its checks.
 
-use ely_audio::{loop_region};
+use ely_nsh_audio::{loop_region};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(loop_region().start(4).end(12).total(32).on_change(move |e: &ely_audio::LoopRegionEvent| { if let ely_audio::LoopRegionEvent::Change(a, b) = e { said.set(format!("loop {a} {b}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(loop_region().start(4).end(12).total(32).on_change(move |e: &ely_nsh_audio::LoopRegionEvent| { if let ely_nsh_audio::LoopRegionEvent::Change(a, b) = e { said.set(format!("loop {a} {b}").into()) } }))))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(loop_region().start(4).end(12).total(32).on_change(move |e: &ely_audio::LoopRegionEvent| { if let ely_audio::LoopRegionEvent::Change(a, b) = e { said.set(format!("loop {a} {b}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(loop_region().start(4).end(12).total(32).on_change(move |e: &ely_nsh_audio::LoopRegionEvent| { if let ely_nsh_audio::LoopRegionEvent::Change(a, b) = e { said.set(format!("loop {a} {b}").into()) } }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(loop_region().start(4).end(12).total(32).on_change(move |e: &ely_audio::LoopRegionEvent| { if let ely_audio::LoopRegionEvent::Change(a, b) = e { said.set(format!("loop {a} {b}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(loop_region().start(4).end(12).total(32).on_change(move |e: &ely_nsh_audio::LoopRegionEvent| { if let ely_nsh_audio::LoopRegionEvent::Change(a, b) = e { said.set(format!("loop {a} {b}").into()) } }))))
 }
 
 #[test]

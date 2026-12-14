@@ -1,6 +1,6 @@
-//! 1682 WiperSettings: the wipers: the speed on a click knob, how keen the rain sensor is, and a key to wash the screen. (compose 4ee7e6ac)
+//! 1682 WiperSettings: the wipers: the speed on a click knob, how keen the rain sensor is, and a key to wash the screen. (compose eaaaed5c)
 
-use ely_base::{NumberRange, Size, SliderVariant, StackVariant, SteppedKnobVariant, button, slider, stack, stepped_knob};
+use ely_nsh_base::{NumberRange, Size, SliderVariant, StackVariant, SteppedKnobVariant, button, slider, stack, stepped_knob};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn WiperSettings(props: WiperSettingsProps, cx: Scope<WiperSettingsEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stepped_knob().label(copy::WI_SPEED()).positions(split(copy::WI_SPEEDS())).value(props.speed)

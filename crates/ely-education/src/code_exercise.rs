@@ -1,6 +1,6 @@
-//! 0945 CodeExercise: a coding task: the brief, the learner's code in an editor, a key that runs the checks, their output in a console, and a lamp that lights once every check passes. (compose 9e9aacf1)
+//! 0945 CodeExercise: a coding task: the brief, the learner's code in an editor, a key that runs the checks, their output in a console, and a lamp that lights once every check passes. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, CalloutVariant, CodeEditorVariant, LedIndicatorVariant, Size, StackVariant, TerminalViewVariant, button, callout, code_editor, led_indicator, stack, terminal_view};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, CodeEditorVariant, LedIndicatorVariant, Size, StackVariant, TerminalViewVariant, button, callout, code_editor, led_indicator, stack, terminal_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CodeExercise(props: CodeExerciseProps, cx: Scope<CodeExerciseEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let code = signal(String::new());
             effect(move || code.set(props.value.get().to_string()));
             stack().variant(StackVariant::Column)

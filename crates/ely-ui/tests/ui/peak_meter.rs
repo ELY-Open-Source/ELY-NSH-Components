@@ -1,6 +1,6 @@
 //! 0321 PeakMeter: the peak holds until the reset key clears it.
 
-use ely_base::peak_meter;
+use ely_nsh_base::peak_meter;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 1728 VehicleAlerts: the car's alerts behind a lamp key counting the unread ones, a list of each with its detail and time, to mark read or clear. (compose 4ee7e6ac)
+//! 1728 VehicleAlerts: the car's alerts behind a lamp key counting the unread ones, a list of each with its detail and time, to mark read or clear. (compose eaaaed5c)
 
-use ely_base::{NotificationCenterVariant, notification_center};
+use ely_nsh_base::{NotificationCenterVariant, notification_center};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn VehicleAlerts(props: VehicleAlertsProps, cx: Scope<VehicleAlertsEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             notification_center().label(copy::VA_LABEL()).open(copy::VA_OPEN()).title(copy::VA_TITLE()).actions(split(copy::VA_ACTIONS())).empty(copy::VA_EMPTY()).items(props.items)
                 .variant(Prop::bind(move || match props.variant.get() { VehicleAlertsVariant::Panel => NotificationCenterVariant::Panel, VehicleAlertsVariant::Inline => NotificationCenterVariant::Inline }))
                 .on_mark_all(move || cx.emit(VehicleAlertsEvent::MarkAll)).on_clear(move || cx.emit(VehicleAlertsEvent::Clear))

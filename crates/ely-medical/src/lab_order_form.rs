@@ -1,6 +1,6 @@
 //! 0874 LabOrderForm: ordering lab tests: the tests ticked with the tube each needs, how urgent, the clinical question for the lab, and a key to send the order once a test is ticked. (compose 3d84b62d)
 
-use ely_base::{CheckboxGroupVariant, checkbox_group, form, segmented_control, text_area};
+use ely_nsh_base::{CheckboxGroupVariant, checkbox_group, form, segmented_control, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn LabOrderForm(props: LabOrderFormProps, cx: Scope<LabOrderFormEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(Vec::<String>::new());
             let priority = signal(0u32);
             let question = signal(String::new());

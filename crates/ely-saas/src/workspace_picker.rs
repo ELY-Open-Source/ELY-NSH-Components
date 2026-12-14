@@ -1,6 +1,6 @@
-//! 1055 WorkspacePicker: choosing a workspace: a search over the workspaces this account belongs to as cards with their plan and members, and a key to create another. (compose 293114a8)
+//! 1055 WorkspacePicker: choosing a workspace: a search over the workspaces this account belongs to as cards with their plan and members, and a key to create another. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, CardGridVariant, Size, StackVariant, button, card_grid, search_field, stack};
+use ely_nsh_base::{ButtonVariant, CardGridVariant, Size, StackVariant, button, card_grid, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 2296 LabSampleEntry: entering a lab result: the sample's ID, when it was taken, its pH and solids, and a key to save it. (compose 0b56c0d9)
 
-use ely_base::{DatePickerVariant, FormVariant, NumberFieldVariant, NumberRange, Size, date_picker, form, number_field, text_field};
+use ely_nsh_base::{DatePickerVariant, FormVariant, NumberFieldVariant, NumberRange, Size, date_picker, form, number_field, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;

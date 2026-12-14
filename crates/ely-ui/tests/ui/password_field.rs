@@ -1,6 +1,6 @@
 //! 0015 PasswordField: hidden until the eye is pressed; a new password has a strength bar (its scores: the unit test in the crate).
 
-use ely_base::{PasswordFieldVariant, password_field};
+use ely_nsh_base::{PasswordFieldVariant, password_field};
 use nsh_core::prelude::*;
 
 use crate::start;

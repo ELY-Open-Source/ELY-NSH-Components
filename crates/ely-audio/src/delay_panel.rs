@@ -1,6 +1,6 @@
-//! 1351 DelayPanel: an echo: the note length synced to the song or a tapped tempo, the feedback, ping-pong between sides, and the mix. (compose b2360637)
+//! 1351 DelayPanel: an echo: the note length synced to the song or a tapped tempo, the feedback, ping-pong between sides, and the mix. (compose 39f40aa2)
 
-use ely_base::{Size, StackVariant, TempoTapVariant, ToggleButtonVariant, knob, segmented_control, stack, tempo_tap, toggle_button};
+use ely_nsh_base::{Size, StackVariant, TempoTapVariant, ToggleButtonVariant, knob, segmented_control, stack, tempo_tap, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -61,7 +61,7 @@ pub fn DelayPanel(props: DelayPanelProps, cx: Scope<DelayPanelEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::DL_NOTE()).items(props.notes).value(props.note).size(Size::Small).on_change(move |i: &u32| cx.emit(DelayPanelEvent::Note(*i)))

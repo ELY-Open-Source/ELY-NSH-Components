@@ -1,6 +1,6 @@
-//! 1220 OpenApiDocs: reference docs for an API: the endpoints grouped by tag in a side bar, and the chosen endpoint's method and path, summary and an example response. (compose e899d93e)
+//! 1220 OpenApiDocs: reference docs for an API: the endpoints grouped by tag in a side bar, and the chosen endpoint's method and path, summary and an example response. (compose 849b3d11)
 
-use ely_base::{CodeBlockVariant, HeadingVariant, SideBarVariant, StackVariant, code_block, heading, side_bar, stack, text};
+use ely_nsh_base::{CodeBlockVariant, HeadingVariant, SideBarVariant, StackVariant, code_block, heading, side_bar, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn OpenApiDocs(props: OpenApiDocsProps, cx: Scope<OpenApiDocsEvent>) -> impl
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = move |v: &Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
             stack().variant(StackVariant::Row)
                 .child(

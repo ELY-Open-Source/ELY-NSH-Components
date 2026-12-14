@@ -1,6 +1,6 @@
 //! 1907 ModeratorTools: what a moderator can do to one member: warn, time out for a chosen span, kick after a question, and ban by holding the key. (compose 514165b9)
 
-use ely_base::{ButtonVariant, HoldButtonVariant, InlineConfirmVariant, PanelVariant, SegmentedControlVariant, Size, StackVariant, button, hold_button, inline_confirm, panel, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, HoldButtonVariant, InlineConfirmVariant, PanelVariant, SegmentedControlVariant, Size, StackVariant, button, hold_button, inline_confirm, panel, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ModeratorTools(props: ModeratorToolsProps, cx: Scope<ModeratorToolsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal(0u32);
             panel().meta(copy::MT_META())
                 .title(Prop::bind(move || SharedString::from(copy::MT_TITLE().replace("{name}", &props.member.get()))))

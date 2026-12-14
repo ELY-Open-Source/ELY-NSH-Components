@@ -1,6 +1,6 @@
-//! 0441 StressTestTable: historical and hypothetical shocks with their portfolio impact, the impacts ranked as bars beside the table. (compose 86876393)
+//! 0441 StressTestTable: historical and hypothetical shocks with their portfolio impact, the impacts ranked as bars beside the table. (compose b5d59089)
 
-use ely_base::{BarChartVariant, DataTableVariant, StackVariant, bar_chart, data_table, stack};
+use ely_nsh_base::{BarChartVariant, DataTableVariant, StackVariant, bar_chart, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn StressTestTable(props: StressTestTableProps, cx: Scope<StressTestTableEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     data_table().label(copy::ST_TITLE()).columns(split(copy::ST_COLUMNS())).rows(props.rows)

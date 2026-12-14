@@ -1,6 +1,6 @@
-//! 1255 EditorGutter: the gutter beside code: each line's number, a mark for added, changed or deleted lines, a key to set or clear a breakpoint, and the line itself. (compose e899d93e)
+//! 1255 EditorGutter: the gutter beside code: each line's number, a mark for added, changed or deleted lines, a key to set or clear a breakpoint, and the line itself. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, CodeVariant, IconButtonVariant, IconGlyph, Size, StackVariant, badge, code, icon_button, stack};
+use ely_nsh_base::{BadgeVariant, CodeVariant, IconButtonVariant, IconGlyph, Size, StackVariant, badge, code, icon_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn EditorGutter(props: EditorGutterProps, cx: Scope<EditorGutterEvent>) -> i
                     .child(icon_button().glyph(if on { IconGlyph::Record } else { IconGlyph::Minus }).label(SharedString::from(copy::GU_TOGGLE().replace("{n}", &n.to_string()))).variant(IconButtonVariant::Quiet).size(Size::Small)
                         .on_press(move || { marks.update(|m| if let Some(p) = m.iter().position(|x| *x == n) { m.remove(p); } else { m.push(n) }); cx.emit(EditorGutterEvent::Toggle(n)) }))
                     .child(code().text(SharedString::from(format!("{n:>4}"))).variant(CodeVariant::Muted))
-                    .child(badge().label(SharedString::from(ely_base::copy::parts(copy::GU_MARKS()).into_iter().nth(c as usize).unwrap_or_default())).size(Size::Small)
+                    .child(badge().label(SharedString::from(ely_nsh_base::copy::parts(copy::GU_MARKS()).into_iter().nth(c as usize).unwrap_or_default())).size(Size::Small)
                         .variant(match props.variant.get() { EditorGutterVariant::Ink => BadgeVariant::Ink, EditorGutterVariant::Outline => BadgeVariant::Outline }))
                     .child(code().text(l).variant(CodeVariant::Ink)) })).into_element());
             stack().variant(StackVariant::Column)

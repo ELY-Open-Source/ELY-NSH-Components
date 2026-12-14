@@ -1,6 +1,6 @@
 //! 2054 EditorialWorkflow: where a story stands on its way out: draft, edit, legal, copy and publish as steps, who holds it now, the history of hand-offs, and keys to pass it on or send it back. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CaptionVariant, Size, StackVariant, TimelineVariant, button, caption, stack, timeline};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, Size, StackVariant, TimelineVariant, button, caption, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn EditorialWorkflow(props: EditorialWorkflowProps, cx: Scope<EditorialWorkf
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let last = move || split(copy::EW_STAGES()).len() as u32 - 1;
             stack().variant(StackVariant::Column)
                 .child(

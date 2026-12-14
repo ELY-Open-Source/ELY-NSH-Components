@@ -1,6 +1,6 @@
 //! 0740 ZoneUtilization: how full each zone is as stacked bars of used and free space, with the whole site's use on a gauge. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, GaugeChartVariant, StackVariant, bar_chart, gauge_chart, stack};
+use ely_nsh_base::{BarChartVariant, GaugeChartVariant, StackVariant, bar_chart, gauge_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn ZoneUtilization(props: ZoneUtilizationProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let free = move || props.capacity.with(|c| props.used.with(|u| c.iter().enumerate().map(|(i, cap)| (cap - u.get(i).copied().unwrap_or_default()).max(0.0)).collect::<Vec<_>>()));
             let share = move || { let cap: f64 = props.capacity.with(|c| c.iter().sum()); if cap > 0.0 { props.used.with(|u| u.iter().sum::<f64>()) / cap * 100.0 } else { 0.0 } };
             stack().variant(StackVariant::Fold)

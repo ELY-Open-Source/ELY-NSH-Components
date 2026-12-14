@@ -1,6 +1,6 @@
-//! 0408 AssetClassBreakdown: the portfolio by asset class as stacked bars against the target mix, each class's drift listed. (compose 86876393)
+//! 0408 AssetClassBreakdown: the portfolio by asset class as stacked bars against the target mix, each class's drift listed. (compose b5d59089)
 
-use ely_base::{BarChartVariant, DescriptionListVariant, PanelVariant, bar_chart, description_list, panel};
+use ely_nsh_base::{BarChartVariant, DescriptionListVariant, PanelVariant, bar_chart, description_list, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn AssetClassBreakdown(props: AssetClassBreakdownProps) -> impl IntoElement 
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let drift = move || props.actual.with(|a| a.iter().zip(props.target.get()).map(|(x, t)| SharedString::from(format!("{:+.1}", x - t))).collect::<Vec<_>>());
             panel().title(copy::AB_TITLE()).variant(PanelVariant::Ruled)
                 .child(

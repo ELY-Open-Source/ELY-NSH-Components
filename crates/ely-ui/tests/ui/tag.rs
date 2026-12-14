@@ -1,6 +1,6 @@
 //! 0074 Tag: the remove key reports after the chip punches out.
 
-use ely_base::tag;
+use ely_nsh_base::tag;
 use nsh_core::prelude::*;
 
 use crate::start;

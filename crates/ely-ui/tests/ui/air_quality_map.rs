@@ -1,6 +1,6 @@
 //! 2443 AirQualityMap: generated from compose; renders and answers its checks.
 
-use ely_gov::{air_quality_map};
+use ely_nsh_gov::{air_quality_map};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(air_quality_map().stations(vec!["Port".into()]).points(vec![vec![1.0, 1.0]]).readings(vec![62.0]).on_pollutant(move |i: &u32| said.set(format!("pollutant {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(air_quality_map().stations(vec!["Port".into()]).points(vec![vec![1.0, 1.0]]).readings(vec![62.0]).on_pollutant(move |i: &u32| said.set(format!("pollutant {i}").into())))))
 }

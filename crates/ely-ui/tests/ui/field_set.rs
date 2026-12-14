@@ -1,6 +1,6 @@
 //! 0123 FieldSet: the legend names the group; locked, screen readers hear it disabled and the note shows.
 
-use ely_base::field_set;
+use ely_nsh_base::field_set;
 use nsh_core::prelude::*;
 
 use crate::start;

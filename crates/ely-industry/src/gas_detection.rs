@@ -1,6 +1,6 @@
 //! 2269 GasDetection: gas detectors in an area: each gas's level as a meter with alarm zones, the readings with units, and a lamp when any is in alarm. (compose 0b56c0d9)
 
-use ely_base::{HeadingVariant, LedIndicatorVariant, PeakMeterVariant, StackVariant, heading, kpi_strip, led_indicator, peak_meter, stack};
+use ely_nsh_base::{HeadingVariant, LedIndicatorVariant, PeakMeterVariant, StackVariant, heading, kpi_strip, led_indicator, peak_meter, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn GasDetection(props: GasDetectionProps, cx: Scope<GasDetectionEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

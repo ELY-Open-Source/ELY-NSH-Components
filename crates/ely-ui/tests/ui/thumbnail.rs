@@ -1,6 +1,6 @@
 //! 0093 Thumbnail: a press reports; screen readers hear the chosen template once selected; no source, no picture.
 
-use ely_base::thumbnail;
+use ely_nsh_base::thumbnail;
 use nsh_core::prelude::*;
 
 use crate::start;

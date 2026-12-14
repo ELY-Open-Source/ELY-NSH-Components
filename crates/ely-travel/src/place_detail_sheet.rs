@@ -1,6 +1,6 @@
 //! 1811 PlaceDetailSheet: a place in full: a sheet that rises with the name, keys to go, call, save or share, and tabs for the overview, reviews and details. (compose f117ead0)
 
-use ely_base::{ButtonGroupVariant, DrawerVariant, TabsVariant, button_group, drawer, tabs};
+use ely_nsh_base::{ButtonGroupVariant, DrawerVariant, TabsVariant, button_group, drawer, tabs};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PlaceDetailSheet(props: PlaceDetailSheetProps, cx: Scope<PlaceDetailSheet
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             drawer().open(props.open).title(props.name).close(copy::PD_CLOSE()).grabber(copy::PD_GRABBER())
                 .variant(Prop::bind(move || match props.variant.get() { PlaceDetailSheetVariant::Bottom => DrawerVariant::Bottom, PlaceDetailSheetVariant::Side => DrawerVariant::Right }))
                 .on_close(move || cx.emit(PlaceDetailSheetEvent::Close))

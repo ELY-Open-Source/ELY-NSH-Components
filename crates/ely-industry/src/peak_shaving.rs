@@ -1,6 +1,6 @@
 //! 2288 PeakShaving: peak shaving: site demand over the day against the target, a slider for the target, a lamp while the battery shaves, and the battery's charge. (compose 0b56c0d9)
 
-use ely_base::{LedIndicatorVariant, LineChartVariant, NumberRange, Size, StackVariant, led_indicator, line_chart, mono_readout, slider, stack};
+use ely_nsh_base::{LedIndicatorVariant, LineChartVariant, NumberRange, Size, StackVariant, led_indicator, line_chart, mono_readout, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PeakShaving(props: PeakShavingProps, cx: Scope<PeakShavingEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

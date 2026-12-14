@@ -1,6 +1,6 @@
 //! 2118 StatAllocation: spending points on attributes: the points left, each attribute with keys to add or take back a point, and keys to confirm or start over. (compose d6285785)
 
-use ely_base::{ButtonVariant, CounterVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, counter, heading, icon_button, label, stack};
+use ely_nsh_base::{ButtonVariant, CounterVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, counter, heading, icon_button, label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn StatAllocation(props: StatAllocationProps, cx: Scope<StatAllocationEvent>
             let added = signal(Vec::<u32>::new());
             let spent = move || added.with(|a| a.iter().sum::<u32>());
             let bump = move |i: usize, d: i32| added.update(|a| { if a.len() <= i { a.resize(i + 1, 0) } if d > 0 && a.iter().sum::<u32>() < props.points.get_untracked() { a[i] += 1 } else if d < 0 && a[i] > 0 { a[i] -= 1 } });
-            let rows = dynamic(move || stack().variant(StackVariant::Column).children(ely_base::copy::parts(copy::SA_NAMES()).into_iter().enumerate().map(move |(i, n)| {
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(ely_nsh_base::copy::parts(copy::SA_NAMES()).into_iter().enumerate().map(move |(i, n)| {
               stack().variant(StackVariant::Row)
                 .child(label().text(n.clone()))
                 .child(icon_button().glyph(IconGlyph::Minus).label(SharedString::from(copy::SA_LESS().replace("{name}", &n))).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || bump(i, -1)))

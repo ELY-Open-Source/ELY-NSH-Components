@@ -1,6 +1,6 @@
 //! 0223 BoxPlot: a finger on a phone picks a group and the readout gives its five numbers, the outlier left past the whisker.
 
-use ely_base::{BoxPlotVariant, box_plot};
+use ely_nsh_base::{BoxPlotVariant, box_plot};
 use nsh_core::prelude::*;
 use nsh_testing::DragOptions;
 

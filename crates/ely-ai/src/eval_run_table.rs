@@ -1,6 +1,6 @@
-//! 2589 EvalRunTable: the runs of an eval: the latest score with its change and trend, then each run with its model, score, pass rate and date. (compose 1f3dca38)
+//! 2589 EvalRunTable: the runs of an eval: the latest score with its change and trend, then each run with its model, score, pass rate and date. (compose 56501100)
 
-use ely_base::{DataTableVariant, Size, StackVariant, StatCardVariant, data_table, stack, stat_card};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, StatCardVariant, data_table, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn EvalRunTable(props: EvalRunTableProps, cx: Scope<EvalRunTableEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::EV_LATEST()).value(props.score).delta(props.delta).up(copy::EV_UP()).down(copy::EV_DOWN()).period(copy::EV_PERIOD()).trend(props.trend)

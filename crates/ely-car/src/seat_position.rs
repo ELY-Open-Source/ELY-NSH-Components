@@ -1,6 +1,6 @@
-//! 1674 SeatPosition: the driver's seat: a pad for forward and back, up and down, the backrest angle, and memory keys. (compose 4ee7e6ac)
+//! 1674 SeatPosition: the driver's seat: a pad for forward and back, up and down, the backrest angle, and memory keys. (compose eaaaed5c)
 
-use ely_base::{Size, StackVariant, XYPadEvent, XYPadVariant, button_group, knob, stack, xy_pad};
+use ely_nsh_base::{Size, StackVariant, XYPadEvent, XYPadVariant, button_group, knob, stack, xy_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SeatPosition(props: SeatPositionProps, cx: Scope<SeatPositionEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     xy_pad().label(copy::SE_LABEL()).labels(split(copy::SE_AXES())).value(props.position)

@@ -1,6 +1,6 @@
 //! 2525 TownHallEvents: generated from compose; renders and answers its checks.
 
-use ely_gov::{TownHallEventsEvent, town_hall_events};
+use ely_nsh_gov::{TownHallEventsEvent, town_hall_events};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(town_hall_events().meetings(vec!["Park plan hearing".into(), "Budget forum".into()]).dates(vec!["Dec 12 19:00".into(), "Dec 18 18:30".into()]).places(vec!["City Hall".into(), "Library".into()]).on_going(move |e: &TownHallEventsEvent| { let TownHallEventsEvent::Going(i, b) = e; said.set(format!("going {i} {b}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(town_hall_events().meetings(vec!["Park plan hearing".into(), "Budget forum".into()]).dates(vec!["Dec 12 19:00".into(), "Dec 18 18:30".into()]).places(vec!["City Hall".into(), "Library".into()]).on_going(move |e: &TownHallEventsEvent| { let TownHallEventsEvent::Going(i, b) = e; said.set(format!("going {i} {b}").into()) }))))
 }

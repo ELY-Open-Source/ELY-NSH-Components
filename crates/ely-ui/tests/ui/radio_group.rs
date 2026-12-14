@@ -1,6 +1,6 @@
 //! 0031 RadioGroup: a press checks an option and reports its index; the card variant chooses the same way.
 
-use ely_base::{RadioGroupVariant, radio_group};
+use ely_nsh_base::{RadioGroupVariant, radio_group};
 use nsh_core::prelude::*;
 
 use crate::start;

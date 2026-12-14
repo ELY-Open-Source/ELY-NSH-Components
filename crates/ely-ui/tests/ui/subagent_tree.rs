@@ -1,6 +1,6 @@
 //! 2551 SubagentTree: generated from compose; renders and answers its checks.
 
-use ely_ai::{subagent_tree};
+use ely_nsh_ai::{subagent_tree};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(subagent_tree().agents(vec!["Lead".into(), "Researcher".into()]).depths(vec![0, 1]).tasks(vec!["Plan".into(), "Find fares".into()]).states(vec!["Running".into(), "Done".into()]).tokens(vec!["12K".into(), "4K".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(subagent_tree().agents(vec!["Lead".into(), "Researcher".into()]).depths(vec![0, 1]).tasks(vec!["Plan".into(), "Find fares".into()]).states(vec!["Running".into(), "Done".into()]).tokens(vec!["12K".into(), "4K".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))))
 }

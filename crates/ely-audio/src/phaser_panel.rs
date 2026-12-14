@@ -1,6 +1,6 @@
-//! 1358 PhaserPanel: a phaser: rate and depth on one pad, the number of stages, and the feedback as a ring of lamps. (compose b2360637)
+//! 1358 PhaserPanel: a phaser: rate and depth on one pad, the number of stages, and the feedback as a ring of lamps. (compose 39f40aa2)
 
-use ely_base::{LedRingVariant, Size, StackVariant, XYPadEvent, XYPadVariant, led_ring, segmented_control, stack, xy_pad};
+use ely_nsh_base::{LedRingVariant, Size, StackVariant, XYPadEvent, XYPadVariant, led_ring, segmented_control, stack, xy_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn PhaserPanel(props: PhaserPanelProps, cx: Scope<PhaserPanelEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     xy_pad().label(copy::PH_PAD()).labels(split(copy::PH_WORDS())).value(props.motion).size(Size::Small)

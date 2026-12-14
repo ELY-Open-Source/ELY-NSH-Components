@@ -1,6 +1,6 @@
-//! 1280 TempoTrack: the song's tempo over time: the tempo now with a tap key, and a line of the tempo bar by bar. (compose b2360637)
+//! 1280 TempoTrack: the song's tempo over time: the tempo now with a tap key, and a line of the tempo bar by bar. (compose 39f40aa2)
 
-use ely_base::{BpmDisplayVariant, LineChartVariant, Size, StackVariant, bpm_display, line_chart, stack};
+use ely_nsh_base::{BpmDisplayVariant, LineChartVariant, Size, StackVariant, bpm_display, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TempoTrack(props: TempoTrackProps, cx: Scope<TempoTrackEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ticks = move || props.tempos.with(|t| (1..=t.len()).map(|i| SharedString::from(i.to_string())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

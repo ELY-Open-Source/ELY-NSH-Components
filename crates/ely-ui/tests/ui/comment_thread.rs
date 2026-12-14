@@ -1,6 +1,6 @@
 //! 0274 CommentThread: replies past two fold behind a count; a reply is reported; resolve folds the thread.
 
-use ely_base::comment_thread;
+use ely_nsh_base::comment_thread;
 use nsh_core::prelude::*;
 
 use crate::start;

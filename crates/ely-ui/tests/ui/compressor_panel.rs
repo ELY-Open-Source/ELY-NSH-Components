@@ -1,6 +1,6 @@
 //! 1352 CompressorPanel: generated from compose; renders and answers its checks.
 
-use ely_audio::{compressor_panel};
+use ely_nsh_audio::{compressor_panel};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(compressor_panel().points(vec![0.0, 0.0, 0.6, 0.6, 1.0, 0.75]).threshold(-18.0).ratio(4.0).times(vec![0.2, 0.5]).reduction(0.25))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(compressor_panel().points(vec![0.0, 0.0, 0.6, 0.6, 1.0, 0.75]).threshold(-18.0).ratio(4.0).times(vec![0.2, 0.5]).reduction(0.25))))
 }

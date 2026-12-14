@@ -1,6 +1,6 @@
 //! 1603 BatteryList: every battery device, each with its charge, the lowest first. (compose 7fde77d6)
 
-use ely_base::{BatteryGaugeVariant, HeadingVariant, Size, StackVariant, TextVariant, battery_gauge, heading, stack, text};
+use ely_nsh_base::{BatteryGaugeVariant, HeadingVariant, Size, StackVariant, TextVariant, battery_gauge, heading, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn BatteryList(props: BatteryListProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || {
               let look = match props.variant.get() { BatteryListVariant::Cells => BatteryGaugeVariant::Cells, BatteryListVariant::Bar => BatteryGaugeVariant::Bar };
               let mut all = props.names.get().into_iter().zip(props.levels.get()).collect::<Vec<_>>();

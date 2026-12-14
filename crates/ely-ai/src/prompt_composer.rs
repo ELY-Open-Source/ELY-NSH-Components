@@ -1,6 +1,6 @@
-//! 2528 PromptComposer: the prompt box: a mode to pick between chat, search and agent, the box with its hint for that mode, and the key that sends. (compose 1f3dca38)
+//! 2528 PromptComposer: the prompt box: a mode to pick between chat, search and agent, the box with its hint for that mode, and the key that sends. (compose 56501100)
 
-use ely_base::{ComposerVariant, KbdVariant, Size, StackVariant, composer, kbd, segmented_control, stack};
+use ely_nsh_base::{ComposerVariant, KbdVariant, Size, StackVariant, composer, kbd, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PromptComposer(props: PromptComposerProps, cx: Scope<PromptComposerEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mode = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

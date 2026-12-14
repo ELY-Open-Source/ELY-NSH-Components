@@ -176,7 +176,7 @@ stack().variant(StackVariant::Column)
     .on_press(move || { made.set(true); cx.emit(VirtualCardGeneratorEvent::Generate(kind.get(), cap.get(), expiry.get())) })
   result
 '''
-probe = 'scroll().h(px(600.0)).child(virtual_card_generator().variant(ely_banking::VirtualCardGeneratorVariant::List).on_generate(move |e: &ely_banking::VirtualCardGeneratorEvent| { let ely_banking::VirtualCardGeneratorEvent::Generate(k, c, _) = e; said.set(format!("make {k} {c:.0}").into()) }))'
+probe = 'scroll().h(px(600.0)).child(virtual_card_generator().variant(ely_nsh_banking::VirtualCardGeneratorVariant::List).on_generate(move |e: &ely_nsh_banking::VirtualCardGeneratorEvent| { let ely_nsh_banking::VirtualCardGeneratorEvent::Generate(k, c, _) = e; said.set(format!("make {k} {c:.0}").into()) }))'
 checks = ["press text:@^VG_MAKE", "shows text:said:make 0 100"]
 demo = '''
 <VirtualCardGenerator />
@@ -241,7 +241,7 @@ field_set().legend(copy::CC_TITLE).note(copy::CC_NOTE)
   .variant(Prop::bind(move || match props.variant.get() { CardControlsListVariant::Frame => FieldSetVariant::Frame, CardControlsListVariant::Rail => FieldSetVariant::Rail }))
   switches
 '''
-probe = 'card_controls_list().on(vec![0]).on_change(move |e: &ely_banking::CardControlsListEvent| { let ely_banking::CardControlsListEvent::Change(i, v) = e; said.set(format!("switch {i} {v}").into()) })'
+probe = 'card_controls_list().on(vec![0]).on_change(move |e: &ely_nsh_banking::CardControlsListEvent| { let ely_nsh_banking::CardControlsListEvent::Change(i, v) = e; said.set(format!("switch {i} {v}").into()) })'
 checks = ["press label:@CC_NAMES#1", "shows text:said:switch 1 true"]
 demo = '''
 <CardControlsList on={[0, 1, 2]} />

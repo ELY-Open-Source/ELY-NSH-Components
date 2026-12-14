@@ -1,6 +1,6 @@
 //! 1216 ApiRequestBuilder: generated from compose; renders and answers its checks.
 
-use ely_devtools::{api_request_builder};
+use ely_nsh_devtools::{api_request_builder};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(api_request_builder().url("https://api.acme.dev/users").headers(vec!["Accept=application/json".into()]).on_send(move |e: &ely_devtools::ApiRequestBuilderEvent| { let ely_devtools::ApiRequestBuilderEvent::Send(m, u, h, _) = e; said.set(format!("send {m} {} {}", u.len(), h.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(api_request_builder().url("https://api.acme.dev/users").headers(vec!["Accept=application/json".into()]).on_send(move |e: &ely_nsh_devtools::ApiRequestBuilderEvent| { let ely_nsh_devtools::ApiRequestBuilderEvent::Send(m, u, h, _) = e; said.set(format!("send {m} {} {}", u.len(), h.len()).into()) }))))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(api_request_builder().url("https://api.acme.dev/users").headers(vec!["Accept=application/json".into()]).on_send(move |e: &ely_devtools::ApiRequestBuilderEvent| { let ely_devtools::ApiRequestBuilderEvent::Send(m, u, h, _) = e; said.set(format!("send {m} {} {}", u.len(), h.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(api_request_builder().url("https://api.acme.dev/users").headers(vec!["Accept=application/json".into()]).on_send(move |e: &ely_nsh_devtools::ApiRequestBuilderEvent| { let ely_nsh_devtools::ApiRequestBuilderEvent::Send(m, u, h, _) = e; said.set(format!("send {m} {} {}", u.len(), h.len()).into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(api_request_builder().url("https://api.acme.dev/users").headers(vec!["Accept=application/json".into()]).on_send(move |e: &ely_devtools::ApiRequestBuilderEvent| { let ely_devtools::ApiRequestBuilderEvent::Send(m, u, h, _) = e; said.set(format!("send {m} {} {}", u.len(), h.len()).into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1200.0)).child(api_request_builder().url("https://api.acme.dev/users").headers(vec!["Accept=application/json".into()]).on_send(move |e: &ely_nsh_devtools::ApiRequestBuilderEvent| { let ely_nsh_devtools::ApiRequestBuilderEvent::Send(m, u, h, _) = e; said.set(format!("send {m} {} {}", u.len(), h.len()).into()) }))))
 }
 
 #[test]

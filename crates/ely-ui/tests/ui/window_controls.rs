@@ -1,6 +1,6 @@
 //! 0284 WindowControls: each key reports; maximize turns into restore.
 
-use ely_base::window_controls;
+use ely_nsh_base::window_controls;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 1576 MonthlyEnergyReport: the month's energy report: the totals, where the energy went as a pie, and a key to download it. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, HeadingVariant, KpiStripVariant, PieChartVariant, Size, StackVariant, button, heading, kpi_strip, pie_chart, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, KpiStripVariant, PieChartVariant, Size, StackVariant, button, heading, kpi_strip, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn MonthlyEnergyReport(props: MonthlyEnergyReportProps, cx: Scope<MonthlyEne
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

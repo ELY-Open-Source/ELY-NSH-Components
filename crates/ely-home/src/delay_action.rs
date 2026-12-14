@@ -1,6 +1,6 @@
 //! 1585 DelayAction: a wait between steps: hours, minutes and seconds on wheels, with the wait read back. (compose 7fde77d6)
 
-use ely_base::{CaptionVariant, PickerWheelEvent, PickerWheelVariant, StackVariant, caption, picker_wheel, stack};
+use ely_nsh_base::{CaptionVariant, PickerWheelEvent, PickerWheelVariant, StackVariant, caption, picker_wheel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn DelayAction(props: DelayActionProps, cx: Scope<DelayActionEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let wait = signal(props.values.get_untracked());
             effect(move || wait.set(props.values.get()));
             let columns = vec![(0..24).map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>(), (0..60).map(|n| SharedString::from(format!("{n:02}"))).collect(), (0..60).map(|n| SharedString::from(format!("{n:02}"))).collect()];

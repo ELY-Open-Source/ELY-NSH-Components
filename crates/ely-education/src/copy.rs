@@ -1,6 +1,6 @@
-//! The writer's copy for compose/education/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/education/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "education",
     AC_DUE => "Due in",
     AC_FACTS => "Assignment details",

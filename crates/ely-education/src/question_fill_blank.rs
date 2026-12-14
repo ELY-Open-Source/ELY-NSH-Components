@@ -1,6 +1,6 @@
-//! 0973 QuestionFillBlank: a sentence with gaps: the text runs with a field in each gap, a key checks them, and each wrong gap shows its answer under it. (compose 9e9aacf1)
+//! 0973 QuestionFillBlank: a sentence with gaps: the text runs with a field in each gap, a key checks them, and each wrong gap shows its answer under it. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, CaptionVariant, Size, StackVariant, TextVariant, button, caption, stack, text, text_field};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, Size, StackVariant, TextVariant, button, caption, stack, text, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;

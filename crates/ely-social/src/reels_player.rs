@@ -1,6 +1,6 @@
 //! 1874 ReelsPlayer: a short upright video: the player, a row of like, comment and share keys with counts under it, the author, the caption and the sound it uses. (compose 514165b9)
 
-use ely_base::{AspectRatioVariant, CaptionVariant, CodeVariant, IconButtonVariant, IconGlyph, StackVariant, TextVariant, VideoPlayerVariant, aspect_ratio, caption, code, icon_button, label, stack, text, video_player};
+use ely_nsh_base::{AspectRatioVariant, CaptionVariant, CodeVariant, IconButtonVariant, IconGlyph, StackVariant, TextVariant, VideoPlayerVariant, aspect_ratio, caption, code, icon_button, label, stack, text, video_player};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ReelsPlayer(props: ReelsPlayerProps, cx: Scope<ReelsPlayerEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let rail = dynamic(move || stack().variant(StackVariant::Row).children(ely_base::copy::parts(copy::RP_ACTIONS()).into_iter().enumerate().map(move |(i, k)| stack().variant(StackVariant::Column)
+            let rail = dynamic(move || stack().variant(StackVariant::Row).children(ely_nsh_base::copy::parts(copy::RP_ACTIONS()).into_iter().enumerate().map(move |(i, k)| stack().variant(StackVariant::Column)
               .child(icon_button().glyph([IconGlyph::Check, IconGlyph::Chat, IconGlyph::Upload][i.min(2)]).label(SharedString::from(k)).variant(IconButtonVariant::Floating).on_press(move || cx.emit(ReelsPlayerEvent::Act(i as u32))))
               .child(code().variant(CodeVariant::Muted).text(SharedString::from(props.counts.with(|c| c.get(i).copied().unwrap_or(0)).to_string()))))).into_element());
             stack().variant(StackVariant::Column)

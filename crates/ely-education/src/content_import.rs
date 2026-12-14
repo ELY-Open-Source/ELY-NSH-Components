@@ -1,6 +1,6 @@
-//! 1006 ContentImport: bringing in course material from elsewhere: where it comes from, a drop area for packages, each file's upload progress, any problems found in it, and a key that imports it. (compose 9e9aacf1)
+//! 1006 ContentImport: bringing in course material from elsewhere: where it comes from, a drop area for packages, each file's upload progress, any problems found in it, and a key that imports it. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, DropzoneVariant, RadioGroupVariant, Size, StackVariant, UploadProgressVariant, ValidationSummaryVariant, button, dropzone, radio_group, stack, upload_progress, validation_summary};
+use ely_nsh_base::{ButtonVariant, DropzoneVariant, RadioGroupVariant, Size, StackVariant, UploadProgressVariant, ValidationSummaryVariant, button, dropzone, radio_group, stack, upload_progress, validation_summary};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn ContentImport(props: ContentImportProps, cx: Scope<ContentImportEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::CI_SOURCE()).items(split(copy::CI_SOURCES())).hints(split(copy::CI_SOURCE_HINTS())).value(0).variant(RadioGroupVariant::Card).size(Size::Small)
@@ -69,7 +69,7 @@ pub fn ContentImport(props: ContentImportProps, cx: Scope<ContentImportEvent>) -
                         .on_drop(move |f: &Vec<SharedString>| cx.emit(ContentImportEvent::Drop(f.clone())))
                 )
                 .child(
-                    upload_progress().label(copy::CI_UPLOADS()).files(props.files).progress(props.progress).states(props.states).labels(ely_base::copy::parts_n(copy::CI_UPLOAD_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
+                    upload_progress().label(copy::CI_UPLOADS()).files(props.files).progress(props.progress).states(props.states).labels(ely_nsh_base::copy::parts_n(copy::CI_UPLOAD_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
                         .on_retry(move |i: &u32| cx.emit(ContentImportEvent::Retry(*i)))
                 )
                 .child(

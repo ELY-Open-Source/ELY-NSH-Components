@@ -1,6 +1,6 @@
 //! 1415 TrackingPanel: the tracker: keys to track back or on, by a frame or to the end, how far it has tracked, and a lamp while it runs. (compose dd463052)
 
-use ely_base::{ButtonGroupVariant, LedIndicatorVariant, ProgressBarVariant, Size, StackVariant, button_group, led_indicator, progress_bar, stack};
+use ely_nsh_base::{ButtonGroupVariant, LedIndicatorVariant, ProgressBarVariant, Size, StackVariant, button_group, led_indicator, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn TrackingPanel(props: TrackingPanelProps, cx: Scope<TrackingPanelEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     button_group().label(copy::TK_KEYS_LABEL()).items(split(copy::TK_KEYS())).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(TrackingPanelEvent::Track(*k)))

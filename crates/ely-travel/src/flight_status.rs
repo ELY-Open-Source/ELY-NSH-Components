@@ -1,6 +1,6 @@
 //! 1792 FlightStatus: where a flight stands: its number with a lamp and state word, and its milestones on a rail with the latest marked. (compose f117ead0)
 
-use ely_base::{HeadingVariant, Size, StackVariant, StatusDotVariant, TimelineVariant, heading, stack, status_dot, timeline};
+use ely_nsh_base::{HeadingVariant, Size, StackVariant, StatusDotVariant, TimelineVariant, heading, stack, status_dot, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn FlightStatus(props: FlightStatusProps) -> impl IntoElement {
                             heading().text(props.flight).variant(HeadingVariant::Section)
                         )
                         .child(
-                            status_dot().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::FT_STATES()).into_iter().nth(props.status.get().min(5) as usize).unwrap_or_default()))).variant(Prop::bind(move || LAMPS[props.status.get().min(5) as usize])).size(Size::Large)
+                            status_dot().label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::FT_STATES()).into_iter().nth(props.status.get().min(5) as usize).unwrap_or_default()))).variant(Prop::bind(move || LAMPS[props.status.get().min(5) as usize])).size(Size::Large)
                         )
                 )
                 .child(

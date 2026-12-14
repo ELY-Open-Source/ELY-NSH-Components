@@ -1,6 +1,6 @@
-//! 1275 TrackLane: one track's lane: its name, the audio drawn as a waveform with a playhead, and the clip's time readout. (compose b2360637)
+//! 1275 TrackLane: one track's lane: its name, the audio drawn as a waveform with a playhead, and the clip's time readout. (compose 39f40aa2)
 
-use ely_base::{SilkscreenLabelVariant, Size, StackVariant, WaveformEvent, WaveformVariant, silkscreen_label, stack, waveform};
+use ely_nsh_base::{SilkscreenLabelVariant, Size, StackVariant, WaveformEvent, WaveformVariant, silkscreen_label, stack, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TrackLane(props: TrackLaneProps, cx: Scope<TrackLaneEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Rule).size(Size::Small)

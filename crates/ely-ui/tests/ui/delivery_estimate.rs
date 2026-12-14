@@ -1,6 +1,6 @@
 //! 0596 DeliveryEstimate: generated from compose; renders and answers its checks.
 
-use ely_commerce::{delivery_estimate};
+use ely_nsh_commerce::{delivery_estimate};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(delivery_estimate().code("98101").methods(vec!["STANDARD".into(), "EXPRESS".into()]).windows(vec!["APR 14".into(), "APR 11".into()]).on_check(move |c: &String| said.set(format!("check {c}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(delivery_estimate().code("98101").methods(vec!["STANDARD".into(), "EXPRESS".into()]).windows(vec!["APR 14".into(), "APR 11".into()]).on_check(move |c: &String| said.set(format!("check {c}").into()))))
 }

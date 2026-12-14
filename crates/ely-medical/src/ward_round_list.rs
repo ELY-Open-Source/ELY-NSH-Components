@@ -1,6 +1,6 @@
 //! 0864 WardRoundList: the patients to see on a ward round, in bed order or sickest first, each ticked when seen with a line on what to look at, and how many are left. (compose 3d84b62d)
 
-use ely_base::{BadgeVariant, CheckboxGroupVariant, Size, StackVariant, badge, checkbox_group, segmented_control, stack};
+use ely_nsh_base::{BadgeVariant, CheckboxGroupVariant, Size, StackVariant, badge, checkbox_group, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn WardRoundList(props: WardRoundListProps, cx: Scope<WardRoundListEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let order = signal(0u32);
             let seen = signal(Vec::<String>::new());
             let sorted = move || { let mut k = (0..props.patients.with(|p| p.len())).collect::<Vec<_>>(); if order.get() == 1 { props.acuity.with(|a| k.sort_by_key(|i| std::cmp::Reverse(a.get(*i).copied().unwrap_or(0)))) } k };

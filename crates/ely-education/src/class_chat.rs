@@ -1,6 +1,6 @@
-//! 0958 ClassChat: the class's chat: a switch between everyone and the teacher only, the messages with their times, who is typing, and a box to write and send. (compose 9e9aacf1)
+//! 0958 ClassChat: the class's chat: a switch between everyone and the teacher only, the messages with their times, who is typing, and a box to write and send. (compose 0ca0a536)
 
-use ely_base::{ChatThreadVariant, ComposerVariant, Size, StackVariant, TypingIndicatorVariant, chat_thread, composer, segmented_control, stack, typing_indicator};
+use ely_nsh_base::{ChatThreadVariant, ComposerVariant, Size, StackVariant, TypingIndicatorVariant, chat_thread, composer, segmented_control, stack, typing_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn ClassChat(props: ClassChatProps, cx: Scope<ClassChatEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let channel = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

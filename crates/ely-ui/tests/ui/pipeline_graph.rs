@@ -1,6 +1,6 @@
 //! 1178 PipelineGraph: generated from compose; renders and answers its checks.
 
-use ely_devtools::{pipeline_graph};
+use ely_nsh_devtools::{pipeline_graph};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(pipeline_graph().stages(vec!["Build".into(), "Test".into()]).jobs(vec!["compile".into(), "unit".into()]).lanes(vec![0, 1]).states(vec![0, 1]).on_job(move |i: &u32| said.set(format!("job {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(pipeline_graph().stages(vec!["Build".into(), "Test".into()]).jobs(vec!["compile".into(), "unit".into()]).lanes(vec![0, 1]).states(vec![0, 1]).on_job(move |i: &u32| said.set(format!("job {i}").into())))))
 }

@@ -1,6 +1,6 @@
 //! 0908 PharmacyLocator: generated from compose; renders and answers its checks.
 
-use ely_medical::{pharmacy_locator};
+use ely_nsh_medical::{pharmacy_locator};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pharmacy_locator().pharmacies(vec!["Apotek 1 Storo".into()]).lines(vec!["0.8 KM · 08-22".into()]).places(vec![vec![0.5, 0.6]]).services(vec![vec![0]])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pharmacy_locator().pharmacies(vec!["Apotek 1 Storo".into()]).lines(vec!["0.8 KM · 08-22".into()]).places(vec![vec![0.5, 0.6]]).services(vec![vec![0]])))
 }

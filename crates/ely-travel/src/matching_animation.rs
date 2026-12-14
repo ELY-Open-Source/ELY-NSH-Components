@@ -1,6 +1,6 @@
 //! 1734 MatchingAnimation: finding a driver: a ring of blocks turning, a scanning bar, how long the search has run, and a key to stop looking. (compose f117ead0)
 
-use ely_base::{ButtonVariant, HeadingVariant, ProgressBarVariant, Size, SpinnerVariant, StackVariant, button, heading, progress_bar, spinner, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, ProgressBarVariant, Size, SpinnerVariant, StackVariant, button, heading, progress_bar, spinner, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

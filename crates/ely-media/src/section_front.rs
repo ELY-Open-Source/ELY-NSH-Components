@@ -1,6 +1,6 @@
 //! 1967 SectionFront: a section's front page: its large title with a search, tabs for its desks, and the stories of the chosen desk. (compose 91068e5b)
 
-use ely_base::{LargeTitleHeaderVariant, ListVariant, SegmentedNavVariant, Size, large_title_header, list, segmented_nav};
+use ely_nsh_base::{LargeTitleHeaderVariant, ListVariant, SegmentedNavVariant, Size, large_title_header, list, segmented_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn SectionFront(props: SectionFrontProps, cx: Scope<SectionFrontEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let desk = signal(0u32);
             large_title_header().title(props.title).subtitle(copy::SF_SUBTITLE()).placeholder(copy::SF_SEARCH()).labels(split(copy::SF_KEYS()))
                 .variant(Prop::bind(move || match props.variant.get() { SectionFrontVariant::Plain => LargeTitleHeaderVariant::Plain, SectionFrontVariant::Ink => LargeTitleHeaderVariant::Ink }))

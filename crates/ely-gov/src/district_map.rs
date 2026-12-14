@@ -1,6 +1,6 @@
 //! 2433 DistrictMap: the district map: districts as tabs, every district centre plotted with the chosen one marked, and the chosen district's figures. (compose 13cd6e1b)
 
-use ely_base::{KpiStripVariant, ScatterChartVariant, SegmentedNavVariant, StackVariant, kpi_strip, scatter_chart, segmented_nav, stack};
+use ely_nsh_base::{KpiStripVariant, ScatterChartVariant, SegmentedNavVariant, StackVariant, kpi_strip, scatter_chart, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn DistrictMap(props: DistrictMapProps, cx: Scope<DistrictMapEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let marks = move || props.centres.with(|c| c.iter().enumerate().map(|(i, xy)| vec![if i as u32 == at.get() { 1.0 } else { 0.0 }, xy.first().copied().unwrap_or(0.0), xy.get(1).copied().unwrap_or(0.0), 2.0]).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
-//! 0948 CertificateCard: proof a course was finished: the school's mark, the learner's name and the course, the date and certificate number, a code that checks it online, and keys to download or share it. (compose 9e9aacf1)
+//! 0948 CertificateCard: proof a course was finished: the school's mark, the learner's name and the course, the date and certificate number, a code that checks it online, and keys to download or share it. (compose 0ca0a536)
 
-use ely_base::{DescriptionListVariant, FrameVariant, HeadingVariant, LogoVariant, QrCodeVariant, Size, StackVariant, TextVariant, button_group, description_list, frame, heading, logo, qr_code, stack, text};
+use ely_nsh_base::{DescriptionListVariant, FrameVariant, HeadingVariant, LogoVariant, QrCodeVariant, Size, StackVariant, TextVariant, button_group, description_list, frame, heading, logo, qr_code, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CertificateCard(props: CertificateCardProps, cx: Scope<CertificateCardEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             frame().tag(copy::CF_TAG()).variant(Prop::bind(move || match props.variant.get() { CertificateCardVariant::Bracket => FrameVariant::Bracket, CertificateCardVariant::Ruler => FrameVariant::Ruler }))
                 .child(
                     stack().variant(StackVariant::Center)

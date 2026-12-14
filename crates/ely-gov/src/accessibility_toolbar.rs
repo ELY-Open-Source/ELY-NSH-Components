@@ -1,6 +1,6 @@
 //! 2430 AccessibilityToolbar: the accessibility bar: the text size in three steps, and keys for high contrast, reading aloud and pausing motion. (compose 13cd6e1b)
 
-use ely_base::{Size, StackVariant, ToggleButtonVariant, segmented_control, stack, toggle_button};
+use ely_nsh_base::{Size, StackVariant, ToggleButtonVariant, segmented_control, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn AccessibilityToolbar(props: AccessibilityToolbarProps, cx: Scope<Accessib
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let look = move || match props.variant.get() { AccessibilityToolbarVariant::Ink => ToggleButtonVariant::Ink, AccessibilityToolbarVariant::Accent => ToggleButtonVariant::Accent };
             stack().variant(StackVariant::Row)
                 .child(

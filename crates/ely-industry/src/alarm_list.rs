@@ -1,6 +1,6 @@
 //! 2261 AlarmList: the alarm list: chips to filter by priority, each alarm's time, tag, message, priority and state in a table, and the active and unacknowledged counts below. (compose 0b56c0d9)
 
-use ely_base::{DataTableVariant, Size, StackVariant, StatusBarVariant, chip_select, data_table, stack, status_bar};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, StatusBarVariant, chip_select, data_table, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn AlarmList(props: AlarmListProps, cx: Scope<AlarmListEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     chip_select().label(copy::AL_FILTER()).items(split(copy::AL_PRIORITIES())).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(AlarmListEvent::Filter(v.clone())))

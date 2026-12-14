@@ -1,6 +1,6 @@
 //! 0918 SpO2Gauge: blood oxygen saturation on a dial with the pulse beside it, and a warning once it falls below the alarm level. (compose 3d84b62d)
 
-use ely_base::{CalloutVariant, GaugeChartVariant, MonoReadoutVariant, PanelVariant, Size, StackVariant, callout, gauge_chart, mono_readout, panel, stack};
+use ely_nsh_base::{CalloutVariant, GaugeChartVariant, MonoReadoutVariant, PanelVariant, Size, StackVariant, callout, gauge_chart, mono_readout, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn SpO2Gauge(props: SpO2GaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let warn = dynamic(move || if props.value.get() < props.alarm.get() { callout().title(copy::OX_LOW()).body(copy::OX_LOW_BODY()).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
             panel().title(copy::OX_TITLE()).variant(PanelVariant::Inset)
                 .child(

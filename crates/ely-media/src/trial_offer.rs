@@ -1,6 +1,6 @@
 //! 2048 TrialOffer: a free trial: how many days free, the price after it, what happens when it ends, the time left on the offer, and a start key. (compose 91068e5b)
 
-use ely_base::{CaptionVariant, CardVariant, CountdownVariant, Size, StackVariant, caption, card, countdown, stack};
+use ely_nsh_base::{CaptionVariant, CardVariant, CountdownVariant, Size, StackVariant, caption, card, countdown, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn TrialOffer(props: TrialOfferProps, cx: Scope<TrialOfferEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().action(copy::TO_START())
                 .title(Prop::bind(move || SharedString::from(copy::TO_TITLE().replace("{n}", &props.days.get().to_string()))))
                 .meta(Prop::bind(move || SharedString::from(copy::TO_THEN().replace("{price}", &props.price.get()))))

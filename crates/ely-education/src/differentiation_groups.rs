@@ -1,6 +1,6 @@
-//! 1002 DifferentiationGroups: sorting a class by need: each student placed by mastery and pace on a chart, the support, core and stretch groups as columns to move students between, and a key that regroups them by score. (compose 9e9aacf1)
+//! 1002 DifferentiationGroups: sorting a class by need: each student placed by mastery and pace on a chart, the support, core and stretch groups as columns to move students between, and a key that regroups them by score. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, KanbanEvent, KanbanVariant, ScatterChartVariant, Size, StackVariant, button, kanban, scatter_chart, stack};
+use ely_nsh_base::{ButtonVariant, KanbanEvent, KanbanVariant, ScatterChartVariant, Size, StackVariant, button, kanban, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn DifferentiationGroups(props: DifferentiationGroupsProps, cx: Scope<Differ
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     scatter_chart().label(copy::DG_CHART()).series(split(copy::DG_SERIES())).points(props.points).units(split(copy::DG_UNITS())).variant(ScatterChartVariant::Scatter)

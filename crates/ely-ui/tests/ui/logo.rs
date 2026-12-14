@@ -1,6 +1,6 @@
 //! 0091 Logo: the mark look hides the wordmark; screen readers hear the label.
 
-use ely_base::{LogoVariant, logo};
+use ely_nsh_base::{LogoVariant, logo};
 use nsh_core::prelude::*;
 
 use crate::start;

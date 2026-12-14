@@ -1,6 +1,6 @@
-//! 0684 StoreDashboard: the shop at a glance: today's readings as a strip, sales over the week as a trace, and what needs seeing to as notices that open. (compose 797630f8)
+//! 0684 StoreDashboard: the shop at a glance: today's readings as a strip, sales over the week as a trace, and what needs seeing to as notices that open. (compose bb3b4726)
 
-use ely_base::{HeadingVariant, KpiStripVariant, LineChartVariant, ListVariant, StackVariant, heading, kpi_strip, line_chart, list, stack};
+use ely_nsh_base::{HeadingVariant, KpiStripVariant, LineChartVariant, ListVariant, StackVariant, heading, kpi_strip, line_chart, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn StoreDashboard(props: StoreDashboardProps, cx: Scope<StoreDashboardEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::DB_TITLE()).variant(HeadingVariant::Title)

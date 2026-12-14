@@ -1,6 +1,6 @@
-//! 1104 CurrentPlanCard: the plan an account is on: its name and price, when it renews, what of it is in use, and keys to change or cancel it. (compose 293114a8)
+//! 1104 CurrentPlanCard: the plan an account is on: its name and price, when it renews, what of it is in use, and keys to change or cancel it. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, CardVariant, Size, button, card, kpi_strip};
+use ely_nsh_base::{ButtonVariant, CardVariant, Size, button, card, kpi_strip};
 use nsh_core::prelude::*;
 
 use crate::copy;

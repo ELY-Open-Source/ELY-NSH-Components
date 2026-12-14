@@ -1,6 +1,6 @@
 //! 1326 ChordGenerator: generated from compose; renders and answers its checks.
 
-use ely_audio::{chord_generator};
+use ely_nsh_audio::{chord_generator};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(chord_generator().keys(vec!["C major".into()]).chords(vec!["C".into(), "Am".into(), "F".into(), "G".into()]).notes(vec!["C E G".into(), "A C E".into(), "F A C".into(), "G B D".into()]).on_voicing(move |i: &u32| said.set(format!("voicing {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(chord_generator().keys(vec!["C major".into()]).chords(vec!["C".into(), "Am".into(), "F".into(), "G".into()]).notes(vec!["C E G".into(), "A C E".into(), "F A C".into(), "G B D".into()]).on_voicing(move |i: &u32| said.set(format!("voicing {i}").into())))))
 }

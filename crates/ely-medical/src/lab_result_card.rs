@@ -1,6 +1,6 @@
 //! 0822 LabResultCard: one lab result: the value and unit large, flagged low, in range or high against the reference range shown beside it, and the last results as a trend. (compose 3d84b62d)
 
-use ely_base::{BadgeVariant, PanelVariant, Size, SparklineVariant, StackVariant, badge, number_display, panel, sparkline, stack};
+use ely_nsh_base::{BadgeVariant, PanelVariant, Size, SparklineVariant, StackVariant, badge, number_display, panel, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn LabResultCard(props: LabResultCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let flag = move || { let v = props.value.get(); if v < props.low.get() { 0 } else if v > props.high.get() { 2 } else { 1 } };
             let range = move || SharedString::from(copy::LR_RANGE().replace("{low}", &props.low.get().to_string()).replace("{high}", &props.high.get().to_string()));
             panel().title(props.test).meta(Prop::bind(range)).variant(PanelVariant::Ruled)

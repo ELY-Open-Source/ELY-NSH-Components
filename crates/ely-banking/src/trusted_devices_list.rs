@@ -1,6 +1,6 @@
-//! 0583 TrustedDevicesList: the devices trusted to sign in, each with when it was last seen, this one tagged; a picked one removed after a confirm. (compose 49b3b462)
+//! 0583 TrustedDevicesList: the devices trusted to sign in, each with when it was last seen, this one tagged; a picked one removed after a confirm. (compose 4b766c6f)
 
-use ely_base::{InlineConfirmVariant, ListVariant, Size, StackVariant, TagVariant, inline_confirm, list, stack, tag};
+use ely_nsh_base::{InlineConfirmVariant, ListVariant, Size, StackVariant, TagVariant, inline_confirm, list, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;

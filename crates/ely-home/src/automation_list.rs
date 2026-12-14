@@ -1,6 +1,6 @@
 //! 1577 AutomationList: the home's automations, each with what starts it; swipe a row to pin, share or delete it. (compose 7fde77d6)
 
-use ely_base::{HeadingVariant, StackVariant, SwipeActionsVariant, heading, stack, swipe_actions};
+use ely_nsh_base::{HeadingVariant, StackVariant, SwipeActionsVariant, heading, stack, swipe_actions};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn AutomationList(props: AutomationListProps, cx: Scope<AutomationListEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::AL_TITLE()).variant(HeadingVariant::Section)

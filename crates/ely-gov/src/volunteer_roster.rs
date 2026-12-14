@@ -1,6 +1,6 @@
 //! 2463 VolunteerRoster: the volunteer roster: a field to find a volunteer, the volunteers with their skill, and the chosen volunteer's card with their hours and a call key. (compose 13cd6e1b)
 
-use ely_base::{Size, StackVariant, UserCardVariant, list, search_field, stack, user_card};
+use ely_nsh_base::{Size, StackVariant, UserCardVariant, list, search_field, stack, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn VolunteerRoster(props: VolunteerRosterProps, cx: Scope<VolunteerRosterEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(SharedString::default());
             let at = signal(0usize);
             let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();

@@ -1,6 +1,6 @@
-//! 1171 ConflictResolver: one merge conflict: our side and theirs side by side, a choice to keep ours, theirs or both, the result in an editor that takes hand edits, and a key to mark it resolved. (compose e899d93e)
+//! 1171 ConflictResolver: one merge conflict: our side and theirs side by side, a choice to keep ours, theirs or both, the result in an editor that takes hand edits, and a key to mark it resolved. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, DiffViewerVariant, PanelVariant, Size, button, code_editor, diff_viewer, panel, radio_group};
+use ely_nsh_base::{ButtonVariant, DiffViewerVariant, PanelVariant, Size, button, code_editor, diff_viewer, panel, radio_group};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ConflictResolver(props: ConflictResolverProps, cx: Scope<ConflictResolver
         untracked(|| {
             let pick = signal(0u32);
             let hand = signal(None::<String>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let join = |v: Vec<SharedString>| v.iter().map(|l| l.to_string()).collect::<Vec<_>>().join("\n");
             let merged = move || hand.get().unwrap_or_else(|| match pick.get() { 0 => join(props.ours.get()), 1 => join(props.theirs.get()), _ => join(props.ours.get().into_iter().chain(props.theirs.get()).collect()) });
             panel().title(props.path).meta(copy::CR_META())

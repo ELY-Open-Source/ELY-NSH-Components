@@ -1,6 +1,6 @@
-//! 0664 DeliveryRatingPrompt: rating a delivery: stars for the courier, quick tags for what went well or wrong, sent with a key and thanked in place. (compose 797630f8)
+//! 0664 DeliveryRatingPrompt: rating a delivery: stars for the courier, quick tags for what went well or wrong, sent with a key and thanked in place. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CalloutVariant, PanelVariant, RatingVariant, Size, StackVariant, button, callout, chip_select, panel, rating, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, PanelVariant, RatingVariant, Size, StackVariant, button, callout, chip_select, panel, rating, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn DeliveryRatingPrompt(props: DeliveryRatingPromptProps, cx: Scope<Delivery
             let stars = signal(0u32);
             let tags = signal(Vec::<SharedString>::new());
             let sent = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let body = dynamic(move || if sent.get() { callout().title(copy::DR_THANKS()).body(copy::DR_THANKS_BODY()).variant(CalloutVariant::Note).into_element() } else {
                 stack().variant(StackVariant::Column)
                     .child(rating().label(copy::DR_STARS()).value(stars.get()).total(5).step(copy::DR_STAR()).format(copy::DR_STARS_OF()).size(props.size)

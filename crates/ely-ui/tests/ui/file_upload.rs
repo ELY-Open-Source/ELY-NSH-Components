@@ -1,6 +1,6 @@
 //! 0245 FileUpload: the key asks for the picker, an oversize file says so, a removed row folds then reports.
 
-use ely_base::{FileUploadVariant, file_upload};
+use ely_nsh_base::{FileUploadVariant, file_upload};
 use nsh_core::prelude::*;
 
 use crate::start;

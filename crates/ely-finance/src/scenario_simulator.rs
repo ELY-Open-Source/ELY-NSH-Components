@@ -1,6 +1,6 @@
-//! 0454 ScenarioSimulator: shocks to equities, rates and currencies on sliders, the portfolio's P&L recomputed as they move and split by asset class. (compose 86876393)
+//! 0454 ScenarioSimulator: shocks to equities, rates and currencies on sliders, the portfolio's P&L recomputed as they move and split by asset class. (compose b5d59089)
 
-use ely_base::{BarChartVariant, NumberDisplayVariant, NumberRange, PanelVariant, Size, bar_chart, number_display, panel, slider};
+use ely_nsh_base::{BarChartVariant, NumberDisplayVariant, NumberRange, PanelVariant, Size, bar_chart, number_display, panel, slider};
 use nsh_core::prelude::*;
 
 use crate::copy;

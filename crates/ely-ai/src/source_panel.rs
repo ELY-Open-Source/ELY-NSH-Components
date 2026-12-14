@@ -1,6 +1,6 @@
-//! 2533 SourcePanel: the sources behind an answer: a count, a filter for web pages and files with how many of each, and the list to open one. (compose 1f3dca38)
+//! 2533 SourcePanel: the sources behind an answer: a count, a filter for web pages and files with how many of each, and the list to open one. (compose 56501100)
 
-use ely_base::{ListVariant, PanelVariant, SegmentedNavVariant, list, panel, segmented_nav};
+use ely_nsh_base::{ListVariant, PanelVariant, SegmentedNavVariant, list, panel, segmented_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SourcePanel(props: SourcePanelProps, cx: Scope<SourcePanelEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let view = signal(0u32);
             let shown = move || props.kinds.with(|k| (0..props.titles.with(|t| t.len())).filter(|&i| { let v = view.get(); v == 0 || k.get(i).copied().unwrap_or(0) + 1 == v }).collect::<Vec<usize>>());
             let pick = move |v: Prop<Vec<SharedString>>| v.with(|l| shown().into_iter().map(|i| l.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>());

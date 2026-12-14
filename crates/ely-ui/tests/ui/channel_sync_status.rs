@@ -1,6 +1,6 @@
 //! 0699 ChannelSyncStatus: generated from compose; renders and answers its checks.
 
-use ely_commerce::{channel_sync_status};
+use ely_nsh_commerce::{channel_sync_status};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(channel_sync_status().channels(vec!["MARKETPLACE".into()]).states(vec![2]).times(vec![0.0]).errors(vec!["TOKEN EXPIRED".into()]).on_sync(move |i: &u32| said.set(format!("sync {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(channel_sync_status().channels(vec!["MARKETPLACE".into()]).states(vec![2]).times(vec![0.0]).errors(vec!["TOKEN EXPIRED".into()]).on_sync(move |i: &u32| said.set(format!("sync {i}").into()))))
 }

@@ -1,6 +1,6 @@
 //! 2482 TollPlaza: a toll plaza: which lanes are open, vehicles through each lane this hour in bars, and the takings so far today. (compose 13cd6e1b)
 
-use ely_base::{CheckboxGroupVariant, Size, StackVariant, bar_chart, checkbox_group, number_display, stack};
+use ely_nsh_base::{CheckboxGroupVariant, Size, StackVariant, bar_chart, checkbox_group, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TollPlaza(props: TollPlazaProps, cx: Scope<TollPlazaEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     checkbox_group().label(copy::TP_LANES()).items(props.lanes).value(props.open)

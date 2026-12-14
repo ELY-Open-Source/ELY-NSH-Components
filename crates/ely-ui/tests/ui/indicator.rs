@@ -1,6 +1,6 @@
 //! 0084 Indicator: past the most the mark shows a plus; screen readers hear the count.
 
-use ely_base::indicator;
+use ely_nsh_base::indicator;
 use nsh_core::prelude::*;
 
 use crate::start;

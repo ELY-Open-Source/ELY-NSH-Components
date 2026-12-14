@@ -1,6 +1,6 @@
 //! 0898 PrescriptionView: a prescription as issued: prescriber, date, medicine, directions, quantity and refills set out, its code for the pharmacy to scan, and a key to send it to a pharmacy. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, QrCodeVariant, Size, StackVariant, button, description_list, panel, qr_code, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, PanelVariant, QrCodeVariant, Size, StackVariant, button, description_list, panel, qr_code, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn PrescriptionView(props: PrescriptionViewProps, cx: Scope<PrescriptionView
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.rx).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Row)

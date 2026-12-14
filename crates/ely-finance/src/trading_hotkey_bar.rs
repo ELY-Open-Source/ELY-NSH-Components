@@ -1,6 +1,6 @@
 //! 0395 TradingHotkeyBar: a row of trade actions, each pressed or fired by its key on the desktop.
 
-use ely_base::{ButtonVariant, Size, StackVariant, button, stack};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, button, stack};
 use nsh_core::prelude::*;
 
 /// One action of a [`TradingHotkeyBar`].

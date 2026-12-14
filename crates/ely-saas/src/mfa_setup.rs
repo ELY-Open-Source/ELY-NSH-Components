@@ -1,6 +1,6 @@
-//! 1051 MfaSetup: turning on two-step sign-in: a QR code and the secret to type by hand, the first six-digit code to prove the app works, then recovery codes to keep. (compose 293114a8)
+//! 1051 MfaSetup: turning on two-step sign-in: a QR code and the secret to type by hand, the first six-digit code to prove the app works, then recovery codes to keep. (compose 3f0af7ff)
 
-use ely_base::{CalloutVariant, CodeVariant, FormWizardVariant, OtpInputVariant, QrCodeVariant, Size, StackVariant, TextVariant, callout, code, code_block, copy_button, form_wizard, otp_input, qr_code, stack, text};
+use ely_nsh_base::{CalloutVariant, CodeVariant, FormWizardVariant, OtpInputVariant, QrCodeVariant, Size, StackVariant, TextVariant, callout, code, code_block, copy_button, form_wizard, otp_input, qr_code, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn MfaSetup(props: MfaSetupProps, cx: Scope<MfaSetupEvent>) -> impl IntoElem
         untracked(|| {
             let step = signal(0u32);
             let typed = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let fields = dynamic(move || match step.get() {
                 0 => stack().variant(StackVariant::Column)
                     .child(qr_code().value(SharedString::from(format!("otpauth://totp/{}?secret={}", props.account.get(), props.secret.get()))).label(copy::MF_QR()).caption(copy::MF_SCAN()).variant(QrCodeVariant::Ink))

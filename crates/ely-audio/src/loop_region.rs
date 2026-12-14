@@ -1,6 +1,6 @@
-//! 1282 LoopRegion: the loop over the song: a switch to loop, the brace to set its bars, its length, and keys to halve or double it. (compose b2360637)
+//! 1282 LoopRegion: the loop over the song: a switch to loop, the brace to set its bars, its length, and keys to halve or double it. (compose 39f40aa2)
 
-use ely_base::{LoopBraceEvent, LoopBraceVariant, Size, StackVariant, button_group, loop_brace, stack, switch};
+use ely_nsh_base::{LoopBraceEvent, LoopBraceVariant, Size, StackVariant, button_group, loop_brace, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn LoopRegion(props: LoopRegionProps, cx: Scope<LoopRegionEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal((props.start.get_untracked(), props.end.get_untracked().max(props.start.get_untracked() + 1)));
             let resize = move |k: u32| { let (a, b) = span.get(); let n = b - a; let n = if k == 0 { (n / 2).max(1) } else { (n * 2).min(props.total.get().clamp(4, 64) - a) }; span.set((a, a + n)); cx.emit(LoopRegionEvent::Change(a, a + n)) };
             stack().variant(StackVariant::Column)

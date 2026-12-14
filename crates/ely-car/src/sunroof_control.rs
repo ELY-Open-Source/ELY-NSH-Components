@@ -1,6 +1,6 @@
-//! 1678 SunroofControl: the sunroof: closed, tilted, vented or open, and how far the shade is drawn. (compose 4ee7e6ac)
+//! 1678 SunroofControl: the sunroof: closed, tilted, vented or open, and how far the shade is drawn. (compose eaaaed5c)
 
-use ely_base::{NumberRange, PanelVariant, SegmentedControlVariant, SliderVariant, panel, segmented_control, slider};
+use ely_nsh_base::{NumberRange, PanelVariant, SegmentedControlVariant, SliderVariant, panel, segmented_control, slider};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SunroofControl(props: SunroofControlProps, cx: Scope<SunroofControlEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::SR_TITLE()).variant(PanelVariant::Inset)
                 .child(
                     segmented_control().label(copy::SR_ROOF()).items(split(copy::SR_POSITIONS())).value(props.position)

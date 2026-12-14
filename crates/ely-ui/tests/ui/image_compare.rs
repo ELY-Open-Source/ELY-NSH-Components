@@ -1,6 +1,6 @@
 //! 0238 ImageCompare: the tags name both sides and the arrow keys move the divider.
 
-use ely_base::{ImageCompareVariant, image_compare};
+use ely_nsh_base::{ImageCompareVariant, image_compare};
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

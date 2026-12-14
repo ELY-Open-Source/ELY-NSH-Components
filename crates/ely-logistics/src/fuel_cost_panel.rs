@@ -1,6 +1,6 @@
 //! 0772 FuelCostPanel: what fuel costs the fleet: the total for the period picked on a segment, cost per kilometre with its trend, and each vehicle's spend as bars. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, Size, StackVariant, StatCardVariant, bar_chart, number_display, segmented_control, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, Size, StackVariant, StatCardVariant, bar_chart, number_display, segmented_control, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn FuelCostPanel(props: FuelCostPanelProps, cx: Scope<FuelCostPanelEvent>) -
         copy::track();
         untracked(|| {
             let period = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let now = move || props.spend.with(|s| s.get(period.get() as usize).cloned().unwrap_or_default());
             stack().variant(StackVariant::Column)
                 .child(

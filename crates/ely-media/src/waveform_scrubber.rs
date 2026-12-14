@@ -1,6 +1,6 @@
 //! 2010 WaveformScrubber: seeking by the sound itself: the waveform painted as it plays, a drag moving the playhead, with the time gone and the time left at its ends. (compose 91068e5b)
 
-use ely_base::{CaptionVariant, StackVariant, WaveformVariant, caption, stack, waveform};
+use ely_nsh_base::{CaptionVariant, StackVariant, WaveformVariant, caption, stack, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn WaveformScrubber(props: WaveformScrubberProps, cx: Scope<WaveformScrubber
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let head = signal(props.at.get_untracked());
             effect(move || head.set(props.at.get()));
             let stamp = |s: f32| SharedString::from(format!("{}:{:02}", s.max(0.0) as u32 / 60, s.max(0.0) as u32 % 60));

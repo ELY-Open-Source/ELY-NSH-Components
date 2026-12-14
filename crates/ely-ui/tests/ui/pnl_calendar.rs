@@ -1,6 +1,6 @@
 //! 0402 PnlCalendar: generated from compose; renders and answers its checks.
 
-use ely_finance::{pnl_calendar};
+use ely_nsh_finance::{pnl_calendar};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pnl_calendar().months(vec!["MAY".into(), "JUN".into()]).days(vec![vec![1.0; 5], vec![-1.0; 5]]).totals(vec!["+5".into(), "-5".into()]).on_month(move |m: &u32| said.set(format!("month {m}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pnl_calendar().months(vec!["MAY".into(), "JUN".into()]).days(vec![vec![1.0; 5], vec![-1.0; 5]]).totals(vec!["+5".into(), "-5".into()]).on_month(move |m: &u32| said.set(format!("month {m}").into()))))
 }

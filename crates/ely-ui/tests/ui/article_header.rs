@@ -1,6 +1,6 @@
 //! 1957 ArticleHeader: generated from compose; renders and answers its checks.
 
-use ely_media::{article_header};
+use ely_nsh_media::{article_header};
 use nsh_core::prelude::*;
 
 use crate::start;

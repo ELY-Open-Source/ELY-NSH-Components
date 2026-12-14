@@ -1,6 +1,6 @@
 //! 1813 PhotoCarousel: a place's photos: the large one that swipes, and every photo as a strip under it that opens full screen. (compose f117ead0)
 
-use ely_base::{CarouselVariant, ImageGalleryVariant, StackVariant, carousel, image_gallery, stack};
+use ely_nsh_base::{CarouselVariant, ImageGalleryVariant, StackVariant, carousel, image_gallery, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PhotoCarousel(props: PhotoCarouselProps, cx: Scope<PhotoCarouselEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(props.value.get_untracked());
             effect(move || shown.set(props.value.get()));
             stack().variant(StackVariant::Column)

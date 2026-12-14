@@ -1,6 +1,6 @@
 //! 0707 LiveShipmentMap: generated from compose; renders and answers its checks.
 
-use ely_logistics::{live_shipment_map};
+use ely_nsh_logistics::{live_shipment_map};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(live_shipment_map().route(vec![vec![0.0, 0.0], vec![4.0, 3.0]]).at(1).speed(72.0).eta("14:20")))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(live_shipment_map().route(vec![vec![0.0, 0.0], vec![4.0, 3.0]]).at(1).speed(72.0).eta("14:20")))
 }

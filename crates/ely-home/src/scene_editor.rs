@@ -1,6 +1,6 @@
 //! 1527 SceneEditor: a scene being built: its name, the devices it sets with what each does, and keys to add a device or save. (compose 7fde77d6)
 
-use ely_base::{ButtonGroupVariant, ListVariant, Size, StackVariant, button_group, list, stack, text_field};
+use ely_nsh_base::{ButtonGroupVariant, ListVariant, Size, StackVariant, button_group, list, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SceneEditor(props: SceneEditorProps, cx: Scope<SceneEditorEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     text_field().label(copy::SE_NAME()).value(props.name).placeholder(copy::SE_PLACEHOLDER()).size(Size::Small).on_change(move |t: &String| cx.emit(SceneEditorEvent::Name(t.clone())))

@@ -1,6 +1,6 @@
 //! 1839 TripCollaborators: who plans the trip together: each person with a status square, and the invite to add more by address with a role. (compose f117ead0)
 
-use ely_base::{InviteDialogEvent, InviteDialogVariant, PresenceAvatarsVariant, StackVariant, invite_dialog, presence_avatars, stack};
+use ely_nsh_base::{InviteDialogEvent, InviteDialogVariant, PresenceAvatarsVariant, StackVariant, invite_dialog, presence_avatars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn TripCollaborators(props: TripCollaboratorsProps, cx: Scope<TripCollaborat
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     presence_avatars().label(copy::CO_PEOPLE()).names(props.names).statuses(props.statuses).labels(split(copy::CO_WORDS())).max(6u32).variant(PresenceAvatarsVariant::Roster)

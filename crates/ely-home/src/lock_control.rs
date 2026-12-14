@@ -1,6 +1,6 @@
 //! 1510 LockControl: a door lock: a lamp for locked, the battery, and a key held down to lock or unlock. (compose 7fde77d6)
 
-use ely_base::{BatteryGaugeVariant, HoldButtonVariant, LedIndicatorVariant, Size, StackVariant, battery_gauge, hold_button, led_indicator, stack};
+use ely_nsh_base::{BatteryGaugeVariant, HoldButtonVariant, LedIndicatorVariant, Size, StackVariant, battery_gauge, hold_button, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn LockControl(props: LockControlProps, cx: Scope<LockControlEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let locked = signal(props.checked.get_untracked());
             effect(move || locked.set(props.checked.get()));
             let key = dynamic(move || if locked.get() {

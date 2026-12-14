@@ -1,6 +1,6 @@
-//! 0457 FundTransferForm: moving money in or out: direction, bank account and amount, when it lands and what it costs listed before it is sent. (compose 86876393)
+//! 0457 FundTransferForm: moving money in or out: direction, bank account and amount, when it lands and what it costs listed before it is sent. (compose b5d59089)
 
-use ely_base::{DescriptionListVariant, FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, SelectItem, Size, description_list, form, number_field, segmented_control, select};
+use ely_nsh_base::{DescriptionListVariant, FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, SelectItem, Size, description_list, form, number_field, segmented_control, select};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn FundTransferForm(props: FundTransferFormProps, cx: Scope<FundTransferForm
             let direction = signal(0u32);
             let bank = signal(Option::<SharedString>::None);
             let amount = signal(0.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.banks.with(|b| b.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
             let over = move || direction.get() == 1 && amount.get() > props.available.get();
             form().title(copy::FT_TITLE()).submit(copy::FT_SEND())
@@ -70,7 +70,7 @@ pub fn FundTransferForm(props: FundTransferFormProps, cx: Scope<FundTransferForm
                 )
                 .child(
                     description_list().title(copy::FT_TERMS()).terms(split(copy::FT_TERM_NAMES())).variant(DescriptionListVariant::Rows)
-                        .details(Prop::bind(move || vec![SharedString::from(ely_base::copy::parts(copy::FT_ARRIVAL()).into_iter().nth(direction.get() as usize).unwrap_or_default().to_owned()), SharedString::from(copy::FT_FREE()), format!("{:.2}", props.available.get()).into()]))
+                        .details(Prop::bind(move || vec![SharedString::from(ely_nsh_base::copy::parts(copy::FT_ARRIVAL()).into_iter().nth(direction.get() as usize).unwrap_or_default().to_owned()), SharedString::from(copy::FT_FREE()), format!("{:.2}", props.available.get()).into()]))
                 )
         })
     })

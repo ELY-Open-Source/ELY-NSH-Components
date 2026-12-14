@@ -1,6 +1,6 @@
 //! 2378 RatePlanCompare: rate plans side by side: each plan's rates and fees, the one that would cost least marked, and a plan to switch to. (compose df1b3680)
 
-use ely_base::{ComparisonVariant, HeadingVariant, StackVariant, comparison, heading, stack};
+use ely_nsh_base::{ComparisonVariant, HeadingVariant, StackVariant, comparison, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RatePlanCompare(props: RatePlanCompareProps, cx: Scope<RatePlanCompareEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::RP_TITLE()).variant(HeadingVariant::Section)

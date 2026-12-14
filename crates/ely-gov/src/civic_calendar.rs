@@ -1,6 +1,6 @@
 //! 2526 CivicCalendar: the civic calendar: a month to pick a day on, and that day's civic events with their time and place. (compose 13cd6e1b)
 
-use ely_base::{CalendarVariant, StackVariant, calendar, list, stack};
+use ely_nsh_base::{CalendarVariant, StackVariant, calendar, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn CivicCalendar(props: CivicCalendarProps, cx: Scope<CivicCalendarEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let day = signal(props.day.get_untracked());
             effect(move || day.set(props.day.get()));
             let cell = |r: &Vec<SharedString>, k: usize| r.get(k).cloned().unwrap_or_default();

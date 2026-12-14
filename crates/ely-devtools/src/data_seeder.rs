@@ -1,6 +1,6 @@
-//! 1234 DataSeeder: filling a table with test data: the table, how many rows, which columns to fill, a progress bar while it runs, and a key to start. (compose e899d93e)
+//! 1234 DataSeeder: filling a table with test data: the table, how many rows, which columns to fill, a progress bar while it runs, and a key to start. (compose 849b3d11)
 
-use ely_base::{CheckboxGroupVariant, FormVariant, NumberRange, ProgressBarVariant, SelectItem, Size, checkbox_group, form, number_field, progress_bar, select};
+use ely_nsh_base::{CheckboxGroupVariant, FormVariant, NumberRange, ProgressBarVariant, SelectItem, Size, checkbox_group, form, number_field, progress_bar, select};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
-//! 1081 GeoDistribution: where users are: countries as tiles sized by their count, or the same as a ranked table, switched by a strip. (compose 293114a8)
+//! 1081 GeoDistribution: where users are: countries as tiles sized by their count, or the same as a ranked table, switched by a strip. (compose 3f0af7ff)
 
-use ely_base::{Size, StackVariant, TreemapVariant, data_table, segmented_control, stack, treemap};
+use ely_nsh_base::{Size, StackVariant, TreemapVariant, data_table, segmented_control, stack, treemap};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn GeoDistribution(props: GeoDistributionProps, cx: Scope<GeoDistributionEve
         copy::track();
         untracked(|| {
             let view = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let order = move || { let v = props.values.get(); let mut o = (0..v.len()).collect::<Vec<_>>(); o.sort_by(|a, b| v[*b].total_cmp(&v[*a])); o };
             let body = dynamic(move || if view.get() == 0 {
                 treemap().label(copy::GD_LABEL()).items(props.regions.get()).values(props.values.get()).unit(props.unit.get())

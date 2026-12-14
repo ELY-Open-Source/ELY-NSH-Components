@@ -1,6 +1,6 @@
 //! 2334 HydroReservoir: a reservoir: the level between its floor and crest on a bar of lamps, inflow, outflow and head, and the level over the coming days. (compose df1b3680)
 
-use ely_base::{HeadingVariant, KpiStripVariant, LedBarVariant, LineChartVariant, StackVariant, heading, kpi_strip, led_bar, line_chart, stack};
+use ely_nsh_base::{HeadingVariant, KpiStripVariant, LedBarVariant, LineChartVariant, StackVariant, heading, kpi_strip, led_bar, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn HydroReservoir(props: HydroReservoirProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::HR_TITLE()).variant(HeadingVariant::Section)

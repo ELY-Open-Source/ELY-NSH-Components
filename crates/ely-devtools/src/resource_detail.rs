@@ -1,6 +1,6 @@
-//! 1236 ResourceDetail: one cloud resource: its name and state, a split key for its actions, and a switch between its facts and its recent activity on a rail. (compose e899d93e)
+//! 1236 ResourceDetail: one cloud resource: its name and state, a split key for its actions, and a switch between its facts and its recent activity on a rail. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, DescriptionListVariant, HeadingVariant, Size, SplitButtonVariant, StackVariant, TimelineVariant, badge, description_list, heading, segmented_nav, split_button, stack, timeline};
+use ely_nsh_base::{BadgeVariant, DescriptionListVariant, HeadingVariant, Size, SplitButtonVariant, StackVariant, TimelineVariant, badge, description_list, heading, segmented_nav, split_button, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn ResourceDetail(props: ResourceDetailProps, cx: Scope<ResourceDetailEvent>
         copy::track();
         untracked(|| {
             let tab = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let part = dynamic(move || if tab.get() == 0 {
                 description_list().title("").terms(props.terms.get()).details(props.details.get())
                     .variant(match props.variant.get() { ResourceDetailVariant::Rows => DescriptionListVariant::Rows, ResourceDetailVariant::Cells => DescriptionListVariant::Cells }).into_element()
@@ -70,7 +70,7 @@ pub fn ResourceDetail(props: ResourceDetailProps, cx: Scope<ResourceDetailEvent>
                             heading().text(props.name).variant(HeadingVariant::Title)
                         )
                         .child(
-                            badge().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::RD_STATES()).into_iter().nth(props.state.get().min(2) as usize).unwrap_or_default())))
+                            badge().label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::RD_STATES()).into_iter().nth(props.state.get().min(2) as usize).unwrap_or_default())))
                                 .variant(Prop::bind(move || match props.state.get() { 0 => BadgeVariant::Accent, 1 => BadgeVariant::Outline, _ => BadgeVariant::Live }))
                         )
                         .child(

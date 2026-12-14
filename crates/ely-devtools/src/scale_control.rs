@@ -1,6 +1,6 @@
-//! 1242 ScaleControl: scaling a service by hand: the replicas running on a seven-segment readout, keys to step the target down or up, the target on a slider between the bounds, and an apply key that spins while it scales. (compose e899d93e)
+//! 1242 ScaleControl: scaling a service by hand: the replicas running on a seven-segment readout, keys to step the target down or up, the target on a slider between the bounds, and an apply key that spins while it scales. (compose 849b3d11)
 
-use ely_base::{ButtonGroupVariant, LoadingButtonVariant, NumberRange, SegmentDisplayVariant, Size, SliderVariant, StackVariant, button_group, loading_button, segment_display, slider, stack};
+use ely_nsh_base::{ButtonGroupVariant, LoadingButtonVariant, NumberRange, SegmentDisplayVariant, Size, SliderVariant, StackVariant, button_group, loading_button, segment_display, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -60,7 +60,7 @@ pub fn ScaleControl(props: ScaleControlProps, cx: Scope<ScaleControlEvent>) -> i
                                 .variant(Prop::bind(move || match props.variant.get() { ScaleControlVariant::Led => SegmentDisplayVariant::Led, ScaleControlVariant::Lcd => SegmentDisplayVariant::Lcd }))
                         )
                         .child(
-                            button_group().label(copy::SC_STEP()).items(Prop::bind(move || ely_base::copy::parts(copy::SC_STEPS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(ButtonGroupVariant::Outline).size(Size::Small)
+                            button_group().label(copy::SC_STEP()).items(Prop::bind(move || ely_nsh_base::copy::parts(copy::SC_STEPS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(ButtonGroupVariant::Outline).size(Size::Small)
                                 .on_press(move |i: &u32| target.set(clamp(target.get() + if *i == 0 { -1.0 } else { 1.0 })))
                         )
                 )

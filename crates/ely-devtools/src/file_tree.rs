@@ -1,6 +1,6 @@
-//! 1160 FileTree: a repository's files as an outline with a size column, and a find field that narrows it to the names that match. (compose e899d93e)
+//! 1160 FileTree: a repository's files as an outline with a size column, and a find field that narrows it to the names that match. (compose 849b3d11)
 
-use ely_base::{Size, StackVariant, TextVariant, TreeTableVariant, search_field, stack, text, tree_table};
+use ely_nsh_base::{Size, StackVariant, TextVariant, TreeTableVariant, search_field, stack, text, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn FileTree(props: FileTreeProps, cx: Scope<FileTreeEvent>) -> impl IntoElem
         copy::track();
         untracked(|| {
             let query = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.names.with(|n| n.iter().enumerate().filter(|(_, x)| query.with(|q| q.is_empty() || x.to_lowercase().contains(&q.to_lowercase()))).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

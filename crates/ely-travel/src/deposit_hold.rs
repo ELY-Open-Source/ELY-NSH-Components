@@ -1,6 +1,6 @@
 //! 1781 DepositHold: the deposit held on the card: the amount and card on a stat plate, where the hold stands as stops, and why it is held. (compose f117ead0)
 
-use ely_base::{StackVariant, StatCardVariant, StepIndicatorVariant, TextVariant, stack, stat_card, step_indicator, text};
+use ely_nsh_base::{StackVariant, StatCardVariant, StepIndicatorVariant, TextVariant, stack, stat_card, step_indicator, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn DepositHold(props: DepositHoldProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::DH_HELD()).value(props.amount).period(props.card).variant(StatCardVariant::Plate)

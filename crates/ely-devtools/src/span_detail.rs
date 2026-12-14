@@ -1,6 +1,6 @@
-//! 1202 SpanDetail: one span: its name with an ok or error badge and a key to copy its ID, its service, operation, start and duration, and its attributes as a JSON tree. (compose e899d93e)
+//! 1202 SpanDetail: one span: its name with an ok or error badge and a key to copy its ID, its service, operation, start and duration, and its attributes as a JSON tree. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, CopyButtonVariant, DescriptionListVariant, HeadingVariant, JsonViewerVariant, Size, StackVariant, badge, copy_button, description_list, heading, json_viewer, stack};
+use ely_nsh_base::{BadgeVariant, CopyButtonVariant, DescriptionListVariant, HeadingVariant, JsonViewerVariant, Size, StackVariant, badge, copy_button, description_list, heading, json_viewer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn SpanDetail(props: SpanDetailProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)
@@ -52,7 +52,7 @@ pub fn SpanDetail(props: SpanDetailProps) -> impl IntoElement {
                             heading().text(props.name).variant(HeadingVariant::Section)
                         )
                         .child(
-                            badge().size(Size::Small).label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::SP_STATUS()).into_iter().nth(props.status.get().min(1) as usize).unwrap_or_default())))
+                            badge().size(Size::Small).label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::SP_STATUS()).into_iter().nth(props.status.get().min(1) as usize).unwrap_or_default())))
                                 .variant(Prop::bind(move || if props.status.get() == 0 { BadgeVariant::Outline } else { BadgeVariant::Live }))
                         )
                         .child(

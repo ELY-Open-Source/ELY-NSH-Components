@@ -1,6 +1,6 @@
 //! 0897 RefillRequest: generated from compose; renders and answers its checks.
 
-use ely_medical::{RefillRequestEvent, refill_request};
+use ely_nsh_medical::{RefillRequestEvent, refill_request};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(refill_request().medicines(vec!["Metformin".into()]).pharmacies(vec!["Apotek 1".into()]).on_send(move |e: &RefillRequestEvent| { let RefillRequestEvent::Send(m, _, _) = e; said.set(format!("send {}", m.len()).into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(refill_request().medicines(vec!["Metformin".into()]).pharmacies(vec!["Apotek 1".into()]).on_send(move |e: &RefillRequestEvent| { let RefillRequestEvent::Send(m, _, _) = e; said.set(format!("send {}", m.len()).into()) })))
 }

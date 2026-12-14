@@ -1,6 +1,6 @@
 //! 0892 QcLeveyJennings: generated from compose; renders and answers its checks.
 
-use ely_medical::{qc_levey_jennings};
+use ely_nsh_medical::{qc_levey_jennings};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(qc_levey_jennings().runs(vec!["1".into(), "2".into()]).values(vec![5.0, 6.2]).mean(5.0).sd(0.3).unit("mmol/L")))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(qc_levey_jennings().runs(vec!["1".into(), "2".into()]).values(vec![5.0, 6.2]).mean(5.0).sd(0.3).unit("mmol/L")))
 }

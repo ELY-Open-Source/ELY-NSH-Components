@@ -1,6 +1,6 @@
 //! 0887 EcgStrip: an ECG on a scope: the trace sweeping at the heart rate, the rate large on segments, the PR, QRS and QT intervals, and the lead picked. (compose 3d84b62d)
 
-use ely_base::{OscilloscopeVariant, SegmentDisplayVariant, Size, StackVariant, kpi_strip, oscilloscope, segment_display, segmented_nav, stack};
+use ely_nsh_base::{OscilloscopeVariant, SegmentDisplayVariant, Size, StackVariant, kpi_strip, oscilloscope, segment_display, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn EcgStrip(props: EcgStripProps, cx: Scope<EcgStripEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

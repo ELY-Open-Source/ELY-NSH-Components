@@ -1,6 +1,6 @@
 //! 0741 StockLevelTable: stock on hand per SKU as a table narrowed to all, low or out on a strip and by a search; a row opens the SKU. (compose ad5a89da)
 
-use ely_base::{DataTableVariant, StackVariant, data_table, search_field, segmented_nav, stack};
+use ely_nsh_base::{DataTableVariant, StackVariant, data_table, search_field, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn StockLevelTable(props: StockLevelTableProps, cx: Scope<StockLevelTableEve
         untracked(|| {
             let level = signal(0u32);
             let query = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.rows.with(|r| props.levels.with(|l| (0..r.len()).filter(|&i| {
                 let lv = l.get(i).copied().unwrap_or_default();
                 let fits = match level.get() { 0 => true, 1 => lv == 1, _ => lv == 2 };

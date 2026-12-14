@@ -1,6 +1,6 @@
-//! 1306 VcaGroup: a VCA that rides several faders at once: its name and fader, the member tracks with their own levels, and a key to spill them out. (compose b2360637)
+//! 1306 VcaGroup: a VCA that rides several faders at once: its name and fader, the member tracks with their own levels, and a key to spill them out. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, FaderVariant, SilkscreenLabelVariant, Size, StackVariant, button, description_list, fader, mono_readout, silkscreen_label, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, FaderVariant, SilkscreenLabelVariant, Size, StackVariant, button, description_list, fader, mono_readout, silkscreen_label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

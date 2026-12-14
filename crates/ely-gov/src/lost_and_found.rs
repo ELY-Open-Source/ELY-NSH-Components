@@ -1,6 +1,6 @@
 //! 2499 LostAndFound: lost and found: a search over found items and lost reports, the found items as photos with captions, and a key to report something lost. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, ImageGalleryVariant, SearchBarEvent, StackVariant, button, image_gallery, search_bar, stack};
+use ely_nsh_base::{ButtonVariant, ImageGalleryVariant, SearchBarEvent, StackVariant, button, image_gallery, search_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn LostAndFound(props: LostAndFoundProps, cx: Scope<LostAndFoundEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     search_bar().placeholder(copy::LF_HINT()).scopes(split(copy::LF_SCOPES())).scope_label(copy::LF_SCOPE()).submit(copy::LF_GO()).recent_heading(copy::LF_RECENT()).recent(props.recent).clear(copy::LF_CLEAR())

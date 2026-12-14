@@ -1,6 +1,6 @@
-//! 1161 CodeViewer: one file read-only: its path and line count over the code with marked lines on the rail, a copy key, and a status strip with the language, the lines and the marks. (compose e899d93e)
+//! 1161 CodeViewer: one file read-only: its path and line count over the code with marked lines on the rail, a copy key, and a status strip with the language, the lines and the marks. (compose 849b3d11)
 
-use ely_base::{CodeBlockVariant, PanelVariant, code_block, panel, status_bar};
+use ely_nsh_base::{CodeBlockVariant, PanelVariant, code_block, panel, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn CodeViewer(props: CodeViewerProps, cx: Scope<CodeViewerEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let lines = move || props.code.with(|c| c.lines().count());
             panel().title(props.path).meta(Prop::bind(move || SharedString::from(copy::CV_LINES().replace("{n}", &lines().to_string())))).variant(PanelVariant::Inset)
                 .child(

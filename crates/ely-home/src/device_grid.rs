@@ -1,6 +1,6 @@
 //! 1525 DeviceGrid: all devices as cards, with chips to show only some kinds. (compose 7fde77d6)
 
-use ely_base::{CardGridVariant, ChipSelectVariant, Size, StackVariant, card_grid, chip_select, stack};
+use ely_nsh_base::{CardGridVariant, ChipSelectVariant, Size, StackVariant, card_grid, chip_select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
-//! 1003 BehaviorTracker: logging conduct in class: the student picked, keys for the praised and the flagged behaviours, the points this week as bars, and the log of what was recorded and when. (compose 9e9aacf1)
+//! 1003 BehaviorTracker: logging conduct in class: the student picked, keys for the praised and the flagged behaviours, the points this week as bars, and the log of what was recorded and when. (compose 0ca0a536)
 
-use ely_base::{ActivityLogVariant, Size, SparklineVariant, StackVariant, activity_log, button_group, segmented_control, sparkline, stack};
+use ely_nsh_base::{ActivityLogVariant, Size, SparklineVariant, StackVariant, activity_log, button_group, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn BehaviorTracker(props: BehaviorTrackerProps, cx: Scope<BehaviorTrackerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let who = signal(0u32);
             let praise = split(copy::BT_PRAISE()).len() as u32;
             stack().variant(StackVariant::Column)

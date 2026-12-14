@@ -1,6 +1,6 @@
 //! 1110 InvoiceTable: generated from compose; renders and answers its checks.
 
-use ely_saas::{invoice_table};
+use ely_nsh_saas::{invoice_table};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,15 +28,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(invoice_table().numbers(vec!["INV-001".into(), "INV-002".into()]).amounts(vec![120.0, 80.0]).statuses(vec![0, 2]).currency("USD").on_download(move |i: &u32| said.set(format!("get {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(invoice_table().numbers(vec!["INV-001".into(), "INV-002".into()]).amounts(vec![120.0, 80.0]).statuses(vec![0, 2]).currency("USD").on_download(move |i: &u32| said.set(format!("get {i}").into())))))
 }

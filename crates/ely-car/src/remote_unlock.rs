@@ -1,6 +1,6 @@
-//! 1711 RemoteUnlock: locking from the phone: a lamp for the locks, a key held to lock or unlock, and how long ago that last happened. (compose 4ee7e6ac)
+//! 1711 RemoteUnlock: locking from the phone: a lamp for the locks, a key held to lock or unlock, and how long ago that last happened. (compose eaaaed5c)
 
-use ely_base::{HoldButtonVariant, LedIndicatorVariant, RelativeTimeVariant, Size, StackVariant, hold_button, led_indicator, relative_time, stack};
+use ely_nsh_base::{HoldButtonVariant, LedIndicatorVariant, RelativeTimeVariant, Size, StackVariant, hold_button, led_indicator, relative_time, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn RemoteUnlock(props: RemoteUnlockProps, cx: Scope<RemoteUnlockEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_indicator().label(copy::RU_LOCKS()).lit(props.checked).on(copy::RU_LOCKED()).off(copy::RU_OPEN()).variant(LedIndicatorVariant::Signal).size(Size::Large)

@@ -1,6 +1,6 @@
-//! 1134 WorkflowAutomation: a rule that acts on its own: when it fires, the conditions that must hold, the steps it then takes in order, and a switch to run it. (compose 293114a8)
+//! 1134 WorkflowAutomation: a rule that acts on its own: when it fires, the conditions that must hold, the steps it then takes in order, and a switch to run it. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, DynamicFieldListVariant, RadioGroupVariant, Size, StackVariant, button, dynamic_field_list, query_builder, radio_group, stack, switch};
+use ely_nsh_base::{ButtonVariant, DynamicFieldListVariant, RadioGroupVariant, Size, StackVariant, button, dynamic_field_list, query_builder, radio_group, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn WorkflowAutomation(props: WorkflowAutomationProps, cx: Scope<WorkflowAuto
             let query = signal(String::new());
             let steps = signal(None::<Vec<String>>);
             let on = signal(true);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::WA_WHEN()).items(props.triggers).value(Prop::bind(move || trigger.get())).variant(RadioGroupVariant::Card).size(Size::Small).on_change(move |i: &u32| trigger.set(*i))

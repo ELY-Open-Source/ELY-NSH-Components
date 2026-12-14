@@ -1,6 +1,6 @@
-//! 0685 SalesOverviewChart: sales against the period before as two traces over a range picked on a segment, each trace hidden or shown from the legend. (compose 797630f8)
+//! 0685 SalesOverviewChart: sales against the period before as two traces over a range picked on a segment, each trace hidden or shown from the legend. (compose bb3b4726)
 
-use ely_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, PanelVariant, Size, chart_legend, line_chart, panel, segmented_control};
+use ely_nsh_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, PanelVariant, Size, chart_legend, line_chart, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn SalesOverviewChart(props: SalesOverviewChartProps, cx: Scope<SalesOvervie
         untracked(|| {
             let range = signal(1u32);
             let hidden = signal(Vec::<u32>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || { let all = [props.current.get(), props.previous.get()]; let h = hidden.get();
                 (0..2u32).filter(|i| !h.contains(i)).map(|i| all[i as usize].clone()).collect::<Vec<_>>() };
             let names = move || { let h = hidden.get(); split(copy::SV_SERIES()).into_iter().enumerate().filter(|(i, _)| !h.contains(&(*i as u32))).map(|(_, n)| n).collect::<Vec<_>>() };

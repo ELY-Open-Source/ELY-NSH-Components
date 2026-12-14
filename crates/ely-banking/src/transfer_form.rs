@@ -1,6 +1,6 @@
-//! 0494 TransferForm: sending money: the account it leaves, the payee, the amount checked against what is available, a note and when it goes. (compose 49b3b462)
+//! 0494 TransferForm: sending money: the account it leaves, the payee, the amount checked against what is available, a note and when it goes. (compose 4b766c6f)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, form, number_field, segmented_control, select, text_field};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, form, number_field, segmented_control, select, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn TransferForm(props: TransferFormProps, cx: Scope<TransferFormEvent>) -> i
             let amount = signal(0.0f64);
             let note = signal(String::new());
             let when = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = |list: Vec<SharedString>| list.into_iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n)).collect::<Vec<_>>();
             let index = |v: Option<SharedString>| v.and_then(|v| v.parse::<u32>().ok()).unwrap_or_default();
             let problem = move || if from.with(Option::is_none) || to.with(Option::is_none) { copy::TF_PICK() } else if amount.get() <= 0.0 { copy::TF_ZERO() } else if amount.get() > props.available.get() { copy::TF_OVER() } else { SharedString::default() };

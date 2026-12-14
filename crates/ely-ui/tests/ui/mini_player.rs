@@ -1,6 +1,6 @@
 //! 0233 MiniPlayer: the play key and the art report; the close key drops it out, then reports.
 
-use ely_base::{MiniPlayerVariant, mini_player};
+use ely_nsh_base::{MiniPlayerVariant, mini_player};
 use nsh_core::prelude::*;
 
 use crate::start;

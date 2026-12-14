@@ -1,6 +1,6 @@
 //! 0247 FileList: the head counts and sums the files; a row opens, its key removes; no files shows the plate.
 
-use ely_base::{FileListVariant, file_list};
+use ely_nsh_base::{FileListVariant, file_list};
 use nsh_core::prelude::*;
 
 use crate::start;

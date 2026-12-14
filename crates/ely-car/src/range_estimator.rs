@@ -1,6 +1,6 @@
-//! 1703 RangeEstimator: what if: drag the speed and the air temperature, switch the climate, and see the range they leave. (compose 4ee7e6ac)
+//! 1703 RangeEstimator: what if: drag the speed and the air temperature, switch the climate, and see the range they leave. (compose eaaaed5c)
 
-use ely_base::{NumberDisplayVariant, NumberRange, Size, StackVariant, number_display, slider, stack, switch};
+use ely_nsh_base::{NumberDisplayVariant, NumberRange, Size, StackVariant, number_display, slider, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;

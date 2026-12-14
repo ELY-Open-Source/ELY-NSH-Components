@@ -1,6 +1,6 @@
-//! 2608 LoopNode: a loop on the board: the list it walks, the most passes allowed, the pass it is on and how far through the list it is. (compose 1f3dca38)
+//! 2608 LoopNode: a loop on the board: the list it walks, the most passes allowed, the pass it is on and how far through the list it is. (compose 56501100)
 
-use ely_base::{NumberFieldVariant, NumberRange, PanelVariant, ProgressBarVariant, Size, dropdown_menu, number_field, panel, progress_bar};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, PanelVariant, ProgressBarVariant, Size, dropdown_menu, number_field, panel, progress_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;

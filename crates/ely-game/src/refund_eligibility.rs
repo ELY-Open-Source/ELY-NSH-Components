@@ -1,6 +1,6 @@
 //! 2163 RefundEligibility: whether a purchase can be refunded: when it was bought, how long it was played, the window left, a verdict, a reason to pick, and a key to ask. (compose d6285785)
 
-use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, button, callout, description_list, heading, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, button, callout, description_list, heading, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn RefundEligibility(props: RefundEligibilityProps, cx: Scope<RefundEligibil
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ok = move || props.days.get() <= 14 && props.played.get() < 2.0;
             let reason = signal(0u32);
             stack().variant(StackVariant::Column)

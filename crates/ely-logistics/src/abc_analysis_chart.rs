@@ -1,6 +1,6 @@
 //! 0750 AbcAnalysisChart: SKUs ranked A, B and C: each class's share of stock value as a pie, how many SKUs fall in each as bars, and the cut-offs as readings. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, KpiStripVariant, PieChartVariant, StackVariant, bar_chart, kpi_strip, pie_chart, stack};
+use ely_nsh_base::{BarChartVariant, KpiStripVariant, PieChartVariant, StackVariant, bar_chart, kpi_strip, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn AbcAnalysisChart(props: AbcAnalysisChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::AB_CUTS()).items(split(copy::AB_CLASSES())).values(props.cuts).variant(KpiStripVariant::Strip)

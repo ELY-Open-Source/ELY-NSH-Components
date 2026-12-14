@@ -378,7 +378,7 @@ form().title(copy::AR_TITLE).submit(copy::AR_SAVE).reset(copy::AR_RESET).invalid
   checkbox_group().label(copy::AR_NOTIFY).items(props.channels).value(Prop::bind(move || picked.get())).variant(CheckboxGroupVariant::List).size(Size::Small)
     .on_change(move |v: &Vec<String>| picked.set(v.iter().map(|x| SharedString::from(x.clone())).collect()))
 '''
-probe = 'scroll().h(px(1600.0)).child(alert_rule_editor().metrics(vec!["cpu".into()]).channels(vec!["Email".into()]).on_save(move |e: &ely_devtools::AlertRuleEditorEvent| { let ely_devtools::AlertRuleEditorEvent::Save(n, ..) = e; said.set(format!("save {n}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(alert_rule_editor().metrics(vec!["cpu".into()]).channels(vec!["Email".into()]).on_save(move |e: &ely_nsh_devtools::AlertRuleEditorEvent| { let ely_nsh_devtools::AlertRuleEditorEvent::Save(n, ..) = e; said.set(format!("save {n}").into()) }))'
 checks = ["press text:@^AR_SAVE", "shows text:@AR_NEED_NAME"]
 demo = '''
 <AlertRuleEditor metrics={sample.metric_names} channels={sample.alert_channels} />

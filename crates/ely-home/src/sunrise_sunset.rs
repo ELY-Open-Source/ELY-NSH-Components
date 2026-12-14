@@ -1,6 +1,6 @@
 //! 1582 SunriseSunset: run at sunrise or sunset, a number of minutes before or after, with today's times below. (compose 7fde77d6)
 
-use ely_base::{DescriptionListVariant, NumberRange, SegmentedControlVariant, StackVariant, description_list, scrubbable_number, segmented_control, stack};
+use ely_nsh_base::{DescriptionListVariant, NumberRange, SegmentedControlVariant, StackVariant, description_list, scrubbable_number, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SunriseSunset(props: SunriseSunsetProps, cx: Scope<SunriseSunsetEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::SS_LABEL()).items(split(copy::SS_MOMENTS())).value(props.sun).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| cx.emit(SunriseSunsetEvent::Sun(*i)))

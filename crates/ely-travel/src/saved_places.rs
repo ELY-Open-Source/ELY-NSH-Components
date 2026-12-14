@@ -1,6 +1,6 @@
 //! 1815 SavedPlaces: the places the user saved: views for all, home and work, favourites and want to go with their counts, the places in the view, and a key to add one. (compose f117ead0)
 
-use ely_base::{IconButtonVariant, IconGlyph, ListVariant, PanelVariant, SegmentedNavVariant, icon_button, list, panel, segmented_nav};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, ListVariant, PanelVariant, SegmentedNavVariant, icon_button, list, panel, segmented_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn SavedPlaces(props: SavedPlacesProps, cx: Scope<SavedPlacesEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::SP_TITLE()).variant(PanelVariant::Inset)
                 .child(
                     segmented_nav().label(copy::SP_VIEWS()).items(split(copy::SP_LISTS())).counts(props.counts).current(props.current).variant(SegmentedNavVariant::Open)

@@ -1,6 +1,6 @@
-//! 1363 MultibandCompressor: a compressor split into bands: the two crossover points, a threshold fader per band, and the gain each band takes off. (compose b2360637)
+//! 1363 MultibandCompressor: a compressor split into bands: the two crossover points, a threshold fader per band, and the gain each band takes off. (compose 39f40aa2)
 
-use ely_base::{FaderBankEvent, FaderBankVariant, LedBarVariant, NumberRange, Size, SliderVariant, StackVariant, fader_bank, led_bar, slider, stack};
+use ely_nsh_base::{FaderBankEvent, FaderBankVariant, LedBarVariant, NumberRange, Size, SliderVariant, StackVariant, fader_bank, led_bar, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,8 +49,8 @@ pub fn MultibandCompressor(props: MultibandCompressorProps, cx: Scope<MultibandC
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let lamps = dynamic(move || stack().variant(StackVariant::Row).children(ely_base::copy::parts(copy::MC_BANDS()).into_iter().enumerate().map(move |(i, n)|
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let lamps = dynamic(move || stack().variant(StackVariant::Row).children(ely_nsh_base::copy::parts(copy::MC_BANDS()).into_iter().enumerate().map(move |(i, n)|
                 led_bar().label(n).value(props.reductions.with(|r| r.get(i).copied().unwrap_or(0.0))).readout(copy::MC_READOUT()).segments(10).size(Size::Small)
                     .variant(match props.variant.get() { MultibandCompressorVariant::Block => LedBarVariant::Block, MultibandCompressorVariant::Dot => LedBarVariant::Dot }))).into_element());
             stack().variant(StackVariant::Column)

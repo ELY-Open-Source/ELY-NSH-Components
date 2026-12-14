@@ -1,6 +1,6 @@
-//! 0692 PackingSlip: the slip that goes in the box: the shop's stamp, the order's facts, the lines to pack as a table, the order number as bars, and a print key. (compose 797630f8)
+//! 0692 PackingSlip: the slip that goes in the box: the shop's stamp, the order's facts, the lines to pack as a table, the order number as bars, and a print key. (compose bb3b4726)
 
-use ely_base::{BarcodeVariant, ButtonVariant, DataTableVariant, DescriptionListVariant, LogoVariant, PanelVariant, Size, barcode, button, data_table, description_list, logo, panel};
+use ely_nsh_base::{BarcodeVariant, ButtonVariant, DataTableVariant, DescriptionListVariant, LogoVariant, PanelVariant, Size, barcode, button, data_table, description_list, logo, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PackingSlip(props: PackingSlipProps, cx: Scope<PackingSlipEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::PS_TITLE()).meta(props.order).variant(PanelVariant::Inset)
                 .child(
                     logo().mark(props.store).label(props.store).variant(LogoVariant::Stamp).size(Size::Small)

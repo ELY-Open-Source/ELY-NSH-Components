@@ -1,6 +1,6 @@
 //! 1512 SpeakerControl: a speaker: what plays with its transport and rail, and the volume. (compose 7fde77d6)
 
-use ely_base::{HeadingVariant, MediaControlsVariant, StackVariant, VolumeControlVariant, heading, media_controls, stack, volume_control};
+use ely_nsh_base::{HeadingVariant, MediaControlsVariant, StackVariant, VolumeControlVariant, heading, media_controls, stack, volume_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -61,7 +61,7 @@ pub fn SpeakerControl(props: SpeakerControlProps, cx: Scope<SpeakerControlEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.title).variant(HeadingVariant::Section)

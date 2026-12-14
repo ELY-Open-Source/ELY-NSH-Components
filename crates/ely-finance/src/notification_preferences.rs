@@ -1,6 +1,6 @@
-//! 0472 NotificationPreferences: which events reach which channels: a switch row per event and channel, quiet hours set at the foot. (compose 86876393)
+//! 0472 NotificationPreferences: which events reach which channels: a switch row per event and channel, quiet hours set at the foot. (compose b5d59089)
 
-use ely_base::{PanelVariant, Size, StackVariant, SwitchVariant, TextVariant, panel, stack, switch, text, time_picker};
+use ely_nsh_base::{PanelVariant, Size, StackVariant, SwitchVariant, TextVariant, panel, stack, switch, text, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,8 +44,8 @@ pub fn NotificationPreferences(props: NotificationPreferencesProps, cx: Scope<No
         copy::track();
         untracked(|| {
             let look = move || match props.variant.get() { NotificationPreferencesVariant::Fill => SwitchVariant::Fill, NotificationPreferencesVariant::Dot => SwitchVariant::Dot };
-            let channels = ely_base::copy::parts(copy::NP_CHANNELS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
-            let rows = dynamic(move || ely_base::copy::parts(copy::NP_EVENTS()).into_iter().enumerate().map(|(e, event)| {
+            let channels = ely_nsh_base::copy::parts(copy::NP_CHANNELS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let rows = dynamic(move || ely_nsh_base::copy::parts(copy::NP_EVENTS()).into_iter().enumerate().map(|(e, event)| {
                 let switches = channels.iter().enumerate().map(|(c, channel)| switch().label(channel.clone()).hint(event.clone()).on(copy::NP_ON()).off(copy::NP_OFF()).variant(Prop::bind(look)).size(Size::Small)
                     .checked(Prop::bind(move || props.values.with(|v| v.get(e).is_some_and(|row| row.contains(&(c as u32))))))
                     .on_change(move |on: &bool| cx.emit(NotificationPreferencesEvent::Change(e as u32, c as u32, *on)))).collect::<Vec<_>>();

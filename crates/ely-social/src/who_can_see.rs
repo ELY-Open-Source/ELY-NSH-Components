@@ -1,6 +1,6 @@
 //! 1939 WhoCanSee: who may see something: public, friends, close friends, only you or chosen people, and the chosen people as tags when it is them. (compose 514165b9)
 
-use ely_base::{CaptionVariant, RadioGroupVariant, StackVariant, TagInputVariant, caption, radio_group, stack, tag_input};
+use ely_nsh_base::{CaptionVariant, RadioGroupVariant, StackVariant, TagInputVariant, caption, radio_group, stack, tag_input};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn WhoCanSee(props: WhoCanSeeProps, cx: Scope<WhoCanSeeEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.value.get_untracked());
             effect(move || at.set(props.value.get()));
             let chosen = dynamic(move || if at.get() == 4 { tag_input().label(copy::WC_PEOPLE()).tags(props.people.get()).add(copy::WC_ADD()).placeholder(copy::WC_FIND()).remove(copy::WC_REMOVE()).variant(TagInputVariant::Outline)

@@ -1,6 +1,6 @@
-//! 1665 CallScreen: a call in the car: who it is with, how long it has run, and the call keys with the red end key. (compose 4ee7e6ac)
+//! 1665 CallScreen: a call in the car: who it is with, how long it has run, and the call keys with the red end key. (compose eaaaed5c)
 
-use ely_base::{AvatarVariant, CallControlsVariant, HeadingVariant, MonoReadoutVariant, Size, StackVariant, TextVariant, avatar, call_controls, heading, mono_readout, stack, text};
+use ely_nsh_base::{AvatarVariant, CallControlsVariant, HeadingVariant, MonoReadoutVariant, Size, StackVariant, TextVariant, avatar, call_controls, heading, mono_readout, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn CallScreen(props: CallScreenProps, cx: Scope<CallScreenEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     avatar().name(props.name).variant(AvatarVariant::Round).size(Size::Large)

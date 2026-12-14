@@ -1,6 +1,6 @@
-//! 0936 ProgressTracker: how far a learner is through a course: the overall share on a ring, the module they are in on a step line, and each module's lessons done against its total as bars. (compose 9e9aacf1)
+//! 0936 ProgressTracker: how far a learner is through a course: the overall share on a ring, the module they are in on a step line, and each module's lessons done against its total as bars. (compose 0ca0a536)
 
-use ely_base::{BarChartVariant, ProgressRingVariant, StackVariant, StepIndicatorVariant, bar_chart, progress_ring, stack, step_indicator};
+use ely_nsh_base::{BarChartVariant, ProgressRingVariant, StackVariant, StepIndicatorVariant, bar_chart, progress_ring, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn ProgressTracker(props: ProgressTrackerProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let share = move || { let t: f64 = props.totals.with(|t| t.iter().sum()); if t > 0.0 { props.done.with(|d| d.iter().sum::<f64>()) / t * 100.0 } else { 0.0 } };
             let current = move || props.done.with(|d| props.totals.with(|t| d.iter().zip(t).position(|(a, b)| a < b).unwrap_or(d.len().saturating_sub(1)) as u32));
             let left = move || props.done.with(|d| props.totals.with(|t| t.iter().zip(d).map(|(a, b)| (a - b).max(0.0)).collect::<Vec<_>>()));

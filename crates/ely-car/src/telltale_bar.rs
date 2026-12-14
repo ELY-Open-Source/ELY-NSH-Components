@@ -1,6 +1,6 @@
-//! 1621 TelltaleBar: the warning lamps across the cluster foot, the lit ones bright, with a count of the warnings on. (compose 4ee7e6ac)
+//! 1621 TelltaleBar: the warning lamps across the cluster foot, the lit ones bright, with a count of the warnings on. (compose eaaaed5c)
 
-use ely_base::{LedIndicatorVariant, Size, StackVariant, TextVariant, led_indicator, stack, text};
+use ely_nsh_base::{LedIndicatorVariant, Size, StackVariant, TextVariant, led_indicator, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn TelltaleBar(props: TelltaleBarProps) -> impl IntoElement {
             let lamps = dynamic(move || {
               let look = match props.variant.get() { TelltaleBarVariant::Signal => LedIndicatorVariant::Signal, TelltaleBarVariant::Accent => LedIndicatorVariant::Accent };
               let on = props.lit.get();
-              stack().variant(StackVariant::Row).children(ely_base::copy::parts(copy::TT_LAMPS()).into_iter().enumerate().map(move |(i, n)| led_indicator().label(n).lit(on.contains(&(i as u32))).on(copy::TT_ON()).off(copy::TT_OFF()).variant(look).size(Size::Small).into_element()).collect::<Vec<_>>())
+              stack().variant(StackVariant::Row).children(ely_nsh_base::copy::parts(copy::TT_LAMPS()).into_iter().enumerate().map(move |(i, n)| led_indicator().label(n).lit(on.contains(&(i as u32))).on(copy::TT_ON()).off(copy::TT_OFF()).variant(look).size(Size::Small).into_element()).collect::<Vec<_>>())
             });
             stack().variant(StackVariant::Column)
                 .child(

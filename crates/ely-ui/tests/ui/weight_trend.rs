@@ -1,6 +1,6 @@
 //! 0917 WeightTrend: generated from compose; renders and answers its checks.
 
-use ely_medical::{weight_trend};
+use ely_nsh_medical::{weight_trend};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(weight_trend().weeks(vec!["W1".into(), "W2".into()]).weights(vec![84.0, 82.4]).goal(78.0).on_log(move |w: &f64| said.set(format!("log {w}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(weight_trend().weeks(vec!["W1".into(), "W2".into()]).weights(vec![84.0, 82.4]).goal(78.0).on_log(move |w: &f64| said.set(format!("log {w}").into()))))
 }

@@ -1,6 +1,6 @@
-//! 0966 GroupProjectBoard: a group's project tasks: the team, how much is done, and the tasks in to do, doing and done columns that move as work goes on, with a key under each column to add one. (compose 9e9aacf1)
+//! 0966 GroupProjectBoard: a group's project tasks: the team, how much is done, and the tasks in to do, doing and done columns that move as work goes on, with a key under each column to add one. (compose 0ca0a536)
 
-use ely_base::{AvatarGroupVariant, HeadingVariant, KanbanEvent, KanbanVariant, ProgressBarVariant, Size, StackVariant, avatar_group, heading, kanban, progress_bar, stack};
+use ely_nsh_base::{AvatarGroupVariant, HeadingVariant, KanbanEvent, KanbanVariant, ProgressBarVariant, Size, StackVariant, avatar_group, heading, kanban, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn GroupProjectBoard(props: GroupProjectBoardProps, cx: Scope<GroupProjectBo
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let lanes = signal(Vec::<u32>::new());
             effect(move || lanes.set(props.lanes.get()));
             let share = move || lanes.with(|l| if l.is_empty() { 0.0 } else { l.iter().filter(|x| **x == 2).count() as f64 / l.len() as f64 * 100.0 });

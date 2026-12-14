@@ -1,6 +1,6 @@
-//! 1247 CostExplorer: where cloud spend goes: a switch between periods, the total against the period before, spend per day stacked by service, and each service's share. (compose e899d93e)
+//! 1247 CostExplorer: where cloud spend goes: a switch between periods, the total against the period before, spend per day stacked by service, and each service's share. (compose 849b3d11)
 
-use ely_base::{BarChartVariant, PieChartVariant, Size, StackVariant, StatCardVariant, bar_chart, pie_chart, segmented_control, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, PieChartVariant, Size, StackVariant, StatCardVariant, bar_chart, pie_chart, segmented_control, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn CostExplorer(props: CostExplorerProps, cx: Scope<CostExplorerEvent>) -> i
         copy::track();
         untracked(|| {
             let period = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let total = move || props.costs.with(|c| c.iter().flatten().sum::<f64>());
             stack().variant(StackVariant::Column)
                 .child(

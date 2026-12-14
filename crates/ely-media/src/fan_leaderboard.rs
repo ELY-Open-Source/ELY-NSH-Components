@@ -1,6 +1,6 @@
 //! 2046 FanLeaderboard: the top fans: each with their rank, avatar, name and points, the top three marked, and a span to rank over. (compose 91068e5b)
 
-use ely_base::{AvatarVariant, BadgeVariant, ButtonVariant, CounterVariant, SegmentedControlVariant, Size, StackVariant, avatar, badge, button, counter, segmented_control, stack};
+use ely_nsh_base::{AvatarVariant, BadgeVariant, ButtonVariant, CounterVariant, SegmentedControlVariant, Size, StackVariant, avatar, badge, button, counter, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn FanLeaderboard(props: FanLeaderboardProps, cx: Scope<FanLeaderboardEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal(0u32);
             let rows = dynamic(move || { let look = match props.variant.get() { FanLeaderboardVariant::Square => AvatarVariant::Square, FanLeaderboardVariant::Round => AvatarVariant::Round };
               stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)|

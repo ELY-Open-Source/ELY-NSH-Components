@@ -1,6 +1,6 @@
 //! 0298 KeyboardToolbar: next moves the focus and the counter; done reports.
 
-use ely_base::keyboard_toolbar;
+use ely_nsh_base::keyboard_toolbar;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -15,8 +15,8 @@ fn Probe() -> impl IntoElement {
                 .label("fields")
                 .fields(vec!["name".into(), "gain".into(), "notes".into()])
                 .labels(["previous", "next", "DONE"].map(SharedString::from).to_vec())
-                .on_change(move |e: &ely_base::KeyboardToolbarEvent| {
-                    if let ely_base::KeyboardToolbarEvent::Change(f, t) = e {
+                .on_change(move |e: &ely_nsh_base::KeyboardToolbarEvent| {
+                    if let ely_nsh_base::KeyboardToolbarEvent::Change(f, t) = e {
                         said.set(format!("change {f} {t}"));
                     }
                 })

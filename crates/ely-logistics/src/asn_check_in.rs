@@ -1,6 +1,6 @@
 //! 0725 AsnCheckIn: checking a delivery against its notice: expected and received per line in an editable sheet, the share received as a bar, the shortfall called out, confirmed with a key. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, CalloutVariant, EditableTableEvent, EditableTableVariant, ProgressBarVariant, StackVariant, button, callout, editable_table, progress_bar, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, EditableTableEvent, EditableTableVariant, ProgressBarVariant, StackVariant, button, callout, editable_table, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn AsnCheckIn(props: AsnCheckInProps, cx: Scope<AsnCheckInEvent>) -> impl In
         untracked(|| {
             let lines = signal(Vec::<Vec<SharedString>>::new());
             effect(move || lines.set(props.rows.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let num = |c: Option<&SharedString>| c.and_then(|s| s.parse::<f64>().ok()).unwrap_or_default();
             let sums = move || lines.with(|l| l.iter().fold((0.0, 0.0), |(e, r), row| (e + num(row.get(2)), r + num(row.get(3)))));
             let short = dynamic(move || { let (e, r) = sums(); if r >= e { stack().into_element() } else {

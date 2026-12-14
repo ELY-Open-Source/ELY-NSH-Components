@@ -1,6 +1,6 @@
 //! 0283 WindowTitleBar: the name, the document and the unsaved mark show; a saved document has no mark.
 
-use ely_base::window_title_bar;
+use ely_nsh_base::window_title_bar;
 use nsh_core::prelude::*;
 
 use crate::start;

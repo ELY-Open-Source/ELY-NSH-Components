@@ -1,6 +1,6 @@
-//! 2609 HumanInLoopNode: a step that waits for a person: what they are asked, who is asked, the time left to answer, and keys to approve or send back. (compose 1f3dca38)
+//! 2609 HumanInLoopNode: a step that waits for a person: what they are asked, who is asked, the time left to answer, and keys to approve or send back. (compose 56501100)
 
-use ely_base::{ButtonVariant, CountdownVariant, PanelVariant, Size, StackVariant, TextVariant, button, countdown, dropdown_menu, panel, stack, text};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, PanelVariant, Size, StackVariant, TextVariant, button, countdown, dropdown_menu, panel, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn HumanInLoopNode(props: HumanInLoopNodeProps, cx: Scope<HumanInLoopNodeEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::HL_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     text().text(props.message).variant(TextVariant::Card)

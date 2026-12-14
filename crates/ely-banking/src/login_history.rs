@@ -1,6 +1,6 @@
-//! 0580 LoginHistory: sign-ins and security changes on a filtered log, earlier entries loaded on request, the account secured if one looks wrong. (compose 49b3b462)
+//! 0580 LoginHistory: sign-ins and security changes on a filtered log, earlier entries loaded on request, the account secured if one looks wrong. (compose 4b766c6f)
 
-use ely_base::{ActivityLogVariant, ButtonVariant, StackVariant, activity_log, button, stack};
+use ely_nsh_base::{ActivityLogVariant, ButtonVariant, StackVariant, activity_log, button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn LoginHistory(props: LoginHistoryProps, cx: Scope<LoginHistoryEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     activity_log().label(copy::LH_TITLE()).actors(props.devices).actions(props.events).kinds(props.kinds).times(props.times).labels(split(copy::LH_WORDS()))

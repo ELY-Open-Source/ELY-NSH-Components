@@ -1,6 +1,6 @@
 //! 2509 WasteCollection: bin collection at home: the time to the next pickup, the next date for each bin, and a switch for reminders. (compose 13cd6e1b)
 
-use ely_base::{CardVariant, CountdownVariant, Size, card, countdown, list, switch};
+use ely_nsh_base::{CardVariant, CountdownVariant, Size, card, countdown, list, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn WasteCollection(props: WasteCollectionProps, cx: Scope<WasteCollectionEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(copy::WC_TITLE()).meta(copy::WC_META()).variant(CardVariant::Outline)
                 .child(
                     countdown().label(copy::WC_NEXT()).target(props.next).units(split(copy::WC_UNITS())).done(copy::WC_TODAY())

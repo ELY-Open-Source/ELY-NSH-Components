@@ -1,6 +1,6 @@
 //! 1546 ArmDisarm: arm or disarm in one row, with the exit delay counting down to the moment the alarm goes live. (compose 7fde77d6)
 
-use ely_base::{CountdownVariant, SegmentedControlVariant, Size, StackVariant, countdown, segmented_control, stack};
+use ely_nsh_base::{CountdownVariant, SegmentedControlVariant, Size, StackVariant, countdown, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ArmDisarm(props: ArmDisarmProps, cx: Scope<ArmDisarmEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::AD_LABEL()).items(split(copy::AD_MODES())).value(props.mode)

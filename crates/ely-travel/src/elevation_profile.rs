@@ -1,6 +1,6 @@
 //! 1820 ElevationProfile: the ups and downs of a route: the height along it as a trace, and the climb, descent and highest point in cells beside it. (compose f117ead0)
 
-use ely_base::{DescriptionListVariant, LineChartVariant, StackVariant, description_list, line_chart, stack};
+use ely_nsh_base::{DescriptionListVariant, LineChartVariant, StackVariant, description_list, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn ElevationProfile(props: ElevationProfileProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     line_chart().label(copy::EL_LABEL()).series(split(copy::EL_SERIES())).values(Prop::bind(move || vec![props.heights.get()])).ticks(props.ticks).unit(copy::EL_UNIT())

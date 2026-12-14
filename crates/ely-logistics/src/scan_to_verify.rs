@@ -1,6 +1,6 @@
 //! 0731 ScanToVerify: checking items by scanning them: the camera in scan mode, a lamp lit when the last code was expected, the count against what is due and the codes read so far. (compose ad5a89da)
 
-use ely_base::{CalloutVariant, CameraCaptureVariant, CounterVariant, LedIndicatorVariant, ListVariant, Size, StackVariant, callout, camera_capture, counter, led_indicator, list, stack};
+use ely_nsh_base::{CalloutVariant, CameraCaptureVariant, CounterVariant, LedIndicatorVariant, ListVariant, Size, StackVariant, callout, camera_capture, counter, led_indicator, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ScanToVerify(props: ScanToVerifyProps, cx: Scope<ScanToVerifyEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let good = move || props.scanned.with(|s| s.last().map(|c| props.expected.with(|e| e.contains(c))).unwrap_or(false));
             let wrong = dynamic(move || if props.scanned.with(|s| s.is_empty()) || good() { stack().into_element() } else {
                 callout().title(copy::SV_WRONG()).body(props.scanned.with(|s| s.last().cloned().unwrap_or_default())).variant(CalloutVariant::Warning).into_element() });

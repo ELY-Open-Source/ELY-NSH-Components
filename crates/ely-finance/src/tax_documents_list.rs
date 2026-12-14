@@ -1,6 +1,6 @@
-//! 0463 TaxDocumentsList: tax forms for the year picked, how many are ready on a badge and a note while corrected forms may still come. (compose 86876393)
+//! 0463 TaxDocumentsList: tax forms for the year picked, how many are ready on a badge and a note while corrected forms may still come. (compose b5d59089)
 
-use ely_base::{BadgeVariant, CalloutVariant, FileListVariant, Size, StackVariant, badge, callout, file_list, segmented_control, stack};
+use ely_nsh_base::{BadgeVariant, CalloutVariant, FileListVariant, Size, StackVariant, badge, callout, file_list, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -69,7 +69,7 @@ pub fn TaxDocumentsList(props: TaxDocumentsListProps, cx: Scope<TaxDocumentsList
                     callout().title(copy::TD_NOTE_TITLE()).body(copy::TD_NOTE()).variant(CalloutVariant::Note)
                 )
                 .child(
-                    file_list().label(copy::TD_TITLE()).files(props.forms).sizes(props.sizes).modified(props.dates).labels(ely_base::copy::parts_n(copy::TD_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_list().label(copy::TD_TITLE()).files(props.forms).sizes(props.sizes).modified(props.dates).labels(ely_nsh_base::copy::parts_n(copy::TD_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { TaxDocumentsListVariant::Compact => FileListVariant::Compact, TaxDocumentsListVariant::Table => FileListVariant::Table }))
                         .on_open(move |i: &u32| cx.emit(TaxDocumentsListEvent::Open(*i)))
                 )

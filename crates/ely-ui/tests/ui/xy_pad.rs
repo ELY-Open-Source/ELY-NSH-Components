@@ -1,6 +1,6 @@
 //! 0310 XYPad: the arrow keys move the puck; the readout shows both axes.
 
-use ely_base::xy_pad;
+use ely_nsh_base::xy_pad;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -15,7 +15,7 @@ fn Probe() -> impl IntoElement {
                 .label("matrix")
                 .labels(vec!["cutoff".into(), "reso".into(), "x {x} // y {y}".into(), "hold".into()])
                 .value(vec![0.5, 0.5])
-                .on_change(move |ely_base::XYPadEvent::Change(x, y): &ely_base::XYPadEvent| said.set(format!("change {x:.2} {y:.2}"))),
+                .on_change(move |ely_nsh_base::XYPadEvent::Change(x, y): &ely_nsh_base::XYPadEvent| said.set(format!("change {x:.2} {y:.2}"))),
         )
 }
 

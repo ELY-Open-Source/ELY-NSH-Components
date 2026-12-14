@@ -1,6 +1,6 @@
-//! 1045 SignInCard: signing in to a product: its mark, the id and password with keep-signed-in and a forgotten-password link, and a way to create an account instead. (compose 293114a8)
+//! 1045 SignInCard: signing in to a product: its mark, the id and password with keep-signed-in and a forgotten-password link, and a way to create an account instead. (compose 3f0af7ff)
 
-use ely_base::{LoginFormEvent, LoginFormVariant, LogoVariant, Size, StackVariant, TextVariant, link, login_form, logo, stack, text};
+use ely_nsh_base::{LoginFormEvent, LoginFormVariant, LogoVariant, Size, StackVariant, TextVariant, link, login_form, logo, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn SignInCard(props: SignInCardProps, cx: Scope<SignInCardEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Center)
                 .child(
                     logo().mark(props.brand).label(props.brand).variant(LogoVariant::Mark).size(Size::Small)

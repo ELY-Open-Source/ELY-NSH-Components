@@ -1,6 +1,6 @@
 //! 1838 LoyaltyPrograms: the user's travel memberships with their points, how far to the next tier on a bar, and a link to add one. (compose f117ead0)
 
-use ely_base::{LinkVariant, ListVariant, ProgressBarVariant, StackVariant, link, list, progress_bar, stack};
+use ely_nsh_base::{LinkVariant, ListVariant, ProgressBarVariant, StackVariant, link, list, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

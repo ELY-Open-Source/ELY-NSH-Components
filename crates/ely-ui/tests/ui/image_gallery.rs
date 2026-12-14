@@ -1,6 +1,6 @@
 //! 0236 ImageGallery: a press opens a plate in the lightbox at its place.
 
-use ely_base::{ImageGalleryVariant, image_gallery};
+use ely_nsh_base::{ImageGalleryVariant, image_gallery};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 2175 LootTableEditor: what a foe drops: each item's weight and amounts edited in a table, the chance of each drawn as a donut, and the rolls it takes on average to see the rarest. (compose d6285785)
 
-use ely_base::{CaptionVariant, EditableTableEvent, EditableTableVariant, PieChartVariant, StackVariant, caption, editable_table, pie_chart, stack};
+use ely_nsh_base::{CaptionVariant, EditableTableEvent, EditableTableVariant, PieChartVariant, StackVariant, caption, editable_table, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn LootTableEditor(props: LootTableEditorProps, cx: Scope<LootTableEditorEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let table = signal(props.rows.get_untracked());
             effect(move || table.set(props.rows.get()));
             let weights = move || table.with(|r| r.iter().map(|row| row.get(1).and_then(|w| w.parse::<f64>().ok()).unwrap_or(0.0)).collect::<Vec<_>>());

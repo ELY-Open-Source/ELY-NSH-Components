@@ -1,6 +1,6 @@
 //! 0374 FuturesCurve: generated from compose; renders and answers its checks.
 
-use ely_finance::{futures_curve};
+use ely_nsh_finance::{futures_curve};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(futures_curve().contract("CL").months(vec!["JAN".into(), "FEB".into()]).prices(vec![70.0, 72.0]).prior(vec![69.0, 71.0])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(futures_curve().contract("CL").months(vec!["JAN".into(), "FEB".into()]).prices(vec![70.0, 72.0]).prior(vec![69.0, 71.0])))
 }

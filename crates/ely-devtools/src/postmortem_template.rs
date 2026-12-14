@@ -1,6 +1,6 @@
-//! 1210 PostmortemTemplate: writing up an incident: the sections to cover as steps, the write-up in Markdown, the follow-up actions as a list to fill, and a key to publish. (compose e899d93e)
+//! 1210 PostmortemTemplate: writing up an incident: the sections to cover as steps, the write-up in Markdown, the follow-up actions as a list to fill, and a key to publish. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, DynamicFieldListVariant, MarkdownEditorVariant, Size, StackVariant, StepsNavVariant, button, dynamic_field_list, markdown_editor, stack, steps_nav};
+use ely_nsh_base::{ButtonVariant, DynamicFieldListVariant, MarkdownEditorVariant, Size, StackVariant, StepsNavVariant, button, dynamic_field_list, markdown_editor, stack, steps_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PostmortemTemplate(props: PostmortemTemplateProps, cx: Scope<PostmortemTe
         copy::track();
         untracked(|| {
             let section = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     steps_nav().label(copy::PM_SECTIONS()).steps(split(copy::PM_STEPS())).descriptions(split(copy::PM_STEP_HINTS())).current(Prop::bind(move || section.get())).step(copy::PM_STEP()).done(copy::PM_DONE())

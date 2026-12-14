@@ -1,6 +1,6 @@
-//! 2572 RetrievalDebugger: why retrieval found what it found: the query, each chunk's score as a bar against the cut-off, a slider to move the cut-off, and the chunks kept and dropped. (compose 1f3dca38)
+//! 2572 RetrievalDebugger: why retrieval found what it found: the query, each chunk's score as a bar against the cut-off, a slider to move the cut-off, and the chunks kept and dropped. (compose 56501100)
 
-use ely_base::{BarChartVariant, NumberRange, Size, StackVariant, bar_chart, data_table, search_field, slider, stack};
+use ely_nsh_base::{BarChartVariant, NumberRange, Size, StackVariant, bar_chart, data_table, search_field, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn RetrievalDebugger(props: RetrievalDebuggerProps, cx: Scope<RetrievalDebug
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let cut = signal(props.threshold.get_untracked());
             effect(move || cut.set(props.threshold.get()));
             stack().variant(StackVariant::Column)

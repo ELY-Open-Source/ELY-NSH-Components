@@ -1,6 +1,6 @@
 //! 2520 SocialBenefits: the benefits a household can claim: the benefits side by side by amount, who qualifies and how to apply, the best fit marked, and a note on documents. (compose 13cd6e1b)
 
-use ely_base::{CalloutVariant, ComparisonVariant, StackVariant, callout, comparison, stack};
+use ely_nsh_base::{CalloutVariant, ComparisonVariant, StackVariant, callout, comparison, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
-//! 1083 MembersTable: the people in a workspace: a search and a role filter over a table of name, email, role and last activity, with a key to invite more. (compose 293114a8)
+//! 1083 MembersTable: the people in a workspace: a search and a role filter over a table of name, email, role and last activity, with a key to invite more. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, search_field, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, search_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,10 +55,10 @@ pub fn MembersTable(props: MembersTableProps, cx: Scope<MembersTableEvent>) -> i
         untracked(|| {
             let query = signal(String::new());
             let role = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || { let q = query.get().to_lowercase(); props.names.with(|n| n.iter().enumerate().filter(|(i, x)| (x.to_lowercase().contains(&q) || props.emails.with(|e| e.get(*i).is_some_and(|m| m.to_lowercase().contains(&q)))) && (role.get() == 0 || props.roles.with(|r| r.get(*i).copied()) == Some(role.get() - 1))).map(|(i, _)| i).collect::<Vec<_>>()) };
             let rows = move || keep().into_iter().map(|i| vec![props.names.with(|n| n[i].clone()), props.emails.with(|e| e.get(i).cloned().unwrap_or_default()),
-                SharedString::from(ely_base::copy::parts(copy::MB_ROLES()).into_iter().nth(props.roles.with(|r| r.get(i).copied().unwrap_or(2)) as usize + 1).unwrap_or_default()), props.active.with(|a| a.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>();
+                SharedString::from(ely_nsh_base::copy::parts(copy::MB_ROLES()).into_iter().nth(props.roles.with(|r| r.get(i).copied().unwrap_or(2)) as usize + 1).unwrap_or_default()), props.active.with(|a| a.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>();
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 2493 CaseFile: a case file: the case's fields by section in an inspector, and the attached documents to open. (compose 13cd6e1b)
 
-use ely_base::{FileListVariant, HeadingVariant, InspectorEvent, InspectorVariant, StackVariant, file_list, heading, inspector, stack};
+use ely_nsh_base::{FileListVariant, HeadingVariant, InspectorEvent, InspectorVariant, StackVariant, file_list, heading, inspector, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn CaseFile(props: CaseFileProps, cx: Scope<CaseFileEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.case).variant(HeadingVariant::Title)
@@ -69,7 +69,7 @@ pub fn CaseFile(props: CaseFileProps, cx: Scope<CaseFileEvent>) -> impl IntoElem
                         .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(CaseFileEvent::Edit(*i, v.to_string())) })
                 )
                 .child(
-                    file_list().label(copy::KF_FILES()).files(props.files).sizes(props.sizes).labels(ely_base::copy::parts_n(copy::KF_FILE_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Table)
+                    file_list().label(copy::KF_FILES()).files(props.files).sizes(props.sizes).labels(ely_nsh_base::copy::parts_n(copy::KF_FILE_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Table)
                         .on_open(move |i: &u32| cx.emit(CaseFileEvent::Open(*i)))
                 )
         })

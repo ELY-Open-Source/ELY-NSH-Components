@@ -1,6 +1,6 @@
 //! 2174 QuestFlowEditor: a quest's flow: its stages along a rail, the objectives of each with their reward edited in place, and keys to add a stage or test the quest. (compose d6285785)
 
-use ely_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, Size, StackVariant, TimelineVariant, button, editable_table, stack, timeline};
+use ely_nsh_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, Size, StackVariant, TimelineVariant, button, editable_table, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn QuestFlowEditor(props: QuestFlowEditorProps, cx: Scope<QuestFlowEditorEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     timeline().label(copy::QF_STAGES()).events(props.stages).details(props.notes).times(Prop::bind(move || props.stages.with(|s| (1..=s.len()).map(|n| SharedString::from(copy::QF_STAGE().replace("{n}", &n.to_string()))).collect::<Vec<_>>())))

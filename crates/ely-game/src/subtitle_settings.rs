@@ -1,6 +1,6 @@
 //! 2100 SubtitleSettings: subtitle settings: subtitles on or off, the text size, the backing's opacity, speaker names, and a live preview line. (compose d6285785)
 
-use ely_base::{NumberRange, StackVariant, SubtitleTrackVariant, checkbox_group, segmented_control, slider, stack, subtitle_track};
+use ely_nsh_base::{NumberRange, StackVariant, SubtitleTrackVariant, checkbox_group, segmented_control, slider, stack, subtitle_track};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SubtitleSettings(props: SubtitleSettingsProps, cx: Scope<SubtitleSettings
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     subtitle_track().label(copy::SU_PREVIEW()).off(copy::SU_OFF()).tracks(split(copy::SU_TRACKS())).value(1u32).times(vec![0.0]).at(0.0)

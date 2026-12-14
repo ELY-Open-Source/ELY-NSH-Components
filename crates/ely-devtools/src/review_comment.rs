@@ -1,6 +1,6 @@
-//! 1168 ReviewComment: a review thread pinned to code: the commented lines with the range marked, then the thread under them with reply and resolve. (compose e899d93e)
+//! 1168 ReviewComment: a review thread pinned to code: the commented lines with the range marked, then the thread under them with reply and resolve. (compose 849b3d11)
 
-use ely_base::{CodeBlockVariant, CommentThreadVariant, PanelVariant, code_block, comment_thread, panel};
+use ely_nsh_base::{CodeBlockVariant, CommentThreadVariant, PanelVariant, code_block, comment_thread, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn ReviewComment(props: ReviewCommentProps, cx: Scope<ReviewCommentEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let range = move || props.marked.with(|m| SharedString::from(copy::RC_LINES().replace("{from}", &m.iter().min().copied().unwrap_or(1).to_string()).replace("{to}", &m.iter().max().copied().unwrap_or(1).to_string())));
             panel().title(copy::RC_TITLE()).meta(Prop::bind(range)).variant(PanelVariant::Ruled)
                 .child(

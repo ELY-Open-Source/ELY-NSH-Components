@@ -1,6 +1,6 @@
-//! 1658 AudioSettings: the sound: faders for bass, mid and treble with the overall level, and a pad that moves the sound between left and right, front and back. (compose 4ee7e6ac)
+//! 1658 AudioSettings: the sound: faders for bass, mid and treble with the overall level, and a pad that moves the sound between left and right, front and back. (compose eaaaed5c)
 
-use ely_base::{FaderBankEvent, FaderBankVariant, StackVariant, XYPadEvent, fader_bank, stack, xy_pad};
+use ely_nsh_base::{FaderBankEvent, FaderBankVariant, StackVariant, XYPadEvent, fader_bank, stack, xy_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn AudioSettings(props: AudioSettingsProps, cx: Scope<AudioSettingsEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     fader_bank().label(copy::AU_TONE()).channels(split(copy::AU_BANDS())).labels(split(copy::AU_WORDS())).values(props.levels)

@@ -1,6 +1,6 @@
 //! 0348 FilterCurve: the readout shows cutoff and Q; the type keys report.
 
-use ely_base::filter_curve;
+use ely_nsh_base::filter_curve;
 use nsh_core::prelude::*;
 
 use crate::start;

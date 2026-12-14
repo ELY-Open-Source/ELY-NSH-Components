@@ -1,6 +1,6 @@
 //! 0078 ProgressRing: the readout clamps to 100.
 
-use ely_base::progress_ring;
+use ely_nsh_base::progress_ring;
 use nsh_core::prelude::*;
 
 use crate::start;

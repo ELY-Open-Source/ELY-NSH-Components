@@ -1,6 +1,6 @@
 //! 0828 HealthGoalCard: a health goal and how far along it is: a ring filling toward the target, today's figure against it, the streak of days kept, and a key to log progress. (compose 3d84b62d)
 
-use ely_base::{CardVariant, ProgressRingVariant, Size, StackVariant, card, number_display, progress_ring, stack};
+use ely_nsh_base::{CardVariant, ProgressRingVariant, Size, StackVariant, card, number_display, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 2144 SeasonPass: the season: its name and the time left, the pass level with experience toward the next, this week's challenges with their progress, and a key to get the premium pass. (compose d6285785)
 
-use ely_base::{ButtonVariant, CountdownVariant, ListVariant, PanelVariant, Size, button, countdown, list, panel, progress_bar};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, ListVariant, PanelVariant, Size, button, countdown, list, panel, progress_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn SeasonPass(props: SeasonPassProps, cx: Scope<SeasonPassEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.season).variant(PanelVariant::Ruled)
                 .meta(Prop::bind(move || SharedString::from(copy::SP_LEVEL().replace("{n}", &props.level.get().to_string()))))
                 .child(

@@ -1,6 +1,6 @@
-//! 1647 RecentDestinations: places driven to lately, each a row that slides to pin, share or delete it. (compose 4ee7e6ac)
+//! 1647 RecentDestinations: places driven to lately, each a row that slides to pin, share or delete it. (compose eaaaed5c)
 
-use ely_base::{ButtonVariant, HeadingVariant, Size, StackVariant, SwipeActionsVariant, button, heading, stack, swipe_actions};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, Size, StackVariant, SwipeActionsVariant, button, heading, stack, swipe_actions};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn RecentDestinations(props: RecentDestinationsProps, cx: Scope<RecentDestin
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

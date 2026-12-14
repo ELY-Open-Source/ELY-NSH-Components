@@ -1,6 +1,6 @@
 //! 0046 ToggleChip: a press latches it and screen readers hear it pressed; another press releases it.
 
-use ely_base::toggle_chip;
+use ely_nsh_base::toggle_chip;
 use nsh_core::prelude::*;
 
 use crate::start;

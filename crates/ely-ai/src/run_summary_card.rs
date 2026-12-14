@@ -1,6 +1,6 @@
-//! 2561 RunSummaryCard: a finished run: its title and outcome, the steps, tool calls, tokens, cost and time, a summary, and a key to open the full log. (compose 1f3dca38)
+//! 2561 RunSummaryCard: a finished run: its title and outcome, the steps, tool calls, tokens, cost and time, a summary, and a key to open the full log. (compose 56501100)
 
-use ely_base::{ButtonVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, TextVariant, button, heading, kpi_strip, stack, text};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, TextVariant, button, heading, kpi_strip, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn RunSummaryCard(props: RunSummaryCardProps, cx: Scope<RunSummaryCardEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.title).index(props.outcome).variant(HeadingVariant::Section)

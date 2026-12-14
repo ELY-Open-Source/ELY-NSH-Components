@@ -1,6 +1,6 @@
 //! 0955 BreakoutRooms: generated from compose; renders and answers its checks.
 
-use ely_education::{breakout_rooms};
+use ely_nsh_education::{breakout_rooms};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(breakout_rooms().rooms(vec!["Room A".into(), "Room B".into()]).students(vec!["Omar".into(), "Lina".into()]).lanes(vec![0, 1]).minutes(15.0).on_open(move |m: &f64| said.set(format!("open {m}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(breakout_rooms().rooms(vec!["Room A".into(), "Room B".into()]).students(vec!["Omar".into(), "Lina".into()]).lanes(vec![0, 1]).minutes(15.0).on_open(move |m: &f64| said.set(format!("open {m}").into()))))
 }

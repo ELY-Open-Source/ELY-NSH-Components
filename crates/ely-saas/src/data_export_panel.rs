@@ -1,6 +1,6 @@
-//! 1132 DataExportPanel: taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done. (compose 293114a8)
+//! 1132 DataExportPanel: taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, DatePickerVariant, Size, StackVariant, UploadProgressVariant, button, checkbox_group, date_picker, segmented_control, stack, upload_progress};
+use ely_nsh_base::{ButtonVariant, DatePickerVariant, Size, StackVariant, UploadProgressVariant, button, checkbox_group, date_picker, segmented_control, stack, upload_progress};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn DataExportPanel(props: DataExportPanelProps, cx: Scope<DataExportPanelEve
             let sets = signal(Vec::<String>::new());
             let format = signal(0u32);
             let span = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     checkbox_group().label(copy::DE_SETS()).items(props.sets).value(Prop::bind(move || sets.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).size(Size::Small).on_change(move |v: &Vec<String>| sets.set(v.clone()))
@@ -73,7 +73,7 @@ pub fn DataExportPanel(props: DataExportPanelProps, cx: Scope<DataExportPanelEve
                     button().label(copy::DE_EXPORT()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || sets.get().is_empty())).on_press(move || cx.emit(DataExportPanelEvent::Export(sets.get(), format.get(), span.get())))
                 )
                 .child(
-                    upload_progress().label(copy::DE_RUNS()).files(props.files).progress(props.progress).states(props.states).labels(ely_base::copy::parts_n(copy::DE_RUN_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    upload_progress().label(copy::DE_RUNS()).files(props.files).progress(props.progress).states(props.states).labels(ely_nsh_base::copy::parts_n(copy::DE_RUN_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .rates(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())])).etas(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())]))
                         .variant(Prop::bind(move || match props.variant.get() { DataExportPanelVariant::Stack => UploadProgressVariant::Stack, DataExportPanelVariant::Summary => UploadProgressVariant::Summary }))
                         .on_cancel(move |i: &u32| cx.emit(DataExportPanelEvent::Cancel(*i)))

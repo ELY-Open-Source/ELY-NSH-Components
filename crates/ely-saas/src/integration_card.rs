@@ -1,6 +1,6 @@
-//! 1126 IntegrationCard: one app to connect: its mark and name, what it does, what it may read and write, a lamp for whether it is connected, and a key to connect or one to disconnect after a confirm. (compose 293114a8)
+//! 1126 IntegrationCard: one app to connect: its mark and name, what it does, what it may read and write, a lamp for whether it is connected, and a key to connect or one to disconnect after a confirm. (compose 3f0af7ff)
 
-use ely_base::{AvatarVariant, ButtonVariant, CardVariant, LedIndicatorVariant, ListVariant, Size, StackVariant, avatar, button, card, inline_confirm, led_indicator, list, stack};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, CardVariant, LedIndicatorVariant, ListVariant, Size, StackVariant, avatar, button, card, inline_confirm, led_indicator, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

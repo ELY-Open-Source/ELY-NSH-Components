@@ -1,6 +1,6 @@
 //! 0275 ReactionBar: a press adds or takes back a reaction and the count follows.
 
-use ely_base::reaction_bar;
+use ely_nsh_base::reaction_bar;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -17,7 +17,7 @@ fn Probe() -> impl IntoElement {
                 .counts(vec![4, 2])
                 .mine(vec![1])
                 .labels(vec!["add".into(), "{emoji}, {n}".into(), "yours".into()])
-                .on_toggle(move |e: &ely_base::ReactionBarEvent| said.set(format!("{e:?}"))),
+                .on_toggle(move |e: &ely_nsh_base::ReactionBarEvent| said.set(format!("{e:?}"))),
         )
 }
 

@@ -1,6 +1,6 @@
-//! 1323 KeyZoneMap: key ranges for layered sounds: per layer its name and a two-thumb slider over the keys, with a keyboard below to try them. (compose b2360637)
+//! 1323 KeyZoneMap: key ranges for layered sounds: per layer its name and a two-thumb slider over the keys, with a keyboard below to try them. (compose 39f40aa2)
 
-use ely_base::{HeadingVariant, KeyboardVariant, NumberRange, Size, SliderVariant, StackVariant, heading, keyboard, slider, stack};
+use ely_nsh_base::{HeadingVariant, KeyboardVariant, NumberRange, Size, SliderVariant, StackVariant, heading, keyboard, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn KeyZoneMap(props: KeyZoneMapProps, cx: Scope<KeyZoneMapEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.layers.get().into_iter().enumerate().map(move |(i, l)| { let i = i as u32; let r = props.ranges.with(|r| vec![r.get(2 * i as usize).copied().unwrap_or(21.0), r.get(2 * i as usize + 1).copied().unwrap_or(108.0)]);
                 slider().label(l).format(copy::KZ_NOTE()).value(r).thumbs(split(copy::KZ_THUMBS())).range(NumberRange::new(21.0, 108.0, 1.0)).variant(SliderVariant::Range).size(Size::Small)
                     .on_change(move |v: &Vec<f64>| cx.emit(KeyZoneMapEvent::Change(i, v.first().copied().unwrap_or(21.0) as u32, v.get(1).copied().unwrap_or(108.0) as u32))) })).into_element());

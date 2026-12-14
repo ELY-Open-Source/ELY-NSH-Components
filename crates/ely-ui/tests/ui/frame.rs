@@ -1,6 +1,6 @@
 //! 0110 Frame: the tag shows on its edge, the content inside.
 
-use ely_base::{FrameVariant, frame};
+use ely_nsh_base::{FrameVariant, frame};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 1588 AutomationLog: what the automations did, line by line, filtered by level, following the newest. (compose 7fde77d6)
 
-use ely_base::{HeadingVariant, LogViewerVariant, StackVariant, heading, log_viewer, stack};
+use ely_nsh_base::{HeadingVariant, LogViewerVariant, StackVariant, heading, log_viewer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -32,7 +32,7 @@ pub fn AutomationLog(props: AutomationLogProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::AG_TITLE()).variant(HeadingVariant::Section)

@@ -1,6 +1,6 @@
 //! 2502 BodycamFootage: generated from compose; renders and answers its checks.
 
-use ely_gov::{bodycam_footage};
+use ely_nsh_gov::{bodycam_footage};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(bodycam_footage().clips(vec!["Stop on Elm Rd".into(), "Market call".into()]).lines(vec!["PC Zhao 09:14".into(), "PC Lin 11:02".into()]).on_mark(move |i: &u32| said.set(format!("mark {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(bodycam_footage().clips(vec!["Stop on Elm Rd".into(), "Market call".into()]).lines(vec!["PC Zhao 09:14".into(), "PC Lin 11:02".into()]).on_mark(move |i: &u32| said.set(format!("mark {i}").into())))))
 }

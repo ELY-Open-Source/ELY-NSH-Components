@@ -1,6 +1,6 @@
-//! 2579 OntologyBrowser: an ontology: the path to the class open, the classes as an outline with their instances and properties, to open one. (compose 1f3dca38)
+//! 2579 OntologyBrowser: an ontology: the path to the class open, the classes as an outline with their instances and properties, to open one. (compose 56501100)
 
-use ely_base::{BreadcrumbVariant, StackVariant, TreeTableVariant, breadcrumb, stack, tree_table};
+use ely_nsh_base::{BreadcrumbVariant, StackVariant, TreeTableVariant, breadcrumb, stack, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn OntologyBrowser(props: OntologyBrowserProps, cx: Scope<OntologyBrowserEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
             stack().variant(StackVariant::Column)
                 .child(

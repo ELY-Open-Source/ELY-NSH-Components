@@ -1,6 +1,6 @@
 //! 1537 WallPanelView: the wall tablet by the door: the clock, the home's readings, and the scene keys. (compose 7fde77d6)
 
-use ely_base::{ButtonGroupVariant, ClockDisplayVariant, KpiStripVariant, StackVariant, button_group, clock_display, kpi_strip, stack};
+use ely_nsh_base::{ButtonGroupVariant, ClockDisplayVariant, KpiStripVariant, StackVariant, button_group, clock_display, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn WallPanelView(props: WallPanelViewProps, cx: Scope<WallPanelViewEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     clock_display().label(copy::WP_CLOCK()).value(props.time).modes(split(copy::WP_MODES())).labels(split(copy::WP_CLOCK_WORDS())).connected(true)

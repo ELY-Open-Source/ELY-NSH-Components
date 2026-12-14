@@ -1,6 +1,6 @@
-//! 1199 LogSearch: searching logs: a search bar scoped to all services or one, the matches counted by level, and the matching lines with time, service, level and message. (compose e899d93e)
+//! 1199 LogSearch: searching logs: a search bar scoped to all services or one, the matches counted by level, and the matching lines with time, service, level and message. (compose 849b3d11)
 
-use ely_base::{BarChartVariant, DataTableVariant, SearchBarEvent, SearchBarVariant, Size, StackVariant, bar_chart, data_table, search_bar, stack};
+use ely_nsh_base::{BarChartVariant, DataTableVariant, SearchBarEvent, SearchBarVariant, Size, StackVariant, bar_chart, data_table, search_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,9 +54,9 @@ pub fn LogSearch(props: LogSearchProps, cx: Scope<LogSearchEvent>) -> impl IntoE
         untracked(|| {
             let scope = signal(0u32);
             let query = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.messages.with(|m| props.sources.with(|s| m.iter().enumerate().filter(|(i, x)| (scope.get() == 0 || s.get(*i).copied().unwrap_or(0) + 1 == scope.get()) && query.with(|q| q.is_empty() || x.to_lowercase().contains(&q.to_lowercase()))).map(|(i, _)| i).collect::<Vec<_>>()));
-            let level = |l: u32| SharedString::from(ely_base::copy::parts(copy::LS_LEVELS()).into_iter().nth(l.min(2) as usize).unwrap_or_default());
+            let level = |l: u32| SharedString::from(ely_nsh_base::copy::parts(copy::LS_LEVELS()).into_iter().nth(l.min(2) as usize).unwrap_or_default());
             let rows = move || props.times.with(|t| props.services.with(|sv| props.sources.with(|s| props.levels.with(|l| props.messages.with(|m| keep().into_iter().map(|i| vec![
                 t.get(i).cloned().unwrap_or_default(), sv.get(s.get(i).copied().unwrap_or(0) as usize).cloned().unwrap_or_default(), level(l.get(i).copied().unwrap_or(0)), m[i].clone()]).collect::<Vec<_>>())))));
             stack().variant(StackVariant::Column)

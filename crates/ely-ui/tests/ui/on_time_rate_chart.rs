@@ -1,6 +1,6 @@
 //! 0798 OnTimeRateChart: generated from compose; renders and answers its checks.
 
-use ely_logistics::{on_time_rate_chart};
+use ely_nsh_logistics::{on_time_rate_chart};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(on_time_rate_chart().weeks(vec!["W1".into(), "W2".into()]).carriers(vec!["NORDPOST".into()]).rates(vec![vec![94.0, 96.0]]).overall(95.0)))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(on_time_rate_chart().weeks(vec!["W1".into(), "W2".into()]).carriers(vec!["NORDPOST".into()]).rates(vec![vec![94.0, 96.0]]).overall(95.0)))
 }

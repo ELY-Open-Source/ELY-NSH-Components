@@ -1,6 +1,6 @@
 //! 2045 PayoutDashboard: what a creator is owed: the balance, how near it is to the payout floor, the past payouts in a ledger, and a withdraw key once the floor is met. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, DataTableVariant, NumberDisplayVariant, ProgressBarVariant, Size, StackVariant, button, data_table, number_display, progress_bar, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, NumberDisplayVariant, ProgressBarVariant, Size, StackVariant, button, data_table, number_display, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn PayoutDashboard(props: PayoutDashboardProps, cx: Scope<PayoutDashboardEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     number_display().label(copy::PO_BALANCE()).value(props.balance).decimals(2u32).unit(props.currency).variant(NumberDisplayVariant::Plain).size(Size::Large)

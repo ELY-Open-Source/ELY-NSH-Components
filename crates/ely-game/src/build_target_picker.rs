@@ -1,6 +1,6 @@
 //! 2181 BuildTargetPicker: building the game: the platforms to build for with what each needs, debug or release, and a build key that names how many targets it will make. (compose d6285785)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn BuildTargetPicker(props: BuildTargetPickerProps, cx: Scope<BuildTargetPic
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(props.targets.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<_>>());
             effect(move || picked.set(props.targets.get().into_iter().map(|s| s.to_string()).collect::<Vec<_>>()));
             let config = signal(props.config.get_untracked());

@@ -1,6 +1,6 @@
 //! 0866 ShiftHandoff: handing a patient over at shift change: the patient picked, situation, background, assessment and recommendation written in turn, and a key to hand off. (compose 3d84b62d)
 
-use ely_base::{FormVariant, StackVariant, TextAreaVariant, form, segmented_nav, stack, text_area};
+use ely_nsh_base::{FormVariant, StackVariant, TextAreaVariant, form, segmented_nav, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn ShiftHandoff(props: ShiftHandoffProps, cx: Scope<ShiftHandoffEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let who = signal(0u32);
             let notes = signal(vec![String::new(); 4]);
             let fields = dynamic(move || {

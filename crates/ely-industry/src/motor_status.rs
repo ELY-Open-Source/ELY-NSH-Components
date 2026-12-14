@@ -1,6 +1,6 @@
 //! 2190 MotorStatus: a motor's health at a glance: its state, the current drawn against the rating on a dial, and its temperature, speed and vibration. (compose 0b56c0d9)
 
-use ely_base::{AnalogGaugeVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, analog_gauge, heading, kpi_strip, stack, status_dot};
+use ely_nsh_base::{AnalogGaugeVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, analog_gauge, heading, kpi_strip, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn MotorStatus(props: MotorStatusProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

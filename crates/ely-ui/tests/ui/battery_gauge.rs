@@ -1,6 +1,6 @@
 //! 0327 BatteryGauge: low charge and charging are spoken with the readout.
 
-use ely_base::battery_gauge;
+use ely_nsh_base::battery_gauge;
 use nsh_core::prelude::*;
 
 use crate::start;

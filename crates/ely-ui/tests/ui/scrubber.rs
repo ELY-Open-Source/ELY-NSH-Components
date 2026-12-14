@@ -1,6 +1,6 @@
 //! 0242 Scrubber: the times frame the rail, the keys seek a second, the chapter under the playhead is named.
 
-use ely_base::{ScrubberVariant, scrubber};
+use ely_nsh_base::{ScrubberVariant, scrubber};
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

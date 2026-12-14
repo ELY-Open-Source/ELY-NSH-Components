@@ -1,6 +1,6 @@
 //! 2485 TrafficForecast: a traffic forecast: how far ahead to look, the counted and forecast volume by hour, and advice on the coming peak. (compose 13cd6e1b)
 
-use ely_base::{CalloutVariant, LineChartVariant, Size, StackVariant, callout, line_chart, segmented_control, stack};
+use ely_nsh_base::{CalloutVariant, LineChartVariant, Size, StackVariant, callout, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TrafficForecast(props: TrafficForecastProps, cx: Scope<TrafficForecastEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::TC_AHEAD()).items(split(copy::TC_HORIZONS())).value(props.horizon).size(Size::Small).on_change(move |i: &u32| cx.emit(TrafficForecastEvent::Horizon(*i)))

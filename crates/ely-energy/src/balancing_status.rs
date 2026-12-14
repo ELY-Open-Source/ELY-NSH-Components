@@ -1,6 +1,6 @@
 //! 2355 BalancingStatus: cell balancing: the spread between the highest and lowest cell, a switch for automatic balancing, a lamp while it runs, and the spread in each module. (compose df1b3680)
 
-use ely_base::{BarChartVariant, LedIndicatorVariant, MonoReadoutVariant, StackVariant, bar_chart, led_indicator, mono_readout, stack, switch};
+use ely_nsh_base::{BarChartVariant, LedIndicatorVariant, MonoReadoutVariant, StackVariant, bar_chart, led_indicator, mono_readout, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn BalancingStatus(props: BalancingStatusProps, cx: Scope<BalancingStatusEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

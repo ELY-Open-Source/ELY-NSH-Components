@@ -1,6 +1,6 @@
 //! 1805 MapCanvas: the map itself: a tile held at its ratio under crop marks, the centre's coordinates, and a stepper for the zoom level. (compose f117ead0)
 
-use ely_base::{AspectRatioVariant, CodeVariant, ImageVariant, NumberFieldVariant, NumberRange, Size, StackVariant, aspect_ratio, code, image, number_field, stack};
+use ely_nsh_base::{AspectRatioVariant, CodeVariant, ImageVariant, NumberFieldVariant, NumberRange, Size, StackVariant, aspect_ratio, code, image, number_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn MapCanvas(props: MapCanvasProps, cx: Scope<MapCanvasEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     aspect_ratio().ratio(1.5).label(copy::MC_LABEL())

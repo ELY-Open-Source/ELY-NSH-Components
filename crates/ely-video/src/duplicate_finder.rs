@@ -1,6 +1,6 @@
 //! 1437 DuplicateFinder: clips found twice: each group of copies in an outline with size and place, and keys to keep the newest or remove the rest. (compose dd463052)
 
-use ely_base::{Size, StackVariant, TextVariant, TreeTableVariant, button_group, stack, text, tree_table};
+use ely_nsh_base::{Size, StackVariant, TextVariant, TreeTableVariant, button_group, stack, text, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn DuplicateFinder(props: DuplicateFinderProps, cx: Scope<DuplicateFinderEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let groups = move || SharedString::from(copy::DF_COUNT().replace("{n}", &props.depths.with(|d| d.iter().filter(|x| **x == 0).count()).to_string()));
             stack().variant(StackVariant::Column)
                 .child(

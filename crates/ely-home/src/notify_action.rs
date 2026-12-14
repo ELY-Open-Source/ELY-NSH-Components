@@ -1,6 +1,6 @@
 //! 1586 NotifyAction: send a notice: to whom, by push, text or email, and the message. (compose 7fde77d6)
 
-use ely_base::{ChipSelectVariant, Size, StackVariant, chip_select, segmented_control, stack, text_area};
+use ely_nsh_base::{ChipSelectVariant, Size, StackVariant, chip_select, segmented_control, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn NotifyAction(props: NotifyActionProps, cx: Scope<NotifyActionEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     chip_select().label(copy::NA_WHO()).items(props.people).value(props.chosen)

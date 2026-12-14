@@ -1,6 +1,6 @@
 //! 1715 KeyShare: generated from compose; renders and answers its checks.
 
-use ely_car::{key_share};
+use ely_nsh_car::{key_share};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(key_share().variant(ely_car::KeyShareVariant::Inline))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(key_share().variant(ely_nsh_car::KeyShareVariant::Inline))))
 }
 
 #[test]
@@ -23,17 +23,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_car::copy::register();
-    ely_base::copy::set("car", copy_overrides()).unwrap();
+    ely_nsh_car::copy::register();
+    ely_nsh_base::copy::set("car", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(key_share().variant(ely_car::KeyShareVariant::Inline))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(key_share().variant(ely_nsh_car::KeyShareVariant::Inline))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_car::copy::register(); ely_base::copy::set("car", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_car::copy::register(); ely_nsh_base::copy::set("car", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(key_share().variant(ely_car::KeyShareVariant::Inline))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(key_share().variant(ely_nsh_car::KeyShareVariant::Inline))))
 }
 
 #[test]

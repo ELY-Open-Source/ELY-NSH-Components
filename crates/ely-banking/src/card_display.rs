@@ -1,6 +1,6 @@
-//! 0513 CardDisplay: a bank card drawn flat at card proportions: the bank's mark and network, the masked number in a window, holder and expiry. (compose 49b3b462)
+//! 0513 CardDisplay: a bank card drawn flat at card proportions: the bank's mark and network, the masked number in a window, holder and expiry. (compose 4b766c6f)
 
-use ely_base::{AspectRatioVariant, BadgeVariant, LogoVariant, MonoReadoutVariant, Size, StackVariant, TextVariant, aspect_ratio, badge, logo, mono_readout, stack, text};
+use ely_nsh_base::{AspectRatioVariant, BadgeVariant, LogoVariant, MonoReadoutVariant, Size, StackVariant, TextVariant, aspect_ratio, badge, logo, mono_readout, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

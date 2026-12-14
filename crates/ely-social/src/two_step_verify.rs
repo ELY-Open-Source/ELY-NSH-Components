@@ -1,6 +1,6 @@
 //! 1955 TwoStepVerify: turning on two-step sign-in: the method, the code to scan with its key written out, the six digits to confirm, then the backup codes. (compose 514165b9)
 
-use ely_base::{CodeBlockVariant, CodeVariant, FormWizardVariant, OtpInputVariant, QrCodeVariant, RadioGroupVariant, StackVariant, code, code_block, form_wizard, otp_input, qr_code, radio_group, stack};
+use ely_nsh_base::{CodeBlockVariant, CodeVariant, FormWizardVariant, OtpInputVariant, QrCodeVariant, RadioGroupVariant, StackVariant, code, code_block, form_wizard, otp_input, qr_code, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TwoStepVerify(props: TwoStepVerifyProps, cx: Scope<TwoStepVerifyEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let step = signal(0u32);
             let fields = dynamic(move || match step.get() {
               0 => radio_group().label(copy::TS_METHOD()).items(split(copy::TS_METHODS())).hints(split(copy::TS_METHOD_HINTS())).value(0u32).variant(RadioGroupVariant::Card).on_change(move |i: &u32| cx.emit(TwoStepVerifyEvent::Method(*i))).into_element(),

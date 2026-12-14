@@ -1,6 +1,6 @@
 //! 0175 Toolbar: a tool reports its index.
 
-use ely_base::{toolbar};
+use ely_nsh_base::{toolbar};
 use nsh_core::prelude::*;
 
 use crate::start;

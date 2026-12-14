@@ -1,6 +1,6 @@
 //! 0738 LabelPrintQueue: labels waiting to print as a table, the printer's lamp and name, a switch to pause the queue, and a picked job printed again. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, DataTableVariant, Size, StackVariant, StatusDotVariant, TextVariant, button, data_table, stack, status_dot, switch, text};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, Size, StackVariant, StatusDotVariant, TextVariant, button, data_table, stack, status_dot, switch, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn LabelPrintQueue(props: LabelPrintQueueProps, cx: Scope<LabelPrintQueueEve
         untracked(|| {
             let paused = signal(false);
             let picked = signal(None::<u32>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

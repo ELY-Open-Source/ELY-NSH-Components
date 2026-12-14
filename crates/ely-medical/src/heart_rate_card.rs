@@ -1,6 +1,6 @@
 //! 0912 HeartRateCard: heart rate from a wearable: the beats per minute now against resting with its recent trace, and the minutes spent in each heart rate zone today. (compose 3d84b62d)
 
-use ely_base::{BarChartVariant, StackVariant, StatCardVariant, bar_chart, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, StackVariant, StatCardVariant, bar_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn HeartRateCard(props: HeartRateCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::HR_NOW()).up(copy::HR_UP()).down(copy::HR_DOWN()).period(copy::HR_PERIOD())

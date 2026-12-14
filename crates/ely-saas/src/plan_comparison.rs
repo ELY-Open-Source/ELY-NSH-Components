@@ -1,6 +1,6 @@
-//! 1103 PlanComparison: every feature of every plan: features grouped under their areas in an outline table, a cell per plan, with views that narrow it to one area. (compose 293114a8)
+//! 1103 PlanComparison: every feature of every plan: features grouped under their areas in an outline table, a cell per plan, with views that narrow it to one area. (compose 3f0af7ff)
 
-use ely_base::{Size, StackVariant, TreeTableVariant, segmented_nav, stack, tree_table};
+use ely_nsh_base::{Size, StackVariant, TreeTableVariant, segmented_nav, stack, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;

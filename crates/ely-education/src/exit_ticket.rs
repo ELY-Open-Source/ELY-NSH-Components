@@ -1,6 +1,6 @@
-//! 0968 ExitTicket: a check at the end of a lesson: how well the learner understood on a scale, one thing they learned, one question they still have, and a key that hands it in. (compose 9e9aacf1)
+//! 0968 ExitTicket: a check at the end of a lesson: how well the learner understood on a scale, one thing they learned, one question they still have, and a key that hands it in. (compose 0ca0a536)
 
-use ely_base::{FormVariant, SurveyQuestionVariant, TextAreaVariant, form, survey_question, text_area};
+use ely_nsh_base::{FormVariant, SurveyQuestionVariant, TextAreaVariant, form, survey_question, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn ExitTicket(props: ExitTicketProps, cx: Scope<ExitTicketEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let level = signal(None::<u32>);
             let learned = signal(String::new());
             let asked = signal(String::new());

@@ -1,6 +1,6 @@
 //! 0221 Sparkline: shows the last value and the change since the first.
 
-use ely_base::{SparklineVariant, sparkline};
+use ely_nsh_base::{SparklineVariant, sparkline};
 use nsh_core::prelude::*;
 
 use crate::start;

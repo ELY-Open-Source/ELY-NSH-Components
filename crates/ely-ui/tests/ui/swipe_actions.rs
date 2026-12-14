@@ -1,6 +1,6 @@
 //! 0294 SwipeActions: a long drag left deletes a row; the deleted note brings it back.
 
-use ely_base::swipe_actions;
+use ely_nsh_base::swipe_actions;
 use nsh_core::prelude::*;
 use nsh_testing::DragOptions;
 

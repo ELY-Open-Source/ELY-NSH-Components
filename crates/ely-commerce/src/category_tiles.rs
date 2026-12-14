@@ -1,6 +1,6 @@
-//! 0615 CategoryTiles: the departments as a grid of captioned photo tiles under a heading; a tile opens its department. (compose 797630f8)
+//! 0615 CategoryTiles: the departments as a grid of captioned photo tiles under a heading; a tile opens its department. (compose bb3b4726)
 
-use ely_base::{HeadingVariant, ImageGalleryVariant, StackVariant, heading, image_gallery, stack};
+use ely_nsh_base::{HeadingVariant, ImageGalleryVariant, StackVariant, heading, image_gallery, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn CategoryTiles(props: CategoryTilesProps, cx: Scope<CategoryTilesEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::CT_TITLE()).variant(HeadingVariant::Section)

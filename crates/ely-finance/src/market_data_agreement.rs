@@ -1,6 +1,6 @@
-//! 0469 MarketDataAgreement: the exchange data agreement: professional status declared, the terms accepted with the required ones gating it. (compose 86876393)
+//! 0469 MarketDataAgreement: the exchange data agreement: professional status declared, the terms accepted with the required ones gating it. (compose b5d59089)
 
-use ely_base::{ConsentFormVariant, RadioGroupVariant, StackVariant, consent_form, radio_group, stack};
+use ely_nsh_base::{ConsentFormVariant, RadioGroupVariant, StackVariant, consent_form, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MarketDataAgreement(props: MarketDataAgreementProps, cx: Scope<MarketData
         copy::track();
         untracked(|| {
             let status = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::MD_STATUS()).items(split(copy::MD_STATUSES())).hints(split(copy::MD_STATUS_HINTS())).value(Prop::bind(move || status.get())).variant(RadioGroupVariant::List)

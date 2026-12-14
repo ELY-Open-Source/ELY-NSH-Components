@@ -1,6 +1,6 @@
 //! 1866 LinkPreviewCard: generated from compose; renders and answers its checks.
 
-use ely_social::{link_preview_card};
+use ely_nsh_social::{link_preview_card};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_social::copy::register();
-    ely_base::copy::set("social", copy_overrides()).unwrap();
+    ely_nsh_social::copy::register();
+    ely_nsh_base::copy::set("social", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(link_preview_card().url("example.com/a").title("A page").on_open(move || said.set("open".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_social::copy::register(); ely_base::copy::set("social", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_social::copy::register(); ely_nsh_base::copy::set("social", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(link_preview_card().url("example.com/a").title("A page").on_open(move || said.set("open".into())))))
 }

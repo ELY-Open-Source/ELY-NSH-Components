@@ -1,6 +1,6 @@
 //! 2056 MediaLibrary: the newsroom's pictures and clips: a search, a kind filter, the assets in a grid with captions, and a drop area to add more. (compose 91068e5b)
 
-use ely_base::{ChipSelectVariant, DropzoneVariant, ImageGalleryVariant, SearchFieldVariant, Size, StackVariant, chip_select, dropzone, image_gallery, search_field, stack};
+use ely_nsh_base::{ChipSelectVariant, DropzoneVariant, ImageGalleryVariant, SearchFieldVariant, Size, StackVariant, chip_select, dropzone, image_gallery, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn MediaLibrary(props: MediaLibraryProps, cx: Scope<MediaLibraryEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kinds = signal(Vec::<SharedString>::new());
             stack().variant(StackVariant::Column)
                 .child(

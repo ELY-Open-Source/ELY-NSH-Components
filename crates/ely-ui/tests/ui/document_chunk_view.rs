@@ -1,6 +1,6 @@
 //! 2570 DocumentChunkView: generated from compose; renders and answers its checks.
 
-use ely_ai::{document_chunk_view};
+use ely_nsh_ai::{document_chunk_view};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(document_chunk_view().document("Handbook.pdf").chunks(vec!["Leave starts".into(), "Refunds take 5 days".into()]).tokens(vec![120, 96]).query("refund").on_page(move |p: &u32| said.set(format!("page {p}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(document_chunk_view().document("Handbook.pdf").chunks(vec!["Leave starts".into(), "Refunds take 5 days".into()]).tokens(vec![120, 96]).query("refund").on_page(move |p: &u32| said.set(format!("page {p}").into())))))
 }

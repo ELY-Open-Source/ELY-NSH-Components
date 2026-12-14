@@ -1,6 +1,6 @@
-//! 0541 RefundRequestForm: asking for a refund: the items ticked, the reason, where the money goes back to as cards, and a note. (compose 49b3b462)
+//! 0541 RefundRequestForm: asking for a refund: the items ticked, the reason, where the money goes back to as cards, and a note. (compose 4b766c6f)
 
-use ely_base::{CheckboxGroupVariant, FormVariant, RadioGroupVariant, TextAreaVariant, checkbox_group, form, radio_group, text_area};
+use ely_nsh_base::{CheckboxGroupVariant, FormVariant, RadioGroupVariant, TextAreaVariant, checkbox_group, form, radio_group, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn RefundRequestForm(props: RefundRequestFormProps, cx: Scope<RefundRequestF
             let reason = signal(0u32);
             let destination = signal(0u32);
             let note = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::RR_TITLE()).submit(copy::RR_SEND())
                 .invalid(Prop::bind(move || ticked.with(Vec::is_empty))).message(Prop::bind(move || SharedString::from(if ticked.with(Vec::is_empty) { copy::RR_PICK() } else { SharedString::default() })))
                 .variant(Prop::bind(move || match props.variant.get() { RefundRequestFormVariant::Sheet => FormVariant::Sheet, RefundRequestFormVariant::Bare => FormVariant::Bare }))

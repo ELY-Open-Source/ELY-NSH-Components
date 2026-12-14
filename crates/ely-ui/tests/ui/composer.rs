@@ -1,6 +1,6 @@
 //! 0271 Composer: the send key sends the trimmed text and empties the field; past the limit it refuses.
 
-use ely_base::composer;
+use ely_nsh_base::composer;
 use nsh_core::prelude::*;
 
 use crate::start;

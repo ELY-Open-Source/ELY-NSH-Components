@@ -1,6 +1,6 @@
 //! 1587 AutomationFlow: an automation drawn as a flow: trigger, condition, delay and action blocks wired in a chain, with how many blocks and wires it has. (compose 7fde77d6)
 
-use ely_base::{CaptionVariant, HeadingVariant, NodeEditorEvent, NodeEditorVariant, StackVariant, caption, heading, node_editor, stack};
+use ely_nsh_base::{CaptionVariant, HeadingVariant, NodeEditorEvent, NodeEditorVariant, StackVariant, caption, heading, node_editor, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -37,7 +37,7 @@ pub fn AutomationFlow(props: AutomationFlowProps, cx: Scope<AutomationFlowEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shape = signal((4u32, 3u32));
             stack().variant(StackVariant::Column)
                 .child(

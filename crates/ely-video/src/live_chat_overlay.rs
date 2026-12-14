@@ -1,6 +1,6 @@
 //! 1488 LiveChatOverlay: the chat over the stream: the latest messages with their author, a chip for slow mode, and the box to write as the host. (compose dd463052)
 
-use ely_base::{ComposerVariant, MessageBubbleVariant, Size, StackVariant, ToggleChipVariant, composer, message_bubble, stack, toggle_chip};
+use ely_nsh_base::{ComposerVariant, MessageBubbleVariant, Size, StackVariant, ToggleChipVariant, composer, message_bubble, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn LiveChatOverlay(props: LiveChatOverlayProps, cx: Scope<LiveChatOverlayEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let lines = dynamic(move || { let n = props.messages.with(|m| m.len()); stack().variant(StackVariant::Column).children(props.messages.get().into_iter().enumerate().skip(n.saturating_sub(6)).map(move |(i, m)| message_bubble().text(m).author(props.authors.with(|a| a.get(i).cloned().unwrap_or_default())).variant(MessageBubbleVariant::Incoming).size(Size::Small).into_element()).collect::<Vec<_>>()) });
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 1824 ItineraryTimeline: the trip day by day: each day's plans under its date plate, today tagged, and a key to add a plan. (compose f117ead0)
 
-use ely_base::{AgendaViewVariant, ButtonVariant, StackVariant, agenda_view, button, stack};
+use ely_nsh_base::{AgendaViewVariant, ButtonVariant, StackVariant, agenda_view, button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn ItineraryTimeline(props: ItineraryTimelineProps, cx: Scope<ItineraryTimel
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     agenda_view().label(copy::IT_LABEL()).events(props.events).weekdays(split(copy::IT_WEEKDAYS())).months(split(copy::IT_MONTHS())).today(copy::IT_TODAY()).empty(copy::IT_EMPTY())

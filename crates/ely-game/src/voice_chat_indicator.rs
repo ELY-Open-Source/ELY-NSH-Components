@@ -1,6 +1,6 @@
 //! 2138 VoiceChatIndicator: voice chat: who is talking now, the player's own mic with a mute key, and the push-to-talk key. (compose d6285785)
 
-use ely_base::{IconButtonVariant, IconGlyph, Size, StackVariant, TypingIndicatorVariant, icon_button, kbd, label, stack, typing_indicator};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, Size, StackVariant, TypingIndicatorVariant, icon_button, kbd, label, stack, typing_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn VoiceChatIndicator(props: VoiceChatIndicatorProps, cx: Scope<VoiceChatInd
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let off = signal(props.muted.get_untracked());
             effect(move || off.set(props.muted.get()));
             stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 0339 ChordPad: a pad strikes its chord; the strum key toggles.
 
-use ely_base::chord_pad;
+use ely_nsh_base::chord_pad;
 use nsh_core::prelude::*;
 
 use crate::start;

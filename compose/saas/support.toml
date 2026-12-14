@@ -126,7 +126,7 @@ tree = '''
 panel().title(copy::FB_TITLE).variant(PanelVariant::Inset)
   pane
 '''
-probe = 'scroll().h(px(900.0)).child(feedback_widget().topics(vec!["Billing".into()]).on_send(move |e: &ely_saas::FeedbackWidgetEvent| { let ely_saas::FeedbackWidgetEvent::Send(s, _, _, _) = e; said.set(format!("score {s}").into()) }))'
+probe = 'scroll().h(px(900.0)).child(feedback_widget().topics(vec!["Billing".into()]).on_send(move |e: &ely_nsh_saas::FeedbackWidgetEvent| { let ely_nsh_saas::FeedbackWidgetEvent::Send(s, _, _, _) = e; said.set(format!("score {s}").into()) }))'
 checks = ["press label:/(^|[^0-9])4([^0-9]|$)/", "press text:@^FB_SEND", "shows text:said:score 4", "shows text:@^FB_THANKS"]
 demo = '''
 <FeedbackWidget topics={sample.feedback_topics} />
@@ -349,7 +349,7 @@ stack().variant(StackVariant::Column)
     segmented_control().label(copy::KB_STATE).items(split(copy::KB_STATES)).value(Prop::bind(move || state.get())).size(Size::Small).on_change(move |i: &u32| state.set(*i))
     button().label(copy::KB_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(KnowledgeBaseEditorEvent::Save(title.get().unwrap_or_else(|| props.title.get().to_string()), section.get(), text.get().unwrap_or_else(|| props.text.get().to_string()), all().iter().map(|s| s.to_string()).collect(), state.get())))
 '''
-probe = 'scroll().h(px(1400.0)).child(knowledge_base_editor().sections(vec!["Billing".into()]).title("Add a seat").text("Open billing").tags(vec!["seats".into()]).on_save(move |e: &ely_saas::KnowledgeBaseEditorEvent| { let ely_saas::KnowledgeBaseEditorEvent::Save(t, _, _, g, s) = e; said.set(format!("save {t} {} {s}", g.len()).into()) }))'
+probe = 'scroll().h(px(1400.0)).child(knowledge_base_editor().sections(vec!["Billing".into()]).title("Add a seat").text("Open billing").tags(vec!["seats".into()]).on_save(move |e: &ely_nsh_saas::KnowledgeBaseEditorEvent| { let ely_nsh_saas::KnowledgeBaseEditorEvent::Save(t, _, _, g, s) = e; said.set(format!("save {t} {} {s}", g.len()).into()) }))'
 checks = ["press text:@^KB_STATES#1", "press text:@^KB_SAVE", "shows text:said:save Add a seat 1 1"]
 demo = '''
 <KnowledgeBaseEditor sections={sample.kb_sections} title={sample.articles[0]} text={sample.kb_text} tags={sample.kb_tags} />

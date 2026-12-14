@@ -1,6 +1,6 @@
-//! 0575 AccountTypeChooser: choosing an account: the types on a segmented strip with their monthly fee, the chosen one's features listed, then continue. (compose 49b3b462)
+//! 0575 AccountTypeChooser: choosing an account: the types on a segmented strip with their monthly fee, the chosen one's features listed, then continue. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, SegmentedNavVariant, StackVariant, button, description_list, segmented_nav, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, SegmentedNavVariant, StackVariant, button, description_list, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn AccountTypeChooser(props: AccountTypeChooserProps, cx: Scope<AccountTypeC
         copy::track();
         untracked(|| {
             let current = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_nav().label(copy::AT_LABEL()).items(props.types).counts(props.fees).current(Prop::bind(move || current.get()))

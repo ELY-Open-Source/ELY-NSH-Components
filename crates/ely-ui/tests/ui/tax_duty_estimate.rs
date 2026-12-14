@@ -1,6 +1,6 @@
 //! 0645 TaxDutyEstimate: generated from compose; renders and answers its checks.
 
-use ely_commerce::{tax_duty_estimate};
+use ely_nsh_commerce::{tax_duty_estimate};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(tax_duty_estimate().countries(vec!["NORWAY".into()]).rates(vec![vec![0.1, 0.25, 5.0]]).goods(100.0).currency("USD")))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(tax_duty_estimate().countries(vec!["NORWAY".into()]).rates(vec![vec![0.1, 0.25, 5.0]]).goods(100.0).currency("USD")))
 }

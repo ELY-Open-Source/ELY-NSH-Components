@@ -1,6 +1,6 @@
-//! 0690 PriceRuleEditor: a price rule: which products it hits as a built query, the cut in percent, the dates it runs and a switch to turn it on; saved with a key. (compose 797630f8)
+//! 0690 PriceRuleEditor: a price rule: which products it hits as a built query, the cut in percent, the dates it runs and a switch to turn it on; saved with a key. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, DatePickerVariant, NumberFieldVariant, NumberRange, PanelVariant, button, date_picker, number_field, panel, query_builder, switch};
+use ely_nsh_base::{ButtonVariant, DatePickerVariant, NumberFieldVariant, NumberRange, PanelVariant, button, date_picker, number_field, panel, query_builder, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn PriceRuleEditor(props: PriceRuleEditorProps, cx: Scope<PriceRuleEditorEve
             let cut = signal(0.0f64);
             effect(move || cut.set(props.percent.get()));
             let on = signal(true);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::RU_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     query_builder().title(copy::RU_WHEN()).fields(props.fields).operators(split(copy::RU_OPERATORS())).placeholder(copy::RU_VALUE()).combinators(split(copy::RU_JOINS()))

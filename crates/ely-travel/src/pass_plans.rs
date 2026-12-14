@@ -1,6 +1,6 @@
 //! 1783 PassPlans: ride passes side by side: each plan's price, rides and minutes in rows, the best value tagged, and the plan picked. (compose f117ead0)
 
-use ely_base::{CaptionVariant, ComparisonVariant, HeadingVariant, StackVariant, caption, comparison, heading, stack};
+use ely_nsh_base::{CaptionVariant, ComparisonVariant, HeadingVariant, StackVariant, caption, comparison, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PassPlans(props: PassPlansProps, cx: Scope<PassPlansEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::PP_TITLE()).variant(HeadingVariant::Section)

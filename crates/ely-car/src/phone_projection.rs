@@ -1,6 +1,6 @@
-//! 1656 PhoneProjection: the way into phone mirroring: whether a phone is linked, the phones the car knows, and a key to connect. (compose 4ee7e6ac)
+//! 1656 PhoneProjection: the way into phone mirroring: whether a phone is linked, the phones the car knows, and a key to connect. (compose eaaaed5c)
 
-use ely_base::{LoadingButtonVariant, PanelVariant, RadioGroupVariant, Size, StatusDotVariant, loading_button, panel, radio_group, status_dot};
+use ely_nsh_base::{LoadingButtonVariant, PanelVariant, RadioGroupVariant, Size, StatusDotVariant, loading_button, panel, radio_group, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;

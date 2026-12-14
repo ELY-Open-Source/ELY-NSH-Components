@@ -1,6 +1,6 @@
-//! 1364 TransientShaper: a transient shaper: the hit's wave, knobs to push or soften its attack and its tail, and the change in words. (compose b2360637)
+//! 1364 TransientShaper: a transient shaper: the hit's wave, knobs to push or soften its attack and its tail, and the change in words. (compose 39f40aa2)
 
-use ely_base::{Size, StackVariant, TextVariant, WaveformVariant, knob, stack, text, waveform};
+use ely_nsh_base::{Size, StackVariant, TextVariant, WaveformVariant, knob, stack, text, waveform};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TransientShaper(props: TransientShaperProps, cx: Scope<TransientShaperEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shape = signal((props.attack.get_untracked(), props.sustain.get_untracked()));
             let words = move || { let (a, s) = shape.get(); SharedString::from(copy::TX_SUMMARY().replace("{attack}", &format!("{a:+.0}")).replace("{sustain}", &format!("{s:+.0}"))) };
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
 //! 0075 StatusDot: screen readers hear the state word.
 
-use ely_base::{StatusDotVariant, status_dot};
+use ely_nsh_base::{StatusDotVariant, status_dot};
 use std::time::SystemTime;
 
 use nsh_core::{prelude::*, time::Clock};

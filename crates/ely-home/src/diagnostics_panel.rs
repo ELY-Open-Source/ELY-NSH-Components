@@ -1,6 +1,6 @@
 //! 1612 DiagnosticsPanel: a device's diagnostics: keys to ping it or export a report, and the last report as folding JSON. (compose 7fde77d6)
 
-use ely_base::{ButtonGroupVariant, JsonViewerVariant, Size, StackVariant, button_group, json_viewer, stack};
+use ely_nsh_base::{ButtonGroupVariant, JsonViewerVariant, Size, StackVariant, button_group, json_viewer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn DiagnosticsPanel(props: DiagnosticsPanelProps, cx: Scope<DiagnosticsPanel
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     button_group().label(copy::DX_LABEL()).items(split(copy::DX_TOOLS())).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |i: &u32| cx.emit(DiagnosticsPanelEvent::Act(*i)))

@@ -1,6 +1,6 @@
-//! 1252 TerraformPlanDiff: a Terraform plan before apply: counts to add, change and destroy, a warning when anything is destroyed, the changed resources, the chosen one's diff, and a key held to apply. (compose e899d93e)
+//! 1252 TerraformPlanDiff: a Terraform plan before apply: counts to add, change and destroy, a warning when anything is destroyed, the changed resources, the chosen one's diff, and a key held to apply. (compose 849b3d11)
 
-use ely_base::{CalloutVariant, DiffViewerVariant, HoldButtonVariant, KpiStripVariant, ListVariant, Size, StackVariant, callout, diff_viewer, hold_button, kpi_strip, list, stack};
+use ely_nsh_base::{CalloutVariant, DiffViewerVariant, HoldButtonVariant, KpiStripVariant, ListVariant, Size, StackVariant, callout, diff_viewer, hold_button, kpi_strip, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,9 +46,9 @@ pub fn TerraformPlanDiff(props: TerraformPlanDiffProps, cx: Scope<TerraformPlanD
         copy::track();
         untracked(|| {
             let at = signal(0usize);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let count = move |mark: char| props.resources.with(|r| r.iter().filter(|x| x.starts_with(mark)).count());
-            let word = |s: SharedString, b: bool| ely_base::copy::part(s, b as usize);
+            let word = |s: SharedString, b: bool| ely_nsh_base::copy::part(s, b as usize);
             let side = move |v: &Vec<Vec<SharedString>>| v.get(at.get()).cloned().unwrap_or_default();
             stack().variant(StackVariant::Column)
                 .child(

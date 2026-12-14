@@ -1,6 +1,6 @@
 //! 0276 PresenceAvatars: the count opens the rest; a press picks a person.
 
-use ely_base::presence_avatars;
+use ely_nsh_base::presence_avatars;
 use nsh_core::prelude::*;
 
 use crate::start;

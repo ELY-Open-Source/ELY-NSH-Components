@@ -1,6 +1,6 @@
-//! 1115 PromoCodeRedeem: redeeming a promo code: the code typed and applied, why it failed if it did, and the code in force as a tag that can be removed. (compose 293114a8)
+//! 1115 PromoCodeRedeem: redeeming a promo code: the code typed and applied, why it failed if it did, and the code in force as a tag that can be removed. (compose 3f0af7ff)
 
-use ely_base::{AlertVariant, LoadingButtonVariant, Size, StackVariant, TagVariant, alert, input_affix, loading_button, stack, tag};
+use ely_nsh_base::{AlertVariant, LoadingButtonVariant, Size, StackVariant, TagVariant, alert, input_affix, loading_button, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;

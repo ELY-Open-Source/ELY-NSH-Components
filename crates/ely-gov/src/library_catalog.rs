@@ -1,6 +1,6 @@
 //! 2514 LibraryCatalog: the library catalogue: a field to search it, the matching books with their authors, the chosen book's details, and a reserve key while copies exist. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, SearchFieldVariant, StackVariant, button, description_list, list, search_field, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, SearchFieldVariant, StackVariant, button, description_list, list, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn LibraryCatalog(props: LibraryCatalogProps, cx: Scope<LibraryCatalogEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(SharedString::default());
             let at = signal(0usize);
             let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();

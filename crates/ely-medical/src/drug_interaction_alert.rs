@@ -1,6 +1,6 @@
 //! 0900 DrugInteractionAlert: two medicines that interact: the warning at its severity, how they interact, what it does and how to manage it, a reason picked to go ahead anyway, and keys to change the order or override. (compose 3d84b62d)
 
-use ely_base::{AlertVariant, ButtonGroupVariant, DescriptionListVariant, RadioGroupVariant, StackVariant, alert, button_group, description_list, radio_group, stack};
+use ely_nsh_base::{AlertVariant, ButtonGroupVariant, DescriptionListVariant, RadioGroupVariant, StackVariant, alert, button_group, description_list, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn DrugInteractionAlert(props: DrugInteractionAlertProps, cx: Scope<DrugInte
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let reason = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

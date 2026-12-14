@@ -1,6 +1,6 @@
-//! The writer's copy for compose/gov/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/gov/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "gov",
     AB_AREAS => "Target districts",
     AB_ASK => "Broadcast this emergency alert to selected districts now?",

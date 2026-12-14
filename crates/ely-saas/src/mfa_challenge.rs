@@ -1,6 +1,6 @@
-//! 1052 MfaChallenge: the second step of signing in: the method picked, its code typed into cells, a timer before another code can be sent, and a tick to trust this device. (compose 293114a8)
+//! 1052 MfaChallenge: the second step of signing in: the method picked, its code typed into cells, a timer before another code can be sent, and a tick to trust this device. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, OtpInputVariant, Size, StackVariant, button, checkbox, countdown, heading, otp_input, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, HeadingVariant, OtpInputVariant, Size, StackVariant, button, checkbox, countdown, heading, otp_input, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn MfaChallenge(props: MfaChallengeProps, cx: Scope<MfaChallengeEvent>) -> i
         untracked(|| {
             let method = signal(0u32);
             let trust = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let recovery = move || props.methods.with(|m| m.len() > 1 && method.get() as usize == m.len() - 1);
             stack().variant(StackVariant::Center)
                 .child(

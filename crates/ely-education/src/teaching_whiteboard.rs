@@ -1,6 +1,6 @@
-//! 0951 TeachingWhiteboard: the shared board: who is drawing on it, the board pages as dots, the canvas with its tools and a pinned prompt, and keys to add a page, save it or hand it out. (compose 9e9aacf1)
+//! 0951 TeachingWhiteboard: the shared board: who is drawing on it, the board pages as dots, the canvas with its tools and a pinned prompt, and keys to add a page, save it or hand it out. (compose 0ca0a536)
 
-use ely_base::{AvatarGroupVariant, PageDotsVariant, Size, StackVariant, WhiteboardCanvasVariant, avatar_group, button_group, page_dots, stack, whiteboard_canvas};
+use ely_nsh_base::{AvatarGroupVariant, PageDotsVariant, Size, StackVariant, WhiteboardCanvasVariant, avatar_group, button_group, page_dots, stack, whiteboard_canvas};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TeachingWhiteboard(props: TeachingWhiteboardProps, cx: Scope<TeachingWhit
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let page = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
-//! 0689 InventoryTable: stock by product as a ledger sheet that edits in place, a switch narrowing it to the lines at or under their reorder point. (compose 797630f8)
+//! 0689 InventoryTable: stock by product as a ledger sheet that edits in place, a switch narrowing it to the lines at or under their reorder point. (compose bb3b4726)
 
-use ely_base::{SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, spreadsheet_grid, stack, switch};
+use ely_nsh_base::{SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, spreadsheet_grid, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn InventoryTable(props: InventoryTableProps, cx: Scope<InventoryTableEvent>
         copy::track();
         untracked(|| {
             let low = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let num = |c: Option<&SharedString>| c.and_then(|s| s.parse::<f64>().ok()).unwrap_or_default();
             let shown = move || props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| !low.get() || num(row.get(2)) <= num(row.get(3))).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

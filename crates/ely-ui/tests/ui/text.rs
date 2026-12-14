@@ -1,6 +1,6 @@
 //! 0059 Text: shows its words in each variant.
 
-use ely_base::{TextVariant, text};
+use ely_nsh_base::{TextVariant, text};
 use nsh_core::prelude::*;
 
 use crate::start;

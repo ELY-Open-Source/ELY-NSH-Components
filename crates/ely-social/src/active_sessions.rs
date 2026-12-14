@@ -1,6 +1,6 @@
 //! 1956 ActiveSessions: where you are signed in: each device with its place and last use, this one stamped, a sign-out key for each and a held key that signs out all the others. (compose 514165b9)
 
-use ely_base::{BadgeVariant, ButtonVariant, CaptionVariant, DataTableVariant, HoldButtonVariant, Size, StackVariant, badge, button, caption, data_table, hold_button, stack};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, CaptionVariant, DataTableVariant, HoldButtonVariant, Size, StackVariant, badge, button, caption, data_table, hold_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ActiveSessions(props: ActiveSessionsProps, cx: Scope<ActiveSessionsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let chosen = signal(None::<u32>);
             let act = dynamic(move || match chosen.get() {
               Some(i) if i != props.current.get() => button().label(SharedString::from(copy::AX_OUT().replace("{device}", &props.devices.with(|d| d.get(i as usize).cloned().unwrap_or_default())))).variant(ButtonVariant::Outline).size(Size::Small)

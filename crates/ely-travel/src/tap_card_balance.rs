@@ -1,6 +1,6 @@
 //! 1758 TapCardBalance: the travel card's balance: the money left, a lamp when it runs low, keys to top up set amounts, and a switch to top up by itself. (compose f117ead0)
 
-use ely_base::{ButtonGroupVariant, LedIndicatorVariant, NumberDisplayVariant, PanelVariant, Size, StackVariant, SwitchVariant, button_group, led_indicator, number_display, panel, stack, switch};
+use ely_nsh_base::{ButtonGroupVariant, LedIndicatorVariant, NumberDisplayVariant, PanelVariant, Size, StackVariant, SwitchVariant, button_group, led_indicator, number_display, panel, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn TapCardBalance(props: TapCardBalanceProps, cx: Scope<TapCardBalanceEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::TB_TITLE()).meta(props.card).variant(PanelVariant::Inset)
                 .child(
                     stack().variant(StackVariant::Row)

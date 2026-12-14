@@ -1,6 +1,6 @@
-//! 0557 RepaymentSchedule: every payment of a loan as an outline: each year's totals, opened to its months with principal, interest and the balance left. (compose 49b3b462)
+//! 0557 RepaymentSchedule: every payment of a loan as an outline: each year's totals, opened to its months with principal, interest and the balance left. (compose 4b766c6f)
 
-use ely_base::{PanelVariant, TreeTableVariant, number_display, panel, tree_table};
+use ely_nsh_base::{PanelVariant, TreeTableVariant, number_display, panel, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn RepaymentSchedule(props: RepaymentScheduleProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let plan = move || {
                 let (p, n, r) = (props.principal.get(), props.months.get().max(1), props.rate.get() / 1200.0);
                 let pay = if r > 0.0 { p * r / (1.0 - (1.0 + r).powf(-(n as f64))) } else { p / n as f64 };

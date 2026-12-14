@@ -1,6 +1,6 @@
 //! 0112 Pagination: Next and a page cell report the page, Previous stops at the first; screen readers hear each cell by its label.
 
-use ely_base::pagination;
+use ely_nsh_base::pagination;
 use nsh_core::prelude::*;
 
 use crate::start;

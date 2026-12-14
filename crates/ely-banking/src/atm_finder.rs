@@ -1,6 +1,6 @@
-//! 0586 AtmFinder: cash machines around you plotted by bearing and distance, narrowed to fee-free or deposit-taking, the nearest listed. (compose 49b3b462)
+//! 0586 AtmFinder: cash machines around you plotted by bearing and distance, narrowed to fee-free or deposit-taking, the nearest listed. (compose 4b766c6f)
 
-use ely_base::{ListVariant, ScatterChartVariant, Size, StackVariant, ToggleChipVariant, list, scatter_chart, stack, toggle_chip};
+use ely_nsh_base::{ListVariant, ScatterChartVariant, Size, StackVariant, ToggleChipVariant, list, scatter_chart, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;

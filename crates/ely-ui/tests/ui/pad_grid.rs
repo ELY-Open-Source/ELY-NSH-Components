@@ -1,6 +1,6 @@
 //! 0314 PadGrid: a bank key switches banks; pads report across banks.
 
-use ely_base::pad_grid;
+use ely_nsh_base::pad_grid;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -17,8 +17,8 @@ fn Probe() -> impl IntoElement {
                 .banks(vec!["bank a".into(), "bank b".into()])
                 .labels(vec!["{name}, {bank}".into(), "vel {value}".into()])
                 .on_bank(move |i: &u32| said.set(format!("bank {i}")))
-                .on_hit(move |e: &ely_base::PadGridEvent| {
-                    if let ely_base::PadGridEvent::Hit(p, _) = e {
+                .on_hit(move |e: &ely_nsh_base::PadGridEvent| {
+                    if let ely_nsh_base::PadGridEvent::Hit(p, _) = e {
                         said.set(format!("hit {p}"));
                     }
                 }),

@@ -1,6 +1,6 @@
 //! 2027 CollabInvite: asking others to work on a video: who is on it already with their role, and an invite key opening addresses, a role for them and send. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, InviteDialogEvent, InviteDialogVariant, Size, StackVariant, button, description_list, invite_dialog, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, InviteDialogEvent, InviteDialogVariant, Size, StackVariant, button, description_list, invite_dialog, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn CollabInvite(props: CollabInviteProps, cx: Scope<CollabInviteEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let open = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

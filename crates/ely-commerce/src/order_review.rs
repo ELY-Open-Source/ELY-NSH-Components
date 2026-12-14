@@ -1,6 +1,6 @@
-//! 0638 OrderReview: the last look before paying: the lines as a table, where it ships and how it is paid each with an edit link, the total and a place-order key. (compose 797630f8)
+//! 0638 OrderReview: the last look before paying: the lines as a table, where it ships and how it is paid each with an edit link, the total and a place-order key. (compose bb3b4726)
 
-use ely_base::{CardVariant, DataTableVariant, LoadingButtonVariant, Size, StackVariant, card, data_table, loading_button, number_display, stack};
+use ely_nsh_base::{CardVariant, DataTableVariant, LoadingButtonVariant, Size, StackVariant, card, data_table, loading_button, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn OrderReview(props: OrderReviewProps, cx: Scope<OrderReviewEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     data_table().label(copy::OR_ITEMS()).columns(split(copy::OR_COLUMNS())).rows(props.rows).empty(copy::OR_EMPTY()).size(Size::Small)

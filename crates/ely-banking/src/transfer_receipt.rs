@@ -1,6 +1,6 @@
-//! 0498 TransferReceipt: the receipt once money has left: a stamped card with the amount, the reference as a barcode, its terms, shared or closed. (compose 49b3b462)
+//! 0498 TransferReceipt: the receipt once money has left: a stamped card with the amount, the reference as a barcode, its terms, shared or closed. (compose 4b766c6f)
 
-use ely_base::{BarcodeVariant, ButtonVariant, CardVariant, DescriptionListVariant, barcode, button, card, description_list};
+use ely_nsh_base::{BarcodeVariant, ButtonVariant, CardVariant, DescriptionListVariant, barcode, button, card, description_list};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn TransferReceipt(props: TransferReceiptProps, cx: Scope<TransferReceiptEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(copy::RC_TITLE()).body(props.amount).meta(copy::RC_STAMP()).action(copy::RC_DONE())
                 .variant(Prop::bind(move || match props.variant.get() { TransferReceiptVariant::Outline => CardVariant::Outline, TransferReceiptVariant::Ink => CardVariant::Ink }))
                 .on_action(move || cx.emit(TransferReceiptEvent::Done))

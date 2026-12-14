@@ -1,6 +1,6 @@
 //! 0043 Switch: a press flips it; the state word follows and screen readers hear it checked.
 
-use ely_base::switch;
+use ely_nsh_base::switch;
 use nsh_core::prelude::*;
 
 use crate::start;

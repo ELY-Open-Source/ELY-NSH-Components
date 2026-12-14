@@ -1,6 +1,6 @@
 //! 1143 FeedbackWidget: generated from compose; renders and answers its checks.
 
-use ely_saas::{feedback_widget};
+use ely_nsh_saas::{feedback_widget};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feedback_widget().topics(vec!["Billing".into()]).on_send(move |e: &ely_saas::FeedbackWidgetEvent| { let ely_saas::FeedbackWidgetEvent::Send(s, _, _, _) = e; said.set(format!("score {s}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feedback_widget().topics(vec!["Billing".into()]).on_send(move |e: &ely_nsh_saas::FeedbackWidgetEvent| { let ely_nsh_saas::FeedbackWidgetEvent::Send(s, _, _, _) = e; said.set(format!("score {s}").into()) }))))
 }
 
 #[test]
@@ -28,17 +28,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feedback_widget().topics(vec!["Billing".into()]).on_send(move |e: &ely_saas::FeedbackWidgetEvent| { let ely_saas::FeedbackWidgetEvent::Send(s, _, _, _) = e; said.set(format!("score {s}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feedback_widget().topics(vec!["Billing".into()]).on_send(move |e: &ely_nsh_saas::FeedbackWidgetEvent| { let ely_nsh_saas::FeedbackWidgetEvent::Send(s, _, _, _) = e; said.set(format!("score {s}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feedback_widget().topics(vec!["Billing".into()]).on_send(move |e: &ely_saas::FeedbackWidgetEvent| { let ely_saas::FeedbackWidgetEvent::Send(s, _, _, _) = e; said.set(format!("score {s}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feedback_widget().topics(vec!["Billing".into()]).on_send(move |e: &ely_nsh_saas::FeedbackWidgetEvent| { let ely_nsh_saas::FeedbackWidgetEvent::Send(s, _, _, _) = e; said.set(format!("score {s}").into()) }))))
 }
 
 #[test]

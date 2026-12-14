@@ -1,6 +1,6 @@
-//! 0960 ReactionsBar: quick feedback during a lesson: emoji reactions with their counts, the learner's own lit, and a pace switch to tell the teacher it is too slow, right or too fast. (compose 9e9aacf1)
+//! 0960 ReactionsBar: quick feedback during a lesson: emoji reactions with their counts, the learner's own lit, and a pace switch to tell the teacher it is too slow, right or too fast. (compose 0ca0a536)
 
-use ely_base::{ReactionBarEvent, ReactionBarVariant, Size, StackVariant, reaction_bar, segmented_control, stack};
+use ely_nsh_base::{ReactionBarEvent, ReactionBarVariant, Size, StackVariant, reaction_bar, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ReactionsBar(props: ReactionsBarProps, cx: Scope<ReactionsBarEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pace = signal(1u32);
             effect(move || pace.set(props.pace.get()));
             stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 2417 EligibilityChecker: a quick self-check: yes-or-no questions one at a time, then whether the person qualifies and a key to start over. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, CalloutVariant, PanelVariant, StackVariant, SurveyQuestionVariant, button, callout, panel, stack, survey_question};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, PanelVariant, StackVariant, SurveyQuestionVariant, button, callout, panel, stack, survey_question};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn EligibilityChecker(props: EligibilityCheckerProps, cx: Scope<EligibilityC
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let answers = signal(Vec::<u32>::new());
             let passed = move || answers.with(|a| props.needed.with(|n| a.iter().zip(n.iter()).all(|(x, y)| x == y)));
             let page = dynamic(move || {

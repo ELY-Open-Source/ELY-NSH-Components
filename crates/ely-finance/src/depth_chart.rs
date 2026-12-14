@@ -1,6 +1,6 @@
-//! 0366 DepthChart: cumulative bid and ask depth as two areas meeting at the mid price, the mid on a readout. (compose 86876393)
+//! 0366 DepthChart: cumulative bid and ask depth as two areas meeting at the mid price, the mid on a readout. (compose b5d59089)
 
-use ely_base::{LineChartVariant, PanelVariant, Size, line_chart, mono_readout, panel};
+use ely_nsh_base::{LineChartVariant, PanelVariant, Size, line_chart, mono_readout, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;

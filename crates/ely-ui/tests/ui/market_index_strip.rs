@@ -1,6 +1,6 @@
 //! 0364 MarketIndexStrip: generated from compose; renders and answers its checks.
 
-use ely_finance::{market_index_strip};
+use ely_nsh_finance::{market_index_strip};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,8 +28,8 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(market_index_strip().regions(vec![vec!["SPX|5,321.4|+0.6%".into()], vec!["DAX|18,402.1|-0.2%".into()]])
     .on_region(move |i: &u32| said.set(format!("region {i}").into()))))
@@ -37,7 +37,7 @@ fn PreCopyProbe() -> impl IntoElement {
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(market_index_strip().regions(vec![vec!["SPX|5,321.4|+0.6%".into()], vec!["DAX|18,402.1|-0.2%".into()]])
     .on_region(move |i: &u32| said.set(format!("region {i}").into()))))

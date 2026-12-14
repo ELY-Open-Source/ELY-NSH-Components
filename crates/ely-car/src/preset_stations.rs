@@ -1,6 +1,6 @@
-//! 1655 PresetStations: saved stations on sixteen pads under bank keys, a press tunes to it. (compose 4ee7e6ac)
+//! 1655 PresetStations: saved stations on sixteen pads under bank keys, a press tunes to it. (compose eaaaed5c)
 
-use ely_base::{PadGridEvent, PadGridVariant, pad_grid};
+use ely_nsh_base::{PadGridEvent, PadGridVariant, pad_grid};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn PresetStations(props: PresetStationsProps, cx: Scope<PresetStationsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             pad_grid().label(copy::PS_LABEL()).pads(props.stations).banks(split(copy::PS_BANKS())).labels(split(copy::PS_WORDS()))
                 .variant(Prop::bind(move || match props.variant.get() { PresetStationsVariant::Rubber => PadGridVariant::Rubber, PresetStationsVariant::Ink => PadGridVariant::Ink }))
                 .on_hit(move |e: &PadGridEvent| { if let PadGridEvent::Hit(p, b) = e { cx.emit(PresetStationsEvent::Tune(*p, *b)) } })

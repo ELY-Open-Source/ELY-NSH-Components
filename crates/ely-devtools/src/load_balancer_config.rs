@@ -1,6 +1,6 @@
-//! 1245 LoadBalancerConfig: a load balancer's setup: the balancing method as cards, the backend targets as slots to add, move and remove, the health check path and interval, and a save key. (compose e899d93e)
+//! 1245 LoadBalancerConfig: a load balancer's setup: the balancing method as cards, the backend targets as slots to add, move and remove, the health check path and interval, and a save key. (compose 849b3d11)
 
-use ely_base::{DynamicFieldListVariant, FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, Size, dynamic_field_list, form, number_field, radio_group, text_field};
+use ely_nsh_base::{DynamicFieldListVariant, FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, Size, dynamic_field_list, form, number_field, radio_group, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -60,7 +60,7 @@ pub fn LoadBalancerConfig(props: LoadBalancerConfigProps, cx: Scope<LoadBalancer
             effect(move || path.set(props.path.get().to_string()));
             let every = signal(props.interval.get_untracked());
             effect(move || every.set(props.interval.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::LB_TITLE()).submit(copy::LB_SAVE()).reset("").message("").invalid(false).loading(props.loading)
                 .variant(Prop::bind(move || match props.variant.get() { LoadBalancerConfigVariant::Sheet => FormVariant::Sheet, LoadBalancerConfigVariant::Bare => FormVariant::Bare }))
                 .on_submit(move || cx.emit(LoadBalancerConfigEvent::Save(method.get(), targets.get(), path.get(), every.get() as u32)))

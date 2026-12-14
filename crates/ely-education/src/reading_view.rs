@@ -1,6 +1,6 @@
-//! 0938 ReadingView: a reading, one section at a time: its contents down the side, the section's heading and text, a page or card look for the text, and keys to turn the page. (compose 9e9aacf1)
+//! 0938 ReadingView: a reading, one section at a time: its contents down the side, the section's heading and text, a page or card look for the text, and keys to turn the page. (compose 0ca0a536)
 
-use ely_base::{HeadingVariant, PaginationVariant, Size, StackVariant, TableOfContentsVariant, TextVariant, heading, pagination, segmented_control, stack, table_of_contents, text};
+use ely_nsh_base::{HeadingVariant, PaginationVariant, Size, StackVariant, TableOfContentsVariant, TextVariant, heading, pagination, segmented_control, stack, table_of_contents, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ReadingView(props: ReadingViewProps, cx: Scope<ReadingViewEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let look = signal(0u32);
             let go = move |i: u32| { at.set(i); cx.emit(ReadingViewEvent::Page(i)) };

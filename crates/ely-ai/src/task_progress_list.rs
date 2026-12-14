@@ -1,6 +1,6 @@
-//! 2550 TaskProgressList: the agent's tasks in flight: how many are queued, running, done and failed, then each task with its state and how far along it is. (compose 1f3dca38)
+//! 2550 TaskProgressList: the agent's tasks in flight: how many are queued, running, done and failed, then each task with its state and how far along it is. (compose 56501100)
 
-use ely_base::{BadgeVariant, KpiStripVariant, ProgressBarVariant, Size, StackVariant, badge, kpi_strip, progress_bar, stack};
+use ely_nsh_base::{BadgeVariant, KpiStripVariant, ProgressBarVariant, Size, StackVariant, badge, kpi_strip, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn TaskProgressList(props: TaskProgressListProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.tasks.get().into_iter().enumerate().map(move |(i, t)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0));
               stack().variant(StackVariant::Row)
                 .child(badge().size(Size::Small).label(split(copy::TP_STATES()).get(s as usize).cloned().unwrap_or_default()).variant(match s { 1 => BadgeVariant::Live, 3 => BadgeVariant::Accent, 2 => BadgeVariant::Ink, _ => BadgeVariant::Outline }))

@@ -1,6 +1,6 @@
 //! 2092 PauseMenu: the game paused: a dialog with the time played, resume, settings, restart from checkpoint and quit to the menu. (compose d6285785)
 
-use ely_base::{ButtonVariant, CaptionVariant, DialogVariant, ListVariant, Size, StackVariant, button, caption, dialog, list, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, DialogVariant, ListVariant, Size, StackVariant, button, caption, dialog, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn PauseMenu(props: PauseMenuProps, cx: Scope<PauseMenuEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let entries = dynamic(move || match props.variant.get() {
               PauseMenuVariant::Keys => stack().variant(StackVariant::Column).children(split(copy::PM_ITEMS()).into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
                 button().label(n).size(Size::Large).variant(if i == 0 { ButtonVariant::Primary } else { ButtonVariant::Outline }).on_press(move || cx.emit(PauseMenuEvent::Pick(i))).into_element()

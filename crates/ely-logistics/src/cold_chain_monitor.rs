@@ -1,6 +1,6 @@
 //! 0778 ColdChainMonitor: every cold compartment's temperature on a gauge of its own, door and power state as lamps, the last hours as a trace, and an alert while any is out of range. (compose ad5a89da)
 
-use ely_base::{AlertVariant, GaugeChartVariant, Size, SparklineVariant, StackVariant, alert, gauge_chart, led_indicator, mono_readout, sparkline, stack};
+use ely_nsh_base::{AlertVariant, GaugeChartVariant, Size, SparklineVariant, StackVariant, alert, gauge_chart, led_indicator, mono_readout, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn ColdChainMonitor(props: ColdChainMonitorProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let limit = move |i: usize| props.limits.with(|l| l.get(i).copied().unwrap_or_default());
             let out = move || props.temperatures.with(|t| t.iter().any(|x| *x < limit(0) || *x > limit(1)));
             let gauges = dynamic(move || stack().variant(StackVariant::Fold).children(props.compartments.get().into_iter().enumerate().map(|(i, name)|

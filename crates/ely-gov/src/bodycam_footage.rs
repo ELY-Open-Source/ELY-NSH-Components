@@ -1,6 +1,6 @@
 //! 2502 BodycamFootage: body camera footage: the clips with officer and time, the chosen clip in a player, and a key to mark it as evidence. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, Size, StackVariant, VideoPlayerVariant, button, list, stack, video_player};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, VideoPlayerVariant, button, list, stack, video_player};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn BodycamFootage(props: BodycamFootageProps, cx: Scope<BodycamFootageEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0usize);
             let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             stack().variant(StackVariant::Column)

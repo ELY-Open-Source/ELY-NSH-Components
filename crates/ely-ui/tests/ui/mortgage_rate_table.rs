@@ -1,6 +1,6 @@
 //! 0560 MortgageRateTable: generated from compose; renders and answers its checks.
 
-use ely_banking::{mortgage_rate_table};
+use ely_nsh_banking::{mortgage_rate_table};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,8 +26,8 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_banking::copy::register();
-    ely_base::copy::set("banking", copy_overrides()).unwrap();
+    ely_nsh_banking::copy::register();
+    ely_nsh_base::copy::set("banking", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(mortgage_rate_table().rows(vec![vec!["30Y".into(), "K".into(), "6.9%".into()], vec!["15Y".into(), "K".into(), "6.1%".into()]])
     .on_select(move |i: &u32| said.set(format!("open {i}").into()))))
@@ -35,7 +35,7 @@ fn PreCopyProbe() -> impl IntoElement {
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_banking::copy::register(); ely_base::copy::set("banking", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_banking::copy::register(); ely_nsh_base::copy::set("banking", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(mortgage_rate_table().rows(vec![vec!["30Y".into(), "K".into(), "6.9%".into()], vec!["15Y".into(), "K".into(), "6.1%".into()]])
     .on_select(move |i: &u32| said.set(format!("open {i}").into()))))

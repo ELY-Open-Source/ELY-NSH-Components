@@ -1,6 +1,6 @@
 //! 0025 TagInput: the add key opens a field that adds tags; a chip's key and Backspace remove them.
 
-use ely_base::tag_input;
+use ely_nsh_base::tag_input;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
-//! 1343 SampleBrowser: samples on disk to audition: the list of samples with their length, the chosen sample's wave, and keys to play it or use it. (compose b2360637)
+//! 1343 SampleBrowser: samples on disk to audition: the list of samples with their length, the chosen sample's wave, and keys to play it or use it. (compose 39f40aa2)
 
-use ely_base::{ListVariant, Size, SparklineVariant, StackVariant, button_group, list, sparkline, stack};
+use ely_nsh_base::{ListVariant, Size, SparklineVariant, StackVariant, button_group, list, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SampleBrowser(props: SampleBrowserProps, cx: Scope<SampleBrowserEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let wave = dynamic(move || { let k = at.get() as usize; sparkline().label(props.names.with(|n| n.get(k).cloned().unwrap_or_default())).values(props.peaks.with(|p| p.get(k).map(|v| v.iter().map(|x| *x as f64).collect::<Vec<_>>()).unwrap_or_default())).variant(SparklineVariant::Bars).size(Size::Large).into_element() });
             stack().variant(StackVariant::Column)

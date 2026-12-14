@@ -1,6 +1,6 @@
 //! 2429 OfficeLocator: finding a service hall: the halls plotted on a map grid, the halls in a list, and the chosen hall's address and hours with a directions key. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, ScatterChartVariant, Size, StackVariant, button, description_list, list, scatter_chart, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, ScatterChartVariant, Size, StackVariant, button, description_list, list, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn OfficeLocator(props: OfficeLocatorProps, cx: Scope<OfficeLocatorEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let cell = |v: &Vec<SharedString>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
             let marks = move || props.points.with(|p| p.iter().enumerate().map(|(i, xy)| vec![if i as u32 == at.get() { 1.0 } else { 0.0 }, xy.first().copied().unwrap_or(0.0), xy.get(1).copied().unwrap_or(0.0), 1.0]).collect::<Vec<_>>());

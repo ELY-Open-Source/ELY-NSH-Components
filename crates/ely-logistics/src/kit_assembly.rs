@@ -1,6 +1,6 @@
 //! 0756 KitAssembly: building kits from parts: each part with how many a kit needs and how many are on hand, the most kits the parts allow, and how many to build. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, ListVariant, NumberFieldVariant, NumberRange, PanelVariant, button, list, number_display, number_field, panel};
+use ely_nsh_base::{ButtonVariant, ListVariant, NumberFieldVariant, NumberRange, PanelVariant, button, list, number_display, number_field, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;

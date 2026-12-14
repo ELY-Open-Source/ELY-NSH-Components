@@ -1,6 +1,6 @@
-//! The writer's copy for compose/energy/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/energy/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "energy",
     AN_DOWN => "Down {delta}",
     AN_PERIOD => "vs last month",

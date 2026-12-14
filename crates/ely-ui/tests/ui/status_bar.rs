@@ -1,6 +1,6 @@
 //! 0285 StatusBar: the message and readouts show; a pressed readout reports its index; readouts wider than the bar scroll into view; the ink strip names its readouts in its text color.
 
-use ely_base::{StatusBarVariant, status_bar};
+use ely_nsh_base::{StatusBarVariant, status_bar};
 use nsh_core::prelude::*;
 
 use crate::{start, start_desktop};

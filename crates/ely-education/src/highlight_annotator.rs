@@ -1,6 +1,6 @@
-//! 0940 HighlightAnnotator: marking up a passage: the words being studied lit in the passage, a field to change them, a pen colour for the marks, and the notes left on the passage as a thread. (compose 9e9aacf1)
+//! 0940 HighlightAnnotator: marking up a passage: the words being studied lit in the passage, a field to change them, a pen colour for the marks, and the notes left on the passage as a thread. (compose 0ca0a536)
 
-use ely_base::{ColorSwatchPickerVariant, CommentThreadVariant, HighlightVariant, Size, StackVariant, color_swatch_picker, comment_thread, highlight, stack, text_field};
+use ely_nsh_base::{ColorSwatchPickerVariant, CommentThreadVariant, HighlightVariant, Size, StackVariant, color_swatch_picker, comment_thread, highlight, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn HighlightAnnotator(props: HighlightAnnotatorProps, cx: Scope<HighlightAnn
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let words = signal(String::new());
             effect(move || words.set(props.marked.get().to_string()));
             stack().variant(StackVariant::Column)

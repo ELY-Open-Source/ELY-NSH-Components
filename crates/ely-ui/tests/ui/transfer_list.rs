@@ -1,6 +1,6 @@
 //! 0038 TransferList: checked rows move right with the add key; the remove-all key brings every row back.
 
-use ely_base::{TransferListWords, transfer_list};
+use ely_nsh_base::{TransferListWords, transfer_list};
 use nsh_core::prelude::*;
 
 use crate::start;

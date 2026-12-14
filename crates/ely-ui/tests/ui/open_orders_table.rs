@@ -1,6 +1,6 @@
 //! 0386 OpenOrdersTable and its 0387 OrderHistoryTable variant: orders as rows, selected by id.
 
-use ely_finance::{OpenOrdersTableVariant, Order, OrderSide, OrderStatus, open_orders_table};
+use ely_nsh_finance::{OpenOrdersTableVariant, Order, OrderSide, OrderStatus, open_orders_table};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -66,7 +66,7 @@ fn seven_columns_on_a_phone_keep_their_minimum_and_scroll_sideways() {
             _ => None,
         })
         .collect();
-    let column = 3.0 * ely_base::tokens::size::CONTROL.0;
+    let column = 3.0 * ely_nsh_base::tokens::size::CONTROL.0;
     assert!(widths.contains(&(7.0 * column)) && widths.contains(&column), "{widths:?}");
 }
 
@@ -85,16 +85,16 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn OpenPreCopy() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     open_orders_table().orders(orders())
 }
 
 #[component]
 fn OpenLiveCopy() -> impl IntoElement {
     on_key("ctrl+shift+f12", |_| {
-        ely_finance::copy::register();
-        ely_base::copy::set("finance", copy_overrides()).unwrap();
+        ely_nsh_finance::copy::register();
+        ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     });
     open_orders_table().orders(orders())
 }

@@ -1,6 +1,6 @@
 //! 1853 ForwardedMessage: a message passed on from another chat: a forwarded tag with where it came from, the original author and text on a frame, and how many times it has travelled. (compose 514165b9)
 
-use ely_base::{BadgeVariant, CaptionVariant, FrameVariant, IconGlyph, IconVariant, Size, StackVariant, TextVariant, badge, caption, frame, icon, label, spacer, stack, text};
+use ely_nsh_base::{BadgeVariant, CaptionVariant, FrameVariant, IconGlyph, IconVariant, Size, StackVariant, TextVariant, badge, caption, frame, icon, label, spacer, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

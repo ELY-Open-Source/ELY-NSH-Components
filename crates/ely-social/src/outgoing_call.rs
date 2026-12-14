@@ -1,6 +1,6 @@
 //! 1920 OutgoingCall: a call going out: who is called, stops for calling, ringing and connected, and the call keys with the red end key. (compose 514165b9)
 
-use ely_base::{AvatarVariant, CallControlsVariant, HeadingVariant, Size, StackVariant, StepIndicatorVariant, avatar, call_controls, heading, stack, step_indicator};
+use ely_nsh_base::{AvatarVariant, CallControlsVariant, HeadingVariant, Size, StackVariant, StepIndicatorVariant, avatar, call_controls, heading, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn OutgoingCall(props: OutgoingCallProps, cx: Scope<OutgoingCallEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     avatar().name(props.name).src(props.src).variant(AvatarVariant::Ink).size(Size::Large)

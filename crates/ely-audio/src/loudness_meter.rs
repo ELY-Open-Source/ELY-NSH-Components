@@ -1,6 +1,6 @@
-//! 1301 LoudnessMeter: loudness for delivery: integrated, short-term, range and true peak figures, the momentary level as a bar, the target to meet, and the short-term history. (compose b2360637)
+//! 1301 LoudnessMeter: loudness for delivery: integrated, short-term, range and true peak figures, the momentary level as a bar, the target to meet, and the short-term history. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, KpiStripVariant, LedBarVariant, LineChartVariant, Size, StackVariant, button, kpi_strip, led_bar, line_chart, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, KpiStripVariant, LedBarVariant, LineChartVariant, Size, StackVariant, button, kpi_strip, led_bar, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn LoudnessMeter(props: LoudnessMeterProps, cx: Scope<LoudnessMeterEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let figures = move || vec![SharedString::from(format!("{:.1}", props.integrated.get())), SharedString::from(format!("{:.1}", props.history.with(|h| h.last().copied().unwrap_or(-60.0)))), SharedString::from(format!("{:.1}", props.range.get())), SharedString::from(format!("{:.1}", props.peak.get()))];
             let ticks = move || props.history.with(|h| (1..=h.len()).map(|i| SharedString::from(i.to_string())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

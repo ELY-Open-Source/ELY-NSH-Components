@@ -1,6 +1,6 @@
 //! 0292 PreferencesWindow: categories switch the rows; a switch and a choice report; reset reports.
 
-use ely_base::preferences_window;
+use ely_nsh_base::preferences_window;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -19,8 +19,8 @@ fn Probe() -> impl IntoElement {
                 .hints(vec!["clock rate".into(), "follow the desktop".into()])
                 .choices(vec![vec!["44.1".into(), "48".into()], vec![]])
                 .values(vec![1, 1])
-                .on_change(move |e: &ely_base::PreferencesWindowEvent| {
-                    if let ely_base::PreferencesWindowEvent::Change(r, v) = e {
+                .on_change(move |e: &ely_nsh_base::PreferencesWindowEvent| {
+                    if let ely_nsh_base::PreferencesWindowEvent::Change(r, v) = e {
                         said.set(format!("change {r} {v}"));
                     }
                 })

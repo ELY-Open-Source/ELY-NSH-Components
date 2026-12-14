@@ -1,6 +1,6 @@
 //! 1400 ProgramMonitor: the edit as it plays: the picture, the transport keys, the timecode, and the view size. (compose dd463052)
 
-use ely_base::{MonoReadoutVariant, Size, StackVariant, TransportKeyVariant, VideoFrameVariant, mono_readout, segmented_control, stack, transport_key, video_frame};
+use ely_nsh_base::{MonoReadoutVariant, Size, StackVariant, TransportKeyVariant, VideoFrameVariant, mono_readout, segmented_control, stack, transport_key, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ProgramMonitor(props: ProgramMonitorProps, cx: Scope<ProgramMonitorEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tc = |t: f64| { let f = (t * 24.0).round() as u64; format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24) };
             stack().variant(StackVariant::Column)
                 .child(

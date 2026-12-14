@@ -22,7 +22,7 @@ jobs:
       - name: Theme contrast
         run: python tools/contrast.py
       - name: Base crate standalone (--no-default-features)
-        run: cargo check -p ely-base --no-default-features
+        run: cargo check -p ely-nsh-base --no-default-features
       - name: Headless component tests
         run: cargo test --workspace
       - name: Acceptance checks

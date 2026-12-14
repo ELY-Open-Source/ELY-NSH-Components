@@ -1,6 +1,6 @@
-//! 2586 ParameterSliders: the sampling settings: temperature, top p, the most tokens and the repeat penalty each on a slider, and a key to put them back. (compose 1f3dca38)
+//! 2586 ParameterSliders: the sampling settings: temperature, top p, the most tokens and the repeat penalty each on a slider, and a key to put them back. (compose 56501100)
 
-use ely_base::{ButtonVariant, NumberRange, Size, SliderVariant, StackVariant, button, slider, stack};
+use ely_nsh_base::{ButtonVariant, NumberRange, Size, SliderVariant, StackVariant, button, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

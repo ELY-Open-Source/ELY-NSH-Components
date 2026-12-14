@@ -1,6 +1,6 @@
-//! 0584 SecureMessageInbox: messages with the bank: threads with their last line, time and unread count, pinned ones first, a new message one key away. (compose 49b3b462)
+//! 0584 SecureMessageInbox: messages with the bank: threads with their last line, time and unread count, pinned ones first, a new message one key away. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, ConversationListVariant, StackVariant, button, conversation_list, stack};
+use ely_nsh_base::{ButtonVariant, ConversationListVariant, StackVariant, button, conversation_list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn SecureMessageInbox(props: SecureMessageInboxProps, cx: Scope<SecureMessag
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     conversation_list().label(copy::SM_LABEL()).names(props.subjects).previews(props.previews).times(props.times).unread(props.unread).marks(props.marks).labels(split(copy::SM_WORDS()))

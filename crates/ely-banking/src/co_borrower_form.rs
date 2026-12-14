@@ -1,6 +1,6 @@
-//! 0568 CoBorrowerForm: a second borrower: name, email, how they are related, their income, and their consent to a credit check. (compose 49b3b462)
+//! 0568 CoBorrowerForm: a second borrower: name, email, how they are related, their income, and their consent to a credit check. (compose 4b766c6f)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, TextFieldVariant, checkbox, form, number_field, select, text_field};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, TextFieldVariant, checkbox, form, number_field, select, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CoBorrowerForm(props: CoBorrowerFormProps, cx: Scope<CoBorrowerFormEvent>
             let relation = signal(Option::<SharedString>::None);
             let income = signal(0.0f64);
             let consent = signal(false);
-            let relations = ely_base::copy::parts(copy::CW_RELATIONS()).into_iter().enumerate().map(|(i, r)| SelectItem::new(i.to_string(), r)).collect::<Vec<_>>();
+            let relations = ely_nsh_base::copy::parts(copy::CW_RELATIONS()).into_iter().enumerate().map(|(i, r)| SelectItem::new(i.to_string(), r)).collect::<Vec<_>>();
             let problem = move || if name.with(String::is_empty) || !email.with(|e| e.contains('@')) || relation.with(Option::is_none) { copy::CW_MISSING() } else if !consent.get() { copy::CW_NEED_CONSENT() } else { SharedString::default() };
             form().title(copy::CW_TITLE()).submit(copy::CW_ADD())
                 .invalid(Prop::bind(move || !problem().is_empty())).message(Prop::bind(move || SharedString::from(problem())))

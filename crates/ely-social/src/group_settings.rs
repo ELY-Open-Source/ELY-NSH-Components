@@ -1,6 +1,6 @@
 //! 1902 GroupSettings: a group's settings: its name, who can find and join it, what members may do, and a delete key held down to confirm. (compose 514165b9)
 
-use ely_base::{CalloutVariant, CheckboxGroupVariant, HoldButtonVariant, RadioGroupVariant, StackVariant, callout, checkbox_group, hold_button, radio_group, stack, text_field};
+use ely_nsh_base::{CalloutVariant, CheckboxGroupVariant, HoldButtonVariant, RadioGroupVariant, StackVariant, callout, checkbox_group, hold_button, radio_group, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn GroupSettings(props: GroupSettingsProps, cx: Scope<GroupSettingsEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let look_r = move || match props.variant.get() { GroupSettingsVariant::List => RadioGroupVariant::List, GroupSettingsVariant::Card => RadioGroupVariant::Card };
             let look_c = move || match props.variant.get() { GroupSettingsVariant::List => CheckboxGroupVariant::List, GroupSettingsVariant::Card => CheckboxGroupVariant::Card };
             stack().variant(StackVariant::Column)

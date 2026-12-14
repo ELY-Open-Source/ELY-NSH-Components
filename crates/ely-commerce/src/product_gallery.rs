@@ -1,6 +1,6 @@
-//! 0591 ProductGallery: a product's photos as one large frame that slides between shots, the shots as a strip under it, a press opening the shot full screen. (compose 797630f8)
+//! 0591 ProductGallery: a product's photos as one large frame that slides between shots, the shots as a strip under it, a press opening the shot full screen. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CarouselVariant, Size, StackVariant, button, carousel, lightbox, stack, thumbnail};
+use ely_nsh_base::{ButtonVariant, CarouselVariant, Size, StackVariant, button, carousel, lightbox, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ProductGallery(props: ProductGalleryProps, cx: Scope<ProductGalleryEvent>
         untracked(|| {
             let at = signal(0u32);
             let open = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let strip = dynamic(move || stack().variant(StackVariant::Row).children(props.images.get().into_iter().enumerate().map(|(i, src)| {
                 thumbnail().src(src).label(props.captions.with(|v| v.get(i).cloned().unwrap_or_default())).announce(copy::GA_SHOW()).selected(i as u32 == at.get()).size(Size::Small)
                     .on_press(move || { at.set(i as u32); cx.emit(ProductGalleryEvent::Change(i as u32)) })

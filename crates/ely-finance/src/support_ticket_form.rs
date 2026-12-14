@@ -1,6 +1,6 @@
-//! 0471 SupportTicketForm: a support request: topic, subject, what happened and screenshots attached, sent as one ticket. (compose 86876393)
+//! 0471 SupportTicketForm: a support request: topic, subject, what happened and screenshots attached, sent as one ticket. (compose b5d59089)
 
-use ely_base::{FormVariant, SelectItem, TextAreaVariant, file_upload, form, select, text_area, text_field};
+use ely_nsh_base::{FormVariant, SelectItem, TextAreaVariant, file_upload, form, select, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn SupportTicketForm(props: SupportTicketFormProps, cx: Scope<SupportTicketF
             let topic = signal(Option::<SharedString>::None);
             let subject = signal(SharedString::default());
             let body = signal(SharedString::default());
-            let topics = ely_base::copy::parts(copy::TK_TOPICS()).into_iter().map(|t| SelectItem::new(t.clone(), t)).collect::<Vec<_>>();
+            let topics = ely_nsh_base::copy::parts(copy::TK_TOPICS()).into_iter().map(|t| SelectItem::new(t.clone(), t)).collect::<Vec<_>>();
             let missing = move || topic.get().is_none() || subject.with(|s| s.is_empty()) || body.with(|b| b.is_empty());
             form().title(copy::TK_TITLE()).submit(copy::TK_SEND())
                 .invalid(Prop::bind(missing)).message(Prop::bind(move || SharedString::from(if missing() { copy::TK_MISSING() } else { SharedString::default() })))
@@ -67,7 +67,7 @@ pub fn SupportTicketForm(props: SupportTicketFormProps, cx: Scope<SupportTicketF
                     text_area().label(copy::TK_BODY()).value(Prop::bind(move || body.get())).placeholder(copy::TK_BODY_HINT()).max(2000u32).variant(TextAreaVariant::Grow).on_change(move |v: &String| body.set(v.clone().into()))
                 )
                 .child(
-                    file_upload().label(copy::TK_FILES()).files(props.files).sizes(props.sizes).limit(10e6).labels(ely_base::copy::parts_n(copy::TK_FILE_LABELS(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_upload().label(copy::TK_FILES()).files(props.files).sizes(props.sizes).limit(10e6).labels(ely_nsh_base::copy::parts_n(copy::TK_FILE_LABELS(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .on_choose(move || cx.emit(SupportTicketFormEvent::Attach))
                         .on_remove(move |i: &u32| cx.emit(SupportTicketFormEvent::Detach(*i)))
                 )

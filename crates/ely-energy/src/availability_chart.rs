@@ -1,6 +1,6 @@
 //! 2330 AvailabilityChart: plant availability: the share available this month on a bar of lamps, and the hours available, curtailed and down each day. (compose df1b3680)
 
-use ely_base::{BarChartVariant, LedBarVariant, StackVariant, bar_chart, led_bar, stack};
+use ely_nsh_base::{BarChartVariant, LedBarVariant, StackVariant, bar_chart, led_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn AvailabilityChart(props: AvailabilityChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_bar().label(copy::AV_MONTH()).value(props.availability).readout(copy::AV_READOUT()).segments(20)

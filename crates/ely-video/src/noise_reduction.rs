@@ -1,6 +1,6 @@
 //! 1422 NoiseReduction: the denoiser: one ring for luma and its cap for chroma, the frames to look across, motion estimation, and the picture before and after. (compose dd463052)
 
-use ely_base::{DualKnobEvent, DualKnobVariant, ImageCompareVariant, Size, StackVariant, ToggleChipVariant, dual_knob, image_compare, segmented_control, stack, toggle_chip};
+use ely_nsh_base::{DualKnobEvent, DualKnobVariant, ImageCompareVariant, Size, StackVariant, ToggleChipVariant, dual_knob, image_compare, segmented_control, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn NoiseReduction(props: NoiseReductionProps, cx: Scope<NoiseReductionEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

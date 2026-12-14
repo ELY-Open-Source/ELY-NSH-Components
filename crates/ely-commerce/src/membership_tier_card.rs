@@ -1,6 +1,6 @@
-//! 0670 MembershipTierCard: the member's tier among the tiers as stops, a ring of how near the next one is, and the perks the current tier holds. (compose 797630f8)
+//! 0670 MembershipTierCard: the member's tier among the tiers as stops, a ring of how near the next one is, and the perks the current tier holds. (compose bb3b4726)
 
-use ely_base::{ListVariant, PanelVariant, ProgressRingVariant, StepIndicatorVariant, list, panel, progress_ring, step_indicator};
+use ely_nsh_base::{ListVariant, PanelVariant, ProgressRingVariant, StepIndicatorVariant, list, panel, progress_ring, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;

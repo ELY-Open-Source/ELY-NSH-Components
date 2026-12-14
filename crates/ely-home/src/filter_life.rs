@@ -1,6 +1,6 @@
 //! 1572 FilterLife: a filter's life left, when it was last changed, and keys to order a new one or reset the count. (compose 7fde77d6)
 
-use ely_base::{ButtonGroupVariant, ProgressBarVariant, RelativeTimeVariant, Size, StackVariant, button_group, progress_bar, relative_time, stack};
+use ely_nsh_base::{ButtonGroupVariant, ProgressBarVariant, RelativeTimeVariant, Size, StackVariant, button_group, progress_bar, relative_time, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn FilterLife(props: FilterLifeProps, cx: Scope<FilterLifeEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     progress_bar().label(props.name).value(props.left).format(copy::FL_LEFT())

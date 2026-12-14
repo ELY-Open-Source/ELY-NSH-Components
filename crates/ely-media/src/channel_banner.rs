@@ -1,6 +1,6 @@
 //! 1978 ChannelBanner: a channel's top: the wide banner, the avatar, the name with handle and subscribers, the subscribe key, and the channel's tabs. (compose 91068e5b)
 
-use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, ImageVariant, SegmentedNavVariant, Size, StackVariant, avatar, button, caption, heading, image, segmented_nav, stack};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, ImageVariant, SegmentedNavVariant, Size, StackVariant, avatar, button, caption, heading, image, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ChannelBanner(props: ChannelBannerProps, cx: Scope<ChannelBannerEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tab = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

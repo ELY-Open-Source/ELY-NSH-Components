@@ -1,6 +1,6 @@
-//! 2613 NodeLogDrawer: a node's log in a drawer: the node's name, its log lines filtered by level, and a key to copy them. (compose 1f3dca38)
+//! 2613 NodeLogDrawer: a node's log in a drawer: the node's name, its log lines filtered by level, and a key to copy them. (compose 56501100)
 
-use ely_base::{CopyButtonVariant, DrawerVariant, LogViewerVariant, Size, copy_button, drawer, log_viewer};
+use ely_nsh_base::{CopyButtonVariant, DrawerVariant, LogViewerVariant, Size, copy_button, drawer, log_viewer};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn NodeLogDrawer(props: NodeLogDrawerProps, cx: Scope<NodeLogDrawerEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             drawer().open(props.open).title(props.node).close(copy::ND_CLOSE()).grabber(copy::ND_GRAB())
                 .variant(Prop::bind(move || match props.variant.get() { NodeLogDrawerVariant::Bottom => DrawerVariant::Bottom, NodeLogDrawerVariant::Right => DrawerVariant::Right, NodeLogDrawerVariant::Left => DrawerVariant::Left }))
                 .on_close(move || cx.emit(NodeLogDrawerEvent::Close))

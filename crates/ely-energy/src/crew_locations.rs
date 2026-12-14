@@ -1,6 +1,6 @@
 //! 2315 CrewLocations: field crews: who is out and their status, and where each is, the job and the time to arrive, a crew to send. (compose df1b3680)
 
-use ely_base::{PresenceAvatarsVariant, Size, StackVariant, data_table, presence_avatars, stack};
+use ely_nsh_base::{PresenceAvatarsVariant, Size, StackVariant, data_table, presence_avatars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CrewLocations(props: CrewLocationsProps, cx: Scope<CrewLocationsEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             let rows = move || props.crews.with(|c| c.iter().enumerate().map(|(i, n)| vec![n.clone(), props.places.with(|p| cell(p, i)), props.jobs.with(|j| cell(j, i)), props.etas.with(|e| cell(e, i))]).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

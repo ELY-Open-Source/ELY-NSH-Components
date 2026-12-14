@@ -1,6 +1,6 @@
 //! 1498 ProducerNotes: the producer's running notes for the show, with a lamp while on air. (compose dd463052)
 
-use ely_base::{LedIndicatorVariant, RichTextEditorVariant, Size, StackVariant, led_indicator, rich_text_editor, stack};
+use ely_nsh_base::{LedIndicatorVariant, RichTextEditorVariant, Size, StackVariant, led_indicator, rich_text_editor, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ProducerNotes(props: ProducerNotesProps, cx: Scope<ProducerNotesEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_indicator().label(copy::PN_AIR()).lit(props.live).on(copy::PN_ON()).off(copy::PN_OFF()).variant(LedIndicatorVariant::Accent).size(Size::Small)

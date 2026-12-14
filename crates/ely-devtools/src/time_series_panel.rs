@@ -1,6 +1,6 @@
-//! 1198 TimeSeriesPanel: a dashboard panel: a title with the latest reading, a legend that hides and shows series, a menu to edit, copy or remove the panel, and the traces. (compose e899d93e)
+//! 1198 TimeSeriesPanel: a dashboard panel: a title with the latest reading, a legend that hides and shows series, a menu to edit, copy or remove the panel, and the traces. (compose 849b3d11)
 
-use ely_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, MenuEvent, MenuVariant, PanelVariant, StackVariant, chart_legend, line_chart, menu, panel, stack};
+use ely_nsh_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, MenuEvent, MenuVariant, PanelVariant, StackVariant, chart_legend, line_chart, menu, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn TimeSeriesPanel(props: TimeSeriesPanelProps, cx: Scope<TimeSeriesPanelEve
         copy::track();
         untracked(|| {
             let hidden = signal(Vec::<u32>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.series.with(|s| (0..s.len() as u32).filter(|i| hidden.with(|h| !h.contains(i))).collect::<Vec<_>>());
             panel().title(props.title)
                 .meta(Prop::bind(move || props.values.with(|v| shown().first().and_then(|i| v.get(*i as usize)).and_then(|s| s.last()).map(|x| SharedString::from(format!("{x:.1} {}", props.unit.get()))).unwrap_or_default())))
@@ -66,7 +66,7 @@ pub fn TimeSeriesPanel(props: TimeSeriesPanelProps, cx: Scope<TimeSeriesPanelEve
                         )
                         .child(
                             menu().label(copy::TS_MENU()).trigger(copy::TS_MORE()).groups(vec![SharedString::default()]).items(vec![split(copy::TS_ACTIONS())]).shortcuts(Vec::<Vec<SharedString>>::new()).disabled(Vec::<SharedString>::new())
-                                .danger(ely_base::copy::parts(copy::TS_ACTIONS()).into_iter().skip(2).map(SharedString::from).collect::<Vec<_>>()).variant(MenuVariant::Button)
+                                .danger(ely_nsh_base::copy::parts(copy::TS_ACTIONS()).into_iter().skip(2).map(SharedString::from).collect::<Vec<_>>()).variant(MenuVariant::Button)
                                 .on_select(move |e: &MenuEvent| { let MenuEvent::Select(_, i) = e; cx.emit(TimeSeriesPanelEvent::Action(*i)) })
                         )
                 )

@@ -34,7 +34,7 @@ ELY NSH UI 是面向 longbridge Native Shell (NSH) v0.9.0 的 Rust 组件库，�
 - 2640 组件 = 360 基础（320 个 Rust 基础组件由 `"ely/ui"` 导出 + 40 个 TSX 别名）+ 2280 领域（2276 个 Rust 领域组件分布于 20 个按需选装的 `"ely/<domain>"` crate + 4 个 TSX 别名）；props ≤ 8，Variant 控外观。
 - 全部 20 个领域支持运行时文案覆盖（`DomainCopy`），缺省回退默认英文并保留占位符。
 - 声明式 TOML 组合生成器（`tools/compose.py`），仅组合基础组件。
-- 独立消费 Rust crate `ely-base` 时默认开启 `qr` 与 `barcode` feature，可设 `default-features = false` 按需裁剪。
+- 独立消费 crates.io 上的 `ely-nsh-base` 时默认开启 `qr` 与 `barcode` feature，可设 `default-features = false` 按需裁剪。
 - 10 套 NSH cssVars 明暗主题，支持运行时切换。
 - 第 11 套主题经 inotify 实时跟随 Omarchy，免重启保状态。
 - 覆盖六平台（含 WebAssembly），所有组件自适应桌面与手机。
@@ -68,7 +68,7 @@ git submodule add https://github.com/ELY-Open-Source/ELY-NSH-Components vendor/e
 
 44 个 TSX 别名按路径从仓库导入：`ely/aliases.tsx`（40 个基础别名）、`ely/aliases-finance.tsx`（2 个金融别名）、`ely/aliases-game.tsx`（2 个游戏别名）。
 
-独立在 `Cargo.toml` 中消费 Rust crate `ely-base` 时，默认开启 `qr` 与 `barcode` feature；如不需要可配置 `default-features = false`。
+全部 22 个 Rust crate 在 crates.io 上按 `ely-nsh-base`、`ely-nsh-ui`、`ely-nsh-<domain>` 命名发布。独立在 `Cargo.toml` 中消费 `ely-nsh-base` 时，默认开启 `qr` 与 `barcode` feature；如不需要可配置 `default-features = false`。
 
 下方快速示例构建一个旋钮与一个主题切换按钮。
 

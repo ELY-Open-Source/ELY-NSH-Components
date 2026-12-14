@@ -1,6 +1,6 @@
 //! 1556 EmergencyCall: calling for help: the service to call with its number, the home's address to read out, and a key held to call. (compose 7fde77d6)
 
-use ely_base::{DescriptionListVariant, HoldButtonVariant, RadioGroupVariant, Size, StackVariant, description_list, hold_button, radio_group, stack};
+use ely_nsh_base::{DescriptionListVariant, HoldButtonVariant, RadioGroupVariant, Size, StackVariant, description_list, hold_button, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn EmergencyCall(props: EmergencyCallProps, cx: Scope<EmergencyCallEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::EC_SERVICE()).items(split(copy::EC_SERVICES())).hints(split(copy::EC_NUMBERS())).value(props.service).size(Size::Small)

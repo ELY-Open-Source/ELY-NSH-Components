@@ -1,6 +1,6 @@
 //! 1414 MaskTool: a mask on the picture: the shape to draw, its feather and opacity, and a chip to turn it over. (compose dd463052)
 
-use ely_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, ToggleChipVariant, segmented_control, slider, stack, toggle_chip};
+use ely_nsh_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, ToggleChipVariant, segmented_control, slider, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn MaskTool(props: MaskToolProps, cx: Scope<MaskToolEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::MK_SHAPE()).items(split(copy::MK_SHAPES())).size(Size::Small)

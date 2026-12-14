@@ -1,6 +1,6 @@
-//! 1105 UpgradeDialog: moving to a bigger plan: the plans to pick as cards with their prices, what is charged today and from the next bill, and a key to confirm. (compose 293114a8)
+//! 1105 UpgradeDialog: moving to a bigger plan: the plans to pick as cards with their prices, what is charged today and from the next bill, and a key to confirm. (compose 3f0af7ff)
 
-use ely_base::{DescriptionListVariant, DialogVariant, LoadingButtonVariant, RadioGroupVariant, Size, description_list, dialog, loading_button, radio_group};
+use ely_nsh_base::{DescriptionListVariant, DialogVariant, LoadingButtonVariant, RadioGroupVariant, Size, description_list, dialog, loading_button, radio_group};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn UpgradeDialog(props: UpgradeDialogProps, cx: Scope<UpgradeDialogEvent>) -
         copy::track();
         untracked(|| {
             let pick = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             dialog().open(props.open).title(copy::UD_TITLE())
                 .variant(Prop::bind(move || match props.variant.get() { UpgradeDialogVariant::Outline => DialogVariant::Outline, UpgradeDialogVariant::Destructive => DialogVariant::Destructive }))
                 .on_close(move || cx.emit(UpgradeDialogEvent::Close))

@@ -1,6 +1,6 @@
 //! 0209 TimezonePicker: a row chooses its zone; the box shows its offset and clock; the clear key empties it.
 
-use ely_base::timezone_picker;
+use ely_nsh_base::timezone_picker;
 use nsh_core::prelude::*;
 
 use crate::start;

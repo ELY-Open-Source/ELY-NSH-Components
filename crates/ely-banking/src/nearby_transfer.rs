@@ -1,6 +1,6 @@
-//! 0507 NearbyTransfer: paying the phone held close: bars of how near it is, a lamp once paired, who it belongs to, a held key to send. (compose 49b3b462)
+//! 0507 NearbyTransfer: paying the phone held close: bars of how near it is, a lamp once paired, who it belongs to, a held key to send. (compose 4b766c6f)
 
-use ely_base::{AvatarVariant, HoldButtonVariant, LedIndicatorVariant, PanelVariant, SignalBarsVariant, Size, StackVariant, avatar, hold_button, led_indicator, number_display, panel, signal_bars, stack};
+use ely_nsh_base::{AvatarVariant, HoldButtonVariant, LedIndicatorVariant, PanelVariant, SignalBarsVariant, Size, StackVariant, avatar, hold_button, led_indicator, number_display, panel, signal_bars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn NearbyTransfer(props: NearbyTransferProps, cx: Scope<NearbyTransferEvent>
                 .child(
                     stack().variant(StackVariant::Row)
                         .child(
-                            signal_bars().label(copy::NT_NEAR()).value(props.strength).total(5).labels(ely_base::copy::parts(copy::NT_BARS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                            signal_bars().label(copy::NT_NEAR()).value(props.strength).total(5).labels(ely_nsh_base::copy::parts(copy::NT_BARS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
                                 .variant(Prop::bind(move || match props.variant.get() { NearbyTransferVariant::Signal => SignalBarsVariant::Signal, NearbyTransferVariant::Ink => SignalBarsVariant::Ink }))
                         )
                         .child(

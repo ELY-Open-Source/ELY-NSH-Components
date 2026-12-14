@@ -1,6 +1,6 @@
 //! 0269 ChatThread: own messages carry delivery, others their author; the log look reads as console lines.
 
-use ely_base::{ChatThreadVariant, chat_thread};
+use ely_nsh_base::{ChatThreadVariant, chat_thread};
 use nsh_core::prelude::*;
 
 use crate::start;

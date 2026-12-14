@@ -1,6 +1,6 @@
 //! 2123 Codex: the codex: a search, the categories to filter by, the entries found with the undiscovered ones hidden, and the chosen entry's picture and text. (compose d6285785)
 
-use ely_base::{CardVariant, ImageVariant, ListVariant, SearchFieldVariant, Size, StackVariant, card, chip_select, image, list, search_field, stack};
+use ely_nsh_base::{CardVariant, ImageVariant, ListVariant, SearchFieldVariant, Size, StackVariant, card, chip_select, image, list, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,13 +52,13 @@ pub fn Codex(props: CodexProps, cx: Scope<CodexEvent>) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let kinds = signal(Vec::<String>::new());
             let chosen = signal(u32::MAX);
             let shown = move || props.entries.with(|e| e.iter().enumerate().filter(|(i, n)| {
               let k = props.kinds.with(|k| k.get(*i).copied().unwrap_or(0)) as usize;
-              (kinds.with(|f| f.is_empty()) || kinds.with(|f| ely_base::copy::parts(copy::CX_KINDS()).into_iter().nth(k).is_some_and(|a| f.iter().any(|x| x.as_str() == a.as_str()))))
+              (kinds.with(|f| f.is_empty()) || kinds.with(|f| ely_nsh_base::copy::parts(copy::CX_KINDS()).into_iter().nth(k).is_some_and(|a| f.iter().any(|x| x.as_str() == a.as_str()))))
                 && (query.with(|q| q.is_empty()) || n.to_lowercase().contains(&query.get().to_lowercase()))
             }).map(|(i, _)| i as u32).collect::<Vec<_>>());
             let name = move |i: u32| if props.found.with(|f| f.contains(&i)) { props.entries.with(|e| e.get(i as usize).cloned().unwrap_or_default()) } else { SharedString::from(copy::CX_UNKNOWN()) };

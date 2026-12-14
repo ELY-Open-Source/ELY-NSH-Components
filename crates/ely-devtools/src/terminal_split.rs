@@ -1,6 +1,6 @@
-//! 1267 TerminalSplit: two terminals side by side or stacked: a switch between the two layouts, and each terminal under its title. (compose e899d93e)
+//! 1267 TerminalSplit: two terminals side by side or stacked: a switch between the two layouts, and each terminal under its title. (compose 849b3d11)
 
-use ely_base::{HeadingVariant, Size, StackVariant, TerminalViewVariant, heading, segmented_control, stack, terminal_view};
+use ely_nsh_base::{HeadingVariant, Size, StackVariant, TerminalViewVariant, heading, segmented_control, stack, terminal_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn TerminalSplit(props: TerminalSplitProps, cx: Scope<TerminalSplitEvent>) -
         copy::track();
         untracked(|| {
             let layout = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let look = move || match props.variant.get() { TerminalSplitVariant::Panel => TerminalViewVariant::Panel, TerminalSplitVariant::Bare => TerminalViewVariant::Bare };
             let pane = move |k: u32| stack().variant(StackVariant::Column)
                 .child(heading().text(props.titles.with(|t| t.get(k as usize).cloned().unwrap_or_default())).variant(HeadingVariant::Section))

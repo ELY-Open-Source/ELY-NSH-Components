@@ -1,6 +1,6 @@
 //! 2443 AirQualityMap: air quality across the city: the pollutant to show, the stations plotted by reading, and each station's reading in bars. (compose 13cd6e1b)
 
-use ely_base::{BarChartVariant, ScatterChartVariant, Size, StackVariant, bar_chart, scatter_chart, segmented_control, stack};
+use ely_nsh_base::{BarChartVariant, ScatterChartVariant, Size, StackVariant, bar_chart, scatter_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn AirQualityMap(props: AirQualityMapProps, cx: Scope<AirQualityMapEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let marks = move || props.points.with(|p| props.readings.with(|r| p.iter().enumerate().map(|(i, xy)| { let v = r.get(i).copied().unwrap_or(0.0); vec![if v > 100.0 { 1.0 } else { 0.0 }, xy.first().copied().unwrap_or(0.0), xy.get(1).copied().unwrap_or(0.0), v] }).collect::<Vec<_>>()));
             stack().variant(StackVariant::Column)
                 .child(

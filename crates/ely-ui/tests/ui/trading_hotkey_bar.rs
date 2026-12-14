@@ -1,7 +1,7 @@
 //! 0395 TradingHotkeyBar: actions fired by press, reported by id.
 
-use ely_base::ButtonVariant;
-use ely_finance::{HotkeyAction, trading_hotkey_bar};
+use ely_nsh_base::ButtonVariant;
+use ely_nsh_finance::{HotkeyAction, trading_hotkey_bar};
 use nsh_core::prelude::*;
 
 use crate::start;

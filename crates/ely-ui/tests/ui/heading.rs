@@ -1,6 +1,6 @@
 //! 0060 Heading: screen readers hear the title as a heading; the number shows in its cell; a display title keeps its words whole on a phone.
 
-use ely_base::{HeadingVariant, heading};
+use ely_nsh_base::{HeadingVariant, heading};
 use nsh_core::prelude::*;
 
 use crate::start;

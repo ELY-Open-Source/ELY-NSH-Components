@@ -1,6 +1,6 @@
-//! 1386 StreamingStats: how a release streams: the total with its change and trend, streams per day as a line, and the top countries as a table. (compose b2360637)
+//! 1386 StreamingStats: how a release streams: the total with its change and trend, streams per day as a line, and the top countries as a table. (compose 39f40aa2)
 
-use ely_base::{DataTableVariant, LineChartVariant, Size, StackVariant, StatCardVariant, data_table, line_chart, stack, stat_card};
+use ely_nsh_base::{DataTableVariant, LineChartVariant, Size, StackVariant, StatCardVariant, data_table, line_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn StreamingStats(props: StreamingStatsProps, cx: Scope<StreamingStatsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::SR_TOTAL()).value(props.total).delta(props.delta).up(copy::SR_UP()).down(copy::SR_DOWN()).period(copy::SR_PERIOD()).trend(props.trend)

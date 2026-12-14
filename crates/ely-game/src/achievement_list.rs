@@ -1,6 +1,6 @@
 //! 2124 AchievementList: achievements: a filter for all, earned and still to earn, each one with how far along it is and how rare it is among players. (compose d6285785)
 
-use ely_base::{ProgressBarVariant, Size, StackVariant, label, progress_bar, segmented_control, stack};
+use ely_nsh_base::{ProgressBarVariant, Size, StackVariant, label, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn AchievementList(props: AchievementListProps, cx: Scope<AchievementListEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let filter = signal(0u32);
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().filter_map(move |(i, n)| {
               let p = props.progress.with(|p| p.get(i).copied().unwrap_or(0.0));

@@ -1,6 +1,6 @@
 //! 0293 PullToRefresh: the synced time shows; F5 asks for a sync and the syncing call shows while it runs.
 
-use ely_base::pull_to_refresh;
+use ely_nsh_base::pull_to_refresh;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

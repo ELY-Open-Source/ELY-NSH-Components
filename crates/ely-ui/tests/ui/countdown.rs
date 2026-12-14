@@ -1,6 +1,6 @@
 //! 0210 Countdown: the time left splits into days, hours, minutes and seconds; a past moment shows the done line.
 
-use ely_base::{CountdownVariant, countdown};
+use ely_nsh_base::{CountdownVariant, countdown};
 use nsh_core::prelude::*;
 
 use crate::start;

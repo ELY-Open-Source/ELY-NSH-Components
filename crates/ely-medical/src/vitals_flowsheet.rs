@@ -1,6 +1,6 @@
 //! 0858 VitalsFlowsheet: a vitals flowsheet: each vital in a row against the charting times in columns, and the row picked drawn as a trend under the sheet. (compose 3d84b62d)
 
-use ely_base::{DataTableVariant, StackVariant, data_table, line_chart, stack};
+use ely_nsh_base::{DataTableVariant, StackVariant, data_table, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

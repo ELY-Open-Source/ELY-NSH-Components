@@ -1,6 +1,6 @@
 //! 0354 ModuleRack: the free readout counts the space; with a module focused the arrows move it a slot.
 
-use ely_base::module_rack;
+use ely_nsh_base::module_rack;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -17,7 +17,7 @@ fn Probe() -> impl IntoElement {
                 .values(vec![10, 8, 6])
                 .total(42)
                 .labels(vec!["{n} HP".into(), "{n} HP FREE".into(), "{name}, {hp} HP module".into()])
-                .on_move(move |ely_base::ModuleRackEvent::Move(f, t): &ely_base::ModuleRackEvent| said.set(format!("move {f} {t}"))),
+                .on_move(move |ely_nsh_base::ModuleRackEvent::Move(f, t): &ely_nsh_base::ModuleRackEvent| said.set(format!("move {f} {t}"))),
         )
 }
 

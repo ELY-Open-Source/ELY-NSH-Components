@@ -1,6 +1,6 @@
 //! 0779 CourierTaskList: a courier's deliveries for the day as rows that swipe to pin, report or drop, with how many are left on a badge. (compose ad5a89da)
 
-use ely_base::{BadgeVariant, StackVariant, SwipeActionsVariant, badge, stack, swipe_actions};
+use ely_nsh_base::{BadgeVariant, StackVariant, SwipeActionsVariant, badge, stack, swipe_actions};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CourierTaskList(props: CourierTaskListProps, cx: Scope<CourierTaskListEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let left = move || SharedString::from(copy::CK_LEFT().replace("{n}", &props.titles.with(|t| t.len()).to_string()));
             stack().variant(StackVariant::Column)
                 .child(

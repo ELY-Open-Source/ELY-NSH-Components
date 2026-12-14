@@ -1,6 +1,6 @@
 //! 1444 Viewfinder: the camera's viewfinder: the live picture with shutter, switch and flash keys, and the settings in a bar under it. (compose dd463052)
 
-use ely_base::{CameraCaptureEvent, CameraCaptureVariant, StackVariant, StatusBarVariant, camera_capture, stack, status_bar};
+use ely_nsh_base::{CameraCaptureEvent, CameraCaptureVariant, StackVariant, StatusBarVariant, camera_capture, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn Viewfinder(props: ViewfinderProps, cx: Scope<ViewfinderEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     camera_capture().label(copy::VF_LABEL()).src(props.src).labels(split(copy::VF_WORDS())).value(props.flash)

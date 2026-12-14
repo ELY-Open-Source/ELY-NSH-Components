@@ -1,6 +1,6 @@
 //! 2497 EventSecurityPlan: an event's security plan: the event facts, the posts and how many officers each needs, and the pre-event checks with how many are done. (compose 13cd6e1b)
 
-use ely_base::{CheckboxGroupVariant, DescriptionListVariant, PanelVariant, Size, checkbox_group, data_table, description_list, panel, progress_bar};
+use ely_nsh_base::{CheckboxGroupVariant, DescriptionListVariant, PanelVariant, Size, checkbox_group, data_table, description_list, panel, progress_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn EventSecurityPlan(props: EventSecurityPlanProps, cx: Scope<EventSecurityP
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.event).meta(copy::EP_META()).variant(PanelVariant::Ruled)
                 .child(
                     description_list().title(copy::EP_FACTS()).terms(split(copy::EP_TERMS())).details(props.facts).variant(DescriptionListVariant::Cells)

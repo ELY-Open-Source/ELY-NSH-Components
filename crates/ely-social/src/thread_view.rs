@@ -1,6 +1,6 @@
 //! 1905 ThreadView: a thread opened from a message: the first message on its own, the reply count on a rule, the replies, and a reply line. (compose 514165b9)
 
-use ely_base::{ChatThreadVariant, DividerVariant, HeadingVariant, IconButtonVariant, IconGlyph, MentionInputVariant, MessageBubbleVariant, Size, StackVariant, chat_thread, divider, heading, icon_button, mention_input, message_bubble, stack};
+use ely_nsh_base::{ChatThreadVariant, DividerVariant, HeadingVariant, IconButtonVariant, IconGlyph, MentionInputVariant, MessageBubbleVariant, Size, StackVariant, chat_thread, divider, heading, icon_button, mention_input, message_bubble, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn ThreadView(props: ThreadViewProps, cx: Scope<ThreadViewEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

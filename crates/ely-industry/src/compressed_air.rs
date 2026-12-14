@@ -1,6 +1,6 @@
 //! 2281 CompressedAir: the compressed air system: header pressure on a dial, each compressor running or idle with its load, and the leak loss estimated. (compose 0b56c0d9)
 
-use ely_base::{AnalogGaugeVariant, CalloutVariant, ProgressBarVariant, Size, StackVariant, StatusDotVariant, analog_gauge, callout, progress_bar, stack, status_dot};
+use ely_nsh_base::{AnalogGaugeVariant, CalloutVariant, ProgressBarVariant, Size, StackVariant, StatusDotVariant, analog_gauge, callout, progress_bar, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn CompressedAir(props: CompressedAirProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     analog_gauge().label(copy::CX_HEADER()).value(props.pressure).min(0.0).max(10.0).labels(split(copy::CX_DIAL()))

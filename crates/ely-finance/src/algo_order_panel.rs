@@ -1,6 +1,6 @@
-//! 0390 AlgoOrderPanel: a working algorithm: strategy, participation and window set, its fill progress scanning across and start or pause on one key. (compose 86876393)
+//! 0390 AlgoOrderPanel: a working algorithm: strategy, participation and window set, its fill progress scanning across and start or pause on one key. (compose b5d59089)
 
-use ely_base::{NumberRange, PanelVariant, ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, ToggleButtonVariant, panel, progress_bar, segmented_control, slider, stack, time_picker, toggle_button};
+use ely_nsh_base::{NumberRange, PanelVariant, ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, ToggleButtonVariant, panel, progress_bar, segmented_control, slider, stack, time_picker, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -56,7 +56,7 @@ pub fn AlgoOrderPanel(props: AlgoOrderPanelProps, cx: Scope<AlgoOrderPanelEvent>
         untracked(|| {
             let strategy = signal(0u32);
             let rate = signal(vec![10.0f64]);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let time = move |i: usize| props.window.with(|w| w.get(i).cloned().unwrap_or_default());
             panel().title(copy::AO_TITLE()).meta(Prop::bind(move || SharedString::from(copy::AO_QTY().replace("{qty}", &props.qty.get().to_string()))))
                 .variant(Prop::bind(move || match props.variant.get() { AlgoOrderPanelVariant::Ruled => PanelVariant::Ruled, AlgoOrderPanelVariant::Ink => PanelVariant::Ink }))

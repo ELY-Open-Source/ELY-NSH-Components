@@ -1,6 +1,6 @@
 //! 2335 SiteWeather: weather at the site: temperature, wind, gusts, humidity and irradiance now, a lamp while wind passes the cut-out speed, and wind through the day. (compose df1b3680)
 
-use ely_base::{DescriptionListVariant, LedIndicatorVariant, Size, SparklineVariant, StackVariant, description_list, led_indicator, sparkline, stack};
+use ely_nsh_base::{DescriptionListVariant, LedIndicatorVariant, Size, SparklineVariant, StackVariant, description_list, led_indicator, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn SiteWeather(props: SiteWeatherProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(copy::WX_NOW()).terms(split(copy::WX_TERMS())).details(props.now)

@@ -1,6 +1,6 @@
 //! 2210 SparePartsInventory: spare parts on hand: how many are below their minimum, each part's bin, stock and minimum in a table, and a key to reorder the chosen part. (compose 0b56c0d9)
 
-use ely_base::{BadgeVariant, ButtonVariant, CaptionVariant, DataTableVariant, HeadingVariant, Size, StackVariant, badge, button, caption, data_table, heading, stack};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, CaptionVariant, DataTableVariant, HeadingVariant, Size, StackVariant, badge, button, caption, data_table, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn SparePartsInventory(props: SparePartsInventoryProps, cx: Scope<SpareParts
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(u32::MAX);
             stack().variant(StackVariant::Column)
                 .child(

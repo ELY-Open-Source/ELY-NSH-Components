@@ -1,6 +1,6 @@
-//! 1721 TripLog: past trips on a ledger, each with when it started and its distance and energy, sorted by date, distance or energy. (compose 4ee7e6ac)
+//! 1721 TripLog: past trips on a ledger, each with when it started and its distance and energy, sorted by date, distance or energy. (compose eaaaed5c)
 
-use ely_base::{SortMenuEvent, StackVariant, TimelineVariant, sort_menu, stack, timeline};
+use ely_nsh_base::{SortMenuEvent, StackVariant, TimelineVariant, sort_menu, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TripLog(props: TripLogProps, cx: Scope<TripLogEvent>) -> impl IntoElement
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     sort_menu().label(copy::TL_SORT()).keys(split(copy::TL_KEYS())).ascending(copy::TL_UP()).descending(copy::TL_DOWN()).trigger(copy::TL_SORT())

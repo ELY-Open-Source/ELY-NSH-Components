@@ -1,6 +1,6 @@
 //! 2472 IntersectionView: a live junction: the camera feed, the queue on each approach on a radar, and which approach has green. (compose 13cd6e1b)
 
-use ely_base::{DescriptionListVariant, RadarChartVariant, StackVariant, VideoFrameVariant, description_list, radar_chart, stack, video_frame};
+use ely_nsh_base::{DescriptionListVariant, RadarChartVariant, StackVariant, VideoFrameVariant, description_list, radar_chart, stack, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn IntersectionView(props: IntersectionViewProps, cx: Scope<IntersectionView
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     video_frame().src(props.camera).title(props.junction).timecode(copy::IV_TIMECODE()).live(copy::IV_LIVE()).paused(copy::IV_PAUSED()).play(copy::IV_PLAY()).pause(copy::IV_PAUSE())

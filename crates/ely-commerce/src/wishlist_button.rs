@@ -1,6 +1,6 @@
-//! 0607 WishlistButton: a save key that latches when the product is on the wishlist, counts the saves beside it and offers an undo in a toast. (compose 797630f8)
+//! 0607 WishlistButton: a save key that latches when the product is on the wishlist, counts the saves beside it and offers an undo in a toast. (compose bb3b4726)
 
-use ely_base::{Size, StackVariant, TextVariant, ToastVariant, ToggleButtonVariant, stack, text, toast, toggle_button};
+use ely_nsh_base::{Size, StackVariant, TextVariant, ToastVariant, ToggleButtonVariant, stack, text, toast, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 1953 ReadReceiptToggle: whether others see that you have read their messages: a switch over a sample of two messages showing the ticks it gives, and what you give up. (compose 514165b9)
 
-use ely_base::{CaptionVariant, MessageBubbleVariant, Size, StackVariant, SwitchVariant, caption, message_bubble, stack, switch};
+use ely_nsh_base::{CaptionVariant, MessageBubbleVariant, Size, StackVariant, SwitchVariant, caption, message_bubble, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn ReadReceiptToggle(props: ReadReceiptToggleProps, cx: Scope<ReadReceiptTog
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let on = signal(props.checked.get_untracked());
             effect(move || on.set(props.checked.get()));
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
-//! 0974 QuestionMatching: pairing two lists: each item on the left with a menu of the right-hand matches, a key that checks the pairs, and the count matched correctly. (compose 9e9aacf1)
+//! 0974 QuestionMatching: pairing two lists: each item on the left with a menu of the right-hand matches, a key that checks the pairs, and the count matched correctly. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, CaptionVariant, SelectItem, SelectVariant, Size, StackVariant, TextVariant, button, caption, select, stack, text};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, SelectItem, SelectVariant, Size, StackVariant, TextVariant, button, caption, select, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

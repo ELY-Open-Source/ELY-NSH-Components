@@ -1,6 +1,6 @@
 //! 2075 Crosshair: the aim mark as a scope field with crosshairs through the point aimed at, and how far shots spread around it. (compose d6285785)
 
-use ely_base::{NumberRange, StackVariant, XYPadEvent, XYPadVariant, slider, stack, xy_pad};
+use ely_nsh_base::{NumberRange, StackVariant, XYPadEvent, XYPadVariant, slider, stack, xy_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn Crosshair(props: CrosshairProps, cx: Scope<CrosshairEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     xy_pad().label(copy::CH_LABEL()).labels(split(copy::CH_AXES())).value(vec![0.5, 0.5])

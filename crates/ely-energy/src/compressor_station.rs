@@ -1,6 +1,6 @@
 //! 2403 CompressorStation: a compressor station: suction and discharge pressure and throughput, and a lever for each unit to run, hold or stop it. (compose df1b3680)
 
-use ely_base::{KpiStripVariant, StackVariant, ToggleLeverEvent, ToggleLeverVariant, kpi_strip, stack, toggle_lever};
+use ely_nsh_base::{KpiStripVariant, StackVariant, ToggleLeverEvent, ToggleLeverVariant, kpi_strip, stack, toggle_lever};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CompressorStation(props: CompressorStationProps, cx: Scope<CompressorStat
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::CO_READINGS()).items(split(copy::CO_ITEMS())).values(props.readings).variant(KpiStripVariant::Strip)

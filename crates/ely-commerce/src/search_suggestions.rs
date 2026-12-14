@@ -1,6 +1,6 @@
-//! 0609 SearchSuggestions: suggestions under the search field as you type, each with its department; a row searches it, its arrow copies it up into the field. (compose 797630f8)
+//! 0609 SearchSuggestions: suggestions under the search field as you type, each with its department; a row searches it, its arrow copies it up into the field. (compose bb3b4726)
 
-use ely_base::{IconButtonVariant, IconGlyph, SearchFieldVariant, Size, StackVariant, TextVariant, icon_button, menu_item, search_field, stack, text};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, SearchFieldVariant, Size, StackVariant, TextVariant, icon_button, menu_item, search_field, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

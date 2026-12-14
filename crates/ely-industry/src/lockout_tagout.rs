@@ -1,6 +1,6 @@
 //! 2216 LockoutTagout: lockout and tagout: the equipment, each isolation point to lock, the people with a lock on, and a key held to apply the locks. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, HeadingVariant, HoldButtonVariant, Size, StackVariant, avatar_group, button, checkbox_group, heading, hold_button, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, HeadingVariant, HoldButtonVariant, Size, StackVariant, avatar_group, button, checkbox_group, heading, hold_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

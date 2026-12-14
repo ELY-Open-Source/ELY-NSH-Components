@@ -1,6 +1,6 @@
 //! 2014 UploadWizard: uploading a video in steps: drop the file, add the details, pick who sees it, then publish, the step track over each step. (compose 91068e5b)
 
-use ely_base::{DescriptionListVariant, DropzoneVariant, FormWizardVariant, SegmentedControlVariant, description_list, dropzone, form_wizard, segmented_control, text_field};
+use ely_nsh_base::{DescriptionListVariant, DropzoneVariant, FormWizardVariant, SegmentedControlVariant, description_list, dropzone, form_wizard, segmented_control, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn UploadWizard(props: UploadWizardProps, cx: Scope<UploadWizardEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.step.get_untracked());
             effect(move || at.set(props.step.get()));
             let title = signal(SharedString::default());

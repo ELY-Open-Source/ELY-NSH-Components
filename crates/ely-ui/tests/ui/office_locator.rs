@@ -1,6 +1,6 @@
 //! 2429 OfficeLocator: generated from compose; renders and answers its checks.
 
-use ely_gov::{office_locator};
+use ely_nsh_gov::{office_locator};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,15 +28,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(office_locator().offices(vec!["North Hall".into(), "Harbor Hall".into()]).points(vec![vec![1.0, 2.0], vec![3.0, 1.0]]).addresses(vec!["1 Elm Rd".into(), "8 Quay St".into()]).hours(vec!["09-17".into(), "08-20".into()]).on_directions(move |i: &u32| said.set(format!("go {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(office_locator().offices(vec!["North Hall".into(), "Harbor Hall".into()]).points(vec![vec![1.0, 2.0], vec![3.0, 1.0]]).addresses(vec!["1 Elm Rd".into(), "8 Quay St".into()]).hours(vec!["09-17".into(), "08-20".into()]).on_directions(move |i: &u32| said.set(format!("go {i}").into())))))
 }

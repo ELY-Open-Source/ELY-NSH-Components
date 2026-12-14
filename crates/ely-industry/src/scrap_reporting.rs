@@ -1,6 +1,6 @@
 //! 2236 ScrapReporting: logging scrap: the order, why it was scrapped, how many, a photo of it, and a key to report it. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, HeadingVariant, ImageUploaderVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, StackVariant, button, heading, image_uploader, number_field, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, ImageUploaderVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, StackVariant, button, heading, image_uploader, number_field, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ScrapReporting(props: ScrapReportingProps, cx: Scope<ScrapReportingEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let reason = signal(0u32);
             let qty = signal(1.0f64);
             stack().variant(StackVariant::Column)

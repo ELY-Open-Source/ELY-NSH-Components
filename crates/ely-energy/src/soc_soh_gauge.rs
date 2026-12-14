@@ -1,6 +1,6 @@
 //! 2340 SocSohGauge: charge and health: the state of charge on a dial and the state of health on a bar of lamps. (compose df1b3680)
 
-use ely_base::{GaugeChartVariant, LedBarVariant, StackVariant, gauge_chart, led_bar, stack};
+use ely_nsh_base::{GaugeChartVariant, LedBarVariant, StackVariant, gauge_chart, led_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn SocSohGauge(props: SocSohGaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     gauge_chart().label(copy::SG_SOC()).value(props.soc).max(100.0).unit(copy::SG_PERCENT()).marks(split(copy::SG_MARKS()))

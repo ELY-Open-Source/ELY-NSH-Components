@@ -1,6 +1,6 @@
 //! 2068 ArchiveSearch: searching past coverage: a query, a date span, filters by section and kind, the hits with date and section, and how many were found. (compose 91068e5b)
 
-use ely_base::{CaptionVariant, ChipSelectVariant, DatePickerVariant, ListVariant, SearchFieldVariant, Size, StackVariant, caption, chip_select, date_picker, list, search_field, stack};
+use ely_nsh_base::{CaptionVariant, ChipSelectVariant, DatePickerVariant, ListVariant, SearchFieldVariant, Size, StackVariant, caption, chip_select, date_picker, list, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ArchiveSearch(props: ArchiveSearchProps, cx: Scope<ArchiveSearchEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal(SharedString::default());
             let filters = signal(Vec::<SharedString>::new());
             stack().variant(StackVariant::Column)

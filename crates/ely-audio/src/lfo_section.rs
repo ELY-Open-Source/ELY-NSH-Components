@@ -1,6 +1,6 @@
-//! 1316 LfoSection: a low-frequency oscillator: its shape on a small screen with rate, depth and sync, the setting it moves, and retrigger on each note. (compose b2360637)
+//! 1316 LfoSection: a low-frequency oscillator: its shape on a small screen with rate, depth and sync, the setting it moves, and retrigger on each note. (compose 39f40aa2)
 
-use ely_base::{LfoShapeVariant, Size, StackVariant, ToggleButtonVariant, endless_encoder, lfo_shape, stack, toggle_button};
+use ely_nsh_base::{LfoShapeVariant, Size, StackVariant, ToggleButtonVariant, endless_encoder, lfo_shape, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -64,7 +64,7 @@ pub fn LfoSection(props: LfoSectionProps, cx: Scope<LfoSectionEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     lfo_shape().label(copy::LF_SHAPE()).shapes(props.shapes).value(props.shape).values(props.values).labels(split(copy::LF_WORDS())).size(Size::Small)

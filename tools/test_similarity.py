@@ -100,7 +100,7 @@ class SimilarityTest(unittest.TestCase):
                              [("HStack", [("text", []), ("Button", [])])], literal)
 
     def test_qualified_calls_are_nodes(self):
-        self.assertEqual(render("ely_base::h_stack().child(ely_base::button()).child(nsh_core::prelude::view())"),
+        self.assertEqual(render("ely_nsh_base::h_stack().child(ely_nsh_base::button()).child(nsh_core::prelude::view())"),
                          [("HStack", [("Button", []), ("view", [])])])
 
     def test_returns_crate_paths_branches_and_non_constructors(self):
@@ -118,7 +118,7 @@ class SimilarityTest(unittest.TestCase):
             ("view().child(self::row())", "fn row() -> impl IntoElement { button() }", "helper fn"),
             ("view().child(other::button())", "", "cannot resolve"),
             ("view().child(vec![button()])", "", "inside a macro"),
-            ("view().child(go())", "use ely_base::button as go;", "renamed by `use`"),
+            ("view().child(go())", "use ely_nsh_base::button as go;", "renamed by `use`"),
             ("let b = button(); let b = icon(); view().child(b)", "", "shadows"),
             ("button(); view()", "", "built and dropped"),
             ("let b = button(); view()", "", "never used"),

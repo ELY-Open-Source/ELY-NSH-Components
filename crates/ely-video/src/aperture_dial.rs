@@ -1,6 +1,6 @@
 //! 1449 ApertureDial: the aperture ring stepping through the f-stops, with a line on how deep the focus runs. (compose dd463052)
 
-use ely_base::{EndlessEncoderVariant, StackVariant, TextVariant, endless_encoder, stack, text};
+use ely_nsh_base::{EndlessEncoderVariant, StackVariant, TextVariant, endless_encoder, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ApertureDial(props: ApertureDialProps, cx: Scope<ApertureDialEvent>) -> i
         untracked(|| {
             let chosen = signal(props.value.get_untracked());
             effect(move || chosen.set(props.value.get()));
-            let depth = move || SharedString::from(ely_base::copy::parts(copy::AP_DEPTH()).into_iter().nth(if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) { 0 } else if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) * 2 { 1 } else { 2 }).unwrap_or_default());
+            let depth = move || SharedString::from(ely_nsh_base::copy::parts(copy::AP_DEPTH()).into_iter().nth(if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) { 0 } else if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) * 2 { 1 } else { 2 }).unwrap_or_default());
             stack().variant(StackVariant::Column)
                 .child(
                     endless_encoder().label(copy::AP_LABEL()).items(props.stops).value(Prop::bind(move || chosen.get())).readout(copy::AP_READOUT())

@@ -1,6 +1,6 @@
-//! 1246 StorageBucketBrowser: an object storage bucket: a pick of bucket, how full it is on a lamp bar, an upload key, and the bucket's folders and objects to browse. (compose e899d93e)
+//! 1246 StorageBucketBrowser: an object storage bucket: a pick of bucket, how full it is on a lamp bar, an upload key, and the bucket's folders and objects to browse. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, FileBrowserVariant, LedBarVariant, SelectItem, SelectVariant, Size, StackVariant, button, file_browser, led_bar, select, stack};
+use ely_nsh_base::{ButtonVariant, FileBrowserVariant, LedBarVariant, SelectItem, SelectVariant, Size, StackVariant, button, file_browser, led_bar, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -81,7 +81,7 @@ pub fn StorageBucketBrowser(props: StorageBucketBrowserProps, cx: Scope<StorageB
                         )
                 )
                 .child(
-                    file_browser().label(copy::SG_LABEL()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_base::copy::parts_n(copy::SG_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_browser().label(copy::SG_LABEL()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_nsh_base::copy::parts_n(copy::SG_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { StorageBucketBrowserVariant::List => FileBrowserVariant::List, StorageBucketBrowserVariant::Grid => FileBrowserVariant::Grid }))
                         .on_enter(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Enter(*i)))
                         .on_open(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Open(*i)))

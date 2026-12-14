@@ -1,6 +1,6 @@
 //! 0306 Crossfader: the arrow keys move the fader; a curve key reports its index.
 
-use ely_base::crossfader;
+use ely_nsh_base::crossfader;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

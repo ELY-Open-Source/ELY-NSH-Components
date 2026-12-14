@@ -1,6 +1,6 @@
 //! 1710 VehicleOverview: generated from compose; renders and answers its checks.
 
-use ely_car::{vehicle_overview};
+use ely_nsh_car::{vehicle_overview};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_car::copy::register();
-    ely_base::copy::set("car", copy_overrides()).unwrap();
+    ely_nsh_car::copy::register();
+    ely_nsh_base::copy::set("car", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(vehicle_overview().name("Model E").figures(vec!["72%".into()]).updated("Updated 2 min ago"))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_car::copy::register(); ely_base::copy::set("car", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_car::copy::register(); ely_nsh_base::copy::set("car", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(vehicle_overview().name("Model E").figures(vec!["72%".into()]).updated("Updated 2 min ago"))))
 }

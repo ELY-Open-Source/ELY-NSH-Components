@@ -1,6 +1,6 @@
 //! 0333 Keyboard: a key plays and releases its note; the octave key shifts the keys.
 
-use ely_base::keyboard;
+use ely_nsh_base::keyboard;
 use nsh_core::prelude::*;
 
 use crate::start;

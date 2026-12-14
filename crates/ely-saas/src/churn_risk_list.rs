@@ -1,6 +1,6 @@
-//! 1155 ChurnRiskList: accounts likely to leave: a risk floor dragged on a slider, the revenue at risk above it, and the accounts ranked by risk with revenue and last seen. (compose 293114a8)
+//! 1155 ChurnRiskList: accounts likely to leave: a risk floor dragged on a slider, the revenue at risk above it, and the accounts ranked by risk with revenue and last seen. (compose 3f0af7ff)
 
-use ely_base::{DataTableVariant, NumberDisplayVariant, NumberRange, Size, StackVariant, data_table, number_display, slider, stack};
+use ely_nsh_base::{DataTableVariant, NumberDisplayVariant, NumberRange, Size, StackVariant, data_table, number_display, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn ChurnRiskList(props: ChurnRiskListProps, cx: Scope<ChurnRiskListEvent>) -
         copy::track();
         untracked(|| {
             let floor = signal(50.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || { let mut k: Vec<usize> = props.risk.with(|r| r.iter().enumerate().filter(|(_, x)| **x >= floor.get()).map(|(i, _)| i).collect()); props.risk.with(|r| k.sort_by(|a, b| r[*b].total_cmp(&r[*a]))); k };
             let rows = move || keep().into_iter().map(|i| vec![props.accounts.with(|a| a.get(i).cloned().unwrap_or_default()), SharedString::from(format!("{:.0}%", props.risk.with(|r| r[i]))),
                 SharedString::from(format!("{:.0} {}", props.revenue.with(|v| v.get(i).copied().unwrap_or(0.0)), props.currency.get())), props.seen.with(|s| s.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>();

@@ -1,6 +1,6 @@
-//! 0652 ReturnLabel: the label to send a return back: a code to show at the drop-off, the return address, a print key and how long is left to send it. (compose 797630f8)
+//! 0652 ReturnLabel: the label to send a return back: a code to show at the drop-off, the return address, a print key and how long is left to send it. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CountdownVariant, DescriptionListVariant, PanelVariant, QrCodeVariant, Size, StackVariant, button, countdown, description_list, panel, qr_code, stack};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, DescriptionListVariant, PanelVariant, QrCodeVariant, Size, StackVariant, button, countdown, description_list, panel, qr_code, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ReturnLabel(props: ReturnLabelProps, cx: Scope<ReturnLabelEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::RB_TITLE()).meta(props.carrier).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Row)

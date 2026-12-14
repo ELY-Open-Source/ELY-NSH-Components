@@ -1,6 +1,6 @@
 //! 0167 Menu: the key opens the rows; choosing one reports its group and index.
 
-use ely_base::{menu};
+use ely_nsh_base::{menu};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,8 +8,8 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let got = signal(-1_i64);
-    view().child(menu().label("actions").trigger("strip").groups(vec!["preset".into(), "channel".into()]).items(vec![vec!["save".into(), "copy".into()], vec!["lock".into()]]).on_select(move |e: &ely_base::MenuEvent| {
-        let ely_base::MenuEvent::Select(a, b) = e;
+    view().child(menu().label("actions").trigger("strip").groups(vec!["preset".into(), "channel".into()]).items(vec![vec!["save".into(), "copy".into()], vec!["lock".into()]]).on_select(move |e: &ely_nsh_base::MenuEvent| {
+        let ely_nsh_base::MenuEvent::Select(a, b) = e;
         got.set((*a * 10 + *b) as i64);
     })).child(text(move || format!("got:{}", got.get())))
 }

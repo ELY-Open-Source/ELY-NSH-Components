@@ -1,6 +1,6 @@
 //! 0887 EcgStrip: generated from compose; renders and answers its checks.
 
-use ely_medical::{ecg_strip};
+use ely_nsh_medical::{ecg_strip};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(ecg_strip().beat(vec![0.0, 0.1, -0.2, 1.0, -0.4, 0.0, 0.3, 0.0]).rate(72.0).intervals(vec!["160 ms".into()]).leads(vec!["I".into(), "II".into()])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(ecg_strip().beat(vec![0.0, 0.1, -0.2, 1.0, -0.4, 0.0, 0.3, 0.0]).rate(72.0).intervals(vec!["160 ms".into()]).leads(vec!["I".into(), "II".into()])))
 }

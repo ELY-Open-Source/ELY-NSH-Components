@@ -1,6 +1,6 @@
-//! 2559 ScratchpadView: the agent's scratchpad: its working notes in Markdown to read or edit, with when they last changed. (compose 1f3dca38)
+//! 2559 ScratchpadView: the agent's scratchpad: its working notes in Markdown to read or edit, with when they last changed. (compose 56501100)
 
-use ely_base::{CaptionVariant, MarkdownEditorVariant, Size, StackVariant, caption, markdown_editor, stack};
+use ely_nsh_base::{CaptionVariant, MarkdownEditorVariant, Size, StackVariant, caption, markdown_editor, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ScratchpadView(props: ScratchpadViewProps, cx: Scope<ScratchpadViewEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     markdown_editor().label(copy::SC_TITLE()).value(props.value).labels(split(copy::SC_WORDS())).size(Size::Small)

@@ -1,6 +1,6 @@
 //! 2604 NodePalette: generated from compose; renders and answers its checks.
 
-use ely_ai::{node_palette};
+use ely_nsh_ai::{node_palette};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(node_palette().groups(vec!["AI".into(), "Logic".into()]).nodes(vec!["LLM".into(), "If".into()]).members(vec![0, 1]).on_add(move |i: &u32| said.set(format!("add {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(node_palette().groups(vec!["AI".into(), "Logic".into()]).nodes(vec!["LLM".into(), "If".into()]).members(vec![0, 1]).on_add(move |i: &u32| said.set(format!("add {i}").into())))))
 }

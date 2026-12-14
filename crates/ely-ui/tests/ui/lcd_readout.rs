@@ -1,6 +1,6 @@
 //! 0319 LcdReadout: a press turns the page; the lamp key switches the backlight.
 
-use ely_base::{LcdReadoutVariant, lcd_readout};
+use ely_nsh_base::{LcdReadoutVariant, lcd_readout};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 1551 PackageDetection: a parcel seen at the door: a notice with the time and keys to view the clip or dismiss, beside the snapshot. (compose 7fde77d6)
 
-use ely_base::{NotificationVariant, Size, StackVariant, notification, stack, thumbnail};
+use ely_nsh_base::{NotificationVariant, Size, StackVariant, notification, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PackageDetection(props: PackageDetectionProps, cx: Scope<PackageDetection
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     thumbnail().src(props.src).label(copy::PD_SNAPSHOT()).announce(copy::PD_SNAPSHOT()).size(Size::Small)

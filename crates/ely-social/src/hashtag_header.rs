@@ -1,6 +1,6 @@
 //! 1875 HashtagHeader: the top of a hashtag's page: the tag set large, its post figures, a follow key, and related tags to jump to. (compose 514165b9)
 
-use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, ToggleButtonVariant, button, caption, heading, kpi_strip, stack, toggle_button};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, ToggleButtonVariant, button, caption, heading, kpi_strip, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn HashtagHeader(props: HashtagHeaderProps, cx: Scope<HashtagHeaderEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let following = signal(false);
             let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.related.get().into_iter().enumerate().map(move |(i, t)|
               button().label(SharedString::from(format!("#{t}"))).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(HashtagHeaderEvent::Open(i as u32))))).into_element());

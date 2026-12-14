@@ -1,6 +1,6 @@
-//! 1209 IncidentCommand: the room for a live incident: its title and severity, who holds the commander, comms and ops roles, the task checklist, the running log of updates, and a hold key to resolve it. (compose e899d93e)
+//! 1209 IncidentCommand: the room for a live incident: its title and severity, who holds the commander, comms and ops roles, the task checklist, the running log of updates, and a hold key to resolve it. (compose 849b3d11)
 
-use ely_base::{BadgeVariant, CheckboxGroupVariant, CommentThreadVariant, DescriptionListVariant, HoldButtonVariant, PanelVariant, Size, badge, checkbox_group, comment_thread, description_list, hold_button, panel};
+use ely_nsh_base::{BadgeVariant, CheckboxGroupVariant, CommentThreadVariant, DescriptionListVariant, HoldButtonVariant, PanelVariant, Size, badge, checkbox_group, comment_thread, description_list, hold_button, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -61,7 +61,7 @@ pub fn IncidentCommand(props: IncidentCommandProps, cx: Scope<IncidentCommandEve
         copy::track();
         untracked(|| {
             let done = signal(Vec::<SharedString>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let sev = move || SharedString::from(copy::IC_SEV().replace("{n}", &props.severity.get().clamp(1, 4).to_string()));
             panel().title(props.title).meta(Prop::bind(sev)).variant(PanelVariant::Ruled)
                 .child(

@@ -1,6 +1,6 @@
 //! 2420 QueueTicketGov: a queue ticket: the number in big digits, how many are ahead, the wait and the window, a lamp when called, and a key to leave the queue. (compose 13cd6e1b)
 
-use ely_base::{CounterVariant, DescriptionListVariant, LedIndicatorVariant, PanelVariant, SegmentDisplayVariant, Size, StackVariant, counter, description_list, inline_confirm, led_indicator, panel, segment_display, stack};
+use ely_nsh_base::{CounterVariant, DescriptionListVariant, LedIndicatorVariant, PanelVariant, SegmentDisplayVariant, Size, StackVariant, counter, description_list, inline_confirm, led_indicator, panel, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn QueueTicketGov(props: QueueTicketGovProps, cx: Scope<QueueTicketGovEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::QT_TITLE()).meta(copy::QT_META()).variant(PanelVariant::Inset)
                 .child(
                     segment_display().label(copy::QT_NUMBER()).value(props.number).places(4).size(Size::Large)

@@ -1,6 +1,6 @@
 //! 1913 InviteLink: a group's invite link: the link with its copy key, how long it lasts, how many times it may be used, and a reset that asks first. (compose 514165b9)
 
-use ely_base::{CaptionVariant, CodeVariant, CopyButtonVariant, FrameVariant, InlineConfirmVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, caption, code, copy_button, frame, inline_confirm, number_field, segmented_control, stack};
+use ely_nsh_base::{CaptionVariant, CodeVariant, CopyButtonVariant, FrameVariant, InlineConfirmVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, caption, code, copy_button, frame, inline_confirm, number_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn InviteLink(props: InviteLinkProps, cx: Scope<InviteLinkEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             frame().tag(copy::IL_TAG())
                 .variant(Prop::bind(move || match props.variant.get() { InviteLinkVariant::Bracket => FrameVariant::Bracket, InviteLinkVariant::Ruler => FrameVariant::Ruler }))
                 .child(

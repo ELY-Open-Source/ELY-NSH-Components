@@ -1,6 +1,6 @@
 //! 0198 Overlay: it covers the region while open; its cancel key reports.
 
-use ely_base::{overlay};
+use ely_nsh_base::{overlay};
 use nsh_core::{NodeId, prelude::*};
 
 use crate::start;

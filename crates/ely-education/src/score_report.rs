@@ -1,6 +1,6 @@
-//! 0982 ScoreReport: a test's result: the score on a gauge, the marks, time taken and rank as figures, the score by topic on a radar, and a key to go over the answers. (compose 9e9aacf1)
+//! 0982 ScoreReport: a test's result: the score on a gauge, the marks, time taken and rank as figures, the score by topic on a radar, and a key to go over the answers. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, GaugeChartVariant, KpiStripVariant, RadarChartVariant, StackVariant, button, gauge_chart, kpi_strip, radar_chart, stack};
+use ely_nsh_base::{ButtonVariant, GaugeChartVariant, KpiStripVariant, RadarChartVariant, StackVariant, button, gauge_chart, kpi_strip, radar_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ScoreReport(props: ScoreReportProps, cx: Scope<ScoreReportEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

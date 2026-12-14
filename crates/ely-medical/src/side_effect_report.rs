@@ -1,6 +1,6 @@
 //! 0910 SideEffectReport: reporting a side effect: the medicine, what happened picked as chips, how bad on lit steps, when it began, whether it is still being taken, what happened in words, and a key to send. (compose 3d84b62d)
 
-use ely_base::{FormVariant, RatingVariant, Size, chip_select, date_picker, form, rating, segmented_nav, switch, text_area};
+use ely_nsh_base::{FormVariant, RatingVariant, Size, chip_select, date_picker, form, rating, segmented_nav, switch, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn SideEffectReport(props: SideEffectReportProps, cx: Scope<SideEffectReport
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let med = signal(0u32);
             let picked = signal(Vec::<String>::new());
             let level = signal(0u32);

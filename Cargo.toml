@@ -3,9 +3,9 @@ resolver = "3"
 members = ["crates/ely-ai", "crates/ely-audio", "crates/ely-banking", "crates/ely-car", "crates/ely-base", "crates/ely-commerce", "crates/ely-devtools", "crates/ely-education", "crates/ely-energy", "crates/ely-finance", "crates/ely-game", "crates/ely-gov", "crates/ely-home", "crates/ely-industry", "crates/ely-logistics", "crates/ely-media", "crates/ely-medical", "crates/ely-saas", "crates/ely-social", "crates/ely-travel", "crates/ely-ui", "crates/ely-video", "tools/scan"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
-publish = false
+publish = true
 license = "MIT"
 repository = "https://github.com/ELY-Open-Source/ELY-NSH-Components"
 homepage = "https://elynsh.elydora.com"
@@ -26,27 +26,27 @@ quote = "1"
 serde_json = "1"
 chrono = { version = "0.4.45", default-features = false, features = ["std"] }
 syn = { version = "2", features = ["full", "visit"] }
-ely-base = { path = "crates/ely-base" }
-ely-banking = { path = "crates/ely-banking" }
-ely-commerce = { path = "crates/ely-commerce" }
-ely-finance = { path = "crates/ely-finance" }
-ely-education = { path = "crates/ely-education" }
-ely-energy = { path = "crates/ely-energy" }
-ely-saas = { path = "crates/ely-saas" }
-ely-devtools = { path = "crates/ely-devtools" }
-ely-audio = { path = "crates/ely-audio" }
-ely-video = { path = "crates/ely-video" }
-ely-home = { path = "crates/ely-home" }
-ely-car = { path = "crates/ely-car" }
-ely-media = { path = "crates/ely-media" }
-ely-game = { path = "crates/ely-game" }
-ely-gov = { path = "crates/ely-gov" }
-ely-ai = { path = "crates/ely-ai" }
-ely-industry = { path = "crates/ely-industry" }
-ely-social = { path = "crates/ely-social" }
-ely-travel = { path = "crates/ely-travel" }
-ely-logistics = { path = "crates/ely-logistics" }
-ely-medical = { path = "crates/ely-medical" }
+ely-nsh-base = { version = "0.2.1", path = "crates/ely-base" }
+ely-nsh-banking = { path = "crates/ely-banking" }
+ely-nsh-commerce = { path = "crates/ely-commerce" }
+ely-nsh-finance = { path = "crates/ely-finance" }
+ely-nsh-education = { path = "crates/ely-education" }
+ely-nsh-energy = { path = "crates/ely-energy" }
+ely-nsh-saas = { path = "crates/ely-saas" }
+ely-nsh-devtools = { path = "crates/ely-devtools" }
+ely-nsh-audio = { path = "crates/ely-audio" }
+ely-nsh-video = { path = "crates/ely-video" }
+ely-nsh-home = { path = "crates/ely-home" }
+ely-nsh-car = { path = "crates/ely-car" }
+ely-nsh-media = { path = "crates/ely-media" }
+ely-nsh-game = { path = "crates/ely-game" }
+ely-nsh-gov = { path = "crates/ely-gov" }
+ely-nsh-ai = { path = "crates/ely-ai" }
+ely-nsh-industry = { path = "crates/ely-industry" }
+ely-nsh-social = { path = "crates/ely-social" }
+ely-nsh-travel = { path = "crates/ely-travel" }
+ely-nsh-logistics = { path = "crates/ely-logistics" }
+ely-nsh-medical = { path = "crates/ely-medical" }
 
 [workspace.lints.rust]
 missing_docs = "warn"

@@ -1,6 +1,6 @@
 //! 1987 ContinueWatching: videos started but not finished: a strip of frames, each with a bar of how much is watched and the time left, and a key to drop it. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, HeadingVariant, ProgressBarVariant, ScrollAreaVariant, Size, StackVariant, ThumbnailVariant, button, heading, progress_bar, scroll_area, stack, thumbnail};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, ProgressBarVariant, ScrollAreaVariant, Size, StackVariant, ThumbnailVariant, button, heading, progress_bar, scroll_area, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;

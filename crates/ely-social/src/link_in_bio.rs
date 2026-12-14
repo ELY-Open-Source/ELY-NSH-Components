@@ -1,6 +1,6 @@
 //! 1894 LinkInBio: the links on a profile, one key each with its site under it, numbered down the column, and an add key for the owner. (compose 514165b9)
 
-use ely_base::{ButtonVariant, CaptionVariant, CodeVariant, HeadingVariant, StackVariant, button, caption, code, heading, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, CodeVariant, HeadingVariant, StackVariant, button, caption, code, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

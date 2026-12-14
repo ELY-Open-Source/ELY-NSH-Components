@@ -1,6 +1,6 @@
 //! 0220 RadarChart: an axis name picks its spoke and the readout gives each series' value on it.
 
-use ely_base::{RadarChartVariant, radar_chart};
+use ely_nsh_base::{RadarChartVariant, radar_chart};
 use nsh_core::prelude::*;
 
 use crate::start;

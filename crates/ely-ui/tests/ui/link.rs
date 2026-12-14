@@ -1,6 +1,6 @@
 //! 0066 Link: a press and Enter report it; screen readers hear a link.
 
-use ely_base::link;
+use ely_nsh_base::link;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

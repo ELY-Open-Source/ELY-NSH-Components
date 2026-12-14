@@ -1,6 +1,6 @@
 //! 2057 SeoPanel: how a story shows in search: the title and description with their lengths against the limits, the slug, the focus phrase, a preview of the result and a score. (compose 91068e5b)
 
-use ely_base::{DescriptionListVariant, GaugeChartVariant, Size, StackVariant, TextAreaVariant, description_list, gauge_chart, stack, text_area, text_field};
+use ely_nsh_base::{DescriptionListVariant, GaugeChartVariant, Size, StackVariant, TextAreaVariant, description_list, gauge_chart, stack, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SeoPanel(props: SeoPanelProps, cx: Scope<SeoPanelEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let fit = |s: SharedString, max: usize| SharedString::from(copy::SE_LENGTH().replace("{n}", &s.chars().count().to_string()).replace("{max}", &max.to_string()));
             stack().variant(StackVariant::Column)
                 .child(

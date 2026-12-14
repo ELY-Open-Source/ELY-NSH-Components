@@ -1,6 +1,6 @@
 //! 2425 ComplaintForm: a complaint or suggestion: its kind, the department, what happened, an anonymous switch, and a phone number for a reply unless anonymous. (compose 13cd6e1b)
 
-use ely_base::{FormVariant, SelectItem, TextAreaVariant, TextFieldVariant, form, segmented_control, select, switch, text_area, text_field};
+use ely_nsh_base::{FormVariant, SelectItem, TextAreaVariant, TextFieldVariant, form, segmented_control, select, switch, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn ComplaintForm(props: ComplaintFormProps, cx: Scope<ComplaintFormEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kind = signal(0u32);
             let dept = signal(Option::<SharedString>::None);
             let words = signal(SharedString::default());

@@ -1,6 +1,6 @@
-//! 0504 SplitBillPanel: a bill shared out: evenly, or by a slider per person in percent, each share read back in a table before the requests go. (compose 49b3b462)
+//! 0504 SplitBillPanel: a bill shared out: evenly, or by a slider per person in percent, each share read back in a table before the requests go. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, DataTableVariant, NumberRange, PanelVariant, SegmentedControlVariant, Size, SliderVariant, StackVariant, button, data_table, number_display, panel, segmented_control, slider, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, NumberRange, PanelVariant, SegmentedControlVariant, Size, SliderVariant, StackVariant, button, data_table, number_display, panel, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SplitBillPanel(props: SplitBillPanelProps, cx: Scope<SplitBillPanelEvent>
             let mode = signal(0u32);
             let weights = signal(Vec::<f64>::new());
             effect(move || weights.set(props.names.with(|n| vec![100.0 / n.len().max(1) as f64; n.len()])));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shares = move || {
                 let n = props.names.with(Vec::len).max(1) as f64;
                 weights.with(|w| w.iter().map(|p| if mode.get() == 0 { props.total.get() / n } else { props.total.get() * p / 100.0 }).collect::<Vec<_>>())

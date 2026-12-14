@@ -1,6 +1,6 @@
 //! 2294 GoldenBatch: a batch against the golden batch: each phase's measures for both on a radar, the batch's progress, and how closely it matches. (compose 0b56c0d9)
 
-use ely_base::{HeadingVariant, ProgressBarVariant, RadarChartVariant, StackVariant, heading, progress_bar, radar_chart, stack};
+use ely_nsh_base::{HeadingVariant, ProgressBarVariant, RadarChartVariant, StackVariant, heading, progress_bar, radar_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn GoldenBatch(props: GoldenBatchProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.batch).index(Prop::bind(move || SharedString::from(copy::GB_MATCH().replace("{n}", &props.score.get().to_string())))).variant(HeadingVariant::Section)

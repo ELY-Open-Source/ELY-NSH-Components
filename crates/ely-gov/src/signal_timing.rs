@@ -1,6 +1,6 @@
 //! 2471 SignalTiming: a junction's signal timing: the phase to tune, its green time on a slider, the whole cycle in a stacked bar, and a key to send the plan. (compose 13cd6e1b)
 
-use ely_base::{BarChartVariant, ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, bar_chart, button, panel, segmented_control, slider};
+use ely_nsh_base::{BarChartVariant, ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, bar_chart, button, panel, segmented_control, slider};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SignalTiming(props: SignalTimingProps, cx: Scope<SignalTimingEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let phase = signal(0u32);
             let greens = signal(props.greens.get_untracked());
             effect(move || greens.set(props.greens.get()));

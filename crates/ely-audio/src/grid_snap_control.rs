@@ -1,6 +1,6 @@
-//! 1283 GridSnapControl: how edits snap to the grid: a stepped knob for the grid size, straight or triplet feel, and a switch to snap at all. (compose b2360637)
+//! 1283 GridSnapControl: how edits snap to the grid: a stepped knob for the grid size, straight or triplet feel, and a switch to snap at all. (compose 39f40aa2)
 
-use ely_base::{Size, StackVariant, SteppedKnobVariant, segmented_control, stack, stepped_knob, switch};
+use ely_nsh_base::{Size, StackVariant, SteppedKnobVariant, segmented_control, stack, stepped_knob, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn GridSnapControl(props: GridSnapControlProps, cx: Scope<GridSnapControlEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     stepped_knob().label(copy::GS_GRID()).positions(props.grids).value(props.grid).size(Size::Small)

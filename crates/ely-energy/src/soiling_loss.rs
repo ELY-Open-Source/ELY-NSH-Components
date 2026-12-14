@@ -1,6 +1,6 @@
 //! 2323 SoilingLoss: dirt on the panels: the energy lost to soiling this month, the soiling ratio since the last clean, and a key to book a clean. (compose df1b3680)
 
-use ely_base::{ButtonVariant, LineChartVariant, StackVariant, StatCardVariant, button, line_chart, stack, stat_card};
+use ely_nsh_base::{ButtonVariant, LineChartVariant, StackVariant, StatCardVariant, button, line_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn SoilingLoss(props: SoilingLossProps, cx: Scope<SoilingLossEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::SO_LOST()).value(props.lost).delta(props.delta).up(copy::SO_UP()).down(copy::SO_DOWN()).period(copy::SO_PERIOD())

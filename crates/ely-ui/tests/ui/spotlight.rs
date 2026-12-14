@@ -1,6 +1,6 @@
 //! 0178 Spotlight: typing narrows the results; the down arrow moves the highlight, Return opens it.
 
-use ely_base::{spotlight};
+use ely_nsh_base::{spotlight};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,8 +8,8 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let got = signal(-1_i64);
-    view().child(spotlight().label("search").placeholder("find").categories(vec!["presets".into(), "channels".into()]).results(vec![vec!["drum bus".into()], vec!["ch 01 drums".into(), "ch 04 keys".into()]]).empty("none for {query}").on_open(move |e: &ely_base::SpotlightEvent| {
-        if let ely_base::SpotlightEvent::Open(a, b) = e {
+    view().child(spotlight().label("search").placeholder("find").categories(vec!["presets".into(), "channels".into()]).results(vec![vec!["drum bus".into()], vec!["ch 01 drums".into(), "ch 04 keys".into()]]).empty("none for {query}").on_open(move |e: &ely_nsh_base::SpotlightEvent| {
+        if let ely_nsh_base::SpotlightEvent::Open(a, b) = e {
             got.set((*a * 10 + *b) as i64);
         }
     })).child(text(move || format!("got:{}", got.get())))

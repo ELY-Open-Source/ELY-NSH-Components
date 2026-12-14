@@ -1,6 +1,6 @@
-//! 1124 NotificationSettings: which events notify by which channel: a channel picked at the top, the events ticked for it, and how often a digest gathers the rest. (compose 293114a8)
+//! 1124 NotificationSettings: which events notify by which channel: a channel picked at the top, the events ticked for it, and how often a digest gathers the rest. (compose 3f0af7ff)
 
-use ely_base::{CheckboxGroupVariant, Size, StackVariant, checkbox_group, radio_group, segmented_nav, stack};
+use ely_nsh_base::{CheckboxGroupVariant, Size, StackVariant, checkbox_group, radio_group, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn NotificationSettings(props: NotificationSettingsProps, cx: Scope<Notifica
             let channel = signal(0u32);
             let picked = signal(None::<Vec<Vec<u32>>>);
             let digest = signal(1u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let all = move || picked.get().unwrap_or_else(|| props.on.get());
             stack().variant(StackVariant::Column)
                 .child(

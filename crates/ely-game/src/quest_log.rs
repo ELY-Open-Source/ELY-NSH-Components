@@ -1,6 +1,6 @@
 //! 2122 QuestLog: the quest log: main, side and finished quests with their counts, the quests in the chosen group, the chosen one's account, and a key to track it. (compose d6285785)
 
-use ely_base::{ButtonVariant, ListVariant, SegmentedNavVariant, StackVariant, TextVariant, button, list, segmented_nav, stack, text};
+use ely_nsh_base::{ButtonVariant, ListVariant, SegmentedNavVariant, StackVariant, TextVariant, button, list, segmented_nav, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn QuestLog(props: QuestLogProps, cx: Scope<QuestLogEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let group = signal(0u32);
             let chosen = signal(u32::MAX);
             let shown = move || props.groups.with(|g| g.iter().enumerate().filter(|(_, x)| **x == group.get()).map(|(i, _)| i as u32).collect::<Vec<_>>());

@@ -1,6 +1,6 @@
-//! 0548 ReceiptPrintPreview: a till receipt as it will print: the shop's stamp, the items and total in a bracketed frame, a dotted tear line and the barcode, then print. (compose 49b3b462)
+//! 0548 ReceiptPrintPreview: a till receipt as it will print: the shop's stamp, the items and total in a bracketed frame, a dotted tear line and the barcode, then print. (compose 4b766c6f)
 
-use ely_base::{BarcodeVariant, ButtonVariant, DataTableVariant, DividerVariant, FrameVariant, LogoVariant, MonoReadoutVariant, Size, StackVariant, barcode, button, data_table, divider, frame, logo, mono_readout, stack};
+use ely_nsh_base::{BarcodeVariant, ButtonVariant, DataTableVariant, DividerVariant, FrameVariant, LogoVariant, MonoReadoutVariant, Size, StackVariant, barcode, button, data_table, divider, frame, logo, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ReceiptPrintPreview(props: ReceiptPrintPreviewProps, cx: Scope<ReceiptPri
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     frame().tag(copy::PR_TAG())

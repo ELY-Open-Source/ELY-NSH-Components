@@ -1,6 +1,6 @@
 //! 1519 SprinklerControl: the garden sprinklers: the zones to water, the minutes per zone, and a key to run them now. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, checkbox_group, number_field, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, checkbox_group, number_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn SprinklerControl(props: SprinklerControlProps, cx: Scope<SprinklerControl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     checkbox_group().label(copy::SK_ZONES()).items(props.zones).value(props.chosen).size(Size::Small)

@@ -1,6 +1,6 @@
 //! 0048 PowerToggle: a press powers it; the status word follows.
 
-use ely_base::power_toggle;
+use ely_nsh_base::power_toggle;
 use nsh_core::prelude::*;
 
 use crate::start;

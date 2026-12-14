@@ -1,6 +1,6 @@
 //! 0137 DynamicFieldList: slots move and report the order; the list stops at its limit and says so.
 
-use ely_base::dynamic_field_list;
+use ely_nsh_base::dynamic_field_list;
 use nsh_core::prelude::*;
 
 use crate::start;

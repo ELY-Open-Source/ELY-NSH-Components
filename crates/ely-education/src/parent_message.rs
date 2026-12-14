@@ -1,6 +1,6 @@
-//! 0998 ParentMessage: writing to a student's family: who it goes to and about whom, a template to start from, the message, whether to ask for a reply, and a key that sends it. (compose 9e9aacf1)
+//! 0998 ParentMessage: writing to a student's family: who it goes to and about whom, a template to start from, the message, whether to ask for a reply, and a key that sends it. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, SelectItem, SelectVariant, Size, StackVariant, TextAreaVariant, button, checkbox, description_list, select, stack, text_area};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, SelectItem, SelectVariant, Size, StackVariant, TextAreaVariant, button, checkbox, description_list, select, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ParentMessage(props: ParentMessageProps, cx: Scope<ParentMessageEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let starts = split(copy::PM_TEMPLATE_TEXTS());
             let text = signal(String::new());
             let reply = signal(false);

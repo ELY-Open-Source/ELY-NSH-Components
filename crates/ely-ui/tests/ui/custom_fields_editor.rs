@@ -1,6 +1,6 @@
 //! 1133 CustomFieldsEditor: generated from compose; renders and answers its checks.
 
-use ely_saas::{custom_fields_editor};
+use ely_nsh_saas::{custom_fields_editor};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(custom_fields_editor().names(vec!["Region".into()]).kinds(vec![1]).helps(vec!["Sales area".into()]).types(vec!["Text".into(), "Choice".into()]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(custom_fields_editor().names(vec!["Region".into()]).kinds(vec![1]).helps(vec!["Sales area".into()]).types(vec!["Text".into(), "Choice".into()]))))
 }

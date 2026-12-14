@@ -1,6 +1,6 @@
 //! 1863 PostComposer: where a post is written: the writer's avatar beside the text with a character count, tools for photo, file, emoji and place, who may see it, and the post key. (compose 514165b9)
 
-use ely_base::{AvatarVariant, FormVariant, IconGlyph, SegmentedControlVariant, Size, StackVariant, TextAreaVariant, avatar, form, segmented_control, stack, text_area, toolbar};
+use ely_nsh_base::{AvatarVariant, FormVariant, IconGlyph, SegmentedControlVariant, Size, StackVariant, TextAreaVariant, avatar, form, segmented_control, stack, text_area, toolbar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn PostComposer(props: PostComposerProps, cx: Scope<PostComposerEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let draft = signal(SharedString::default());
             let audience = signal(0u32);
             form().title(copy::PO_TITLE()).submit(copy::PO_POST()).reset(copy::PO_CLEAR())

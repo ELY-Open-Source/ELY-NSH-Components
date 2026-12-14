@@ -1,6 +1,6 @@
 //! 1777 CarShareBooking: booking a shared car: the cars free nearby as cards, the pickup and return dates, the price, and a key to book. (compose f117ead0)
 
-use ely_base::{ButtonVariant, CardGridVariant, DatePickerVariant, StackVariant, TextVariant, button, card_grid, date_picker, stack, text};
+use ely_nsh_base::{ButtonVariant, CardGridVariant, DatePickerVariant, StackVariant, TextVariant, button, card_grid, date_picker, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CarShareBooking(props: CarShareBookingProps, cx: Scope<CarShareBookingEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let when = signal(props.dates.get_untracked().to_string());
             effect(move || when.set(props.dates.get().to_string()));
             stack().variant(StackVariant::Column)

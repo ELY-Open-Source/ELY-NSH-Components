@@ -1,6 +1,6 @@
-//! 2540 ArtifactPreview: a file the agent made: its title and version, a switch between the rendered preview and its source, and a key to download it. (compose 1f3dca38)
+//! 2540 ArtifactPreview: a file the agent made: its title and version, a switch between the rendered preview and its source, and a key to download it. (compose 56501100)
 
-use ely_base::{ButtonVariant, CodeBlockVariant, HeadingVariant, ImageVariant, Size, StackVariant, button, code_block, heading, image, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CodeBlockVariant, HeadingVariant, ImageVariant, Size, StackVariant, button, code_block, heading, image, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ArtifactPreview(props: ArtifactPreviewProps, cx: Scope<ArtifactPreviewEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let view = signal(0u32);
             let pane = dynamic(move || if view.get() == 0 {
               image().src(props.src.get()).alt(props.title.get()).fallback(copy::AP_MISSING())

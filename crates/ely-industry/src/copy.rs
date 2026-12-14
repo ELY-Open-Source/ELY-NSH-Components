@@ -1,6 +1,6 @@
-//! The writer's copy for compose/industry/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/industry/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "industry",
     AA_CALL => "Call controls",
     AA_CALL_WORDS => "Mute | Unmute | Camera off | Camera on | Share | Stop sharing | End | More | Live",

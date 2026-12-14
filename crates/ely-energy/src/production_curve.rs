@@ -1,6 +1,6 @@
 //! 2395 ProductionCurve: well production: cumulative oil, gas and water, and the daily rates of each over time. (compose df1b3680)
 
-use ely_base::{DescriptionListVariant, LineChartVariant, StackVariant, description_list, line_chart, stack};
+use ely_nsh_base::{DescriptionListVariant, LineChartVariant, StackVariant, description_list, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn ProductionCurve(props: ProductionCurveProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(copy::PD_TOTALS()).terms(split(copy::PD_SERIES())).details(props.totals).variant(DescriptionListVariant::Cells)

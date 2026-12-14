@@ -1,6 +1,6 @@
 //! 1806 MapControls: the map's tools on one bar: zoom in and out, north, layers and full screen in groups, over a row of lamps for the zoom level. (compose f117ead0)
 
-use ely_base::{IconGlyph, LedBarVariant, Size, StackVariant, ToolbarVariant, led_bar, stack, toolbar};
+use ely_nsh_base::{IconGlyph, LedBarVariant, Size, StackVariant, ToolbarVariant, led_bar, stack, toolbar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn MapControls(props: MapControlsProps, cx: Scope<MapControlsEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     toolbar().label(copy::MO_LABEL()).tools(split(copy::MO_TOOLS())).glyphs(vec![IconGlyph::Plus, IconGlyph::Minus, IconGlyph::ArrowUpRight, IconGlyph::Grid, IconGlyph::Expand]).groups(split(copy::MO_GROUPS())).members(vec![0, 0, 1, 1, 1]).more(copy::MO_MORE())

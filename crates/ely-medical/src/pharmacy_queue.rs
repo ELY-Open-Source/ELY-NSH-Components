@@ -1,6 +1,6 @@
 //! 0903 PharmacyQueue: prescriptions moving through a pharmacy: received, filling, checking and ready as columns, each moved along, with how many wait and the average wait on a strip. (compose 3d84b62d)
 
-use ely_base::{KanbanEvent, KanbanVariant, KpiStripVariant, StackVariant, kanban, kpi_strip, stack};
+use ely_nsh_base::{KanbanEvent, KanbanVariant, KpiStripVariant, StackVariant, kanban, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PharmacyQueue(props: PharmacyQueueProps, cx: Scope<PharmacyQueueEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::QU_STATS()).items(split(copy::QU_STAT_NAMES())).variant(KpiStripVariant::Ink)

@@ -1,6 +1,6 @@
 //! 2348 AncillaryServices: grid services: revenue from services this month, and each service to enrol in with its capacity and price. (compose df1b3680)
 
-use ely_base::{CheckboxGroupVariant, StackVariant, StatCardVariant, checkbox_group, stack, stat_card};
+use ely_nsh_base::{CheckboxGroupVariant, StackVariant, StatCardVariant, checkbox_group, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;

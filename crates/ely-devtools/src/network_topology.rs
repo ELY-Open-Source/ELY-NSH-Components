@@ -1,6 +1,6 @@
-//! 1250 NetworkTopology: a cloud network laid out as an outline: counts of networks, subnets and hosts, every network, subnet and host with its address range and zone, and the chosen row's facts. (compose e899d93e)
+//! 1250 NetworkTopology: a cloud network laid out as an outline: counts of networks, subnets and hosts, every network, subnet and host with its address range and zone, and the chosen row's facts. (compose 849b3d11)
 
-use ely_base::{DescriptionListVariant, KpiStripVariant, StackVariant, TreeTableVariant, description_list, kpi_strip, stack, tree_table};
+use ely_nsh_base::{DescriptionListVariant, KpiStripVariant, StackVariant, TreeTableVariant, description_list, kpi_strip, stack, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn NetworkTopology(props: NetworkTopologyProps, cx: Scope<NetworkTopologyEve
         copy::track();
         untracked(|| {
             let at = signal(0usize);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             stack().variant(StackVariant::Column)
                 .child(
@@ -65,7 +65,7 @@ pub fn NetworkTopology(props: NetworkTopologyProps, cx: Scope<NetworkTopologyEve
                 )
                 .child(
                     description_list().title(Prop::bind(move || props.names.with(|n| pick(n, at.get())))).terms(split(copy::NT_TERMS())).variant(DescriptionListVariant::Cells)
-                        .details(Prop::bind(move || vec![props.cidrs.with(|c| pick(c, at.get())), props.zones.with(|z| pick(z, at.get())), SharedString::from(ely_base::copy::parts(copy::NT_KINDS()).into_iter().nth(props.depths.with(|d| d.get(at.get()).copied().unwrap_or(0)).min(2) as usize).unwrap_or_default())]))
+                        .details(Prop::bind(move || vec![props.cidrs.with(|c| pick(c, at.get())), props.zones.with(|z| pick(z, at.get())), SharedString::from(ely_nsh_base::copy::parts(copy::NT_KINDS()).into_iter().nth(props.depths.with(|d| d.get(at.get()).copied().unwrap_or(0)).min(2) as usize).unwrap_or_default())]))
                 )
         })
     })

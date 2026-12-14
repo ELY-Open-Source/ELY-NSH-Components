@@ -1,6 +1,6 @@
 //! 0160 JsonViewer: keys show with their values, a node folds away its children, a bad document shows the parser's message.
 
-use ely_base::json_viewer;
+use ely_nsh_base::json_viewer;
 use nsh_core::prelude::*;
 
 use crate::start;

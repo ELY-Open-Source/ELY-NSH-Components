@@ -1,6 +1,6 @@
 //! 0121 Form: the keys report submit and reset; a failed submit's message shows.
 
-use ely_base::form;
+use ely_nsh_base::form;
 use nsh_core::prelude::*;
 
 use crate::start;

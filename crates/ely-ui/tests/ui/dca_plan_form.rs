@@ -1,6 +1,6 @@
 //! 0398 DcaPlanForm: generated from compose; renders and answers its checks.
 
-use ely_finance::{dca_plan_form};
+use ely_nsh_finance::{dca_plan_form};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_finance::DcaPlanFormEvent| { let ely_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_nsh_finance::DcaPlanFormEvent| { let ely_nsh_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_finance::DcaPlanFormEvent| { let ely_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_nsh_finance::DcaPlanFormEvent| { let ely_nsh_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_finance::DcaPlanFormEvent| { let ely_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_nsh_finance::DcaPlanFormEvent| { let ely_nsh_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })))
 }
 
 #[test]

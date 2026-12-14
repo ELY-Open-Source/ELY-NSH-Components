@@ -1,6 +1,6 @@
 //! 1107 CancelSubscriptionFlow: generated from compose; renders and answers its checks.
 
-use ely_saas::{cancel_subscription_flow};
+use ely_nsh_saas::{cancel_subscription_flow};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(cancel_subscription_flow().reasons(vec!["Too expensive".into()]).offer("Half price for 3 months").ends("1 Jan").on_stay(move || said.set("stay".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(cancel_subscription_flow().reasons(vec!["Too expensive".into()]).offer("Half price for 3 months").ends("1 Jan").on_stay(move || said.set("stay".into())))))
 }

@@ -1,6 +1,6 @@
 //! 2487 CorridorTravelTime: travel times on the main corridors: each corridor's time now, usual time and delay, and the spread of today's times. (compose 13cd6e1b)
 
-use ely_base::{BoxPlotVariant, DataTableVariant, StackVariant, box_plot, data_table, stack};
+use ely_nsh_base::{BoxPlotVariant, DataTableVariant, StackVariant, box_plot, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CorridorTravelTime(props: CorridorTravelTimeProps, cx: Scope<CorridorTrav
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let num = |v: &Vec<f64>, i: usize| v.get(i).copied().unwrap_or(0.0);
             let rows = move || props.corridors.with(|c| (0..c.len()).map(|i| { let n = props.now.with(|v| num(v, i)); let u = props.usual.with(|v| num(v, i)); vec![c[i].clone(), SharedString::from(format!("{n:.0}")), SharedString::from(format!("{u:.0}")), SharedString::from(format!("{:+.0}", n - u))] }).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

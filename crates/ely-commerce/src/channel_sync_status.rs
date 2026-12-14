@@ -1,6 +1,6 @@
-//! 0699 ChannelSyncStatus: each sales channel with a lamp for its sync state, when it last synced, and a key to sync it now; a failed one names its error. (compose 797630f8)
+//! 0699 ChannelSyncStatus: each sales channel with a lamp for its sync state, when it last synced, and a key to sync it now; a failed one names its error. (compose bb3b4726)
 
-use ely_base::{LoadingButtonVariant, PanelVariant, RelativeTimeVariant, Size, StackVariant, StatusDotVariant, TextVariant, loading_button, panel, relative_time, stack, status_dot, text};
+use ely_nsh_base::{LoadingButtonVariant, PanelVariant, RelativeTimeVariant, Size, StackVariant, StatusDotVariant, TextVariant, loading_button, panel, relative_time, stack, status_dot, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ChannelSyncStatus(props: ChannelSyncStatusProps, cx: Scope<ChannelSyncSta
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.channels.get().into_iter().enumerate().map(|(i, name)| {
                 let state = props.states.with(|s| s.get(i).copied().unwrap_or_default());
                 let error = props.errors.with(|e| e.get(i).cloned().unwrap_or_default());

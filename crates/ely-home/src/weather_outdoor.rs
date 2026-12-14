@@ -1,6 +1,6 @@
 //! 1571 WeatherOutdoor: the weather outside: the temperature on a segment display, the sky, and the humidity, wind and rain. (compose 7fde77d6)
 
-use ely_base::{DescriptionListVariant, SegmentDisplayVariant, StackVariant, TextVariant, description_list, segment_display, stack, text};
+use ely_nsh_base::{DescriptionListVariant, SegmentDisplayVariant, StackVariant, TextVariant, description_list, segment_display, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn WeatherOutdoor(props: WeatherOutdoorProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

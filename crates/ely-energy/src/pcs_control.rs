@@ -1,6 +1,6 @@
 //! 2342 PcsControl: the power conversion system: a power key, its grid mode, the active and reactive power to hold, and a key to apply them. (compose df1b3680)
 
-use ely_base::{ButtonVariant, ModeSelectorVariant, NumberFieldVariant, NumberRange, SliderVariant, StackVariant, button, mode_selector, number_field, power_toggle, slider, stack};
+use ely_nsh_base::{ButtonVariant, ModeSelectorVariant, NumberFieldVariant, NumberRange, SliderVariant, StackVariant, button, mode_selector, number_field, power_toggle, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn PcsControl(props: PcsControlProps, cx: Scope<PcsControlEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let p = signal(props.active.get_untracked());
             effect(move || p.set(props.active.get()));
             let q = signal(props.reactive.get_untracked());

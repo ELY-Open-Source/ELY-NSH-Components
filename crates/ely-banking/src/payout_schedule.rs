@@ -1,6 +1,6 @@
-//! 0540 PayoutSchedule: when a merchant is paid out: daily, weekly or monthly, a countdown to the next payout and the coming ones on a rail. (compose 49b3b462)
+//! 0540 PayoutSchedule: when a merchant is paid out: daily, weekly or monthly, a countdown to the next payout and the coming ones on a rail. (compose 4b766c6f)
 
-use ely_base::{CountdownVariant, PanelVariant, SegmentedControlVariant, Size, TimelineVariant, countdown, panel, segmented_control, timeline};
+use ely_nsh_base::{CountdownVariant, PanelVariant, SegmentedControlVariant, Size, TimelineVariant, countdown, panel, segmented_control, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn PayoutSchedule(props: PayoutScheduleProps, cx: Scope<PayoutScheduleEvent>
         untracked(|| {
             let cadence = signal(0u32);
             effect(move || cadence.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::PO_TITLE()).variant(PanelVariant::Inset)
                 .child(
                     segmented_control().label(copy::PO_CADENCE()).items(split(copy::PO_CADENCES())).value(Prop::bind(move || cadence.get())).variant(SegmentedControlVariant::Solid)

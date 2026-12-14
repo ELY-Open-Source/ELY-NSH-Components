@@ -1,6 +1,6 @@
 //! 0213 BarChart: the readout gives each series' last value; the keys pick a category; a histogram counts samples into ranges.
 
-use ely_base::{BarChartVariant, bar_chart};
+use ely_nsh_base::{BarChartVariant, bar_chart};
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 1392 InOutPoints: the in and out points of a clip: a range rail, the in, out and length as a list, and keys to mark or clear them. (compose dd463052)
 
-use ely_base::{DescriptionListVariant, NumberRange, Size, SliderVariant, StackVariant, button_group, description_list, slider, stack};
+use ely_nsh_base::{DescriptionListVariant, NumberRange, Size, SliderVariant, StackVariant, button_group, description_list, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn InOutPoints(props: InOutPointsProps, cx: Scope<InOutPointsEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal(props.points.with_untracked(|p| (p.first().copied().unwrap_or(0.0), p.get(1).copied().unwrap_or(props.duration.get_untracked()))));
             let facts = move || { let (a, b) = span.get(); vec![SharedString::from(format!("{a:.2} s")), SharedString::from(format!("{b:.2} s")), SharedString::from(format!("{:.2} s", b - a))] };
             let act = move |k: u32| { let (a, b) = span.get(); if k == 0 { cx.emit(InOutPointsEvent::Change(a, b)) } else { span.set((0.0, props.duration.get())); cx.emit(InOutPointsEvent::Clear) } };

@@ -1,6 +1,6 @@
-//! 1108 PaymentMethodCard: the card on file: its brand, last four digits and expiry tagged default, a key to replace it with a new card form, and a key to remove it. (compose 293114a8)
+//! 1108 PaymentMethodCard: the card on file: its brand, last four digits and expiry tagged default, a key to replace it with a new card form, and a key to remove it. (compose 3f0af7ff)
 
-use ely_base::{BadgeVariant, ButtonVariant, MonoReadoutVariant, PaymentCardFormEvent, PaymentCardFormVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, badge, button, mono_readout, payment_card_form, silkscreen_label, stack, text};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, MonoReadoutVariant, PaymentCardFormEvent, PaymentCardFormVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, badge, button, mono_readout, payment_card_form, silkscreen_label, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PaymentMethodCard(props: PaymentMethodCardProps, cx: Scope<PaymentMethodC
         copy::track();
         untracked(|| {
             let editing = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let form = dynamic(move || if editing.get() {
                 payment_card_form().title(copy::PY_NEW()).labels(split(copy::PY_FIELDS())).errors(split(copy::PY_ERRORS())).submit(copy::PY_SAVE())
                     .variant(match props.variant.get() { PaymentMethodCardVariant::Card => PaymentCardFormVariant::Card, PaymentMethodCardVariant::Fields => PaymentCardFormVariant::Fields })

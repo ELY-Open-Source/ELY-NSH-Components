@@ -57,4 +57,4 @@ panel().title(copy::QH_TITLE).variant(PanelVariant::Ruled)
 '''
 ```
 
-`ely_base` 的导入由生成器按代码里出现的导出名推出；其余路径写全（`ely_base::motion::animate`）。
+`ely_nsh_base` 的导入由生成器按代码里出现的导出名推出；其余路径写全（`ely_nsh_base::motion::animate`）。

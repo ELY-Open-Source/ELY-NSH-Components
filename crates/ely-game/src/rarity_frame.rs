@@ -1,6 +1,6 @@
 //! 2113 RarityFrame: an item's picture inside a drafting frame tagged with its rarity, the rarest ones marked with a vermilion badge. (compose d6285785)
 
-use ely_base::{BadgeVariant, CaptionVariant, FrameVariant, ImageVariant, Size, StackVariant, badge, caption, frame, image, stack};
+use ely_nsh_base::{BadgeVariant, CaptionVariant, FrameVariant, ImageVariant, Size, StackVariant, badge, caption, frame, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn RarityFrame(props: RarityFrameProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let tier = move || SharedString::from(ely_base::copy::parts(copy::RF_TIERS()).into_iter().nth(props.rarity.get() as usize).unwrap_or_default());
+            let tier = move || SharedString::from(ely_nsh_base::copy::parts(copy::RF_TIERS()).into_iter().nth(props.rarity.get() as usize).unwrap_or_default());
             frame().tag(Prop::bind(tier))
                 .variant(Prop::bind(move || match props.variant.get() { RarityFrameVariant::Bracket => FrameVariant::Bracket, RarityFrameVariant::Ruler => FrameVariant::Ruler }))
                 .child(

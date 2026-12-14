@@ -1,6 +1,6 @@
 //! 2033 SubscriptionPlans: the plans side by side: what each includes on feature rows, the recommended one tagged, a monthly or yearly switch, and a key to choose. (compose 91068e5b)
 
-use ely_base::{ComparisonVariant, SegmentedControlVariant, Size, StackVariant, comparison, segmented_control, stack};
+use ely_nsh_base::{ComparisonVariant, SegmentedControlVariant, Size, StackVariant, comparison, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SubscriptionPlans(props: SubscriptionPlansProps, cx: Scope<SubscriptionPl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let billing = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

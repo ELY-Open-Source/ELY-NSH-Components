@@ -1,6 +1,6 @@
-//! 1129 WebhookDeliveryLog: what was sent to one endpoint: deliveries filtered by outcome with time, event, response code and duration, and the chosen one's payload as a tree with a key to send it again. (compose 293114a8)
+//! 1129 WebhookDeliveryLog: what was sent to one endpoint: deliveries filtered by outcome with time, event, response code and duration, and the chosen one's payload as a tree with a key to send it again. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, DataTableVariant, JsonViewerVariant, Size, StackVariant, button, data_table, json_viewer, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, JsonViewerVariant, Size, StackVariant, button, data_table, json_viewer, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn WebhookDeliveryLog(props: WebhookDeliveryLogProps, cx: Scope<WebhookDeliv
         untracked(|| {
             let outcome = signal(0u32);
             let chosen = signal(0usize);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.codes.with(|c| c.iter().enumerate().filter(|(_, x)| match outcome.get() { 1 => (200..300).contains(*x), 2 => !(200..300).contains(*x), _ => true }).map(|(i, _)| i).collect::<Vec<_>>());
             let rows = move || keep().into_iter().map(|i| vec![props.times.with(|t| t.get(i).cloned().unwrap_or_default()), props.events.with(|e| e.get(i).cloned().unwrap_or_default()),
                 SharedString::from(props.codes.with(|c| match c.get(i).copied().unwrap_or(0) { 0 => String::from("—"), x => x.to_string() })), SharedString::from(format!("{:.0} ms", props.durations.with(|d| d.get(i).copied().unwrap_or(0.0))))]).collect::<Vec<_>>();

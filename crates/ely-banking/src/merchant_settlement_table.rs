@@ -1,6 +1,6 @@
-//! 0539 MerchantSettlementTable: a merchant's settlements: gross, fees and net in a strip, rows filtered by status, paged. (compose 49b3b462)
+//! 0539 MerchantSettlementTable: a merchant's settlements: gross, fees and net in a strip, rows filtered by status, paged. (compose 4b766c6f)
 
-use ely_base::{DataTableVariant, KpiStripVariant, Size, StackVariant, data_table, kpi_strip, pagination, segmented_control, stack};
+use ely_nsh_base::{DataTableVariant, KpiStripVariant, Size, StackVariant, data_table, kpi_strip, pagination, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,8 +51,8 @@ pub fn MerchantSettlementTable(props: MerchantSettlementTableProps, cx: Scope<Me
         untracked(|| {
             let status = signal(0u32);
             let page = signal(1u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let kept = move || props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| status.get() == 0 || row.get(5).cloned() == ely_base::copy::parts(copy::MS_STATUSES()).into_iter().nth(status.get() as usize)).map(|(i, _)| i).collect::<Vec<_>>());
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let kept = move || props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| status.get() == 0 || row.get(5).cloned() == ely_nsh_base::copy::parts(copy::MS_STATUSES()).into_iter().nth(status.get() as usize)).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::MS_FIGURES()).items(split(copy::MS_FIGURE_NAMES())).values(props.figures).variant(KpiStripVariant::Strip)

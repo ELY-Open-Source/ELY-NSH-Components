@@ -1,6 +1,6 @@
-//! 0553 LoanApplicationWizard: applying for a loan in four steps: what it is for, how much and how long, income and work, then a review of the answers and consent. (compose 49b3b462)
+//! 0553 LoanApplicationWizard: applying for a loan in four steps: what it is for, how much and how long, income and work, then a review of the answers and consent. (compose 4b766c6f)
 
-use ely_base::{DescriptionListVariant, FormWizardVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, SelectItem, Size, StackVariant, checkbox, description_list, form_wizard, number_field, radio_group, segmented_control, select, stack};
+use ely_nsh_base::{DescriptionListVariant, FormWizardVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, SelectItem, Size, StackVariant, checkbox, description_list, form_wizard, number_field, radio_group, segmented_control, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,10 +47,10 @@ pub fn LoanApplicationWizard(props: LoanApplicationWizardProps, cx: Scope<LoanAp
             let income = signal(0.0f64);
             let work = signal(Option::<SharedString>::None);
             let agreed = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let work_at = move || work.with(|w| w.as_ref().and_then(|v| v.parse::<u32>().ok()).unwrap_or_default());
-            let works = ely_base::copy::parts(copy::LA_WORKS()).into_iter().enumerate().map(|(i, w)| SelectItem::new(i.to_string(), w)).collect::<Vec<_>>();
+            let works = ely_nsh_base::copy::parts(copy::LA_WORKS()).into_iter().enumerate().map(|(i, w)| SelectItem::new(i.to_string(), w)).collect::<Vec<_>>();
             let fields = dynamic(move || match step.get() {
                 0 => radio_group().label(copy::LA_PURPOSE()).items(split(copy::LA_PURPOSES())).hints(split(copy::LA_PURPOSE_HINTS())).value(purpose.get()).variant(RadioGroupVariant::Card).size(props.size)
                     .on_change(move |i: &u32| purpose.set(*i)).into_element(),

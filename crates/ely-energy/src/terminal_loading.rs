@@ -1,6 +1,6 @@
 //! 2406 TerminalLoading: the loading rack: each bay's trucks booked by hour on a chart, and a key to call the next truck. (compose df1b3680)
 
-use ely_base::{ButtonVariant, GanttChartVariant, StackVariant, button, gantt_chart, stack};
+use ely_nsh_base::{ButtonVariant, GanttChartVariant, StackVariant, button, gantt_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn TerminalLoading(props: TerminalLoadingProps, cx: Scope<TerminalLoadingEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     gantt_chart().label(copy::TL_TITLE()).tasks(props.trucks).starts(props.starts).durations(props.hours).today(props.now).marks(split(copy::TL_MARKS())).bar(copy::TL_BAR())

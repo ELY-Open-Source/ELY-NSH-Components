@@ -1,6 +1,6 @@
 //! 1427 ClipMetadata: a clip's metadata to edit, in groups: shot, camera and rights fields with a filter. (compose dd463052)
 
-use ely_base::{PropertyGridVariant, property_grid};
+use ely_nsh_base::{PropertyGridVariant, property_grid};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ClipMetadata(props: ClipMetadataProps, cx: Scope<ClipMetadataEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             property_grid().title(copy::CM_TITLE()).groups(split(copy::CM_GROUPS())).members(props.groups).properties(props.fields).values(props.values).placeholder(copy::CM_FILTER()).reset(copy::CM_RESET())
                 .variant(Prop::bind(move || match props.variant.get() { ClipMetadataVariant::Panel => PropertyGridVariant::Panel, ClipMetadataVariant::Bare => PropertyGridVariant::Bare }))
                 .on_change(move |v: &Vec<String>| cx.emit(ClipMetadataEvent::Change(v.clone())))

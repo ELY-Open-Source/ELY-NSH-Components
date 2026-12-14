@@ -1,6 +1,6 @@
 //! 1129 WebhookDeliveryLog: generated from compose; renders and answers its checks.
 
-use ely_saas::{webhook_delivery_log};
+use ely_nsh_saas::{webhook_delivery_log};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -29,15 +29,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1000.0)).child(webhook_delivery_log().times(vec!["10:02".into(), "10:05".into()]).events(vec!["invoice.paid".into(), "seat.added".into()]).codes(vec![200, 500]).durations(vec![120.0, 3000.0]).payloads(vec!["{}".into(), "{}".into()]).on_redeliver(move |i: &u32| said.set(format!("again {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1000.0)).child(webhook_delivery_log().times(vec!["10:02".into(), "10:05".into()]).events(vec!["invoice.paid".into(), "seat.added".into()]).codes(vec![200, 500]).durations(vec![120.0, 3000.0]).payloads(vec!["{}".into(), "{}".into()]).on_redeliver(move |i: &u32| said.set(format!("again {i}").into())))))
 }

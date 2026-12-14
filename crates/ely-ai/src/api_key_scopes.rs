@@ -1,6 +1,6 @@
-//! 2631 ApiKeyScopes: one API key: the key masked with a key to copy it, the scopes it may use, the day it expires, and a key to revoke it that asks first. (compose 1f3dca38)
+//! 2631 ApiKeyScopes: one API key: the key masked with a key to copy it, the scopes it may use, the day it expires, and a key to revoke it that asks first. (compose 56501100)
 
-use ely_base::{ChipSelectVariant, CodeVariant, CopyButtonVariant, DatePickerVariant, InlineConfirmVariant, Size, StackVariant, chip_select, code, copy_button, date_picker, inline_confirm, stack};
+use ely_nsh_base::{ChipSelectVariant, CodeVariant, CopyButtonVariant, DatePickerVariant, InlineConfirmVariant, Size, StackVariant, chip_select, code, copy_button, date_picker, inline_confirm, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ApiKeyScopes(props: ApiKeyScopesProps, cx: Scope<ApiKeyScopesEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

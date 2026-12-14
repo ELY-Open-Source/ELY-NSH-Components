@@ -1,6 +1,6 @@
 //! 1441 StockFootageSearch: searching stock footage: a search with scopes and recent searches, and the results as pictures with their length. (compose dd463052)
 
-use ely_base::{ImageGalleryVariant, SearchBarEvent, SearchBarVariant, StackVariant, image_gallery, search_bar, stack};
+use ely_nsh_base::{ImageGalleryVariant, SearchBarEvent, SearchBarVariant, StackVariant, image_gallery, search_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn StockFootageSearch(props: StockFootageSearchProps, cx: Scope<StockFootage
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     search_bar().placeholder(copy::SF_PLACEHOLDER()).scopes(split(copy::SF_SCOPES())).scope_label(copy::SF_SCOPE()).submit(copy::SF_SUBMIT()).recent_heading(copy::SF_RECENT()).recent(props.recent).clear(copy::SF_CLEAR()).variant(SearchBarVariant::Inset)

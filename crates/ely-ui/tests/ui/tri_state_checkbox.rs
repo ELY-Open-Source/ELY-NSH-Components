@@ -1,6 +1,6 @@
 //! 0044 TriStateCheckbox: a child makes the parent mixed; the parent checks every child, then clears them.
 
-use ely_base::tri_state_checkbox;
+use ely_nsh_base::tri_state_checkbox;
 use nsh_core::prelude::*;
 
 use crate::start;

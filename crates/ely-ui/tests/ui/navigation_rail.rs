@@ -1,6 +1,6 @@
 //! 0173 NavigationRail: a destination reports its index; the action plate reports itself.
 
-use ely_base::{navigation_rail};
+use ely_nsh_base::{navigation_rail};
 use nsh_core::prelude::*;
 
 use crate::start;

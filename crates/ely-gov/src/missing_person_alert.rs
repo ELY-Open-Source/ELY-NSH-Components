@@ -1,6 +1,6 @@
 //! 2500 MissingPersonAlert: a missing person alert: the urgent notice, the person's photo and description, where they were last seen, and keys to call or share. (compose 13cd6e1b)
 
-use ely_base::{AlertVariant, ButtonGroupVariant, DescriptionListVariant, ImageVariant, StackVariant, alert, button_group, description_list, image, stack};
+use ely_nsh_base::{AlertVariant, ButtonGroupVariant, DescriptionListVariant, ImageVariant, StackVariant, alert, button_group, description_list, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn MissingPersonAlert(props: MissingPersonAlertProps, cx: Scope<MissingPerso
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     alert().title(Prop::bind(move || SharedString::from(copy::MP_TITLE().replace("{name}", &props.name.get())))).body(props.notice).variant(AlertVariant::Danger)

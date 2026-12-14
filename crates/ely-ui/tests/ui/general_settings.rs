@@ -1,6 +1,6 @@
 //! 1122 GeneralSettings: generated from compose; renders and answers its checks.
 
-use ely_saas::{general_settings};
+use ely_nsh_saas::{general_settings};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(general_settings().name("Acme").slug("acme").domain("app.example.com").languages(vec!["English".into(), "Norsk".into()]).zone("Europe/Oslo").on_save(move |e: &ely_saas::GeneralSettingsEvent| { let ely_saas::GeneralSettingsEvent::Save(n, s, _, l) = e; said.set(format!("save {n} {s} {l}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(general_settings().name("Acme").slug("acme").domain("app.example.com").languages(vec!["English".into(), "Norsk".into()]).zone("Europe/Oslo").on_save(move |e: &ely_nsh_saas::GeneralSettingsEvent| { let ely_nsh_saas::GeneralSettingsEvent::Save(n, s, _, l) = e; said.set(format!("save {n} {s} {l}").into()) }))))
 }
 
 #[test]
@@ -27,17 +27,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(general_settings().name("Acme").slug("acme").domain("app.example.com").languages(vec!["English".into(), "Norsk".into()]).zone("Europe/Oslo").on_save(move |e: &ely_saas::GeneralSettingsEvent| { let ely_saas::GeneralSettingsEvent::Save(n, s, _, l) = e; said.set(format!("save {n} {s} {l}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(general_settings().name("Acme").slug("acme").domain("app.example.com").languages(vec!["English".into(), "Norsk".into()]).zone("Europe/Oslo").on_save(move |e: &ely_nsh_saas::GeneralSettingsEvent| { let ely_nsh_saas::GeneralSettingsEvent::Save(n, s, _, l) = e; said.set(format!("save {n} {s} {l}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(general_settings().name("Acme").slug("acme").domain("app.example.com").languages(vec!["English".into(), "Norsk".into()]).zone("Europe/Oslo").on_save(move |e: &ely_saas::GeneralSettingsEvent| { let ely_saas::GeneralSettingsEvent::Save(n, s, _, l) = e; said.set(format!("save {n} {s} {l}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(general_settings().name("Acme").slug("acme").domain("app.example.com").languages(vec!["English".into(), "Norsk".into()]).zone("Europe/Oslo").on_save(move |e: &ely_nsh_saas::GeneralSettingsEvent| { let ely_nsh_saas::GeneralSettingsEvent::Save(n, s, _, l) = e; said.set(format!("save {n} {s} {l}").into()) }))))
 }
 
 #[test]

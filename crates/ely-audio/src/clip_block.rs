@@ -1,6 +1,6 @@
-//! 1276 ClipBlock: a clip on the timeline: its name and bars, a sketch of its level, and keys to duplicate, split or delete it. (compose b2360637)
+//! 1276 ClipBlock: a clip on the timeline: its name and bars, a sketch of its level, and keys to duplicate, split or delete it. (compose 39f40aa2)
 
-use ely_base::{CardVariant, Size, SparklineVariant, button_group, card, sparkline};
+use ely_nsh_base::{CardVariant, Size, SparklineVariant, button_group, card, sparkline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ClipBlock(props: ClipBlockProps, cx: Scope<ClipBlockEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let bars = move || SharedString::from(copy::CB_BARS().replace("{start}", &props.start.get().to_string()).replace("{end}", &(props.start.get() + props.length.get().max(1) - 1).to_string()));
             card().title(props.name).meta(Prop::bind(bars)).variant(Prop::bind(move || match props.variant.get() { ClipBlockVariant::Outline => CardVariant::Outline, ClipBlockVariant::Ink => CardVariant::Ink }))
                 .child(

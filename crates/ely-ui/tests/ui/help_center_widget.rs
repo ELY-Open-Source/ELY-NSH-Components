@@ -1,6 +1,6 @@
 //! 1140 HelpCenterWidget: generated from compose; renders and answers its checks.
 
-use ely_saas::{help_center_widget};
+use ely_nsh_saas::{help_center_widget};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(help_center_widget().articles(vec!["Add a seat".into(), "Export data".into()]).summaries(vec!["Billing".into(), "Settings".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(help_center_widget().articles(vec!["Add a seat".into(), "Export data".into()]).summaries(vec!["Billing".into(), "Settings".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }

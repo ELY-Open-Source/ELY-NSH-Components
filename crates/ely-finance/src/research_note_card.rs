@@ -1,6 +1,6 @@
-//! 0436 ResearchNoteCard: an analyst's note: rating and target on badges, the thesis quoted and folded, tagged topics, the full report one press away. (compose 86876393)
+//! 0436 ResearchNoteCard: an analyst's note: rating and target on badges, the thesis quoted and folded, tagged topics, the full report one press away. (compose b5d59089)
 
-use ely_base::{BadgeVariant, BlockquoteVariant, CardVariant, Size, StackVariant, TagVariant, badge, blockquote, card, stack, tag};
+use ely_nsh_base::{BadgeVariant, BlockquoteVariant, CardVariant, Size, StackVariant, TagVariant, badge, blockquote, card, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;

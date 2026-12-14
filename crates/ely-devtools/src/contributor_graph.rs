@@ -1,6 +1,6 @@
-//! 1175 ContributorGraph: who commits and when: a switch for how many top contributors to show, their weekly commits as traces, and their avatars as a key to the full list. (compose e899d93e)
+//! 1175 ContributorGraph: who commits and when: a switch for how many top contributors to show, their weekly commits as traces, and their avatars as a key to the full list. (compose 849b3d11)
 
-use ely_base::{LineChartVariant, Size, StackVariant, avatar_group, line_chart, segmented_control, stack};
+use ely_nsh_base::{LineChartVariant, Size, StackVariant, avatar_group, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ContributorGraph(props: ContributorGraphProps, cx: Scope<ContributorGraph
         copy::track();
         untracked(|| {
             let top = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let count = move || match top.get() { 0 => 3, 1 => 5, _ => usize::MAX };
             stack().variant(StackVariant::Column)
                 .child(

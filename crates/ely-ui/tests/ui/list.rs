@@ -1,6 +1,6 @@
 //! 0146 List: 100 000 items, created only near the screen; a press reports; no items shows the empty text.
 
-use ely_base::{ListVariant, list};
+use ely_nsh_base::{ListVariant, list};
 use nsh_core::prelude::*;
 
 use crate::{Seen, start};

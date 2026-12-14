@@ -1,6 +1,6 @@
 //! 1977 VideoWatchPage: watching a video: the player in theater mode, the title, the channel with a subscribe key, the description folded to three lines, and what plays next. (compose 91068e5b)
 
-use ely_base::{AvatarVariant, ButtonVariant, HeadingVariant, PlaylistVariant, Size, StackVariant, VideoPlayerVariant, avatar, button, heading, label, playlist, stack, truncate, video_player};
+use ely_nsh_base::{AvatarVariant, ButtonVariant, HeadingVariant, PlaylistVariant, Size, StackVariant, VideoPlayerVariant, avatar, button, heading, label, playlist, stack, truncate, video_player};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -60,7 +60,7 @@ pub fn VideoWatchPage(props: VideoWatchPageProps, cx: Scope<VideoWatchPageEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     video_player().src(props.src).title(props.channel).poster(props.poster).labels(split(copy::WP_PLAYER()))

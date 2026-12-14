@@ -1,6 +1,6 @@
 //! 0346 EnvelopeEditor: with the attack point focused the arrows lengthen the attack and the readout follows.
 
-use ely_base::envelope_editor;
+use ely_nsh_base::envelope_editor;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -15,7 +15,7 @@ fn Probe() -> impl IntoElement {
                 .label("adsr")
                 .values(vec![0.1, 0.3, 0.6, 0.5])
                 .labels(vec!["A".into(), "D".into(), "S".into(), "R".into(), "{stage}: {value}".into(), "{stage} breakpoint".into()])
-                .on_change(move |ely_base::EnvelopeEditorEvent::Change(stage, v): &ely_base::EnvelopeEditorEvent| said.set(format!("change {stage} {v:.2}"))),
+                .on_change(move |ely_nsh_base::EnvelopeEditorEvent::Change(stage, v): &ely_nsh_base::EnvelopeEditorEvent| said.set(format!("change {stage} {v:.2}"))),
         )
 }
 

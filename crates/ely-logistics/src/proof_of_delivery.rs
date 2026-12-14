@@ -1,6 +1,6 @@
 //! 0710 ProofOfDelivery: the proof a parcel arrived: the doorstep photo, who signed and when and where, a code to check it by and a key to download it. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, ImageVariant, PanelVariant, QrCodeVariant, StackVariant, button, description_list, image, panel, qr_code, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, ImageVariant, PanelVariant, QrCodeVariant, StackVariant, button, description_list, image, panel, qr_code, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ProofOfDelivery(props: ProofOfDeliveryProps, cx: Scope<ProofOfDeliveryEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::PD_TITLE()).meta(props.code).variant(PanelVariant::Ruled)
                 .child(
                     image().src(props.photo).alt(copy::PD_PHOTO()).fallback(copy::PD_NO_PHOTO()).ratio(1.5).variant(ImageVariant::Frame)

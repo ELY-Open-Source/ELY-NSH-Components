@@ -1,6 +1,6 @@
 //! 0760 DispatchBoard: loads on a board from unassigned to delivered, moved between columns by key, with a status bar counting each column. (compose ad5a89da)
 
-use ely_base::{KanbanEvent, KanbanVariant, StackVariant, StatusBarVariant, kanban, stack, status_bar};
+use ely_nsh_base::{KanbanEvent, KanbanVariant, StackVariant, StatusBarVariant, kanban, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn DispatchBoard(props: DispatchBoardProps, cx: Scope<DispatchBoardEvent>) -
         untracked(|| {
             let at = signal(Vec::<u32>::new());
             effect(move || at.set(props.lanes.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let counts = move || at.with(|a| (0..4u32).map(|c| SharedString::from(a.iter().filter(|&&x| x == c).count().to_string())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 2062 RealtimeTraffic: readers on the site now: the live count with its change, readers per minute over the last half hour, and the sources they come from. (compose 91068e5b)
 
-use ely_base::{BarChartVariant, LineChartVariant, StackVariant, StatCardVariant, bar_chart, line_chart, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, LineChartVariant, StackVariant, StatCardVariant, bar_chart, line_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;

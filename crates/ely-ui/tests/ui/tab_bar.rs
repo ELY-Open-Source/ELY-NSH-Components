@@ -1,6 +1,6 @@
 //! 0165 TabBar: a press on a tab reports it.
 
-use ely_base::{tab_bar};
+use ely_nsh_base::{tab_bar};
 use nsh_core::prelude::*;
 
 use crate::start;

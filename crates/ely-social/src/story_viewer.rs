@@ -1,6 +1,6 @@
 //! 1873 StoryViewer: a story over the whole screen: lamps for each frame across the top, the author and time, the frame, back and next keys, and a reply line. (compose 514165b9)
 
-use ely_base::{ComposerVariant, FullscreenModalVariant, IconButtonVariant, IconGlyph, ImageVariant, LedBarVariant, Size, StackVariant, TextVariant, composer, fullscreen_modal, icon_button, image, led_bar, stack, text};
+use ely_nsh_base::{ComposerVariant, FullscreenModalVariant, IconButtonVariant, IconGlyph, ImageVariant, LedBarVariant, Size, StackVariant, TextVariant, composer, fullscreen_modal, icon_button, image, led_bar, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn StoryViewer(props: StoryViewerProps, cx: Scope<StoryViewerEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let n = move || props.images.with(|m| m.len() as u32).max(1);
             let step = move |d: i32| { let v = (at.get_untracked() as i32 + d).clamp(0, n() as i32 - 1) as u32; at.set(v); cx.emit(StoryViewerEvent::Seen(v)) };

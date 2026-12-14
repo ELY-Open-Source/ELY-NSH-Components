@@ -1,6 +1,6 @@
 //! 1530 AwayModeToggle: away mode: a switch, and what it does while on, each ticked or not. (compose 7fde77d6)
 
-use ely_base::{CheckboxGroupVariant, Size, StackVariant, SwitchVariant, checkbox_group, stack, switch};
+use ely_nsh_base::{CheckboxGroupVariant, Size, StackVariant, SwitchVariant, checkbox_group, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn AwayModeToggle(props: AwayModeToggleProps, cx: Scope<AwayModeToggleEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     switch().label(copy::AW_LABEL()).hint(copy::AW_HINT()).on(copy::AW_ON()).off(copy::AW_OFF()).checked(props.checked)

@@ -1,6 +1,6 @@
 //! 0353 DevicePanel: the header shows model and serial; the power key reports and shows standby.
 
-use ely_base::device_panel;
+use ely_nsh_base::device_panel;
 use nsh_core::prelude::*;
 
 use crate::start;

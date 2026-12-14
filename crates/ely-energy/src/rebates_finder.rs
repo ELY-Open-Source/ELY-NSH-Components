@@ -1,6 +1,6 @@
 //! 2386 RebatesFinder: rebates and incentives: kinds to filter by, and each rebate with its amount as a tile to open. (compose df1b3680)
 
-use ely_base::{CardGridVariant, ChipSelectVariant, StackVariant, card_grid, chip_select, stack};
+use ely_nsh_base::{CardGridVariant, ChipSelectVariant, StackVariant, card_grid, chip_select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn RebatesFinder(props: RebatesFinderProps, cx: Scope<RebatesFinderEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(Vec::<SharedString>::new());
             let shown = move || { let all = split(copy::RF_KINDS()); props.kinds.with(|k| k.iter().enumerate().filter(|(_, x)| picked.with(|p| p.is_empty() || all.get(**x as usize).is_some_and(|n| p.contains(n)))).map(|(i, _)| i).collect::<Vec<_>>()) };
             let pick = move |v: Prop<Vec<SharedString>>| move || shown().into_iter().map(|i| v.with(|x| x.get(i).cloned().unwrap_or_default())).collect::<Vec<_>>();

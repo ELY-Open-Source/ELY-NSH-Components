@@ -1,6 +1,6 @@
 //! 1520 HomeOverview: the home at a glance: its name, the readings that matter, and a card for each room to open. (compose 7fde77d6)
 
-use ely_base::{CardGridVariant, HeadingVariant, KpiStripVariant, StackVariant, card_grid, heading, kpi_strip, stack};
+use ely_nsh_base::{CardGridVariant, HeadingVariant, KpiStripVariant, StackVariant, card_grid, heading, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn HomeOverview(props: HomeOverviewProps, cx: Scope<HomeOverviewEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.name).variant(HeadingVariant::Title)

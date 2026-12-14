@@ -1,6 +1,6 @@
-//! 1249 IamPolicyEditor: writing an access policy: allow or deny, the resource it covers, the actions moved between two lists, the policy as JSON as it is built, and a save key. (compose e899d93e)
+//! 1249 IamPolicyEditor: writing an access policy: allow or deny, the resource it covers, the actions moved between two lists, the policy as JSON as it is built, and a save key. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, CodeBlockVariant, Size, StackVariant, TransferListWords, button, code_block, segmented_control, stack, text_field, transfer_list};
+use ely_nsh_base::{ButtonVariant, CodeBlockVariant, Size, StackVariant, TransferListWords, button, code_block, segmented_control, stack, text_field, transfer_list};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -59,7 +59,7 @@ pub fn IamPolicyEditor(props: IamPolicyEditorProps, cx: Scope<IamPolicyEditorEve
                 .child(
                     stack().variant(StackVariant::Row)
                         .child(
-                            segmented_control().label(copy::IP_EFFECT()).items(Prop::bind(move || ely_base::copy::parts(copy::IP_EFFECTS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).value(Prop::bind(move || rule.get())).size(Size::Small).on_change(move |i: &u32| rule.set(*i))
+                            segmented_control().label(copy::IP_EFFECT()).items(Prop::bind(move || ely_nsh_base::copy::parts(copy::IP_EFFECTS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).value(Prop::bind(move || rule.get())).size(Size::Small).on_change(move |i: &u32| rule.set(*i))
                         )
                         .child(
                             text_field().label(copy::IP_RESOURCE()).value(props.resource).placeholder(copy::IP_RESOURCE_HINT()).size(Size::Small).on_change(move |v: &String| resource.set(v.clone()))

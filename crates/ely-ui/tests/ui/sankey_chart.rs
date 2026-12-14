@@ -1,6 +1,6 @@
 //! 0226 SankeyChart: labels its nodes inside its box; a chip picks a node and the readout gives its throughput.
 
-use ely_base::{SankeyChartVariant, sankey_chart};
+use ely_nsh_base::{SankeyChartVariant, sankey_chart};
 use nsh_core::prelude::*;
 
 use crate::start;

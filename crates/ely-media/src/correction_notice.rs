@@ -1,6 +1,6 @@
 //! 1973 CorrectionNotice: a note that a story was changed: what was wrong, what is right, when it was fixed, and a key to see the earlier text. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, Size, StackVariant, button, callout, description_list, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, Size, StackVariant, button, callout, description_list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CorrectionNotice(props: CorrectionNoticeProps, cx: Scope<CorrectionNotice
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     callout().title(Prop::bind(move || SharedString::from(copy::CN_TITLE().replace("{time}", &props.time.get())))).body(props.right)

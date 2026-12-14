@@ -1,6 +1,6 @@
 //! 1558 EnergyFlow: where power flows now: solar, the grid and the battery into the home and the car, with the grid import and export below. (compose 7fde77d6)
 
-use ely_base::{SankeyChartVariant, StackVariant, StatusBarVariant, sankey_chart, stack, status_bar};
+use ely_nsh_base::{SankeyChartVariant, StackVariant, StatusBarVariant, sankey_chart, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn EnergyFlow(props: EnergyFlowProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     sankey_chart().label(copy::EF_LABEL()).nodes(split(copy::EF_NODES())).links(props.links).unit(copy::EF_UNIT())

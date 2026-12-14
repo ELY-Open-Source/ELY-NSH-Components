@@ -1,6 +1,6 @@
 //! 0010 LoadingButton: presses report until it loads; while loading it takes none.
 
-use ely_base::loading_button;
+use ely_nsh_base::loading_button;
 use nsh_core::prelude::*;
 
 use crate::start;

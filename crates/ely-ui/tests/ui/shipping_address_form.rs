@@ -1,6 +1,6 @@
 //! 0634 ShippingAddressForm: generated from compose; renders and answers its checks.
 
-use ely_commerce::{shipping_address_form};
+use ely_nsh_commerce::{shipping_address_form};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(shipping_address_form().countries(vec!["NORWAY".into()]).value(vec!["1 PIER".into(), "OSLO".into(), "".into(), "0150".into(), "NORWAY".into()]).on_submit(move |v: &Vec<String>| said.set(format!("ship {}", v.len()).into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(shipping_address_form().countries(vec!["NORWAY".into()]).value(vec!["1 PIER".into(), "OSLO".into(), "".into(), "0150".into(), "NORWAY".into()]).on_submit(move |v: &Vec<String>| said.set(format!("ship {}", v.len()).into()))))
 }

@@ -1,6 +1,6 @@
-//! 1300 BusRouting: which tracks feed which buses: a patch bay of track outputs to bus inputs, and a line counting the patches. (compose b2360637)
+//! 1300 BusRouting: which tracks feed which buses: a patch bay of track outputs to bus inputs, and a line counting the patches. (compose 39f40aa2)
 
-use ely_base::{PatchBayEvent, PatchBayVariant, Size, StackVariant, TextVariant, patch_bay, stack, text};
+use ely_nsh_base::{PatchBayEvent, PatchBayVariant, Size, StackVariant, TextVariant, patch_bay, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn BusRouting(props: BusRoutingProps, cx: Scope<BusRoutingEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pairs = signal(props.patches.with_untracked(|p| p.len() as u32 / 2));
             stack().variant(StackVariant::Column)
                 .child(

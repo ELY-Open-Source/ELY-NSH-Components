@@ -1,6 +1,6 @@
-//! 2538 FeedbackThumbs: rating a reply: a good and a bad key, and after bad, the reasons to tick, a note and a key to send it. (compose 1f3dca38)
+//! 2538 FeedbackThumbs: rating a reply: a good and a bad key, and after bad, the reasons to tick, a note and a key to send it. (compose 56501100)
 
-use ely_base::{ButtonVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, button, chip_select, stack, text, text_area, toggle_button};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, button, chip_select, stack, text, text_area, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn FeedbackThumbs(props: FeedbackThumbsProps, cx: Scope<FeedbackThumbsEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rate = signal(0u32);
             let note = signal(String::new());
             let picked = signal(Vec::<String>::new());

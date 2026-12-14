@@ -1,6 +1,6 @@
 //! 1440 ArchiveBrowser: projects put away: the month to look in, the projects archived then with date and size, and a key to restore one. (compose dd463052)
 
-use ely_base::{ButtonVariant, DataTableVariant, MonthPickerVariant, Size, StackVariant, button, data_table, month_picker, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, MonthPickerVariant, Size, StackVariant, button, data_table, month_picker, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ArchiveBrowser(props: ArchiveBrowserProps, cx: Scope<ArchiveBrowserEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     month_picker().label(copy::AB_MONTH()).value(props.month).months(split(copy::AB_MONTHS())).controls(split(copy::AB_CONTROLS()))

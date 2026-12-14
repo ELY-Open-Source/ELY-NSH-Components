@@ -1,6 +1,6 @@
 //! 0126 ValidationSummary: an alert counts the errors; a press on one reports its index.
 
-use ely_base::validation_summary;
+use ely_nsh_base::validation_summary;
 use nsh_core::prelude::*;
 
 use crate::start;

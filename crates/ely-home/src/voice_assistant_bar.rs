@@ -1,6 +1,6 @@
 //! 1536 VoiceAssistantBar: the voice bar: a key to listen, the assistant's last reply, and a field to type a request instead. (compose 7fde77d6)
 
-use ely_base::{ComposerVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, composer, stack, text, toggle_button};
+use ely_nsh_base::{ComposerVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, composer, stack, text, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn VoiceAssistantBar(props: VoiceAssistantBarProps, cx: Scope<VoiceAssistant
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

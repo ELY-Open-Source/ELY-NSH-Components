@@ -1,6 +1,6 @@
-//! 1659 SeatAudioZone: which seats hear the music, a latching key for each seat, and the level for the zone. (compose 4ee7e6ac)
+//! 1659 SeatAudioZone: which seats hear the music, a latching key for each seat, and the level for the zone. (compose eaaaed5c)
 
-use ely_base::{Size, StackVariant, VolumeControlVariant, stack, toggle_button, volume_control};
+use ely_nsh_base::{Size, StackVariant, VolumeControlVariant, stack, toggle_button, volume_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SeatAudioZone(props: SeatAudioZoneProps, cx: Scope<SeatAudioZoneEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let names = ely_base::copy::parts(copy::SZ_SEATS()).into_iter().collect::<Vec<_>>();
+            let names = ely_nsh_base::copy::parts(copy::SZ_SEATS()).into_iter().collect::<Vec<_>>();
             let seat = move |i: u32| toggle_button().label(names[i as usize].clone()).pressed(Prop::bind(move || props.seats.with(|s| s.contains(&i)))).size(Size::Small).on_change(move |v: &bool| cx.emit(SeatAudioZoneEvent::Seat(i, *v)));
             stack().variant(StackVariant::Column)
                 .child(

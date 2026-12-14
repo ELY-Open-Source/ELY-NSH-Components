@@ -1,6 +1,6 @@
-//! 0556 CreditReportSummary: a credit report at a glance: accounts, utilisation, late payments and inquiries in a strip, the score's factors on a radar, the accounts in a table. (compose 49b3b462)
+//! 0556 CreditReportSummary: a credit report at a glance: accounts, utilisation, late payments and inquiries in a strip, the score's factors on a radar, the accounts in a table. (compose 4b766c6f)
 
-use ely_base::{DataTableVariant, KpiStripVariant, PanelVariant, RadarChartVariant, Size, data_table, kpi_strip, panel, radar_chart};
+use ely_nsh_base::{DataTableVariant, KpiStripVariant, PanelVariant, RadarChartVariant, Size, data_table, kpi_strip, panel, radar_chart};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CreditReportSummary(props: CreditReportSummaryProps, cx: Scope<CreditRepo
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::CR_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     kpi_strip().label(copy::CR_FIGURES()).items(split(copy::CR_FIGURE_NAMES())).values(props.figures).variant(KpiStripVariant::Strip)

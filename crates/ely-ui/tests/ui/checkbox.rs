@@ -1,6 +1,6 @@
 //! 0041 Checkbox: a press flips it and reports the value; an error is shown and heard as invalid.
 
-use ely_base::checkbox;
+use ely_nsh_base::checkbox;
 use nsh_core::prelude::*;
 
 use crate::start;

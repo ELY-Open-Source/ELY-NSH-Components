@@ -1,6 +1,6 @@
 //! 2489 PatrolMap: the patrol map: the units plotted by what they are doing, a legend for the states, and each unit with its beat. (compose 13cd6e1b)
 
-use ely_base::{ChartLegendVariant, ScatterChartVariant, Size, StackVariant, chart_legend, list, scatter_chart, stack};
+use ely_nsh_base::{ChartLegendVariant, ScatterChartVariant, Size, StackVariant, chart_legend, list, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PatrolMap(props: PatrolMapProps, cx: Scope<PatrolMapEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let marks = move || props.points.with(|p| p.iter().map(|r| { let mut r = r.clone(); r.resize(3, 0.0); r.push(1.0); r }).collect::<Vec<_>>());
             stack().variant(StackVariant::Row)
                 .child(

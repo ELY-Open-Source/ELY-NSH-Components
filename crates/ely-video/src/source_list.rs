@@ -1,6 +1,6 @@
 //! 1486 SourceList: the sources in the scene with their kind, ticked while they show, and keys to add or remove one. (compose dd463052)
 
-use ely_base::{CheckboxGroupVariant, Size, StackVariant, button_group, checkbox_group, stack};
+use ely_nsh_base::{CheckboxGroupVariant, Size, StackVariant, button_group, checkbox_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SourceList(props: SourceListProps, cx: Scope<SourceListEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     checkbox_group().label(copy::SO_LIST()).items(props.sources).hints(props.kinds).value(props.shown).size(Size::Small)

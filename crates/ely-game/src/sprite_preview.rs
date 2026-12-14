@@ -1,6 +1,6 @@
 //! 2168 SpritePreview: a sprite's animation: the current frame, the frame number on a slider, play and stop keys, the frame rate, and the previous frame ghosted behind. (compose d6285785)
 
-use ely_base::{ImageVariant, NumberFieldVariant, NumberRange, Size, SliderVariant, StackVariant, image, number_field, slider, stack, transport_key};
+use ely_nsh_base::{ImageVariant, NumberFieldVariant, NumberRange, Size, SliderVariant, StackVariant, image, number_field, slider, stack, transport_key};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SpritePreview(props: SpritePreviewProps, cx: Scope<SpritePreviewEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let last = move || props.frames.with(|f| f.len().max(1) - 1) as f64;
             stack().variant(StackVariant::Column)

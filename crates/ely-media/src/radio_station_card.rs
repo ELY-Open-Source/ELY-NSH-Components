@@ -1,6 +1,6 @@
 //! 2009 RadioStationCard: a radio station: its frequency in an LCD window, the name and what is on scrolling in dot matrix, the signal bars and a power key. (compose 91068e5b)
 
-use ely_base::{DotMatrixDisplayVariant, MonoReadoutVariant, SignalBarsVariant, Size, StackVariant, dot_matrix_display, mono_readout, power_toggle, signal_bars, stack};
+use ely_nsh_base::{DotMatrixDisplayVariant, MonoReadoutVariant, SignalBarsVariant, Size, StackVariant, dot_matrix_display, mono_readout, power_toggle, signal_bars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn RadioStationCard(props: RadioStationCardProps, cx: Scope<RadioStationCard
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

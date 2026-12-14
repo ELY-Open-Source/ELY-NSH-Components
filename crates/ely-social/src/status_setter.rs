@@ -1,6 +1,6 @@
 //! 1892 StatusSetter: where a status is set: an emoji key, the status line, when it clears, your presence, and set and clear keys. (compose 514165b9)
 
-use ely_base::{ButtonVariant, CaptionVariant, EmojiPickerVariant, RadioGroupVariant, SegmentedControlVariant, Size, StackVariant, button, caption, emoji_picker, radio_group, segmented_control, stack, text_field};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, EmojiPickerVariant, RadioGroupVariant, SegmentedControlVariant, Size, StackVariant, button, caption, emoji_picker, radio_group, segmented_control, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn StatusSetter(props: StatusSetterProps, cx: Scope<StatusSetterEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let line = signal(props.status.get_untracked());
             effect(move || line.set(props.status.get()));
             let emoji = signal(SharedString::from(copy::SS_DEFAULT_EMOJI()));

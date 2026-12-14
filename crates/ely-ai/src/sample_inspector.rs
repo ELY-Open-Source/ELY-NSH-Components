@@ -1,6 +1,6 @@
-//! 2592 SampleInspector: one eval sample: keys to page through the samples, a pass or fail tag, the input, the expected answer and the model's answer, and a key to flag it. (compose 1f3dca38)
+//! 2592 SampleInspector: one eval sample: keys to page through the samples, a pass or fail tag, the input, the expected answer and the model's answer, and a key to flag it. (compose 56501100)
 
-use ely_base::{BadgeVariant, ButtonVariant, DescriptionListVariant, PaginationVariant, Size, StackVariant, badge, button, description_list, pagination, stack};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, DescriptionListVariant, PaginationVariant, Size, StackVariant, badge, button, description_list, pagination, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SampleInspector(props: SampleInspectorProps, cx: Scope<SampleInspectorEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let page = signal(1u32);
             let at = move |v: Prop<Vec<SharedString>>| v.with(|l| l.get(page.get().saturating_sub(1) as usize).cloned().unwrap_or_default());
             let ok = move || props.passed.with(|p| p.contains(&page.get().saturating_sub(1)));

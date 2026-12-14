@@ -1,6 +1,6 @@
-//! 0401 AllocationDonut: holdings by weight as a donut, the total in the middle and a legend that hides slices. (compose 86876393)
+//! 0401 AllocationDonut: holdings by weight as a donut, the total in the middle and a legend that hides slices. (compose b5d59089)
 
-use ely_base::{ChartLegendVariant, PanelVariant, PieChartVariant, chart_legend, panel, pie_chart};
+use ely_nsh_base::{ChartLegendVariant, PanelVariant, PieChartVariant, chart_legend, panel, pie_chart};
 use nsh_core::prelude::*;
 
 use crate::copy;

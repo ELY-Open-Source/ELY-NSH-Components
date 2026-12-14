@@ -1,6 +1,6 @@
-//! 1371 QueueList: what plays next: the queue with each track's length, the track playing marked, how many are left, and a key to clear the queue. (compose b2360637)
+//! 1371 QueueList: what plays next: the queue with each track's length, the track playing marked, how many are left, and a key to clear the queue. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, HeadingVariant, PlaylistVariant, Size, StackVariant, button, heading, playlist, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, PlaylistVariant, Size, StackVariant, button, heading, playlist, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

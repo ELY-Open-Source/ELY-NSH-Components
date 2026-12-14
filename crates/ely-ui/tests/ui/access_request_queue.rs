@@ -1,6 +1,6 @@
 //! 1091 AccessRequestQueue: generated from compose; renders and answers its checks.
 
-use ely_saas::{access_request_queue};
+use ely_nsh_saas::{access_request_queue};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -28,15 +28,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(access_request_queue().people(vec!["Ana".into(), "Ben".into()]).resources(vec!["Billing".into(), "Analytics".into()]).reasons(vec!["Invoices".into(), "Q4 review".into()]).times(vec!["1h".into(), "2h".into()]).on_deny(move |i: &u32| said.set(format!("deny {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(access_request_queue().people(vec!["Ana".into(), "Ben".into()]).resources(vec!["Billing".into(), "Analytics".into()]).reasons(vec!["Invoices".into(), "Q4 review".into()]).times(vec!["1h".into(), "2h".into()]).on_deny(move |i: &u32| said.set(format!("deny {i}").into())))))
 }

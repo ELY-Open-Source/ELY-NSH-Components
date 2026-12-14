@@ -1,6 +1,6 @@
-//! 1708 EnergyGraph: where the energy went, driving, climate and the rest stacked per day, over a day, week or month. (compose 4ee7e6ac)
+//! 1708 EnergyGraph: where the energy went, driving, climate and the rest stacked per day, over a day, week or month. (compose eaaaed5c)
 
-use ely_base::{BarChartVariant, Size, StackVariant, bar_chart, segmented_nav, stack};
+use ely_nsh_base::{BarChartVariant, Size, StackVariant, bar_chart, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn EnergyGraph(props: EnergyGraphProps, cx: Scope<EnergyGraphEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_nav().label(copy::EG_RANGE()).items(split(copy::EG_RANGES())).current(props.range).size(Size::Small).on_change(move |i: &u32| cx.emit(EnergyGraphEvent::Range(*i)))

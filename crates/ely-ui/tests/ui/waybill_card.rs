@@ -1,6 +1,6 @@
 //! 0704 WaybillCard: generated from compose; renders and answers its checks.
 
-use ely_logistics::{waybill_card};
+use ely_nsh_logistics::{waybill_card};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(waybill_card().number("1Z999AA1").carrier("NORDPOST").details(vec!["OSLO".into(), "BERGEN".into(), "EXPRESS".into()]).status("IN TRANSIT").on_track(move || said.set("track".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(waybill_card().number("1Z999AA1").carrier("NORDPOST").details(vec!["OSLO".into(), "BERGEN".into(), "EXPRESS".into()]).status("IN TRANSIT").on_track(move || said.set("track".into()))))
 }

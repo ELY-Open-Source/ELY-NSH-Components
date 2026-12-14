@@ -1,7 +1,7 @@
 //! 0036 Cascader: each branch opens the next column; a leaf chooses the path and shows it in the box; the chosen option keeps its ink under the pointer.
 
-use ely_base::cascader;
-use ely_base::TreeItem;
+use ely_nsh_base::cascader;
+use ely_nsh_base::TreeItem;
 use nsh_core::prelude::*;
 
 use crate::{start, start_desktop};

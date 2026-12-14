@@ -1,6 +1,6 @@
 //! 2273 EvacuationMap: the evacuation map: the floor plan with routes, how many are inside, out and unaccounted, and each exit with its distance. (compose 0b56c0d9)
 
-use ely_base::{ImageVariant, KpiStripVariant, Size, StackVariant, image, kpi_strip, list, stack};
+use ely_nsh_base::{ImageVariant, KpiStripVariant, Size, StackVariant, image, kpi_strip, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn EvacuationMap(props: EvacuationMapProps, cx: Scope<EvacuationMapEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     image().src(props.plan).alt(copy::EM_PLAN()).fallback(copy::EM_NO_PLAN()).ratio(1.4)

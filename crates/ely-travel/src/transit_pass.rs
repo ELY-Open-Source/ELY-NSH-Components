@@ -1,6 +1,6 @@
 //! 1756 TransitPass: the pass to scan at the gate: a QR code with the holder under it, the time it stays valid, and a line to turn the screen up. (compose f117ead0)
 
-use ely_base::{CountdownVariant, FrameVariant, QrCodeVariant, Size, StackVariant, TextVariant, countdown, frame, qr_code, stack, text};
+use ely_nsh_base::{CountdownVariant, FrameVariant, QrCodeVariant, Size, StackVariant, TextVariant, countdown, frame, qr_code, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn TransitPass(props: TransitPassProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             frame().tag(copy::TP_TAG()).variant(FrameVariant::Bracket)
                 .child(
                     stack().variant(StackVariant::Center)

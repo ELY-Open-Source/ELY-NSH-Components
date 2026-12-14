@@ -1,6 +1,6 @@
 //! 0117 BackButton: a press reports it; the bare look names the previous screen.
 
-use ely_base::{BackButtonVariant, back_button};
+use ely_nsh_base::{BackButtonVariant, back_button};
 use nsh_core::prelude::*;
 
 use crate::start;

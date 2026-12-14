@@ -1,6 +1,6 @@
-//! 1074 WidgetGrid: a dashboard's widgets in a grid, each a panel with its figure and trace; an edit key turns on remove keys on every panel. (compose 293114a8)
+//! 1074 WidgetGrid: a dashboard's widgets in a grid, each a panel with its figure and trace; an edit key turns on remove keys on every panel. (compose 3f0af7ff)
 
-use ely_base::{IconButtonVariant, IconGlyph, PanelVariant, Size, StackVariant, icon_button, panel, sparkline, stack, toggle_button};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, PanelVariant, Size, StackVariant, icon_button, panel, sparkline, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;

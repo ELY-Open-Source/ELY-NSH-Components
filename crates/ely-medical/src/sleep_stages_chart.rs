@@ -1,6 +1,6 @@
 //! 0914 SleepStagesChart: sleep by stage: each night's minutes awake, in REM, light and deep sleep as bars, and last night's split as a donut with the total. (compose 3d84b62d)
 
-use ely_base::{BarChartVariant, PanelVariant, PieChartVariant, bar_chart, panel, pie_chart};
+use ely_nsh_base::{BarChartVariant, PanelVariant, PieChartVariant, bar_chart, panel, pie_chart};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn SleepStagesChart(props: SleepStagesChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.night).variant(PanelVariant::Ruled)
                 .child(
                     pie_chart().label(copy::SS_LAST()).slices(split(copy::SS_STAGES())).unit(copy::SS_MIN()).total(copy::SS_TOTAL()).variant(PieChartVariant::Donut)

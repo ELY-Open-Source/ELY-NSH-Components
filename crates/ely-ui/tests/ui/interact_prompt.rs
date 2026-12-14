@@ -1,6 +1,6 @@
 //! 2088 InteractPrompt: generated from compose; renders and answers its checks.
 
-use ely_game::{interact_prompt};
+use ely_nsh_game::{interact_prompt};
 use nsh_core::prelude::*;
 
 use crate::start;

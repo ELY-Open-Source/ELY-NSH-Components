@@ -1,6 +1,6 @@
 //! 1494 ClipCreator: making a clip from the stream: the picture, the stretch of the last two minutes to keep, a title, and a key to make it. (compose dd463052)
 
-use ely_base::{ButtonVariant, NumberRange, Size, SliderVariant, StackVariant, VideoFrameVariant, button, slider, stack, text_field, video_frame};
+use ely_nsh_base::{ButtonVariant, NumberRange, Size, SliderVariant, StackVariant, VideoFrameVariant, button, slider, stack, text_field, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn ClipCreator(props: ClipCreatorProps, cx: Scope<ClipCreatorEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal((90.0_f64, 120.0_f64));
             let title = signal(String::new());
             stack().variant(StackVariant::Column)

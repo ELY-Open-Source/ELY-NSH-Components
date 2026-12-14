@@ -1,6 +1,6 @@
-//! 0492 SubAccountList: an account and the pockets under it as an outline with balances; a pocket is opened by its row, a new one added below. (compose 49b3b462)
+//! 0492 SubAccountList: an account and the pockets under it as an outline with balances; a pocket is opened by its row, a new one added below. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, StackVariant, TreeTableVariant, button, stack, tree_table};
+use ely_nsh_base::{ButtonVariant, StackVariant, TreeTableVariant, button, stack, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn SubAccountList(props: SubAccountListProps, cx: Scope<SubAccountListEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     tree_table().label(copy::SA_LABEL()).columns(split(copy::SA_COLUMNS())).rows(props.rows).depths(props.depths)

@@ -1,6 +1,6 @@
 //! 0802 FreightInvoiceTable: carrier invoices a page at a time: invoice, carrier, amount, due and status, the total of the page shown, a row opening the invoice. (compose ad5a89da)
 
-use ely_base::{DataTableVariant, PaginationVariant, Size, StackVariant, data_table, number_display, pagination, stack};
+use ely_nsh_base::{DataTableVariant, PaginationVariant, Size, StackVariant, data_table, number_display, pagination, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn FreightInvoiceTable(props: FreightInvoiceTableProps, cx: Scope<FreightInv
         untracked(|| {
             let page = signal(1u32);
             let per = 8usize;
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let range = move || { let n = props.rows.with(|r| r.len()); let a = ((page.get() as usize).max(1) - 1) * per; a.min(n)..(a + per).min(n) };
             stack().variant(StackVariant::Column)
                 .child(

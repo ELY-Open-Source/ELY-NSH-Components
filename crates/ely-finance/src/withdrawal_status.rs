@@ -1,6 +1,6 @@
-//! 0459 WithdrawalStatus: a withdrawal along its stops from requested to arrived, its terms listed; it can be cancelled until approved. (compose 86876393)
+//! 0459 WithdrawalStatus: a withdrawal along its stops from requested to arrived, its terms listed; it can be cancelled until approved. (compose b5d59089)
 
-use ely_base::{DescriptionListVariant, InlineConfirmVariant, PanelVariant, StepIndicatorVariant, description_list, inline_confirm, panel, step_indicator};
+use ely_nsh_base::{DescriptionListVariant, InlineConfirmVariant, PanelVariant, StepIndicatorVariant, description_list, inline_confirm, panel, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn WithdrawalStatus(props: WithdrawalStatusProps, cx: Scope<WithdrawalStatus
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::WS_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     step_indicator().items(split(copy::WS_STOPS())).value(props.value).step_label(copy::WS_STEP()).complete(copy::WS_DONE()).current(copy::WS_NOW()).upcoming(copy::WS_NEXT())

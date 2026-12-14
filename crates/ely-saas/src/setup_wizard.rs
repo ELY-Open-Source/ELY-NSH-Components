@@ -1,6 +1,6 @@
-//! 1060 SetupWizard: setting up a new account in steps: the person's name and role, teammates to invite by email, the tools to connect, then a summary before finishing. (compose 293114a8)
+//! 1060 SetupWizard: setting up a new account in steps: the person's name and role, teammates to invite by email, the tools to connect, then a summary before finishing. (compose 3f0af7ff)
 
-use ely_base::{DescriptionListVariant, FormWizardVariant, SelectItem, Size, StackVariant, chip_select, description_list, form_wizard, select, stack, tag_input, text_field};
+use ely_nsh_base::{DescriptionListVariant, FormWizardVariant, SelectItem, Size, StackVariant, chip_select, description_list, form_wizard, select, stack, tag_input, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn SetupWizard(props: SetupWizardProps, cx: Scope<SetupWizardEvent>) -> impl
             let role = signal(None::<SharedString>);
             let invites = signal(Vec::<SharedString>::new());
             let tools = signal(Vec::<SharedString>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let fields = dynamic(move || match step.get() {
                 0 => stack().variant(StackVariant::Column)
                     .child(text_field().label(copy::SW_NAME()).value(name.get()).size(props.size).on_change(move |v: &String| name.set(v.clone())))

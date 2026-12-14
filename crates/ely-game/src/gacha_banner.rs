@@ -1,6 +1,6 @@
 //! 2153 GachaBanner: a summoning banner: the featured character's art and name, the boosted rate, when the banner ends, and keys to summon once or ten times with what each costs. (compose d6285785)
 
-use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, ImageVariant, Size, StackVariant, TagVariant, button, countdown, heading, image, stack, tag};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, HeadingVariant, ImageVariant, Size, StackVariant, TagVariant, button, countdown, heading, image, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn GachaBanner(props: GachaBannerProps, cx: Scope<GachaBannerEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let key = move |n: u32| SharedString::from(copy::GB_PULL().replace("{n}", &n.to_string()).replace("{cost}", &(props.cost.get() * n).to_string()));
             stack().variant(StackVariant::Column)
                 .child(

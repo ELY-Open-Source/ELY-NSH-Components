@@ -1,6 +1,6 @@
-//! 1338 ChopGrid: a loop cut into slices: the slicer with its cut markers and snap mode, and a pad per slice to play it. (compose b2360637)
+//! 1338 ChopGrid: a loop cut into slices: the slicer with its cut markers and snap mode, and a pad per slice to play it. (compose 39f40aa2)
 
-use ely_base::{DrumPadEvent, DrumPadVariant, SampleSlicerEvent, SampleSlicerVariant, Size, StackVariant, drum_pad, sample_slicer, stack};
+use ely_nsh_base::{DrumPadEvent, DrumPadVariant, SampleSlicerEvent, SampleSlicerVariant, Size, StackVariant, drum_pad, sample_slicer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn ChopGrid(props: ChopGridProps, cx: Scope<ChopGridEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pads = move || (0..=props.cuts.with(|c| c.len())).map(|i| SharedString::from(copy::CG_SLICE().replace("{n}", &(i + 1).to_string()))).collect::<Vec<_>>();
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
-//! 0995 GradingQueue: the work waiting to be marked: tabs for to mark, marked and late with their counts, the submissions in the tab with who and when, the share marked, and a key to start on the next one. (compose 9e9aacf1)
+//! 0995 GradingQueue: the work waiting to be marked: tabs for to mark, marked and late with their counts, the submissions in the tab with who and when, the share marked, and a key to start on the next one. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, ProgressBarVariant, SegmentedNavVariant, Size, StackVariant, button, list, progress_bar, segmented_nav, stack};
+use ely_nsh_base::{ButtonVariant, ProgressBarVariant, SegmentedNavVariant, Size, StackVariant, button, list, progress_bar, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn GradingQueue(props: GradingQueueProps, cx: Scope<GradingQueueEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tab = signal(0u32);
             let keep = move || props.states.with(|s| (0..s.len()).filter(|i| s[*i] == tab.get()).collect::<Vec<_>>());
             let counts = move || props.states.with(|s| (0..3u32).map(|k| SharedString::from(s.iter().filter(|x| **x == k).count().to_string())).collect::<Vec<_>>());

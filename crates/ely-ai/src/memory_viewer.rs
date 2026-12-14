@@ -1,6 +1,6 @@
-//! 2574 MemoryViewer: what the agent remembers: a search, a switch between all, your and project memories, and each memory with when it was saved. (compose 1f3dca38)
+//! 2574 MemoryViewer: what the agent remembers: a search, a switch between all, your and project memories, and each memory with when it was saved. (compose 56501100)
 
-use ely_base::{ListVariant, Size, StackVariant, list, search_field, segmented_control, stack};
+use ely_nsh_base::{ListVariant, Size, StackVariant, list, search_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn MemoryViewer(props: MemoryViewerProps, cx: Scope<MemoryViewerEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let scope = signal(0u32);
             let query = signal(String::new());
             let shown = move || { let v = scope.get(); let q = query.get().to_lowercase(); props.memories.with(|m| props.scopes.with(|s| (0..m.len()).filter(|&i| (v == 0 || s.get(i).copied().unwrap_or(0) + 1 == v) && m[i].to_lowercase().contains(&q)).collect::<Vec<usize>>())) };

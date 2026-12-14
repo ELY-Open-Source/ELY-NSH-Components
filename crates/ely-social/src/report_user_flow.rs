@@ -1,6 +1,6 @@
 //! 1943 ReportUserFlow: reporting a person in steps: why, what happened, whether to block them too, then send; the step track above and back and next below. (compose 514165b9)
 
-use ely_base::{FormWizardVariant, RadioGroupVariant, TextAreaVariant, checkbox, form_wizard, radio_group, text_area};
+use ely_nsh_base::{FormWizardVariant, RadioGroupVariant, TextAreaVariant, checkbox, form_wizard, radio_group, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ReportUserFlow(props: ReportUserFlowProps, cx: Scope<ReportUserFlowEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let step = signal(0u32);
             let reason = signal(0u32);
             let fields = dynamic(move || match step.get() {

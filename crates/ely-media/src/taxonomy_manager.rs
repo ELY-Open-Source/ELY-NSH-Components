@@ -1,6 +1,6 @@
 //! 2065 TaxonomyManager: the site's sections and topics as an outline: each with its story count, a field to add a topic, and the topic chosen with keys to rename or merge it. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, Size, StackVariant, TreeTableVariant, button, stack, text_field, tree_table};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, TreeTableVariant, button, stack, text_field, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TaxonomyManager(props: TaxonomyManagerProps, cx: Scope<TaxonomyManagerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let picked = signal(None::<u32>);
             let draft = signal(SharedString::default());
             stack().variant(StackVariant::Column)

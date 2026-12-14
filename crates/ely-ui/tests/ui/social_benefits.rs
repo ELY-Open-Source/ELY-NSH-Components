@@ -1,6 +1,6 @@
 //! 2520 SocialBenefits: generated from compose; renders and answers its checks.
 
-use ely_gov::{social_benefits};
+use ely_nsh_gov::{social_benefits};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(social_benefits().benefits(vec!["Housing aid".into(), "Child allowance".into()]).features(vec!["Amount".into()]).values(vec![vec!["800 a month".into(), "300 a month".into()]]).pick(1))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(social_benefits().benefits(vec!["Housing aid".into(), "Child allowance".into()]).features(vec!["Amount".into()]).values(vec![vec!["800 a month".into(), "300 a month".into()]]).pick(1))))
 }

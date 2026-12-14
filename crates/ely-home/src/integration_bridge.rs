@@ -1,6 +1,6 @@
 //! 1613 IntegrationBridge: linking the home to another platform: the platform, its settings as key and value pairs, and a key to connect. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, KeyValueEditorVariant, Size, StackVariant, button, dropdown_menu, key_value_editor, stack};
+use ely_nsh_base::{ButtonVariant, KeyValueEditorVariant, Size, StackVariant, button, dropdown_menu, key_value_editor, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn IntegrationBridge(props: IntegrationBridgeProps, cx: Scope<IntegrationBri
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     dropdown_menu().label(copy::IB_SERVICE()).trigger(copy::IB_SERVICE()).items(split(copy::IB_SERVICES())).value(props.service).checked(copy::IB_CHECKED()).on_change(move |i: &u32| cx.emit(IntegrationBridgeEvent::Service(*i)))

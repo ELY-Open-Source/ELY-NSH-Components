@@ -1,6 +1,6 @@
 //! 1401 SafeAreaOverlay: the title safe and action safe frames over the picture, with a choice of which to show. (compose dd463052)
 
-use ely_base::{AspectRatioVariant, FrameVariant, ImageVariant, Size, StackVariant, aspect_ratio, frame, image, segmented_control, stack};
+use ely_nsh_base::{AspectRatioVariant, FrameVariant, ImageVariant, Size, StackVariant, aspect_ratio, frame, image, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn SafeAreaOverlay(props: SafeAreaOverlayProps, cx: Scope<SafeAreaOverlayEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(0u32);
             let look = move || match props.variant.get() { SafeAreaOverlayVariant::Bracket => FrameVariant::Bracket, SafeAreaOverlayVariant::Ruler => FrameVariant::Ruler };
             let action = move || SharedString::from(if shown.get() < 2 { copy::SA_ACTION() } else { SharedString::default() });

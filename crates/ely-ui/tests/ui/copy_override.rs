@@ -2,51 +2,51 @@
 
 use std::collections::BTreeMap;
 
-use ely_banking::amount_keypad;
-use ely_finance::algo_order_panel;
+use ely_nsh_banking::amount_keypad;
+use ely_nsh_finance::algo_order_panel;
 use nsh_core::prelude::*;
 
 use crate::{restyle_rebuilds, start};
 
 #[component]
 fn Probe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_banking::copy::register();
+    ely_nsh_finance::copy::register();
+    ely_nsh_banking::copy::register();
     let status = signal(SharedString::from("init"));
     on_key("ctrl+shift+f1", move |_| {
         let mut map = BTreeMap::new();
         map.insert("AO_TITLE".into(), "算法委托".into());
         map.insert("AO_QTY".into(), "共 {qty} 股".into());
-        ely_base::copy::set("finance", map).unwrap();
-        let cur = ely_base::copy::current("finance").unwrap();
+        ely_nsh_base::copy::set("finance", map).unwrap();
+        let cur = ely_nsh_base::copy::current("finance").unwrap();
         status.set(SharedString::from(format!("f1:{}|{}", cur["AO_TITLE"], cur["AO_START_ALGO"])));
     });
     on_key("ctrl+shift+f2", move |_| {
         let mut map = BTreeMap::new();
         map.insert("AO_START_ALGO".into(), "启动算法".into());
-        ely_base::copy::set("finance", map).unwrap();
+        ely_nsh_base::copy::set("finance", map).unwrap();
         status.set("f2:replaced".into());
     });
     on_key("ctrl+shift+f3", move |_| {
         let mut map = BTreeMap::new();
         map.insert("AK_DONE".into(), "继续转账".into());
-        ely_base::copy::set("banking", map).unwrap();
+        ely_nsh_base::copy::set("banking", map).unwrap();
         status.set("f3:banking".into());
     });
     on_key("ctrl+shift+f4", move |_| {
-        let e1 = ely_base::copy::set("no_such_domain", BTreeMap::new()).is_err();
-        let e2 = ely_base::copy::set("finance", BTreeMap::from([("NO_SUCH_KEY".into(), "X".into())])).is_err();
-        let e3 = ely_base::copy::set("finance", BTreeMap::from([("AO_STRATEGIES".into(), "ONLY_ONE".into())])).is_err();
-        let e4 = ely_base::copy::set("finance", BTreeMap::from([("AO_QTY".into(), "股".into())])).is_err();
-        let e5 = ely_base::copy::set("finance", BTreeMap::from([("AL_LABELS".into(), "A | B | C | D | E".into())])).is_err();
+        let e1 = ely_nsh_base::copy::set("no_such_domain", BTreeMap::new()).is_err();
+        let e2 = ely_nsh_base::copy::set("finance", BTreeMap::from([("NO_SUCH_KEY".into(), "X".into())])).is_err();
+        let e3 = ely_nsh_base::copy::set("finance", BTreeMap::from([("AO_STRATEGIES".into(), "ONLY_ONE".into())])).is_err();
+        let e4 = ely_nsh_base::copy::set("finance", BTreeMap::from([("AO_QTY".into(), "股".into())])).is_err();
+        let e5 = ely_nsh_base::copy::set("finance", BTreeMap::from([("AL_LABELS".into(), "A | B | C | D | E".into())])).is_err();
         status.set(SharedString::from(format!("f4:{e1}:{e2}:{e3}:{e4}:{e5}")));
     });
     on_key("ctrl+shift+f5", move |_| {
-        ely_base::copy::reset("finance").unwrap();
+        ely_nsh_base::copy::reset("finance").unwrap();
         status.set("f5:reset-finance".into());
     });
     on_key("ctrl+shift+f6", move |_| {
-        ely_base::copy::reset_all().unwrap();
+        ely_nsh_base::copy::reset_all().unwrap();
         status.set("f6:reset-all".into());
     });
     scroll().child(

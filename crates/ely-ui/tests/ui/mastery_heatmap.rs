@@ -1,6 +1,6 @@
 //! 1026 MasteryHeatmap: generated from compose; renders and answers its checks.
 
-use ely_education::{mastery_heatmap};
+use ely_nsh_education::{mastery_heatmap};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(mastery_heatmap().students(vec!["Omar".into(), "Lina".into()]).skills(vec!["Ratios".into(), "Area".into()]).mastery(vec![vec![80.0, 40.0], vec![90.0, 50.0]])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(mastery_heatmap().students(vec!["Omar".into(), "Lina".into()]).skills(vec!["Ratios".into(), "Area".into()]).mastery(vec![vec![80.0, 40.0], vec![90.0, 50.0]])))
 }

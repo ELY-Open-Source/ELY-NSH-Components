@@ -1,6 +1,6 @@
 //! 1817 NearbyCategories: what is near: a search box, and the kinds of place as a column of lit legends stepped by a key. (compose f117ead0)
 
-use ely_base::{ModeSelectorVariant, SearchFieldVariant, StackVariant, mode_selector, search_field, stack};
+use ely_nsh_base::{ModeSelectorVariant, SearchFieldVariant, StackVariant, mode_selector, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn NearbyCategories(props: NearbyCategoriesProps, cx: Scope<NearbyCategories
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     search_field().label(copy::NC_SEARCH()).placeholder(copy::NC_PLACEHOLDER()).clear(copy::NC_CLEAR()).variant(SearchFieldVariant::Outline)

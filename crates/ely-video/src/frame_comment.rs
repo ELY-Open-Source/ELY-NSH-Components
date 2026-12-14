@@ -1,6 +1,6 @@
 //! 1464 FrameComment: a comment pinned to one frame: the frame with its timecode, and the box to write and send the note. (compose dd463052)
 
-use ely_base::{ComposerVariant, FrameVariant, ImageVariant, StackVariant, composer, frame, image, stack};
+use ely_nsh_base::{ComposerVariant, FrameVariant, ImageVariant, StackVariant, composer, frame, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn FrameComment(props: FrameCommentProps, cx: Scope<FrameCommentEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     frame().tag(props.timecode).variant(FrameVariant::Ruler)

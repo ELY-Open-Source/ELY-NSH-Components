@@ -1,6 +1,6 @@
 //! 0362 WatchlistTable: generated from compose; renders and answers its checks.
 
-use ely_finance::{watchlist_table};
+use ely_nsh_finance::{watchlist_table};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -32,8 +32,8 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(watchlist_table().rows(vec![
     vec!["AAPL".into(), "189.30".into(), "+1.2%".into(), "52M".into()],
@@ -43,7 +43,7 @@ fn PreCopyProbe() -> impl IntoElement {
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(watchlist_table().rows(vec![
     vec!["AAPL".into(), "189.30".into(), "+1.2%".into(), "52M".into()],

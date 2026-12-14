@@ -1,6 +1,6 @@
 //! 1139 FeatureFlags: generated from compose; renders and answers its checks.
 
-use ely_saas::{feature_flags};
+use ely_nsh_saas::{feature_flags};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feature_flags().flags(vec!["New editor".into()]).envs(vec!["Prod".into(), "Staging".into()]).on(vec![vec![], vec![0]]).rollout(vec![25.0]).on_toggle(move |e: &ely_saas::FeatureFlagsEvent| { let ely_saas::FeatureFlagsEvent::Toggle(n, f, v) = e; said.set(format!("flag {n} {f} {v}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feature_flags().flags(vec!["New editor".into()]).envs(vec!["Prod".into(), "Staging".into()]).on(vec![vec![], vec![0]]).rollout(vec![25.0]).on_toggle(move |e: &ely_nsh_saas::FeatureFlagsEvent| { let ely_nsh_saas::FeatureFlagsEvent::Toggle(n, f, v) = e; said.set(format!("flag {n} {f} {v}").into()) }))))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feature_flags().flags(vec!["New editor".into()]).envs(vec!["Prod".into(), "Staging".into()]).on(vec![vec![], vec![0]]).rollout(vec![25.0]).on_toggle(move |e: &ely_saas::FeatureFlagsEvent| { let ely_saas::FeatureFlagsEvent::Toggle(n, f, v) = e; said.set(format!("flag {n} {f} {v}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feature_flags().flags(vec!["New editor".into()]).envs(vec!["Prod".into(), "Staging".into()]).on(vec![vec![], vec![0]]).rollout(vec![25.0]).on_toggle(move |e: &ely_nsh_saas::FeatureFlagsEvent| { let ely_nsh_saas::FeatureFlagsEvent::Toggle(n, f, v) = e; said.set(format!("flag {n} {f} {v}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feature_flags().flags(vec!["New editor".into()]).envs(vec!["Prod".into(), "Staging".into()]).on(vec![vec![], vec![0]]).rollout(vec![25.0]).on_toggle(move |e: &ely_saas::FeatureFlagsEvent| { let ely_saas::FeatureFlagsEvent::Toggle(n, f, v) = e; said.set(format!("flag {n} {f} {v}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(feature_flags().flags(vec!["New editor".into()]).envs(vec!["Prod".into(), "Staging".into()]).on(vec![vec![], vec![0]]).rollout(vec![25.0]).on_toggle(move |e: &ely_nsh_saas::FeatureFlagsEvent| { let ely_nsh_saas::FeatureFlagsEvent::Toggle(n, f, v) = e; said.set(format!("flag {n} {f} {v}").into()) }))))
 }
 
 #[test]

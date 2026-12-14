@@ -1,6 +1,6 @@
-//! 0593 VariantSelector: a product's colour as swatches and its size as chips, sold-out sizes greyed and unpressable, the pick spelled out under them. (compose 797630f8)
+//! 0593 VariantSelector: a product's colour as swatches and its size as chips, sold-out sizes greyed and unpressable, the pick spelled out under them. (compose bb3b4726)
 
-use ely_base::{ColorSwatchPickerVariant, Size, StackVariant, TextVariant, color_swatch_picker, stack, text, toggle_chip};
+use ely_nsh_base::{ColorSwatchPickerVariant, Size, StackVariant, TextVariant, color_swatch_picker, stack, text, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;

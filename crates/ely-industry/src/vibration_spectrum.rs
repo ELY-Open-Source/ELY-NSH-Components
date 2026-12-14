@@ -1,6 +1,6 @@
 //! 2211 VibrationSpectrum: a machine's vibration spectrum: the overall level against its alarm limit, a lamp past it, and the amplitude by frequency band to freeze. (compose 0b56c0d9)
 
-use ely_base::{HeadingVariant, LedIndicatorVariant, Size, SpectrumAnalyzerVariant, StackVariant, heading, led_indicator, mono_readout, spectrum_analyzer, stack};
+use ely_nsh_base::{HeadingVariant, LedIndicatorVariant, Size, SpectrumAnalyzerVariant, StackVariant, heading, led_indicator, mono_readout, spectrum_analyzer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn VibrationSpectrum(props: VibrationSpectrumProps, cx: Scope<VibrationSpect
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

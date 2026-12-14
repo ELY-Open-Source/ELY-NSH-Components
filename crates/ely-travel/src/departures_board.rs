@@ -1,6 +1,6 @@
 //! 1749 DeparturesBoard: a station's departure board: the next departures scrolling on a dot matrix over a table of line, destination, due time and platform. (compose f117ead0)
 
-use ely_base::{BadgeVariant, DataTableVariant, DotMatrixDisplayVariant, HeadingVariant, StackVariant, badge, data_table, dot_matrix_display, heading, stack};
+use ely_nsh_base::{BadgeVariant, DataTableVariant, DotMatrixDisplayVariant, HeadingVariant, StackVariant, badge, data_table, dot_matrix_display, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn DeparturesBoard(props: DeparturesBoardProps, cx: Scope<DeparturesBoardEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 0304 DualKnob: the arrow keys turn the focused ring.
 
-use ely_base::dual_knob;
+use ely_nsh_base::dual_knob;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -15,7 +15,7 @@ fn Probe() -> impl IntoElement {
                 .labels(vec!["coarse".into(), "fine".into(), "outer {outer} // inner {inner}".into()])
                 .outer(0.5)
                 .inner(0.5)
-                .on_change(move |ely_base::DualKnobEvent::Change(r, v): &ely_base::DualKnobEvent| said.set(format!("change {r} {v:.2}"))),
+                .on_change(move |ely_nsh_base::DualKnobEvent::Change(r, v): &ely_nsh_base::DualKnobEvent| said.set(format!("change {r} {v:.2}"))),
         )
 }
 

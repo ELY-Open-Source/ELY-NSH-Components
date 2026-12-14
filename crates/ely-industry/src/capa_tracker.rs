@@ -1,6 +1,6 @@
 //! 2248 CapaTracker: corrective and preventive actions: open, overdue and closed as tabs with counts, and each action's number, problem, owner and due date in a table. (compose 0b56c0d9)
 
-use ely_base::{HeadingVariant, SegmentedNavVariant, Size, StackVariant, data_table, heading, segmented_nav, stack};
+use ely_nsh_base::{HeadingVariant, SegmentedNavVariant, Size, StackVariant, data_table, heading, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CapaTracker(props: CapaTrackerProps, cx: Scope<CapaTrackerEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::CA_TITLE()).variant(HeadingVariant::Section)

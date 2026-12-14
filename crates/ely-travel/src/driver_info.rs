@@ -1,6 +1,6 @@
 //! 1736 DriverInfo: who is driving: the photo, a line about them, their rating, trips and years, and keys to message or call. (compose f117ead0)
 
-use ely_base::{BadgeVariant, StackVariant, TextVariant, UserCardVariant, badge, stack, text, user_card};
+use ely_nsh_base::{BadgeVariant, StackVariant, TextVariant, UserCardVariant, badge, stack, text, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn DriverInfo(props: DriverInfoProps, cx: Scope<DriverInfoEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     user_card().name(props.name).bio(props.bio).src(props.src).stats(split(copy::DI_STATS())).values(props.values).labels(split(copy::DI_WORDS())).presence(0u32)

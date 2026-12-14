@@ -1,6 +1,6 @@
-//! 1191 CanaryProgress: a canary release under watch: the traffic steps with the one reached, the share on the canary now, its error rate beside the baseline's, and keys to promote or abort. (compose e899d93e)
+//! 1191 CanaryProgress: a canary release under watch: the traffic steps with the one reached, the share on the canary now, its error rate beside the baseline's, and keys to promote or abort. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, ProgressBarVariant, Size, StackVariant, StepIndicatorVariant, button, kpi_strip, progress_bar, stack, step_indicator};
+use ely_nsh_base::{ButtonVariant, ProgressBarVariant, Size, StackVariant, StepIndicatorVariant, button, kpi_strip, progress_bar, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn CanaryProgress(props: CanaryProgressProps, cx: Scope<CanaryProgressEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rate = move |i: usize| SharedString::from(format!("{:.2}%", props.errors.with(|e| e.get(i).copied().unwrap_or(0.0))));
             stack().variant(StackVariant::Column)
                 .child(

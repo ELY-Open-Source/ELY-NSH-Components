@@ -1,6 +1,6 @@
-//! 2594 LatencyHistogram: how long requests take: the median, p95 and p99, and every request's time as a histogram. (compose 1f3dca38)
+//! 2594 LatencyHistogram: how long requests take: the median, p95 and p99, and every request's time as a histogram. (compose 56501100)
 
-use ely_base::{BarChartVariant, KpiStripVariant, StackVariant, bar_chart, kpi_strip, stack};
+use ely_nsh_base::{BarChartVariant, KpiStripVariant, StackVariant, bar_chart, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -32,7 +32,7 @@ pub fn LatencyHistogram(props: LatencyHistogramProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rank = move |q: f64| props.samples.with(|s| { let mut v = s.clone(); v.sort_by(|a, b| a.total_cmp(b)); v.get(((v.len() as f64 - 1.0) * q).round().max(0.0) as usize).copied().unwrap_or(0.0) });
             stack().variant(StackVariant::Column)
                 .child(

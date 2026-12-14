@@ -242,7 +242,7 @@ stack().variant(StackVariant::Column)
   button().label(Prop::bind(move || SharedString::from(copy::RP_ALL.replace("{n}", &hit().len().to_string())))).variant(ButtonVariant::Primary).size(Size::Small)
     .on_press(move || cx.emit(ReplacePreviewEvent::Apply(find.get(), put.get())))
 '''
-probe = 'scroll().h(px(1200.0)).child(replace_preview().lines(vec!["let colour = 1;".into(), "x".into()]).find("colour").replace("color").on_apply(move |e: &ely_devtools::ReplacePreviewEvent| { let ely_devtools::ReplacePreviewEvent::Apply(f, r) = e; said.set(format!("apply {f} {r}").into()) }))'
+probe = 'scroll().h(px(1200.0)).child(replace_preview().lines(vec!["let colour = 1;".into(), "x".into()]).find("colour").replace("color").on_apply(move |e: &ely_nsh_devtools::ReplacePreviewEvent| { let ely_nsh_devtools::ReplacePreviewEvent::Apply(f, r) = e; said.set(format!("apply {f} {r}").into()) }))'
 checks = ["shows text:/let color = 1;/"]
 demo = '''
 <ReplacePreview lines={sample.code_lines} find="config" replace="settings" />
@@ -284,7 +284,7 @@ stack().variant(StackVariant::Column)
     .on_press(move || send(0))
     .on_select(move |i: &u32| send(i + 1))
 '''
-probe = 'scroll().h(px(1600.0)).child(git_panel().branch("main").files(vec!["a.rs".into(), "b.rs".into()]).statuses(vec!["M".into(), "A".into()]).staged(vec!["a.rs".into()]).on_commit(move |e: &ely_devtools::GitPanelEvent| { let ely_devtools::GitPanelEvent::Commit(k, _, f) = e; said.set(format!("commit {k} {}", f.join(",")).into()) }))'
+probe = 'scroll().h(px(1600.0)).child(git_panel().branch("main").files(vec!["a.rs".into(), "b.rs".into()]).statuses(vec!["M".into(), "A".into()]).staged(vec!["a.rs".into()]).on_commit(move |e: &ely_nsh_devtools::GitPanelEvent| { let ely_nsh_devtools::GitPanelEvent::Commit(k, _, f) = e; said.set(format!("commit {k} {}", f.join(",")).into()) }))'
 checks = ["press label:/A b.rs$/", "press text:@^GT_COMMIT", "shows text:said:commit 0 a.rs,b.rs"]
 demo = '''
 <GitPanel branch="feat/login" files={sample.changed_files} statuses={sample.file_statuses} staged={sample.staged_files} />

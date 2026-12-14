@@ -1,6 +1,6 @@
 //! 2091 MainMenu: the main menu: continue, new game, load, settings, credits and quit as a column of keys, continue only with a save, and the key hints under them. (compose d6285785)
 
-use ely_base::{ButtonVariant, CaptionVariant, Size, StackVariant, button, caption, kbd, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, Size, StackVariant, button, caption, kbd, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MainMenu(props: MainMenuProps, cx: Scope<MainMenuEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let entries = dynamic(move || stack().variant(StackVariant::Column).children(split(copy::MN_ITEMS()).into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
               button().label(n).size(Size::Large).disabled(i == 0 && !props.saved.get())
                 .variant(match (i, props.variant.get()) { (0, _) => ButtonVariant::Primary, (_, MainMenuVariant::Outline) => ButtonVariant::Outline, (_, MainMenuVariant::Quiet) => ButtonVariant::Quiet })

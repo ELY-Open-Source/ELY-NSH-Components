@@ -1,6 +1,6 @@
 //! 1801 BookingSummary: the whole booking before paying: each item with its parts folded under it and their prices, the total, and a pay key that spins while it pays. (compose f117ead0)
 
-use ely_base::{KpiStripVariant, LoadingButtonVariant, PanelVariant, Size, TreeTableVariant, kpi_strip, loading_button, panel, tree_table};
+use ely_nsh_base::{KpiStripVariant, LoadingButtonVariant, PanelVariant, Size, TreeTableVariant, kpi_strip, loading_button, panel, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn BookingSummary(props: BookingSummaryProps, cx: Scope<BookingSummaryEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::BS_TITLE()).meta(props.total).variant(PanelVariant::Ruled)
                 .child(
                     tree_table().label(copy::BS_ITEMS()).columns(split(copy::BS_COLUMNS())).rows(props.rows).depths(props.depths)

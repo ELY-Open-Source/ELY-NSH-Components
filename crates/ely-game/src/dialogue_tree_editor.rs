@@ -1,6 +1,6 @@
 //! 2173 DialogueTreeEditor: writing branching dialogue: lines, choices, conditions and ends as nodes on a board, patched from one to the next, with the node count and a check for dead ends. (compose d6285785)
 
-use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, NodeEditorEvent, NodeEditorVariant, Size, StackVariant, button, caption, heading, node_editor, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, HeadingVariant, NodeEditorEvent, NodeEditorVariant, Size, StackVariant, button, caption, heading, node_editor, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn DialogueTreeEditor(props: DialogueTreeEditorProps, cx: Scope<DialogueTree
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

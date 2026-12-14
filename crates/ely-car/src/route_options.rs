@@ -1,6 +1,6 @@
-//! 1637 RouteOptions: the routes to choose from as cards, each with its time and length, and what to avoid. (compose 4ee7e6ac)
+//! 1637 RouteOptions: the routes to choose from as cards, each with its time and length, and what to avoid. (compose eaaaed5c)
 
-use ely_base::{ChipSelectVariant, RadioGroupVariant, Size, StackVariant, chip_select, radio_group, stack};
+use ely_nsh_base::{ChipSelectVariant, RadioGroupVariant, Size, StackVariant, chip_select, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn RouteOptions(props: RouteOptionsProps, cx: Scope<RouteOptionsEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::RP_LABEL()).items(split(copy::RP_ROUTES())).hints(props.times).meta(split(copy::RP_TAGS())).value(props.value).variant(RadioGroupVariant::Card)

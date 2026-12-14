@@ -1,6 +1,6 @@
-//! 1349 EffectRack: a rack of effects in order: the rack with each effect's width and the space left, and a key to add an effect. (compose b2360637)
+//! 1349 EffectRack: a rack of effects in order: the rack with each effect's width and the space left, and a key to add an effect. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, HeadingVariant, ModuleRackEvent, ModuleRackVariant, Size, StackVariant, button, heading, module_rack, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, ModuleRackEvent, ModuleRackVariant, Size, StackVariant, button, heading, module_rack, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn EffectRack(props: EffectRackProps, cx: Scope<EffectRackEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::ER_TITLE()).index(Prop::bind(move || SharedString::from(props.effects.with(|e| e.len()).to_string()))).variant(HeadingVariant::Section)

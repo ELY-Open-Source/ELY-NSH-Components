@@ -1,6 +1,6 @@
 //! 2358 IntradayTrading: intraday trading: the order book for a contract, and an order to place with side, volume and price. (compose df1b3680)
 
-use ely_base::{ButtonVariant, DataTableVariant, HeadingVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, button, data_table, heading, number_field, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, HeadingVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, button, data_table, heading, number_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn IntradayTrading(props: IntradayTradingProps, cx: Scope<IntradayTradingEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let side = signal(0u32);
             let volume = signal(5.0f64);
             let price = signal(0.0f64);

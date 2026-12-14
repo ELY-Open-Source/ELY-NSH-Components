@@ -1,6 +1,6 @@
 //! 1761 ServiceAlert: a notice about service: what is wrong and since when, the lines it hits as tags, and keys to see detours or dismiss it. (compose f117ead0)
 
-use ely_base::{AlertVariant, RelativeTimeVariant, StackVariant, TagVariant, alert, relative_time, stack, tag};
+use ely_nsh_base::{AlertVariant, RelativeTimeVariant, StackVariant, TagVariant, alert, relative_time, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn ServiceAlert(props: ServiceAlertProps, cx: Scope<ServiceAlertEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let hit = dynamic(move || stack().variant(StackVariant::Row).children(props.lines.get().into_iter().map(|l| tag().label(l).variant(TagVariant::Outline).into_element()).collect::<Vec<_>>()));
             stack().variant(StackVariant::Column)
                 .child(

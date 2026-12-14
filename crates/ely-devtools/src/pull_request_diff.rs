@@ -1,6 +1,6 @@
-//! 1167 PullRequestDiff: a pull request's changes file by file: a strip of files with their added and removed counts, the chosen file's diff side by side or unified, and a box to mark it viewed. (compose e899d93e)
+//! 1167 PullRequestDiff: a pull request's changes file by file: a strip of files with their added and removed counts, the chosen file's diff side by side or unified, and a box to mark it viewed. (compose 849b3d11)
 
-use ely_base::{DiffViewerVariant, Size, StackVariant, checkbox, diff_viewer, segmented_nav, stack};
+use ely_nsh_base::{DiffViewerVariant, Size, StackVariant, checkbox, diff_viewer, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PullRequestDiff(props: PullRequestDiffProps, cx: Scope<PullRequestDiffEve
         untracked(|| {
             let at = signal(0u32);
             let seen = signal(Vec::<u32>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let lines = |v: &Vec<SharedString>, i: usize| v.get(i).map(|t| t.lines().map(|l| SharedString::from(l.to_string())).collect::<Vec<_>>()).unwrap_or_default();
             let tally = move |i: usize| props.befores.with(|b| props.afters.with(|a| { let (old, new) = (lines(b, i), lines(a, i)); SharedString::from(copy::PD_TALLY().replace("{added}", &new.iter().filter(|l| !old.contains(l)).count().to_string()).replace("{removed}", &old.iter().filter(|l| !new.contains(l)).count().to_string())) }));
             stack().variant(StackVariant::Column)

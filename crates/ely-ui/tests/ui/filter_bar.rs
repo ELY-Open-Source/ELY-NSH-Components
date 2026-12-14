@@ -1,6 +1,6 @@
 //! 0132 FilterBar: a tag's remove key reports its index; add and clear report; the count fills in.
 
-use ely_base::filter_bar;
+use ely_nsh_base::filter_bar;
 use nsh_core::prelude::*;
 
 use crate::start;

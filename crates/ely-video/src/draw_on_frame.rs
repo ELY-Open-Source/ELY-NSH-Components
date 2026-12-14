@@ -1,6 +1,6 @@
 //! 1465 DrawOnFrame: drawing on a paused frame to show a note: the board with its tools and a key to attach the drawing to a comment. (compose dd463052)
 
-use ely_base::{ButtonVariant, Size, StackVariant, WhiteboardCanvasVariant, button, stack, whiteboard_canvas};
+use ely_nsh_base::{ButtonVariant, Size, StackVariant, WhiteboardCanvasVariant, button, stack, whiteboard_canvas};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn DrawOnFrame(props: DrawOnFrameProps, cx: Scope<DrawOnFrameEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let marks = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

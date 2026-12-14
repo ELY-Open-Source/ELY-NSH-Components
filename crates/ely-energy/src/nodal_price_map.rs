@@ -1,6 +1,6 @@
 //! 2362 NodalPriceMap: nodal prices: each node placed on the network and sized by its price, and the dearest nodes in a table to open. (compose df1b3680)
 
-use ely_base::{ScatterChartVariant, Size, StackVariant, data_table, scatter_chart, stack};
+use ely_nsh_base::{ScatterChartVariant, Size, StackVariant, data_table, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn NodalPriceMap(props: NodalPriceMapProps, cx: Scope<NodalPriceMapEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let dear = move || { let mut v = props.points.with(|p| p.iter().enumerate().map(|(i, x)| (i, x.get(3).copied().unwrap_or(0.0))).collect::<Vec<_>>()); v.sort_by(|a, b| b.1.total_cmp(&a.1)); v.truncate(5); v };
             stack().variant(StackVariant::Column)
                 .child(

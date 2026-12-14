@@ -1,6 +1,6 @@
 //! 1023 ClubDirectory: generated from compose; renders and answers its checks.
 
-use ely_education::{club_directory};
+use ely_nsh_education::{club_directory};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(club_directory().clubs(vec!["Chess".into(), "Robotics".into()]).kinds(vec!["Games".into(), "STEM".into()]).meets(vec!["Tue 15:30".into(), "Thu 15:30".into()]).blurbs(vec!["Play and learn openings.".into(), "Build a rover.".into()])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(club_directory().clubs(vec!["Chess".into(), "Robotics".into()]).kinds(vec!["Games".into(), "STEM".into()]).meets(vec!["Tue 15:30".into(), "Thu 15:30".into()]).blurbs(vec!["Play and learn openings.".into(), "Build a rover.".into()])))
 }

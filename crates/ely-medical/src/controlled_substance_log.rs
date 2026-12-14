@@ -1,6 +1,6 @@
 //! 0907 ControlledSubstanceLog: the register for a controlled medicine: the running balance large, each entry with who, what, kind and when, filtered by kind, and a key to record a count. (compose 3d84b62d)
 
-use ely_base::{ActivityLogVariant, ButtonVariant, PanelVariant, Size, StackVariant, activity_log, button, number_display, panel, stack};
+use ely_nsh_base::{ActivityLogVariant, ButtonVariant, PanelVariant, Size, StackVariant, activity_log, button, number_display, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ControlledSubstanceLog(props: ControlledSubstanceLogProps, cx: Scope<Cont
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.drug).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Row)

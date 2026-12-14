@@ -1,6 +1,6 @@
 //! 0332 PianoRoll: Enter erases the note under the cursor and draws where there is none.
 
-use ely_base::piano_roll;
+use ely_nsh_base::piano_roll;
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -15,13 +15,13 @@ fn Probe() -> impl IntoElement {
                 .label("roll")
                 .notes(vec![60, 0, 1])
                 .labels(vec!["Note {note} at beat {beat}".into(), "1/16".into(), "TAP GRID".into()])
-                .on_add(move |e: &ely_base::PianoRollEvent| {
-                    if let ely_base::PianoRollEvent::Add(p, s) = e {
+                .on_add(move |e: &ely_nsh_base::PianoRollEvent| {
+                    if let ely_nsh_base::PianoRollEvent::Add(p, s) = e {
                         said.set(format!("add {p} {s}"))
                     }
                 })
-                .on_remove(move |e: &ely_base::PianoRollEvent| {
-                    if let ely_base::PianoRollEvent::Remove(p, s) = e {
+                .on_remove(move |e: &ely_nsh_base::PianoRollEvent| {
+                    if let ely_nsh_base::PianoRollEvent::Remove(p, s) = e {
                         said.set(format!("remove {p} {s}"))
                     }
                 }),

@@ -1,6 +1,6 @@
 //! 1735 DriverArrivingCard: the driver on the way: a countdown to the pickup, the driver and car in a line, and keys to message or call. (compose f117ead0)
 
-use ely_base::{ButtonGroupVariant, CardVariant, CountdownVariant, button_group, card, countdown};
+use ely_nsh_base::{ButtonGroupVariant, CardVariant, CountdownVariant, button_group, card, countdown};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn DriverArrivingCard(props: DriverArrivingCardProps, cx: Scope<DriverArrivi
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(copy::DA_TITLE()).body(Prop::bind(move || SharedString::from(format!("{} · {}", props.driver.get(), props.car.get())))).meta(props.plate).variant(CardVariant::Rail)
                 .child(
                     countdown().label(copy::DA_IN()).target(props.arrives).units(split(copy::DA_UNITS())).done(copy::DA_HERE())

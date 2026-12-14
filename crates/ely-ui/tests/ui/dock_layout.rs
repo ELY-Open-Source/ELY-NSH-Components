@@ -1,6 +1,6 @@
 //! 0287 DockLayout: the panels' tabs and text show; closing a tab reports its panel.
 
-use ely_base::dock_layout;
+use ely_nsh_base::dock_layout;
 use nsh_core::prelude::*;
 
 use crate::start;

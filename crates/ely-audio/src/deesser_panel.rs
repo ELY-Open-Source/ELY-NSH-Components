@@ -1,6 +1,6 @@
-//! 1355 DeesserPanel: a de-esser: the spectrum where the hiss sits, the frequency it listens at, how much it cuts, and a key to hear only what it cuts. (compose b2360637)
+//! 1355 DeesserPanel: a de-esser: the spectrum where the hiss sits, the frequency it listens at, how much it cuts, and a key to hear only what it cuts. (compose 39f40aa2)
 
-use ely_base::{NumberRange, Size, SliderVariant, SpectrumAnalyzerVariant, StackVariant, ToggleButtonVariant, knob, slider, spectrum_analyzer, stack, toggle_button};
+use ely_nsh_base::{NumberRange, Size, SliderVariant, SpectrumAnalyzerVariant, StackVariant, ToggleButtonVariant, knob, slider, spectrum_analyzer, stack, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn DeesserPanel(props: DeesserPanelProps, cx: Scope<DeesserPanelEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     spectrum_analyzer().label(copy::DE_SPECTRUM()).values(props.spectrum).bands(split(copy::DE_BANDS())).modes(split(copy::DE_MODES())).labels(split(copy::DE_WORDS())).size(Size::Small)

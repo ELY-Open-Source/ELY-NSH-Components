@@ -1,6 +1,6 @@
-//! 0400 PositionsTable: open positions with cost, market value and unrealised P&L, a segmented switch between all, long and short. (compose 86876393)
+//! 0400 PositionsTable: open positions with cost, market value and unrealised P&L, a segmented switch between all, long and short. (compose b5d59089)
 
-use ely_base::{DataTableVariant, Size, StackVariant, data_table, segmented_control, stack};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, data_table, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn PositionsTable(props: PositionsTableProps, cx: Scope<PositionsTableEvent>
         untracked(|| {
             let filter = signal(0u32);
             effect(move || filter.set(props.value.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let sides = || [copy::PT_LONG(), copy::PT_SHORT()];
             let kept = move || props.positions.with(|p| p.iter().enumerate().filter(|(_, r)| filter.get() == 0 || r.get(1).map(|s| s.as_str()) == Some(sides()[filter.get() as usize - 1].as_str())).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Column).size(props.size)

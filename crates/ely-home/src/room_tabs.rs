@@ -1,6 +1,6 @@
 //! 1522 RoomTabs: the rooms as tabs over a line on each room, with a count of its devices on in the strip above. (compose 7fde77d6)
 
-use ely_base::{Size, StackVariant, TabsVariant, segmented_nav, stack, tabs};
+use ely_nsh_base::{Size, StackVariant, TabsVariant, segmented_nav, stack, tabs};
 use nsh_core::prelude::*;
 
 use crate::copy;

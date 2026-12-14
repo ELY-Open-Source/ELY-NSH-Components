@@ -1,7 +1,7 @@
 //! 0027 Select: the box opens the list, a row chooses its value, the clear key empties it; the chosen row keeps its ink while focused.
 
-use ely_base::select;
-use ely_base::SelectItem;
+use ely_nsh_base::select;
+use ely_nsh_base::SelectItem;
 use nsh_core::prelude::*;
 
 use crate::start;

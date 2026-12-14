@@ -1,6 +1,6 @@
 //! 0347 LfoShape: the readout shows the rate; the shape and sync keys report.
 
-use ely_base::lfo_shape;
+use ely_nsh_base::lfo_shape;
 use nsh_core::prelude::*;
 
 use crate::start;

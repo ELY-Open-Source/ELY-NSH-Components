@@ -1,6 +1,6 @@
 //! 2041 AdSlot: a place for an advert: an ad tag set in a drafting frame, the advert's picture and line with its link, and a key to say why it shows or hide it. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CaptionVariant, FrameVariant, IconButtonVariant, IconGlyph, ImageVariant, LinkVariant, Size, StackVariant, button, caption, frame, icon_button, image, link, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, FrameVariant, IconButtonVariant, IconGlyph, ImageVariant, LinkVariant, Size, StackVariant, button, caption, frame, icon_button, image, link, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

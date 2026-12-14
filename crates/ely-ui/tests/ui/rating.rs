@@ -1,6 +1,6 @@
 //! 0054 Rating: a press on a step lights every step up to it; screen readers hear the chosen step selected.
 
-use ely_base::rating;
+use ely_nsh_base::rating;
 use nsh_core::prelude::*;
 
 use crate::start;

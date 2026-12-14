@@ -1,6 +1,6 @@
 //! 1448 ShutterSpeedDial: the shutter speed on a wheel, with the same speed as a shutter angle for the frame rate. (compose dd463052)
 
-use ely_base::{MonoReadoutVariant, PickerWheelEvent, PickerWheelVariant, Size, StackVariant, mono_readout, picker_wheel, stack};
+use ely_nsh_base::{MonoReadoutVariant, PickerWheelEvent, PickerWheelVariant, Size, StackVariant, mono_readout, picker_wheel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ShutterSpeedDial(props: ShutterSpeedDialProps, cx: Scope<ShutterSpeedDial
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let chosen = signal(props.value.get_untracked());
             effect(move || chosen.set(props.value.get()));
             let angle = move || { let s = props.speeds.with(|s| s.get(chosen.get() as usize).cloned().unwrap_or_default()); let d = s.rsplit('/').next().and_then(|d| d.parse::<f64>().ok()).unwrap_or(0.0); SharedString::from(if d > 0.0 { format!("{:.0}", 360.0 * props.fps.get() / d) } else { "—".into() }) };

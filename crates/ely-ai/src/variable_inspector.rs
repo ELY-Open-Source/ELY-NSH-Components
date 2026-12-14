@@ -1,6 +1,6 @@
-//! 2611 VariableInspector: the variables of a run: a search, and the variables grouped as inputs, step outputs and globals, each with its value to edit. (compose 1f3dca38)
+//! 2611 VariableInspector: the variables of a run: a search, and the variables grouped as inputs, step outputs and globals, each with its value to edit. (compose 56501100)
 
-use ely_base::{InspectorEvent, InspectorVariant, Size, StackVariant, inspector, search_field, stack};
+use ely_nsh_base::{InspectorEvent, InspectorVariant, Size, StackVariant, inspector, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

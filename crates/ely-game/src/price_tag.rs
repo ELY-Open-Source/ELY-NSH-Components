@@ -1,6 +1,6 @@
 //! 2165 PriceTag: a price: the amount with its currency, the old price and the cut when it is discounted, and free shown in place of zero. (compose d6285785)
 
-use ely_base::{CaptionVariant, NumberDisplayVariant, Size, StackVariant, TagVariant, caption, number_display, stack, tag};
+use ely_nsh_base::{CaptionVariant, NumberDisplayVariant, Size, StackVariant, TagVariant, caption, number_display, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;

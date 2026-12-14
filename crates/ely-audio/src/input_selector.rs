@@ -1,6 +1,6 @@
-//! 1331 InputSelector: where a track records from: the audio inputs to pick, mono or stereo, and phantom power for condenser mics. (compose b2360637)
+//! 1331 InputSelector: where a track records from: the audio inputs to pick, mono or stereo, and phantom power for condenser mics. (compose 39f40aa2)
 
-use ely_base::{RadioGroupVariant, Size, StackVariant, radio_group, segmented_control, stack, switch};
+use ely_nsh_base::{RadioGroupVariant, Size, StackVariant, radio_group, segmented_control, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn InputSelector(props: InputSelectorProps, cx: Scope<InputSelectorEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::IN_INPUT()).items(props.inputs).hints(props.notes).value(props.chosen).size(Size::Small)

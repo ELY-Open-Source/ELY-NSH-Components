@@ -1,6 +1,6 @@
-//! 1114 TrialCountdown: a free trial running out: the time left in keycaps, a ring of how much of the trial is used, and a card urging an upgrade before it ends. (compose 293114a8)
+//! 1114 TrialCountdown: a free trial running out: the time left in keycaps, a ring of how much of the trial is used, and a card urging an upgrade before it ends. (compose 3f0af7ff)
 
-use ely_base::{CardVariant, CountdownVariant, ProgressRingVariant, Size, StackVariant, card, countdown, progress_ring, stack};
+use ely_nsh_base::{CardVariant, CountdownVariant, ProgressRingVariant, Size, StackVariant, card, countdown, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn TrialCountdown(props: TrialCountdownProps, cx: Scope<TrialCountdownEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let used = move || { let span = (props.ends.get() - props.starts.get()).max(1.0); ((nsh_core::time::unix_ms() - props.starts.get()) / span * 100.0).clamp(0.0, 100.0) };
             stack().variant(StackVariant::Row)
                 .child(

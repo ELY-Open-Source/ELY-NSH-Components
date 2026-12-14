@@ -1,6 +1,6 @@
 //! 2135 LoadoutSelect: the gear to take in: a tab for each slot, the choices for that slot as cards with what they do, the chosen one's damage, range and handling compared on bars, and an equip key. (compose d6285785)
 
-use ely_base::{ButtonVariant, ProgressBarVariant, RadioGroupVariant, Size, StackVariant, TabsVariant, button, progress_bar, radio_group, stack, tabs};
+use ely_nsh_base::{ButtonVariant, ProgressBarVariant, RadioGroupVariant, Size, StackVariant, TabsVariant, button, progress_bar, radio_group, stack, tabs};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,10 +46,10 @@ pub fn LoadoutSelect(props: LoadoutSelectProps, cx: Scope<LoadoutSelectEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let slot = signal(0u32);
             let pick = signal(0u32);
-            let bars = dynamic(move || stack().variant(StackVariant::Column).children(ely_base::copy::parts(copy::LO_STATS()).into_iter().enumerate().map(|(k, n)| {
+            let bars = dynamic(move || stack().variant(StackVariant::Column).children(ely_nsh_base::copy::parts(copy::LO_STATS()).into_iter().enumerate().map(|(k, n)| {
               let v = props.stats.with(|s| s.get(slot.get() as usize).and_then(|c| c.get(pick.get() as usize)).and_then(|x| x.get(k)).copied().unwrap_or(0.0));
               progress_bar().label(SharedString::from(n)).value(v).format(copy::LO_VALUE()).variant(ProgressBarVariant::Cells).size(Size::Small).into_element()
             }).collect::<Vec<_>>()).into_element());

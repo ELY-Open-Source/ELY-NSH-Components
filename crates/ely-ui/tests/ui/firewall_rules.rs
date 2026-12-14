@@ -1,6 +1,6 @@
 //! 1251 FirewallRules: generated from compose; renders and answers its checks.
 
-use ely_devtools::{firewall_rules};
+use ely_nsh_devtools::{firewall_rules};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(firewall_rules().directions(vec![0, 1]).ports(vec!["443".into(), "53".into()]).sources(vec!["0.0.0.0/0".into(), "192.168.0.0/16".into()]).actions(vec![0, 1]).on_add(move |e: &ely_devtools::FirewallRulesEvent| { if let ely_devtools::FirewallRulesEvent::Add(w, p, s, a) = e { said.set(format!("add {w} {} {} {a}", p.len(), s.len()).into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(firewall_rules().directions(vec![0, 1]).ports(vec!["443".into(), "53".into()]).sources(vec!["0.0.0.0/0".into(), "192.168.0.0/16".into()]).actions(vec![0, 1]).on_add(move |e: &ely_nsh_devtools::FirewallRulesEvent| { if let ely_nsh_devtools::FirewallRulesEvent::Add(w, p, s, a) = e { said.set(format!("add {w} {} {} {a}", p.len(), s.len()).into()) } }))))
 }
 
 #[test]
@@ -29,17 +29,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_devtools::copy::register();
-    ely_base::copy::set("devtools", copy_overrides()).unwrap();
+    ely_nsh_devtools::copy::register();
+    ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(firewall_rules().directions(vec![0, 1]).ports(vec!["443".into(), "53".into()]).sources(vec!["0.0.0.0/0".into(), "192.168.0.0/16".into()]).actions(vec![0, 1]).on_add(move |e: &ely_devtools::FirewallRulesEvent| { if let ely_devtools::FirewallRulesEvent::Add(w, p, s, a) = e { said.set(format!("add {w} {} {} {a}", p.len(), s.len()).into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(firewall_rules().directions(vec![0, 1]).ports(vec!["443".into(), "53".into()]).sources(vec!["0.0.0.0/0".into(), "192.168.0.0/16".into()]).actions(vec![0, 1]).on_add(move |e: &ely_nsh_devtools::FirewallRulesEvent| { if let ely_nsh_devtools::FirewallRulesEvent::Add(w, p, s, a) = e { said.set(format!("add {w} {} {} {a}", p.len(), s.len()).into()) } }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_devtools::copy::register(); ely_base::copy::set("devtools", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_devtools::copy::register(); ely_nsh_base::copy::set("devtools", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(firewall_rules().directions(vec![0, 1]).ports(vec!["443".into(), "53".into()]).sources(vec!["0.0.0.0/0".into(), "192.168.0.0/16".into()]).actions(vec![0, 1]).on_add(move |e: &ely_devtools::FirewallRulesEvent| { if let ely_devtools::FirewallRulesEvent::Add(w, p, s, a) = e { said.set(format!("add {w} {} {} {a}", p.len(), s.len()).into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(firewall_rules().directions(vec![0, 1]).ports(vec!["443".into(), "53".into()]).sources(vec!["0.0.0.0/0".into(), "192.168.0.0/16".into()]).actions(vec![0, 1]).on_add(move |e: &ely_nsh_devtools::FirewallRulesEvent| { if let ely_nsh_devtools::FirewallRulesEvent::Add(w, p, s, a) = e { said.set(format!("add {w} {} {} {a}", p.len(), s.len()).into()) } }))))
 }
 
 #[test]

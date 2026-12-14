@@ -1,6 +1,6 @@
-//! 1706 PlugAndCharge: plug and charge: a switch to let the car pay when plugged in, the contract it uses, and a key to manage it. (compose 4ee7e6ac)
+//! 1706 PlugAndCharge: plug and charge: a switch to let the car pay when plugged in, the contract it uses, and a key to manage it. (compose eaaaed5c)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, StackVariant, button, description_list, stack, switch};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, StackVariant, button, description_list, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn PlugAndCharge(props: PlugAndChargeProps, cx: Scope<PlugAndChargeEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     switch().label(copy::PL_LABEL()).hint(copy::PL_HINT()).on(copy::PL_ON()).off(copy::PL_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(PlugAndChargeEvent::Change(*v)))

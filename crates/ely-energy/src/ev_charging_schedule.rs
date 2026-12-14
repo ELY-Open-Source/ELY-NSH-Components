@@ -1,6 +1,6 @@
 //! 2382 EvChargingSchedule: charging the car: the time it must be ready, the charge to reach, a switch for charging when power is cheap, and the power planned each hour. (compose df1b3680)
 
-use ely_base::{BarChartVariant, NumberRange, SliderVariant, StackVariant, TimePickerVariant, bar_chart, slider, stack, switch, time_picker};
+use ely_nsh_base::{BarChartVariant, NumberRange, SliderVariant, StackVariant, TimePickerVariant, bar_chart, slider, stack, switch, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn EvChargingSchedule(props: EvChargingScheduleProps, cx: Scope<EvChargingSc
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     time_picker().label(copy::EV_READY()).value(props.ready)

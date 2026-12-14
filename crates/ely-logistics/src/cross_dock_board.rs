@@ -1,6 +1,6 @@
 //! 0736 CrossDockBoard: goods passing straight through: flows from inbound to outbound doors drawn as bands, and the transfers in a table that opens each. (compose ad5a89da)
 
-use ely_base::{DataTableVariant, SankeyChartVariant, Size, StackVariant, data_table, sankey_chart, stack};
+use ely_nsh_base::{DataTableVariant, SankeyChartVariant, Size, StackVariant, data_table, sankey_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CrossDockBoard(props: CrossDockBoardProps, cx: Scope<CrossDockBoardEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     sankey_chart().label(copy::XD_FLOWS()).nodes(props.nodes).links(props.links).unit(copy::XD_UNIT())

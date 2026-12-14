@@ -1,6 +1,6 @@
-//! 1651 ArrivalCard: you have arrived: the place, the address and walk from where the car stopped, and a key to find parking. (compose 4ee7e6ac)
+//! 1651 ArrivalCard: you have arrived: the place, the address and walk from where the car stopped, and a key to find parking. (compose eaaaed5c)
 
-use ely_base::{CardVariant, DescriptionListVariant, card, description_list};
+use ely_nsh_base::{CardVariant, DescriptionListVariant, card, description_list};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn ArrivalCard(props: ArrivalCardProps, cx: Scope<ArrivalCardEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.place).meta(copy::AR_ARRIVED()).action(copy::AR_PARK()).variant(CardVariant::Rail).on_action(move || cx.emit(ArrivalCardEvent::Park))
                 .child(
                     description_list().title(copy::AR_DETAILS()).terms(split(copy::AR_TERMS())).details(props.details)

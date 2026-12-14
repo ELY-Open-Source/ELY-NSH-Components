@@ -1,6 +1,6 @@
-//! 0409 BenchmarkCompare: the portfolio's return against a chosen benchmark on one chart, the excess return and tracking figures in a strip. (compose 86876393)
+//! 0409 BenchmarkCompare: the portfolio's return against a chosen benchmark on one chart, the excess return and tracking figures in a strip. (compose b5d59089)
 
-use ely_base::{LineChartVariant, PanelVariant, Size, dropdown_menu, kpi_strip, line_chart, panel};
+use ely_nsh_base::{LineChartVariant, PanelVariant, Size, dropdown_menu, kpi_strip, line_chart, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -69,7 +69,7 @@ pub fn BenchmarkCompare(props: BenchmarkCompareProps, cx: Scope<BenchmarkCompare
                         .variant(Prop::bind(move || match props.variant.get() { BenchmarkCompareVariant::Line => LineChartVariant::Line, BenchmarkCompareVariant::Area => LineChartVariant::Area }))
                 )
                 .child(
-                    kpi_strip().label(copy::BC_STATS()).items(ely_base::copy::parts(copy::BC_STAT_NAMES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).values(Prop::bind(stats))
+                    kpi_strip().label(copy::BC_STATS()).items(ely_nsh_base::copy::parts(copy::BC_STAT_NAMES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).values(Prop::bind(stats))
                 )
         })
     })

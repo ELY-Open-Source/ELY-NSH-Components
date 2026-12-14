@@ -1,6 +1,6 @@
-//! 0501 InternationalWireForm: a wire abroad in three steps: who receives it and their bank code, how much in which currency at what rate and fee, then a confirm. (compose 49b3b462)
+//! 0501 InternationalWireForm: a wire abroad in three steps: who receives it and their bank code, how much in which currency at what rate and fee, then a confirm. (compose 4b766c6f)
 
-use ely_base::{CalloutVariant, DescriptionListVariant, FormWizardVariant, NumberFieldVariant, NumberRange, SelectItem, StackVariant, callout, checkbox, description_list, form_wizard, number_field, select, stack, text_field};
+use ely_nsh_base::{CalloutVariant, DescriptionListVariant, FormWizardVariant, NumberFieldVariant, NumberRange, SelectItem, StackVariant, callout, checkbox, description_list, form_wizard, number_field, select, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn InternationalWireForm(props: InternationalWireFormProps, cx: Scope<Intern
             let amount = signal(0.0f64);
             let currency = signal(Option::<SharedString>::None);
             let agreed = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move || currency.with(|c| c.as_ref().and_then(|v| v.parse::<u32>().ok()).unwrap_or_default());
             let rate = move || props.rates.with(|r| r.get(at() as usize).copied().unwrap_or_default());
             let items = move || props.currencies.with(|c| c.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());

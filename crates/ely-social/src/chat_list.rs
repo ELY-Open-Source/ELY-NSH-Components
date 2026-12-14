@@ -1,6 +1,6 @@
 //! 1843 ChatList: the chats under a title with a new-chat key: each name, last line and time, unread counts and pinned and muted marks. (compose 514165b9)
 
-use ely_base::{ConversationListVariant, HeadingVariant, IconButtonVariant, IconGlyph, StackVariant, conversation_list, heading, icon_button, stack};
+use ely_nsh_base::{ConversationListVariant, HeadingVariant, IconButtonVariant, IconGlyph, StackVariant, conversation_list, heading, icon_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ChatList(props: ChatListProps, cx: Scope<ChatListEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

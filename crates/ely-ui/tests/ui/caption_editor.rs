@@ -1,6 +1,6 @@
 //! 1478 CaptionEditor: generated from compose; renders and answers its checks.
 
-use ely_video::{caption_editor};
+use ely_nsh_video::{caption_editor};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_video::copy::register();
-    ely_base::copy::set("video", copy_overrides()).unwrap();
+    ely_nsh_video::copy::register();
+    ely_nsh_base::copy::set("video", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(caption_editor().tracks(vec!["English".into()]).cues(vec!["Morning on the pier.".into(), "The boats go out.".into()]).times(vec![0.0, 4.0]).at(5.0).on_cue(move |k: &u32| said.set(format!("cue {k}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_video::copy::register(); ely_base::copy::set("video", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_video::copy::register(); ely_nsh_base::copy::set("video", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(caption_editor().tracks(vec!["English".into()]).cues(vec!["Morning on the pier.".into(), "The boats go out.".into()]).times(vec![0.0, 4.0]).at(5.0).on_cue(move |k: &u32| said.set(format!("cue {k}").into())))))
 }

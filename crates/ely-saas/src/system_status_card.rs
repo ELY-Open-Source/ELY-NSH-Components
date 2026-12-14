@@ -1,6 +1,6 @@
-//! 1073 SystemStatusCard: whether the product's services are up: a lamp and state word per service, the uptime trace, and a link to the public status page. (compose 293114a8)
+//! 1073 SystemStatusCard: whether the product's services are up: a lamp and state word per service, the uptime trace, and a link to the public status page. (compose 3f0af7ff)
 
-use ely_base::{PanelVariant, Size, StackVariant, StatusDotVariant, TextVariant, link, panel, sparkline, stack, status_dot, text};
+use ely_nsh_base::{PanelVariant, Size, StackVariant, StatusDotVariant, TextVariant, link, panel, sparkline, stack, status_dot, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn SystemStatusCard(props: SystemStatusCardProps, cx: Scope<SystemStatusCard
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let word = |s: u32| ely_base::copy::parts(copy::SS_STATES()).into_iter().nth(s as usize).unwrap_or_default();
+            let word = |s: u32| ely_nsh_base::copy::parts(copy::SS_STATES()).into_iter().nth(s as usize).unwrap_or_default();
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.services.get().into_iter().enumerate().map(|(i, name)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0)); stack().variant(StackVariant::Row)
                 .child(status_dot().label(word(s)).size(Size::Small).variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
                 .child(text().text(name)).child(text().text(word(s)).variant(TextVariant::Muted)) })).into_element());

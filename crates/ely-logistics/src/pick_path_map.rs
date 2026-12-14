@@ -1,6 +1,6 @@
 //! 0728 PickPathMap: the shortest walk through a pick: the stops plotted on the floor, the stops in walking order, and the stops, metres and minutes as readings. (compose ad5a89da)
 
-use ely_base::{KpiStripVariant, ListVariant, ScatterChartVariant, Size, StackVariant, kpi_strip, list, scatter_chart, stack};
+use ely_nsh_base::{KpiStripVariant, ListVariant, ScatterChartVariant, Size, StackVariant, kpi_strip, list, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PickPathMap(props: PickPathMapProps, cx: Scope<PickPathMapEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::PH_READINGS()).items(split(copy::PH_NAMES())).values(props.values).variant(KpiStripVariant::Strip)

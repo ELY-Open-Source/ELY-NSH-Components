@@ -1,6 +1,6 @@
-//! 1619 FuelGauge: the fuel on a needle gauge from empty to full, a reserve lamp that lights low, and the range left. (compose 4ee7e6ac)
+//! 1619 FuelGauge: the fuel on a needle gauge from empty to full, a reserve lamp that lights low, and the range left. (compose eaaaed5c)
 
-use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, StackVariant, TextVariant, analog_gauge, led_indicator, stack, text};
+use ely_nsh_base::{AnalogGaugeVariant, LedIndicatorVariant, StackVariant, TextVariant, analog_gauge, led_indicator, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn FuelGauge(props: FuelGaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     analog_gauge().label(copy::FG_LABEL()).value(props.fuel).min(0.0).max(1.0).labels(split(copy::FG_WORDS()))

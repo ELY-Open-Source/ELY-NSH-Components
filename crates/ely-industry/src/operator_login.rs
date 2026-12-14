@@ -1,6 +1,6 @@
 //! 2229 OperatorLogin: signing on at a station: the station, operator number and PIN, the reason when it fails, and a badge scan instead. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, LoginFormEvent, LoginFormVariant, StackVariant, button, login_form, stack};
+use ely_nsh_base::{ButtonVariant, LoginFormEvent, LoginFormVariant, StackVariant, button, login_form, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn OperatorLogin(props: OperatorLoginProps, cx: Scope<OperatorLoginEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     login_form().title(Prop::bind(move || SharedString::from(copy::OL_TITLE().replace("{station}", &props.station.get())))).labels(split(copy::OL_WORDS())).submit(copy::OL_SUBMIT()).error(props.error).loading(props.loading)

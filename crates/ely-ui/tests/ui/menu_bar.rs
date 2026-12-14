@@ -1,6 +1,6 @@
 //! 0168 MenuBar: a menu name opens its rows; choosing one reports the menu and index.
 
-use ely_base::{menu_bar};
+use ely_nsh_base::{menu_bar};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,8 +8,8 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let got = signal(-1_i64);
-    view().child(menu_bar().label("bar").menus(vec!["file".into(), "edit".into()]).items(vec![vec!["new".into(), "save".into()], vec!["undo".into()]]).on_select(move |e: &ely_base::MenuBarEvent| {
-        let ely_base::MenuBarEvent::Select(a, b) = e;
+    view().child(menu_bar().label("bar").menus(vec!["file".into(), "edit".into()]).items(vec![vec!["new".into(), "save".into()], vec!["undo".into()]]).on_select(move |e: &ely_nsh_base::MenuBarEvent| {
+        let ely_nsh_base::MenuBarEvent::Select(a, b) = e;
         got.set((*a * 10 + *b) as i64);
     })).child(text(move || format!("got:{}", got.get())))
 }

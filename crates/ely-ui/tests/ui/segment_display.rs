@@ -1,6 +1,6 @@
 //! 0317 SegmentDisplay: the reading and unit are spoken; the unit shows beside the segments.
 
-use ely_base::segment_display;
+use ely_nsh_base::segment_display;
 use nsh_core::prelude::*;
 
 use crate::start;

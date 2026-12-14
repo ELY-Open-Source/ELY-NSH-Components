@@ -1,6 +1,6 @@
 //! 2507 PublicCameraRequest: requesting public camera footage: the camera, the day, the time window, the case number and the reason, and a send key. (compose 13cd6e1b)
 
-use ely_base::{FormVariant, SelectItem, StackVariant, date_picker, form, select, stack, text_area, text_field, time_picker};
+use ely_nsh_base::{FormVariant, SelectItem, StackVariant, date_picker, form, select, stack, text_area, text_field, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn PublicCameraRequest(props: PublicCameraRequestProps, cx: Scope<PublicCame
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let camera = signal(Option::<SharedString>::None);
             let day = signal(SharedString::default());
             let from = signal(SharedString::from("08:00"));

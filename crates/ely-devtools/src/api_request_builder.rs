@@ -1,6 +1,6 @@
-//! 1216 ApiRequestBuilder: a request to try: the method menu, the URL, a send key that spins while it runs, and a switch between the headers as key and value rows and the body. (compose e899d93e)
+//! 1216 ApiRequestBuilder: a request to try: the method menu, the URL, a send key that spins while it runs, and a switch between the headers as key and value rows and the body. (compose 849b3d11)
 
-use ely_base::{DropdownMenuVariant, KeyValueEditorVariant, LoadingButtonVariant, Size, StackVariant, TextFieldVariant, dropdown_menu, key_value_editor, loading_button, segmented_nav, stack, text_area, text_field};
+use ely_nsh_base::{DropdownMenuVariant, KeyValueEditorVariant, LoadingButtonVariant, Size, StackVariant, TextFieldVariant, dropdown_menu, key_value_editor, loading_button, segmented_nav, stack, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn ApiRequestBuilder(props: ApiRequestBuilderProps, cx: Scope<ApiRequestBuil
             effect(move || pairs.set(props.headers.get().iter().map(|h| h.to_string()).collect::<Vec<_>>()));
             let text = signal(props.body.get_untracked().to_string());
             effect(move || text.set(props.body.get().to_string()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let part = dynamic(move || if tab.get() == 0 {
                 key_value_editor().title(copy::AB_HEADERS()).key_label(copy::AB_KEY()).value_label(copy::AB_VALUE()).pairs(pairs.get().into_iter().map(SharedString::from).collect::<Vec<_>>()).add(copy::AB_ADD()).remove(copy::AB_REMOVE()).duplicate(copy::AB_DUPLICATE())
                     .variant(match props.variant.get() { ApiRequestBuilderVariant::Table => KeyValueEditorVariant::Table, ApiRequestBuilderVariant::Ink => KeyValueEditorVariant::Ink })
@@ -70,7 +70,7 @@ pub fn ApiRequestBuilder(props: ApiRequestBuilderProps, cx: Scope<ApiRequestBuil
                     stack().variant(StackVariant::Row)
                         .child(
                             dropdown_menu().label(copy::AB_METHOD()).items(split(copy::AB_METHODS())).value(Prop::bind(move || method.get())).checked(copy::AB_CHECKED()).variant(DropdownMenuVariant::Field).size(Size::Small)
-                                .trigger(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::AB_METHODS()).into_iter().nth(method.get() as usize).unwrap_or_default())))
+                                .trigger(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::AB_METHODS()).into_iter().nth(method.get() as usize).unwrap_or_default())))
                                 .on_change(move |i: &u32| method.set(*i))
                         )
                         .child(

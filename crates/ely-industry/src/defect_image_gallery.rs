@@ -1,6 +1,6 @@
 //! 2252 DefectImageGallery: photos of defects: chips to filter by defect kind, and the photos with captions to open. (compose 0b56c0d9)
 
-use ely_base::{ImageGalleryVariant, Size, StackVariant, chip_select, image_gallery, stack};
+use ely_nsh_base::{ImageGalleryVariant, Size, StackVariant, chip_select, image_gallery, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn DefectImageGallery(props: DefectImageGalleryProps, cx: Scope<DefectImageG
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     chip_select().label(copy::DG_FILTER()).items(props.kinds).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(DefectImageGalleryEvent::Filter(v.clone())))

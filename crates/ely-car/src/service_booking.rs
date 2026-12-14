@@ -1,6 +1,6 @@
-//! 1716 ServiceBooking: booking a service: the centre, the day, the work to do, and a key to book that spins while it sends. (compose 4ee7e6ac)
+//! 1716 ServiceBooking: booking a service: the centre, the day, the work to do, and a key to book that spins while it sends. (compose eaaaed5c)
 
-use ely_base::{CheckboxGroupVariant, LoadingButtonVariant, SelectItem, checkbox_group, date_picker, form_section, loading_button, select};
+use ely_nsh_base::{CheckboxGroupVariant, LoadingButtonVariant, SelectItem, checkbox_group, date_picker, form_section, loading_button, select};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ServiceBooking(props: ServiceBookingProps, cx: Scope<ServiceBookingEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let centre = signal(Option::<SharedString>::None);
             let day = signal(props.date.get_untracked());
             effect(move || day.set(props.date.get()));

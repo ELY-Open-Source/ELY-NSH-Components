@@ -1,6 +1,6 @@
-//! 0665 FlashSaleCountdown: a flash sale: segments counting down to its end, the deal price over the old one, a bar of how much has been claimed and a buy key. (compose 797630f8)
+//! 0665 FlashSaleCountdown: a flash sale: segments counting down to its end, the deal price over the old one, a bar of how much has been claimed and a buy key. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, PanelVariant, ProgressBarVariant, Size, StackVariant, TextVariant, button, countdown, heading, panel, progress_bar, stack, text};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, HeadingVariant, PanelVariant, ProgressBarVariant, Size, StackVariant, TextVariant, button, countdown, heading, panel, progress_bar, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn FlashSaleCountdown(props: FlashSaleCountdownProps, cx: Scope<FlashSaleCou
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::FL_TITLE()).variant(PanelVariant::Ink)
                 .child(
                     countdown().label(copy::FL_ENDS()).target(props.ends).units(split(copy::FL_UNITS())).done(copy::FL_OVER()).size(props.size)

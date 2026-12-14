@@ -140,7 +140,7 @@ form().title(Prop::bind(move || SharedString::from(copy::PA2_TITLE.replace("{sym
     .on_change(move |c: &Vec<String>| channels.set(c.clone()))
   switch().label(copy::PA2_REPEAT).on(copy::PA2_ON).off(copy::PA2_OFF).checked(Prop::bind(move || repeat.get())).size(props.size).on_change(move |on: &bool| repeat.set(*on))
 '''
-probe = 'price_alert_form().symbol("AAPL").price(190.0).on_submit(move |e: &ely_finance::PriceAlertFormEvent| { let ely_finance::PriceAlertFormEvent::Submit(l, d, c, _) = e; said.set(format!("alert {l} {d} {}", c.len()).into()) })'
+probe = 'price_alert_form().symbol("AAPL").price(190.0).on_submit(move |e: &ely_nsh_finance::PriceAlertFormEvent| { let ely_nsh_finance::PriceAlertFormEvent::Submit(l, d, c, _) = e; said.set(format!("alert {l} {d} {}", c.len()).into()) })'
 checks = ["press text:@^PA2_SET", "shows text:said:alert 190 0 1"]
 demo = '''
 <PriceAlertForm symbol={sample.symbol} price={189.34} />
@@ -332,7 +332,7 @@ panel().title(copy::SU_TITLE).variant(PanelVariant::Ruled)
     .on_change(move |i: &u32| tier.set(*i))
   button().label(copy::SU_SUBSCRIBE).variant(ButtonVariant::Primary).on_press(move || cx.emit(SubscriptionTierCardEvent::Subscribe(tier.get(), billing.get())))
 '''
-probe = 'subscription_tier_card().on_subscribe(move |e: &ely_finance::SubscriptionTierCardEvent| { let ely_finance::SubscriptionTierCardEvent::Subscribe(t, b) = e; said.set(format!("sub {t} {b}").into()) })'
+probe = 'subscription_tier_card().on_subscribe(move |e: &ely_nsh_finance::SubscriptionTierCardEvent| { let ely_nsh_finance::SubscriptionTierCardEvent::Subscribe(t, b) = e; said.set(format!("sub {t} {b}").into()) })'
 checks = ["press text:@^SU_SUBSCRIBE", "shows text:said:sub 0 0"]
 demo = '''
 <SubscriptionTierCard prices={sample.tier_prices} />
@@ -530,7 +530,7 @@ panel().title(copy::NP_TITLE).variant(PanelVariant::Ruled)
     time_picker().label(copy::NP_QUIET_FROM).value(Prop::bind(move || time(0))).size(Size::Small)
     time_picker().label(copy::NP_QUIET_TO).value(Prop::bind(move || time(1))).size(Size::Small)
 '''
-probe = 'notification_preferences().values(vec![vec![0]]).on_change(move |e: &ely_finance::NotificationPreferencesEvent| { let ely_finance::NotificationPreferencesEvent::Change(a, b, c) = e; said.set(format!("pref {a} {b} {c}").into()) })'
+probe = 'notification_preferences().values(vec![vec![0]]).on_change(move |e: &ely_nsh_finance::NotificationPreferencesEvent| { let ely_nsh_finance::NotificationPreferencesEvent::Change(a, b, c) = e; said.set(format!("pref {a} {b} {c}").into()) })'
 checks = ["shows label:@NP_QUIET_FROM"]
 demo = '''
 <NotificationPreferences values={[[0, 1], [0], [1, 2], [0]]} quiet={["22:00", "07:00"]} />

@@ -1,6 +1,6 @@
-//! 0686 ProductListAdmin: the catalogue for the shop: a toolbar to add or export, a search over names, and the products as a table of name, price, stock and status that opens a row. (compose 797630f8)
+//! 0686 ProductListAdmin: the catalogue for the shop: a toolbar to add or export, a search over names, and the products as a table of name, price, stock and status that opens a row. (compose bb3b4726)
 
-use ely_base::{DataTableVariant, IconGlyph, Size, StackVariant, data_table, search_field, stack, toolbar};
+use ely_nsh_base::{DataTableVariant, IconGlyph, Size, StackVariant, data_table, search_field, stack, toolbar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn ProductListAdmin(props: ProductListAdminProps, cx: Scope<ProductListAdmin
         copy::track();
         untracked(|| {
             let query = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || { let q = query.get().to_lowercase(); props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| row.iter().any(|c| c.to_lowercase().contains(&q))).map(|(i, _)| i).collect::<Vec<_>>()) };
             stack().variant(StackVariant::Column)
                 .child(

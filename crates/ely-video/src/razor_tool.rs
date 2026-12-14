@@ -1,6 +1,6 @@
 //! 1394 RazorTool: the razor: a key to arm it with its shortcut, the count of cuts, and the clip's wave with the cut marks to move. (compose dd463052)
 
-use ely_base::{SampleSlicerEvent, SampleSlicerVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, kbd, sample_slicer, stack, text, toggle_button};
+use ely_nsh_base::{SampleSlicerEvent, SampleSlicerVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, kbd, sample_slicer, stack, text, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn RazorTool(props: RazorToolProps, cx: Scope<RazorToolEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let count = move || SharedString::from(copy::RZ_COUNT().replace("{n}", &props.cuts.with(|c| c.len()).to_string()));
             stack().variant(StackVariant::Column)
                 .child(

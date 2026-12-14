@@ -58,7 +58,7 @@ stack().variant(StackVariant::Column)
     image().src(props.front).alt(copy::ID_FRONT).caption(copy::ID_FRONT).fallback(copy::ID_NONE).ratio(1.586).variant(ImageVariant::Frame)
     image().src(props.back).alt(copy::ID_BACK).caption(copy::ID_BACK).fallback(copy::ID_NONE).ratio(1.586).variant(ImageVariant::Frame)
 '''
-probe = 'scroll().h(px(700.0)).child(id_document_capture().src("stream://camera").on_capture(move |e: &ely_banking::IdDocumentCaptureEvent| { let ely_banking::IdDocumentCaptureEvent::Capture(k, s) = e; said.set(format!("shot {k} {s}").into()) }))'
+probe = 'scroll().h(px(700.0)).child(id_document_capture().src("stream://camera").on_capture(move |e: &ely_nsh_banking::IdDocumentCaptureEvent| { let ely_nsh_banking::IdDocumentCaptureEvent::Capture(k, s) = e; said.set(format!("shot {k} {s}").into()) }))'
 checks = ["press label:@ID_CAMERA#0", "shows text:said:shot 0 0"]
 demo = '''
 <IdDocumentCapture src="" front="" back="" />

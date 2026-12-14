@@ -1,6 +1,6 @@
-//! 1196 DeployFrequencyChart: how often each environment ships: the deploys per day on average with the change from the previous period, and the weekly deploys per environment as bars. (compose e899d93e)
+//! 1196 DeployFrequencyChart: how often each environment ships: the deploys per day on average with the change from the previous period, and the weekly deploys per environment as bars. (compose 849b3d11)
 
-use ely_base::{BarChartVariant, StackVariant, bar_chart, stack, stat_card};
+use ely_nsh_base::{BarChartVariant, StackVariant, bar_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;

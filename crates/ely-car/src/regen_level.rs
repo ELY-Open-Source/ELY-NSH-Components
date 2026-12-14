@@ -1,6 +1,6 @@
-//! 1685 RegenLevel: how hard the car brakes itself on lifting off: the level on a click knob, one-pedal driving, and the power coming back now. (compose 4ee7e6ac)
+//! 1685 RegenLevel: how hard the car brakes itself on lifting off: the level on a click knob, one-pedal driving, and the power coming back now. (compose eaaaed5c)
 
-use ely_base::{LedBarVariant, StackVariant, checkbox, led_bar, stack, stepped_knob};
+use ely_nsh_base::{LedBarVariant, StackVariant, checkbox, led_bar, stack, stepped_knob};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn RegenLevel(props: RegenLevelProps, cx: Scope<RegenLevelEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
-//! 1135 EmailTemplateEditor: the emails a workspace sends: a template picked from a menu, its subject and body edited, the placeholders it can use each with a copy key, and keys to send a test or save. (compose 293114a8)
+//! 1135 EmailTemplateEditor: the emails a workspace sends: a template picked from a menu, its subject and body edited, the placeholders it can use each with a copy key, and keys to send a test or save. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, CopyButtonVariant, RichTextEditorVariant, Size, StackVariant, button, copy_button, dropdown_menu, rich_text_editor, stack, text_field};
+use ely_nsh_base::{ButtonVariant, CopyButtonVariant, RichTextEditorVariant, Size, StackVariant, button, copy_button, dropdown_menu, rich_text_editor, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn EmailTemplateEditor(props: EmailTemplateEditorProps, cx: Scope<EmailTempl
             let pick = signal(0u32);
             let subject = signal(None::<String>);
             let text = signal(None::<String>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move |v: &Vec<SharedString>| v.get(pick.get() as usize).cloned().unwrap_or_default();
             let editor = dynamic(move || { let _ = pick.get(); stack().variant(StackVariant::Column)
                 .child(text_field().label(copy::ET_SUBJECT()).value(props.subjects.with(at)).size(Size::Small).on_change(move |v: &String| subject.set(Some(v.clone()))))

@@ -1,6 +1,6 @@
 //! 1469 ApprovalStatus: where the cut stands: the approval stages with the current one, and keys to approve or ask for changes. (compose dd463052)
 
-use ely_base::{ButtonGroupVariant, Size, StackVariant, StepIndicatorVariant, button_group, stack, step_indicator};
+use ely_nsh_base::{ButtonGroupVariant, Size, StackVariant, StepIndicatorVariant, button_group, stack, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn ApprovalStatus(props: ApprovalStatusProps, cx: Scope<ApprovalStatusEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     step_indicator().items(split(copy::AS_STAGES())).value(props.stage).step_label(copy::AS_STEP()).complete(copy::AS_COMPLETE()).current(copy::AS_CURRENT()).upcoming(copy::AS_UPCOMING())

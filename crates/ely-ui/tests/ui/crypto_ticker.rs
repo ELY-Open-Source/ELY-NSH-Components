@@ -1,6 +1,6 @@
 //! 0377 CryptoTicker: generated from compose; renders and answers its checks.
 
-use ely_finance::{crypto_ticker};
+use ely_nsh_finance::{crypto_ticker};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(crypto_ticker().pair("BTC/USD").price("67,210.50").change("+2.4%").trend(vec![1.0, 2.0, 1.5]).live(true)))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(crypto_ticker().pair("BTC/USD").price("67,210.50").change("+2.4%").trend(vec![1.0, 2.0, 1.5]).live(true)))
 }

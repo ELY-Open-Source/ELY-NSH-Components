@@ -1,6 +1,6 @@
-//! 0435 SentimentGauge: market sentiment from extreme fear to extreme greed on a swinging needle, its reading named and its last month drawn beside. (compose 86876393)
+//! 0435 SentimentGauge: market sentiment from extreme fear to extreme greed on a swinging needle, its reading named and its last month drawn beside. (compose b5d59089)
 
-use ely_base::{AnalogGaugeVariant, HeadingVariant, Size, StackVariant, analog_gauge, heading, sparkline, stack};
+use ely_nsh_base::{AnalogGaugeVariant, HeadingVariant, Size, StackVariant, analog_gauge, heading, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,10 +38,10 @@ pub fn SentimentGauge(props: SentimentGaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let zone = move || ely_base::copy::parts(copy::SG_ZONES()).into_iter().nth(((props.value.get() / 20.0).floor() as usize).min(4)).unwrap_or_default().to_owned();
+            let zone = move || ely_nsh_base::copy::parts(copy::SG_ZONES()).into_iter().nth(((props.value.get() / 20.0).floor() as usize).min(4)).unwrap_or_default().to_owned();
             stack().variant(StackVariant::Row).size(props.size)
                 .child(
-                    analog_gauge().label(copy::SG_TITLE()).value(props.value).min(0.0).max(100.0).labels(ely_base::copy::parts(copy::SG_SCALE()).into_iter().map(SharedString::from).collect::<Vec<_>>()).size(props.size)
+                    analog_gauge().label(copy::SG_TITLE()).value(props.value).min(0.0).max(100.0).labels(ely_nsh_base::copy::parts(copy::SG_SCALE()).into_iter().map(SharedString::from).collect::<Vec<_>>()).size(props.size)
                         .variant(Prop::bind(move || match props.variant.get() { SentimentGaugeVariant::Panel => AnalogGaugeVariant::Panel, SentimentGaugeVariant::Ink => AnalogGaugeVariant::Ink }))
                 )
                 .child(

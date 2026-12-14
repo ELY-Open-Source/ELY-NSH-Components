@@ -1,6 +1,6 @@
 //! 2125 MapScreen: the world map: the map itself, the layers to show such as quests, traders and fast travel, the places to travel to, and a key to travel there. (compose d6285785)
 
-use ely_base::{ButtonVariant, HeadingVariant, ImageVariant, ListVariant, Size, StackVariant, button, chip_select, heading, image, list, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, ImageVariant, ListVariant, Size, StackVariant, button, chip_select, heading, image, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn MapScreen(props: MapScreenProps, cx: Scope<MapScreenEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(u32::MAX);
             stack().variant(StackVariant::Column)
                 .child(

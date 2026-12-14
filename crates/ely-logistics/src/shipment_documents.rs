@@ -1,6 +1,6 @@
 //! 0714 ShipmentDocuments: the papers that travel with a shipment as a file list that opens each, a drop plate to add more and a key to download them all. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, DropzoneVariant, FileListVariant, StackVariant, button, dropzone, file_list, stack};
+use ely_nsh_base::{ButtonVariant, DropzoneVariant, FileListVariant, StackVariant, button, dropzone, file_list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,10 +51,10 @@ pub fn ShipmentDocuments(props: ShipmentDocumentsProps, cx: Scope<ShipmentDocume
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
-                    file_list().label(copy::SD_LABEL()).files(props.files).sizes(props.sizes).modified(props.dates).labels(ely_base::copy::parts_n(copy::SD_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_list().label(copy::SD_LABEL()).files(props.files).sizes(props.sizes).modified(props.dates).labels(ely_nsh_base::copy::parts_n(copy::SD_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { ShipmentDocumentsVariant::Table => FileListVariant::Table, ShipmentDocumentsVariant::Compact => FileListVariant::Compact }))
                         .on_open(move |i: &u32| cx.emit(ShipmentDocumentsEvent::Open(*i)))
                 )

@@ -1,6 +1,6 @@
 //! 2324 WindFarmMap: the wind farm laid out: each turbine at its place sized by output, coloured by state, with a legend to hide a state. (compose df1b3680)
 
-use ely_base::{ChartLegendEvent, ChartLegendVariant, HeadingVariant, ScatterChartVariant, StackVariant, chart_legend, heading, scatter_chart, stack};
+use ely_nsh_base::{ChartLegendEvent, ChartLegendVariant, HeadingVariant, ScatterChartVariant, StackVariant, chart_legend, heading, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -32,7 +32,7 @@ pub fn WindFarmMap(props: WindFarmMapProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let hidden = signal(Vec::<u32>::new());
             let shown = move || props.turbines.with(|t| t.iter().filter(|p| !hidden.with(|h| h.contains(&(p.first().copied().unwrap_or(0.0) as u32)))).cloned().collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

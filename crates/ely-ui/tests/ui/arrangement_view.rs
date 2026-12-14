@@ -1,6 +1,6 @@
 //! 1273 ArrangementView: generated from compose; renders and answers its checks.
 
-use ely_audio::{arrangement_view};
+use ely_nsh_audio::{arrangement_view};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(arrangement_view().sections(vec!["Intro".into(), "Verse".into()]).tracks(vec!["Drums".into(), "Bass".into()]).blocks(vec![0, 0, 0, 4, 1, 1, 4, 8]).bars(16).on_play(move |on: &bool| said.set(format!("play {on}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(arrangement_view().sections(vec!["Intro".into(), "Verse".into()]).tracks(vec!["Drums".into(), "Bass".into()]).blocks(vec![0, 0, 0, 4, 1, 1, 4, 8]).bars(16).on_play(move |on: &bool| said.set(format!("play {on}").into())))))
 }

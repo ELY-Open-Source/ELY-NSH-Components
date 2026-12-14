@@ -1,6 +1,6 @@
 //! 0913 StepRing: today's steps: a ring filling toward the goal, the count in digit cells, and distance, active minutes and floors on a strip. (compose 3d84b62d)
 
-use ely_base::{CounterVariant, PanelVariant, ProgressRingVariant, Size, StackVariant, counter, kpi_strip, panel, progress_ring, stack};
+use ely_nsh_base::{CounterVariant, PanelVariant, ProgressRingVariant, Size, StackVariant, counter, kpi_strip, panel, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn StepRing(props: StepRingProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let share = move || if props.goal.get() == 0 { 0.0 } else { (props.steps.get() as f64 / props.goal.get() as f64 * 100.0).min(100.0) };
             panel().title(copy::SK_TITLE()).meta(Prop::bind(move || SharedString::from(copy::SK_GOAL_OF().replace("{n}", &props.goal.get().to_string())))).variant(PanelVariant::Inset)
                 .child(

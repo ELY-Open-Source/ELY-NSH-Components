@@ -1,6 +1,6 @@
 //! 1462 ShotList: generated from compose; renders and answers its checks.
 
-use ely_video::{shot_list};
+use ely_nsh_video::{shot_list};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_video::copy::register();
-    ely_base::copy::set("video", copy_overrides()).unwrap();
+    ely_nsh_video::copy::register();
+    ely_nsh_base::copy::set("video", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(shot_list().shots(vec!["Wide pier".into(), "Close gull".into()]).specs(vec!["WS 24 mm".into(), "CU 85 mm".into()]).on_change(move |v: &Vec<String>| said.set(format!("done {}", v.len()).into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_video::copy::register(); ely_base::copy::set("video", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_video::copy::register(); ely_nsh_base::copy::set("video", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(shot_list().shots(vec!["Wide pier".into(), "Close gull".into()]).specs(vec!["WS 24 mm".into(), "CU 85 mm".into()]).on_change(move |v: &Vec<String>| said.set(format!("done {}", v.len()).into())))))
 }

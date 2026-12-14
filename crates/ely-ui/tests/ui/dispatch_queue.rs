@@ -1,6 +1,6 @@
 //! 2490 DispatchQueue: generated from compose; renders and answers its checks.
 
-use ely_gov::{dispatch_queue};
+use ely_nsh_gov::{dispatch_queue};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(dispatch_queue().calls(vec![vec!["P2".into(), "Theft".into(), "8 Quay St".into(), "4 min".into()], vec!["P1".into(), "Assault".into(), "1 Elm Rd".into(), "1 min".into()]]).on_take(move |i: &u32| said.set(format!("take {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(dispatch_queue().calls(vec![vec!["P2".into(), "Theft".into(), "8 Quay St".into(), "4 min".into()], vec!["P1".into(), "Assault".into(), "1 Elm Rd".into(), "1 min".into()]]).on_take(move |i: &u32| said.set(format!("take {i}").into())))))
 }

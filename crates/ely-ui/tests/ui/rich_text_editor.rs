@@ -1,6 +1,6 @@
 //! 0255 RichTextEditor: a tool key presses and holds its state; the count reads the words.
 
-use ely_base::rich_text_editor;
+use ely_nsh_base::rich_text_editor;
 use nsh_core::prelude::*;
 
 use crate::start;

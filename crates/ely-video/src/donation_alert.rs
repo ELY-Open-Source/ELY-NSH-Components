@@ -1,6 +1,6 @@
 //! 1495 DonationAlert: a tip coming in as a notice on stream, the least tip that raises one, and a chip to read the message aloud. (compose dd463052)
 
-use ely_base::{NumberFieldVariant, NumberRange, Size, StackVariant, ToastVariant, ToggleChipVariant, number_field, stack, toast, toggle_chip};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, Size, StackVariant, ToastVariant, ToggleChipVariant, number_field, stack, toast, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn DonationAlert(props: DonationAlertProps, cx: Scope<DonationAlertEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     toast().open(props.open).title(props.donor).body(props.message).dismiss(copy::DA_DISMISS())

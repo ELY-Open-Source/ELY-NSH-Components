@@ -1,6 +1,6 @@
 //! 2293 SoftSensor: a soft sensor: its inferred value now, its past estimates plotted against the lab's results, and when the last lab sample came. (compose 0b56c0d9)
 
-use ely_base::{CaptionVariant, MonoReadoutVariant, StackVariant, caption, mono_readout, scatter_chart, stack};
+use ely_nsh_base::{CaptionVariant, MonoReadoutVariant, StackVariant, caption, mono_readout, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn SoftSensor(props: SoftSensorProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     mono_readout().label(props.name).value(props.value).unit(props.unit).places(6u32)

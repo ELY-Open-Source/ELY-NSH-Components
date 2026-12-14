@@ -1,6 +1,6 @@
 //! 1418 LowerThird: a lower third: the name and role as they show on screen, how it comes in, and how long it stays. (compose dd463052)
 
-use ely_base::{FrameVariant, HeadingVariant, NumberRange, Size, SliderVariant, StackVariant, TextVariant, frame, heading, segmented_control, slider, stack, text};
+use ely_nsh_base::{FrameVariant, HeadingVariant, NumberRange, Size, SliderVariant, StackVariant, TextVariant, frame, heading, segmented_control, slider, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn LowerThird(props: LowerThirdProps, cx: Scope<LowerThirdEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     frame().tag(copy::LT_PREVIEW()).variant(Prop::bind(move || match props.variant.get() { LowerThirdVariant::Bracket => FrameVariant::Bracket, LowerThirdVariant::Ruler => FrameVariant::Ruler }))

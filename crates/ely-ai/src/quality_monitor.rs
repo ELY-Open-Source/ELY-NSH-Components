@@ -1,6 +1,6 @@
-//! 2637 QualityMonitor: answer quality in production: today's groundedness, helpfulness and safety, and each score by day against its floor. (compose 1f3dca38)
+//! 2637 QualityMonitor: answer quality in production: today's groundedness, helpfulness and safety, and each score by day against its floor. (compose 56501100)
 
-use ely_base::{KpiStripVariant, LedIndicatorVariant, LineChartVariant, Size, StackVariant, kpi_strip, led_indicator, line_chart, stack};
+use ely_nsh_base::{KpiStripVariant, LedIndicatorVariant, LineChartVariant, Size, StackVariant, kpi_strip, led_indicator, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn QualityMonitor(props: QualityMonitorProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let low = move || { let f = props.floor.get(); props.scores.with(|s| s.iter().any(|m| m.last().is_some_and(|&v| v < f))) };
             stack().variant(StackVariant::Column)
                 .child(

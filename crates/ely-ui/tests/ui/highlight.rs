@@ -1,6 +1,6 @@
 //! 0069 Highlight: the paragraph keeps its words whole while matches are marked.
 
-use ely_base::highlight;
+use ely_nsh_base::highlight;
 use nsh_core::prelude::*;
 
 use crate::start;

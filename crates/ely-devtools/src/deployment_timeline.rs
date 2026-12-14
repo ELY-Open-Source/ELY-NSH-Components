@@ -1,6 +1,6 @@
-//! 1187 DeploymentTimeline: what went where and when: a switch between environments, that environment's deploys on a rail with the live one tagged, and the chosen deploy's version, author and duration. (compose e899d93e)
+//! 1187 DeploymentTimeline: what went where and when: a switch between environments, that environment's deploys on a rail with the live one tagged, and the chosen deploy's version, author and duration. (compose 849b3d11)
 
-use ely_base::{DescriptionListVariant, Size, StackVariant, TimelineVariant, description_list, segmented_control, stack, timeline};
+use ely_nsh_base::{DescriptionListVariant, Size, StackVariant, TimelineVariant, description_list, segmented_control, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn DeploymentTimeline(props: DeploymentTimelineProps, cx: Scope<DeploymentTi
         untracked(|| {
             let env = signal(0u32);
             let at = signal(None::<usize>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let keep = move || props.targets.with(|t| t.iter().enumerate().filter(|(_, x)| **x == env.get()).map(|(i, _)| i).collect::<Vec<_>>());
             let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             let chosen = move || at.get().or_else(|| keep().last().copied());

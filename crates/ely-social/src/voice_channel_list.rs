@@ -1,6 +1,6 @@
 //! 1916 VoiceChannelList: a server's voice rooms: each with who is in it, a lamp on the one you are in, and join and leave keys. (compose 514165b9)
 
-use ely_base::{ButtonVariant, HeadingVariant, LedIndicatorVariant, PresenceAvatarsVariant, Size, StackVariant, button, heading, led_indicator, presence_avatars, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, LedIndicatorVariant, PresenceAvatarsVariant, Size, StackVariant, button, heading, led_indicator, presence_avatars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn VoiceChannelList(props: VoiceChannelListProps, cx: Scope<VoiceChannelList
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rooms = dynamic(move || stack().variant(StackVariant::Column).children(props.rooms.get().into_iter().enumerate().map(move |(i, r)| { let i = i as u32;
               let inside = props.people.with(|p| p.iter().enumerate().filter(|(k, _)| props.places.with(|pl| pl.get(*k).copied()) == Some(i)).map(|(_, n)| n.clone()).collect::<Vec<_>>());
               let here = props.current.get() == i;

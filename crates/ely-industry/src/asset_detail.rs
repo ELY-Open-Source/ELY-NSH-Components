@@ -1,6 +1,6 @@
 //! 2205 AssetDetail: one asset: its name and tag, its picture, its specifications, and keys to raise a work order or see its history. (compose 0b56c0d9)
 
-use ely_base::{DescriptionListVariant, HeadingVariant, ImageVariant, StackVariant, button_group, description_list, heading, image, stack};
+use ely_nsh_base::{DescriptionListVariant, HeadingVariant, ImageVariant, StackVariant, button_group, description_list, heading, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn AssetDetail(props: AssetDetailProps, cx: Scope<AssetDetailEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.name).index(props.tag).variant(HeadingVariant::Title)

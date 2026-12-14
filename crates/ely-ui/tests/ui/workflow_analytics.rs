@@ -1,6 +1,6 @@
 //! 2621 WorkflowAnalytics: generated from compose; renders and answers its checks.
 
-use ely_ai::{workflow_analytics};
+use ely_nsh_ai::{workflow_analytics};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(workflow_analytics().figures(vec!["1,240".into(), "97%".into(), "4.1 s".into(), "$18".into()]).days(vec!["Mon".into()]).runs(vec![180.0]).nodes(vec!["Fetch".into()]).failures(vec![12.0]))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(workflow_analytics().figures(vec!["1,240".into(), "97%".into(), "4.1 s".into(), "$18".into()]).days(vec!["Mon".into()]).runs(vec![180.0]).nodes(vec!["Fetch".into()]).failures(vec![12.0]))))
 }

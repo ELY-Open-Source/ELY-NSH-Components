@@ -1,6 +1,6 @@
 //! 0826 BillingStatement: a medical bill: each service with what was charged, what insurance paid and what the patient owes, the balance due large, and a key to pay it. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, DataTableVariant, PanelVariant, Size, StackVariant, button, data_table, number_display, panel, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, PanelVariant, Size, StackVariant, button, data_table, number_display, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn BillingStatement(props: BillingStatementProps, cx: Scope<BillingStatement
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::BS_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     data_table().label(copy::BS_LABEL()).columns(split(copy::BS_COLUMNS())).rows(props.rows).empty(copy::BS_EMPTY())

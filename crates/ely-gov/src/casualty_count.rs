@@ -1,6 +1,6 @@
 //! 2461 CasualtyCount: the casualty count: dead, injured, missing and rescued in counters, the time of the last update, and the count by area in bars. (compose 13cd6e1b)
 
-use ely_base::{BarChartVariant, CounterVariant, PanelVariant, StackVariant, bar_chart, counter, panel, stack};
+use ely_nsh_base::{BarChartVariant, CounterVariant, PanelVariant, StackVariant, bar_chart, counter, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,8 +41,8 @@ pub fn CasualtyCount(props: CasualtyCountProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let look = move || match props.variant.get() { CasualtyCountVariant::Cells => CounterVariant::Cells, CasualtyCountVariant::Ink => CounterVariant::Ink };
             let n = move |i: usize| props.counts.with(|c| c.get(i).copied().unwrap_or(0));
             panel().title(copy::CY_TITLE()).meta(Prop::bind(move || SharedString::from(copy::CY_UPDATED().replace("{time}", &props.updated.get())))).variant(PanelVariant::Ruled)

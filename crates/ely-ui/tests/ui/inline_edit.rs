@@ -1,6 +1,6 @@
 //! 0024 InlineEdit: a press opens a field; return saves, escape keeps the old text.
 
-use ely_base::inline_edit;
+use ely_nsh_base::inline_edit;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -910,32 +910,32 @@ dependencies = [
 ]
 
 [[package]]
-name = "ely-ai"
-version = "0.2.0"
+name = "ely-nsh-ai"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-audio"
-version = "0.2.0"
+name = "ely-nsh-audio"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-banking"
-version = "0.2.0"
+name = "ely-nsh-banking"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-base"
-version = "0.2.0"
+name = "ely-nsh-base"
+version = "0.2.1"
 dependencies = [
  "barcoders",
  "chrono",
@@ -948,179 +948,179 @@ dependencies = [
 ]
 
 [[package]]
-name = "ely-car"
-version = "0.2.0"
+name = "ely-nsh-car"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-commerce"
-version = "0.2.0"
+name = "ely-nsh-commerce"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-devtools"
-version = "0.2.0"
+name = "ely-nsh-devtools"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-education"
-version = "0.2.0"
+name = "ely-nsh-education"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-energy"
-version = "0.2.0"
+name = "ely-nsh-energy"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-finance"
-version = "0.2.0"
+name = "ely-nsh-finance"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-game"
-version = "0.2.0"
+name = "ely-nsh-game"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-gov"
-version = "0.2.0"
+name = "ely-nsh-gov"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-home"
-version = "0.2.0"
+name = "ely-nsh-home"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-industry"
-version = "0.2.0"
+name = "ely-nsh-industry"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-logistics"
-version = "0.2.0"
+name = "ely-nsh-logistics"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-media"
-version = "0.2.0"
+name = "ely-nsh-media"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-medical"
-version = "0.2.0"
+name = "ely-nsh-medical"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-saas"
-version = "0.2.0"
+name = "ely-nsh-saas"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-scan"
-version = "0.2.0"
+name = "ely-nsh-social"
+version = "0.2.1"
 dependencies = [
- "proc-macro2",
- "quote",
- "serde_json",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "ely-social"
-version = "0.2.0"
-dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-travel"
-version = "0.2.0"
+name = "ely-nsh-travel"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
 ]
 
 [[package]]
-name = "ely-ui"
-version = "0.2.0"
+name = "ely-nsh-ui"
+version = "0.2.1"
 dependencies = [
- "ely-ai",
- "ely-audio",
- "ely-banking",
- "ely-base",
- "ely-car",
- "ely-commerce",
- "ely-devtools",
- "ely-education",
- "ely-energy",
- "ely-finance",
- "ely-game",
- "ely-gov",
- "ely-home",
- "ely-industry",
- "ely-logistics",
- "ely-media",
- "ely-medical",
- "ely-saas",
- "ely-social",
- "ely-travel",
- "ely-video",
+ "ely-nsh-ai",
+ "ely-nsh-audio",
+ "ely-nsh-banking",
+ "ely-nsh-base",
+ "ely-nsh-car",
+ "ely-nsh-commerce",
+ "ely-nsh-devtools",
+ "ely-nsh-education",
+ "ely-nsh-energy",
+ "ely-nsh-finance",
+ "ely-nsh-game",
+ "ely-nsh-gov",
+ "ely-nsh-home",
+ "ely-nsh-industry",
+ "ely-nsh-logistics",
+ "ely-nsh-media",
+ "ely-nsh-medical",
+ "ely-nsh-saas",
+ "ely-nsh-social",
+ "ely-nsh-travel",
+ "ely-nsh-video",
  "nsh-core",
  "nsh-engine",
  "nsh-testing",
 ]
 
 [[package]]
-name = "ely-video"
-version = "0.2.0"
+name = "ely-nsh-video"
+version = "0.2.1"
 dependencies = [
- "ely-base",
+ "ely-nsh-base",
  "nsh-core",
+]
+
+[[package]]
+name = "ely-scan"
+version = "0.2.1"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "serde_json",
+ "syn 2.0.119",
 ]
 
 [[package]]

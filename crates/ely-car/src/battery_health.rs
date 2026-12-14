@@ -1,6 +1,6 @@
-//! 1701 BatteryHealth: the battery's health: what is left of its first capacity on a dial, how it has faded, and its cycles and last check. (compose 4ee7e6ac)
+//! 1701 BatteryHealth: the battery's health: what is left of its first capacity on a dial, how it has faded, and its cycles and last check. (compose eaaaed5c)
 
-use ely_base::{DescriptionListVariant, GaugeChartVariant, StackVariant, description_list, gauge_chart, sparkline, stack};
+use ely_nsh_base::{DescriptionListVariant, GaugeChartVariant, StackVariant, description_list, gauge_chart, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn BatteryHealth(props: BatteryHealthProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

@@ -1,6 +1,6 @@
 //! 0952 RaiseHand: generated from compose; renders and answers its checks.
 
-use ely_education::{raise_hand};
+use ely_nsh_education::{raise_hand};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(raise_hand().names(vec!["Omar".into(), "Lina".into()]).waits(vec!["2 min".into(), "1 min".into()]).on_call(move |i: &u32| said.set(format!("call {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(raise_hand().names(vec!["Omar".into(), "Lina".into()]).waits(vec!["2 min".into(), "1 min".into()]).on_call(move |i: &u32| said.set(format!("call {i}").into()))))
 }

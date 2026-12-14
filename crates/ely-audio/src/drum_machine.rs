@@ -1,6 +1,6 @@
-//! 1320 DrumMachine: a step drum machine: play and stop, the tempo, the pattern slots, and a row of sixteen steps per drum with an accent row. (compose b2360637)
+//! 1320 DrumMachine: a step drum machine: play and stop, the tempo, the pattern slots, and a row of sixteen steps per drum with an accent row. (compose 39f40aa2)
 
-use ely_base::{BpmDisplayVariant, PatternGridVariant, Size, StackVariant, StepSequencerEvent, StepSequencerVariant, ToggleButtonVariant, bpm_display, pattern_grid, stack, step_sequencer, toggle_button};
+use ely_nsh_base::{BpmDisplayVariant, PatternGridVariant, Size, StackVariant, StepSequencerEvent, StepSequencerVariant, ToggleButtonVariant, bpm_display, pattern_grid, stack, step_sequencer, toggle_button};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn DrumMachine(props: DrumMachineProps, cx: Scope<DrumMachineEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let running = signal(false);
             let look = move || props.variant.get() == DrumMachineVariant::Ink;
             stack().variant(StackVariant::Column)

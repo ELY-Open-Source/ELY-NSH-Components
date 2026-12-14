@@ -1,6 +1,6 @@
 //! 2484 SnowPlowTracker: generated from compose; renders and answers its checks.
 
-use ely_gov::{snow_plow_tracker};
+use ely_nsh_gov::{snow_plow_tracker};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(snow_plow_tracker().points(vec![vec![0.0, 1.0, 2.0]]).rows(vec![vec!["Plough 3".into(), "Hill loop".into()]]).updated(0.0).on_select(move |i: &u32| said.set(format!("plough {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(snow_plow_tracker().points(vec![vec![0.0, 1.0, 2.0]]).rows(vec![vec!["Plough 3".into(), "Hill loop".into()]]).updated(0.0).on_select(move |i: &u32| said.set(format!("plough {i}").into())))))
 }

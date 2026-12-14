@@ -1,6 +1,6 @@
 //! 0861 DiagnosisCodePicker: coding a visit: codes found by code or words in a table, each picked code added as a tag that can be dropped, the first one marked primary. (compose 3d84b62d)
 
-use ely_base::{DataTableVariant, Size, StackVariant, TagVariant, data_table, search_field, stack, tag};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, TagVariant, data_table, search_field, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn DiagnosisCodePicker(props: DiagnosisCodePickerProps, cx: Scope<DiagnosisC
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let picked = signal(Vec::<String>::new());
             let keep = move || props.codes.with(|c| (0..c.len()).filter(|i| { let q = query.with(|q| q.trim().to_lowercase()); q.is_empty() || c[*i].iter().any(|x| x.to_lowercase().contains(&q)) }).collect::<Vec<_>>());

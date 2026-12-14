@@ -1,6 +1,6 @@
 //! 1885 ProfileTabs: generated from compose; renders and answers its checks.
 
-use ely_social::{profile_tabs};
+use ely_nsh_social::{profile_tabs};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 0042 CheckboxGroup: presses check and clear options; the chosen labels come in the items' order, in both variants.
 
-use ely_base::{CheckboxGroupVariant, checkbox_group};
+use ely_nsh_base::{CheckboxGroupVariant, checkbox_group};
 use nsh_core::prelude::*;
 
 use crate::start;

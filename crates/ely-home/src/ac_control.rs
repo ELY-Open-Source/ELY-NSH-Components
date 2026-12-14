@@ -1,6 +1,6 @@
 //! 1506 AcControl: the air conditioner: a power rocker, the mode, the fan speed, and the set point to scrub. (compose 7fde77d6)
 
-use ely_base::{NumberRange, RockerSwitchVariant, Size, StackVariant, rocker_switch, scrubbable_number, segmented_control, stack, stepped_knob};
+use ely_nsh_base::{NumberRange, RockerSwitchVariant, Size, StackVariant, rocker_switch, scrubbable_number, segmented_control, stack, stepped_knob};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn AcControl(props: AcControlProps, cx: Scope<AcControlEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     rocker_switch().label(copy::AC_POWER()).on(copy::AC_ON()).off(copy::AC_OFF()).checked(props.checked)

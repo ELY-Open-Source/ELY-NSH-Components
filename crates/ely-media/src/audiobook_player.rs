@@ -1,6 +1,6 @@
 //! 2005 AudiobookPlayer: listening to a book: the cover, title and narrator, the place in the book on a ring, the seek rail, and the transport keys. (compose 91068e5b)
 
-use ely_base::{CaptionVariant, HeadingVariant, ImageVariant, ProgressRingVariant, ScrubberVariant, Size, StackVariant, TransportKeyVariant, caption, heading, image, progress_ring, scrubber, stack, transport_key};
+use ely_nsh_base::{CaptionVariant, HeadingVariant, ImageVariant, ProgressRingVariant, ScrubberVariant, Size, StackVariant, TransportKeyVariant, caption, heading, image, progress_ring, scrubber, stack, transport_key};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -61,7 +61,7 @@ pub fn AudiobookPlayer(props: AudiobookPlayerProps, cx: Scope<AudiobookPlayerEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let playing = signal(false);
             let head = signal(props.at.get_untracked());
             effect(move || head.set(props.at.get()));

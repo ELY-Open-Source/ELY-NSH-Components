@@ -1,6 +1,6 @@
 //! 2179 FpsCounter: generated from compose; renders and answers its checks.
 
-use ely_game::{fps_counter};
+use ely_nsh_game::{fps_counter};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_game::copy::register();
-    ely_base::copy::set("game", copy_overrides()).unwrap();
+    ely_nsh_game::copy::register();
+    ely_nsh_base::copy::set("game", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(fps_counter().fps(118.0).times(vec![6.0, 7.5, 8.0]).budget(10.0))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_game::copy::register(); ely_base::copy::set("game", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_game::copy::register(); ely_nsh_base::copy::set("game", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(fps_counter().fps(118.0).times(vec![6.0, 7.5, 8.0]).budget(10.0))))
 }

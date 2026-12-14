@@ -1,6 +1,6 @@
 //! 0813 CustomerBillingStatement: a customer's statement for the month: account, period and due date, every charge line, the total due big, and a key to download it. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, DataTableVariant, DescriptionListVariant, PanelVariant, Size, button, data_table, description_list, number_display, panel};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, DescriptionListVariant, PanelVariant, Size, button, data_table, description_list, number_display, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn CustomerBillingStatement(props: CustomerBillingStatementProps, cx: Scope<
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.customer).meta(copy::BS_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     description_list().title(copy::BS_ACCOUNT()).terms(split(copy::BS_TERMS())).details(props.details).variant(DescriptionListVariant::Cells)

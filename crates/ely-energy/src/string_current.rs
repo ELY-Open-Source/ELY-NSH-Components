@@ -1,6 +1,6 @@
 //! 2320 StringCurrent: string currents in a combiner box: each string's current against what it should carry, and the strings running low. (compose df1b3680)
 
-use ely_base::{BarChartVariant, ListVariant, StackVariant, bar_chart, list, stack};
+use ely_nsh_base::{BarChartVariant, ListVariant, StackVariant, bar_chart, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn StringCurrent(props: StringCurrentProps, cx: Scope<StringCurrentEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let low = move || props.strings.with(|s| s.iter().enumerate().filter(|(i, _)| { let a = props.current.with(|c| c.get(*i).copied().unwrap_or(0.0)); let e = props.expected.with(|x| x.get(*i).copied().unwrap_or(0.0)); a < e * 0.8 }).map(|(i, n)| (i, n.clone())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

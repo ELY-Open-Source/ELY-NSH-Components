@@ -1,6 +1,6 @@
 //! 2409 CathodicProtection: cathodic protection: on and off potentials at each test post along the line, and the posts that miss the protection criterion, to open. (compose df1b3680)
 
-use ely_base::{DataTableVariant, LineChartVariant, Size, StackVariant, data_table, line_chart, stack};
+use ely_nsh_base::{DataTableVariant, LineChartVariant, Size, StackVariant, data_table, line_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CathodicProtection(props: CathodicProtectionProps, cx: Scope<CathodicProt
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let failing = move || props.instant.with(|o| o.iter().enumerate().filter(|(_, v)| **v > -850.0).map(|(i, v)| (i, *v)).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

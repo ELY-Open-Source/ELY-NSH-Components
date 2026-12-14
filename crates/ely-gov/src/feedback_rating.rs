@@ -1,6 +1,6 @@
 //! 2428 FeedbackRating: rating a visit: a score, what went well as chips, a comment, and a send key once a score is given. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, ChipSelectVariant, PanelVariant, RatingVariant, button, chip_select, panel, rating, text_area};
+use ely_nsh_base::{ButtonVariant, ChipSelectVariant, PanelVariant, RatingVariant, button, chip_select, panel, rating, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn FeedbackRating(props: FeedbackRatingProps, cx: Scope<FeedbackRatingEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let score = signal(0u32);
             let tags = signal(Vec::<SharedString>::new());
             let note = signal(SharedString::default());

@@ -1,6 +1,6 @@
 //! 0713 MultiPieceShipment: generated from compose; renders and answers its checks.
 
-use ely_logistics::{multi_piece_shipment};
+use ely_nsh_logistics::{multi_piece_shipment};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(multi_piece_shipment().rows(vec![vec!["1/2".into(), "4 KG".into(), "DELIVERED".into()], vec!["2/2".into(), "6 KG".into(), "IN TRANSIT".into()]]).delivered(1).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(multi_piece_shipment().rows(vec![vec!["1/2".into(), "4 KG".into(), "DELIVERED".into()], vec!["2/2".into(), "6 KG".into(), "IN TRANSIT".into()]]).delivered(1).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }

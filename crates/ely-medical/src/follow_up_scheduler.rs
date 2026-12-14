@@ -1,6 +1,6 @@
 //! 0854 FollowUpScheduler: booking a follow-up: how soon, as one week to three months, the clinician's week with the open times, and a key to book the one picked. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, StackVariant, WeekViewVariant, button, segmented_control, stack, week_view};
+use ely_nsh_base::{ButtonVariant, StackVariant, WeekViewVariant, button, segmented_control, stack, week_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn FollowUpScheduler(props: FollowUpSchedulerProps, cx: Scope<FollowUpSchedu
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let soon = signal(0u32);
             let slot = signal(None::<u32>);
             stack().variant(StackVariant::Column)

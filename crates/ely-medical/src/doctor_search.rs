@@ -1,6 +1,6 @@
 //! 0837 DoctorSearch: finding a doctor: a search by name, specialty or clinic with recent searches, specialties as chips to narrow by, and the doctors that match with their line. (compose 3d84b62d)
 
-use ely_base::{SearchBarEvent, SearchBarVariant, StackVariant, chip_select, list, search_bar, stack};
+use ely_nsh_base::{SearchBarEvent, SearchBarVariant, StackVariant, chip_select, list, search_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn DoctorSearch(props: DoctorSearchProps, cx: Scope<DoctorSearchEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let query = signal(String::new());
             let chips = signal(Vec::<String>::new());
             let hits = move || props.doctors.with(|d| props.details.with(|t| (0..d.len()).filter(|i| {

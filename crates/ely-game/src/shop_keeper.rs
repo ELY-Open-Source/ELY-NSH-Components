@@ -1,6 +1,6 @@
 //! 2126 ShopKeeper: a trader: buy or sell, the goods with their price and stock, the coin held, how many to deal, and the deal key held back when the coin falls short. (compose d6285785)
 
-use ely_base::{ButtonVariant, CaptionVariant, DataTableVariant, HeadingVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, caption, data_table, heading, number_display, number_field, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, DataTableVariant, HeadingVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, caption, data_table, heading, number_display, number_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ShopKeeper(props: ShopKeeperProps, cx: Scope<ShopKeeperEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mode = signal(0u32);
             let pick = signal(u32::MAX);
             let qty = signal(1.0f64);

@@ -1,6 +1,6 @@
 //! 0745 ExpiryTracker: stock nearing its expiry: units expiring per week as bars over a window picked on a segment, and the lots inside the window listed with their dates. (compose ad5a89da)
 
-use ely_base::{BarChartVariant, ListVariant, StackVariant, bar_chart, list, segmented_control, stack};
+use ely_nsh_base::{BarChartVariant, ListVariant, StackVariant, bar_chart, list, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn ExpiryTracker(props: ExpiryTrackerProps, cx: Scope<ExpiryTrackerEvent>) -
         copy::track();
         untracked(|| {
             let span = signal(1u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let weeks = move || (span.get() + 1) * 4;
             let shown = move || props.within.with(|w| (0..props.lots.with(|l| l.len())).filter(|&i| w.get(i).copied().unwrap_or(u32::MAX) < weeks()).collect::<Vec<_>>());
             let pick = move |all: Vec<SharedString>| shown().into_iter().map(|i| all.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>();

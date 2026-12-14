@@ -1,6 +1,6 @@
-//! 1133 CustomFieldsEditor: the extra fields a record carries: the fields in an editable table of name, type and help text, and a row to add one by name and type. (compose 293114a8)
+//! 1133 CustomFieldsEditor: the extra fields a record carries: the fields in an editable table of name, type and help text, and a row to add one by name and type. (compose 3f0af7ff)
 
-use ely_base::{EditableTableEvent, EditableTableVariant, IconButtonVariant, IconGlyph, Size, StackVariant, dropdown_menu, editable_table, icon_button, stack, text_field};
+use ely_nsh_base::{EditableTableEvent, EditableTableVariant, IconButtonVariant, IconGlyph, Size, StackVariant, dropdown_menu, editable_table, icon_button, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn CustomFieldsEditor(props: CustomFieldsEditorProps, cx: Scope<CustomFields
         untracked(|| {
             let name = signal(String::new());
             let kind = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.names.with(|n| n.iter().enumerate().map(|(i, x)| vec![x.clone(), props.types.with(|t| t.get(props.kinds.with(|k| k.get(i).copied().unwrap_or(0)) as usize).cloned().unwrap_or_default()), props.helps.with(|h| h.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(

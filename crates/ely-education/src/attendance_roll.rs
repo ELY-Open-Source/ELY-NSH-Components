@@ -1,6 +1,6 @@
-//! 0956 AttendanceRoll: taking the register: the date, present, absent and total counts, every student with their number to tick, keys to mark all present, and a key that submits the roll. (compose 9e9aacf1)
+//! 0956 AttendanceRoll: taking the register: the date, present, absent and total counts, every student with their number to tick, keys to mark all present, and a key that submits the roll. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, button, checkbox_group, heading, kpi_strip, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, button, checkbox_group, heading, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn AttendanceRoll(props: AttendanceRollProps, cx: Scope<AttendanceRollEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let here = signal(Vec::<String>::new());
             effect(move || here.set(props.present.with(|p| p.iter().map(|s| s.to_string()).collect())));
             let counts = move || { let n = props.names.with(|n| n.len()); let h = here.with(|h| h.len()); vec![h.to_string().into(), (n.saturating_sub(h)).to_string().into(), n.to_string().into()] };

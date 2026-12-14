@@ -1,6 +1,6 @@
 //! 0328 SignalBars: lit bars are spoken; zero bars shows no lock.
 
-use ely_base::signal_bars;
+use ely_nsh_base::signal_bars;
 use nsh_core::prelude::*;
 
 use crate::start;

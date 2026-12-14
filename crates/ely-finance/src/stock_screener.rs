@@ -1,6 +1,6 @@
-//! 0430 StockScreener: stocks filtered by rules built from fields, comparisons and values, the matches below as they change. (compose 86876393)
+//! 0430 StockScreener: stocks filtered by rules built from fields, comparisons and values, the matches below as they change. (compose b5d59089)
 
-use ely_base::{DataTableVariant, Size, StackVariant, data_table, query_builder, stack};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, data_table, query_builder, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn StockScreener(props: StockScreenerProps, cx: Scope<StockScreenerEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column).size(props.size)
                 .child(
                     query_builder().title(copy::SS_TITLE()).fields(split(copy::SS_FIELDS())).operators(split(copy::SS_OPERATORS())).combinators(split(copy::SS_COMBINATORS()))

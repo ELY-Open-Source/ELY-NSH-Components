@@ -1,6 +1,6 @@
 //! 1593 ConflictWarning: two automations fight over one device: a note on the clash, the two automations, and keys to keep one or edit. (compose 7fde77d6)
 
-use ely_base::{ButtonGroupVariant, CalloutVariant, ListVariant, Size, StackVariant, button_group, callout, list, stack};
+use ely_nsh_base::{ButtonGroupVariant, CalloutVariant, ListVariant, Size, StackVariant, button_group, callout, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ConflictWarning(props: ConflictWarningProps, cx: Scope<ConflictWarningEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     callout().title(copy::CW_TITLE()).body(Prop::bind(move || SharedString::from(copy::CW_BODY().replace("{device}", &props.device.get()))))

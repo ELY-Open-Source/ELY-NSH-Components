@@ -1,6 +1,6 @@
 //! 2006 ChapterList: a book's chapters down a column: the heard ones done, the one playing current, each with its length, a press jumping there. (compose 91068e5b)
 
-use ely_base::{HeadingVariant, ProgressBarVariant, Size, StackVariant, StepsNavVariant, heading, progress_bar, stack, steps_nav};
+use ely_nsh_base::{HeadingVariant, ProgressBarVariant, Size, StackVariant, StepsNavVariant, heading, progress_bar, stack, steps_nav};
 use nsh_core::prelude::*;
 
 use crate::copy;

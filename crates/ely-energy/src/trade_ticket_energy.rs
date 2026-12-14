@@ -1,6 +1,6 @@
 //! 2370 TradeTicketEnergy: an energy trade ticket: the product, buy or sell, volume, price and delivery date, and a key to book the trade. (compose df1b3680)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, date_picker, form, number_field, radio_group, select};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, date_picker, form, number_field, radio_group, select};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn TradeTicketEnergy(props: TradeTicketEnergyProps, cx: Scope<TradeTicketEne
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.products.with(|p| p.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
             let product = signal(None::<SharedString>);
             let side = signal(0u32);

@@ -1,6 +1,6 @@
-//! 1629 HudProjection: what the windscreen shows: the speed, the limit, and the next turn with its distance. (compose 4ee7e6ac)
+//! 1629 HudProjection: what the windscreen shows: the speed, the limit, and the next turn with its distance. (compose eaaaed5c)
 
-use ely_base::{BadgeVariant, FrameVariant, IconGlyph, Size, StackVariant, TextVariant, badge, frame, icon, number_display, stack, text};
+use ely_nsh_base::{BadgeVariant, FrameVariant, IconGlyph, Size, StackVariant, TextVariant, badge, frame, icon, number_display, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

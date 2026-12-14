@@ -1,6 +1,6 @@
 //! 2427 PolicyQa: generated from compose; renders and answers its checks.
 
-use ely_gov::{policy_qa};
+use ely_nsh_gov::{policy_qa};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(policy_qa().authors(vec!["You".into(), "Help desk".into()]).messages(vec!["Who qualifies?".into(), "Residents of two years.".into()]).times(vec!["09:01".into(), "09:02".into()]).me("You").suggestions(vec!["How much?".into()]).on_ask(move |q: &String| said.set(format!("ask {q}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(policy_qa().authors(vec!["You".into(), "Help desk".into()]).messages(vec!["Who qualifies?".into(), "Residents of two years.".into()]).times(vec!["09:01".into(), "09:02".into()]).me("You").suggestions(vec!["How much?".into()]).on_ask(move |q: &String| said.set(format!("ask {q}").into())))))
 }

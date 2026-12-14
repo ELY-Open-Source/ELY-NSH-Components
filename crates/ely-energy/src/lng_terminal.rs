@@ -1,6 +1,6 @@
 //! 2411 LngTerminal: an LNG terminal: each storage tank's level on a dial, the send-out rate, the ship at the berth and how far its unloading has come. (compose df1b3680)
 
-use ely_base::{GaugeChartVariant, HeadingVariant, MonoReadoutVariant, ProgressBarVariant, Size, StackVariant, gauge_chart, heading, mono_readout, progress_bar, stack};
+use ely_nsh_base::{GaugeChartVariant, HeadingVariant, MonoReadoutVariant, ProgressBarVariant, Size, StackVariant, gauge_chart, heading, mono_readout, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn LngTerminal(props: LngTerminalProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let dials = dynamic(move || stack().variant(StackVariant::Row).children(props.tanks.get().into_iter().enumerate().map(move |(i, t)|
               gauge_chart().label(t).value(props.levels.with(|l| l.get(i).copied().unwrap_or(0.0))).max(100.0).unit(copy::LN_PERCENT()).marks(split(copy::LN_MARKS())).size(Size::Small)
                 .variant(match props.variant.get() { LngTerminalVariant::Arc => GaugeChartVariant::Arc, LngTerminalVariant::Meter => GaugeChartVariant::Meter }).into_element()).collect::<Vec<_>>()));

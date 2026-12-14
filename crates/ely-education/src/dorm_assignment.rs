@@ -1,6 +1,6 @@
-//! 1021 DormAssignment: a student's room in residence: the hall, room and move-in date, the roommates and whether they are in, a photo of the room, the move-in steps to tick, and a key to ask for a change. (compose 9e9aacf1)
+//! 1021 DormAssignment: a student's room in residence: the hall, room and move-in date, the roommates and whether they are in, a photo of the room, the move-in steps to tick, and a key to ask for a change. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, DescriptionListVariant, ImageVariant, PresenceAvatarsVariant, Size, StackVariant, button, checkbox_group, description_list, image, presence_avatars, stack};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, DescriptionListVariant, ImageVariant, PresenceAvatarsVariant, Size, StackVariant, button, checkbox_group, description_list, image, presence_avatars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn DormAssignment(props: DormAssignmentProps, cx: Scope<DormAssignmentEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     description_list().title(copy::DM_TITLE()).terms(split(copy::DM_TERMS())).details(props.facts)

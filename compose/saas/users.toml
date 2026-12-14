@@ -60,7 +60,7 @@ stack().variant(StackVariant::Column)
     .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(emails, role) = e { cx.emit(InviteMembersDialogEvent::Send(emails.clone(), *role)) })
     .on_cancel(move || cx.emit(InviteMembersDialogEvent::Cancel))
 '''
-probe = 'invite_members_dialog().open(true).seats(3).variant(ely_saas::InviteMembersDialogVariant::Inline).on_cancel(move || said.set("cancel".into()))'
+probe = 'invite_members_dialog().open(true).seats(3).variant(ely_nsh_saas::InviteMembersDialogVariant::Inline).on_cancel(move || said.set("cancel".into()))'
 checks = ["shows text:@^IM_WORDS#5"]
 demo = '''
 <InviteMembersDialog open={false} seats={4} variant="inline" />
@@ -96,7 +96,7 @@ stack().variant(StackVariant::Column)
     .on_change(move |v: &Vec<String>| ticked.set(Some(props.permissions.with(|p| p.iter().enumerate().filter(|(_, x)| v.iter().any(|s| s.as_str() == x.as_ref())).map(|(i, _)| i as u32).collect()))))
   button().label(copy::RE_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(RoleEditorEvent::Save(name.get().unwrap_or_else(|| props.name.get().to_string()), purpose.get(), granted())))
 '''
-probe = 'scroll().h(px(700.0)).child(role_editor().name("Editor").permissions(vec!["Edit pages".into(), "Delete pages".into()]).granted(vec![0]).on_save(move |e: &ely_saas::RoleEditorEvent| { let ely_saas::RoleEditorEvent::Save(n, _, g) = e; said.set(format!("{n} {g:?}").into()) }))'
+probe = 'scroll().h(px(700.0)).child(role_editor().name("Editor").permissions(vec!["Edit pages".into(), "Delete pages".into()]).granted(vec![0]).on_save(move |e: &ely_nsh_saas::RoleEditorEvent| { let ely_nsh_saas::RoleEditorEvent::Save(n, _, g) = e; said.set(format!("{n} {g:?}").into()) }))'
 checks = ["press label:Delete pages", "press text:@^RE_SAVE", "shows text:said:Editor [0, 1]"]
 demo = '''
 <RoleEditor name={sample.roles[1]} permissions={sample.permissions} areas={sample.permission_areas} granted={[0, 1, 3]} />
@@ -130,7 +130,7 @@ tree = '''
 panel().title(copy::PM_TITLE).variant(PanelVariant::Ruled)
   grid
 '''
-probe = 'permission_matrix().roles(vec!["Admin".into(), "Member".into()]).permissions(vec!["Billing".into()]).grants(vec![vec![0]]).on_toggle(move |e: &ely_saas::PermissionMatrixEvent| { let ely_saas::PermissionMatrixEvent::Toggle(p, r, on) = e; said.set(format!("{p} {r} {on}").into()) })'
+probe = 'permission_matrix().roles(vec!["Admin".into(), "Member".into()]).permissions(vec!["Billing".into()]).grants(vec![vec![0]]).on_toggle(move |e: &ely_nsh_saas::PermissionMatrixEvent| { let ely_nsh_saas::PermissionMatrixEvent::Toggle(p, r, on) = e; said.set(format!("{p} {r} {on}").into()) })'
 checks = ["shows text:Billing", "press text:BILLING FOR MEMBER", "shows text:said:0 1 true"]
 demo = '''
 <PermissionMatrix roles={sample.roles} permissions={sample.permissions} grants={sample.grants} />
@@ -640,7 +640,7 @@ field_set().legend(copy::GM_TITLE).note(copy::GM_NOTE)
     select().label(copy::GM_ROLE).items(Prop::bind(items)).value(Prop::bind(move || fresh_role.get())).placeholder(copy::GM_PICK).size(Size::Small).on_change(move |v: &String| fresh_role.set(Some(v.clone().into())))
     button().label(copy::GM_ADD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(GroupMappingEvent::Add(fresh.get(), fresh_role.get().and_then(|r| r.parse().ok()).unwrap_or(0))))
 '''
-probe = 'scroll().h(px(700.0)).child(group_mapping().groups(vec!["eng-all".into()]).roles(vec!["Admin".into(), "Member".into()]).mapped(vec![1]).on_add(move |e: &ely_saas::GroupMappingEvent| { if let ely_saas::GroupMappingEvent::Add(_, r) = e { said.set(format!("add {r}").into()) } }))'
+probe = 'scroll().h(px(700.0)).child(group_mapping().groups(vec!["eng-all".into()]).roles(vec!["Admin".into(), "Member".into()]).mapped(vec![1]).on_add(move |e: &ely_nsh_saas::GroupMappingEvent| { if let ely_nsh_saas::GroupMappingEvent::Add(_, r) = e { said.set(format!("add {r}").into()) } }))'
 checks = ["shows text:eng-all", "press text:@^GM_ADD", "shows text:said:add 0"]
 demo = '''
 <GroupMapping groups={sample.idp_groups} roles={sample.roles} mapped={sample.group_roles} />

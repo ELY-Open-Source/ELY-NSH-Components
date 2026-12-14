@@ -1,6 +1,6 @@
 //! 2099 ControllerLayout: what each controller button does under the chosen scheme, the schemes to pick from, and the stick sensitivity. (compose d6285785)
 
-use ely_base::{DescriptionListVariant, NumberRange, SliderVariant, StackVariant, description_list, segmented_control, slider, stack};
+use ely_nsh_base::{DescriptionListVariant, NumberRange, SliderVariant, StackVariant, description_list, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ControllerLayout(props: ControllerLayoutProps, cx: Scope<ControllerLayout
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(props.value.get_untracked());
             effect(move || at.set(props.value.get()));
             stack().variant(StackVariant::Column)

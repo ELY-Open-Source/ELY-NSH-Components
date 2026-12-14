@@ -1,6 +1,6 @@
 //! 0746 ReorderPointCard: when to reorder a SKU: stock on hand with its trend, a gauge with the reorder point marked against the maximum, the planning figures, and a reorder key that lights below the point. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, CardVariant, DescriptionListVariant, GaugeChartVariant, StackVariant, StatCardVariant, button, card, description_list, gauge_chart, stack, stat_card};
+use ely_nsh_base::{ButtonVariant, CardVariant, DescriptionListVariant, GaugeChartVariant, StackVariant, StatCardVariant, button, card, description_list, gauge_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn ReorderPointCard(props: ReorderPointCardProps, cx: Scope<ReorderPointCard
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let low = move || props.stock.get() <= props.point.get();
             card().title(props.sku).meta(Prop::bind(move || SharedString::from(copy::RP_POINT().replace("{n}", &format!("{:.0}", props.point.get()))))).variant(CardVariant::Outline)
                 .child(

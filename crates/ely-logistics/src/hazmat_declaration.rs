@@ -1,6 +1,6 @@
 //! 0719 HazmatDeclaration: declaring dangerous goods: a switch says the parcel holds some, then the class, the UN number, the quantity and the packing checks appear; declared once all are ticked. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, NumberFieldVariant, NumberRange, PanelVariant, StackVariant, TextVariant, button, checkbox_group, dropdown_menu, masked_input, number_field, panel, stack, switch, text};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, NumberFieldVariant, NumberRange, PanelVariant, StackVariant, TextVariant, button, checkbox_group, dropdown_menu, masked_input, number_field, panel, stack, switch, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn HazmatDeclaration(props: HazmatDeclarationProps, cx: Scope<HazmatDeclarat
             effect(move || un.set(props.value.get().to_string()));
             let qty = signal(1.0f64);
             let ticked = signal(Vec::<SharedString>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let ready = move || ticked.with(|t| t.len()) == split(copy::HZ_CHECKS()).len() && un.with(|u| u.len()) == 4;
             let goods = dynamic(move || if !holds.get() { text().text(copy::HZ_NONE()).variant(TextVariant::Muted).into_element() } else {
                 stack().variant(StackVariant::Column)

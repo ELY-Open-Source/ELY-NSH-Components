@@ -1,6 +1,6 @@
 //! 1915 ServerSidebar: generated from compose; renders and answers its checks.
 
-use ely_social::{ServerSidebarVariant, server_sidebar};
+use ely_nsh_social::{ServerSidebarVariant, server_sidebar};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_social::copy::register();
-    ely_base::copy::set("social", copy_overrides()).unwrap();
+    ely_nsh_social::copy::register();
+    ely_nsh_base::copy::set("social", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(server_sidebar().servers(vec!["Home".into(), "Runners".into()]).variant(ServerSidebarVariant::Expanded).on_change(move |i: &u32| said.set(format!("server {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_social::copy::register(); ely_base::copy::set("social", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_social::copy::register(); ely_nsh_base::copy::set("social", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(server_sidebar().servers(vec!["Home".into(), "Runners".into()]).variant(ServerSidebarVariant::Expanded).on_change(move |i: &u32| said.set(format!("server {i}").into())))))
 }

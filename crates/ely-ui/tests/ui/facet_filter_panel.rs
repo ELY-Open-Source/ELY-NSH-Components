@@ -1,6 +1,6 @@
 //! 0611 FacetFilterPanel: generated from compose; renders and answers its checks.
 
-use ely_commerce::{facet_filter_panel};
+use ely_nsh_commerce::{facet_filter_panel};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(facet_filter_panel().groups(vec!["MATERIAL".into()]).options(vec!["OAK / STEEL".into()]).results(12).on_reset(move || said.set("reset".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(facet_filter_panel().groups(vec!["MATERIAL".into()]).options(vec!["OAK / STEEL".into()]).results(12).on_reset(move || said.set("reset".into()))))
 }

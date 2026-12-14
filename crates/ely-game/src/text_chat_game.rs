@@ -1,6 +1,6 @@
 //! 2139 TextChatGame: chat in a match: all, team and party channels, the messages with system lines for game events, and a line to write in. (compose d6285785)
 
-use ely_base::{ChatThreadVariant, ComposerVariant, Size, StackVariant, chat_thread, composer, segmented_control, stack};
+use ely_nsh_base::{ChatThreadVariant, ComposerVariant, Size, StackVariant, chat_thread, composer, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn TextChatGame(props: TextChatGameProps, cx: Scope<TextChatGameEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let channel = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(
@@ -60,7 +60,7 @@ pub fn TextChatGame(props: TextChatGameProps, cx: Scope<TextChatGameEvent>) -> i
                         .variant(Prop::bind(move || match props.variant.get() { TextChatGameVariant::Log => ChatThreadVariant::Log, TextChatGameVariant::Bubbles => ChatThreadVariant::Bubbles }))
                 )
                 .child(
-                    composer().label(copy::TC_FIELD()).placeholder(Prop::bind(move || SharedString::from(copy::TC_HINT().replace("{channel}", &ely_base::copy::part(copy::TC_CHANNELS(), channel.get() as usize))))).max(120u32).labels(split(copy::TC_KEYS())).variant(ComposerVariant::Bar)
+                    composer().label(copy::TC_FIELD()).placeholder(Prop::bind(move || SharedString::from(copy::TC_HINT().replace("{channel}", &ely_nsh_base::copy::part(copy::TC_CHANNELS(), channel.get() as usize))))).max(120u32).labels(split(copy::TC_KEYS())).variant(ComposerVariant::Bar)
                         .on_send(move |t: &String| { cx.emit(TextChatGameEvent::Send(channel.get_untracked(), t.clone())) })
                 )
         })

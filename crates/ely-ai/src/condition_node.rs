@@ -1,6 +1,6 @@
-//! 2607 ConditionNode: a branch on the board: rules on the data joined by all or any, and lamps for which way the last run went. (compose 1f3dca38)
+//! 2607 ConditionNode: a branch on the board: rules on the data joined by all or any, and lamps for which way the last run went. (compose 56501100)
 
-use ely_base::{LedIndicatorVariant, StackVariant, led_indicator, query_builder, stack};
+use ely_nsh_base::{LedIndicatorVariant, StackVariant, led_indicator, query_builder, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ConditionNode(props: ConditionNodeProps, cx: Scope<ConditionNodeEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let lamp = move || match props.variant.get() { ConditionNodeVariant::Accent => LedIndicatorVariant::Accent, ConditionNodeVariant::Signal => LedIndicatorVariant::Signal, ConditionNodeVariant::Ink => LedIndicatorVariant::Ink };
             stack().variant(StackVariant::Column)
                 .child(

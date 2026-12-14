@@ -1,6 +1,6 @@
-//! 1232 IndexAdvisor: indexes worth adding: how many suggestions and the time they would save, and a card per suggestion with the table and columns, why, the gain, the statement, and a key to create it. (compose e899d93e)
+//! 1232 IndexAdvisor: indexes worth adding: how many suggestions and the time they would save, and a card per suggestion with the table and columns, why, the gain, the statement, and a key to create it. (compose 849b3d11)
 
-use ely_base::{CardVariant, CodeVariant, StackVariant, card, code, kpi_strip, stack};
+use ely_nsh_base::{CardVariant, CodeVariant, StackVariant, card, code, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn IndexAdvisor(props: IndexAdvisorProps, cx: Scope<IndexAdvisorEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let cards = dynamic(move || stack().variant(StackVariant::Column).children(props.targets.get().into_iter().enumerate().map(move |(i, t)| card().title(t).action(copy::IA_CREATE())
                 .body(props.reasons.with(|r| r.get(i).cloned().unwrap_or_default()))
                 .meta(SharedString::from(copy::IA_GAIN().replace("{n}", &format!("{:.0}", props.gains.with(|g| g.get(i).copied().unwrap_or(0.0))))))

@@ -1,6 +1,6 @@
-//! 1269 AiCompletionGhost: an AI code suggestion shown faint after the cursor: the code so far, the suggestion, which of the suggestions shows, the keys that accept, cycle or dismiss it, and the same actions as keys to press. (compose e899d93e)
+//! 1269 AiCompletionGhost: an AI code suggestion shown faint after the cursor: the code so far, the suggestion, which of the suggestions shows, the keys that accept, cycle or dismiss it, and the same actions as keys to press. (compose 849b3d11)
 
-use ely_base::{ButtonGroupVariant, CodeVariant, KbdVariant, Size, StackVariant, TextVariant, button_group, code, kbd, stack, text};
+use ely_nsh_base::{ButtonGroupVariant, CodeVariant, KbdVariant, Size, StackVariant, TextVariant, button_group, code, kbd, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn AiCompletionGhost(props: AiCompletionGhostProps, cx: Scope<AiCompletionGh
         copy::track();
         untracked(|| {
             let at = signal(0usize);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let look = move || match props.variant.get() { AiCompletionGhostVariant::Outline => KbdVariant::Outline, AiCompletionGhostVariant::Ink => KbdVariant::Ink };
             let keys = dynamic(move || { let a = split(copy::AI_ACTIONS()); stack().variant(StackVariant::Row)
                 .child(kbd().keys(vec![SharedString::from("Tab")]).action(a[0].clone()).variant(look()).size(Size::Small))

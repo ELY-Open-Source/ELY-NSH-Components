@@ -1,6 +1,6 @@
-//! 1695 ChargerMap: chargers around the car plotted by where they are, each dot sized by its power, filtered by kind. (compose 4ee7e6ac)
+//! 1695 ChargerMap: chargers around the car plotted by where they are, each dot sized by its power, filtered by kind. (compose eaaaed5c)
 
-use ely_base::{ScatterChartVariant, Size, StackVariant, scatter_chart, segmented_control, stack};
+use ely_nsh_base::{ScatterChartVariant, Size, StackVariant, scatter_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ChargerMap(props: ChargerMapProps, cx: Scope<ChargerMapEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::CP_FILTER()).items(split(copy::CP_KINDS())).value(props.filter).size(Size::Small).on_change(move |i: &u32| cx.emit(ChargerMapEvent::Filter(*i)))

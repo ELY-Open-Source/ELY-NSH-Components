@@ -1,6 +1,6 @@
 //! 1390 ClipThumbnailStrip: a clip's frames in a strip: one picture every few seconds with its timecode, and the count of frames. (compose dd463052)
 
-use ely_base::{ImageGalleryVariant, StackVariant, TextVariant, image_gallery, stack, text};
+use ely_nsh_base::{ImageGalleryVariant, StackVariant, TextVariant, image_gallery, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ClipThumbnailStrip(props: ClipThumbnailStripProps, cx: Scope<ClipThumbnai
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let count = move || SharedString::from(copy::CS_COUNT().replace("{n}", &props.frames.with(|f| f.len()).to_string()));
             stack().variant(StackVariant::Column)
                 .child(

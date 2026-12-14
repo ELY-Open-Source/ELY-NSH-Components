@@ -1,6 +1,6 @@
-//! 1106 DowngradeFlow: moving to a smaller plan in steps: the plan to move to, what will stop working, then a tick to accept before it takes effect at the period's end. (compose 293114a8)
+//! 1106 DowngradeFlow: moving to a smaller plan in steps: the plan to move to, what will stop working, then a tick to accept before it takes effect at the period's end. (compose 3f0af7ff)
 
-use ely_base::{CalloutVariant, FormWizardVariant, Size, StackVariant, callout, checkbox, form_wizard, list, radio_group, stack};
+use ely_nsh_base::{CalloutVariant, FormWizardVariant, Size, StackVariant, callout, checkbox, form_wizard, list, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn DowngradeFlow(props: DowngradeFlowProps, cx: Scope<DowngradeFlowEvent>) -
             let step = signal(0u32);
             let pick = signal(0u32);
             let agreed = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let fields = dynamic(move || match step.get() {
                 0 => radio_group().label(copy::DF_PLAN()).items(props.plans.get()).value(pick.get()).size(Size::Small).on_change(move |i: &u32| pick.set(*i)).into_element(),
                 1 => stack().variant(StackVariant::Column)

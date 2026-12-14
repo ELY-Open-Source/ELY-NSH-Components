@@ -1,6 +1,6 @@
 //! 0356 PatchBay: an output then an input patches; a patched input unpatches; clear reports.
 
-use ely_base::patch_bay;
+use ely_nsh_base::patch_bay;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -16,8 +16,8 @@ fn Probe() -> impl IntoElement {
                 .outputs(vec!["OSC1".into(), "LFO".into()])
                 .inputs(vec!["PITCH".into(), "CUT".into()])
                 .labels(vec!["OUTPUTS".into(), "INPUTS".into(), "Tap output then input to patch.".into(), "Patched {from} to {to}".into(), "Clear all patches".into()])
-                .on_patch(move |e: &ely_base::PatchBayEvent| {
-                    if let ely_base::PatchBayEvent::Patch(o, i) = e {
+                .on_patch(move |e: &ely_nsh_base::PatchBayEvent| {
+                    if let ely_nsh_base::PatchBayEvent::Patch(o, i) = e {
                         said.set(format!("patch {o} {i}"))
                     }
                 })

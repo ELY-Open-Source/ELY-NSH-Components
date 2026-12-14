@@ -1,6 +1,6 @@
 //! 1550 LeakAlert: water found: a warning with where, a key to shut the main valve, and the valve's state. (compose 7fde77d6)
 
-use ely_base::{BannerVariant, StackVariant, banner, power_toggle, stack};
+use ely_nsh_base::{BannerVariant, StackVariant, banner, power_toggle, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

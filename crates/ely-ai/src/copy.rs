@@ -1,6 +1,6 @@
-//! The writer's copy for compose/ai/, overridable at runtime via `ely_base::copy` / `DomainCopy`.
+//! The writer's copy for compose/ai/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.
 
-ely_base::domain_copy!(
+ely_nsh_base::domain_copy!(
     "ai",
     AK_ASK => "Revoke this API key immediately?",
     AK_COPY => "Copy API key",

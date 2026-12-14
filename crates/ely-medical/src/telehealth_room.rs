@@ -1,6 +1,6 @@
 //! 0845 TelehealthRoom: a video visit: the clinician and patient tiles with who is speaking and who is muted, the call keys docked under them, and the elapsed time. (compose 3d84b62d)
 
-use ely_base::{CallControlsVariant, RelativeTimeVariant, StackVariant, VideoGridVariant, call_controls, relative_time, stack, video_grid};
+use ely_nsh_base::{CallControlsVariant, RelativeTimeVariant, StackVariant, VideoGridVariant, call_controls, relative_time, stack, video_grid};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn TelehealthRoom(props: TelehealthRoomProps, cx: Scope<TelehealthRoomEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let muted = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

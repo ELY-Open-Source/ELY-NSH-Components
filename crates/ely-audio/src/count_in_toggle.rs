@@ -1,6 +1,6 @@
-//! 1334 CountInToggle: a count before recording starts: the count-in on or off, how many bars it counts, and a lamp per beat of the count. (compose b2360637)
+//! 1334 CountInToggle: a count before recording starts: the count-in on or off, how many bars it counts, and a lamp per beat of the count. (compose 39f40aa2)
 
-use ely_base::{LedIndicatorVariant, Size, StackVariant, led_indicator, power_toggle, segmented_control, stack};
+use ely_nsh_base::{LedIndicatorVariant, Size, StackVariant, led_indicator, power_toggle, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

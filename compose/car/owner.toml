@@ -163,7 +163,7 @@ invite_dialog().title(copy::KS_TITLE).body(copy::KS_BODY).open(props.open).label
   .on_send(move |e: &InviteDialogEvent| { if let InviteDialogEvent::Send(m, a) = e { cx.emit(KeyShareEvent::Send(m.clone(), *a)) } })
   .on_cancel(move || cx.emit(KeyShareEvent::Cancel))
 '''
-probe = 'scroll().h(px(1600.0)).child(key_share().variant(ely_car::KeyShareVariant::Inline))'
+probe = 'scroll().h(px(1600.0)).child(key_share().variant(ely_nsh_car::KeyShareVariant::Inline))'
 checks = ["shows text:@^KS_TITLE"]
 demo = '''
 const open = signal(false);
@@ -200,7 +200,7 @@ form_section().title(copy::SB_TITLE).description(copy::SB_BODY).expanded(true)
   loading_button().label(copy::SB_BOOK).loading(props.loading).variant(LoadingButtonVariant::Primary)
     .on_press(move || cx.emit(ServiceBookingEvent::Book(centre.get().map(|c| c.to_string()).unwrap_or_default(), day.get().to_string(), work.get().iter().map(|w| w.to_string()).collect())))
 '''
-probe = 'scroll().h(px(1600.0)).child(service_booking().date("2026-05-14").on_book(move |e: &ely_car::ServiceBookingEvent| { let ely_car::ServiceBookingEvent::Book(_, d, _) = e; said.set(format!("book {d}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(service_booking().date("2026-05-14").on_book(move |e: &ely_nsh_car::ServiceBookingEvent| { let ely_nsh_car::ServiceBookingEvent::Book(_, d, _) = e; said.set(format!("book {d}").into()) }))'
 checks = ["press text:@^SB_BOOK", "shows text:said:book 2026-05-14"]
 demo = '''
 <ServiceBooking centres={sample.centres} date="2026-05-14" />
@@ -558,7 +558,7 @@ notification_center().label(copy::VA_LABEL).open(copy::VA_OPEN).title(copy::VA_T
   .variant(Prop::bind(move || match props.variant.get() { VehicleAlertsVariant::Panel => NotificationCenterVariant::Panel, VehicleAlertsVariant::Inline => NotificationCenterVariant::Inline }))
   .on_mark_all(move || cx.emit(VehicleAlertsEvent::MarkAll)).on_clear(move || cx.emit(VehicleAlertsEvent::Clear))
 '''
-probe = 'scroll().h(px(1600.0)).child(vehicle_alerts().variant(ely_car::VehicleAlertsVariant::Inline).items(vec![vec!["Tyre low".into(), "Rear left".into(), "08:10".into()]]))'
+probe = 'scroll().h(px(1600.0)).child(vehicle_alerts().variant(ely_nsh_car::VehicleAlertsVariant::Inline).items(vec![vec!["Tyre low".into(), "Rear left".into(), "08:10".into()]]))'
 checks = ["shows text:/tyre low/i"]
 demo = '''
 <VehicleAlerts items={sample.alerts} />

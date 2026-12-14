@@ -1,6 +1,6 @@
-//! 0655 InvoiceDownload: an order's invoices as a file list, downloaded as PDF or CSV picked on a segment. (compose 797630f8)
+//! 0655 InvoiceDownload: an order's invoices as a file list, downloaded as PDF or CSV picked on a segment. (compose bb3b4726)
 
-use ely_base::{FileListVariant, PanelVariant, Size, file_list, panel, segmented_control};
+use ely_nsh_base::{FileListVariant, PanelVariant, Size, file_list, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,13 +47,13 @@ pub fn InvoiceDownload(props: InvoiceDownloadProps, cx: Scope<InvoiceDownloadEve
         copy::track();
         untracked(|| {
             let format = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::IV_TITLE()).variant(PanelVariant::Ruled)
                 .child(
                     segmented_control().label(copy::IV_FORMAT()).items(split(copy::IV_FORMATS())).value(Prop::bind(move || format.get())).size(Size::Small).on_change(move |i: &u32| format.set(*i))
                 )
                 .child(
-                    file_list().label(copy::IV_TITLE()).files(props.files).sizes(props.sizes).modified(props.dates).labels(ely_base::copy::parts_n(copy::IV_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    file_list().label(copy::IV_TITLE()).files(props.files).sizes(props.sizes).modified(props.dates).labels(ely_nsh_base::copy::parts_n(copy::IV_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { InvoiceDownloadVariant::Table => FileListVariant::Table, InvoiceDownloadVariant::Compact => FileListVariant::Compact }))
                         .on_open(move |i: &u32| cx.emit(InvoiceDownloadEvent::Download(*i, format.get())))
                 )

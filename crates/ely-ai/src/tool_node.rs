@@ -1,6 +1,6 @@
-//! 2606 ToolNode: a tool step on the board: the tool, a dot for its last result, each parameter with the value fed to it, and a key to test it. (compose 1f3dca38)
+//! 2606 ToolNode: a tool step on the board: the tool, a dot for its last result, each parameter with the value fed to it, and a key to test it. (compose 56501100)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StatusDotVariant, button, description_list, panel, status_dot};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StatusDotVariant, button, description_list, panel, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ToolNode(props: ToolNodeProps, cx: Scope<ToolNodeEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.tool).meta(copy::TN_KIND()).variant(PanelVariant::Ruled)
                 .child(
                     status_dot().size(Size::Small)

@@ -1,6 +1,6 @@
-//! 1067 MetricTileRow: a dashboard's headline figures in a row of tiles with their changes and traces, over a strip that picks the period they cover. (compose 293114a8)
+//! 1067 MetricTileRow: a dashboard's headline figures in a row of tiles with their changes and traces, over a strip that picks the period they cover. (compose 3f0af7ff)
 
-use ely_base::{Size, StackVariant, StatCardVariant, segmented_control, stack, stat_card};
+use ely_nsh_base::{Size, StackVariant, StatCardVariant, segmented_control, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,11 +50,11 @@ pub fn MetricTileRow(props: MetricTileRowProps, cx: Scope<MetricTileRowEvent>) -
         copy::track();
         untracked(|| {
             let period = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tiles = dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.labels.get().into_iter().enumerate().map(|(i, label)| stat_card().label(label)
                 .value(props.values.with(|v| v.get(i).cloned().unwrap_or_default())).delta(props.deltas.with(|d| d.get(i).cloned().unwrap_or_default()))
                 .trend(props.trends.with(|t| t.get(i).cloned().unwrap_or_default())).up(copy::MR_UP()).down(copy::MR_DOWN())
-                .period(ely_base::copy::parts(copy::MR_PERIODS()).into_iter().nth(period.get() as usize).unwrap_or_default())
+                .period(ely_nsh_base::copy::parts(copy::MR_PERIODS()).into_iter().nth(period.get() as usize).unwrap_or_default())
                 .variant(match props.variant.get() { MetricTileRowVariant::Plate => StatCardVariant::Plate, MetricTileRowVariant::Ink => StatCardVariant::Ink }))).into_element());
             stack().variant(StackVariant::Column)
                 .child(

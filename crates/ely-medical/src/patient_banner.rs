@@ -1,6 +1,6 @@
 //! 0855 PatientBanner: the strip that names the patient on every clinical screen: photo, name, age, sex, birth date and record number, each allergy as a lamp-red tag, and flags like code status. (compose 3d84b62d)
 
-use ely_base::{AvatarVariant, BadgeVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, avatar, badge, heading, kpi_strip, stack};
+use ely_nsh_base::{AvatarVariant, BadgeVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, avatar, badge, heading, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn PatientBanner(props: PatientBannerProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tags = dynamic(move || {
                 let allergies = props.allergies.get();
                 let none = if allergies.is_empty() { vec![SharedString::from(copy::PB_NKDA())] } else { Vec::new() };

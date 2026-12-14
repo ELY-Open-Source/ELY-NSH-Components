@@ -1,6 +1,6 @@
-//! 1062 PlanPickerOnboarding: choosing a plan while signing up: monthly or yearly billing, the plans side by side feature by feature with one marked best, and a way to stay free. (compose 293114a8)
+//! 1062 PlanPickerOnboarding: choosing a plan while signing up: monthly or yearly billing, the plans side by side feature by feature with one marked best, and a way to stay free. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, ComparisonVariant, Size, StackVariant, button, comparison, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, ComparisonVariant, Size, StackVariant, button, comparison, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn PlanPickerOnboarding(props: PlanPickerOnboardingProps, cx: Scope<PlanPick
         copy::track();
         untracked(|| {
             let cycle = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::PP_CYCLE()).items(split(copy::PP_CYCLES())).value(Prop::bind(move || cycle.get())).size(Size::Small).on_change(move |i: &u32| cycle.set(*i))

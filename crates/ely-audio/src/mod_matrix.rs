@@ -1,6 +1,6 @@
-//! 1315 ModMatrix: what modulates what: a table of routes from source to target with an amount, and a row to add a route. (compose b2360637)
+//! 1315 ModMatrix: what modulates what: a table of routes from source to target with an amount, and a row to add a route. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, DataTableVariant, NumberRange, Size, SliderVariant, StackVariant, button, data_table, dropdown_menu, slider, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, NumberRange, Size, SliderVariant, StackVariant, button, data_table, dropdown_menu, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ModMatrix(props: ModMatrixProps, cx: Scope<ModMatrixEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let from = signal(0u32);
             let to = signal(0u32);
             let depth = signal(0.5f64);

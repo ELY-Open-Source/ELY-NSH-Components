@@ -1,6 +1,6 @@
 //! 0755 StockMovementLog: every movement of stock in time order: receipts, picks and adjustments counted as readings above, who did what below, filtered by kind, with earlier entries loaded on request. (compose ad5a89da)
 
-use ely_base::{ActivityLogVariant, KpiStripVariant, StackVariant, activity_log, kpi_strip, stack};
+use ely_nsh_base::{ActivityLogVariant, KpiStripVariant, StackVariant, activity_log, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn StockMovementLog(props: StockMovementLogProps, cx: Scope<StockMovementLog
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kinds = move || split(copy::ML_WORDS()).into_iter().skip(1).take(3).collect::<Vec<_>>();
             let counts = move || props.kinds.with(|k| kinds().into_iter().map(|w| SharedString::from(k.iter().filter(|x| **x == w).count().to_string())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

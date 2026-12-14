@@ -1,6 +1,6 @@
-//! 0702 StoreSettingsPanel: the shop's settings in sections: its name edited in place and its currency, taxes shown in prices, and which emails it sends; saved as one. (compose 797630f8)
+//! 0702 StoreSettingsPanel: the shop's settings in sections: its name edited in place and its currency, taxes shown in prices, and which emails it sends; saved as one. (compose bb3b4726)
 
-use ely_base::{FormSectionVariant, FormVariant, InlineEditVariant, checkbox_group, form, form_section, inline_edit, segmented_control, switch};
+use ely_nsh_base::{FormSectionVariant, FormVariant, InlineEditVariant, checkbox_group, form, form_section, inline_edit, segmented_control, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn StoreSettingsPanel(props: StoreSettingsPanelProps, cx: Scope<StoreSetting
             let currency = signal(0u32);
             let taxes = signal(true);
             let emails = signal(Vec::<SharedString>::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let look = move || match props.variant.get() { StoreSettingsPanelVariant::Rule => FormSectionVariant::Rule, StoreSettingsPanelVariant::Card => FormSectionVariant::Card };
             form().title(copy::SE_TITLE()).submit(copy::SE_SAVE()).variant(FormVariant::Bare)
                 .on_submit(move || cx.emit(StoreSettingsPanelEvent::Save([name.get(), props.currencies.with(|c| c.get(currency.get() as usize).cloned().unwrap_or_default()).to_string(), taxes.get().to_string()]

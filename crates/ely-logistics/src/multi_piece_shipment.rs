@@ -1,6 +1,6 @@
 //! 0713 MultiPieceShipment: one shipment in several pieces: how many have arrived on a ring, and each piece in a table of number, weight and status that opens it. (compose ad5a89da)
 
-use ely_base::{DataTableVariant, ProgressRingVariant, Size, StackVariant, data_table, progress_ring, stack};
+use ely_nsh_base::{DataTableVariant, ProgressRingVariant, Size, StackVariant, data_table, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MultiPieceShipment(props: MultiPieceShipmentProps, cx: Scope<MultiPieceSh
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let total = move || props.rows.with(|r| r.len()).max(1) as f64;
             stack().variant(StackVariant::Fold)
                 .child(

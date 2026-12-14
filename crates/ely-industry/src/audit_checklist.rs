@@ -1,6 +1,6 @@
 //! 2256 AuditChecklist: an audit to run: each clause with a finding to mark — conforms, minor, major or not applicable — and how far through the audit is. (compose 0b56c0d9)
 
-use ely_base::{ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, progress_bar, segmented_control, stack};
+use ely_nsh_base::{ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn AuditChecklist(props: AuditChecklistProps, cx: Scope<AuditChecklistEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let marks = signal(Vec::<u32>::new());
             stack().variant(StackVariant::Column)
                 .child(

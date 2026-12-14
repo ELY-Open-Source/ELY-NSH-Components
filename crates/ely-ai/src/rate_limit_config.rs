@@ -1,6 +1,6 @@
-//! 2625 RateLimitConfig: rate limits for a key: requests a minute, tokens a minute and requests at once, and a key to save them. (compose 1f3dca38)
+//! 2625 RateLimitConfig: rate limits for a key: requests a minute, tokens a minute and requests at once, and a key to save them. (compose 56501100)
 
-use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, SliderVariant, StackVariant, button, number_field, slider, stack};
+use ely_nsh_base::{ButtonVariant, NumberFieldVariant, NumberRange, SliderVariant, StackVariant, button, number_field, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

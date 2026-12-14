@@ -1,6 +1,6 @@
 //! 2568 ConnectorCard: generated from compose; renders and answers its checks.
 
-use ely_ai::{connector_card};
+use ely_nsh_ai::{connector_card};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_ai::copy::register();
-    ely_base::copy::set("ai", copy_overrides()).unwrap();
+    ely_nsh_ai::copy::register();
+    ely_nsh_base::copy::set("ai", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(connector_card().name("Drive").about("Files and folders").connected(false).scopes(vec!["Read".into()]).on_connect(move |c: &bool| said.set(format!("connect {c}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_ai::copy::register(); ely_base::copy::set("ai", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_ai::copy::register(); ely_nsh_base::copy::set("ai", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(connector_card().name("Drive").about("Files and folders").connected(false).scopes(vec!["Read".into()]).on_connect(move |c: &bool| said.set(format!("connect {c}").into())))))
 }

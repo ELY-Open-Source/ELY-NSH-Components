@@ -1,6 +1,6 @@
 //! 0635 AddressBookPicker: generated from compose; renders and answers its checks.
 
-use ely_commerce::{address_book_picker};
+use ely_nsh_commerce::{address_book_picker};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(address_book_picker().names(vec!["HOME".into(), "WORK".into()]).addresses(vec!["1 PIER".into(), "9 DOCK".into()]).on_change(move |i: &u32| said.set(format!("pick {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(address_book_picker().names(vec!["HOME".into(), "WORK".into()]).addresses(vec!["1 PIER".into(), "9 DOCK".into()]).on_change(move |i: &u32| said.set(format!("pick {i}").into()))))
 }

@@ -1,6 +1,6 @@
 //! 1789 SeatMap: choosing a seat: the rows of the cabin as keys, taken seats grayed, the user's seat lit, a key to the marks, and the seat chosen named. (compose f117ead0)
 
-use ely_base::{ChartLegendVariant, Size, StackVariant, TextVariant, ToggleChipVariant, chart_legend, stack, text, toggle_chip};
+use ely_nsh_base::{ChartLegendVariant, Size, StackVariant, TextVariant, ToggleChipVariant, chart_legend, stack, text, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,14 +46,14 @@ pub fn SeatMap(props: SeatMapProps, cx: Scope<SeatMapEvent>) -> impl IntoElement
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let chosen = signal(props.value.get_untracked().to_string());
             effect(move || chosen.set(props.value.get().to_string()));
             let seats = dynamic(move || {
               let look = match props.variant.get() { SeatMapVariant::Accent => ToggleChipVariant::Accent, SeatMapVariant::Ink => ToggleChipVariant::Ink };
               let taken = props.taken.get();
-              let ids = (1..=props.rows.get()).flat_map(|r| ely_base::copy::parts(copy::SM_LETTERS()).into_iter().map(move |l| format!("{r}{l}"))).collect::<Vec<_>>();
-              stack().variant(StackVariant::Grid).columns(ely_base::copy::parts(copy::SM_LETTERS()).into_iter().count() as u16).children(ids.into_iter().map(|id| {
+              let ids = (1..=props.rows.get()).flat_map(|r| ely_nsh_base::copy::parts(copy::SM_LETTERS()).into_iter().map(move |l| format!("{r}{l}"))).collect::<Vec<_>>();
+              stack().variant(StackVariant::Grid).columns(ely_nsh_base::copy::parts(copy::SM_LETTERS()).into_iter().count() as u16).children(ids.into_iter().map(|id| {
                 let seat = id.clone();
                 toggle_chip().label(SharedString::from(id.clone())).pressed(Prop::bind(move || chosen.with(|c| *c == id))).disabled(taken.iter().any(|t| t.as_str() == seat.as_str())).variant(look).size(Size::Small)
                   .on_change(move |_: &bool| { chosen.set(seat.clone()); cx.emit(SeatMapEvent::Pick(seat.clone())) }).into_element()

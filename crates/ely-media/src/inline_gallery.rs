@@ -1,6 +1,6 @@
 //! 1962 InlineGallery: a set of pictures inside a story: numbered plates in a strip or grid with a count, each opening in the lightbox. (compose 91068e5b)
 
-use ely_base::{BadgeVariant, HeadingVariant, ImageGalleryVariant, Size, StackVariant, badge, heading, image_gallery, stack};
+use ely_nsh_base::{BadgeVariant, HeadingVariant, ImageGalleryVariant, Size, StackVariant, badge, heading, image_gallery, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn InlineGallery(props: InlineGalleryProps, cx: Scope<InlineGalleryEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

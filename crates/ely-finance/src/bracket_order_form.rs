@@ -1,6 +1,6 @@
-//! 0383 BracketOrderForm: an entry with its take-profit and stop-loss on one price slider, the risk to reward worked out below. (compose 86876393)
+//! 0383 BracketOrderForm: an entry with its take-profit and stop-loss on one price slider, the risk to reward worked out below. (compose b5d59089)
 
-use ely_base::{DescriptionListVariant, FormVariant, NumberRange, Size, SliderVariant, description_list, form, slider};
+use ely_nsh_base::{DescriptionListVariant, FormVariant, NumberRange, Size, SliderVariant, description_list, form, slider};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,8 +51,8 @@ pub fn BracketOrderForm(props: BracketOrderFormProps, cx: Scope<BracketOrderForm
             effect(move || { let p = props.price.get(); let next = vec![p * 0.97, p, p * 1.06]; if levels.with_untracked(|l| seed.with_untracked(|s| l == s)) { levels.set(next.clone()) } seed.set(next); });
             let at = move |i: usize| levels.with(|l| l.get(i).copied().unwrap_or_default());
             let ratio = move || { let risk = at(1) - at(0); if risk > 0.0 { (at(2) - at(1)) / risk } else { 0.0 } };
-            let thumbs = ely_base::copy::parts(copy::BO_THUMBS()).into_iter().map(SharedString::from).step_by(2).collect::<Vec<_>>();
-            let terms = ely_base::copy::parts(copy::BO_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let thumbs = ely_nsh_base::copy::parts(copy::BO_THUMBS()).into_iter().map(SharedString::from).step_by(2).collect::<Vec<_>>();
+            let terms = ely_nsh_base::copy::parts(copy::BO_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
             form().title(copy::BO_TITLE()).submit(copy::BO_SUBMIT())
                 .invalid(Prop::bind(move || !(at(0) < at(1) && at(1) < at(2)))).message(Prop::bind(move || SharedString::from(if at(0) < at(1) && at(1) < at(2) { SharedString::default() } else { copy::BO_ORDER() })))
                 .variant(Prop::bind(move || match props.variant.get() { BracketOrderFormVariant::Sheet => FormVariant::Sheet, BracketOrderFormVariant::Bare => FormVariant::Bare }))

@@ -1,6 +1,6 @@
 //! 1961 ImageCaption: a story's picture with its figure number, what it shows and who took it; a press opens it large. (compose 91068e5b)
 
-use ely_base::{CaptionVariant, IconButtonVariant, IconGlyph, ImageVariant, Size, StackVariant, caption, icon_button, image, lightbox, stack};
+use ely_nsh_base::{CaptionVariant, IconButtonVariant, IconGlyph, ImageVariant, Size, StackVariant, caption, icon_button, image, lightbox, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ImageCaption(props: ImageCaptionProps, cx: Scope<ImageCaptionEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let open = signal(false);
             stack().variant(StackVariant::Column)
                 .child(

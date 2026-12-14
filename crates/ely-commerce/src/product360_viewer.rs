@@ -1,6 +1,6 @@
-//! 0605 Product360Viewer: a product turned on an endless dial: each detent shows the next frame of the spin, the angle read out beside it. (compose 797630f8)
+//! 0605 Product360Viewer: a product turned on an endless dial: each detent shows the next frame of the spin, the angle read out beside it. (compose bb3b4726)
 
-use ely_base::{EndlessEncoderVariant, ImageVariant, Size, StackVariant, endless_encoder, image, stack};
+use ely_nsh_base::{EndlessEncoderVariant, ImageVariant, Size, StackVariant, endless_encoder, image, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

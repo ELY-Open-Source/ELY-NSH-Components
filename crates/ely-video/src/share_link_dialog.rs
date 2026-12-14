@@ -1,6 +1,6 @@
 //! 1470 ShareLinkDialog: sharing a review link: where to send it and who may do what, a switch to allow downloads, and a password. (compose dd463052)
 
-use ely_base::{PasswordFieldVariant, ShareSheetVariant, Size, StackVariant, password_field, share_sheet, stack, switch};
+use ely_nsh_base::{PasswordFieldVariant, ShareSheetVariant, Size, StackVariant, password_field, share_sheet, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn ShareLinkDialog(props: ShareLinkDialogProps, cx: Scope<ShareLinkDialogEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     share_sheet().title(copy::SK_TITLE()).open(props.open).targets(split(copy::SK_TARGETS())).link(props.link).labels(split(copy::SK_WORDS()))

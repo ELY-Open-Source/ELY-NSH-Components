@@ -1,6 +1,6 @@
-//! 1691 ChargeStatus: the car charging now: the battery, the rate, the range added and the time to the limit in a strip, and a key to stop. (compose 4ee7e6ac)
+//! 1691 ChargeStatus: the car charging now: the battery, the rate, the range added and the time to the limit in a strip, and a key to stop. (compose eaaaed5c)
 
-use ely_base::{BatteryGaugeVariant, ButtonVariant, KpiStripVariant, Size, StackVariant, battery_gauge, button, kpi_strip, stack};
+use ely_nsh_base::{BatteryGaugeVariant, ButtonVariant, KpiStripVariant, Size, StackVariant, battery_gauge, button, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ChargeStatus(props: ChargeStatusProps, cx: Scope<ChargeStatusEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     battery_gauge().label(copy::CG_LABEL()).value(props.charge).charging(props.charging).labels(split(copy::CG_WORDS())).size(Size::Large)

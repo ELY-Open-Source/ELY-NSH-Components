@@ -44,7 +44,7 @@ stack().variant(StackVariant::Column)
     .counts(Prop::bind(move || vec![SharedString::from(pairs.with(|p| p.len()).to_string()), SharedString::from(text.with(|t| t.lines().count()).to_string())]))
   part
 '''
-probe = 'scroll().h(px(1200.0)).child(api_request_builder().url("https://api.acme.dev/users").headers(vec!["Accept=application/json".into()]).on_send(move |e: &ely_devtools::ApiRequestBuilderEvent| { let ely_devtools::ApiRequestBuilderEvent::Send(m, u, h, _) = e; said.set(format!("send {m} {} {}", u.len(), h.len()).into()) }))'
+probe = 'scroll().h(px(1200.0)).child(api_request_builder().url("https://api.acme.dev/users").headers(vec!["Accept=application/json".into()]).on_send(move |e: &ely_nsh_devtools::ApiRequestBuilderEvent| { let ely_nsh_devtools::ApiRequestBuilderEvent::Send(m, u, h, _) = e; said.set(format!("send {m} {} {}", u.len(), h.len()).into()) }))'
 checks = ["press text:@^AB_SEND", "shows text:said:send 0 26 1"]
 demo = '''
 <ApiRequestBuilder url={sample.api_url} headers={sample.api_headers} body={sample.api_body} />
@@ -689,7 +689,7 @@ form().title(copy::DS_TITLE).submit(copy::DS_START).reset("").message("").invali
     .on_change(move |v: &Vec<String>| picked.set(v.iter().map(|x| SharedString::from(x.clone())).collect()))
   progress_bar().label(copy::DS_PROGRESS).value(props.progress).format(copy::DS_FORMAT).variant(ProgressBarVariant::Scan)
 '''
-probe = 'scroll().h(px(1600.0)).child(data_seeder().tables(vec!["users".into()]).columns(vec!["email".into(), "name".into()]).on_seed(move |e: &ely_devtools::DataSeederEvent| { let ely_devtools::DataSeederEvent::Seed(t, r, c) = e; said.set(format!("seed {t} {r} {}", c.len()).into()) }))'
+probe = 'scroll().h(px(1600.0)).child(data_seeder().tables(vec!["users".into()]).columns(vec!["email".into(), "name".into()]).on_seed(move |e: &ely_nsh_devtools::DataSeederEvent| { let ely_nsh_devtools::DataSeederEvent::Seed(t, r, c) = e; said.set(format!("seed {t} {r} {}", c.len()).into()) }))'
 checks = ["press label:name", "press text:@^DS_START", "shows text:said:seed 0 100 1"]
 demo = '''
 <DataSeeder tables={sample.db_tables} columns={sample.seed_columns} progress={0} />

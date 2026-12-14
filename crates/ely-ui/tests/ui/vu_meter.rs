@@ -1,6 +1,6 @@
 //! 0320 VuMeter: the loudest channel is read out and spoken.
 
-use ely_base::vu_meter;
+use ely_nsh_base::vu_meter;
 use nsh_core::prelude::*;
 
 use crate::start;

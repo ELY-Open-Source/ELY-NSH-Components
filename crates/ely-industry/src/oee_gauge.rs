@@ -1,6 +1,6 @@
 //! 2206 OeeGauge: overall equipment effectiveness: the OEE on a gauge against its target, and availability, performance and quality as the bars that make it. (compose 0b56c0d9)
 
-use ely_base::{CaptionVariant, GaugeChartVariant, Size, StackVariant, caption, gauge_chart, progress_bar, stack};
+use ely_nsh_base::{CaptionVariant, GaugeChartVariant, Size, StackVariant, caption, gauge_chart, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn OeeGauge(props: OeeGaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let oee = move || props.availability.get() * props.performance.get() * props.quality.get() / 10_000.0;
             stack().variant(StackVariant::Column)
                 .child(

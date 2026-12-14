@@ -1,6 +1,6 @@
 //! 0508 TransferLimitsCard: generated from compose; renders and answers its checks.
 
-use ely_banking::{transfer_limits_card};
+use ely_nsh_banking::{transfer_limits_card};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_banking::copy::register();
-    ely_base::copy::set("banking", copy_overrides()).unwrap();
+    ely_nsh_banking::copy::register();
+    ely_nsh_base::copy::set("banking", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(600.0)).child(transfer_limits_card().used(vec![50.0, 10.0, 100.0]).limits(vec![100.0, 100.0, 1000.0]).currency("USD").on_raise(move || said.set("raise".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_banking::copy::register(); ely_base::copy::set("banking", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_banking::copy::register(); ely_nsh_base::copy::set("banking", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(600.0)).child(transfer_limits_card().used(vec![50.0, 10.0, 100.0]).limits(vec![100.0, 100.0, 1000.0]).currency("USD").on_raise(move || said.set("raise".into())))))
 }

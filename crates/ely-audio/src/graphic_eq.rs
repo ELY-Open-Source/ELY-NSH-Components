@@ -1,6 +1,6 @@
-//! 1362 GraphicEq: a graphic equalizer: a fader per fixed band, a preset to load, and a key to flatten every band. (compose b2360637)
+//! 1362 GraphicEq: a graphic equalizer: a fader per fixed band, a preset to load, and a key to flatten every band. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, FaderBankEvent, FaderBankVariant, Size, StackVariant, button, dropdown_menu, fader_bank, stack};
+use ely_nsh_base::{ButtonVariant, FaderBankEvent, FaderBankVariant, Size, StackVariant, button, dropdown_menu, fader_bank, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn GraphicEq(props: GraphicEqProps, cx: Scope<GraphicEqEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let gains = signal(props.gains.get_untracked());
             effect(move || gains.set(props.gains.get()));
             stack().variant(StackVariant::Column)

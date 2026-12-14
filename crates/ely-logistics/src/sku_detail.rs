@@ -1,6 +1,6 @@
 //! 0742 SkuDetail: one SKU on a page: its photo and attributes, on hand, allocated and available as readings, and the last thirty days of stock as a trace. (compose ad5a89da)
 
-use ely_base::{DescriptionListVariant, ImageVariant, KpiStripVariant, PanelVariant, SparklineVariant, StackVariant, description_list, image, kpi_strip, panel, sparkline, stack};
+use ely_nsh_base::{DescriptionListVariant, ImageVariant, KpiStripVariant, PanelVariant, SparklineVariant, StackVariant, description_list, image, kpi_strip, panel, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn SkuDetail(props: SkuDetailProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.name).meta(props.sku).variant(PanelVariant::Ruled)
                 .child(
                     stack().variant(StackVariant::Fold)

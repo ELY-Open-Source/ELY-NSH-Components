@@ -1,6 +1,6 @@
-//! 1357 ChorusPanel: a chorus: the wobble's shape, rate and depth, the number of voices, and the mix. (compose b2360637)
+//! 1357 ChorusPanel: a chorus: the wobble's shape, rate and depth, the number of voices, and the mix. (compose 39f40aa2)
 
-use ely_base::{LfoShapeVariant, Size, StackVariant, knob, lfo_shape, segmented_control, stack};
+use ely_nsh_base::{LfoShapeVariant, Size, StackVariant, knob, lfo_shape, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -61,7 +61,7 @@ pub fn ChorusPanel(props: ChorusPanelProps, cx: Scope<ChorusPanelEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     lfo_shape().label(copy::CR_LFO()).shapes(split(copy::CR_SHAPES())).value(props.shape).values(props.motion).labels(split(copy::CR_WORDS())).size(Size::Small)

@@ -1,6 +1,6 @@
 //! 0896 PillReminder: a dose that is due: the medicine, the dose time on segments, a lamp lit while it is due, a key to mark it taken and keys to snooze. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, LedIndicatorVariant, PanelVariant, SegmentDisplayVariant, Size, StackVariant, button, button_group, led_indicator, panel, segment_display, stack};
+use ely_nsh_base::{ButtonVariant, LedIndicatorVariant, PanelVariant, SegmentDisplayVariant, Size, StackVariant, button, button_group, led_indicator, panel, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn PillReminder(props: PillReminderProps, cx: Scope<PillReminderEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.medicine).variant(PanelVariant::Inset)
                 .child(
                     stack().variant(StackVariant::Row)

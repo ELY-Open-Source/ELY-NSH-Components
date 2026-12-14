@@ -1,6 +1,6 @@
 //! 2363 PpaContracts: power purchase agreements: a view by status with counts, and each contract with its counterparty, volume, price and term, to open. (compose df1b3680)
 
-use ely_base::{ListVariant, SegmentedNavVariant, StackVariant, list, segmented_nav, stack};
+use ely_nsh_base::{ListVariant, SegmentedNavVariant, StackVariant, list, segmented_nav, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn PpaContracts(props: PpaContractsProps, cx: Scope<PpaContractsEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_nav().label(copy::PA_VIEWS()).items(split(copy::PA_STATUSES())).counts(props.counts).current(props.view).variant(SegmentedNavVariant::Strip)

@@ -1,6 +1,6 @@
 //! 2435 PopulationHeatmap: where people are through the day: districts by hour in a heat grid, switched between weekday and weekend. (compose 13cd6e1b)
 
-use ely_base::{HeatmapVariant, PanelVariant, Size, heatmap, panel, segmented_control};
+use ely_nsh_base::{HeatmapVariant, PanelVariant, Size, heatmap, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn PopulationHeatmap(props: PopulationHeatmapProps, cx: Scope<PopulationHeat
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(copy::PH_MAP()).variant(PanelVariant::Inset)
                 .child(
                     heatmap().label(copy::PH_MAP()).rows(props.districts).columns(props.hours).values(props.values).legend(split(copy::PH_LEGEND()))

@@ -1,6 +1,6 @@
 //! 0338 SwingControl: the readout counts the swing; the grid selector reports.
 
-use ely_base::swing_control;
+use ely_nsh_base::swing_control;
 use nsh_core::prelude::*;
 
 use crate::start;

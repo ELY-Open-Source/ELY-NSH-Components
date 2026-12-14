@@ -1,6 +1,6 @@
 //! 0049 NumberField: arrows step the number within its range; the unit key cycles the units.
 
-use ely_base::{NumberRange, number_field};
+use ely_nsh_base::{NumberRange, number_field};
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::start;
@@ -13,7 +13,7 @@ fn Probe() -> impl IntoElement {
     range.max = 3.0;
     view()
         .child(number_field().label("lanes").value(2.0).range(range).on_change(move |v: &f64| value.set(*v)))
-        .child(number_field().label("delay").units(vec!["ms".into(), "s".into()]).variant(ely_base::NumberFieldVariant::Unit).on_unit(move |i: &u32| unit.set(*i)))
+        .child(number_field().label("delay").units(vec!["ms".into(), "s".into()]).variant(ely_nsh_base::NumberFieldVariant::Unit).on_unit(move |i: &u32| unit.set(*i)))
         .child(text(move || format!("value:{} unit:{}", value.get(), unit.get())))
 }
 

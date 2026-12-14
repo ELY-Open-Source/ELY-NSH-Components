@@ -1,6 +1,6 @@
 //! 1411 WaveformScope: the waveform scope: the frame's levels as a trace, the view to show, and the brightest level in IRE. (compose dd463052)
 
-use ely_base::{MonoReadoutVariant, OscilloscopeVariant, Size, StackVariant, mono_readout, oscilloscope, segmented_control, stack};
+use ely_nsh_base::{MonoReadoutVariant, OscilloscopeVariant, Size, StackVariant, mono_readout, oscilloscope, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn WaveformScope(props: WaveformScopeProps, cx: Scope<WaveformScopeEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     oscilloscope().samples(props.samples).rate(0.0).label(copy::WS_SCOPE())

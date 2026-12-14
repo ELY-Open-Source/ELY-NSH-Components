@@ -1,6 +1,6 @@
-//! 0588 AccountClosureRequest: closing a bank account: which one, why, where its balance goes, a warning of what stops, signed to request it. (compose 49b3b462)
+//! 0588 AccountClosureRequest: closing a bank account: which one, why, where its balance goes, a warning of what stops, signed to request it. (compose 4b766c6f)
 
-use ely_base::{CalloutVariant, FormVariant, RadioGroupVariant, SelectItem, SignaturePadVariant, Size, callout, form, radio_group, select, signature_pad};
+use ely_nsh_base::{CalloutVariant, FormVariant, RadioGroupVariant, SelectItem, SignaturePadVariant, Size, callout, form, radio_group, select, signature_pad};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn AccountClosureRequest(props: AccountClosureRequestProps, cx: Scope<Accoun
             let reason = signal(0u32);
             let destination = signal(0u32);
             let signed = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.accounts.with(|a| a.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
             let problem = move || if account.with(Option::is_none) { copy::XR_PICK() } else if signed.get() == 0 { copy::XR_SIGN_FIRST() } else { SharedString::default() };
             form().title(copy::XR_TITLE()).submit(copy::XR_SUBMIT())

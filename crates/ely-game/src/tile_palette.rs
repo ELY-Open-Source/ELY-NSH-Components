@@ -1,6 +1,6 @@
 //! 2167 TilePalette: the tiles to paint with: sixteen tiles of the chosen tileset on pads, the tilesets as banks, and the tile in hand named. (compose d6285785)
 
-use ely_base::{PadGridEvent, PadGridVariant, StackVariant, label, pad_grid, stack};
+use ely_nsh_base::{PadGridEvent, PadGridVariant, StackVariant, label, pad_grid, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn TilePalette(props: TilePaletteProps, cx: Scope<TilePaletteEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let hand = signal(u32::MAX);
             stack().variant(StackVariant::Column)
                 .child(

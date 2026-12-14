@@ -1,6 +1,6 @@
 //! 0981 AnswerReview: generated from compose; renders and answers its checks.
 
-use ely_education::{answer_review};
+use ely_nsh_education::{answer_review};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(answer_review().rows(vec![vec!["1".into(), "B".into(), "C".into(), "0".into()]]).reasons(vec!["C is the only even one.".into()])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(answer_review().rows(vec![vec!["1".into(), "B".into(), "C".into(), "0".into()]]).reasons(vec!["C is the only even one.".into()])))
 }

@@ -1,6 +1,6 @@
 //! 0345 SpectrumAnalyzer: freeze and the mode keys report.
 
-use ely_base::spectrum_analyzer;
+use ely_nsh_base::spectrum_analyzer;
 use nsh_core::prelude::*;
 
 use crate::start;

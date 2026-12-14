@@ -1,6 +1,6 @@
 //! 1471 WatermarkSettings: the watermark on review copies: its words, where it sits, how strong it is, and a chip to burn in each viewer's name. (compose dd463052)
 
-use ely_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, ToggleChipVariant, segmented_control, slider, stack, text_field, toggle_chip};
+use ely_nsh_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, ToggleChipVariant, segmented_control, slider, stack, text_field, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn WatermarkSettings(props: WatermarkSettingsProps, cx: Scope<WatermarkSetti
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     text_field().label(copy::WM_TEXT()).value(props.text).placeholder(copy::WM_PLACEHOLDER()).size(Size::Small).on_change(move |t: &String| cx.emit(WatermarkSettingsEvent::Text(t.clone())))

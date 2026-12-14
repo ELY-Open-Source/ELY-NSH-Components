@@ -1,6 +1,6 @@
 //! 2039 GiftSubscription: generated from compose; renders and answers its checks.
 
-use ely_media::{GiftSubscriptionEvent, gift_subscription};
+use ely_nsh_media::{GiftSubscriptionEvent, gift_subscription};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_media::copy::register();
-    ely_base::copy::set("media", copy_overrides()).unwrap();
+    ely_nsh_media::copy::register();
+    ely_nsh_base::copy::set("media", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(gift_subscription().creator("Sky").monthly(5.0).currency("$").on_gift(move |e: &GiftSubscriptionEvent| { let GiftSubscriptionEvent::Gift(_, m) = e; said.set(format!("gift {m}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_media::copy::register(); ely_base::copy::set("media", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_media::copy::register(); ely_nsh_base::copy::set("media", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(gift_subscription().creator("Sky").monthly(5.0).currency("$").on_gift(move |e: &GiftSubscriptionEvent| { let GiftSubscriptionEvent::Gift(_, m) = e; said.set(format!("gift {m}").into()) }))))
 }

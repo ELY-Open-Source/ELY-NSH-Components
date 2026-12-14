@@ -1,6 +1,6 @@
 //! 0119 PageDots: a press on a dot reports its index; screen readers hear each dot by its label.
 
-use ely_base::page_dots;
+use ely_nsh_base::page_dots;
 use nsh_core::prelude::*;
 
 use crate::start;

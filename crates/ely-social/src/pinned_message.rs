@@ -1,6 +1,6 @@
 //! 1860 PinnedMessage: the pinned messages at the top of a chat: a pin, which of them is shown, its author and line, a press that steps to the next, and an unpin key. (compose 514165b9)
 
-use ely_base::{ButtonVariant, DividerVariant, IconButtonVariant, IconGlyph, IconVariant, Size, StackVariant, button, divider, icon, icon_button, label, stack};
+use ely_nsh_base::{ButtonVariant, DividerVariant, IconButtonVariant, IconGlyph, IconVariant, Size, StackVariant, button, divider, icon, icon_button, label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 1009 AdmissionsPipeline: generated from compose; renders and answers its checks.
 
-use ely_education::{admissions_pipeline};
+use ely_nsh_education::{admissions_pipeline};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(admissions_pipeline().stages(vec!["Applied".into(), "Offered".into()]).names(vec!["Ana".into(), "Ben".into()]).details(vec!["Day · 2 Dec".into(), "Day · 3 Dec".into()]).at(vec![0, 1]).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(admissions_pipeline().stages(vec!["Applied".into(), "Offered".into()]).names(vec!["Ana".into(), "Ben".into()]).details(vec!["Day · 2 Dec".into(), "Day · 3 Dec".into()]).at(vec![0, 1]).on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }

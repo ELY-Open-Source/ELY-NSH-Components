@@ -1,6 +1,6 @@
 //! 0286 SplitPane: both panes show their titles, text and an even share.
 
-use ely_base::split_pane;
+use ely_nsh_base::split_pane;
 use nsh_core::prelude::*;
 
 use crate::start;

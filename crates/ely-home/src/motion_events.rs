@@ -1,6 +1,6 @@
 //! 1541 MotionEvents: the snapshots motion took today, each with its time, and keys to show only people, vehicles or animals. (compose 7fde77d6)
 
-use ely_base::{ImageGalleryVariant, SegmentedControlVariant, Size, StackVariant, image_gallery, segmented_control, stack};
+use ely_nsh_base::{ImageGalleryVariant, SegmentedControlVariant, Size, StackVariant, image_gallery, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn MotionEvents(props: MotionEventsProps, cx: Scope<MotionEventsEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::ME_FILTER()).items(split(copy::ME_KINDS())).value(0).size(Size::Small).variant(SegmentedControlVariant::Outline).on_change(move |i: &u32| cx.emit(MotionEventsEvent::Filter(*i)))

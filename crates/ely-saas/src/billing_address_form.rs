@@ -1,6 +1,6 @@
-//! 1109 BillingAddressForm: where invoices are addressed: the company name, the address in its fields, and the email invoices go to, saved with a key. (compose 293114a8)
+//! 1109 BillingAddressForm: where invoices are addressed: the company name, the address in its fields, and the email invoices go to, saved with a key. (compose 3f0af7ff)
 
-use ely_base::{AddressFormVariant, FormVariant, Size, TextFieldVariant, address_form, form, text_field};
+use ely_nsh_base::{AddressFormVariant, FormVariant, Size, TextFieldVariant, address_form, form, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn BillingAddressForm(props: BillingAddressFormProps, cx: Scope<BillingAddre
             let company = signal(String::new());
             let address = signal(None::<Vec<String>>);
             let email = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::BA_TITLE()).submit(copy::BA_SAVE()).variant(FormVariant::Bare)
                 .on_submit(move || cx.emit(BillingAddressFormEvent::Save(company.get(), address.get().unwrap_or_else(|| props.value.get().iter().map(|s| s.to_string()).collect()), email.get())))
                 .child(

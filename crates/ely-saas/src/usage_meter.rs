@@ -1,6 +1,6 @@
-//! 1111 UsageMeter: one metered charge: the amount used on a segment readout, a lamp bar of how much of the included amount is gone, the overage rate, and the bill this period projects to. (compose 293114a8)
+//! 1111 UsageMeter: one metered charge: the amount used on a segment readout, a lamp bar of how much of the included amount is gone, the overage rate, and the bill this period projects to. (compose 3f0af7ff)
 
-use ely_base::{DescriptionListVariant, LedBarVariant, PanelVariant, SegmentDisplayVariant, description_list, led_bar, panel, segment_display};
+use ely_nsh_base::{DescriptionListVariant, LedBarVariant, PanelVariant, SegmentDisplayVariant, description_list, led_bar, panel, segment_display};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn UsageMeter(props: UsageMeterProps) -> impl IntoElement {
                         .value(Prop::bind(move || if props.included.get() > 0.0 { (props.used.get() / props.included.get()).min(1.0) as f32 } else { 1.0 }))
                 )
                 .child(
-                    description_list().title(copy::UM_COST()).terms(Prop::bind(move || ely_base::copy::parts(copy::UM_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(DescriptionListVariant::Rows)
+                    description_list().title(copy::UM_COST()).terms(Prop::bind(move || ely_nsh_base::copy::parts(copy::UM_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(DescriptionListVariant::Rows)
                         .details(Prop::bind(move || { let over = (props.used.get() - props.included.get()).max(0.0); vec![SharedString::from(format!("{over:.0} {}", props.unit.get())), SharedString::from(format!("{:.4} {}", props.rate.get(), props.currency.get())), SharedString::from(format!("{:.2} {}", over * props.rate.get(), props.currency.get()))] }))
                 )
         })

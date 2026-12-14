@@ -1,6 +1,6 @@
-//! 0967 StudentSpotlight: one student's good work shown to the class: the student with their figures, the piece of work, a line from it quoted, and the class's reactions. (compose 9e9aacf1)
+//! 0967 StudentSpotlight: one student's good work shown to the class: the student with their figures, the piece of work, a line from it quoted, and the class's reactions. (compose 0ca0a536)
 
-use ely_base::{BlockquoteVariant, ImageVariant, ReactionBarEvent, ReactionBarVariant, Size, StackVariant, UserCardVariant, blockquote, image, reaction_bar, stack, user_card};
+use ely_nsh_base::{BlockquoteVariant, ImageVariant, ReactionBarEvent, ReactionBarVariant, Size, StackVariant, UserCardVariant, blockquote, image, reaction_bar, stack, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn StudentSpotlight(props: StudentSpotlightProps, cx: Scope<StudentSpotlight
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     user_card().name(props.name).bio(props.note).stats(split(copy::SP_STATS())).values(props.values).labels(split(copy::SP_WORDS())).presence(0)

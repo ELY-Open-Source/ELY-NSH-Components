@@ -1,6 +1,6 @@
-//! 1654 RadioTuner: the FM tuner: the frequency in segments, a dial to tune, and keys to seek down or up to the next station. (compose 4ee7e6ac)
+//! 1654 RadioTuner: the FM tuner: the frequency in segments, a dial to tune, and keys to seek down or up to the next station. (compose eaaaed5c)
 
-use ely_base::{SegmentDisplayVariant, Size, StackVariant, button_group, knob, segment_display, stack};
+use ely_nsh_base::{SegmentDisplayVariant, Size, StackVariant, button_group, knob, segment_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn RadioTuner(props: RadioTunerProps, cx: Scope<RadioTunerEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mhz = signal(props.frequency.get_untracked());
             effect(move || mhz.set(props.frequency.get()));
             stack().variant(StackVariant::Row)

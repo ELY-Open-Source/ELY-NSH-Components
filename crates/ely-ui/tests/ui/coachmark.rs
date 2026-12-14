@@ -1,6 +1,6 @@
 //! 0194 Coachmark: the bubble shows at once; its key acknowledges it.
 
-use ely_base::{coachmark};
+use ely_nsh_base::{coachmark};
 use nsh_core::prelude::*;
 
 use crate::start;

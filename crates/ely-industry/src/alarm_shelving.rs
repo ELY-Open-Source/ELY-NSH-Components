@@ -1,6 +1,6 @@
 //! 2265 AlarmShelving: shelving a nuisance alarm: the alarm, how long to shelve it, why, and a key to shelve it, or the time it returns and a key to unshelve. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, CaptionVariant, SegmentedControlVariant, Size, StackVariant, button, caption, label, segmented_control, stack, text_area};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, SegmentedControlVariant, Size, StackVariant, button, caption, label, segmented_control, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn AlarmShelving(props: AlarmShelvingProps, cx: Scope<AlarmShelvingEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal(0u32);
             let why = signal(String::new());
             stack().variant(StackVariant::Column)

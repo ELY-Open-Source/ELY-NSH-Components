@@ -1,6 +1,6 @@
 //! 2055 AssignmentDesk: the day's story ideas on a board: pitched, assigned, filing and filed columns, each card stepping along, and a key to pitch a new one. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, HeadingVariant, KanbanEvent, KanbanVariant, Size, StackVariant, button, heading, kanban, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, KanbanEvent, KanbanVariant, Size, StackVariant, button, heading, kanban, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn AssignmentDesk(props: AssignmentDeskProps, cx: Scope<AssignmentDeskEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

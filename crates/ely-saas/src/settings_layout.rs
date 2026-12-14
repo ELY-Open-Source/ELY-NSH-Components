@@ -1,6 +1,6 @@
-//! 1121 SettingsLayout: the frame around every settings page: a sidebar of pages grouped by area, the open page's title and area over its pane, and a filter that narrows the pages. (compose 293114a8)
+//! 1121 SettingsLayout: the frame around every settings page: a sidebar of pages grouped by area, the open page's title and area over its pane, and a filter that narrows the pages. (compose 3f0af7ff)
 
-use ely_base::{PanelVariant, SideBarVariant, Size, StackVariant, TextVariant, panel, search_field, side_bar, stack, text};
+use ely_nsh_base::{PanelVariant, SideBarVariant, Size, StackVariant, TextVariant, panel, search_field, side_bar, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -62,7 +62,7 @@ pub fn SettingsLayout(props: SettingsLayoutProps, cx: Scope<SettingsLayoutEvent>
                             search_field().label(copy::ST_FIND()).placeholder(copy::ST_FIND_HINT()).clear(copy::ST_CLEAR()).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
                         )
                         .child(
-                            side_bar().label(copy::ST_LABEL()).sections(props.sections).footer(props.footer).toggle(Prop::bind(move || ely_base::copy::parts(copy::ST_TOGGLE()).into_iter().map(SharedString::from).collect::<Vec<_>>()))
+                            side_bar().label(copy::ST_LABEL()).sections(props.sections).footer(props.footer).toggle(Prop::bind(move || ely_nsh_base::copy::parts(copy::ST_TOGGLE()).into_iter().map(SharedString::from).collect::<Vec<_>>()))
                                 .items(Prop::bind(move || props.items.with(|it| keep().into_iter().map(|i| it[i].clone()).collect::<Vec<_>>())))
                                 .members(Prop::bind(move || props.members.with(|m| keep().into_iter().map(|i| m.get(i).copied().unwrap_or(0)).collect::<Vec<_>>())))
                                 .current(Prop::bind(move || keep().iter().position(|i| *i as u32 == current.get()).unwrap_or(u32::MAX as usize) as u32))

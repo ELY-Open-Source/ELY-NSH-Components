@@ -1,6 +1,6 @@
-//! 1031 BadgeShelf: badges a learner can earn: the earned count, each badge as a key lit when earned, and for the badge chosen what it is for and how close the learner is. (compose 9e9aacf1)
+//! 1031 BadgeShelf: badges a learner can earn: the earned count, each badge as a key lit when earned, and for the badge chosen what it is for and how close the learner is. (compose 0ca0a536)
 
-use ely_base::{CalloutVariant, HeadingVariant, ProgressBarVariant, Size, StackVariant, ToggleChipVariant, callout, heading, progress_bar, stack, toggle_chip};
+use ely_nsh_base::{CalloutVariant, HeadingVariant, ProgressBarVariant, Size, StackVariant, ToggleChipVariant, callout, heading, progress_bar, stack, toggle_chip};
 use nsh_core::prelude::*;
 
 use crate::copy;

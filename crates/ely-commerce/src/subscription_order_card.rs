@@ -1,6 +1,6 @@
-//! 0663 SubscriptionOrderCard: a repeat order: what comes and when next, how often picked on a segment, and keys to skip the next one or pause the lot. (compose 797630f8)
+//! 0663 SubscriptionOrderCard: a repeat order: what comes and when next, how often picked on a segment, and keys to skip the next one or pause the lot. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CardVariant, Size, StackVariant, button, card, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CardVariant, Size, StackVariant, button, card, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn SubscriptionOrderCard(props: SubscriptionOrderCardProps, cx: Scope<Subscr
         untracked(|| {
             let every = signal(0u32);
             effect(move || every.set(props.frequency.get()));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.product).meta(Prop::bind(move || SharedString::from(copy::SO_NEXT().replace("{when}", &props.next.get()))))
                 .variant(Prop::bind(move || match props.variant.get() { SubscriptionOrderCardVariant::Outline => CardVariant::Outline, SubscriptionOrderCardVariant::Rail => CardVariant::Rail }))
                 .child(

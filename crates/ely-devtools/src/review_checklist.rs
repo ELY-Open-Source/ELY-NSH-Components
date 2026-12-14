@@ -1,6 +1,6 @@
-//! 1169 ReviewChecklist: a reviewer's checklist: a ring of how much is ticked, the points to check with a hint each, a note, and keys to approve once all are ticked or to ask for changes. (compose e899d93e)
+//! 1169 ReviewChecklist: a reviewer's checklist: a ring of how much is ticked, the points to check with a hint each, a note, and keys to approve once all are ticked or to ask for changes. (compose 849b3d11)
 
-use ely_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, progress_ring, stack, text_area};
+use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, progress_ring, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 2067 RightsLicensing: the rights on a picture or clip: who owns it, the licence, where and until when it may be used, a warning when it runs out soon, and a key to renew. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, Size, StackVariant, button, callout, description_list, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, Size, StackVariant, button, callout, description_list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn RightsLicensing(props: RightsLicensingProps, cx: Scope<RightsLicensingEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let warn = dynamic(move || if props.days.get() <= 30 {
               callout().title(copy::RL_SOON()).body(SharedString::from(copy::RL_DAYS().replace("{n}", &props.days.get().to_string()))).variant(CalloutVariant::Warning).into_element()
             } else { stack().variant(StackVariant::Row).into_element() });

@@ -1,6 +1,6 @@
 //! 2301 BreakerStatus: one breaker: a lamp while it is closed, when it last operated, its ratings, and a held key to trip or close it. (compose df1b3680)
 
-use ely_base::{DescriptionListVariant, HoldButtonVariant, LedIndicatorVariant, RelativeTimeVariant, StackVariant, description_list, hold_button, led_indicator, relative_time, stack};
+use ely_nsh_base::{DescriptionListVariant, HoldButtonVariant, LedIndicatorVariant, RelativeTimeVariant, StackVariant, description_list, hold_button, led_indicator, relative_time, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn BreakerStatus(props: BreakerStatusProps, cx: Scope<BreakerStatusEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

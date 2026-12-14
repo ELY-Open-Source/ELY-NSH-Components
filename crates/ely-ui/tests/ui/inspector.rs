@@ -1,6 +1,6 @@
 //! 0289 Inspector: a committed field reports its value; a section folds; no fields shows the empty words.
 
-use ely_base::inspector;
+use ely_nsh_base::inspector;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -17,8 +17,8 @@ fn Probe() -> impl IntoElement {
                 .counts(vec![2, 1])
                 .fields(vec!["gain".into(), "pad".into(), "source".into()])
                 .values(vec!["+24".into(), "-20".into(), "adat".into()])
-                .on_change(move |e: &ely_base::InspectorEvent| {
-                    let ely_base::InspectorEvent::Change(i, v) = e;
+                .on_change(move |e: &ely_nsh_base::InspectorEvent| {
+                    let ely_nsh_base::InspectorEvent::Change(i, v) = e;
                     said.set(format!("change {i} {v}"));
                 }),
         )

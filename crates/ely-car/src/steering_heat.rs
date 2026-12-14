@@ -1,6 +1,6 @@
-//! 1675 SteeringHeat: the heated wheel: a rocker to switch it, the level, and lamps that show the warmth. (compose 4ee7e6ac)
+//! 1675 SteeringHeat: the heated wheel: a rocker to switch it, the level, and lamps that show the warmth. (compose eaaaed5c)
 
-use ely_base::{LedBarVariant, RockerSwitchVariant, Size, StackVariant, led_bar, rocker_switch, segmented_control, stack};
+use ely_nsh_base::{LedBarVariant, RockerSwitchVariant, Size, StackVariant, led_bar, rocker_switch, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SteeringHeat(props: SteeringHeatProps, cx: Scope<SteeringHeatEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     rocker_switch().label(copy::SW_LABEL()).on(copy::SW_ON()).off(copy::SW_OFF()).checked(props.checked)

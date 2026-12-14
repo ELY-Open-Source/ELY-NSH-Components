@@ -1,6 +1,6 @@
-//! 1237 InstanceCard: one virtual machine on a card: its name, type and region, a lamp for its state, CPU, memory and disk readings, a CPU trace, and a split key to connect or act on it. (compose e899d93e)
+//! 1237 InstanceCard: one virtual machine on a card: its name, type and region, a lamp for its state, CPU, memory and disk readings, a CPU trace, and a split key to connect or act on it. (compose 849b3d11)
 
-use ely_base::{CardVariant, KpiStripVariant, Size, SparklineVariant, SplitButtonVariant, StatusDotVariant, card, kpi_strip, sparkline, split_button, status_dot};
+use ely_nsh_base::{CardVariant, KpiStripVariant, Size, SparklineVariant, SplitButtonVariant, StatusDotVariant, card, kpi_strip, sparkline, split_button, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,12 +57,12 @@ pub fn InstanceCard(props: InstanceCardProps, cx: Scope<InstanceCardEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pct = |x: f64| SharedString::from(format!("{x:.0}%"));
             card().title(props.name).body(props.machine).meta(props.region).action("")
                 .variant(Prop::bind(move || match props.variant.get() { InstanceCardVariant::Outline => CardVariant::Outline, InstanceCardVariant::Rail => CardVariant::Rail }))
                 .child(
-                    status_dot().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::IN_STATES()).into_iter().nth(props.state.get().min(2) as usize).unwrap_or_default()))).size(Size::Small)
+                    status_dot().label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::IN_STATES()).into_iter().nth(props.state.get().min(2) as usize).unwrap_or_default()))).size(Size::Small)
                         .variant(Prop::bind(move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Offline, _ => StatusDotVariant::Busy }))
                 )
                 .child(

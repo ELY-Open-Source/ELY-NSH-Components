@@ -1,6 +1,6 @@
 //! 2499 LostAndFound: generated from compose; renders and answers its checks.
 
-use ely_gov::{lost_and_found};
+use ely_nsh_gov::{lost_and_found};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(lost_and_found().photos(vec!["asset:/gallery/assets/take1.png".into()]).captions(vec!["Black wallet, Line 2".into()]).on_report(move || said.set("report".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(lost_and_found().photos(vec!["asset:/gallery/assets/take1.png".into()]).captions(vec!["Black wallet, Line 2".into()]).on_report(move || said.set("report".into())))))
 }

@@ -1,6 +1,6 @@
 //! 1750 LineStatus: how each line is running: a lamp and state word per line in a grid, when it was checked, and a link to the full report. (compose f117ead0)
 
-use ely_base::{LinkVariant, PanelVariant, StackVariant, StatusDotVariant, TextVariant, link, panel, stack, status_dot, text};
+use ely_nsh_base::{LinkVariant, PanelVariant, StackVariant, StatusDotVariant, TextVariant, link, panel, stack, status_dot, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn LineStatus(props: LineStatusProps, cx: Scope<LineStatusEvent>) -> impl In
               stack().variant(StackVariant::Grid).columns(2).children(props.lines.get().into_iter().enumerate().map(|(i, l)| {
                 let s = states.get(i).copied().unwrap_or(0).min(3);
                 let look = [StatusDotVariant::Online, StatusDotVariant::Idle, StatusDotVariant::Busy, StatusDotVariant::Offline][s as usize];
-                stack().variant(StackVariant::Row).child(text().text(l).variant(TextVariant::Body)).child(status_dot().label(ely_base::copy::parts(copy::LS_STATES()).into_iter().nth(s as usize).unwrap_or_default()).variant(look)).into_element()
+                stack().variant(StackVariant::Row).child(text().text(l).variant(TextVariant::Body)).child(status_dot().label(ely_nsh_base::copy::parts(copy::LS_STATES()).into_iter().nth(s as usize).unwrap_or_default()).variant(look)).into_element()
               }).collect::<Vec<_>>())
             });
             panel().title(copy::LS_TITLE()).meta(props.updated)

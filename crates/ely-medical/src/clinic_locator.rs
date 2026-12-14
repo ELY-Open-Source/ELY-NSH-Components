@@ -1,6 +1,6 @@
 //! 0851 ClinicLocator: clinics near the patient: each plotted by how far east and north it lies, open now or all of them, and the list with distance and hours. (compose 3d84b62d)
 
-use ely_base::{ScatterChartVariant, StackVariant, list, scatter_chart, segmented_control, stack};
+use ely_nsh_base::{ScatterChartVariant, StackVariant, list, scatter_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn ClinicLocator(props: ClinicLocatorProps, cx: Scope<ClinicLocatorEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let only = signal(0u32);
             let keep = move || props.clinics.with(|c| (0..c.len()).filter(|i| only.get() == 1 || props.open.with(|o| o.contains(&(*i as u32)))).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

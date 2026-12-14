@@ -1,6 +1,6 @@
 //! 2309 DispatchInstruction: an instruction from dispatch to a plant: the target output, the time it takes effect, a note, and keys to acknowledge or reject it. (compose df1b3680)
 
-use ely_base::{ButtonVariant, CardVariant, CountdownVariant, MonoReadoutVariant, Size, StackVariant, button, card, countdown, mono_readout, stack};
+use ely_nsh_base::{ButtonVariant, CardVariant, CountdownVariant, MonoReadoutVariant, Size, StackVariant, button, card, countdown, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn DispatchInstruction(props: DispatchInstructionProps, cx: Scope<DispatchIn
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.unit).body(props.note).meta(copy::DI_META())
                 .variant(Prop::bind(move || match props.variant.get() { DispatchInstructionVariant::Outline => CardVariant::Outline, DispatchInstructionVariant::Rail => CardVariant::Rail }))
                 .child(

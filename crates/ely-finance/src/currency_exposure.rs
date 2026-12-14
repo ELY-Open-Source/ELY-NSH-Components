@@ -1,6 +1,6 @@
-//! 0414 CurrencyExposure: exposure by currency as bars net of hedges, the base currency's share on a ring and the hedge ratio per currency listed. (compose 86876393)
+//! 0414 CurrencyExposure: exposure by currency as bars net of hedges, the base currency's share on a ring and the hedge ratio per currency listed. (compose b5d59089)
 
-use ely_base::{BarChartVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, bar_chart, description_list, panel, progress_ring, stack};
+use ely_nsh_base::{BarChartVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, bar_chart, description_list, panel, progress_ring, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn CurrencyExposure(props: CurrencyExposureProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pairs = move || props.currencies.with(|c| (0..c.len()).map(|i| { let g = props.gross.with(|v| v.get(i).copied().unwrap_or_default()); let h = props.hedged.with(|v| v.get(i).copied().unwrap_or_default()); vec![g * (1.0 - h / 100.0), g * h / 100.0] }).collect::<Vec<_>>());
             panel().title(copy::CE_TITLE()).variant(PanelVariant::Ruled)
                 .child(

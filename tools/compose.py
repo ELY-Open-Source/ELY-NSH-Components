@@ -23,7 +23,7 @@ STEP = re.compile(r"^(press|key|shows|hides|wait) (.+)$")
 
 
 def exports():
-    """What `ely_base` exports by name: styled items, Size and the nsh_base items it re-exports."""
+    """What `ely_nsh_base` exports by name: styled items, Size and the nsh_base items it re-exports."""
     styled = (CRATES / "ely-base" / "src" / "styled" / "mod.rs").read_text(encoding="utf-8")
     names = {"Size", "SelectItem", "TreeItem"}
     for block in re.findall(r"pub use \w+::\{?([^;}]*)\}?;", styled):
@@ -113,12 +113,12 @@ def transform_copy(text, known_keys, where):
     # 1. Helper closure signatures taking &'static str for copy:: values (keep `press` taking literal "<").
     text = re.sub(
         r'let (split|words) = \|s: &\'static str\| s\.split\(" \| "\)\.map\(SharedString::from\)\.collect::<Vec<_>>\(\);',
-        r'let \1 = |s: SharedString| ely_base::copy::parts(s);',
+        r'let \1 = |s: SharedString| ely_nsh_base::copy::parts(s);',
         text,
     )
     text = re.sub(
         r'let (nth|pick|word) = \|s: &\'static str, (\w+: (?:u32|bool))\| SharedString::from\(s\.split\(" \| "\)\.nth\(([^)]+)\)\.unwrap_or_default\(\)\);',
-        r'let \1 = |s: SharedString, \2| ely_base::copy::part(s, \3);',
+        r'let \1 = |s: SharedString, \2| ely_nsh_base::copy::part(s, \3);',
         text,
     )
     text = text.replace(
@@ -151,12 +151,12 @@ def transform_copy(text, known_keys, where):
         first, second, key = m_pair.groups()
         text = text.replace(
             m_pair.group(0),
-            f"let {first} = ely_base::copy::part(copy::{key}(), 0);\nlet {second} = || ely_base::copy::part(copy::{key}(), 1);",
+            f"let {first} = ely_nsh_base::copy::part(copy::{key}(), 0);\nlet {second} = || ely_nsh_base::copy::part(copy::{key}(), 1);",
         )
         # Replace uses of `second` after its definition line with `second()`
-        head, tail = text.split(f"let {second} = || ely_base::copy::part(copy::{key}(), 1);", 1)
+        head, tail = text.split(f"let {second} = || ely_nsh_base::copy::part(copy::{key}(), 1);", 1)
         tail = re.sub(rf"\b{re.escape(second)}\b(?!\()", f"{second}()", tail)
-        text = head + f"let {second} = || ely_base::copy::part(copy::{key}(), 1);" + tail
+        text = head + f"let {second} = || ely_nsh_base::copy::part(copy::{key}(), 1);" + tail
 
     # 3. Specific std::str calls expecting &str or owned String
     text = re.sub(r"\bString::from\(copy::([A-Z][A-Z0-9_]*)\b\)", r"copy::\1().to_string()", text)
@@ -178,32 +178,32 @@ def transform_copy(text, known_keys, where):
     text = re.sub(r"(\.replace\([^,]+,\s*)copy::([A-Z][A-Z0-9_]*)\b(\))", r"\1&copy::\2()\3", text)
     text = re.sub(
         r'(\.replace\([^,]+,\s*)copy::([A-Z][A-Z0-9_]*)\b\.split\(" \| "\)\.nth\(((?:\([^()]*\)|[^()])+)\)\.unwrap_or_default\(\)(\))',
-        r"\1&ely_base::copy::part(copy::\2(), \3)\4",
+        r"\1&ely_nsh_base::copy::part(copy::\2(), \3)\4",
         text,
     )
     text = re.sub(
         r'row\.get\((\d+)\)\.map\(\|s\| s\.as_str\(\)\) == copy::([A-Z][A-Z0-9_]*)\b\.split\(" \| "\)\.nth\(([^)]+)\)',
-        r"row.get(\1).cloned() == ely_base::copy::parts(copy::\2()).into_iter().nth(\3)",
+        r"row.get(\1).cloned() == ely_nsh_base::copy::parts(copy::\2()).into_iter().nth(\3)",
         text,
     )
     text = re.sub(
         r'copy::([A-Z][A-Z0-9_]*)\b\.splitn\((\d+),\s*" \| "\)',
-        r"ely_base::copy::parts_n(copy::\1(), \2).into_iter()",
+        r"ely_nsh_base::copy::parts_n(copy::\1(), \2).into_iter()",
         text,
     )
     text = re.sub(
         r'copy::([A-Z][A-Z0-9_]*)\b\.split\(" \| "\)((?:\.take\([^)]+\))?)\.map\(String::from\)',
-        r"ely_base::copy::parts(copy::\1()).into_iter()\2.map(|p| p.to_string())",
+        r"ely_nsh_base::copy::parts(copy::\1()).into_iter()\2.map(|p| p.to_string())",
         text,
     )
     text = re.sub(
         r'copy::([A-Z][A-Z0-9_]*)\b\.split\(" \| "\)',
-        r"ely_base::copy::parts(copy::\1()).into_iter()",
+        r"ely_nsh_base::copy::parts(copy::\1()).into_iter()",
         text,
     )
 
     # 4. Vec<SharedString> bindings that previously held Vec<&'static str>
-    vec_vars = re.findall(r"let (\w+) = ely_base::copy::parts\(copy::[A-Z0-9_]+\(\)\)\.into_iter\(\)\.collect::<Vec<_>>\(\);", text)
+    vec_vars = re.findall(r"let (\w+) = ely_nsh_base::copy::parts\(copy::[A-Z0-9_]+\(\)\)\.into_iter\(\)\.collect::<Vec<_>>\(\);", text)
     for var in vec_vars:
         text = re.sub(rf"\b{var}\.get\(([^)]+)\)\.copied\(\)", rf"{var}.get(\1).cloned()", text)
         text = re.sub(rf"\b{var}\[([^\]]+)\](?!\.)", rf"{var}[\1].clone()", text)
@@ -261,7 +261,7 @@ def component(c, aliases, names, digest, copy_keys):
     scope = f"Scope<{name}Event>" if c.get("events") else "Scope<NoEvent>"
     cx = "cx" if re.search(r"\bcx\b", code) else "_cx"
     lines = [f"//! {c['number']} {name}: {c['doc']} (compose {digest})", ""]
-    lines += [f"use ely_base::{{{', '.join(used)}}};"] if used else []
+    lines += [f"use ely_nsh_base::{{{', '.join(used)}}};"] if used else []
     lines += ["use nsh_core::prelude::*;", ""]
     lines += ["use crate::copy;", ""] if uses_copy else []
     lines += [c["items"].strip("\n"), ""] if c.get("items") else []
@@ -283,7 +283,7 @@ def component(c, aliases, names, digest, copy_keys):
 
 def library(domain, mains, hand, named, src):
     """The crate root: the copy module, hand-written modules (their `pub` items re-exported), then generated ones."""
-    lines = [f"//! ELY {domain} components, generated by tools/compose.py from compose/{domain}/; composed of `ely-base` only.", ""]
+    lines = [f"//! ELY {domain} components, generated by tools/compose.py from compose/{domain}/; composed of `ely-nsh-base` only.", ""]
     mods = sorted(hand + [snake(c["name"]) for c in mains])
     lines += ["pub mod copy;"] + [f"mod {m};" for m in mods] + [""]
     generated = {snake(c["name"]): c for c in mains}
@@ -310,9 +310,9 @@ def library(domain, mains, hand, named, src):
 
 
 def copy_module(domain, table):
-    """The writer's copy, overridable at runtime via `ely_base::copy` / `DomainCopy`."""
-    lines = [f"//! The writer's copy for compose/{domain}/, overridable at runtime via `ely_base::copy` / `DomainCopy`.", "",
-             "ely_base::domain_copy!(", f"    {json.dumps(domain, ensure_ascii=False)},"]
+    """The writer's copy, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`."""
+    lines = [f"//! The writer's copy for compose/{domain}/, overridable at runtime via `ely_nsh_base::copy` / `DomainCopy`.", "",
+             "ely_nsh_base::domain_copy!(", f"    {json.dumps(domain, ensure_ascii=False)},"]
     for key in sorted(table):
         lines.append(f"    {key} => {json.dumps(table[key], ensure_ascii=False)},")
     return "\n".join(lines + [");", ""])
@@ -406,14 +406,14 @@ def test(c, crate, domain, copy):
             "#[component]",
             "fn PreCopyProbe() -> impl IntoElement {",
             f"    {crate}::copy::register();",
-            f"    ely_base::copy::set({json.dumps(domain)}, copy_overrides()).unwrap();",
+            f"    ely_nsh_base::copy::set({json.dumps(domain)}, copy_overrides()).unwrap();",
             '    let said = signal(SharedString::from("-"));',
             f"    scroll().child(view().child(text(move || format!(\"said:{{}}\", said.get()))).child({probe_expr}))",
             "}",
             "",
             "#[component]",
             "fn LiveCopyProbe() -> impl IntoElement {",
-            f"    on_key(\"ctrl+shift+f12\", |_| {{ {crate}::copy::register(); ely_base::copy::set({json.dumps(domain)}, copy_overrides()).unwrap(); }});",
+            f"    on_key(\"ctrl+shift+f12\", |_| {{ {crate}::copy::register(); ely_nsh_base::copy::set({json.dumps(domain)}, copy_overrides()).unwrap(); }});",
             '    let said = signal(SharedString::from("-"));',
             f"    scroll().child(view().child(text(move || format!(\"said:{{}}\", said.get()))).child({probe_expr}))",
             "}",
@@ -547,8 +547,8 @@ def validate_copy(only_domains=None):
         text = copy_rs.read_text(encoding="utf-8")
         if re.search(r"\bconst\s+[A-Z][A-Z0-9_]*\s*:\s*&str\b", text):
             failures.append(f"{domain}: copy.rs still declares static `&str` constants")
-        if f'ely_base::domain_copy!(\n    "{domain}",' not in text:
-            failures.append(f"{domain}: copy.rs does not define keys via ely_base::domain_copy!")
+        if f'ely_nsh_base::domain_copy!(\n    "{domain}",' not in text:
+            failures.append(f"{domain}: copy.rs does not define keys via ely_nsh_base::domain_copy!")
         defined = set(re.findall(r"^\s+([A-Z][A-Z0-9_]*)\s*=>\s*\"", text, re.M))
         missing = sorted(set(copy_table) - defined)
         if missing:
@@ -574,7 +574,7 @@ def outputs(only_domains=None):
     sets = {c["name"]: f"ely/{folder.name}" for folder, d in described.items() for c in d[3] if "alias_of" not in c}
     folders = [f for f in all_folders if not only_domains or f.name in only_domains]
     for folder in folders:
-        domain, crate = folder.name, f"ely_{folder.name}"
+        domain, crate = folder.name, f"ely_nsh_{folder.name}"
         hand, copy, sample, found = described[folder]
         digest = fingerprint(folder)
         mains = [c for c in found if "alias_of" not in c]

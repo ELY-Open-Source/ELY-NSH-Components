@@ -1,6 +1,6 @@
 //! 0350 Goniometer: an image named by its label and correlation readout.
 
-use ely_base::goniometer;
+use ely_nsh_base::goniometer;
 use nsh_core::prelude::*;
 
 use crate::start;

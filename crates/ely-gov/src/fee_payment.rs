@@ -1,6 +1,6 @@
 //! 2423 FeePayment: paying a fee: the items and amounts in a ledger, the total, how to pay, and the card form or the payment note with a pay key. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, DataTableVariant, NumberDisplayVariant, PanelVariant, PaymentCardFormEvent, PaymentCardFormVariant, Size, StackVariant, TextVariant, button, data_table, number_display, panel, payment_card_form, segmented_control, stack, text};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, NumberDisplayVariant, PanelVariant, PaymentCardFormEvent, PaymentCardFormVariant, Size, StackVariant, TextVariant, button, data_table, number_display, panel, payment_card_form, segmented_control, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,8 +46,8 @@ pub fn FeePayment(props: FeePaymentProps, cx: Scope<FeePaymentEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let method = signal(0u32);
             let pay = dynamic(move || match method.get() {
                 0 => payment_card_form().title(copy::FP_CARD()).labels(split(copy::FP_CARD_LABELS())).errors(split(copy::FP_CARD_ERRORS())).submit(copy::FP_PAY())

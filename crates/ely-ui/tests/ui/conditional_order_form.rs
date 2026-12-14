@@ -1,6 +1,6 @@
 //! 0391 ConditionalOrderForm: generated from compose; renders and answers its checks.
 
-use ely_finance::{conditional_order_form};
+use ely_nsh_finance::{conditional_order_form};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(conditional_order_form().symbol("AAPL").price(100.0).on_submit(move |e: &ely_finance::ConditionalOrderFormEvent| { let ely_finance::ConditionalOrderFormEvent::Submit(t, c, h, s, q) = e; said.set(format!("arm {t} {c} {h} {s} {q}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(conditional_order_form().symbol("AAPL").price(100.0).on_submit(move |e: &ely_nsh_finance::ConditionalOrderFormEvent| { let ely_nsh_finance::ConditionalOrderFormEvent::Submit(t, c, h, s, q) = e; said.set(format!("arm {t} {c} {h} {s} {q}").into()) })))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_finance::copy::register();
-    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    ely_nsh_finance::copy::register();
+    ely_nsh_base::copy::set("finance", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(conditional_order_form().symbol("AAPL").price(100.0).on_submit(move |e: &ely_finance::ConditionalOrderFormEvent| { let ely_finance::ConditionalOrderFormEvent::Submit(t, c, h, s, q) = e; said.set(format!("arm {t} {c} {h} {s} {q}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(conditional_order_form().symbol("AAPL").price(100.0).on_submit(move |e: &ely_nsh_finance::ConditionalOrderFormEvent| { let ely_nsh_finance::ConditionalOrderFormEvent::Submit(t, c, h, s, q) = e; said.set(format!("arm {t} {c} {h} {s} {q}").into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_finance::copy::register(); ely_nsh_base::copy::set("finance", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(conditional_order_form().symbol("AAPL").price(100.0).on_submit(move |e: &ely_finance::ConditionalOrderFormEvent| { let ely_finance::ConditionalOrderFormEvent::Submit(t, c, h, s, q) = e; said.set(format!("arm {t} {c} {h} {s} {q}").into()) })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(conditional_order_form().symbol("AAPL").price(100.0).on_submit(move |e: &ely_nsh_finance::ConditionalOrderFormEvent| { let ely_nsh_finance::ConditionalOrderFormEvent::Submit(t, c, h, s, q) = e; said.set(format!("arm {t} {c} {h} {s} {q}").into()) })))
 }
 
 #[test]

@@ -1,6 +1,6 @@
-//! 0493 ExportTransactions: exporting transactions: a date range, a file format and whether pending ones count, sent as one request. (compose 49b3b462)
+//! 0493 ExportTransactions: exporting transactions: a date range, a file format and whether pending ones count, sent as one request. (compose 4b766c6f)
 
-use ely_base::{DatePickerVariant, FormVariant, Size, date_picker, form, radio_group, switch};
+use ely_nsh_base::{DatePickerVariant, FormVariant, Size, date_picker, form, radio_group, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn ExportTransactions(props: ExportTransactionsProps, cx: Scope<ExportTransa
             let range = signal(String::new());
             let format = signal(0u32);
             let pending = signal(false);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             form().title(copy::EX_TITLE()).submit(copy::EX_SUBMIT())
                 .invalid(Prop::bind(move || range.with(String::is_empty))).message(Prop::bind(move || SharedString::from(if range.with(String::is_empty) { copy::EX_PICK() } else { SharedString::default() })))
                 .variant(Prop::bind(move || match props.variant.get() { ExportTransactionsVariant::Sheet => FormVariant::Sheet, ExportTransactionsVariant::Bare => FormVariant::Bare }))

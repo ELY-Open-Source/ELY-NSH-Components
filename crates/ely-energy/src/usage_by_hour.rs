@@ -1,6 +1,6 @@
 //! 2376 UsageByHour: electricity by the hour: the range to show, and use each hour split into peak, shoulder and off-peak. (compose df1b3680)
 
-use ely_base::{BarChartVariant, Size, StackVariant, bar_chart, segmented_control, stack};
+use ely_nsh_base::{BarChartVariant, Size, StackVariant, bar_chart, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn UsageByHour(props: UsageByHourProps, cx: Scope<UsageByHourEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::UH_RANGE()).items(split(copy::UH_RANGES())).value(props.range).size(Size::Small).on_change(move |i: &u32| cx.emit(UsageByHourEvent::Range(*i)))

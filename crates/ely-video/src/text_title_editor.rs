@@ -1,6 +1,6 @@
 //! 1417 TextTitleEditor: a title's text and type: the words, the font and size, and the alignment. (compose dd463052)
 
-use ely_base::{NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, TextAreaVariant, dropdown_menu, number_field, segmented_control, stack, text_area};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, TextAreaVariant, dropdown_menu, number_field, segmented_control, stack, text_area};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn TextTitleEditor(props: TextTitleEditorProps, cx: Scope<TextTitleEditorEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     text_area().label(copy::TT_TEXT()).value(props.text).placeholder(copy::TT_PLACEHOLDER()).max(120).variant(TextAreaVariant::Grow).on_change(move |t: &String| cx.emit(TextTitleEditorEvent::Text(t.clone())))

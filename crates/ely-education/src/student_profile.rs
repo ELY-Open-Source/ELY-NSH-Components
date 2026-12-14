@@ -1,6 +1,6 @@
-//! 0997 StudentProfile: one student in full: their card with streak, average and attendance, marks over the term as a sparkline, their record details, their support needs as tags, and a key to message them. (compose 9e9aacf1)
+//! 0997 StudentProfile: one student in full: their card with streak, average and attendance, marks over the term as a sparkline, their record details, their support needs as tags, and a key to message them. (compose 0ca0a536)
 
-use ely_base::{DescriptionListVariant, Size, SparklineVariant, StackVariant, TagVariant, UserCardVariant, description_list, sparkline, stack, tag, user_card};
+use ely_nsh_base::{DescriptionListVariant, Size, SparklineVariant, StackVariant, TagVariant, UserCardVariant, description_list, sparkline, stack, tag, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -57,7 +57,7 @@ pub fn StudentProfile(props: StudentProfileProps, cx: Scope<StudentProfileEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let needs = dynamic(move || stack().variant(StackVariant::Row).children(props.needs.get().into_iter().map(|n| tag().label(n).variant(TagVariant::Rail).size(Size::Small))).into_element());
             stack().variant(StackVariant::Column)
                 .child(

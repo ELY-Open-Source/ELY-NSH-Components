@@ -1,6 +1,6 @@
 //! 1769 UnlockScanner: unlocking by its code: a viewfinder that scans the QR code, the flash, and a field to type the code instead. (compose f117ead0)
 
-use ely_base::{CameraCaptureVariant, DividerVariant, StackVariant, camera_capture, divider, masked_input, stack};
+use ely_nsh_base::{CameraCaptureVariant, DividerVariant, StackVariant, camera_capture, divider, masked_input, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn UnlockScanner(props: UnlockScannerProps, cx: Scope<UnlockScannerEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     camera_capture().label(copy::US_VIEW()).src(props.src).labels(split(copy::US_WORDS())).value(props.flash)

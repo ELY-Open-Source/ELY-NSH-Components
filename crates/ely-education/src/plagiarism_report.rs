@@ -1,6 +1,6 @@
-//! 0985 PlagiarismReport: how much of a piece matches other sources: the overall match on a meter, the sources with their share as bars, and the text with the matched passage marked when a source is chosen. (compose 9e9aacf1)
+//! 0985 PlagiarismReport: how much of a piece matches other sources: the overall match on a meter, the sources with their share as bars, and the text with the matched passage marked when a source is chosen. (compose 0ca0a536)
 
-use ely_base::{BarChartVariant, GaugeChartVariant, HighlightVariant, Size, StackVariant, bar_chart, gauge_chart, highlight, segmented_control, stack};
+use ely_nsh_base::{BarChartVariant, GaugeChartVariant, HighlightVariant, Size, StackVariant, bar_chart, gauge_chart, highlight, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn PlagiarismReport(props: PlagiarismReportProps, cx: Scope<PlagiarismReport
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

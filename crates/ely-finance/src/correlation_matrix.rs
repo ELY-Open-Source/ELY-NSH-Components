@@ -1,6 +1,6 @@
-//! 0432 CorrelationMatrix: pairwise correlations as a shaded matrix with its scale; a press on a cell names the pair. (compose 86876393)
+//! 0432 CorrelationMatrix: pairwise correlations as a shaded matrix with its scale; a press on a cell names the pair. (compose b5d59089)
 
-use ely_base::{HeatmapVariant, PanelVariant, heatmap, panel};
+use ely_nsh_base::{HeatmapVariant, PanelVariant, heatmap, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CorrelationMatrix(props: CorrelationMatrixProps, cx: Scope<CorrelationMat
         untracked(|| {
             panel().title(copy::CM_TITLE()).variant(PanelVariant::Inset)
                 .child(
-                    heatmap().label(copy::CM_TITLE()).rows(props.assets).columns(props.assets).values(props.values).legend(ely_base::copy::parts(copy::CM_LEGEND()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                    heatmap().label(copy::CM_TITLE()).rows(props.assets).columns(props.assets).values(props.values).legend(ely_nsh_base::copy::parts(copy::CM_LEGEND()).into_iter().map(SharedString::from).collect::<Vec<_>>())
                         .variant(Prop::bind(move || match props.variant.get() { CorrelationMatrixVariant::Cells => HeatmapVariant::Cells, CorrelationMatrixVariant::Dots => HeatmapVariant::Dots }))
                         .on_select(move |i: &u32| cx.emit(CorrelationMatrixEvent::Select(*i)))
                 )

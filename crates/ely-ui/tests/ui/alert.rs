@@ -1,6 +1,6 @@
 //! 0081 Alert: screen readers hear an alert; action and dismiss report.
 
-use ely_base::alert;
+use ely_nsh_base::alert;
 use nsh_core::prelude::*;
 
 use crate::start;

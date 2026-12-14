@@ -1,6 +1,6 @@
 //! 0776 AppointmentWindow: booking a delivery appointment: the day on a calendar, from and to times inside the site's hours, a window outside them refused, confirmed with a key. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, CalendarVariant, CalloutVariant, StackVariant, button, calendar, callout, stack, time_picker};
+use ely_nsh_base::{ButtonVariant, CalendarVariant, CalloutVariant, StackVariant, button, calendar, callout, stack, time_picker};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn AppointmentWindow(props: AppointmentWindowProps, cx: Scope<AppointmentWin
             let from = signal(String::new());
             let to = signal(String::new());
             effect(move || { from.set(props.opens.get().to_string()); to.set(props.closes.get().to_string()); });
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let bad = move || from.get() >= to.get();
             let refusal = dynamic(move || if bad() { callout().title(copy::AW_BAD()).body(copy::AW_BAD_BODY()).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
             stack().variant(StackVariant::Column)

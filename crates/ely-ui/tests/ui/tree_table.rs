@@ -1,6 +1,6 @@
 //! 0144 TreeTable: rows nest by depth, a parent folds its children, a press reports the row.
 
-use ely_base::tree_table;
+use ely_nsh_base::tree_table;
 use nsh_core::prelude::*;
 
 use crate::start;

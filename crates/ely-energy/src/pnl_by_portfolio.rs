@@ -1,6 +1,6 @@
 //! 2373 PnlByPortfolio: profit and loss by portfolio: the total, realized and unrealized by portfolio in bars, and each portfolio's figures to open. (compose df1b3680)
 
-use ely_base::{BarChartVariant, NumberDisplayVariant, Size, StackVariant, bar_chart, data_table, number_display, stack};
+use ely_nsh_base::{BarChartVariant, NumberDisplayVariant, Size, StackVariant, bar_chart, data_table, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PnlByPortfolio(props: PnlByPortfolioProps, cx: Scope<PnlByPortfolioEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.portfolios.with(|p| p.iter().enumerate().map(|(i, n)| { let r = props.pnl.with(|v| v.first().and_then(|x| x.get(i)).copied().unwrap_or(0.0)); let u = props.pnl.with(|v| v.get(1).and_then(|x| x.get(i)).copied().unwrap_or(0.0));
               vec![n.clone(), SharedString::from(format!("{r:.0}")), SharedString::from(format!("{u:.0}")), SharedString::from(format!("{:.0}", r + u))] }).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

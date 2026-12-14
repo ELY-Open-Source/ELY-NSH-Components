@@ -1,6 +1,6 @@
-//! 0563 DebtSummaryCard: all debt together: the total with its change and trend, each kind's share as a donut, monthly payments and average rate in a strip. (compose 49b3b462)
+//! 0563 DebtSummaryCard: all debt together: the total with its change and trend, each kind's share as a donut, monthly payments and average rate in a strip. (compose 4b766c6f)
 
-use ely_base::{PieChartVariant, StackVariant, StatCardVariant, kpi_strip, pie_chart, stack, stat_card};
+use ely_nsh_base::{PieChartVariant, StackVariant, StatCardVariant, kpi_strip, pie_chart, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn DebtSummaryCard(props: DebtSummaryCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::DS_TOTAL()).value(props.total).delta(props.change).up(copy::DS_UP()).down(copy::DS_DOWN()).period(copy::DS_PERIOD()).trend(props.trend)

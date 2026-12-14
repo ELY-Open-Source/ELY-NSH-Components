@@ -1,6 +1,6 @@
 //! 0796 RouteProgressBar: how far through the route: one lamp per stop lit as each is done, stops done and left, and the time back at the depot. (compose ad5a89da)
 
-use ely_base::{KpiStripVariant, LedBarVariant, StackVariant, kpi_strip, led_bar, stack};
+use ely_nsh_base::{KpiStripVariant, LedBarVariant, StackVariant, kpi_strip, led_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn RouteProgressBar(props: RouteProgressBarProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_bar().label(copy::RB_LABEL()).segments(Prop::bind(move || props.total.get().clamp(1, 40)))

@@ -1,6 +1,6 @@
 //! 0282 UserCard: figures read with their names and show whole on a phone; the keys report.
 
-use ely_base::user_card;
+use ely_nsh_base::user_card;
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 1947 SensitiveMediaBlur: a picture that may upset, laid under a hatched veil with why it is hidden and a view key; a switch shows such pictures always. (compose 514165b9)
 
-use ely_base::{AspectRatioVariant, IconGlyph, IconVariant, ImageVariant, OverlayVariant, Size, StackVariant, SwitchVariant, aspect_ratio, icon, image, overlay, stack, switch};
+use ely_nsh_base::{AspectRatioVariant, IconGlyph, IconVariant, ImageVariant, OverlayVariant, Size, StackVariant, SwitchVariant, aspect_ratio, icon, image, overlay, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;

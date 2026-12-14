@@ -1,6 +1,6 @@
-//! 0698 StorefrontThemeEditor: dressing the storefront: the accent colour, the type and the layout picked on one side, a sample card taking them on the other, published with a key. (compose 797630f8)
+//! 0698 StorefrontThemeEditor: dressing the storefront: the accent colour, the type and the layout picked on one side, a sample card taking them on the other, published with a key. (compose bb3b4726)
 
-use ely_base::{ButtonVariant, CardVariant, ColorPickerVariant, StackVariant, button, card, color_picker, dropdown_menu, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CardVariant, ColorPickerVariant, StackVariant, button, card, color_picker, dropdown_menu, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn StorefrontThemeEditor(props: StorefrontThemeEditorProps, cx: Scope<Storef
             effect(move || color.set(props.color.get().to_string()));
             let font = signal(0u32);
             let layout = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let nth = move |v: Vec<SharedString>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
             stack().variant(StackVariant::Fold)
                 .child(

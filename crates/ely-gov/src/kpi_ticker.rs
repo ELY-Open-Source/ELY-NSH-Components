@@ -1,6 +1,6 @@
 //! 2434 KpiTicker: a scrolling ticker of city readings on a dot matrix: one reading at a time with its change, and lamps for which reading is up. (compose 13cd6e1b)
 
-use ely_base::{DotMatrixDisplayVariant, Size, StackVariant, dot_matrix_display, page_indicator_leds, stack};
+use ely_nsh_base::{DotMatrixDisplayVariant, Size, StackVariant, dot_matrix_display, page_indicator_leds, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn KpiTicker(props: KpiTickerProps, cx: Scope<KpiTickerEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     dot_matrix_display().label(copy::KT_TICKER()).messages(props.lines).value(props.value).size(Size::Small)

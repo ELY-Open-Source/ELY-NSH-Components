@@ -1,6 +1,6 @@
 //! 0492 SubAccountList: generated from compose; renders and answers its checks.
 
-use ely_banking::{sub_account_list};
+use ely_nsh_banking::{sub_account_list};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_banking::copy::register();
-    ely_base::copy::set("banking", copy_overrides()).unwrap();
+    ely_nsh_banking::copy::register();
+    ely_nsh_base::copy::set("banking", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(sub_account_list().rows(vec![vec!["MAIN".into(), "$9".into()]]).depths(vec![0]).on_add(move || said.set("add".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_banking::copy::register(); ely_base::copy::set("banking", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_banking::copy::register(); ely_nsh_base::copy::set("banking", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(sub_account_list().rows(vec![vec!["MAIN".into(), "$9".into()]]).depths(vec![0]).on_add(move || said.set("add".into()))))
 }

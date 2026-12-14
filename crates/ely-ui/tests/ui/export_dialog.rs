@@ -1,6 +1,6 @@
 //! 1380 ExportDialog: generated from compose; renders and answers its checks.
 
-use ely_audio::{export_dialog};
+use ely_nsh_audio::{export_dialog};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(export_dialog().open(true).name("night-drive").formats(vec!["WAV".into(), "FLAC".into()]).depths(vec!["16 bit".into(), "24 bit".into()]).on_export(move |e: &ely_audio::ExportDialogEvent| { if let ely_audio::ExportDialogEvent::Export(n, f, d) = e { said.set(format!("export {n} {f} {d}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(export_dialog().open(true).name("night-drive").formats(vec!["WAV".into(), "FLAC".into()]).depths(vec!["16 bit".into(), "24 bit".into()]).on_export(move |e: &ely_nsh_audio::ExportDialogEvent| { if let ely_nsh_audio::ExportDialogEvent::Export(n, f, d) = e { said.set(format!("export {n} {f} {d}").into()) } })))
 }
 
 #[test]
@@ -27,17 +27,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(export_dialog().open(true).name("night-drive").formats(vec!["WAV".into(), "FLAC".into()]).depths(vec!["16 bit".into(), "24 bit".into()]).on_export(move |e: &ely_audio::ExportDialogEvent| { if let ely_audio::ExportDialogEvent::Export(n, f, d) = e { said.set(format!("export {n} {f} {d}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(export_dialog().open(true).name("night-drive").formats(vec!["WAV".into(), "FLAC".into()]).depths(vec!["16 bit".into(), "24 bit".into()]).on_export(move |e: &ely_nsh_audio::ExportDialogEvent| { if let ely_nsh_audio::ExportDialogEvent::Export(n, f, d) = e { said.set(format!("export {n} {f} {d}").into()) } })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(export_dialog().open(true).name("night-drive").formats(vec!["WAV".into(), "FLAC".into()]).depths(vec!["16 bit".into(), "24 bit".into()]).on_export(move |e: &ely_audio::ExportDialogEvent| { if let ely_audio::ExportDialogEvent::Export(n, f, d) = e { said.set(format!("export {n} {f} {d}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(export_dialog().open(true).name("night-drive").formats(vec!["WAV".into(), "FLAC".into()]).depths(vec!["16 bit".into(), "24 bit".into()]).on_export(move |e: &ely_nsh_audio::ExportDialogEvent| { if let ely_nsh_audio::ExportDialogEvent::Export(n, f, d) = e { said.set(format!("export {n} {f} {d}").into()) } })))
 }
 
 #[test]

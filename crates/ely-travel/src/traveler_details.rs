@@ -1,6 +1,6 @@
 //! 1803 TravelerDetails: a traveller's details as on the passport: names, date of birth and passport number, a summary of what to fix, and a key to save. (compose f117ead0)
 
-use ely_base::{DatePickerVariant, FormVariant, SpacerVariant, StackVariant, ValidationSummaryVariant, date_picker, form, masked_input, spacer, stack, text_field, validation_summary};
+use ely_nsh_base::{DatePickerVariant, FormVariant, SpacerVariant, StackVariant, ValidationSummaryVariant, date_picker, form, masked_input, spacer, stack, text_field, validation_summary};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TravelerDetails(props: TravelerDetailsProps, cx: Scope<TravelerDetailsEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let field = move |i: usize| props.value.with(|v| v.get(i).cloned().unwrap_or_default());
             let typed = signal(props.value.get_untracked().iter().map(|s| s.to_string()).chain(std::iter::repeat(String::new())).take(3).collect::<Vec<String>>());
             effect(move || typed.set(props.value.get().iter().map(|s| s.to_string()).chain(std::iter::repeat(String::new())).take(3).collect::<Vec<String>>()));

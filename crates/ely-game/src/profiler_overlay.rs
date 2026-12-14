@@ -1,6 +1,6 @@
 //! 2180 ProfilerOverlay: where the frame goes: the main numbers in a strip, each system's share of the frame as tiles, and a key to hold the capture still. (compose d6285785)
 
-use ely_base::{KpiStripVariant, Size, StackVariant, TreemapVariant, kpi_strip, stack, toggle_button, treemap};
+use ely_nsh_base::{KpiStripVariant, Size, StackVariant, TreemapVariant, kpi_strip, stack, toggle_button, treemap};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ProfilerOverlay(props: ProfilerOverlayProps, cx: Scope<ProfilerOverlayEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::PO_TITLE()).items(split(copy::PO_TERMS())).values(props.readings).variant(KpiStripVariant::Ink)

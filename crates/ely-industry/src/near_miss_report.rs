@@ -1,6 +1,6 @@
 //! 2272 NearMissReport: reporting a near miss fast: what kind, what happened, where, whether to stay anonymous, and a key to send it. (compose 0b56c0d9)
 
-use ely_base::{FormVariant, SwitchVariant, form, segmented_control, switch, text_area, text_field};
+use ely_nsh_base::{FormVariant, SwitchVariant, form, segmented_control, switch, text_area, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn NearMissReport(props: NearMissReportProps, cx: Scope<NearMissReportEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kind = signal(0u32);
             let text = signal(String::new());
             let place = signal(String::new());

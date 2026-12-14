@@ -1,6 +1,6 @@
-//! 0525 MinimumPaymentCard: paying a card bill: the minimum, the full statement or another amount as cards, a countdown to the due date, then pay. (compose 49b3b462)
+//! 0525 MinimumPaymentCard: paying a card bill: the minimum, the full statement or another amount as cards, a countdown to the due date, then pay. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, CountdownVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, StackVariant, button, countdown, number_field, radio_group, stack};
+use ely_nsh_base::{ButtonVariant, CountdownVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, StackVariant, button, countdown, number_field, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn MinimumPaymentCard(props: MinimumPaymentCardProps, cx: Scope<MinimumPayme
         untracked(|| {
             let choice = signal(0u32);
             let other = signal(0.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let amount = move || match choice.get() { 0 => props.minimum.get(), 1 => props.statement.get(), _ => other.get() };
             stack().variant(StackVariant::Column)
                 .child(

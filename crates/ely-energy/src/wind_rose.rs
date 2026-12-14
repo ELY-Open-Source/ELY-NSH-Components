@@ -1,6 +1,6 @@
 //! 2326 WindRose: a wind rose: how often the wind blows from each direction in each speed band, and the prevailing direction. (compose df1b3680)
 
-use ely_base::{MonoReadoutVariant, RadarChartVariant, StackVariant, mono_readout, radar_chart, stack};
+use ely_nsh_base::{MonoReadoutVariant, RadarChartVariant, StackVariant, mono_readout, radar_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn WindRose(props: WindRoseProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radar_chart().label(copy::WR_TITLE()).axes(split(copy::WR_DIRECTIONS())).series(props.bands).values(props.values)

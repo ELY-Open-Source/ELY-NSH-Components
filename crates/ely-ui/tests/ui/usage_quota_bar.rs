@@ -1,6 +1,6 @@
 //! 1069 UsageQuotaBar: generated from compose; renders and answers its checks.
 
-use ely_saas::{usage_quota_bar};
+use ely_nsh_saas::{usage_quota_bar};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(usage_quota_bar().resources(vec!["Seats".into()]).used(vec![9.0]).limits(vec![10.0]).units(vec!["seats".into()]).on_upgrade(move || said.set("upgrade".into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(usage_quota_bar().resources(vec!["Seats".into()]).used(vec![9.0]).limits(vec![10.0]).units(vec!["seats".into()]).on_upgrade(move || said.set("upgrade".into()))))
 }

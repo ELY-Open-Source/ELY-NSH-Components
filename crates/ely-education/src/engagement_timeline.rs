@@ -1,6 +1,6 @@
-//! 1041 EngagementTimeline: how active learners were over a term: daily active learners as a line, the term's milestones on a rail with their dates, and the milestone chosen marked on both. (compose 9e9aacf1)
+//! 1041 EngagementTimeline: how active learners were over a term: daily active learners as a line, the term's milestones on a rail with their dates, and the milestone chosen marked on both. (compose 0ca0a536)
 
-use ely_base::{LineChartVariant, StackVariant, TimelineVariant, line_chart, stack, timeline};
+use ely_nsh_base::{LineChartVariant, StackVariant, TimelineVariant, line_chart, stack, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn EngagementTimeline(props: EngagementTimelineProps, cx: Scope<EngagementTi
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

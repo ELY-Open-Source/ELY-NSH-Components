@@ -1,6 +1,6 @@
-//! 0447 AuditTrailTable: every change to the account: who did what and when, filtered by kind, earlier entries loaded on demand. (compose 86876393)
+//! 0447 AuditTrailTable: every change to the account: who did what and when, filtered by kind, earlier entries loaded on demand. (compose b5d59089)
 
-use ely_base::{ActivityLogVariant, activity_log};
+use ely_nsh_base::{ActivityLogVariant, activity_log};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn AuditTrailTable(props: AuditTrailTableProps, cx: Scope<AuditTrailTableEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            activity_log().label(copy::AU_TITLE()).actors(props.actors).actions(props.actions).kinds(props.kinds).times(props.times).labels(ely_base::copy::parts(copy::AU_LABELS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+            activity_log().label(copy::AU_TITLE()).actors(props.actors).actions(props.actions).kinds(props.kinds).times(props.times).labels(ely_nsh_base::copy::parts(copy::AU_LABELS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { AuditTrailTableVariant::Ledger => ActivityLogVariant::Ledger, AuditTrailTableVariant::Lines => ActivityLogVariant::Lines }))
                 .on_earlier(move || cx.emit(AuditTrailTableEvent::Earlier))
         })

@@ -1,6 +1,6 @@
 //! 0139 SurveyQuestion: a single answer replaces, several answers add up, a scale step reports and steps by arrow; screen readers hear the checks; the chosen step keeps its accent under the pointer.
 
-use ely_base::{SurveyQuestionVariant, survey_question};
+use ely_nsh_base::{SurveyQuestionVariant, survey_question};
 use nsh_core::{platform::Os, prelude::*};
 
 use crate::{start, start_desktop};

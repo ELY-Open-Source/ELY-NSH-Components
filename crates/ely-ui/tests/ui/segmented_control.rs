@@ -1,6 +1,6 @@
 //! 0033 SegmentedControl: a press chooses a segment and reports its index; segments too many to fit scroll whole; the chosen label stays readable under the pointer.
 
-use ely_base::segmented_control;
+use ely_nsh_base::segmented_control;
 use nsh_core::prelude::*;
 
 use crate::{start, start_desktop};

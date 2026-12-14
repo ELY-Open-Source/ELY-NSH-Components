@@ -1,6 +1,6 @@
-//! 1193 RunnerStatus: the machines that run jobs: counts of idle, busy and offline runners, a filter by state, and each runner with its lamp, labels and load trace. (compose e899d93e)
+//! 1193 RunnerStatus: the machines that run jobs: counts of idle, busy and offline runners, a filter by state, and each runner with its lamp, labels and load trace. (compose 849b3d11)
 
-use ely_base::{KpiStripVariant, Size, StackVariant, StatusDotVariant, TextVariant, kpi_strip, segmented_control, sparkline, stack, status_dot, text};
+use ely_nsh_base::{KpiStripVariant, Size, StackVariant, StatusDotVariant, TextVariant, kpi_strip, segmented_control, sparkline, stack, status_dot, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,11 +42,11 @@ pub fn RunnerStatus(props: RunnerStatusProps) -> impl IntoElement {
         copy::track();
         untracked(|| {
             let show = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tally = move |k: u32| props.states.with(|s| s.iter().filter(|x| (**x).min(2) == k).count());
             let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().filter(move |(i, _)| show.get() == 0 || props.states.with(|s| s.get(*i).copied().unwrap_or(0).min(2) + 1 == show.get())).map(move |(i, n)| { let s = props.states.with(|x| x.get(i).copied().unwrap_or(0).min(2));
                 stack().variant(StackVariant::Row)
-                    .child(status_dot().label(SharedString::from(ely_base::copy::parts(copy::RS_STATES()).into_iter().nth(s as usize).unwrap_or_default())).size(Size::Small)
+                    .child(status_dot().label(SharedString::from(ely_nsh_base::copy::parts(copy::RS_STATES()).into_iter().nth(s as usize).unwrap_or_default())).size(Size::Small)
                         .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
                     .child(text().text(n))
                     .child(text().variant(TextVariant::Muted).text(props.labels.with(|l| l.get(i).cloned().unwrap_or_default())))

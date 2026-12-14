@@ -1,6 +1,6 @@
 //! 0040 IconPicker: the filter narrows the tiles, the empty line shows when none match, a press chooses a glyph.
 
-use ely_base::{GLYPHS, icon_picker};
+use ely_nsh_base::{GLYPHS, icon_picker};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 2441 CctvWall: the camera wall: the layout of 4, 9 or 16 tiles, and the camera feeds in a grid with one pinned large. (compose 13cd6e1b)
 
-use ely_base::{Size, StackVariant, VideoGridEvent, VideoGridVariant, segmented_control, stack, video_grid};
+use ely_nsh_base::{Size, StackVariant, VideoGridEvent, VideoGridVariant, segmented_control, stack, video_grid};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CctvWall(props: CctvWallProps, cx: Scope<CctvWallEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let layout = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

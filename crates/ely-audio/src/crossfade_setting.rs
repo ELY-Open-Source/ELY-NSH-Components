@@ -1,6 +1,6 @@
-//! 1376 CrossfadeSetting: blending one track into the next: a switch to turn it on, the blend length in seconds, and the blend curve. (compose b2360637)
+//! 1376 CrossfadeSetting: blending one track into the next: a switch to turn it on, the blend length in seconds, and the blend curve. (compose 39f40aa2)
 
-use ely_base::{NumberRange, Size, SliderVariant, StackVariant, segmented_control, slider, stack, switch};
+use ely_nsh_base::{NumberRange, Size, SliderVariant, StackVariant, segmented_control, slider, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn CrossfadeSetting(props: CrossfadeSettingProps, cx: Scope<CrossfadeSetting
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let on = signal(props.checked.get_untracked());
             effect(move || on.set(props.checked.get()));
             stack().variant(StackVariant::Column)

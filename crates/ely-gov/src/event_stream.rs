@@ -1,6 +1,6 @@
 //! 2436 EventStream: the live stream of city events: a lamp while the feed is live, and each event with its source, kind and time, filtered by kind. (compose 13cd6e1b)
 
-use ely_base::{ActivityLogVariant, LedIndicatorVariant, Size, StackVariant, activity_log, led_indicator, stack};
+use ely_nsh_base::{ActivityLogVariant, LedIndicatorVariant, Size, StackVariant, activity_log, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn EventStream(props: EventStreamProps, cx: Scope<EventStreamEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     led_indicator().label(copy::ES_FEED()).lit(props.live).on(copy::ES_LIVE()).off(copy::ES_HELD()).variant(LedIndicatorVariant::Accent).size(Size::Small)

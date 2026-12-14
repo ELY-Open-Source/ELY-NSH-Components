@@ -1,6 +1,6 @@
-//! 1008 EnrollmentForm: enrolling a new student in four steps: the student's details, the guardian's, the programme and start date, then a review with a consent tick before it is sent. (compose 9e9aacf1)
+//! 1008 EnrollmentForm: enrolling a new student in four steps: the student's details, the guardian's, the programme and start date, then a review with a consent tick before it is sent. (compose 0ca0a536)
 
-use ely_base::{DescriptionListVariant, FormWizardVariant, RadioGroupVariant, StackVariant, checkbox, date_picker, description_list, form_wizard, masked_input, radio_group, stack, text_field};
+use ely_nsh_base::{DescriptionListVariant, FormWizardVariant, RadioGroupVariant, StackVariant, checkbox, date_picker, description_list, form_wizard, masked_input, radio_group, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn EnrollmentForm(props: EnrollmentFormProps, cx: Scope<EnrollmentFormEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let step = signal(0u32);
             let student = signal(String::new());
             let born = signal(String::new());

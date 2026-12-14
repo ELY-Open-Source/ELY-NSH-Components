@@ -1,6 +1,6 @@
 //! 2302 LoadForecast: the load forecast: the peak in a window, and the forecast against the actual load hour by hour. (compose df1b3680)
 
-use ely_base::{LineChartVariant, MonoReadoutVariant, StackVariant, line_chart, mono_readout, stack};
+use ely_nsh_base::{LineChartVariant, MonoReadoutVariant, StackVariant, line_chart, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn LoadForecast(props: LoadForecastProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     mono_readout().label(copy::LF_PEAK()).value(props.peak).unit(copy::LF_MW()).places(6).variant(MonoReadoutVariant::Frame)

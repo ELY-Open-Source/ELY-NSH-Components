@@ -1,6 +1,6 @@
 //! 2496 CrowdDensity: crowd density at an event: the densest point on a dial, each area's density in bars, and a warning when an area passes the limit. (compose 13cd6e1b)
 
-use ely_base::{AlertVariant, GaugeChartVariant, StackVariant, alert, bar_chart, gauge_chart, stack};
+use ely_nsh_base::{AlertVariant, GaugeChartVariant, StackVariant, alert, bar_chart, gauge_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn CrowdDensity(props: CrowdDensityProps, cx: Scope<CrowdDensityEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let top = move || props.density.with(|d| d.iter().cloned().fold(0.0, f64::max));
             let over = move || props.density.with(|d| d.iter().filter(|x| **x > props.limit.get()).count());
             stack().variant(StackVariant::Column)

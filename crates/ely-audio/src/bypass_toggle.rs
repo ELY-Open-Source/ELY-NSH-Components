@@ -1,6 +1,6 @@
-//! 1366 BypassToggle: turning an effect off without removing it: a rocker with the effect's name, and a lamp lit while the effect is in. (compose b2360637)
+//! 1366 BypassToggle: turning an effect off without removing it: a rocker with the effect's name, and a lamp lit while the effect is in. (compose 39f40aa2)
 
-use ely_base::{LedIndicatorVariant, RockerSwitchVariant, Size, StackVariant, led_indicator, rocker_switch, stack};
+use ely_nsh_base::{LedIndicatorVariant, RockerSwitchVariant, Size, StackVariant, led_indicator, rocker_switch, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

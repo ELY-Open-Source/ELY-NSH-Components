@@ -2,7 +2,7 @@
 
 use std::time::{Duration, SystemTime};
 
-use ely_base::{HoldButtonVariant, hold_button, tokens::motion};
+use ely_nsh_base::{HoldButtonVariant, hold_button, tokens::motion};
 use nsh_core::{platform::Os, prelude::*, time::Clock};
 use nsh_testing::DragOptions;
 

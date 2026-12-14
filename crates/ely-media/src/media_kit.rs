@@ -1,6 +1,6 @@
 //! 2032 MediaKit: a creator's press kit: the audience numbers in a strip, the rates by format, the logo files to download, and a code linking to it. (compose 91068e5b)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, KpiStripVariant, QrCodeVariant, Size, StackVariant, button, description_list, kpi_strip, qr_code, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, KpiStripVariant, QrCodeVariant, Size, StackVariant, button, description_list, kpi_strip, qr_code, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn MediaKit(props: MediaKitProps, cx: Scope<MediaKitEvent>) -> impl IntoElem
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::MK_AUDIENCE()).items(split(copy::MK_FIGURES())).values(props.figures)

@@ -1,6 +1,6 @@
 //! 0085 LedIndicator: screen readers hear the legend and the lit state.
 
-use ely_base::led_indicator;
+use ely_nsh_base::led_indicator;
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let lit = signal(false);
-    view().child(led_indicator().label("clip").lit(lit).on("on").off("off")).child(ely_base::button().label("toggle").on_press(move || lit.update(|l| *l = !*l)))
+    view().child(led_indicator().label("clip").lit(lit).on("on").off("off")).child(ely_nsh_base::button().label("toggle").on_press(move || lit.update(|l| *l = !*l)))
 }
 
 #[test]

@@ -1,6 +1,6 @@
-//! 0369 KlinePanel: candles over volume bars, the interval on a segmented switch and the legend toggling series. (compose 86876393)
+//! 0369 KlinePanel: candles over volume bars, the interval on a segmented switch and the legend toggling series. (compose b5d59089)
 
-use ely_base::{BarChartVariant, CandlestickChartVariant, PanelVariant, SegmentedControlVariant, Size, bar_chart, candlestick_chart, panel, segmented_control};
+use ely_nsh_base::{BarChartVariant, CandlestickChartVariant, PanelVariant, SegmentedControlVariant, Size, bar_chart, candlestick_chart, panel, segmented_control};
 use nsh_core::prelude::*;
 
 use crate::copy;

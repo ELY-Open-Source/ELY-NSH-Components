@@ -1,6 +1,6 @@
 //! 1496 GuestInvite: inviting a guest onto the stream: the invite form with their role, and the join link as a code to scan or copy. (compose dd463052)
 
-use ely_base::{CopyButtonVariant, InviteDialogEvent, InviteDialogVariant, Size, StackVariant, copy_button, invite_dialog, qr_code, stack};
+use ely_nsh_base::{CopyButtonVariant, InviteDialogEvent, InviteDialogVariant, Size, StackVariant, copy_button, invite_dialog, qr_code, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,7 +42,7 @@ pub fn GuestInvite(props: GuestInviteProps, cx: Scope<GuestInviteEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     invite_dialog().title(copy::GI_TITLE()).body(copy::GI_BODY()).open(true).labels(split(copy::GI_WORDS()))

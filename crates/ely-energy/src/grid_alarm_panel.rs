@@ -1,6 +1,6 @@
 //! 2317 GridAlarmPanel: the grid annunciator: a lamp for each alarm, lit while it is active, and keys to acknowledge and silence. (compose df1b3680)
 
-use ely_base::{ButtonGroupVariant, HeadingVariant, LedIndicatorVariant, StackVariant, button_group, heading, led_indicator, stack};
+use ely_nsh_base::{ButtonGroupVariant, HeadingVariant, LedIndicatorVariant, StackVariant, button_group, heading, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn GridAlarmPanel(props: GridAlarmPanelProps, cx: Scope<GridAlarmPanelEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let lamps = dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.alarms.get().into_iter().enumerate().map(move |(i, a)|
               led_indicator().label(a).lit(props.active.with(|v| v.contains(&(i as u32)))).on(copy::GA_ACTIVE()).off(copy::GA_CLEAR())
                 .variant(match props.variant.get() { GridAlarmPanelVariant::Accent => LedIndicatorVariant::Accent, GridAlarmPanelVariant::Signal => LedIndicatorVariant::Signal }).into_element()).collect::<Vec<_>>()));

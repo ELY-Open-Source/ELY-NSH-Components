@@ -1,6 +1,6 @@
 //! 0693 ShippingLabelPrint: generated from compose; renders and answers its checks.
 
-use ely_commerce::{ShippingLabelPrintEvent, shipping_label_print};
+use ely_nsh_commerce::{ShippingLabelPrintEvent, shipping_label_print};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(shipping_label_print().services(vec!["GROUND".into(), "AIR".into()]).tracking("PN0042").on_print(move |e: &ShippingLabelPrintEvent| { let ShippingLabelPrintEvent::Print(s, w) = e; said.set(format!("label {s} {w}").into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(shipping_label_print().services(vec!["GROUND".into(), "AIR".into()]).tracking("PN0042").on_print(move |e: &ShippingLabelPrintEvent| { let ShippingLabelPrintEvent::Print(s, w) = e; said.set(format!("label {s} {w}").into()) })))
 }

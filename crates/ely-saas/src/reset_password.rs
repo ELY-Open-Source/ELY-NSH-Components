@@ -1,6 +1,6 @@
-//! 1050 ResetPassword: choosing a new password: typed twice, each rule on a list that reads met or missing as it is typed, and a save key that waits for every rule. (compose 293114a8)
+//! 1050 ResetPassword: choosing a new password: typed twice, each rule on a list that reads met or missing as it is typed, and a save key that waits for every rule. (compose 3f0af7ff)
 
-use ely_base::{ButtonVariant, HeadingVariant, ListVariant, PasswordFieldVariant, Size, StackVariant, button, heading, list, password_field, stack};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, ListVariant, PasswordFieldVariant, Size, StackVariant, button, heading, list, password_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn ResetPassword(props: ResetPasswordProps, cx: Scope<ResetPasswordEvent>) -
             let pass = signal(String::new());
             let again = signal(String::new());
             let met = move || { let p = pass.get(); vec![p.chars().count() as u32 >= props.min.get(), p.chars().any(|c| c.is_ascii_digit()), p.chars().any(|c| c.is_uppercase()), !p.is_empty() && p == again.get()] };
-            let rules = move || ely_base::copy::parts(copy::RP_RULE_NAMES()).into_iter().map(|r| SharedString::from(r.replace("{n}", &props.min.get().to_string()))).collect::<Vec<_>>();
+            let rules = move || ely_nsh_base::copy::parts(copy::RP_RULE_NAMES()).into_iter().map(|r| SharedString::from(r.replace("{n}", &props.min.get().to_string()))).collect::<Vec<_>>();
             let states = move || met().into_iter().map(|m| SharedString::from(if m { copy::RP_MET() } else { copy::RP_MISSING() })).collect::<Vec<_>>();
             let differ = move || !again.get().is_empty() && again.get() != pass.get();
             stack().variant(StackVariant::Column)

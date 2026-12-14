@@ -1,6 +1,6 @@
-//! 1657 PodcastPlayer: an episode on a deck with its waveform and transport, and the speed to play it at. (compose 4ee7e6ac)
+//! 1657 PodcastPlayer: an episode on a deck with its waveform and transport, and the speed to play it at. (compose eaaaed5c)
 
-use ely_base::{AudioPlayerVariant, Size, StackVariant, audio_player, playback_speed, stack};
+use ely_nsh_base::{AudioPlayerVariant, Size, StackVariant, audio_player, playback_speed, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn PodcastPlayer(props: PodcastPlayerProps, cx: Scope<PodcastPlayerEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     audio_player().src(props.src).title(props.title).source(props.show).peaks(props.peaks).labels(split(copy::PD_WORDS()))

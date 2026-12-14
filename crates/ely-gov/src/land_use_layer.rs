@@ -1,6 +1,6 @@
 //! 2446 LandUseLayer: the land use layer: the uses to show as chips, the shown uses as tiles sized by area, and the shown total. (compose 13cd6e1b)
 
-use ely_base::{ChipSelectVariant, Size, StackVariant, TreemapVariant, chip_select, number_display, stack, treemap};
+use ely_nsh_base::{ChipSelectVariant, Size, StackVariant, TreemapVariant, chip_select, number_display, stack, treemap};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 2474 IncidentDetection: reviewing what the road cameras detected: one detection at a time with its still and details, confirmed or dismissed, then the next. (compose 13cd6e1b)
 
-use ely_base::{DescriptionListVariant, ImageVariant, PanelVariant, button_group, description_list, image, panel};
+use ely_nsh_base::{DescriptionListVariant, ImageVariant, PanelVariant, button_group, description_list, image, panel};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn IncidentDetection(props: IncidentDetectionProps, cx: Scope<IncidentDetect
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0usize);
             let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             let total = move || props.kinds.with(|k| k.len());

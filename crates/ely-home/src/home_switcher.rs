@@ -1,6 +1,6 @@
 //! 1538 HomeSwitcher: the homes on one account, each with its address, to switch between, and a key to add a home. (compose 7fde77d6)
 
-use ely_base::{AppSwitcherVariant, ButtonVariant, Size, StackVariant, app_switcher, button, stack};
+use ely_nsh_base::{AppSwitcherVariant, ButtonVariant, Size, StackVariant, app_switcher, button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

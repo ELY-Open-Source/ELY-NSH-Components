@@ -1,6 +1,6 @@
 //! 2063 TopContentTable: the most-read stories over a span: rank, title, readers, time read and share of traffic, with a span switch and a sort. (compose 91068e5b)
 
-use ely_base::{DataTableVariant, SegmentedControlVariant, Size, SortMenuEvent, StackVariant, data_table, segmented_control, sort_menu, stack};
+use ely_nsh_base::{DataTableVariant, SegmentedControlVariant, Size, SortMenuEvent, StackVariant, data_table, segmented_control, sort_menu, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TopContentTable(props: TopContentTableProps, cx: Scope<TopContentTableEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let span = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
-//! 1043 StudyPlanCalendar: a learner's study plan for the week: hours planned against the goal on a lamp bar, the study blocks on the week, and keys to add a block or let the plan fill the week. (compose 9e9aacf1)
+//! 1043 StudyPlanCalendar: a learner's study plan for the week: hours planned against the goal on a lamp bar, the study blocks on the week, and keys to add a block or let the plan fill the week. (compose 0ca0a536)
 
-use ely_base::{LedBarVariant, Size, StackVariant, WeekViewVariant, button_group, led_bar, stack, week_view};
+use ely_nsh_base::{LedBarVariant, Size, StackVariant, WeekViewVariant, button_group, led_bar, stack, week_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn StudyPlanCalendar(props: StudyPlanCalendarProps, cx: Scope<StudyPlanCalen
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mins = |t: &str| t.split_once(':').and_then(|(h, m)| Some(h.parse::<f64>().ok()? * 60.0 + m.parse::<f64>().ok()?)).unwrap_or(0.0);
             let hours = move || props.blocks.with(|b| b.iter().map(|r| (mins(r.get(2).map(|x| x.as_ref()).unwrap_or("")) - mins(r.get(1).map(|x| x.as_ref()).unwrap_or(""))).max(0.0)).sum::<f64>() / 60.0);
             stack().variant(StackVariant::Column)

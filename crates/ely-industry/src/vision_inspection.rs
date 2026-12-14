@@ -1,6 +1,6 @@
 //! 2251 VisionInspection: a vision check: the golden image against the captured one to wipe between, the match score against the threshold, and a pass or fail lamp. (compose 0b56c0d9)
 
-use ely_base::{CaptionVariant, ImageCompareVariant, LedIndicatorVariant, StackVariant, caption, image_compare, led_indicator, mono_readout, stack};
+use ely_nsh_base::{CaptionVariant, ImageCompareVariant, LedIndicatorVariant, StackVariant, caption, image_compare, led_indicator, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn VisionInspection(props: VisionInspectionProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     image_compare().before(props.golden).after(props.captured).labels(split(copy::VI_SIDES())).value(0.5).ratio(1.5)

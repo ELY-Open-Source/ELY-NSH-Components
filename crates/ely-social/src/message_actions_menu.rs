@@ -1,6 +1,6 @@
 //! 1856 MessageActionsMenu: what can be done to a held message: a row of quick reactions over reply, forward, copy, pin and edit keys, and delete set apart in red. (compose 514165b9)
 
-use ely_base::{ActionSheetVariant, SegmentedControlVariant, Size, StackVariant, action_sheet, segmented_control, spacer, stack};
+use ely_nsh_base::{ActionSheetVariant, SegmentedControlVariant, Size, StackVariant, action_sheet, segmented_control, spacer, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn MessageActionsMenu(props: MessageActionsMenuProps, cx: Scope<MessageActio
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = dynamic(move || if props.open.get() { segmented_control().label(copy::MA_QUICK()).items(split(copy::MA_EMOJI())).value(u32::MAX).variant(SegmentedControlVariant::Outline).size(Size::Small)
               .on_change(move |i: &u32| cx.emit(MessageActionsMenuEvent::React(*i))).into_element() } else { spacer().into_element() });
             stack().variant(StackVariant::Column)

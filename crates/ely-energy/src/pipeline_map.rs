@@ -1,6 +1,6 @@
 //! 2399 PipelineMap: a pipeline end to end: each segment laid out at its length, and each station with its pressure. (compose df1b3680)
 
-use ely_base::{DescriptionListVariant, ModuleRackVariant, StackVariant, description_list, module_rack, stack};
+use ely_nsh_base::{DescriptionListVariant, ModuleRackVariant, StackVariant, description_list, module_rack, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn PipelineMap(props: PipelineMapProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     module_rack().label(copy::PM_TITLE()).modules(props.segments).values(props.lengths).total(Prop::bind(move || props.lengths.with(|l| l.iter().sum::<u32>()))).labels(split(copy::PM_WORDS()))

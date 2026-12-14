@@ -1,6 +1,6 @@
 //! 0095 Barcode: the value shows under the bars; screen readers hear the label.
 
-use ely_base::barcode;
+use ely_nsh_base::barcode;
 use nsh_core::prelude::*;
 
 use crate::start;

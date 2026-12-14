@@ -1,6 +1,6 @@
-//! 1318 PresetBrowser: the sounds saved for an instrument: a search, chips to filter by category, the presets with their categories, and a key to load the one chosen. (compose b2360637)
+//! 1318 PresetBrowser: the sounds saved for an instrument: a search, chips to filter by category, the presets with their categories, and a key to load the one chosen. (compose 39f40aa2)
 
-use ely_base::{ButtonVariant, ListVariant, Size, StackVariant, button, chip_select, list, search_field, stack};
+use ely_nsh_base::{ButtonVariant, ListVariant, Size, StackVariant, button, chip_select, list, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

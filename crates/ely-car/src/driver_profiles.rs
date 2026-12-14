@@ -1,6 +1,6 @@
-//! 1720 DriverProfiles: who is driving: the profile in use with its seat, mirrors and drives, and a menu to switch to another. (compose 4ee7e6ac)
+//! 1720 DriverProfiles: who is driving: the profile in use with its seat, mirrors and drives, and a menu to switch to another. (compose eaaaed5c)
 
-use ely_base::{StackVariant, UserCardVariant, dropdown_menu, stack, user_card};
+use ely_nsh_base::{StackVariant, UserCardVariant, dropdown_menu, stack, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn DriverProfiles(props: DriverProfilesProps, cx: Scope<DriverProfilesEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     user_card().name(Prop::bind(move || props.names.with(|n| n.get(props.current.get() as usize).cloned().unwrap_or_default()))).bio(copy::DP_BIO()).stats(split(copy::DP_STATS())).values(props.values).labels(split(copy::DP_WORDS()))

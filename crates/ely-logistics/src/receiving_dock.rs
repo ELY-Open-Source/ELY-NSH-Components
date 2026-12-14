@@ -1,6 +1,6 @@
 //! 0724 ReceivingDock: the receiving dock: a lamp per door lit while a truck is at it, and the trucks due as a table; one picked is sent to a free door. (compose ad5a89da)
 
-use ely_base::{ButtonVariant, DataTableVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, button, data_table, led_indicator, panel, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, button, data_table, led_indicator, panel, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn ReceivingDock(props: ReceivingDockProps, cx: Scope<ReceivingDockEvent>) -
         copy::track();
         untracked(|| {
             let picked = signal(None::<u32>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let lamps = dynamic(move || stack().variant(StackVariant::Fold).children(props.doors.get().into_iter().enumerate().map(|(i, door)|
                 led_indicator().label(door).lit(props.busy.with(|b| b.contains(&(i as u32)))).on(copy::RD_TAKEN()).off(copy::RD_FREE()).size(Size::Small)
                     .variant(match props.variant.get() { ReceivingDockVariant::Signal => LedIndicatorVariant::Signal, ReceivingDockVariant::Accent => LedIndicatorVariant::Accent })

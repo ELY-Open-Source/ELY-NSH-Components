@@ -1,6 +1,6 @@
 //! 2250 FirstArticle: first article inspection: the part and drawing, each characteristic's result against its specification, a signature to approve, and keys to approve or reject. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, DataTableVariant, HeadingVariant, SignaturePadVariant, Size, StackVariant, button, data_table, heading, signature_pad, stack};
+use ely_nsh_base::{ButtonVariant, DataTableVariant, HeadingVariant, SignaturePadVariant, Size, StackVariant, button, data_table, heading, signature_pad, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn FirstArticle(props: FirstArticleProps, cx: Scope<FirstArticleEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let signed = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

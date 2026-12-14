@@ -1,6 +1,6 @@
-//! 1292 MixerConsole: the whole mix on one desk: a fader per channel and the main fader, with the channels' peak meters above. (compose b2360637)
+//! 1292 MixerConsole: the whole mix on one desk: a fader per channel and the main fader, with the channels' peak meters above. (compose 39f40aa2)
 
-use ely_base::{FaderBankEvent, FaderBankVariant, HeadingVariant, PeakMeterVariant, Size, StackVariant, fader_bank, heading, peak_meter, stack};
+use ely_nsh_base::{FaderBankEvent, FaderBankVariant, HeadingVariant, PeakMeterVariant, Size, StackVariant, fader_bank, heading, peak_meter, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn MixerConsole(props: MixerConsoleProps, cx: Scope<MixerConsoleEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::MX_TITLE()).variant(HeadingVariant::Section)

@@ -1,6 +1,6 @@
 //! 1566 Co2Gauge: the CO2 in a room on a dial from 400 to 2000 ppm, with a lamp that asks for air past 1000. (compose 7fde77d6)
 
-use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, StackVariant, analog_gauge, led_indicator, stack};
+use ely_nsh_base::{AnalogGaugeVariant, LedIndicatorVariant, StackVariant, analog_gauge, led_indicator, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn Co2Gauge(props: Co2GaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     analog_gauge().label(props.room).value(props.ppm).min(400.0).max(2000.0).labels(split(copy::CO_GAUGE()))

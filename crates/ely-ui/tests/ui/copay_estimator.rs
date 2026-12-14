@@ -1,6 +1,6 @@
 //! 0827 CopayEstimator: generated from compose; renders and answers its checks.
 
-use ely_medical::{copay_estimator};
+use ely_nsh_medical::{copay_estimator};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(copay_estimator().services(vec!["MRI".into(), "X-ray".into()]).prices(vec![1000.0, 200.0]).remaining(300.0).share(20.0).currency("NOK")))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(copay_estimator().services(vec!["MRI".into(), "X-ray".into()]).prices(vec![1000.0, 200.0]).remaining(300.0).share(20.0).currency("NOK")))
 }

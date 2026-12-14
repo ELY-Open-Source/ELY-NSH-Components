@@ -1,6 +1,6 @@
 //! 0224 CandlestickChart: the readout gives the latest period's open, high, low and close and whether it rose.
 
-use ely_base::{CandlestickChartVariant, candlestick_chart};
+use ely_nsh_base::{CandlestickChartVariant, candlestick_chart};
 use nsh_core::prelude::*;
 
 use crate::start;

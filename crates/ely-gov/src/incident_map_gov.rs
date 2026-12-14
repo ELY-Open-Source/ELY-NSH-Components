@@ -1,6 +1,6 @@
 //! 2452 IncidentMapGov: the incident map: incidents plotted by kind with a legend to read them, and every incident with its place, time and level in a table. (compose 13cd6e1b)
 
-use ely_base::{ChartLegendVariant, DataTableVariant, ScatterChartVariant, Size, StackVariant, chart_legend, data_table, scatter_chart, stack};
+use ely_nsh_base::{ChartLegendVariant, DataTableVariant, ScatterChartVariant, Size, StackVariant, chart_legend, data_table, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn IncidentMapGov(props: IncidentMapGovProps, cx: Scope<IncidentMapGovEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     scatter_chart().label(copy::IM_MAP()).series(props.kinds).points(props.points).units(split(copy::IM_UNITS()))

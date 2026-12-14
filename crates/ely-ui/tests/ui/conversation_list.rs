@@ -1,6 +1,6 @@
 //! 0272 ConversationList: the search narrows the rows, a press opens one, no match says so.
 
-use ely_base::conversation_list;
+use ely_nsh_base::conversation_list;
 use nsh_core::prelude::*;
 
 use crate::start;

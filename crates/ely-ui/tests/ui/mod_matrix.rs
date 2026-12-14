@@ -1,6 +1,6 @@
 //! 1315 ModMatrix: generated from compose; renders and answers its checks.
 
-use ely_audio::{mod_matrix};
+use ely_nsh_audio::{mod_matrix};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(mod_matrix().sources(vec!["LFO 1".into()]).targets(vec!["Cutoff".into()]).routes(vec![]).on_add(move |e: &ely_audio::ModMatrixEvent| { if let ely_audio::ModMatrixEvent::Add(s, t, a) = e { said.set(format!("add {s} {t} {a}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(mod_matrix().sources(vec!["LFO 1".into()]).targets(vec!["Cutoff".into()]).routes(vec![]).on_add(move |e: &ely_nsh_audio::ModMatrixEvent| { if let ely_nsh_audio::ModMatrixEvent::Add(s, t, a) = e { said.set(format!("add {s} {t} {a}").into()) } }))))
 }
 
 #[test]
@@ -25,17 +25,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(mod_matrix().sources(vec!["LFO 1".into()]).targets(vec!["Cutoff".into()]).routes(vec![]).on_add(move |e: &ely_audio::ModMatrixEvent| { if let ely_audio::ModMatrixEvent::Add(s, t, a) = e { said.set(format!("add {s} {t} {a}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(mod_matrix().sources(vec!["LFO 1".into()]).targets(vec!["Cutoff".into()]).routes(vec![]).on_add(move |e: &ely_nsh_audio::ModMatrixEvent| { if let ely_nsh_audio::ModMatrixEvent::Add(s, t, a) = e { said.set(format!("add {s} {t} {a}").into()) } }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(mod_matrix().sources(vec!["LFO 1".into()]).targets(vec!["Cutoff".into()]).routes(vec![]).on_add(move |e: &ely_audio::ModMatrixEvent| { if let ely_audio::ModMatrixEvent::Add(s, t, a) = e { said.set(format!("add {s} {t} {a}").into()) } }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(mod_matrix().sources(vec!["LFO 1".into()]).targets(vec!["Cutoff".into()]).routes(vec![]).on_add(move |e: &ely_nsh_audio::ModMatrixEvent| { if let ely_nsh_audio::ModMatrixEvent::Add(s, t, a) = e { said.set(format!("add {s} {t} {a}").into()) } }))))
 }
 
 #[test]

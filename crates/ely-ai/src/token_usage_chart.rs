@@ -1,6 +1,6 @@
-//! 2595 TokenUsageChart: tokens used over time: the total for the range picked, and input and output tokens each day as bars. (compose 1f3dca38)
+//! 2595 TokenUsageChart: tokens used over time: the total for the range picked, and input and output tokens each day as bars. (compose 56501100)
 
-use ely_base::{BarChartVariant, MonoReadoutVariant, Size, StackVariant, bar_chart, mono_readout, segmented_control, stack};
+use ely_nsh_base::{BarChartVariant, MonoReadoutVariant, Size, StackVariant, bar_chart, mono_readout, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn TokenUsageChart(props: TokenUsageChartProps, cx: Scope<TokenUsageChartEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let range = signal(0u32);
             stack().variant(StackVariant::Column)
                 .child(

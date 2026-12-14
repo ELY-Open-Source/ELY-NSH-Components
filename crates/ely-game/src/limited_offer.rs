@@ -1,6 +1,6 @@
 //! 2158 LimitedOffer: an offer for a short time: what it is, the time left on segments, how much of the stock is gone, the limit per player, and a buy key. (compose d6285785)
 
-use ely_base::{ButtonVariant, CalloutVariant, CaptionVariant, CountdownVariant, ProgressBarVariant, Size, StackVariant, button, callout, caption, countdown, progress_bar, stack};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, CaptionVariant, CountdownVariant, ProgressBarVariant, Size, StackVariant, button, callout, caption, countdown, progress_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn LimitedOffer(props: LimitedOfferProps, cx: Scope<LimitedOfferEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     callout().title(props.title).body(props.detail)

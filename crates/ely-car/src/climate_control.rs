@@ -1,6 +1,6 @@
-//! 1672 ClimateControl: the cabin climate: the driver's and passenger's temperature to step, the fan speed on a click knob, and where the air goes. (compose 4ee7e6ac)
+//! 1672 ClimateControl: the cabin climate: the driver's and passenger's temperature to step, the fan speed on a click knob, and where the air goes. (compose eaaaed5c)
 
-use ely_base::{NumberFieldVariant, NumberRange, Size, StackVariant, SteppedKnobVariant, number_field, segmented_control, stack, stepped_knob};
+use ely_nsh_base::{NumberFieldVariant, NumberRange, Size, StackVariant, SteppedKnobVariant, number_field, segmented_control, stack, stepped_knob};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,8 +52,8 @@ pub fn ClimateControl(props: ClimateControlProps, cx: Scope<ClimateControlEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let names = ely_base::copy::parts(copy::CC_SIDES()).into_iter().collect::<Vec<_>>();
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let names = ely_nsh_base::copy::parts(copy::CC_SIDES()).into_iter().collect::<Vec<_>>();
             let side = move |i: u32| number_field().label(names[i as usize].clone()).value(Prop::bind(move || props.temps.with(|t| t.get(i as usize).copied().unwrap_or(21.0)))).range(NumberRange::new(16.0, 28.0, 0.5)).units(split(copy::CC_UNIT())).variant(NumberFieldVariant::Stepper)
               .on_change(move |v: &f64| cx.emit(ClimateControlEvent::Temp(i, *v)));
             stack().variant(StackVariant::Column)

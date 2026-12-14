@@ -1,6 +1,6 @@
 //! 1085 RoleEditor: generated from compose; renders and answers its checks.
 
-use ely_saas::{role_editor};
+use ely_nsh_saas::{role_editor};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(role_editor().name("Editor").permissions(vec!["Edit pages".into(), "Delete pages".into()]).granted(vec![0]).on_save(move |e: &ely_saas::RoleEditorEvent| { let ely_saas::RoleEditorEvent::Save(n, _, g) = e; said.set(format!("{n} {g:?}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(role_editor().name("Editor").permissions(vec!["Edit pages".into(), "Delete pages".into()]).granted(vec![0]).on_save(move |e: &ely_nsh_saas::RoleEditorEvent| { let ely_nsh_saas::RoleEditorEvent::Save(n, _, g) = e; said.set(format!("{n} {g:?}").into()) }))))
 }
 
 #[test]
@@ -27,17 +27,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_saas::copy::register();
-    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    ely_nsh_saas::copy::register();
+    ely_nsh_base::copy::set("saas", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(role_editor().name("Editor").permissions(vec!["Edit pages".into(), "Delete pages".into()]).granted(vec![0]).on_save(move |e: &ely_saas::RoleEditorEvent| { let ely_saas::RoleEditorEvent::Save(n, _, g) = e; said.set(format!("{n} {g:?}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(role_editor().name("Editor").permissions(vec!["Edit pages".into(), "Delete pages".into()]).granted(vec![0]).on_save(move |e: &ely_nsh_saas::RoleEditorEvent| { let ely_nsh_saas::RoleEditorEvent::Save(n, _, g) = e; said.set(format!("{n} {g:?}").into()) }))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_saas::copy::register(); ely_nsh_base::copy::set("saas", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(role_editor().name("Editor").permissions(vec!["Edit pages".into(), "Delete pages".into()]).granted(vec![0]).on_save(move |e: &ely_saas::RoleEditorEvent| { let ely_saas::RoleEditorEvent::Save(n, _, g) = e; said.set(format!("{n} {g:?}").into()) }))))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(role_editor().name("Editor").permissions(vec!["Edit pages".into(), "Delete pages".into()]).granted(vec![0]).on_save(move |e: &ely_nsh_saas::RoleEditorEvent| { let ely_nsh_saas::RoleEditorEvent::Save(n, _, g) = e; said.set(format!("{n} {g:?}").into()) }))))
 }
 
 #[test]

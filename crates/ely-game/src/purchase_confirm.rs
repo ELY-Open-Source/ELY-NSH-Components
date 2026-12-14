@@ -1,6 +1,6 @@
 //! 2151 PurchaseConfirm: confirming a purchase: the item with its picture, the price, the coin left after, a warning when there is not enough, and keys to buy or go back. (compose d6285785)
 
-use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, DialogVariant, Size, StackVariant, button, callout, description_list, dialog, stack, thumbnail};
+use ely_nsh_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, DialogVariant, Size, StackVariant, button, callout, description_list, dialog, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -62,7 +62,7 @@ pub fn PurchaseConfirm(props: PurchaseConfirmProps, cx: Scope<PurchaseConfirmEve
                             thumbnail().src(props.picture).label(props.item).announce(copy::PC_ANNOUNCE()).size(Size::Small)
                         )
                         .child(
-                            description_list().terms(Prop::bind(move || ely_base::copy::parts(copy::PC_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(DescriptionListVariant::Rows)
+                            description_list().terms(Prop::bind(move || ely_nsh_base::copy::parts(copy::PC_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(DescriptionListVariant::Rows)
                                 .details(Prop::bind(move || vec![SharedString::from(format!("{:.0}", props.price.get())), SharedString::from(format!("{:.0}", props.coin.get() - props.price.get()))]))
                         )
                 )

@@ -1,6 +1,6 @@
-//! 1262 DebugToolbar: the debugger's keys: a lamp and line for where the program stopped, then continue or pause, step over, step into, step out, restart and stop. (compose e899d93e)
+//! 1262 DebugToolbar: the debugger's keys: a lamp and line for where the program stopped, then continue or pause, step over, step into, step out, restart and stop. (compose 849b3d11)
 
-use ely_base::{IconGlyph, Size, StackVariant, StatusDotVariant, TextVariant, ToolbarVariant, stack, status_dot, text, toolbar};
+use ely_nsh_base::{IconGlyph, Size, StackVariant, StatusDotVariant, TextVariant, ToolbarVariant, stack, status_dot, text, toolbar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,10 +43,10 @@ pub fn DebugToolbar(props: DebugToolbarProps, cx: Scope<DebugToolbarEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
-                    status_dot().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::DB_STATES()).into_iter().nth(props.halted.get() as usize).unwrap_or_default()))).size(Size::Small)
+                    status_dot().label(Prop::bind(move || SharedString::from(ely_nsh_base::copy::parts(copy::DB_STATES()).into_iter().nth(props.halted.get() as usize).unwrap_or_default()))).size(Size::Small)
                         .variant(Prop::bind(move || if props.halted.get() { StatusDotVariant::Idle } else { StatusDotVariant::Online }))
                 )
                 .child(

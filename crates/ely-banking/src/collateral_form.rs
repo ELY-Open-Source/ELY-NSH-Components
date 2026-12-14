@@ -1,6 +1,6 @@
-//! 0562 CollateralForm: what secures a loan: the kind of asset, what it is, what it is worth and a photo of it. (compose 49b3b462)
+//! 0562 CollateralForm: what secures a loan: the kind of asset, what it is, what it is worth and a photo of it. (compose 4b766c6f)
 
-use ely_base::{FormVariant, ImageUploaderVariant, NumberFieldVariant, NumberRange, SelectItem, Size, form, image_uploader, number_field, select, text_field};
+use ely_nsh_base::{FormVariant, ImageUploaderVariant, NumberFieldVariant, NumberRange, SelectItem, Size, form, image_uploader, number_field, select, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,8 +48,8 @@ pub fn CollateralForm(props: CollateralFormProps, cx: Scope<CollateralFormEvent>
             let kind = signal(Option::<SharedString>::None);
             let about = signal(String::new());
             let worth = signal(0.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let kinds = ely_base::copy::parts(copy::CO_KINDS()).into_iter().enumerate().map(|(i, k)| SelectItem::new(i.to_string(), k)).collect::<Vec<_>>();
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let kinds = ely_nsh_base::copy::parts(copy::CO_KINDS()).into_iter().enumerate().map(|(i, k)| SelectItem::new(i.to_string(), k)).collect::<Vec<_>>();
             let missing = move || kind.with(Option::is_none) || about.with(String::is_empty) || worth.get() <= 0.0;
             form().title(copy::CO_TITLE()).submit(copy::CO_SAVE())
                 .invalid(Prop::bind(missing)).message(Prop::bind(move || SharedString::from(if missing() { copy::CO_MISSING() } else { SharedString::default() })))

@@ -1,6 +1,6 @@
-//! 1197 MetricsExplorer: one metric at a time: a picker of metrics, a range switch, the metric's trace over the range, and its low, mean and high. (compose e899d93e)
+//! 1197 MetricsExplorer: one metric at a time: a picker of metrics, a range switch, the metric's trace over the range, and its low, mean and high. (compose 849b3d11)
 
-use ely_base::{LineChartVariant, SelectItem, Size, StackVariant, kpi_strip, line_chart, segmented_control, select, stack};
+use ely_nsh_base::{LineChartVariant, SelectItem, Size, StackVariant, kpi_strip, line_chart, segmented_control, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn MetricsExplorer(props: MetricsExplorerProps, cx: Scope<MetricsExplorerEve
         untracked(|| {
             let at = signal(0u32);
             let range = signal(2u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let cut = move |n: usize| match range.get() { 0 => n / 4, 1 => n / 2, _ => n }.clamp(1.min(n), n);
             let series = move || props.values.with(|v| v.get(at.get() as usize).map(|s| s[s.len() - cut(s.len())..].to_vec()).unwrap_or_default());
             let unit = move || props.units.with(|u| u.get(at.get() as usize).cloned().unwrap_or_default());

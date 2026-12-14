@@ -1,6 +1,6 @@
 //! 0111 Breadcrumb: a press on a level reports it; the last is the current page; a narrow trail folds its middle until the fold key opens it.
 
-use ely_base::breadcrumb;
+use ely_nsh_base::breadcrumb;
 use nsh_core::prelude::*;
 
 use crate::start;

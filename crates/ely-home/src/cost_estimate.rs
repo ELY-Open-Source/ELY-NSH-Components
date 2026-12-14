@@ -1,6 +1,6 @@
 //! 1574 CostEstimate: this month's energy bill so far and where it is heading, against last month, split by fuel. (compose 7fde77d6)
 
-use ely_base::{DescriptionListVariant, StackVariant, StatCardVariant, description_list, stack, stat_card};
+use ely_nsh_base::{DescriptionListVariant, StackVariant, StatCardVariant, description_list, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn CostEstimate(props: CostEstimateProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stat_card().label(copy::CE_LABEL()).value(props.value).delta(props.delta).up(copy::CE_UP()).down(copy::CE_DOWN()).period(copy::CE_PERIOD()).trend(props.trend)

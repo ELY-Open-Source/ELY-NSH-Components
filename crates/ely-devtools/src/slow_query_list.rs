@@ -1,6 +1,6 @@
-//! 1230 SlowQueryList: the queries that cost the most: a sort by mean time or by calls, the queries with their mean and calls, and the chosen query's text. (compose e899d93e)
+//! 1230 SlowQueryList: the queries that cost the most: a sort by mean time or by calls, the queries with their mean and calls, and the chosen query's text. (compose 849b3d11)
 
-use ely_base::{CodeBlockVariant, ListVariant, Size, StackVariant, code_block, list, segmented_control, stack};
+use ely_nsh_base::{CodeBlockVariant, ListVariant, Size, StackVariant, code_block, list, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn SlowQueryList(props: SlowQueryListProps, cx: Scope<SlowQueryListEvent>) -
         untracked(|| {
             let by = signal(0u32);
             let at = signal(None::<usize>);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let order = move || props.means.with(|m| props.calls.with(|c| { let mut o = (0..m.len()).collect::<Vec<_>>(); if by.get() == 0 { o.sort_by(|a, b| m[*b].total_cmp(&m[*a])) } else { o.sort_by_key(|i| std::cmp::Reverse(c.get(*i).copied().unwrap_or(0))) } o }));
             let chosen = move || at.get().or_else(|| order().first().copied()).unwrap_or(0);
             stack().variant(StackVariant::Column)

@@ -1,6 +1,6 @@
-//! 0444 KycStatusCard: identity verification as numbered stops, the state on a badge and the next step one press away. (compose 86876393)
+//! 0444 KycStatusCard: identity verification as numbered stops, the state on a badge and the next step one press away. (compose b5d59089)
 
-use ely_base::{BadgeVariant, ButtonVariant, CardVariant, StepIndicatorVariant, badge, button, card, step_indicator};
+use ely_nsh_base::{BadgeVariant, ButtonVariant, CardVariant, StepIndicatorVariant, badge, button, card, step_indicator};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -42,8 +42,8 @@ pub fn KycStatusCard(props: KycStatusCardProps, cx: Scope<KycStatusCardEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let state = move || ely_base::copy::parts(copy::KY_STATES()).into_iter().nth(props.state.get() as usize).unwrap_or_default().to_owned();
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let state = move || ely_nsh_base::copy::parts(copy::KY_STATES()).into_iter().nth(props.state.get() as usize).unwrap_or_default().to_owned();
             card().title(copy::KY_TITLE())
                 .variant(Prop::bind(move || match props.variant.get() { KycStatusCardVariant::Outline => CardVariant::Outline, KycStatusCardVariant::Rail => CardVariant::Rail }))
                 .child(

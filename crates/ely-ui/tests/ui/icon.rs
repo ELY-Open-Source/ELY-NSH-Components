@@ -1,6 +1,6 @@
 //! 0090 Icon: a labelled glyph is an image screen readers name; an unlabelled one is hidden.
 
-use ely_base::{IconGlyph, icon};
+use ely_nsh_base::{IconGlyph, icon};
 use nsh_core::prelude::*;
 
 use crate::start;

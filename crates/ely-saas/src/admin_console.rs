@@ -1,6 +1,6 @@
-//! 1156 AdminConsole: the staff's view of any customer: an account found by name, its owner and plan on a card with figures, a menu of support actions, and the log of what staff did. (compose 293114a8)
+//! 1156 AdminConsole: the staff's view of any customer: an account found by name, its owner and plan on a card with figures, a menu of support actions, and the log of what staff did. (compose 3f0af7ff)
 
-use ely_base::{LogViewerVariant, MenuEvent, MenuVariant, SelectItem, Size, StackVariant, UserCardVariant, combobox, log_viewer, menu, stack, user_card};
+use ely_nsh_base::{LogViewerVariant, MenuEvent, MenuVariant, SelectItem, Size, StackVariant, UserCardVariant, combobox, log_viewer, menu, stack, user_card};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn AdminConsole(props: AdminConsoleProps, cx: Scope<AdminConsoleEvent>) -> i
         untracked(|| {
             let chosen = signal(None::<SharedString>);
             let query = signal(String::new());
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = move || chosen.get().and_then(|v| v.parse::<usize>().ok()).unwrap_or(0);
             stack().variant(StackVariant::Column)
                 .child(

@@ -1,6 +1,6 @@
 //! 1540 CameraGrid: all cameras in one grid, the one that saw motion last lit, any of them pinned large. (compose 7fde77d6)
 
-use ely_base::{HeadingVariant, StackVariant, VideoGridEvent, VideoGridVariant, heading, stack, video_grid};
+use ely_nsh_base::{HeadingVariant, StackVariant, VideoGridEvent, VideoGridVariant, heading, stack, video_grid};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CameraGrid(props: CameraGridProps, cx: Scope<CameraGridEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(copy::CG_TITLE()).variant(HeadingVariant::Section)

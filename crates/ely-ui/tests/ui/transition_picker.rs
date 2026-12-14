@@ -1,6 +1,6 @@
 //! 1395 TransitionPicker: generated from compose; renders and answers its checks.
 
-use ely_video::{transition_picker};
+use ely_nsh_video::{transition_picker};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_video::copy::register();
-    ely_base::copy::set("video", copy_overrides()).unwrap();
+    ely_nsh_video::copy::register();
+    ely_nsh_base::copy::set("video", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(transition_picker().names(vec!["Cross dissolve".into(), "Dip to black".into()]).kinds(vec!["Dissolve".into(), "Dip".into()]).seconds(1.0).on_select(move |i: &u32| said.set(format!("pick {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_video::copy::register(); ely_base::copy::set("video", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_video::copy::register(); ely_nsh_base::copy::set("video", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(transition_picker().names(vec!["Cross dissolve".into(), "Dip to black".into()]).kinds(vec!["Dissolve".into(), "Dip".into()]).seconds(1.0).on_select(move |i: &u32| said.set(format!("pick {i}").into())))))
 }

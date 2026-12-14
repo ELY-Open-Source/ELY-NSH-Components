@@ -1,6 +1,6 @@
 //! 2257 FmeaTable: a failure mode and effects analysis: each failure mode with its effect, severity, occurrence and detection, the risk number worked out, and the highest risk named. (compose 0b56c0d9)
 
-use ely_base::{CaptionVariant, SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, caption, spreadsheet_grid, stack};
+use ely_nsh_base::{CaptionVariant, SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, caption, spreadsheet_grid, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn FmeaTable(props: FmeaTableProps, cx: Scope<FmeaTableEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let top = move || props.rows.with(|r| r.iter().max_by_key(|c| (2..5).map(|i| c.get(i).and_then(|v| v.trim().parse::<u32>().ok()).unwrap_or(0)).product::<u32>()).map(|c| { let rpn = (2..5).map(|i| c.get(i).and_then(|v| v.trim().parse::<u32>().ok()).unwrap_or(0)).product::<u32>(); (c.first().cloned().unwrap_or_default(), rpn) }));
             stack().variant(StackVariant::Column)
                 .child(

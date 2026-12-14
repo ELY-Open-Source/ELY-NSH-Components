@@ -1,6 +1,6 @@
 //! 0177 TableOfContents: a heading reports its index; the current one is named so.
 
-use ely_base::{table_of_contents};
+use ely_nsh_base::{table_of_contents};
 use nsh_core::prelude::*;
 
 use crate::start;

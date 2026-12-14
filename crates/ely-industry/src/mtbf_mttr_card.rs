@@ -1,6 +1,6 @@
 //! 2219 MtbfMttrCard: reliability in two cards: mean time between failures and mean time to repair, each with its change and trend over the period. (compose 0b56c0d9)
 
-use ely_base::{StackVariant, StatCardVariant, stack, stat_card};
+use ely_nsh_base::{StackVariant, StatCardVariant, stack, stat_card};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
-//! 1281 SignatureTrack: the time signatures through the song: a metronome set to the signature now, and a table of where each signature starts. (compose b2360637)
+//! 1281 SignatureTrack: the time signatures through the song: a metronome set to the signature now, and a table of where each signature starts. (compose 39f40aa2)
 
-use ely_base::{MetronomeVariant, Size, StackVariant, data_table, metronome, stack};
+use ely_nsh_base::{MetronomeVariant, Size, StackVariant, data_table, metronome, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn SignatureTrack(props: SignatureTrackProps, cx: Scope<SignatureTrackEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let meter = signal(props.changes.with_untracked(|c| c.first().copied().unwrap_or(0)));
             let rows = move || props.bars.with(|b| b.iter().zip(props.changes.get()).map(|(bar, c)| vec![SharedString::from(bar.to_string()), props.meters.with(|m| m.get(c as usize).cloned().unwrap_or_default())]).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

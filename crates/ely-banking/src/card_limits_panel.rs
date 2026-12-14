@@ -1,6 +1,6 @@
-//! 0516 CardLimitsPanel: a card's spending, cash and online limits on sliders up to each ceiling, saved together. (compose 49b3b462)
+//! 0516 CardLimitsPanel: a card's spending, cash and online limits on sliders up to each ceiling, saved together. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, StackVariant, button, panel, slider, stack};
+use ely_nsh_base::{ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, StackVariant, button, panel, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn CardLimitsPanel(props: CardLimitsPanelProps, cx: Scope<CardLimitsPanelEve
         untracked(|| {
             let limits = signal(Vec::<f64>::new());
             effect(move || limits.set(props.values.get()));
-            let sliders = dynamic(move || stack().variant(StackVariant::Column).children(ely_base::copy::parts(copy::CL_NAMES()).into_iter().enumerate().map(|(i, name)| slider().label(name).format(copy::CL_VALUE()).size(props.size)
+            let sliders = dynamic(move || stack().variant(StackVariant::Column).children(ely_nsh_base::copy::parts(copy::CL_NAMES()).into_iter().enumerate().map(|(i, name)| slider().label(name).format(copy::CL_VALUE()).size(props.size)
                 .value(vec![props.values.with(|v| v.get(i).copied().unwrap_or_default())])
                 .range(NumberRange::new(0.0, props.ceilings.with(|c| c.get(i).copied().unwrap_or_default()), 10.0))
                 .variant(match props.variant.get() { CardLimitsPanelVariant::Bar => SliderVariant::Bar, CardLimitsPanelVariant::Steps => SliderVariant::Steps })

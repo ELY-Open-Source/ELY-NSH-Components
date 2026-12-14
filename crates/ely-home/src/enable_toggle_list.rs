@@ -1,6 +1,6 @@
 //! 1594 EnableToggleList: every automation with its own switch, to turn many on or off at once. (compose 7fde77d6)
 
-use ely_base::{HeadingVariant, Size, StackVariant, SwitchVariant, heading, stack, switch};
+use ely_nsh_base::{HeadingVariant, Size, StackVariant, SwitchVariant, heading, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;

@@ -1,6 +1,6 @@
 //! 0325 TapeCounter: the count reads with four wheels; reset zeroes it.
 
-use ely_base::tape_counter;
+use ely_nsh_base::tape_counter;
 use nsh_core::prelude::*;
 
 use crate::start;

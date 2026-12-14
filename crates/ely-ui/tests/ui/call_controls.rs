@@ -1,6 +1,6 @@
 //! 0280 CallControls: the toggles flip their words and report; the end key reports.
 
-use ely_base::call_controls;
+use ely_nsh_base::call_controls;
 use nsh_core::prelude::*;
 
 use crate::start;

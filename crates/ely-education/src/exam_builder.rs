@@ -1,6 +1,6 @@
-//! 0993 ExamBuilder: putting a test together: the bank on the left and the test on the right with keys to move questions across, the test's question count, points and minutes, and a key that publishes it. (compose 9e9aacf1)
+//! 0993 ExamBuilder: putting a test together: the bank on the left and the test on the right with keys to move questions across, the test's question count, points and minutes, and a key that publishes it. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, TransferListWords, button, heading, kpi_strip, stack, transfer_list};
+use ely_nsh_base::{ButtonVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, TransferListWords, button, heading, kpi_strip, stack, transfer_list};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ExamBuilder(props: ExamBuilderProps, cx: Scope<ExamBuilderEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mut words = TransferListWords::default();
             (words.source, words.target, words.add, words.remove) = (copy::EB_BANK().into(), copy::EB_TEST().into(), copy::EB_ADD().into(), copy::EB_REMOVE().into());
             (words.add_all, words.remove_all, words.search, words.count, words.empty) = (copy::EB_ADD_ALL().into(), copy::EB_REMOVE_ALL().into(), copy::EB_SEARCH().into(), copy::EB_COUNT().into(), copy::EB_EMPTY().into());

@@ -1,6 +1,6 @@
-//! 0380 OrderTicket: an order in one sheet: side, type, quantity, limit price and time in force, the estimated cost against buying power before it is sent. (compose 86876393)
+//! 0380 OrderTicket: an order in one sheet: side, type, quantity, limit price and time in force, the estimated cost against buying power before it is sent. (compose b5d59089)
 
-use ely_base::{DescriptionListVariant, FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, SelectItem, Size, description_list, form, number_field, segmented_control, select};
+use ely_nsh_base::{DescriptionListVariant, FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, SelectItem, Size, description_list, form, number_field, segmented_control, select};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn OrderTicket(props: OrderTicketProps, cx: Scope<OrderTicketEvent>) -> impl
             let limit = signal(0.0f64);
             effect(move || limit.set(props.price.get()));
             let tif = signal(Some(SharedString::from(copy::OT_DAY())));
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let tifs = [copy::OT_DAY(), copy::OT_GTC(), copy::OT_IOC()].map(|t| SelectItem::new(t.clone(), t)).to_vec();
             let cost = move || qty.get() * if kind.get() == 0 { props.price.get() } else { limit.get() };
             let terms = split(copy::OT_TERMS());

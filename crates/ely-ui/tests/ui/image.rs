@@ -1,6 +1,6 @@
 //! 0087 Image: screen readers hear the alt text; a source that fails shows the fallback word, an empty one shows it without loading.
 
-use ely_base::image;
+use ely_nsh_base::image;
 use nsh_core::prelude::*;
 
 use crate::start;

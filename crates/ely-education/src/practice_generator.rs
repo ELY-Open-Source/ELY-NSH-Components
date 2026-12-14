@@ -1,6 +1,6 @@
-//! 0987 PracticeGenerator: making a practice set: the topic from a menu, the difficulty, how many questions, which kinds of question, and a key that builds the set. (compose 9e9aacf1)
+//! 0987 PracticeGenerator: making a practice set: the topic from a menu, the difficulty, how many questions, which kinds of question, and a key that builds the set. (compose 0ca0a536)
 
-use ely_base::{CheckboxGroupVariant, FormVariant, NumberFieldVariant, NumberRange, SelectItem, SelectVariant, checkbox_group, form, number_field, segmented_control, select};
+use ely_nsh_base::{CheckboxGroupVariant, FormVariant, NumberFieldVariant, NumberRange, SelectItem, SelectVariant, checkbox_group, form, number_field, segmented_control, select};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn PracticeGenerator(props: PracticeGeneratorProps, cx: Scope<PracticeGenera
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let topic = signal(None::<u32>);
             let level = signal(1u32);
             let count = signal(10.0f64);

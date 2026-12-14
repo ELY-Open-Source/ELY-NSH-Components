@@ -1,6 +1,6 @@
 //! 0357 GridLabelStrip: a cell press chooses a channel; the bank keys page the names.
 
-use ely_base::grid_label_strip;
+use ely_nsh_base::grid_label_strip;
 use nsh_core::prelude::*;
 
 use crate::start;

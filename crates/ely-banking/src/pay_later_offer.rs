@@ -1,6 +1,6 @@
-//! 0535 PayLaterOffer: an offer to pay in four: four rings filling a quarter each with the date and amount under, chosen or read about. (compose 49b3b462)
+//! 0535 PayLaterOffer: an offer to pay in four: four rings filling a quarter each with the date and amount under, chosen or read about. (compose 4b766c6f)
 
-use ely_base::{CardVariant, LinkVariant, ProgressRingVariant, Size, StackVariant, TextVariant, card, link, progress_ring, stack, text};
+use ely_nsh_base::{CardVariant, LinkVariant, ProgressRingVariant, Size, StackVariant, TextVariant, card, link, progress_ring, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;

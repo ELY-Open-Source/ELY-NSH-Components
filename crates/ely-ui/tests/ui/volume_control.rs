@@ -1,6 +1,6 @@
 //! 0239 VolumeControl: the key mutes and restores the level, the readout following.
 
-use ely_base::{VolumeControlVariant, volume_control};
+use ely_nsh_base::{VolumeControlVariant, volume_control};
 use nsh_core::prelude::*;
 
 use crate::start;

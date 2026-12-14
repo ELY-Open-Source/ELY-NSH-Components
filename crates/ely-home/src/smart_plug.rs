@@ -1,6 +1,6 @@
 //! 1509 SmartPlug: a smart plug: its power key, the draw now in watts, and the energy used today. (compose 7fde77d6)
 
-use ely_base::{NumberDisplayVariant, Size, SparklineVariant, StackVariant, number_display, power_toggle, sparkline, stack};
+use ely_nsh_base::{NumberDisplayVariant, Size, SparklineVariant, StackVariant, number_display, power_toggle, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

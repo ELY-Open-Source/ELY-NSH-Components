@@ -1,6 +1,6 @@
-//! 1724 RoadsideAssist: help at the roadside: what went wrong, where the car is, and a key held to call for help. (compose 4ee7e6ac)
+//! 1724 RoadsideAssist: help at the roadside: what went wrong, where the car is, and a key held to call for help. (compose eaaaed5c)
 
-use ely_base::{HoldButtonVariant, RadioGroupVariant, StackVariant, TextVariant, hold_button, radio_group, stack, text};
+use ely_nsh_base::{HoldButtonVariant, RadioGroupVariant, StackVariant, TextVariant, hold_button, radio_group, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn RoadsideAssist(props: RoadsideAssistProps, cx: Scope<RoadsideAssistEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let problem = signal(props.value.get_untracked());
             effect(move || problem.set(props.value.get()));
             stack().variant(StackVariant::Column)

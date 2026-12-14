@@ -1,6 +1,6 @@
 //! 2375 SmartMeterCard: a smart meter: its number, the register reading, the signal strength, and a lamp while it reports. (compose df1b3680)
 
-use ely_base::{CardVariant, LedIndicatorVariant, SegmentDisplayVariant, SignalBarsVariant, StackVariant, card, led_indicator, segment_display, signal_bars, stack};
+use ely_nsh_base::{CardVariant, LedIndicatorVariant, SegmentDisplayVariant, SignalBarsVariant, StackVariant, card, led_indicator, segment_display, signal_bars, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -44,7 +44,7 @@ pub fn SmartMeterCard(props: SmartMeterCardProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             card().title(props.meter).meta(props.read).variant(CardVariant::Outline)
                 .child(
                     segment_display().label(copy::SM_READING()).value(props.reading).unit(copy::SM_KWH()).places(8)

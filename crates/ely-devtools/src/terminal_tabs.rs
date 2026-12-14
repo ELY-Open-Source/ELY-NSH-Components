@@ -1,6 +1,6 @@
-//! 1266 TerminalTabs: several terminals in tabs: a tab per terminal with a key for a new one, and the shown terminal's console. (compose e899d93e)
+//! 1266 TerminalTabs: several terminals in tabs: a tab per terminal with a key for a new one, and the shown terminal's console. (compose 849b3d11)
 
-use ely_base::{IconButtonVariant, IconGlyph, SegmentedNavVariant, Size, StackVariant, TerminalViewVariant, icon_button, segmented_nav, stack, terminal_view};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, SegmentedNavVariant, Size, StackVariant, TerminalViewVariant, icon_button, segmented_nav, stack, terminal_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TerminalTabs(props: TerminalTabsProps, cx: Scope<TerminalTabsEvent>) -> i
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let console = dynamic(move || { let k = at.get(); terminal_view().label(copy::TT_CONSOLE()).prompt(props.prompt.get()).labels(split(copy::TT_WORDS())).connected(true).size(Size::Small)
                 .lines(props.outputs.with(|o| o.get(k as usize).cloned().unwrap_or_default()))
                 .variant(match props.variant.get() { TerminalTabsVariant::Panel => TerminalViewVariant::Panel, TerminalTabsVariant::Bare => TerminalViewVariant::Bare })

@@ -1,6 +1,6 @@
-//! 2634 PromptInjectionAlert: a prompt injection caught: the alert, the text it came in with the injected words marked, where it came from and what was done, and keys to allow once or block the source. (compose 1f3dca38)
+//! 2634 PromptInjectionAlert: a prompt injection caught: the alert, the text it came in with the injected words marked, where it came from and what was done, and keys to allow once or block the source. (compose 56501100)
 
-use ely_base::{AlertVariant, ButtonVariant, DescriptionListVariant, HighlightVariant, Size, StackVariant, alert, button, description_list, highlight, stack};
+use ely_nsh_base::{AlertVariant, ButtonVariant, DescriptionListVariant, HighlightVariant, Size, StackVariant, alert, button, description_list, highlight, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn PromptInjectionAlert(props: PromptInjectionAlertProps, cx: Scope<PromptIn
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     alert().title(copy::IA_TITLE()).body(copy::IA_BODY()).variant(AlertVariant::Danger)

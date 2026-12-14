@@ -1,6 +1,6 @@
-//! 0545 PaymentLinkGenerator: a link to be paid by: amount, what it is for and whether it is used once or again; the link comes out as a code to copy, share or scan. (compose 49b3b462)
+//! 0545 PaymentLinkGenerator: a link to be paid by: amount, what it is for and whether it is used once or again; the link comes out as a code to copy, share or scan. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, CopyButtonVariant, NumberFieldVariant, NumberRange, QrCodeVariant, Size, StackVariant, button, copy_button, number_field, qr_code, segmented_control, stack, text_field};
+use ely_nsh_base::{ButtonVariant, CopyButtonVariant, NumberFieldVariant, NumberRange, QrCodeVariant, Size, StackVariant, button, copy_button, number_field, qr_code, segmented_control, stack, text_field};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PaymentLinkGenerator(props: PaymentLinkGeneratorProps, cx: Scope<PaymentL
             let amount = signal(0.0f64);
             let memo = signal(String::new());
             let reuse = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let url = move || SharedString::from(format!("{}?amount={:.2}&currency={}&for={}&reuse={}", props.base.get(), amount.get(), props.currency.get(), memo.get().replace(' ', "+"), reuse.get()));
             stack().variant(StackVariant::Column)
                 .child(

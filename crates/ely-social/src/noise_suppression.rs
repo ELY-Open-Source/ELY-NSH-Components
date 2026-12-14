@@ -1,6 +1,6 @@
 //! 1936 NoiseSuppression: the noise filter on your microphone: a switch, how hard it works, and lamps for the noise taken out. (compose 514165b9)
 
-use ely_base::{FieldSetVariant, LedBarVariant, RadioGroupVariant, Size, StackVariant, SwitchVariant, field_set, led_bar, radio_group, stack, switch};
+use ely_nsh_base::{FieldSetVariant, LedBarVariant, RadioGroupVariant, Size, StackVariant, SwitchVariant, field_set, led_bar, radio_group, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn NoiseSuppression(props: NoiseSuppressionProps, cx: Scope<NoiseSuppression
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let on = signal(props.checked.get_untracked());
             effect(move || on.set(props.checked.get()));
             field_set().legend(copy::NS_TITLE()).note(copy::NS_NOTE()).variant(FieldSetVariant::Rail)

@@ -1,6 +1,6 @@
 //! 0202 TimePicker: the arrows step the pressed key; digits type into it.
 
-use ely_base::{TimePickerVariant, time_picker};
+use ely_nsh_base::{TimePickerVariant, time_picker};
 use nsh_core::prelude::*;
 
 use crate::start;

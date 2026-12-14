@@ -1,6 +1,6 @@
 //! 2171 EntityInspector: the selected object's components in folding sections, transform, renderer, collider and script, each field edited in place. (compose d6285785)
 
-use ely_base::{InspectorEvent, InspectorVariant, StackVariant, inspector, label, stack};
+use ely_nsh_base::{InspectorEvent, InspectorVariant, StackVariant, inspector, label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn EntityInspector(props: EntityInspectorProps, cx: Scope<EntityInspectorEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     label().text(props.entity).note(copy::EI_SELECTED())

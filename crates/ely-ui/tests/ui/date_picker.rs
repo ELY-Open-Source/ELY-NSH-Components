@@ -1,6 +1,6 @@
 //! 0200 DatePicker: the box opens the month; a day sets the value; a range takes two days.
 
-use ely_base::{DatePickerVariant, date_picker};
+use ely_nsh_base::{DatePickerVariant, date_picker};
 use nsh_core::prelude::*;
 
 use crate::start;

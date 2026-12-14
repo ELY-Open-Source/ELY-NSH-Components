@@ -1,6 +1,6 @@
 //! 2098 ControlsRebind: the actions and their keys: each action with its key cap, a press on a cap to listen for a new key, a warning where two actions share one, and a key to restore defaults. (compose d6285785)
 
-use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, KeyCapVariant, Size, StackVariant, button, caption, heading, key_cap, label, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, HeadingVariant, KeyCapVariant, Size, StackVariant, button, caption, heading, key_cap, label, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

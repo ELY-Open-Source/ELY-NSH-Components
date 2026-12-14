@@ -1,6 +1,6 @@
 //! 0868 PainScaleInput: a pain score from 0 to 10 on stepped slider, the words for that band under it, where it hurts picked as chips, and a key to record it. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, TextVariant, button, chip_select, panel, slider, text};
+use ely_nsh_base::{ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, TextVariant, button, chip_select, panel, slider, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn PainScaleInput(props: PainScaleInputProps, cx: Scope<PainScaleInputEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let score = signal(0.0f64);
             let places = signal(Vec::<String>::new());
             let band = move || split(copy::PS_BANDS())[match score.get() as u32 { 0 => 0, 1..=3 => 1, 4..=6 => 2, 7..=9 => 3, _ => 4 }].clone();

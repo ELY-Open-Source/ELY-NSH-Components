@@ -1,6 +1,6 @@
-//! 0957 SeatingChart: the room from above: the front marked, every desk in rows with the student sitting there or empty, the chosen desk lit, and a key to clear it. (compose 9e9aacf1)
+//! 0957 SeatingChart: the room from above: the front marked, every desk in rows with the student sitting there or empty, the chosen desk lit, and a key to clear it. (compose 0ca0a536)
 
-use ely_base::{ButtonVariant, DividerVariant, Size, StackVariant, button, divider, stack};
+use ely_nsh_base::{ButtonVariant, DividerVariant, Size, StackVariant, button, divider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

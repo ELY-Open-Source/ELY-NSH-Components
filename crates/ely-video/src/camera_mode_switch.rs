@@ -1,6 +1,6 @@
 //! 1459 CameraModeSwitch: the camera mode on a knob to turn and push: photo, video, slow motion, time-lapse and portrait. (compose dd463052)
 
-use ely_base::{PushEncoderVariant, push_encoder};
+use ely_nsh_base::{PushEncoderVariant, push_encoder};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn CameraModeSwitch(props: CameraModeSwitchProps, cx: Scope<CameraModeSwitch
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             push_encoder().label(copy::CA_LABEL()).options(props.modes).labels(split(copy::CA_WORDS())).value(props.value)
                 .variant(Prop::bind(move || match props.variant.get() { CameraModeSwitchVariant::Window => PushEncoderVariant::Window, CameraModeSwitchVariant::Panel => PushEncoderVariant::Panel }))
                 .on_change(move |i: &u32| cx.emit(CameraModeSwitchEvent::Browse(*i)))

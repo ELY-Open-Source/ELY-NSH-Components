@@ -1,6 +1,6 @@
 //! 2074 AmmoCounter: generated from compose; renders and answers its checks.
 
-use ely_game::{ammo_counter};
+use ely_nsh_game::{ammo_counter};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_game::copy::register();
-    ely_base::copy::set("game", copy_overrides()).unwrap();
+    ely_nsh_game::copy::register();
+    ely_nsh_base::copy::set("game", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(ammo_counter().loaded(7).capacity(30).reserve(90).on_reload(move || said.set("reload".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_game::copy::register(); ely_base::copy::set("game", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_game::copy::register(); ely_nsh_base::copy::set("game", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(ammo_counter().loaded(7).capacity(30).reserve(90).on_reload(move || said.set("reload".into())))))
 }

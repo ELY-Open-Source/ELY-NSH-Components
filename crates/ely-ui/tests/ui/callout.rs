@@ -1,6 +1,6 @@
 //! 0196 Callout: it shows its title and note.
 
-use ely_base::{callout};
+use ely_nsh_base::{callout};
 use nsh_core::prelude::*;
 
 use crate::start;

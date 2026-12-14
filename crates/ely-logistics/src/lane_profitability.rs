@@ -1,6 +1,6 @@
 //! 0816 LaneProfitability: which lanes make money: each lane plotted by volume against margin, and the lanes in a table sorted by the key picked from a menu. (compose ad5a89da)
 
-use ely_base::{DataTableVariant, ScatterChartVariant, Size, SortDirection, SortMenuEvent, StackVariant, data_table, scatter_chart, sort_menu, stack};
+use ely_nsh_base::{DataTableVariant, ScatterChartVariant, Size, SortDirection, SortMenuEvent, StackVariant, data_table, scatter_chart, sort_menu, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn LaneProfitability(props: LaneProfitabilityProps, cx: Scope<LaneProfitabil
         untracked(|| {
             let key = signal(1u32);
             let down = signal(true);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let num = move |i: usize| match key.get() { 0 => props.volumes.with(|v| v.get(i).copied().unwrap_or_default()), 1 => props.margins.with(|v| v.get(i).copied().unwrap_or_default()), _ => props.revenue.with(|v| v.get(i).copied().unwrap_or_default()) };
             let order = move || { let mut o = (0..props.lanes.with(|l| l.len())).collect::<Vec<_>>(); o.sort_by(|a, b| num(*a).total_cmp(&num(*b))); if down.get() { o.reverse() } o };
             let cell = |v: &Vec<f64>, i: usize, d: usize| SharedString::from(format!("{:.d$}", v.get(i).copied().unwrap_or_default()));

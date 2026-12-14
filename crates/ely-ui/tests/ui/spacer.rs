@@ -1,6 +1,6 @@
 //! 0102 Spacer: it takes the room between its neighbours.
 
-use ely_base::{Size, button, spacer};
+use ely_nsh_base::{Size, button, spacer};
 use nsh_core::prelude::*;
 
 use crate::{frame, start};

@@ -1,6 +1,6 @@
-//! 1352 CompressorPanel: a compressor: the in to out curve with its knee, threshold and ratio knobs, attack and release on a double knob, and the gain it takes off. (compose b2360637)
+//! 1352 CompressorPanel: a compressor: the in to out curve with its knee, threshold and ratio knobs, attack and release on a double knob, and the gain it takes off. (compose 39f40aa2)
 
-use ely_base::{CurveEditorVariant, DualKnobEvent, LedBarVariant, Size, StackVariant, curve_editor, dual_knob, knob, led_bar, stack};
+use ely_nsh_base::{CurveEditorVariant, DualKnobEvent, LedBarVariant, Size, StackVariant, curve_editor, dual_knob, knob, led_bar, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -55,7 +55,7 @@ pub fn CompressorPanel(props: CompressorPanelProps, cx: Scope<CompressorPanelEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let time = move |i: usize| props.times.with(|t| t.get(i).copied().unwrap_or(0.0));
             stack().variant(StackVariant::Column)
                 .child(

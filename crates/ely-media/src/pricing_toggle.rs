@@ -1,6 +1,6 @@
 //! 2050 PricingToggle: switching between monthly and yearly prices: the two choices, the yearly saving tagged, and the price that follows the choice. (compose 91068e5b)
 
-use ely_base::{NumberDisplayVariant, SegmentedControlVariant, Size, StackVariant, TagVariant, number_display, segmented_control, stack, tag};
+use ely_nsh_base::{NumberDisplayVariant, SegmentedControlVariant, Size, StackVariant, TagVariant, number_display, segmented_control, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn PricingToggle(props: PricingToggleProps, cx: Scope<PricingToggleEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let yearly = signal(0u32);
             let saving = move || { let full = props.monthly.get() * 12.0; if full > 0.0 { ((full - props.yearly.get()) / full * 100.0).round().max(0.0) } else { 0.0 } };
             stack().variant(StackVariant::Column)

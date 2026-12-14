@@ -1,6 +1,6 @@
 //! 2319 InverterStatus: one inverter: its state lamp, AC output, DC and AC readings, and a power key to run or stop it. (compose df1b3680)
 
-use ely_base::{DescriptionListVariant, NumberDisplayVariant, PanelVariant, StackVariant, StatusDotVariant, description_list, number_display, panel, power_toggle, stack, status_dot};
+use ely_nsh_base::{DescriptionListVariant, NumberDisplayVariant, PanelVariant, StackVariant, StatusDotVariant, description_list, number_display, panel, power_toggle, stack, status_dot};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn InverterStatus(props: InverterStatusProps, cx: Scope<InverterStatusEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let word = move || split(copy::IN_STATES()).get(props.state.get() as usize).cloned().unwrap_or_default();
             let dot = move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline };
             panel().title(props.name).meta(copy::IN_META()).variant(PanelVariant::Inset)

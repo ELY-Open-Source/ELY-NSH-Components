@@ -1,6 +1,6 @@
 //! 0846 PreVisitQuestionnaire: questions to answer before a visit, one at a time with how far along, the answers kept as they go, and back, next and send keys. (compose 3d84b62d)
 
-use ely_base::{PanelVariant, SurveyQuestionVariant, button_group, panel, survey_question};
+use ely_nsh_base::{PanelVariant, SurveyQuestionVariant, button_group, panel, survey_question};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn PreVisitQuestionnaire(props: PreVisitQuestionnaireProps, cx: Scope<PreVis
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0usize);
             let answers = signal(Vec::<Vec<u32>>::new());
             let total = move || props.questions.with(|q| q.len());

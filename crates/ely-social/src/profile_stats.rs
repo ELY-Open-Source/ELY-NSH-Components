@@ -1,6 +1,6 @@
 //! 1882 ProfileStats: a profile's figures side by side: posts, followers and following, each rolling like an odometer, each a key to its list. (compose 514165b9)
 
-use ely_base::{ButtonVariant, DividerVariant, NumberDisplayVariant, Size, StackVariant, button, divider, number_display, stack};
+use ely_nsh_base::{ButtonVariant, DividerVariant, NumberDisplayVariant, Size, StackVariant, button, divider, number_display, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn ProfileStats(props: ProfileStatsProps, cx: Scope<ProfileStatsEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let cells = dynamic(move || stack().variant(StackVariant::Row).children(ely_base::copy::parts(copy::PS_ITEMS()).into_iter().enumerate().map(move |(i, k)| stack().variant(StackVariant::Column)
+            let cells = dynamic(move || stack().variant(StackVariant::Row).children(ely_nsh_base::copy::parts(copy::PS_ITEMS()).into_iter().enumerate().map(move |(i, k)| stack().variant(StackVariant::Column)
               .child(number_display().value(props.values.with(|v| v.get(i).copied().unwrap_or(0.0))).decimals(0u32).size(Size::Large)
                 .variant(match props.variant.get() { ProfileStatsVariant::Plain => NumberDisplayVariant::Plain, ProfileStatsVariant::Delta => NumberDisplayVariant::Delta }))
               .child(button().label(SharedString::from(k)).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(ProfileStatsEvent::Open(i as u32)))))).into_element());

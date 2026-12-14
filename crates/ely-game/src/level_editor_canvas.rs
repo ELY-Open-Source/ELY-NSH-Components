@@ -1,6 +1,6 @@
 //! 2166 LevelEditorCanvas: laying out a level: the board to draw on with select, brush, line, box, ellipse, label and eraser, the layers to draw on, and the grid's snap. (compose d6285785)
 
-use ely_base::{DropdownMenuVariant, Size, StackVariant, WhiteboardCanvasVariant, dropdown_menu, segmented_control, stack, whiteboard_canvas};
+use ely_nsh_base::{DropdownMenuVariant, Size, StackVariant, WhiteboardCanvasVariant, dropdown_menu, segmented_control, stack, whiteboard_canvas};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn LevelEditorCanvas(props: LevelEditorCanvasProps, cx: Scope<LevelEditorCan
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

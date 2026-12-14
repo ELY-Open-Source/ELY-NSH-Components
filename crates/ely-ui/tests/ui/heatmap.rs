@@ -1,6 +1,6 @@
 //! 0219 Heatmap: names its rows and columns; a press picks a cell and reports its place.
 
-use ely_base::{HeatmapVariant, heatmap};
+use ely_nsh_base::{HeatmapVariant, heatmap};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 1568 TemperatureMap: each room's temperature against its set point on one radar, room by room around the dial. (compose 7fde77d6)
 
-use ely_base::{ChartLegendVariant, RadarChartVariant, StackVariant, chart_legend, radar_chart, stack};
+use ely_nsh_base::{ChartLegendVariant, RadarChartVariant, StackVariant, chart_legend, radar_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -35,7 +35,7 @@ pub fn TemperatureMap(props: TemperatureMapProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radar_chart().label(copy::TM_LABEL()).axes(props.rooms).series(split(copy::TM_SERIES())).values(props.values)

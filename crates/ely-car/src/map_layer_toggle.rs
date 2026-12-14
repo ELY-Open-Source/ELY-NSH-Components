@@ -1,6 +1,6 @@
-//! 1650 MapLayerToggle: which layers show on the map, a chip for each that latches. (compose 4ee7e6ac)
+//! 1650 MapLayerToggle: which layers show on the map, a chip for each that latches. (compose eaaaed5c)
 
-use ely_base::{ChipSelectVariant, chip_select};
+use ely_nsh_base::{ChipSelectVariant, chip_select};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -40,7 +40,7 @@ pub fn MapLayerToggle(props: MapLayerToggleProps, cx: Scope<MapLayerToggleEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             chip_select().label(copy::ML_LABEL()).items(split(copy::ML_LAYERS())).value(props.value)
                 .variant(Prop::bind(move || match props.variant.get() { MapLayerToggleVariant::Outline => ChipSelectVariant::Outline, MapLayerToggleVariant::Accent => ChipSelectVariant::Accent }))
                 .on_change(move |v: &Vec<String>| cx.emit(MapLayerToggleEvent::Change(v.clone())))

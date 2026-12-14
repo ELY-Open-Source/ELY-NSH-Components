@@ -1,6 +1,6 @@
 //! 0880 DicomViewer: reading an imaging series: the slice on screen, a rail to step through the slices with the slice number, the tool in hand, and keys to invert and reset. (compose 3d84b62d)
 
-use ely_base::{ImageVariant, NumberRange, PanelVariant, Size, SliderVariant, button_group, image, panel, segmented_control, slider};
+use ely_nsh_base::{ImageVariant, NumberRange, PanelVariant, Size, SliderVariant, button_group, image, panel, segmented_control, slider};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn DicomViewer(props: DicomViewerProps, cx: Scope<DicomViewerEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(1.0f64);
             let total = move || props.slices.with(|s| s.len().max(1));
             let tool = signal(0u32);

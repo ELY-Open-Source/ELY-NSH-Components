@@ -1,6 +1,6 @@
 //! 0001 Button: presses, and touch targets grown to 44 pt on touch idioms.
 
-use ely_base::{Size, StackVariant, button, stack};
+use ely_nsh_base::{Size, StackVariant, button, stack};
 use nsh_core::prelude::*;
 
 use crate::{frame, slop, start};

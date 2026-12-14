@@ -1,6 +1,6 @@
 //! 2356 PowerPriceChart: power prices: the average, low and high, and each day's open, high, low and close as candles. (compose df1b3680)
 
-use ely_base::{CandlestickChartVariant, KpiStripVariant, StackVariant, candlestick_chart, kpi_strip, stack};
+use ely_nsh_base::{CandlestickChartVariant, KpiStripVariant, StackVariant, candlestick_chart, kpi_strip, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn PowerPriceChart(props: PowerPriceChartProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::PP_SUMMARY()).items(split(copy::PP_ITEMS())).values(props.summary).variant(KpiStripVariant::Strip)

@@ -1,6 +1,6 @@
 //! 0079 Skeleton: screen readers hear the label while it stands in.
 
-use ely_base::skeleton;
+use ely_nsh_base::skeleton;
 use std::time::SystemTime;
 
 use nsh_core::{prelude::*, time::Clock};

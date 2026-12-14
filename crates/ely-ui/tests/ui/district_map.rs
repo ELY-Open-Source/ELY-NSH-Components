@@ -1,6 +1,6 @@
 //! 2433 DistrictMap: generated from compose; renders and answers its checks.
 
-use ely_gov::{district_map};
+use ely_nsh_gov::{district_map};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_gov::copy::register();
-    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    ely_nsh_gov::copy::register();
+    ely_nsh_base::copy::set("gov", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(district_map().districts(vec!["Old Town".into(), "Riverside".into()]).centres(vec![vec![1.0, 1.0], vec![4.0, 2.0]]).figures(vec![vec!["210k".into()], vec!["340k".into()]]).on_select(move |i: &u32| said.set(format!("district {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_gov::copy::register(); ely_nsh_base::copy::set("gov", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(district_map().districts(vec!["Old Town".into(), "Riverside".into()]).centres(vec![vec![1.0, 1.0], vec![4.0, 2.0]]).figures(vec![vec!["210k".into()], vec!["340k".into()]]).on_select(move |i: &u32| said.set(format!("district {i}").into())))))
 }

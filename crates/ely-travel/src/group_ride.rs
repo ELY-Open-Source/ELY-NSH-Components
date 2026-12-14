@@ -1,6 +1,6 @@
 //! 1784 GroupRide: riding with friends on one account: who is riding and their state, keys to add a rider or unlock all, and the limit on riders. (compose f117ead0)
 
-use ely_base::{ButtonGroupVariant, PresenceAvatarsVariant, StackVariant, TextVariant, button_group, presence_avatars, stack, text};
+use ely_nsh_base::{ButtonGroupVariant, PresenceAvatarsVariant, StackVariant, TextVariant, button_group, presence_avatars, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn GroupRide(props: GroupRideProps, cx: Scope<GroupRideEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     presence_avatars().label(copy::GR_RIDERS()).names(props.riders).statuses(props.statuses).labels(split(copy::GR_WORDS())).max(5u32)

@@ -1,6 +1,6 @@
-//! 0500 RecurringTransferForm: a standing order: the payee and amount, how often as cards, the first date and how many times it runs. (compose 49b3b462)
+//! 0500 RecurringTransferForm: a standing order: the payee and amount, how often as cards, the first date and how many times it runs. (compose 4b766c6f)
 
-use ely_base::{FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, SelectItem, Size, date_picker, form, number_field, radio_group, select};
+use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, SelectItem, Size, date_picker, form, number_field, radio_group, select};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn RecurringTransferForm(props: RecurringTransferFormProps, cx: Scope<Recurr
             let every = signal(2u32);
             let start = signal(String::new());
             let times = signal(12.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let items = move || props.payees.with(|p| p.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
             let missing = move || payee.with(Option::is_none) || amount.get() <= 0.0 || start.with(String::is_empty);
             form().title(copy::RF_TITLE()).submit(copy::RF_SET())

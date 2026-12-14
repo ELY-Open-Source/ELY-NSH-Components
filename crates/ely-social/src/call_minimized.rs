@@ -1,6 +1,6 @@
 //! 1937 CallMinimized: a call shrunk to a floating window: the other side's picture or avatar, the time, and mute, expand and end keys. (compose 514165b9)
 
-use ely_base::{AvatarVariant, CodeVariant, IconButtonVariant, IconGlyph, Size, StackVariant, ThumbnailVariant, avatar, code, icon_button, stack, thumbnail};
+use ely_nsh_base::{AvatarVariant, CodeVariant, IconButtonVariant, IconGlyph, Size, StackVariant, ThumbnailVariant, avatar, code, icon_button, stack, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;

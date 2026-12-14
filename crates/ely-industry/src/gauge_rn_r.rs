@@ -1,6 +1,6 @@
 //! 2249 GaugeRnR: a gauge study: the share of variation from the gauge on a readout with its verdict, where the variation comes from as a ring, and the distinct categories it can tell apart. (compose 0b56c0d9)
 
-use ely_base::{HeadingVariant, NumberDisplayVariant, PieChartVariant, Size, StackVariant, TagVariant, heading, mono_readout, number_display, pie_chart, stack, tag};
+use ely_nsh_base::{HeadingVariant, NumberDisplayVariant, PieChartVariant, Size, StackVariant, TagVariant, heading, mono_readout, number_display, pie_chart, stack, tag};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn GaugeRnR(props: GaugeRnRProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let verdict = move || { let g = props.grr.get(); SharedString::from(if g < 10.0 { copy::GR_GOOD() } else if g <= 30.0 { copy::GR_MAYBE() } else { copy::GR_BAD() }) };
             stack().variant(StackVariant::Column)
                 .child(

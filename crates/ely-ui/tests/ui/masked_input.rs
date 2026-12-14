@@ -1,6 +1,6 @@
 //! 0022 MaskedInput: digits go into the pattern's slots with its fixed characters between them.
 
-use ely_base::masked_input;
+use ely_nsh_base::masked_input;
 use nsh_core::prelude::*;
 
 use crate::start;

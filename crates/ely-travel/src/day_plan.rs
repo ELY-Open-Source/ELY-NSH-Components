@@ -1,6 +1,6 @@
 //! 1826 DayPlan: one day of the trip: the date as a title, the plans as blocks on an hour grid, and the day's walking and spend in a strip. (compose f117ead0)
 
-use ely_base::{HeadingVariant, KpiStripVariant, StackVariant, WeekViewVariant, heading, kpi_strip, stack, week_view};
+use ely_nsh_base::{HeadingVariant, KpiStripVariant, StackVariant, WeekViewVariant, heading, kpi_strip, stack, week_view};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -41,7 +41,7 @@ pub fn DayPlan(props: DayPlanProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.date).variant(HeadingVariant::Title)

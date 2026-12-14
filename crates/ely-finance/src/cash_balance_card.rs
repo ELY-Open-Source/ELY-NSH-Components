@@ -1,6 +1,6 @@
-//! 0407 CashBalanceCard: cash by currency: the settled balance large, unsettled and withdrawable below, deposit and withdraw one press away. (compose 86876393)
+//! 0407 CashBalanceCard: cash by currency: the settled balance large, unsettled and withdrawable below, deposit and withdraw one press away. (compose b5d59089)
 
-use ely_base::{ButtonVariant, CardVariant, DescriptionListVariant, Size, StackVariant, button, card, description_list, number_display, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, CardVariant, DescriptionListVariant, Size, StackVariant, button, card, description_list, number_display, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -53,7 +53,7 @@ pub fn CashBalanceCard(props: CashBalanceCardProps, cx: Scope<CashBalanceCardEve
             let currency = signal(0u32);
             effect(move || currency.set(props.value.get()));
             let at = move |k: usize| props.balances.with(|b| b.get(currency.get() as usize).and_then(|r| r.get(k).copied()).unwrap_or_default());
-            let terms = ely_base::copy::parts(copy::CA_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            let terms = ely_nsh_base::copy::parts(copy::CA_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
             card().title(copy::CA_TITLE())
                 .variant(Prop::bind(move || match props.variant.get() { CashBalanceCardVariant::Outline => CardVariant::Outline, CashBalanceCardVariant::Rail => CardVariant::Rail }))
                 .child(

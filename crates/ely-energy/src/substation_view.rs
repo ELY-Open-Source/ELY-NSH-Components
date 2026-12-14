@@ -1,6 +1,6 @@
 //! 2300 SubstationView: a substation at a glance: its readings in a strip and its bays and equipment in an outline to open. (compose df1b3680)
 
-use ely_base::{KpiStripVariant, PanelVariant, TreeTableVariant, kpi_strip, panel, tree_table};
+use ely_nsh_base::{KpiStripVariant, PanelVariant, TreeTableVariant, kpi_strip, panel, tree_table};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn SubstationView(props: SubstationViewProps, cx: Scope<SubstationViewEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             panel().title(props.name).meta(copy::SV_META()).variant(PanelVariant::Ruled)
                 .child(
                     kpi_strip().label(copy::SV_READINGS()).items(split(copy::SV_ITEMS())).values(props.readings).variant(KpiStripVariant::Strip)

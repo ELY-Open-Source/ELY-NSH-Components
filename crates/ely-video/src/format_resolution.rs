@@ -1,6 +1,6 @@
 //! 1457 FormatResolution: the recording format: the resolution from a menu, the frame rate, and the codec with what each is for. (compose dd463052)
 
-use ely_base::{RadioGroupVariant, Size, StackVariant, dropdown_menu, radio_group, segmented_control, stack};
+use ely_nsh_base::{RadioGroupVariant, Size, StackVariant, dropdown_menu, radio_group, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn FormatResolution(props: FormatResolutionProps, cx: Scope<FormatResolution
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     dropdown_menu().label(copy::FR_RESOLUTION()).trigger(copy::FR_PICK()).checked(copy::FR_CHECKED()).items(props.resolutions).size(Size::Small).on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Resolution(*i)))

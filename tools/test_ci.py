@@ -32,7 +32,7 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
 '''
 
 DOMAIN = '''//! 0395 Bar: buttons in a row.
-use ely_base::{button, h_stack};
+use ely_nsh_base::{button, h_stack};
 pub struct BarProps {
     pub size: Prop<Size>,
 }
@@ -182,7 +182,7 @@ class CiTest(unittest.TestCase):
         self.assertTrue(any("nsh_base" in f for f in failures), failures)
 
     def test_domain_may_call_base_text(self):
-        domain = DOMAIN.replace("use ely_base::{button, h_stack};", "use ely_base::{button, h_stack, text};")
+        domain = DOMAIN.replace("use ely_nsh_base::{button, h_stack};", "use ely_nsh_base::{button, h_stack, text};")
         domain = domain.replace('button().label("a")', 'text("a")')
         self.assertEqual(ci.check_composition(self.found(domain=domain)), [])
 
@@ -195,7 +195,7 @@ class CiTest(unittest.TestCase):
         domain = DOMAIN.replace('h_stack().child(button().label("a"))', 'nsh_core::prelude::view()')
         failures = ci.check_composition(self.found(domain=domain))
         self.assertTrue(any("底层控件 nsh_core::prelude::view()" in f for f in failures), failures)
-        domain = DOMAIN.replace("use ely_base::{button, h_stack};", "use nsh_core::prelude::{view as row};")
+        domain = DOMAIN.replace("use ely_nsh_base::{button, h_stack};", "use nsh_core::prelude::{view as row};")
         failures = ci.check_composition(self.found(domain=domain))
         self.assertTrue(any("导入底层控件" in f for f in failures), failures)
 
@@ -217,10 +217,10 @@ pub fn Rogue(props: RogueProps) -> impl IntoElement {
     def test_domain_dependency(self):
         finance = str(source.CRATES / "ely-finance" / "Cargo.toml")
         scan = str(source.ROOT / "tools" / "scan" / "Cargo.toml")
-        packages = [{"name": "ely-finance", "manifest_path": finance,
+        packages = [{"name": "ely-nsh-finance", "manifest_path": finance,
                      "dependencies": [{"name": "nsh-base", "kind": None}, {"name": "nsh-testing", "kind": "dev"}]},
                     {"name": "ely-scan", "manifest_path": scan, "dependencies": [{"name": "syn", "kind": None}]}]
-        self.assertEqual(ci.check_dependencies(packages), ["ely-finance 依赖 nsh-base"])
+        self.assertEqual(ci.check_dependencies(packages), ["ely-nsh-finance 依赖 nsh-base"])
 
     def test_hardcoded_literals(self):
         lines = ["view().bg(rgb(0xff0000))", "view().w(px(12.0))", "view().p_4()", "view().rounded_md()",

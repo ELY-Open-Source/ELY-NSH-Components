@@ -1,6 +1,6 @@
 //! 0802 FreightInvoiceTable: generated from compose; renders and answers its checks.
 
-use ely_logistics::{freight_invoice_table};
+use ely_nsh_logistics::{freight_invoice_table};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(freight_invoice_table().rows(vec![vec!["INV-1".into(), "NORDPOST".into(), "820.00".into(), "DEC 30".into(), "OPEN".into()]]).amounts(vec![820.0]).currency("EUR").on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(freight_invoice_table().rows(vec![vec!["INV-1".into(), "NORDPOST".into(), "820.00".into(), "DEC 30".into(), "OPEN".into()]]).amounts(vec![820.0]).currency("EUR").on_open(move |i: &u32| said.set(format!("open {i}").into()))))
 }

@@ -1,6 +1,6 @@
 //! 0839 SlotPicker: picking an appointment time: a day on the calendar, that day's open times as rows, the pick read back as day and time, and a key to hold it. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, CalendarVariant, ListVariant, MonoReadoutVariant, StackVariant, button, calendar, list, mono_readout, stack};
+use ely_nsh_base::{ButtonVariant, CalendarVariant, ListVariant, MonoReadoutVariant, StackVariant, button, calendar, list, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn SlotPicker(props: SlotPickerProps, cx: Scope<SlotPickerEvent>) -> impl In
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let date = signal(String::new());
             effect(move || date.set(props.day.get().to_string()));
             let time = signal(String::new());

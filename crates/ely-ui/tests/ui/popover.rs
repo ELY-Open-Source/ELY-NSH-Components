@@ -1,6 +1,6 @@
 //! 0186 Popover: the key opens the card; its close key shuts it.
 
-use ely_base::{popover};
+use ely_nsh_base::{popover};
 use nsh_core::prelude::*;
 
 use crate::start;

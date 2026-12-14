@@ -1,6 +1,6 @@
-//! 0480 CategoryBreakdown: spending by category as a donut with the total in its hole, and a table of each category's amount and share. (compose 49b3b462)
+//! 0480 CategoryBreakdown: spending by category as a donut with the total in its hole, and a table of each category's amount and share. (compose 4b766c6f)
 
-use ely_base::{DataTableVariant, PieChartVariant, Size, StackVariant, data_table, pie_chart, stack};
+use ely_nsh_base::{DataTableVariant, PieChartVariant, Size, StackVariant, data_table, pie_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,7 +38,7 @@ pub fn CategoryBreakdown(props: CategoryBreakdownProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let rows = move || props.amounts.with(|a| {
                 let total: f64 = a.iter().sum();
                 props.categories.with(|c| c.iter().zip(a).map(|(name, v)| vec![name.clone(), format!("{v:.2}").into(), format!("{:.0}%", if total > 0.0 { v / total * 100.0 } else { 0.0 }).into()]).collect::<Vec<_>>())

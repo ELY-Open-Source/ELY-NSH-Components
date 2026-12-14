@@ -1,6 +1,6 @@
-//! 1277 AutomationLane: a lane that moves one setting over time: the setting picker, read or write mode, and the curve to draw. (compose b2360637)
+//! 1277 AutomationLane: a lane that moves one setting over time: the setting picker, read or write mode, and the curve to draw. (compose 39f40aa2)
 
-use ely_base::{CurveEditorVariant, Size, StackVariant, curve_editor, dropdown_menu, segmented_control, stack};
+use ely_nsh_base::{CurveEditorVariant, Size, StackVariant, curve_editor, dropdown_menu, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn AutomationLane(props: AutomationLaneProps, cx: Scope<AutomationLaneEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

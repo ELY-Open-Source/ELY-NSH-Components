@@ -1,6 +1,6 @@
 //! 2437 CaseDispatch: dispatching a city case: the waiting cases, the chosen case's details, the team to send, and a dispatch key. (compose 13cd6e1b)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, ListVariant, SelectItem, StackVariant, button, description_list, list, select, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, ListVariant, SelectItem, StackVariant, button, description_list, list, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn CaseDispatch(props: CaseDispatchProps, cx: Scope<CaseDispatchEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let at = signal(0u32);
             let team = signal(Option::<SharedString>::None);
             let items = move || props.teams.with(|t| t.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());

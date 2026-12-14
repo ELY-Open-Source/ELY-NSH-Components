@@ -1,6 +1,6 @@
 //! 0886 PathologySlideViewer: generated from compose; renders and answers its checks.
 
-use ely_medical::{pathology_slide_viewer};
+use ely_nsh_medical::{pathology_slide_viewer};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -25,15 +25,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pathology_slide_viewer().case("S26-0412 A1").before("asset:/gallery/assets/take1.png").after("asset:/gallery/assets/take2.png").on_zoom(move |i: &u32| { said.set(format!("zoom {i}").into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pathology_slide_viewer().case("S26-0412 A1").before("asset:/gallery/assets/take1.png").after("asset:/gallery/assets/take2.png").on_zoom(move |i: &u32| { said.set(format!("zoom {i}").into()) })))
 }

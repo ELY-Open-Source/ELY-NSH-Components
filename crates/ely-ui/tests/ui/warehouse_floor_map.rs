@@ -1,6 +1,6 @@
 //! 0722 WarehouseFloorMap: generated from compose; renders and answers its checks.
 
-use ely_logistics::{warehouse_floor_map};
+use ely_nsh_logistics::{warehouse_floor_map};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -24,15 +24,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(warehouse_floor_map().aisles(vec!["AISLE A".into(), "AISLE B".into()]).bays(vec!["01".into(), "02".into()]).fill(vec![vec![0.2, 0.9], vec![0.5, 0.1]])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(warehouse_floor_map().aisles(vec!["AISLE A".into(), "AISLE B".into()]).bays(vec!["01".into(), "02".into()]).fill(vec![vec![0.2, 0.9], vec![0.5, 0.1]])))
 }

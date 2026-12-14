@@ -1,6 +1,6 @@
-//! 0628 CartLineItem: one line of the cart: the product's thumbnail, name and options, the quantity stepped in place, the line amount kept in step and a remove key. (compose 797630f8)
+//! 0628 CartLineItem: one line of the cart: the product's thumbnail, name and options, the quantity stepped in place, the line amount kept in step and a remove key. (compose bb3b4726)
 
-use ely_base::{IconButtonVariant, IconGlyph, NumberFieldVariant, NumberRange, Size, StackVariant, TextVariant, ThumbnailVariant, icon_button, number_display, number_field, stack, text, thumbnail};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, NumberFieldVariant, NumberRange, Size, StackVariant, TextVariant, ThumbnailVariant, icon_button, number_display, number_field, stack, text, thumbnail};
 use nsh_core::prelude::*;
 
 use crate::copy;

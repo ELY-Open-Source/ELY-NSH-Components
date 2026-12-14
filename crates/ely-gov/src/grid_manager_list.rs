@@ -1,6 +1,6 @@
 //! 2439 GridManagerList: the grid managers: who is on duty as a row of avatars, and every manager with their grid, state and open cases in a table. (compose 13cd6e1b)
 
-use ely_base::{DataTableVariant, Size, StackVariant, avatar_group, data_table, stack};
+use ely_nsh_base::{DataTableVariant, Size, StackVariant, avatar_group, data_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,8 +49,8 @@ pub fn GridManagerList(props: GridManagerListProps, cx: Scope<GridManagerListEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_nsh_base::copy::part(s, i as usize);
             let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
             let on = move || props.names.with(|n| props.states.with(|s| n.iter().zip(s.iter()).filter(|(_, x)| **x < 2).map(|(a, _)| a.clone()).collect::<Vec<_>>()));
             let rows = move || props.names.with(|n| (0..n.len()).map(|i| vec![n[i].clone(), props.grids.with(|g| cell(g, i)), nth(copy::GM_STATES(), props.states.with(|s| s.get(i).copied().unwrap_or(2))), SharedString::from(props.cases.with(|c| c.get(i).copied().unwrap_or(0)).to_string())]).collect::<Vec<_>>());

@@ -1,6 +1,6 @@
 //! 2290 ProcessOptimizer: the process optimizer's advice: each setpoint now and as recommended side by side, the saving expected, and a key to apply the recommendation. (compose 0b56c0d9)
 
-use ely_base::{ButtonVariant, CaptionVariant, ComparisonVariant, StackVariant, button, caption, comparison, stack};
+use ely_nsh_base::{ButtonVariant, CaptionVariant, ComparisonVariant, StackVariant, button, caption, comparison, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn ProcessOptimizer(props: ProcessOptimizerProps, cx: Scope<ProcessOptimizer
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     comparison().label(copy::PO_TITLE()).products(split(copy::PO_COLUMNS())).features(props.settings).values(props.values).recommended(copy::PO_PICK()).pick(1u32)

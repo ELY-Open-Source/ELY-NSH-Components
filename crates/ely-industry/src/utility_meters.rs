@@ -1,6 +1,6 @@
 //! 2286 UtilityMeters: the monthly utility meter readings: each meter with its last and new reading to type in, the use between them, and the month's total. (compose 0b56c0d9)
 
-use ely_base::{CaptionVariant, EditableTableEvent, EditableTableVariant, StackVariant, caption, editable_table, stack};
+use ely_nsh_base::{CaptionVariant, EditableTableEvent, EditableTableVariant, StackVariant, caption, editable_table, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn UtilityMeters(props: UtilityMetersProps, cx: Scope<UtilityMetersEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     editable_table().label(copy::UM_TITLE()).columns(split(copy::UM_COLUMNS())).rows(props.rows).edit(copy::UM_EDIT()).invalid(copy::UM_INVALID())

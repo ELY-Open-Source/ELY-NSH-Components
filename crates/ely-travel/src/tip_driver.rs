@@ -1,6 +1,6 @@
 //! 1742 TipDriver: a tip for the driver: set shares of the fare, a custom amount in the currency, and a key to add it. (compose f117ead0)
 
-use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, StackVariant, button, number_field, segmented_control, stack};
+use ely_nsh_base::{ButtonVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, StackVariant, button, number_field, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn TipDriver(props: TipDriverProps, cx: Scope<TipDriverEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pick = signal(props.value.get_untracked());
             effect(move || pick.set(props.value.get()));
             let custom = signal(props.amount.get_untracked());

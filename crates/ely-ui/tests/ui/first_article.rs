@@ -1,6 +1,6 @@
 //! 2250 FirstArticle: generated from compose; renders and answers its checks.
 
-use ely_industry::{first_article};
+use ely_nsh_industry::{first_article};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -26,15 +26,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_industry::copy::register();
-    ely_base::copy::set("industry", copy_overrides()).unwrap();
+    ely_nsh_industry::copy::register();
+    ely_nsh_base::copy::set("industry", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(first_article().part("Bracket B-12").drawing("DWG-12 Rev C").rows(vec![vec!["1".into(), "120 ± 0.2".into(), "120.05".into(), "OK".into()]]).on_reject(move || said.set("reject".into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_industry::copy::register(); ely_base::copy::set("industry", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_industry::copy::register(); ely_nsh_base::copy::set("industry", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(first_article().part("Bracket B-12").drawing("DWG-12 Rev C").rows(vec![vec!["1".into(), "120 ± 0.2".into(), "120.05".into(), "OK".into()]]).on_reject(move || said.set("reject".into())))))
 }

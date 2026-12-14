@@ -1,6 +1,6 @@
-//! 1669 AmbientLighting: the cabin light: the color from the theme's swatches, the brightness, and a switch to pulse with the music. (compose 4ee7e6ac)
+//! 1669 AmbientLighting: the cabin light: the color from the theme's swatches, the brightness, and a switch to pulse with the music. (compose eaaaed5c)
 
-use ely_base::{ColorSwatchPickerVariant, NumberRange, Size, StackVariant, color_swatch_picker, slider, stack, switch};
+use ely_nsh_base::{ColorSwatchPickerVariant, NumberRange, Size, StackVariant, color_swatch_picker, slider, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn AmbientLighting(props: AmbientLightingProps, cx: Scope<AmbientLightingEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     color_swatch_picker().label(copy::AL_COLOR()).names(split(copy::AL_SWATCHES())).value(props.color)

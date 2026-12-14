@@ -41,8 +41,8 @@ const PAINT: &[&str] = &[
     "round_rect_corners", "stroke", "stroke_path", "stroke_rect", "stroke_svg", "stroke_text", "stroke_text_max_width",
 ];
 const BASE_CRATE: &str = "ely-base";
-/// Path roots that name this crate or ely-base.
-const LOCAL: &[&str] = &["crate", "self", "super", "ely_base"];
+/// Path roots that name this crate or ely-nsh-base.
+const LOCAL: &[&str] = &["crate", "self", "super", "ely_nsh_base"];
 /// Token modules: `color::input()` is a theme color, not the `input` element.
 const TOKENS: &[&str] = &["color"];
 

@@ -1,6 +1,6 @@
 //! 1984 DanmakuLayer: comments that run over a video: the frame with the latest comments laid in lanes over it, a switch to hide them, their density, and a line to send one. (compose 91068e5b)
 
-use ely_base::{ComposerVariant, NumberRange, Size, SliderVariant, StackVariant, SwitchVariant, TagVariant, VideoFrameVariant, composer, slider, stack, switch, tag, video_frame};
+use ely_nsh_base::{ComposerVariant, NumberRange, Size, SliderVariant, StackVariant, SwitchVariant, TagVariant, VideoFrameVariant, composer, slider, stack, switch, tag, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn DanmakuLayer(props: DanmakuLayerProps, cx: Scope<DanmakuLayerEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(true);
             let lanes = signal(vec![3.0f64]);
             let laid = dynamic(move || { let n = lanes.get().first().copied().unwrap_or(3.0) as usize; let look = match props.variant.get() { DanmakuLayerVariant::Outline => TagVariant::Outline, DanmakuLayerVariant::Ink => TagVariant::Ink };

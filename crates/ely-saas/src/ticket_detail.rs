@@ -1,6 +1,6 @@
-//! 1146 TicketDetail: one ticket: its subject, a status menu, who asked and on what plan, and the conversation with a reply box and a key to resolve. (compose 293114a8)
+//! 1146 TicketDetail: one ticket: its subject, a status menu, who asked and on what plan, and the conversation with a reply box and a key to resolve. (compose 3f0af7ff)
 
-use ely_base::{CommentThreadVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, comment_thread, description_list, dropdown_menu, heading, stack};
+use ely_nsh_base::{CommentThreadVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, comment_thread, description_list, dropdown_menu, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -60,7 +60,7 @@ pub fn TicketDetail(props: TicketDetailProps, cx: Scope<TicketDetailEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

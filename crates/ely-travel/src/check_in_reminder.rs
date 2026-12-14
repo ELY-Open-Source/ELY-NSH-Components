@@ -1,6 +1,6 @@
 //! 1834 CheckInReminder: time to check in: a notice for the flight with keys to check in or wait, its lamp while unread, and a countdown to when check-in opens. (compose f117ead0)
 
-use ely_base::{CountdownVariant, NotificationVariant, StackVariant, countdown, notification, stack};
+use ely_nsh_base::{CountdownVariant, NotificationVariant, StackVariant, countdown, notification, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn CheckInReminder(props: CheckInReminderProps, cx: Scope<CheckInReminderEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     notification().title(copy::CI_TITLE()).body(props.flight).time(copy::CI_TIME()).actions(split(copy::CI_ACTIONS())).dismiss(copy::CI_DISMISS()).unread(copy::CI_UNREAD()).lit(props.lit)

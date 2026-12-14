@@ -1,6 +1,6 @@
 //! 1823 ShareLocation: sharing where the user is: a code to scan, how long to share for, a key to copy the link, and when sharing stops. (compose f117ead0)
 
-use ely_base::{CopyButtonVariant, CountdownVariant, QrCodeVariant, SegmentedControlVariant, StackVariant, copy_button, countdown, qr_code, segmented_control, stack};
+use ely_nsh_base::{CopyButtonVariant, CountdownVariant, QrCodeVariant, SegmentedControlVariant, StackVariant, copy_button, countdown, qr_code, segmented_control, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn ShareLocation(props: ShareLocationProps, cx: Scope<ShareLocationEvent>) -
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     qr_code().value(props.link).label(copy::SL_QR()).caption(copy::SL_SCAN())

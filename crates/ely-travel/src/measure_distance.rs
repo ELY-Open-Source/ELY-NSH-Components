@@ -1,6 +1,6 @@
 //! 1819 MeasureDistance: measuring on the map: the points dropped in order, the distance and area they make, and keys to undo the last or clear. (compose f117ead0)
 
-use ely_base::{ButtonGroupVariant, FrameVariant, KpiStripVariant, ListVariant, Size, StackVariant, button_group, frame, kpi_strip, list, stack};
+use ely_nsh_base::{ButtonGroupVariant, FrameVariant, KpiStripVariant, ListVariant, Size, StackVariant, button_group, frame, kpi_strip, list, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MeasureDistance(props: MeasureDistanceProps, cx: Scope<MeasureDistanceEve
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             frame().tag(copy::MD_TAG())
                 .variant(Prop::bind(move || match props.variant.get() { MeasureDistanceVariant::Ruler => FrameVariant::Ruler, MeasureDistanceVariant::Bracket => FrameVariant::Bracket }))
                 .child(

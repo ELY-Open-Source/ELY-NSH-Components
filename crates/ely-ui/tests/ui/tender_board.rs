@@ -1,6 +1,6 @@
 //! 0769 TenderBoard: generated from compose; renders and answers its checks.
 
-use ely_logistics::{tender_board};
+use ely_nsh_logistics::{tender_board};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_logistics::copy::register();
-    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    ely_nsh_logistics::copy::register();
+    ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(tender_board().rows(vec![vec!["LD-1".into(), "OSL-BGO".into(), "€820".into(), "DEC 12".into()], vec!["LD-2".into(), "OSL-TRD".into(), "€940".into(), "DEC 13".into()]]).on_decline(move |i: &u32| said.set(format!("decline {i}").into()))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_logistics::copy::register(); ely_nsh_base::copy::set("logistics", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(tender_board().rows(vec![vec!["LD-1".into(), "OSL-BGO".into(), "€820".into(), "DEC 12".into()], vec!["LD-2".into(), "OSL-TRD".into(), "€940".into(), "DEC 13".into()]]).on_decline(move |i: &u32| said.set(format!("decline {i}").into()))))
 }

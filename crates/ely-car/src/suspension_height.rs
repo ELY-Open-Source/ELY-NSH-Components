@@ -1,6 +1,6 @@
-//! 1684 SuspensionHeight: the ride height: a stepped slider from low to high, the ground clearance in millimetres, and a switch to lower it at speed. (compose 4ee7e6ac)
+//! 1684 SuspensionHeight: the ride height: a stepped slider from low to high, the ground clearance in millimetres, and a switch to lower it at speed. (compose eaaaed5c)
 
-use ely_base::{MonoReadoutVariant, NumberRange, SliderVariant, StackVariant, mono_readout, slider, stack, switch};
+use ely_nsh_base::{MonoReadoutVariant, NumberRange, SliderVariant, StackVariant, mono_readout, slider, stack, switch};
 use nsh_core::prelude::*;
 
 use crate::copy;

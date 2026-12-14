@@ -1,6 +1,6 @@
 //! 0073 Badge: screen readers hear the announcement in place of the label.
 
-use ely_base::badge;
+use ely_nsh_base::badge;
 use nsh_core::prelude::*;
 
 use crate::start;

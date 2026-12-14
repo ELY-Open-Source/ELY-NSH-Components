@@ -1,6 +1,6 @@
 //! 0172 StepsNav: a finished step can be revisited; one ahead cannot.
 
-use ely_base::{steps_nav};
+use ely_nsh_base::{steps_nav};
 use nsh_core::prelude::*;
 
 use crate::start;

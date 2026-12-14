@@ -1,6 +1,6 @@
 //! 2401 FlowMeterPanel: a flow meter on its panel: the flow rate, the totalizer in a backlit window, a lamp while it is in calibration, and a power key. (compose df1b3680)
 
-use ely_base::{DevicePanelVariant, LcdReadoutVariant, LedIndicatorVariant, SegmentDisplayVariant, device_panel, lcd_readout, led_indicator, segment_display};
+use ely_nsh_base::{DevicePanelVariant, LcdReadoutVariant, LedIndicatorVariant, SegmentDisplayVariant, device_panel, lcd_readout, led_indicator, segment_display};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn FlowMeterPanel(props: FlowMeterPanelProps, cx: Scope<FlowMeterPanelEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             device_panel().label(copy::FM_LABEL()).value(props.serial).labels(split(copy::FM_LEGENDS()))
                 .variant(Prop::bind(move || match props.variant.get() { FlowMeterPanelVariant::Bone => DevicePanelVariant::Bone, FlowMeterPanelVariant::Ink => DevicePanelVariant::Ink }))
                 .on_power(move |b: &bool| cx.emit(FlowMeterPanelEvent::Power(*b)))

@@ -1,6 +1,6 @@
 //! 1421 StabilizePanel: the stabilizer: the method, the smoothing, how far the analysis has run, and a key to analyse. (compose dd463052)
 
-use ely_base::{ButtonVariant, NumberRange, ProgressRingVariant, Size, SliderVariant, StackVariant, button, progress_ring, segmented_control, slider, stack};
+use ely_nsh_base::{ButtonVariant, NumberRange, ProgressRingVariant, Size, SliderVariant, StackVariant, button, progress_ring, segmented_control, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -48,7 +48,7 @@ pub fn StabilizePanel(props: StabilizePanelProps, cx: Scope<StabilizePanelEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     segmented_control().label(copy::SB_METHOD()).items(split(copy::SB_METHODS())).size(Size::Small).on_change(move |i: &u32| cx.emit(StabilizePanelEvent::Method(*i)))

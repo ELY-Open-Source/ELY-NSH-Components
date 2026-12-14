@@ -1,6 +1,6 @@
-//! 0555 CreditScoreGauge: a credit score on a gauge from 300 to 850, its band stamped under it and the score's recent months traced. (compose 49b3b462)
+//! 0555 CreditScoreGauge: a credit score on a gauge from 300 to 850, its band stamped under it and the score's recent months traced. (compose 4b766c6f)
 
-use ely_base::{BadgeVariant, GaugeChartVariant, MonoReadoutVariant, Size, SparklineVariant, StackVariant, badge, gauge_chart, mono_readout, sparkline, stack};
+use ely_nsh_base::{BadgeVariant, GaugeChartVariant, MonoReadoutVariant, Size, SparklineVariant, StackVariant, badge, gauge_chart, mono_readout, sparkline, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -38,8 +38,8 @@ pub fn CreditScoreGauge(props: CreditScoreGaugeProps) -> impl IntoElement {
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let band = move || { let s = props.score.get(); let i = [580.0, 670.0, 740.0, 800.0].iter().filter(|b| s >= **b).count(); SharedString::from(ely_base::copy::parts(copy::SCO_BANDS()).into_iter().nth(i).unwrap_or_default()) };
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let band = move || { let s = props.score.get(); let i = [580.0, 670.0, 740.0, 800.0].iter().filter(|b| s >= **b).count(); SharedString::from(ely_nsh_base::copy::parts(copy::SCO_BANDS()).into_iter().nth(i).unwrap_or_default()) };
             stack().variant(StackVariant::Center)
                 .child(
                     gauge_chart().label(copy::SCO_TITLE()).value(Prop::bind(move || props.score.get() - 300.0)).max(550.0).unit(copy::SCO_UNIT()).marks(split(copy::SCO_ENDS())).size(props.size)

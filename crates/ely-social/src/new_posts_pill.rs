@@ -1,6 +1,6 @@
 //! 1878 NewPostsPill: the pill that drops in over a feed when new posts wait: the newest authors' avatars, the count, and an up arrow that brings them in. (compose 514165b9)
 
-use ely_base::{AvatarGroupVariant, ButtonVariant, IconGlyph, IconVariant, Size, StackVariant, avatar_group, button, icon, stack};
+use ely_nsh_base::{AvatarGroupVariant, ButtonVariant, IconGlyph, IconVariant, Size, StackVariant, avatar_group, button, icon, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

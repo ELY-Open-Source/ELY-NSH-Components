@@ -1,6 +1,6 @@
-//! 1088 TeamDetail: one team: its name and size, then tabs for the people with their presence, the projects it owns, and its settings with a key to leave. (compose 293114a8)
+//! 1088 TeamDetail: one team: its name and size, then tabs for the people with their presence, the projects it owns, and its settings with a key to leave. (compose 3f0af7ff)
 
-use ely_base::{BadgeVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, TabsVariant, badge, heading, inline_confirm, list, presence_avatars, stack, switch, tabs};
+use ely_nsh_base::{BadgeVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, TabsVariant, badge, heading, inline_confirm, list, presence_avatars, stack, switch, tabs};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn TeamDetail(props: TeamDetailProps, cx: Scope<TeamDetailEvent>) -> impl In
         copy::track();
         untracked(|| {
             let tab = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let pane = dynamic(move || match tab.get() {
                 0 => presence_avatars().label(copy::TD_PEOPLE()).names(props.members.get()).statuses(props.statuses.get()).labels(split(copy::TD_PRESENCE())).max(12).variant(PresenceAvatarsVariant::Roster).into_element(),
                 1 => list().label(copy::TD_PROJECTS()).items(props.projects.get()).empty(copy::TD_NO_PROJECTS()).size(Size::Small).into_element(),

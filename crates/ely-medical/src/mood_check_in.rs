@@ -1,6 +1,6 @@
 //! 0923 MoodCheckIn: a daily mood check-in: how today feels on a scale, energy on a slider, what is behind it as chips, the past week's moods as a trace, and a key to save. (compose 3d84b62d)
 
-use ely_base::{ButtonVariant, NumberRange, Size, SliderVariant, SparklineVariant, StackVariant, SurveyQuestionVariant, button, chip_select, slider, sparkline, stack, survey_question};
+use ely_nsh_base::{ButtonVariant, NumberRange, Size, SliderVariant, SparklineVariant, StackVariant, SurveyQuestionVariant, button, chip_select, slider, sparkline, stack, survey_question};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -43,7 +43,7 @@ pub fn MoodCheckIn(props: MoodCheckInProps, cx: Scope<MoodCheckInEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let mood = signal(Vec::<u32>::new());
             let energy = signal(5.0f64);
             let why = signal(Vec::<String>::new());

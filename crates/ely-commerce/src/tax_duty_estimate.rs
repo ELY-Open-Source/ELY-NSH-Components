@@ -1,6 +1,6 @@
-//! 0645 TaxDutyEstimate: what crossing a border adds: the destination picked, the duty, tax and fee on the goods worked out as rows, and the landed total. (compose 797630f8)
+//! 0645 TaxDutyEstimate: what crossing a border adds: the destination picked, the duty, tax and fee on the goods worked out as rows, and the landed total. (compose bb3b4726)
 
-use ely_base::{DescriptionListVariant, DropdownMenuVariant, PanelVariant, Size, TextVariant, description_list, dropdown_menu, number_display, panel, text};
+use ely_nsh_base::{DescriptionListVariant, DropdownMenuVariant, PanelVariant, Size, TextVariant, description_list, dropdown_menu, number_display, panel, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,7 +50,7 @@ pub fn TaxDutyEstimate(props: TaxDutyEstimateProps, cx: Scope<TaxDutyEstimateEve
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let parts = move || { let r = props.rates.with(|r| r.get(at.get() as usize).cloned().unwrap_or_default()); let g = props.goods.get();
                 let rate = |i: usize| r.get(i).copied().unwrap_or_default();
                 let duty = g * rate(0);

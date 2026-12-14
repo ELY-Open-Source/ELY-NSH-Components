@@ -1,6 +1,6 @@
 //! 0996 InlineFeedback: generated from compose; renders and answers its checks.
 
-use ely_education::{inline_feedback};
+use ely_nsh_education::{inline_feedback};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_education::copy::register();
-    ely_base::copy::set("education", copy_overrides()).unwrap();
+    ely_nsh_education::copy::register();
+    ely_nsh_base::copy::set("education", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(inline_feedback().before(vec!["Their going home.".into()]).after(vec!["They are going home.".into()]).authors(vec!["Ms Lund".into()]).notes(vec!["Check their / they are.".into()]).times(vec!["10:04".into()])))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_education::copy::register(); ely_base::copy::set("education", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_education::copy::register(); ely_nsh_base::copy::set("education", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(inline_feedback().before(vec!["Their going home.".into()]).after(vec!["They are going home.".into()]).authors(vec!["Ms Lund".into()]).notes(vec!["Check their / they are.".into()]).times(vec!["10:04".into()])))
 }

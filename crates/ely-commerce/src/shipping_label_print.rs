@@ -1,6 +1,6 @@
-//! 0693 ShippingLabelPrint: making a shipping label: the carrier service picked, the parcel's weight in a unit that cycles, the label drawn with its tracking bars, printed with a working key. (compose 797630f8)
+//! 0693 ShippingLabelPrint: making a shipping label: the carrier service picked, the parcel's weight in a unit that cycles, the label drawn with its tracking bars, printed with a working key. (compose bb3b4726)
 
-use ely_base::{BarcodeVariant, CardVariant, LoadingButtonVariant, NumberFieldVariant, NumberRange, StackVariant, barcode, card, loading_button, number_field, radio_group, stack};
+use ely_nsh_base::{BarcodeVariant, CardVariant, LoadingButtonVariant, NumberFieldVariant, NumberRange, StackVariant, barcode, card, loading_button, number_field, radio_group, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -51,7 +51,7 @@ pub fn ShippingLabelPrint(props: ShippingLabelPrintProps, cx: Scope<ShippingLabe
         untracked(|| {
             let service = signal(0u32);
             let weight = signal(1.0f64);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     radio_group().label(copy::LB_SERVICE()).items(props.services).value(Prop::bind(move || service.get())).on_change(move |i: &u32| service.set(*i))

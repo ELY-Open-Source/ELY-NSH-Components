@@ -1,6 +1,6 @@
-//! 1070 RecentActivity: what happened lately in an account: who did what and when, filtered by kind, with a link to the full log. (compose 293114a8)
+//! 1070 RecentActivity: what happened lately in an account: who did what and when, filtered by kind, with a link to the full log. (compose 3f0af7ff)
 
-use ely_base::{ActivityLogVariant, StackVariant, activity_log, link, stack};
+use ely_nsh_base::{ActivityLogVariant, StackVariant, activity_log, link, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -50,8 +50,8 @@ pub fn RecentActivity(props: RecentActivityProps, cx: Scope<RecentActivityEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
-            let words = move || props.kinds.with(|k| k.iter().map(|i| SharedString::from(ely_base::copy::parts(copy::RA_WORDS()).into_iter().nth(*i as usize + 1).unwrap_or_default())).collect::<Vec<_>>());
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
+            let words = move || props.kinds.with(|k| k.iter().map(|i| SharedString::from(ely_nsh_base::copy::parts(copy::RA_WORDS()).into_iter().nth(*i as usize + 1).unwrap_or_default())).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)
                 .child(
                     activity_log().label(copy::RA_TITLE()).actors(props.actors).actions(props.actions).kinds(Prop::bind(words)).times(props.times).labels(split(copy::RA_WORDS()))

@@ -1,6 +1,6 @@
 //! 2440 IotSensorMap: the city's sensors on a map grid: sensor kinds to show or hide, the sensors plotted by kind, and how many are online, offline and alarming. (compose 13cd6e1b)
 
-use ely_base::{ChipSelectVariant, ScatterChartVariant, Size, StackVariant, StatusBarVariant, chip_select, scatter_chart, stack, status_bar};
+use ely_nsh_base::{ChipSelectVariant, ScatterChartVariant, Size, StackVariant, StatusBarVariant, chip_select, scatter_chart, stack, status_bar};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn IotSensorMap(props: IotSensorMapProps, cx: Scope<IotSensorMapEvent>) -> i
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = signal(props.kinds.get_untracked());
             effect(move || shown.set(props.kinds.get()));
             let on = move |k: f64| props.kinds.with(|n| n.get(k as usize).is_some_and(|x| shown.with(|s| s.contains(x))));

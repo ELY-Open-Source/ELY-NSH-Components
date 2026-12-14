@@ -1,6 +1,6 @@
 //! 0874 LabOrderForm: generated from compose; renders and answers its checks.
 
-use ely_medical::{LabOrderFormEvent, lab_order_form};
+use ely_nsh_medical::{LabOrderFormEvent, lab_order_form};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -27,15 +27,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_medical::copy::register();
-    ely_base::copy::set("medical", copy_overrides()).unwrap();
+    ely_nsh_medical::copy::register();
+    ely_nsh_base::copy::set("medical", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(lab_order_form().tests(vec!["CBC".into(), "HbA1c".into()]).on_order(move |e: &LabOrderFormEvent| { let LabOrderFormEvent::Order(t, _, _) = e; said.set(format!("order {}", t.join(",")).into()) })))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_medical::copy::register(); ely_base::copy::set("medical", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_medical::copy::register(); ely_nsh_base::copy::set("medical", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(lab_order_form().tests(vec!["CBC".into(), "HbA1c".into()]).on_order(move |e: &LabOrderFormEvent| { let LabOrderFormEvent::Order(t, _, _) = e; said.set(format!("order {}", t.join(",")).into()) })))
 }

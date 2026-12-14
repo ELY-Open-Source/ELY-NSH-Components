@@ -1,6 +1,6 @@
-//! 1241 ContainerLogs: a pod's container logs: a pick of container, a key to copy what shows, and that container's lines with level filters and follow. (compose e899d93e)
+//! 1241 ContainerLogs: a pod's container logs: a pick of container, a key to copy what shows, and that container's lines with level filters and follow. (compose 849b3d11)
 
-use ely_base::{CopyButtonVariant, LogViewerVariant, SelectItem, SelectVariant, Size, StackVariant, copy_button, log_viewer, select, stack};
+use ely_nsh_base::{CopyButtonVariant, LogViewerVariant, SelectItem, SelectVariant, Size, StackVariant, copy_button, log_viewer, select, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn ContainerLogs(props: ContainerLogsProps, cx: Scope<ContainerLogsEvent>) -
         copy::track();
         untracked(|| {
             let at = signal(0u32);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let shown = move || props.owners.with(|o| props.lines.with(|l| (0..l.len()).filter(|i| o.get(*i).copied().unwrap_or(0) == at.get()).map(|i| l[i].clone()).collect::<Vec<_>>()));
             stack().variant(StackVariant::Column)
                 .child(

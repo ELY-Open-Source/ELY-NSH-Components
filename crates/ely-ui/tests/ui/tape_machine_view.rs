@@ -1,6 +1,6 @@
 //! 1346 TapeMachineView: generated from compose; renders and answers its checks.
 
-use ely_audio::{tape_machine_view};
+use ely_nsh_audio::{tape_machine_view};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,15 +23,15 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_audio::copy::register();
-    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    ely_nsh_audio::copy::register();
+    ely_nsh_base::copy::set("audio", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(tape_machine_view().position(30.0).length(1800.0).speeds(vec!["15 ips".into(), "30 ips".into()]).levels(vec![-3.0, -4.0]).on_speed(move |i: &u32| said.set(format!("speed {i}").into())))))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_audio::copy::register(); ely_nsh_base::copy::set("audio", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
     scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(tape_machine_view().position(30.0).length(1800.0).speeds(vec!["15 ips".into(), "30 ips".into()]).levels(vec![-3.0, -4.0]).on_speed(move |i: &u32| said.set(format!("speed {i}").into())))))
 }

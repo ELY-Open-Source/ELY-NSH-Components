@@ -1,6 +1,6 @@
-//! 0382 OrderTypeSelector: order types as cards with what each does; the arrows move the choice. (compose 86876393)
+//! 0382 OrderTypeSelector: order types as cards with what each does; the arrows move the choice. (compose b5d59089)
 
-use ely_base::{RadioGroupVariant, Size, radio_group};
+use ely_nsh_base::{RadioGroupVariant, Size, radio_group};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -46,7 +46,7 @@ pub fn OrderTypeSelector(props: OrderTypeSelectorProps, cx: Scope<OrderTypeSelec
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let deposit = move || props.variant.get() == OrderTypeSelectorVariant::Deposit;
             radio_group().label(Prop::bind(move || SharedString::from(if deposit() { copy::DM_TITLE() } else { copy::OS_TITLE() }))).value(props.value).size(props.size)
                 .items(Prop::bind(move || split(if deposit() { copy::DM_METHODS() } else { copy::OS_TYPES() })))

@@ -1,6 +1,6 @@
 //! 0190 Notification: the action keys and the dismiss key report.
 
-use ely_base::{notification};
+use ely_nsh_base::{notification};
 use nsh_core::prelude::*;
 
 use crate::start;

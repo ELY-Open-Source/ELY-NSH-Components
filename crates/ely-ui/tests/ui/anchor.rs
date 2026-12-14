@@ -1,6 +1,6 @@
 //! 0116 Anchor: a press reports it; screen readers hear the jump by its label.
 
-use ely_base::{AnchorVariant, anchor};
+use ely_nsh_base::{AnchorVariant, anchor};
 use nsh_core::prelude::*;
 
 use crate::start;

@@ -1,6 +1,6 @@
 //! 1852 ReplyQuote: the message a reply answers, quoted on a rail above it with its author, and a key that jumps to the original or clears it while writing. (compose 514165b9)
 
-use ely_base::{BlockquoteVariant, ButtonVariant, IconButtonVariant, IconGlyph, Size, StackVariant, blockquote, button, icon_button, stack};
+use ely_nsh_base::{BlockquoteVariant, ButtonVariant, IconButtonVariant, IconGlyph, Size, StackVariant, blockquote, button, icon_button, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;

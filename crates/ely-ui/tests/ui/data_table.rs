@@ -1,6 +1,6 @@
 //! 0141 DataTable: 100 000 rows, created only near the screen; header presses sort, row presses select; the chosen row keeps its ink under the pointer.
 
-use ely_base::{DataTableVariant, data_table};
+use ely_nsh_base::{DataTableVariant, data_table};
 use nsh_core::prelude::*;
 
 use crate::{Seen, broken_words, start, start_desktop};

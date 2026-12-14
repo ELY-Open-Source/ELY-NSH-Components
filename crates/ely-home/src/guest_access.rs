@@ -1,6 +1,6 @@
 //! 1532 GuestAccess: a guest's access: the door code to copy, the day it lapses, and a key to revoke it. (compose 7fde77d6)
 
-use ely_base::{ButtonVariant, MonoReadoutVariant, Size, StackVariant, button, copy_button, date_picker, mono_readout, stack};
+use ely_nsh_base::{ButtonVariant, MonoReadoutVariant, Size, StackVariant, button, copy_button, date_picker, mono_readout, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn GuestAccess(props: GuestAccessProps, cx: Scope<GuestAccessEvent>) -> impl
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     stack().variant(StackVariant::Row)

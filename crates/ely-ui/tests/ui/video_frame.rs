@@ -2,7 +2,7 @@
 
 use std::time::SystemTime;
 
-use ely_base::video_frame;
+use ely_nsh_base::video_frame;
 use nsh_core::{prelude::*, time::Clock};
 
 use crate::start_on;

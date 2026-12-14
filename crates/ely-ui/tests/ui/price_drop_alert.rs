@@ -1,6 +1,6 @@
 //! 0674 PriceDropAlert: generated from compose; renders and answers its checks.
 
-use ely_commerce::{PriceDropAlertEvent, price_drop_alert};
+use ely_nsh_commerce::{PriceDropAlertEvent, price_drop_alert};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child({ let price = signal(100.0f64); view().child(ely_base::button().label("tick").on_press(move || price.update(|p| *p -= 10.0))).child(scroll().h(px(1600.0)).child(price_drop_alert().price(price).history(vec![120.0, 110.0, 100.0]).currency("USD").on_change(move |e: &PriceDropAlertEvent| { let PriceDropAlertEvent::Change(o, t) = e; said.set(format!("watch {o} {t}").into()) }))) }))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child({ let price = signal(100.0f64); view().child(ely_nsh_base::button().label("tick").on_press(move || price.update(|p| *p -= 10.0))).child(scroll().h(px(1600.0)).child(price_drop_alert().price(price).history(vec![120.0, 110.0, 100.0]).currency("USD").on_change(move |e: &PriceDropAlertEvent| { let PriceDropAlertEvent::Change(o, t) = e; said.set(format!("watch {o} {t}").into()) }))) }))
 }
 
 #[test]
@@ -35,17 +35,17 @@ fn copy_overrides() -> std::collections::BTreeMap<String, String> {
 
 #[component]
 fn PreCopyProbe() -> impl IntoElement {
-    ely_commerce::copy::register();
-    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    ely_nsh_commerce::copy::register();
+    ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap();
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child({ let price = signal(100.0f64); view().child(ely_base::button().label("tick").on_press(move || price.update(|p| *p -= 10.0))).child(scroll().h(px(1600.0)).child(price_drop_alert().price(price).history(vec![120.0, 110.0, 100.0]).currency("USD").on_change(move |e: &PriceDropAlertEvent| { let PriceDropAlertEvent::Change(o, t) = e; said.set(format!("watch {o} {t}").into()) }))) }))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child({ let price = signal(100.0f64); view().child(ely_nsh_base::button().label("tick").on_press(move || price.update(|p| *p -= 10.0))).child(scroll().h(px(1600.0)).child(price_drop_alert().price(price).history(vec![120.0, 110.0, 100.0]).currency("USD").on_change(move |e: &PriceDropAlertEvent| { let PriceDropAlertEvent::Change(o, t) = e; said.set(format!("watch {o} {t}").into()) }))) }))
 }
 
 #[component]
 fn LiveCopyProbe() -> impl IntoElement {
-    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    on_key("ctrl+shift+f12", |_| { ely_nsh_commerce::copy::register(); ely_nsh_base::copy::set("commerce", copy_overrides()).unwrap(); });
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child({ let price = signal(100.0f64); view().child(ely_base::button().label("tick").on_press(move || price.update(|p| *p -= 10.0))).child(scroll().h(px(1600.0)).child(price_drop_alert().price(price).history(vec![120.0, 110.0, 100.0]).currency("USD").on_change(move |e: &PriceDropAlertEvent| { let PriceDropAlertEvent::Change(o, t) = e; said.set(format!("watch {o} {t}").into()) }))) }))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child({ let price = signal(100.0f64); view().child(ely_nsh_base::button().label("tick").on_press(move || price.update(|p| *p -= 10.0))).child(scroll().h(px(1600.0)).child(price_drop_alert().price(price).history(vec![120.0, 110.0, 100.0]).currency("USD").on_change(move |e: &PriceDropAlertEvent| { let PriceDropAlertEvent::Change(o, t) = e; said.set(format!("watch {o} {t}").into()) }))) }))
 }
 
 #[test]

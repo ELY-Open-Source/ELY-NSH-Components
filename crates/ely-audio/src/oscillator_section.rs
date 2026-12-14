@@ -1,6 +1,6 @@
-//! 1312 OscillatorSection: one oscillator: its wave shape, coarse and fine tuning on a double knob, its level as a fader, and a lamp while it sounds. (compose b2360637)
+//! 1312 OscillatorSection: one oscillator: its wave shape, coarse and fine tuning on a double knob, its level as a fader, and a lamp while it sounds. (compose 39f40aa2)
 
-use ely_base::{DualKnobEvent, ModeSelectorVariant, Size, StackVariant, dual_knob, fader, mode_selector, stack};
+use ely_nsh_base::{DualKnobEvent, ModeSelectorVariant, Size, StackVariant, dual_knob, fader, mode_selector, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -58,7 +58,7 @@ pub fn OscillatorSection(props: OscillatorSectionProps, cx: Scope<OscillatorSect
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Row)
                 .child(
                     mode_selector().label(copy::OS_WAVE()).modes(props.waves).value(props.wave).labels(split(copy::OS_WAVE_WORDS())).size(Size::Small)

@@ -1,6 +1,6 @@
 //! 2108 PhotoMode: photo mode: the frame as it will be taken, field of view, exposure and focus on sliders, a filter, a grid to frame by, and the capture key. (compose d6285785)
 
-use ely_base::{IconButtonVariant, IconGlyph, NumberRange, Size, StackVariant, VideoFrameVariant, icon_button, segmented_control, slider, stack, video_frame};
+use ely_nsh_base::{IconButtonVariant, IconGlyph, NumberRange, Size, StackVariant, VideoFrameVariant, icon_button, segmented_control, slider, stack, video_frame};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn PhotoMode(props: PhotoModeProps, cx: Scope<PhotoModeEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     video_frame().src(props.frame).title(copy::PH_TITLE()).timecode(Prop::bind(move || SharedString::from(copy::PH_FOV().replace("{n}", &format!("{:.0}", props.fov.get())))))

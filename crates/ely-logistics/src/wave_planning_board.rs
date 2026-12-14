@@ -1,6 +1,6 @@
 //! 0729 WavePlanningBoard: picking waves planned on a bar chart of start and length, their orders on a board across the waves, the next wave released with a held key. (compose ad5a89da)
 
-use ely_base::{GanttChartVariant, HoldButtonVariant, KanbanEvent, KanbanVariant, StackVariant, gantt_chart, hold_button, kanban, stack};
+use ely_nsh_base::{GanttChartVariant, HoldButtonVariant, KanbanEvent, KanbanVariant, StackVariant, gantt_chart, hold_button, kanban, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,7 +54,7 @@ pub fn WavePlanningBoard(props: WavePlanningBoardProps, cx: Scope<WavePlanningBo
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     gantt_chart().label(copy::WV_PLAN()).tasks(props.waves).starts(props.starts).durations(props.hours).today(1).marks(split(copy::WV_MARKS())).bar(copy::WV_BAR()).variant(GanttChartVariant::Ruled)

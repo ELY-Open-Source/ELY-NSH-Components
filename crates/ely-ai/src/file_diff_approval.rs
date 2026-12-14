@@ -1,6 +1,6 @@
-//! 2558 FileDiffApproval: a file change to approve: the file, its lines before and after split or unified with the lines added and removed, and keys to reject or approve. (compose 1f3dca38)
+//! 2558 FileDiffApproval: a file change to approve: the file, its lines before and after split or unified with the lines added and removed, and keys to reject or approve. (compose 56501100)
 
-use ely_base::{ButtonVariant, DiffViewerVariant, HeadingVariant, StackVariant, button, diff_viewer, heading, stack};
+use ely_nsh_base::{ButtonVariant, DiffViewerVariant, HeadingVariant, StackVariant, button, diff_viewer, heading, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -47,7 +47,7 @@ pub fn FileDiffApproval(props: FileDiffApprovalProps, cx: Scope<FileDiffApproval
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     heading().text(props.file).index(copy::FD_PENDING()).variant(HeadingVariant::Section)

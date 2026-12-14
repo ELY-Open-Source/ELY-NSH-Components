@@ -1,6 +1,6 @@
 //! 1729 PickupPin: where to be picked up: the nearby spots plotted around the rider, the chosen spot's address and walk, and a key to confirm it. (compose f117ead0)
 
-use ely_base::{ButtonVariant, DescriptionListVariant, ScatterChartVariant, StackVariant, button, description_list, scatter_chart, stack};
+use ely_nsh_base::{ButtonVariant, DescriptionListVariant, ScatterChartVariant, StackVariant, button, description_list, scatter_chart, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -45,7 +45,7 @@ pub fn PickupPin(props: PickupPinProps, cx: Scope<PickupPinEvent>) -> impl IntoE
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     scatter_chart().label(copy::PU_MAP()).series(split(copy::PU_SERIES())).points(props.points).units(split(copy::PU_UNITS()))

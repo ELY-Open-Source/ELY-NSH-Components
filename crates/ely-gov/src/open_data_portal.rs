@@ -1,6 +1,6 @@
 //! 2523 OpenDataPortal: the open data portal: the portal's headline figures, and a search across datasets by category with each dataset's format and update. (compose 13cd6e1b)
 
-use ely_base::{KpiStripVariant, SpotlightEvent, SpotlightVariant, StackVariant, kpi_strip, spotlight, stack};
+use ely_nsh_base::{KpiStripVariant, SpotlightEvent, SpotlightVariant, StackVariant, kpi_strip, spotlight, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn OpenDataPortal(props: OpenDataPortalProps, cx: Scope<OpenDataPortalEvent>
     dynamic(move || {
         copy::track();
         untracked(|| {
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             stack().variant(StackVariant::Column)
                 .child(
                     kpi_strip().label(copy::OP_FIGURES()).items(split(copy::OP_TERMS())).values(props.figures).variant(KpiStripVariant::Strip)

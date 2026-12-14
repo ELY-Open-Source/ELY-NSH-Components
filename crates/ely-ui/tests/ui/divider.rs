@@ -1,6 +1,6 @@
 //! 0103 Divider: a labelled rule reads as a section header.
 
-use ely_base::divider;
+use ely_nsh_base::divider;
 use nsh_core::prelude::*;
 
 use crate::start;

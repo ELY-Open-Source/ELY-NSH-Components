@@ -1,6 +1,6 @@
-//! 0585 BranchLocator: finding a branch: searched by name or area, filtered by service, listed with distance, the picked one's address and hours shown with directions. (compose 49b3b462)
+//! 0585 BranchLocator: finding a branch: searched by name or area, filtered by service, listed with distance, the picked one's address and hours shown with directions. (compose 4b766c6f)
 
-use ely_base::{ButtonVariant, ChipSelectVariant, DescriptionListVariant, ListVariant, Size, StackVariant, button, chip_select, description_list, list, search_field, stack};
+use ely_nsh_base::{ButtonVariant, ChipSelectVariant, DescriptionListVariant, ListVariant, Size, StackVariant, button, chip_select, description_list, list, search_field, stack};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -52,7 +52,7 @@ pub fn BranchLocator(props: BranchLocatorProps, cx: Scope<BranchLocatorEvent>) -
             let query = signal(String::new());
             let wanted = signal(Vec::<String>::new());
             let picked = signal(0usize);
-            let split = |s: SharedString| ely_base::copy::parts(s);
+            let split = |s: SharedString| ely_nsh_base::copy::parts(s);
             let kept = move || props.names.with(|n| n.iter().enumerate().filter(|(i, name)| query.with(|q| name.to_lowercase().contains(&q.to_lowercase()))
                 && wanted.with(|w| w.iter().all(|s| props.services.with(|sv| sv.get(*i).is_some_and(|have| have.iter().any(|h| h.as_str() == s.as_str())))))).map(|(i, _)| i).collect::<Vec<_>>());
             stack().variant(StackVariant::Column)

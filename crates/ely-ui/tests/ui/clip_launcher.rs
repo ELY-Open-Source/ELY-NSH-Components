@@ -1,6 +1,6 @@
 //! 0340 ClipLauncher: a launched clip and a stop land on the next bar.
 
-use ely_base::clip_launcher;
+use ely_nsh_base::clip_launcher;
 use std::time::{Duration, SystemTime};
 
 use nsh_core::{prelude::*, time::Clock};
@@ -18,8 +18,8 @@ fn Probe() -> impl IntoElement {
                 .tracks(vec!["DRUMS".into(), "BASS".into()])
                 .clips(vec!["BEAT".into(), "".into(), "SUB".into(), "LINE".into()])
                 .labels(vec!["SCN {n}".into(), "EMPTY".into(), "Stop {track} track".into()])
-                .on_launch(move |e: &ely_base::ClipLauncherEvent| {
-                    if let ely_base::ClipLauncherEvent::Launch(t, s) = e {
+                .on_launch(move |e: &ely_nsh_base::ClipLauncherEvent| {
+                    if let ely_nsh_base::ClipLauncherEvent::Launch(t, s) = e {
                         said.set(format!("launch {t} {s}"))
                     }
                 })

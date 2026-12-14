@@ -1,6 +1,6 @@
 //! 0234 Playlist: the count and total length head the list; a press chooses a track and the current one says so.
 
-use ely_base::{PlaylistVariant, playlist};
+use ely_nsh_base::{PlaylistVariant, playlist};
 use nsh_core::prelude::*;
 
 use crate::start;
