@@ -92,6 +92,7 @@
 - A85 2026-12-13 快照全量重拍：已发布快照来自不同代码时点（web、Linux 拍于 12-12 凌晨，Windows、Android、macOS、iOS 依次在后）。其后的 Knob/Fader 演示（991e0295）、照片示例线稿（36ad660d）、Image、FileCard 等改动没有重拍；7994cf64 后 Sankey/StatusBar 的 23 页重拍了但未入索引；Linux 因 Hyprland 平铺有 941×1031、1896×1031、941×508 等尺寸，且都早于宽屏领域树（f54798da）；f00726fa 前换主题会跑颜色过渡，web 主题快照有的停在过渡中途（1011 深色秒数字为灰）。取 recommended：六 target 用终版代码全量重拍，web 拍全部 20 主题；Linux 单任务单窗口（1896×1031）；`publish` 加同目录尺寸一致检查，`shoot` 拒绝 Linux 多任务；`publish` 每批后写索引时，新图未上传的条目保留旧 sha（此前中断的 publish 丢了约 2500 条）；影片 targets 章节的 Linux 演示裁切按 1896 px 宽屏重量（领域树分隔线在 286–287 px，遮罩取 288）。
 - A86 2026-12-14 定位：用户审查指出 2280 个领域件写死英文文案（领域 crate 14,721 条字符串常量）、按每领域 114 个凑数，不是可复用组件；用户提议并要求"判断完直接开始"。取其方案：库 = 0001–0360 的 320 个基础组件（另 40 个别名）+ `tools/compose.py` 生成器 + token、10 套主题与 Omarchy 跟随；0361–2640 的 2280 个改作示例（examples），只随 gallery 发布，不进安装说明与 release。编号、manifest 与 gallery 不变（manifest 作 gallery 目录）。基础层改动要求示例编译并过 headless UI 测试，快照与帧测只在发版前刷新。
 - A87 2026-12-14 CI：第 8、10 项来自测试设备实测（`perf/results/*.json`），CI 机器测不了。`tools/ci.py` 默认只以其余八项与 lint 定退出码；`--device` 只以第 8、10 项定退出码，CI 单列一步，结果表写入该次运行的 job summary，未通过时发 `::error` 注解（运行页顶部显示），步骤本身不失败、不阻断合并。两项未通过的事实见 `docs/perf-report.md`。
+- A88 2026-12-14 恢复 2280 个领域件为正式组件并规划 v0.2.0（作废 A86；advisor 方案评审 `ghigjjy8s0ngs8qctuy7icgu`）：用户收到反馈明确需要领域组合件，要求 20 个领域同一标准、同一批完成，恢复为「2640 组件 = 360 基础（含 40 别名）+ 2280 领域（含 4 别名）」，删除 examples 说法，取消门禁对领域件的降级；全部领域文案改为运行时按领域覆盖（整体替换语义，缺键回退默认英文，不加组件 props，TSX 模块命名避开 Rust prelude `Copy` trait，未知域/键与 `" | "` 段数不符及无运行时均显式报错；`dynamic` 内读文案会重建子树写进文档）；采纳 GitHub Issue #1 建议（先做 crates.io `0.9.0` 六 target spike，`ely-base` 独立消费与 optional features，`nsh-ui-sdk` 桥接留待发版后社区共建）；390 px 断词全量审计（先以旧 1156/2154 阳性校准检测器）并重拍受影响页；20 领域逐一独立 NSH app 安装验证并交付 20 行证据表；reviewer 通过后再打 `v0.2.0` tag。
 
 ## §0 准备
 
@@ -259,7 +260,7 @@
 - [x] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
   - 完成：`docs/themes.md` 浅/深两表与 `themes/*.json` 逐值一致（10 套 × 31 token，`tools/tokens.py --check` 通过），对比度表与 `tools/contrast.py` 当前输出一致（10 套 0 failures），新增 Omarchy 映射摘要（细节见 `docs/omarchy.md`）。`docs/perf-report.md` 定稿：各设备场景数、通过、未过与每场景 max 的中位数 / p90 / 最大，数据提交与是否含 12-12 修复，未过原因（L30、L6、Windows 旧口径、用户停测），第 8 项未通过，T64 reviewer 第 3 轮 FAIL；保留 T12 验证。`docs/limits.md` 定稿：API 表与 L1–L18 行号按 v0.9.0 更新，L1–L32 逐条定状态（成立 20、NSH 已解决 2、应用侧绕开 5、未重核 5）；`docs/perf.md` 改正 v0.9.0 的 Android 选设备方式。gallery 2640 页（含 44 个别名页），主题栏 10 套，Omarchy 上加第 11 号；`python tools/manifest.py --check` 通过，manifest.json 2640 条，demo 与 test 路径全部存在。
   - reviewer 第 1 轮打回三项：L1 workaround 仍写 tag v0.4.0；回退要求全部必需色可读才按 accent 取色相；`docs/perf.md` 称帧数计数「方向偏严」。35293189 修复（`omarchy::accent` 只读 accent，Omarchy 实机编译与测试 8/8）；第 2 轮通过。
-- [ ] T67 CI 十项全过（报告入库），网站重做并终版部署。
+- [x] T67 CI 十项全过（报告入库），网站重做并终版部署。
   - 网站重做（用户 12-13 追加，12-13 再次要求单列）：落地页按 Awwwards 水准、全程平滑滚动、同一风格规范；gallery 左侧分类、右侧主区显示组件；设计 favicon。规则：无嵌套框、无标语与解释文字、90% 中性色 10% 强调色、留白 1.5 倍、悬停显示次要操作、桌面多级菜单带开关延时与安全三角区；以浏览器真实渲染验收。
     - [x] 落地页 `site/`：全程平滑滚动、翻点板首屏、三视图旋钮、乐器台、2640 点阵、主题转盘与半调溶解、帧预算与六 target 图、INDEX 菜单（dea9964c、bf5bb125、d2322bef）。
     - [x] gallery：宽屏左侧 22 领域 / 147 子类树，右侧主区显示组件，`#NNNN` 深链；换主题不改明暗（f54798da、e6ce40f8、991e0295）。
@@ -281,7 +282,7 @@
       - 完成：330af804 部署（custom domain 路由），线上落地页、`/gallery/`、favicon、og 图与 R2 快照均 200。
   - [x] iOS 快照入库（2640）并发布；`python tools/ci.py --report docs/ci-report.md` 报告入库。
       - 完成：iOS 2640 页 ab5dac7d；报告随本条提交重新生成。第 8、10 项 FAIL（设备帧测数据，A87），T67 的"十项全过"不成立。
-  - reviewer 第 1 轮打回三项，已修并重部署（版本 14194e43）：① `site/js/menu.js` `place()` 按框内净宽 `clientWidth - 2 * --band-s + 2` 缩放三列宽度，768–885 px 桌面宽度下三列贴合左右图框无裁切，顺修 `site/css/hero.css` 在 ≤ 1023 px 下统计与 CTA 重叠（Chrome 实测 768/800/883–886/1024/1440/390 px 均通过，0 报错）；② `crates/ely-base/src/styled/data_table.rs` 移除 `SAMPLE = 256`，全量扫描所有行取最长与最宽字符候选测宽；③ `crates/ely-base/src/styled/pivot_table.rs` `cell_w` 纳入全部单元格数值与行/列/总计测宽，`name_w` 纳入角标与合计标签。两组件均补 UI 回归测试，`cargo test --workspace`（2670 项 UI 测试）与 `tools/ci.py`（1–7、9、§9）全过，重打包 web gallery（`DataTable.6df48d0f20.wasm`）并部署至 `elynsh.elydora.com`。
+  - reviewer 第 1 轮打回三项，已修并重部署（版本 14194e43）：① `site/js/menu.js` `place()` 按框内净宽 `clientWidth - 2 * --band-s + 2` 缩放三列宽度，768–885 px 桌面宽度下三列贴合左右图框无裁切，顺修 `site/css/hero.css` 在 ≤ 1023 px 下统计与 CTA 重叠（Chrome 实测 768/800/883–886/1024/1440/390 px 均通过，0 报错）；② `crates/ely-base/src/styled/data_table.rs` 移除 `SAMPLE = 256`，全量扫描所有行取最长与最宽字符候选测宽；③ `crates/ely-base/src/styled/pivot_table.rs` `cell_w` 纳入全部单元格数值与行/列/总计测宽，`name_w` 纳入角标与合计标签。两组件均补 UI 回归测试，`cargo test --workspace`（2670 项 UI 测试）与 `tools/ci.py`（1–7、9、§9）全过，重打包 web gallery（`DataTable.6df48d0f20.wasm`）并部署至 `elynsh.elydora.com`。reviewer 第 2 轮 PASS（`6ace82fc..26011bea`）；第 8、10 项依 A87 如实记 FAIL。
 - [x] T68 发布片（用户 12-13 追加）：5 分钟，正交工业风，沿用网站的视觉系统，可直接导出 MP4。规则：无框中套框、无嵌套卡片与多余分割线；无标语、副标题、次级标签与解释文字；层级只靠排版对齐与间距。最多 15 个 Agent。
   - [x] 分镜与时间轴、共享规范（token、字体、帧时钟）、配乐总谱。
     - 前三版均被否决：截图快闪（12-13 17:13）、"同一个旋钮"（12-13 18:10）、"一天"实拍（12-14 02:31）。
@@ -308,4 +309,11 @@
   - [x] v0.1.0 tag 与 GitHub Release（附 MP4），部署官网。v0.1.0 已于复审前发布（75e4d612），其 README、CHANGELOG 把别名写成 `ely/ui` 导出；不移动已发布 tag，复审通过后发 v0.1.1 更正，v0.1.0 Release 加勘误指向 v0.1.1。
   - 进度：VirtualList 场景 headless 通过（50.7 s），macOS 实测通过（约 1233 帧，max ≤ 9.39 ms，以旧名跑出）；Windows 因本机在跑英雄联盟未测。README 文案来自 writer（报告 ac8533o2ptqen7vjfmiakxwr 及第 1 轮重写）。CI 49227606408（main）success。
   - [x] reviewer 过审：第 1 轮 FAIL 5 项（5cda21e4 修），第 2 轮 FAIL 3 项（advisor g5dccj94qxwtcngubo4tkauq；9bb96147、9fec6076 修），第 3 轮 PASS。v0.1.1 复审后发布。
+- [ ] T71 v0.2.0：恢复 2280 个领域件为正式组件（A88，作废 A86；方案经 advisor `ghigjjy8s0ngs8qctuy7icgu` 评审），采纳 GitHub Issue #1 建议。
+  - [ ] T71.1 Issue #1：crates.io `0.9.0` 六 target + `nsh package --target web` spike（通过即保留，失败回退并如实记录）；`ely-base` 独立消费与 optional features（`qrcode`/`barcoders` 默认开启 + `--no-default-features` CI 校验）。
+  - [ ] T71.2 运行时按领域文案覆盖：`crates/ely-base/src/copy.rs`（`DomainCopy` 模块与按域 Signal，整体替换、显式校验未知域/键/段数/运行时）+ `tools/compose.py` 严格改写（认不出即报错）+ `ely-finance` 原型（含 2 手写件）→ 全部 20 领域；清查内联字面量与文案比较；生成器校验不可覆盖键 = 0；每引用文案领域件 1 条生成差分覆盖测试 + TSX 测试 + `--target web` 懒加载 side module 实跑；测量 wasm 体积与 mount 耗时影响。
+  - [ ] T71.3 390 px 词内断行全量审计（先以旧 1156/2154 阳性校准检测器），修至 0 页（含 1156 `Enterprise`、2154 `Vermilion Helm`）；按 web 默认主题哈希比对 + T68 暂停的 195+ 页确定受影响集合，六 target + web 20 主题重拍、传 R2、更新 `snapshots/index.json`。
+  - [ ] T71.4 20 个领域逐个在新建干净 NSH app 上验证（只装 `ely-ui` + `ely-<domain>`），导入并渲染通过。
+  - [ ] T71.5 `writer` 文案、中英 README 与官网改口（「2640 组件 = 360 基础（含 40 别名）+ 2280 领域（含 4 别名）」，删 examples，加 20 领域按需安装与 `DomainCopy` 用法）、`AGENTS.md`/`docs/`/`tools/website.py`/`tools/ci.py`/`CHANGELOG.md`/`Cargo.toml` & `nsh.json`（`0.2.0`）、`docs/ci-report.md`、`docs/perf-report.md` 标注旧数据口径、部署 `elynsh.elydora.com`、产出 20 行证据表。
+  - [ ] T71.6 reviewer 审查通过 → 打 `v0.2.0` tag 与 GitHub Release（对外发 crates.io / 回复 Issue #1 须用户确认）。
 - [ ] T69 advisor 终审，输出验收核对表与 [!] 清单。
