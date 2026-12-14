@@ -11,7 +11,7 @@ workspace = true
 
 [dependencies]
 nsh-core.workspace = true
-ely-base.workspace = true
+ely-base = { workspace = true, features = ["qr", "barcode"] }
 
 [dev-dependencies]
 nsh-engine.workspace = true

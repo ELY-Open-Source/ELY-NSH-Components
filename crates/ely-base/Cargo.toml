@@ -5,16 +5,26 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
 
 [lints]
 workspace = true
+
+[features]
+default = ["qr", "barcode"]
+qr = ["dep:qrcode"]
+barcode = ["dep:barcoders"]
 
 [dependencies]
 nsh-core.workspace = true
 nsh-base = { workspace = true, features = ["emoji-picker"] }
 log.workspace = true
-qrcode.workspace = true
-barcoders.workspace = true
+qrcode = { workspace = true, optional = true }
+barcoders = { workspace = true, optional = true }
 serde_json = { workspace = true, features = ["preserve_order"] }
 chrono.workspace = true
 

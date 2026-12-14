@@ -310,7 +310,7 @@
   - 进度：VirtualList 场景 headless 通过（50.7 s），macOS 实测通过（约 1233 帧，max ≤ 9.39 ms，以旧名跑出）；Windows 因本机在跑英雄联盟未测。README 文案来自 writer（报告 ac8533o2ptqen7vjfmiakxwr 及第 1 轮重写）。CI 49227606408（main）success。
   - [x] reviewer 过审：第 1 轮 FAIL 5 项（5cda21e4 修），第 2 轮 FAIL 3 项（advisor g5dccj94qxwtcngubo4tkauq；9bb96147、9fec6076 修），第 3 轮 PASS。v0.1.1 复审后发布。
 - [ ] T71 v0.2.0：恢复 2280 个领域件为正式组件（A88，作废 A86；方案经 advisor `ghigjjy8s0ngs8qctuy7icgu` 评审），采纳 GitHub Issue #1 建议。
-  - [ ] T71.1 Issue #1：crates.io `0.9.0` 六 target + `nsh package --target web` spike（通过即保留，失败回退并如实记录）；`ely-base` 独立消费与 optional features（`qrcode`/`barcoders` 默认开启 + `--no-default-features` CI 校验）。
+  - [x] T71.1 Issue #1：crates.io `0.9.0` 六 target + `nsh package --target web` spike（windows、web、android、macos、ios-simulator、linux 六 target 全部打包通过，切回 crates.io `"0.9.0"`）；`ely-base` 独立消费与 optional features（`qr`/`barcode` 默认开启，`--no-default-features` 单测、单 feature 检查、外部独立 crate 消费及 CI 步骤全部通过）。
   - [ ] T71.2 运行时按领域文案覆盖：`crates/ely-base/src/copy.rs`（`DomainCopy` 模块与按域 Signal，整体替换、显式校验未知域/键/段数/运行时）+ `tools/compose.py` 严格改写（认不出即报错）+ `ely-finance` 原型（含 2 手写件）→ 全部 20 领域；清查内联字面量与文案比较；生成器校验不可覆盖键 = 0；每引用文案领域件 1 条生成差分覆盖测试 + TSX 测试 + `--target web` 懒加载 side module 实跑；测量 wasm 体积与 mount 耗时影响。
   - [ ] T71.3 390 px 词内断行全量审计（先以旧 1156/2154 阳性校准检测器），修至 0 页（含 1156 `Enterprise`、2154 `Vermilion Helm`）；按 web 默认主题哈希比对 + T68 暂停的 195+ 页确定受影响集合，六 target + web 20 主题重拍、传 R2、更新 `snapshots/index.json`。
   - [ ] T71.4 20 个领域逐个在新建干净 NSH app 上验证（只装 `ely-ui` + `ely-<domain>`），导入并渲染通过。

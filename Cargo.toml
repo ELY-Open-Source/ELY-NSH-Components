@@ -7,12 +7,16 @@ version = "0.1.1"
 edition = "2024"
 publish = false
 license = "MIT"
+repository = "https://github.com/ELY-Open-Source/ELY-NSH-Components"
+homepage = "https://elynsh.elydora.com"
+keywords = ["nsh", "ui", "components", "gui", "orthographic"]
+categories = ["gui"]
 
 [workspace.dependencies]
-nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
-nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
-nsh-engine = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
-nsh-testing = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
+nsh-core = "0.9.0"
+nsh-base = "0.9.0"
+nsh-engine = "0.9.0"
+nsh-testing = "0.9.0"
 log = "0.4"
 inotify = "0.11"
 qrcode = { version = "0.14", default-features = false }

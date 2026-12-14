@@ -107,6 +107,7 @@ mod aspect_ratio;
 mod avatar;
 mod avatar_group;
 mod badge;
+#[cfg(feature = "barcode")]
 mod barcode;
 mod blockquote;
 pub(crate) mod button;
@@ -177,6 +178,7 @@ mod password_field;
 mod power_toggle;
 mod progress_bar;
 mod progress_ring;
+#[cfg(feature = "qr")]
 mod qr_code;
 mod radio_group;
 mod rating;
@@ -326,6 +328,7 @@ pub use aspect_ratio::{AspectRatio, AspectRatioElement, AspectRatioProps, Aspect
 pub use avatar::{Avatar, AvatarElement, AvatarProps, AvatarVariant, avatar};
 pub use avatar_group::{AvatarGroup, AvatarGroupElement, AvatarGroupEvent, AvatarGroupProps, AvatarGroupVariant, avatar_group};
 pub use badge::{Badge, BadgeElement, BadgeProps, BadgeVariant, badge};
+#[cfg(feature = "barcode")]
 pub use barcode::{Barcode, BarcodeElement, BarcodeProps, BarcodeVariant, barcode};
 pub use blockquote::{Blockquote, BlockquoteElement, BlockquoteProps, BlockquoteVariant, blockquote};
 pub use button::{Button, ButtonElement, ButtonEvent, ButtonProps, ButtonVariant, button};
@@ -400,6 +403,7 @@ pub use password_field::{PasswordField, PasswordFieldElement, PasswordFieldEvent
 pub use power_toggle::{PowerToggle, PowerToggleElement, PowerToggleEvent, PowerToggleProps, power_toggle};
 pub use progress_bar::{ProgressBar, ProgressBarElement, ProgressBarProps, ProgressBarVariant, progress_bar};
 pub use progress_ring::{ProgressRing, ProgressRingElement, ProgressRingProps, ProgressRingVariant, progress_ring};
+#[cfg(feature = "qr")]
 pub use qr_code::{QrCode, QrCodeElement, QrCodeProps, QrCodeVariant, qr_code};
 pub use radio_group::{RadioGroup, RadioGroupElement, RadioGroupEvent, RadioGroupProps, RadioGroupVariant, radio_group};
 pub use rating::{Rating, RatingElement, RatingEvent, RatingProps, RatingVariant, rating};
