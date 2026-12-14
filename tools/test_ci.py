@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 import ci
+import perf
 import source
 
 BUTTON = Path("crates/ely-base/src/styled/button.rs")
@@ -93,31 +94,51 @@ class CiTest(unittest.TestCase):
         index = {"0001": {"web": {f: "x" for f in folders[1:]}}}
         self.assertEqual(ci.check_themes(records, index), [f"0001 Button 缺 1 个主题快照，首个 {folders[0]}"])
 
-    def test_perf_needs_every_main_component_on_every_device(self):
+    def test_perf_needs_every_declared_scenario_on_every_device(self):
         records = [{"number": "0001", "name": "Button", "aliasOf": None},
                    {"number": "0002", "name": "IconButton", "aliasOf": None},
-                   {"number": "0003", "name": "Pill", "aliasOf": {"number": "0001"}}]
+                   {"number": "0003", "name": "Pill", "aliasOf": {"number": "0001"}},
+                   {"number": "0141", "name": "DataTable", "aliasOf": None},
+                   {"number": "0146", "name": "List", "aliasOf": None}]
         ok = {"name": "0001 Button press", "frames": 300, "windows": 4, "exact": False, "over_p95": 0, "over_p99": 0,
               "dropped": 0.0, "max": 6.0}
         slow = {**ok, "name": "0002 IconButton press", "over_p99": 6, "max": 20.0}
         short = {"name": "0002 IconButton press", "exact": False, "error": "no frames in its 5 lines"}
         stray = {**ok, "name": "0002 Button press"}
+        old = {**ok, "name": "0001 Button mount and theme", "max": 30.0, "over_p99": 6}
+        table, scroll, theme = ({**ok, "name": n} for n in (*ci.REQUIRED, "0146 List theme"))
+        declared = ["0001 Button press", "0002 IconButton press", *ci.REQUIRED, "0146 List theme"]
         results = source.ROOT / ".nsh" / "test-perf"
         results.mkdir(parents=True, exist_ok=True)
+        rest = [table, scroll, theme]
         try:
-            (results / "windows.json").write_text(json.dumps({"device": "windows", "scenarios": [ok, slow]}))
-            (results / "ios.json").write_text(json.dumps({"device": "ios", "scenarios": [ok, stray]}))
-            (results / "macos.json").write_text(json.dumps({"device": "macos", "scenarios": [ok, short]}))
-            failures = ci.check_perf(records, results)
+            (results / "windows.json").write_text(json.dumps({"device": "windows", "scenarios": [ok, slow, *rest]}))
+            (results / "ios.json").write_text(json.dumps({"device": "ios", "scenarios": [ok, stray, *rest]}))
+            (results / "macos.json").write_text(json.dumps({"device": "macos", "scenarios": [ok, short, *rest]}))
+            (results / "omarchy.json").write_text(json.dumps({"device": "omarchy", "scenarios": [ok, old, slow, table, theme]}))
+            failures = ci.check_perf(records, results, declared)
         finally:
             for path in results.iterdir():
                 path.unlink()
             results.rmdir()
-        self.assertEqual(failures, ["ios 0002 Button press: 编号与名称不对应主组件", "ios 缺 1 个组件的帧测，首个 0002 IconButton",
+        self.assertEqual(failures, ["ios 0002 Button press: 编号与名称不对应主组件", "ios 1 个结果不对应现有场景，首个 0002 Button press",
+                                    "ios 缺 1 个场景的帧测，首个 0002 IconButton press",
                                     "android 无帧测报告", "macos 0002 IconButton press: no frames in its 5 lines",
                                     "windows 0002 IconButton press: 约 300 帧 4 个 120 帧窗口（上界） 超 8.33ms ≤0 帧（容许 15）"
                                     " 超 11ms ≤6 帧（容许 3） 掉帧 ≤0.00% max ≤20.00ms",
-                                    "omarchy 无帧测报告"])
+                                    "omarchy 1 个结果不对应现有场景，首个 0001 Button mount and theme",
+                                    "omarchy 缺必测场景 0146 List index scroll 100k",
+                                    "omarchy 缺 1 个场景的帧测，首个 0146 List index scroll 100k",
+                                    "omarchy 0002 IconButton press: 约 300 帧 4 个 120 帧窗口（上界） 超 8.33ms ≤0 帧（容许 15）"
+                                    " 超 11ms ≤6 帧（容许 3） 掉帧 ≤0.00% max ≤20.00ms"])
+
+    def test_perf_needs_a_scenario_for_every_main_component(self):
+        records = [{"number": "0001", "name": "Button", "aliasOf": None}, {"number": "0002", "name": "IconButton", "aliasOf": None}]
+        failures = ci.check_perf(records, source.ROOT / ".nsh" / "no-perf", ["0001 Button press"])
+        self.assertEqual(failures[0], "0002 IconButton 无帧测场景")
+
+    def test_required_scrolls_are_declared(self):
+        self.assertLessEqual(set(ci.REQUIRED), set(perf.scenarios("perf")))
 
     def test_omarchy_needs_its_run_record(self):
         path = source.ROOT / ".nsh" / "test-omarchy.json"

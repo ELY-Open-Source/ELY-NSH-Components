@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.1 — Documentation & CI Fixes](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.1.1)
+
+- Docs: clarify that the 40 TSX aliases are imported from ely/aliases.tsx, not "ely/ui".
+- CI item 8 counts coverage by declared perf scenarios and requires both 100,000-row scrolls; stale results excluded.
+- Added a 100,000-row fast-scroll frame scenario for VirtualList.
+
+### 0.1.1 — 文档与 CI 修正
+
+- 文档：更正 40 个 TSX 别名由 ely/aliases.tsx 按路径导入，非 ely/ui。
+- CI 第 8 项按声明的帧测场景统计覆盖率，要求含两项 10 万行滚动，旧结果不再计入。
+- 新增 VirtualList 10 万行快速滚动帧测场景。
+
 ## [0.1.0 — Initial Release](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.1.0)
 
 - 320 Rust base components exported from "ely/ui" plus 40 TSX aliases in ely/aliases.tsx for NSH v0.9.0.

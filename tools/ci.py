@@ -120,25 +120,34 @@ def check_themes(manifest, index):
     return failures + snapshots.missing(manifest, index)[1]
 
 
-def check_perf(manifest, results=perf.RESULTS):
-    """Each test device's report measures every main component (aliases share it, A15) and every scenario passes."""
+# The 100,000-row fast scrolls PRD §14 item 8 names; each device must measure both.
+REQUIRED = ("0141 DataTable scroll 100k", "0146 List index scroll 100k")
+
+
+def check_perf(manifest, results=perf.RESULTS, declared=None):
+    """Each test device measures every scenario the perf tests declare, the two 100k scrolls among them, and each passes;
+    a result no test declares any more is stale and does not count."""
     if manifest is None:
         return ["manifest.json 不存在"]
-    mains = [r for r in manifest if not r["aliasOf"]]
-    failures = []
+    declared = perf.scenarios("perf") if declared is None else declared
+    named = {(r["number"], r["name"]) for r in manifest if not r["aliasOf"]}
+    covered = {tuple(n.split()[:2]) for n in declared}
+    failures = [f"{n} {m} 无帧测场景" for n, m in sorted(named - covered)]
     for device in perf.DEVICES:
         path = results / f"{device}.json"
         if not path.exists():
             failures.append(f"{device} 无帧测报告")
             continue
         scenarios = json.loads(path.read_text(encoding="utf-8"))["scenarios"]
-        named = {(r["number"], r["name"]) for r in mains}
-        measured = {tuple(s["name"].split()[:2]) for s in scenarios}
+        names = {s["name"] for s in scenarios}
         failures += [f"{device} {s['name']}: 编号与名称不对应主组件" for s in scenarios
                      if tuple(s["name"].split()[:2]) not in named]
-        if missing := [r for r in mains if (r["number"], r["name"]) not in measured]:
-            failures.append(f"{device} 缺 {len(missing)} 个组件的帧测，首个 {missing[0]['number']} {missing[0]['name']}")
-        failures += [f"{device} {perf.describe(s)}" for s in scenarios if not perf.passes(s)]
+        if stale := [s["name"] for s in scenarios if s["name"] not in declared]:
+            failures.append(f"{device} {len(stale)} 个结果不对应现有场景，首个 {stale[0]}")
+        failures += [f"{device} 缺必测场景 {n}" for n in REQUIRED if n not in names]
+        if missing := [n for n in declared if n not in names]:
+            failures.append(f"{device} 缺 {len(missing)} 个场景的帧测，首个 {missing[0]}")
+        failures += [f"{device} {perf.describe(s)}" for s in scenarios if s["name"] in declared and not perf.passes(s)]
     return failures
 
 

@@ -253,7 +253,7 @@
   - [!] Android 帧测未完成：`perf/results/android.json` 0 场景（模拟器宿主 GPU 路径 1–1.3 h 停顿，L32）。
   - [!] iOS 帧测未完成：`perf/results/ios.json` 0 场景。
   - [!] macOS 帧测未完成：`perf/results/macos.json` 1959/2596 场景（两次运行合并，第一次在 22:37Z 中断，原因不明）。
-  - [!] VirtualList 十万行快速滚动原无帧测场景（12-14 T70 补上 `0146 List index scroll 100k`，headless 通过，设备结果未入库）：0147 VirtualList 是 0146 List 的别名（A38），共用 `perf/list.test.ts`，该场景只测换主题；十万行快速滚动只有 0141 DataTable 有场景。用户停测后未补。
+  - [!] VirtualList 十万行快速滚动：12-14 T70 在 `perf/list.test.ts` 加入 `0146 List index scroll 100k`（0147 是 0146 `index` 变体的别名，A38），headless 通过；macOS 12-14 实测通过（以旧名 0147 跑出，按新名重跑中），其余设备结果未入库。CI 第 8 项按 `REQUIRED` 逐台要求该场景与 `0141 DataTable scroll 100k`。
 - [x] T65 Omarchy 验收：`omarchy theme set` 切 ≥ 5 套官方主题（含 light/dark），500ms、帧耗时、状态、对比度。
   - 完成：7 次交替切换（inotify，hook 关闭）跟随 21–53 ms、明暗一致、对比度 6.66–18.62、状态保持、主题错误 0（A81，`docs/omarchy.md`）。第 10 项帧耗时未通过，按上界记录（L6、L23、L24），列入验收未通过项。
 - [x] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
@@ -298,10 +298,10 @@
 - [ ] T70 开源发布（用户 12-14）：中英文 README（正交工业风、放发布片）、MIT LICENSE、安装指南、文档索引、版本发布；测试补全；CI 全绿。
   - [x] MIT `LICENSE`，全部 crate `license.workspace = true`。
   - [x] CI 拆分第 8、10 项（A87），`tools/test_ci.py` 覆盖退出规则。
-  - [ ] 补测试：0147 VirtualList 十万行快速滚动帧测场景（`perf/list.test.ts`）。
-  - [ ] 安装验证：空 NSH 应用只接 `crates/ely-ui`，headless 测试通过。
-  - [ ] README 文案（writer）、`README.md` / `README.zh-CN.md`、`CHANGELOG.md`、官网与 gallery 计数改为 320 组件 + 2280 示例。
-  - [ ] v0.1.0 tag 与 GitHub Release（附 MP4），部署官网。
-  - 进度：0147 场景 headless 通过（50.7 s）；macOS 实测在 Mac 上运行，Windows 因本机在跑英雄联盟未测。安装验证：`nsh init --template ts` 的空应用，`nsh.json` 只列 `crates/ely-ui` 与 `themes/orthographic.json`，headless 测试拖旋钮、换主题通过。README 文案来自 writer（报告 ac8533o2ptqen7vjfmiakxwr）。v0.1.0 tag 在 75e4d612，Release 附 MP4（136 MB）。CI 49227606408（main）success。
+  - [ ] 补测试：VirtualList 十万行快速滚动帧测场景 `0146 List index scroll 100k`（`perf/list.test.ts`）；CI 第 8 项按测试文件声明的场景逐台计覆盖，旧口径结果（如 `mount and theme`）记为过期，不算覆盖（reviewer 第 2 轮，advisor g5dccj94qxwtcngubo4tkauq）。待复审。
+  - [ ] 安装验证：空 NSH 应用只接 `crates/ely-ui`，headless 测试通过；别名按路径从 `ely/aliases.tsx` 导入也通过。待复审。
+  - [ ] README 文案（writer）、`README.md` / `README.zh-CN.md`、`CHANGELOG.md`、官网计数改为 320 组件 + 2280 示例（gallery 标题未改：改字会改动全部快照）。已写，待复审。
+  - [ ] v0.1.0 tag 与 GitHub Release（附 MP4），部署官网。v0.1.0 已于复审前发布（75e4d612），其 README、CHANGELOG 把别名写成 `ely/ui` 导出；不移动已发布 tag，复审通过后发 v0.1.1 更正，v0.1.0 Release 加勘误指向 v0.1.1。
+  - 进度：VirtualList 场景 headless 通过（50.7 s），macOS 实测通过（约 1233 帧，max ≤ 9.39 ms，以旧名跑出）；Windows 因本机在跑英雄联盟未测。README 文案来自 writer（报告 ac8533o2ptqen7vjfmiakxwr 及第 1 轮重写）。CI 49227606408（main）success。
   - [ ] reviewer 过审。
 - [ ] T69 advisor 终审，输出验收核对表与 [!] 清单。
