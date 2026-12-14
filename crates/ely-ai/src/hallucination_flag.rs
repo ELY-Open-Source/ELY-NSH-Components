@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HallucinationFlag`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HallucinationFlagProps {
     /// The answer.
     #[prop(default)]
@@ -43,21 +43,26 @@ pub enum HallucinationFlagEvent {
 /// flagging a made-up claim: the answer with the claim marked, what the sources say, the kinds of error to tick, and a key to flag it.
 #[component]
 pub fn HallucinationFlag(props: HallucinationFlagProps, cx: Scope<HallucinationFlagEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let kinds = signal(Vec::<String>::new());
-    stack().variant(StackVariant::Column)
-        .child(
-            highlight().text(props.text).query(props.claim)
-                .variant(Prop::bind(move || match props.variant.get() { HallucinationFlagVariant::Fill => HighlightVariant::Fill, HallucinationFlagVariant::Underline => HighlightVariant::Underline }))
-        )
-        .child(
-            callout().title(copy::HF_SOURCES).body(props.evidence).variant(CalloutVariant::Note)
-        )
-        .child(
-            checkbox_group().label(copy::HF_KINDS).items(split(copy::HF_KIND_NAMES)).size(Size::Small)
-                .value(Prop::bind(move || kinds.with(|k| k.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| kinds.set(v.clone()))
-        )
-        .child(
-            button().label(copy::HF_FLAG).variant(ButtonVariant::Accent).disabled(Prop::bind(move || kinds.with(|k| k.is_empty()))).on_press(move || cx.emit(HallucinationFlagEvent::Flag(kinds.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let kinds = signal(Vec::<String>::new());
+            stack().variant(StackVariant::Column)
+                .child(
+                    highlight().text(props.text).query(props.claim)
+                        .variant(Prop::bind(move || match props.variant.get() { HallucinationFlagVariant::Fill => HighlightVariant::Fill, HallucinationFlagVariant::Underline => HighlightVariant::Underline }))
+                )
+                .child(
+                    callout().title(copy::HF_SOURCES()).body(props.evidence).variant(CalloutVariant::Note)
+                )
+                .child(
+                    checkbox_group().label(copy::HF_KINDS()).items(split(copy::HF_KIND_NAMES())).size(Size::Small)
+                        .value(Prop::bind(move || kinds.with(|k| k.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| kinds.set(v.clone()))
+                )
+                .child(
+                    button().label(copy::HF_FLAG()).variant(ButtonVariant::Accent).disabled(Prop::bind(move || kinds.with(|k| k.is_empty()))).on_press(move || cx.emit(HallucinationFlagEvent::Flag(kinds.get_untracked())))
+                )
+        })
+    })
 }

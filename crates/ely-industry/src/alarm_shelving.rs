@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AlarmShelving`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AlarmShelvingProps {
     /// The alarm's tag.
     #[prop(default)]
@@ -45,26 +45,31 @@ pub enum AlarmShelvingEvent {
 /// shelving a nuisance alarm: the alarm, how long to shelve it, why, and a key to shelve it, or the time it returns and a key to unshelve.
 #[component]
 pub fn AlarmShelving(props: AlarmShelvingProps, cx: Scope<AlarmShelvingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let span = signal(0u32);
-    let why = signal(String::new());
-    stack().variant(StackVariant::Column)
-        .child(
-            label().text(props.tag).note(props.message)
-        )
-        .child(
-            dynamic(move || if props.until.with(|u| u.is_empty()) {
-                stack().variant(StackVariant::Column)
-                .child(segmented_control().label(copy::AS_FOR).items(split(copy::AS_SPANS)).value(Prop::bind(move || span.get())).size(Size::Small)
-                .variant(match props.variant.get() { AlarmShelvingVariant::Outline => SegmentedControlVariant::Outline, AlarmShelvingVariant::Solid => SegmentedControlVariant::Solid })
-                .on_change(move |i: &u32| span.set(*i)))
-                .child(text_area().label(copy::AS_WHY).placeholder(copy::AS_WHY_HINT).value(Prop::bind(move || SharedString::from(why.get()))).on_change(move |v: &String| why.set(v.clone())))
-                .child(button().label(copy::AS_SHELVE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || why.with(|w| w.trim().is_empty())))
-                .on_press(move || cx.emit(AlarmShelvingEvent::Shelve(span.get_untracked(), why.get_untracked())))).into_element()
-                } else {
-                stack().variant(StackVariant::Row)
-                .child(caption().text(SharedString::from(copy::AS_UNTIL.replace("{time}", &props.until.get()))).variant(CaptionVariant::Note))
-                .child(button().label(copy::AS_UNSHELVE).variant(ButtonVariant::Outline).on_press(move || cx.emit(AlarmShelvingEvent::Unshelve))).into_element()
-                })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let span = signal(0u32);
+            let why = signal(String::new());
+            stack().variant(StackVariant::Column)
+                .child(
+                    label().text(props.tag).note(props.message)
+                )
+                .child(
+                    dynamic(move || if props.until.with(|u| u.is_empty()) {
+                        stack().variant(StackVariant::Column)
+                        .child(segmented_control().label(copy::AS_FOR()).items(split(copy::AS_SPANS())).value(Prop::bind(move || span.get())).size(Size::Small)
+                        .variant(match props.variant.get() { AlarmShelvingVariant::Outline => SegmentedControlVariant::Outline, AlarmShelvingVariant::Solid => SegmentedControlVariant::Solid })
+                        .on_change(move |i: &u32| span.set(*i)))
+                        .child(text_area().label(copy::AS_WHY()).placeholder(copy::AS_WHY_HINT()).value(Prop::bind(move || SharedString::from(why.get()))).on_change(move |v: &String| why.set(v.clone())))
+                        .child(button().label(copy::AS_SHELVE()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || why.with(|w| w.trim().is_empty())))
+                        .on_press(move || cx.emit(AlarmShelvingEvent::Shelve(span.get_untracked(), why.get_untracked())))).into_element()
+                        } else {
+                        stack().variant(StackVariant::Row)
+                        .child(caption().text(SharedString::from(copy::AS_UNTIL().replace("{time}", &props.until.get()))).variant(CaptionVariant::Note))
+                        .child(button().label(copy::AS_UNSHELVE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(AlarmShelvingEvent::Unshelve))).into_element()
+                        })
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ArpPattern`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ArpPatternProps {
     /// The up, down, up-down and random mode names.
     #[prop(default)]
@@ -52,22 +52,27 @@ pub enum ArpPatternEvent {
 /// an arpeggiator: mode, rate, octaves, gate and latch on its panel, and a keyboard to hold the notes it plays.
 #[component]
 pub fn ArpPattern(props: ArpPatternProps, cx: Scope<ArpPatternEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let held = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            arpeggiator_panel().label(copy::AR_PANEL).modes(props.modes).rates(props.rates).values(props.values).labels(split(copy::AR_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ArpPatternVariant::Panel => ArpeggiatorPanelVariant::Panel, ArpPatternVariant::Ink => ArpeggiatorPanelVariant::Ink }))
-                .on_mode(move |i: &u32| cx.emit(ArpPatternEvent::Mode(*i)))
-                .on_rate(move |i: &u32| cx.emit(ArpPatternEvent::Rate(*i)))
-                .on_latch(move |v: &bool| cx.emit(ArpPatternEvent::Latch(*v)))
-        )
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::AR_HELD.replace("{n}", &held.get().to_string()))))
-        )
-        .child(
-            keyboard().label(copy::AR_KEYS).value(3).labels(split(copy::AR_KEY_WORDS)).size(Size::Small)
-                .on_note_on(move |n: &u32| { held.update(|h| *h += 1); cx.emit(ArpPatternEvent::Hold(*n, true)) })
-                .on_note_off(move |n: &u32| { held.update(|h| *h = h.saturating_sub(1)); cx.emit(ArpPatternEvent::Hold(*n, false)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let held = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    arpeggiator_panel().label(copy::AR_PANEL()).modes(props.modes).rates(props.rates).values(props.values).labels(split(copy::AR_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ArpPatternVariant::Panel => ArpeggiatorPanelVariant::Panel, ArpPatternVariant::Ink => ArpeggiatorPanelVariant::Ink }))
+                        .on_mode(move |i: &u32| cx.emit(ArpPatternEvent::Mode(*i)))
+                        .on_rate(move |i: &u32| cx.emit(ArpPatternEvent::Rate(*i)))
+                        .on_latch(move |v: &bool| cx.emit(ArpPatternEvent::Latch(*v)))
+                )
+                .child(
+                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::AR_HELD().replace("{n}", &held.get().to_string()))))
+                )
+                .child(
+                    keyboard().label(copy::AR_KEYS()).value(3).labels(split(copy::AR_KEY_WORDS())).size(Size::Small)
+                        .on_note_on(move |n: &u32| { held.update(|h| *h += 1); cx.emit(ArpPatternEvent::Hold(*n, true)) })
+                        .on_note_off(move |n: &u32| { held.update(|h| *h = h.saturating_sub(1)); cx.emit(ArpPatternEvent::Hold(*n, false)) })
+                )
+        })
+    })
 }

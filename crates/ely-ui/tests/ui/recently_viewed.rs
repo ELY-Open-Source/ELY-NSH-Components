@@ -19,3 +19,36 @@ fn recently_viewed_answers_its_checks() {
     assert!(app.screen().matches("text:said:clear").unwrap(), "missing {}; on screen: {:?}", "text:said:clear", app.screen().texts());
     assert!(!app.screen().matches("label:DESK").unwrap(), "still shows {}; on screen: {:?}", "label:DESK", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("RV_CLEAR".into(), "QV0S0".into()), ("RV_EMPTY".into(), "QV1S0".into()), ("RV_EMPTY_BODY".into(), "QV2S0".into()), ("RV_OPEN".into(), "QV3S0 {label}".into()), ("RV_TITLE".into(), "QV4S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_commerce::copy::register();
+    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(recently_viewed().titles(vec!["LAMP".into(), "DESK".into()]).on_clear(move || said.set("clear".into()))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(recently_viewed().titles(vec!["LAMP".into(), "DESK".into()]).on_clear(move || said.set("clear".into()))))
+}
+
+#[test]
+fn recently_viewed_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

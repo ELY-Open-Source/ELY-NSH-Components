@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MasterBus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MasterBusProps {
     /// The left and right levels in VU, -20 to 3.
     #[prop(default)]
@@ -49,22 +49,27 @@ pub enum MasterBusEvent {
 /// the main output: left and right VU meters, the main fader, the limiter on or off, and the true peak so far.
 #[component]
 pub fn MasterBus(props: MasterBusProps, cx: Scope<MasterBusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            vu_meter().label(copy::MB_METERS).channels(split(copy::MB_SIDES)).values(props.levels).readout(copy::MB_READOUT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { MasterBusVariant::Window => VuMeterVariant::Window, MasterBusVariant::Ink => VuMeterVariant::Ink }))
-        )
-        .child(
-            fader().label(copy::MB_FADER).value(props.fader).min(-60.0).max(6.0).step(0.5).variant(FaderVariant::Accent).size(Size::Small).on_change(move |v: &f32| cx.emit(MasterBusEvent::Level(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    mono_readout().label(copy::MB_PEAK).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.peak.get())))).unit(copy::MB_PEAK_UNIT).places(5).size(Size::Small)
+                    vu_meter().label(copy::MB_METERS()).channels(split(copy::MB_SIDES())).values(props.levels).readout(copy::MB_READOUT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { MasterBusVariant::Window => VuMeterVariant::Window, MasterBusVariant::Ink => VuMeterVariant::Ink }))
                 )
                 .child(
-                    power_toggle().label(copy::MB_LIMITER).on(copy::MB_ON).off(copy::MB_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(MasterBusEvent::Limit(*v)))
+                    fader().label(copy::MB_FADER()).value(props.fader).min(-60.0).max(6.0).step(0.5).variant(FaderVariant::Accent).size(Size::Small).on_change(move |v: &f32| cx.emit(MasterBusEvent::Level(*v)))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            mono_readout().label(copy::MB_PEAK()).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.peak.get())))).unit(copy::MB_PEAK_UNIT()).places(5).size(Size::Small)
+                        )
+                        .child(
+                            power_toggle().label(copy::MB_LIMITER()).on(copy::MB_ON()).off(copy::MB_OFF()).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(MasterBusEvent::Limit(*v)))
+                        )
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TurnByTurnCluster`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TurnByTurnClusterProps {
     /// The street to turn into.
     #[prop(default)]
@@ -35,21 +35,26 @@ pub enum TurnByTurnClusterVariant {
 /// the next turn in the cluster: the arrow, the distance in big type, the street, and a bar that empties as the turn nears.
 #[component]
 pub fn TurnByTurnCluster(props: TurnByTurnClusterProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon().glyph(IconGlyph::ArrowRight).label(Some(SharedString::from(copy::TB_TURN))).size(Size::Large)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon().glyph(IconGlyph::ArrowRight).label(Some(SharedString::from(copy::TB_TURN()))).size(Size::Large)
+                        )
+                        .child(
+                            heading().text(Prop::bind(move || SharedString::from(copy::TB_IN().replace("{m}", &format!("{:.0}", props.metres.get()))))).variant(HeadingVariant::Title)
+                        )
                 )
                 .child(
-                    heading().text(Prop::bind(move || SharedString::from(copy::TB_IN.replace("{m}", &format!("{:.0}", props.metres.get()))))).variant(HeadingVariant::Title)
+                    text().text(props.street)
                 )
-        )
-        .child(
-            text().text(props.street)
-        )
-        .child(
-            progress_bar().label(copy::TB_LEFT).value(Prop::bind(move || (props.metres.get() / props.from.get().max(1.0) * 100.0).min(100.0))).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { TurnByTurnClusterVariant::Fill => ProgressBarVariant::Fill, TurnByTurnClusterVariant::Scan => ProgressBarVariant::Scan }))
-        )
+                .child(
+                    progress_bar().label(copy::TB_LEFT()).value(Prop::bind(move || (props.metres.get() / props.from.get().max(1.0) * 100.0).min(100.0))).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { TurnByTurnClusterVariant::Fill => ProgressBarVariant::Fill, TurnByTurnClusterVariant::Scan => ProgressBarVariant::Scan }))
+                )
+        })
+    })
 }

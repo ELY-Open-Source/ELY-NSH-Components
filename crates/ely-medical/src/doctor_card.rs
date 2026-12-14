@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DoctorCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DoctorCardProps {
     /// The doctor's name.
     #[prop(default)]
@@ -53,17 +53,22 @@ pub enum DoctorCardEvent {
 /// a doctor to book: their photo, name and specialty, figures like rating and years in practice, whether they take patients now, their patient score as lit steps, and a key to book.
 #[component]
 pub fn DoctorCard(props: DoctorCardProps, cx: Scope<DoctorCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            user_card().name(props.name).bio(props.specialty).src(props.src).stats(split(copy::DC_STATS)).values(props.values).labels(split(copy::DC_WORDS)).presence(props.presence)
-                .variant(Prop::bind(move || match props.variant.get() { DoctorCardVariant::Card => UserCardVariant::Card, DoctorCardVariant::Hover => UserCardVariant::Hover }))
-                .on_message(move || cx.emit(DoctorCardEvent::Message))
-        )
-        .child(
-            rating().label(copy::DC_SCORE).value(props.score).total(5).step(copy::DC_STEP).format(copy::DC_FORMAT).disabled(true).size(Size::Small)
-        )
-        .child(
-            button().label(copy::DC_BOOK).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.presence.get() >= 2)).on_press(move || cx.emit(DoctorCardEvent::Book))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    user_card().name(props.name).bio(props.specialty).src(props.src).stats(split(copy::DC_STATS())).values(props.values).labels(split(copy::DC_WORDS())).presence(props.presence)
+                        .variant(Prop::bind(move || match props.variant.get() { DoctorCardVariant::Card => UserCardVariant::Card, DoctorCardVariant::Hover => UserCardVariant::Hover }))
+                        .on_message(move || cx.emit(DoctorCardEvent::Message))
+                )
+                .child(
+                    rating().label(copy::DC_SCORE()).value(props.score).total(5).step(copy::DC_STEP()).format(copy::DC_FORMAT()).disabled(true).size(Size::Small)
+                )
+                .child(
+                    button().label(copy::DC_BOOK()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.presence.get() >= 2)).on_press(move || cx.emit(DoctorCardEvent::Book))
+                )
+        })
+    })
 }

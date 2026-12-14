@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SystemPromptEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SystemPromptEditorProps {
     /// The prompt as saved.
     #[prop(default)]
@@ -49,26 +49,31 @@ pub enum SystemPromptEditorEvent {
 /// the system prompt: the text with an estimate of its tokens, the variables it fills in, whether it is saved, and a key to save it.
 #[component]
 pub fn SystemPromptEditor(props: SystemPromptEditorProps, cx: Scope<SystemPromptEditorEvent>) -> impl IntoElement {
-    let draft = signal(props.value.get_untracked().to_string());
-    effect(move || draft.set(props.value.get().to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            text_area().label(copy::SY_LABEL).placeholder(copy::SY_HINT).max(props.max).value(Prop::bind(move || SharedString::from(draft.get())))
-                .hint(Prop::bind(move || SharedString::from(copy::SY_TOKENS.replace("{n}", &(draft.with(|d| d.chars().count()) / 4).to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { SystemPromptEditorVariant::Fixed => TextAreaVariant::Fixed, SystemPromptEditorVariant::Grow => TextAreaVariant::Grow }))
-                .on_change(move |v: &String| draft.set(v.clone()))
-        )
-        .child(
-            tag_input().label(copy::SY_VARS).tags(props.variables).add(copy::SY_ADD).placeholder(copy::SY_VAR_HINT).remove(copy::SY_REMOVE).variant(TagInputVariant::Outline).size(Size::Small)
-                .on_add(move |t: &String| cx.emit(SystemPromptEditorEvent::Variable(t.clone())))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let draft = signal(props.value.get_untracked().to_string());
+            effect(move || draft.set(props.value.get().to_string()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    led_indicator().label(copy::SY_STATE).lit(props.saved).on(copy::SY_SAVED).off(copy::SY_DIRTY).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    text_area().label(copy::SY_LABEL()).placeholder(copy::SY_HINT()).max(props.max).value(Prop::bind(move || SharedString::from(draft.get())))
+                        .hint(Prop::bind(move || SharedString::from(copy::SY_TOKENS().replace("{n}", &(draft.with(|d| d.chars().count()) / 4).to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { SystemPromptEditorVariant::Fixed => TextAreaVariant::Fixed, SystemPromptEditorVariant::Grow => TextAreaVariant::Grow }))
+                        .on_change(move |v: &String| draft.set(v.clone()))
                 )
                 .child(
-                    button().label(copy::SY_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SystemPromptEditorEvent::Save(draft.get_untracked())))
+                    tag_input().label(copy::SY_VARS()).tags(props.variables).add(copy::SY_ADD()).placeholder(copy::SY_VAR_HINT()).remove(copy::SY_REMOVE()).variant(TagInputVariant::Outline).size(Size::Small)
+                        .on_add(move |t: &String| cx.emit(SystemPromptEditorEvent::Variable(t.clone())))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(copy::SY_STATE()).lit(props.saved).on(copy::SY_SAVED()).off(copy::SY_DIRTY()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
+                        .child(
+                            button().label(copy::SY_SAVE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SystemPromptEditorEvent::Save(draft.get_untracked())))
+                        )
+                )
+        })
+    })
 }

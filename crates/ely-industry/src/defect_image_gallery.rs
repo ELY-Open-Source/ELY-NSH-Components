@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DefectImageGallery`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DefectImageGalleryProps {
     /// Each photo.
     #[prop(default)]
@@ -46,14 +46,19 @@ pub enum DefectImageGalleryEvent {
 /// photos of defects: chips to filter by defect kind, and the photos with captions to open.
 #[component]
 pub fn DefectImageGallery(props: DefectImageGalleryProps, cx: Scope<DefectImageGalleryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            chip_select().label(copy::DG_FILTER).items(props.kinds).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(DefectImageGalleryEvent::Filter(v.clone())))
-        )
-        .child(
-            image_gallery().label(copy::DG_TITLE).images(props.images).captions(props.captions).labels(split(copy::DG_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { DefectImageGalleryVariant::Grid => ImageGalleryVariant::Grid, DefectImageGalleryVariant::Strip => ImageGalleryVariant::Strip }))
-                .on_open(move |i: &u32| cx.emit(DefectImageGalleryEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    chip_select().label(copy::DG_FILTER()).items(props.kinds).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(DefectImageGalleryEvent::Filter(v.clone())))
+                )
+                .child(
+                    image_gallery().label(copy::DG_TITLE()).images(props.images).captions(props.captions).labels(split(copy::DG_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { DefectImageGalleryVariant::Grid => ImageGalleryVariant::Grid, DefectImageGalleryVariant::Strip => ImageGalleryVariant::Strip }))
+                        .on_open(move |i: &u32| cx.emit(DefectImageGalleryEvent::Open(*i)))
+                )
+        })
+    })
 }

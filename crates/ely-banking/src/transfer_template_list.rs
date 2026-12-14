@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TransferTemplateList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TransferTemplateListProps {
     /// Each template's name.
     #[prop(default)]
@@ -42,13 +42,18 @@ pub enum TransferTemplateListEvent {
 /// saved transfers as cards, payee and amount on each, used with a press; a new template one key below.
 #[component]
 pub fn TransferTemplateList(props: TransferTemplateListProps, cx: Scope<TransferTemplateListEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            card_grid().label(copy::TT_LABEL).titles(props.titles).meta(props.meta)
-                .variant(Prop::bind(move || match props.variant.get() { TransferTemplateListVariant::Grid => CardGridVariant::Grid, TransferTemplateListVariant::Masonry => CardGridVariant::Masonry }))
-                .on_select(move |i: &u32| cx.emit(TransferTemplateListEvent::Use(*i)))
-        )
-        .child(
-            button().label(copy::TT_NEW).variant(ButtonVariant::Quiet).on_press(move || cx.emit(TransferTemplateListEvent::New))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    card_grid().label(copy::TT_LABEL()).titles(props.titles).meta(props.meta)
+                        .variant(Prop::bind(move || match props.variant.get() { TransferTemplateListVariant::Grid => CardGridVariant::Grid, TransferTemplateListVariant::Masonry => CardGridVariant::Masonry }))
+                        .on_select(move |i: &u32| cx.emit(TransferTemplateListEvent::Use(*i)))
+                )
+                .child(
+                    button().label(copy::TT_NEW()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(TransferTemplateListEvent::New))
+                )
+        })
+    })
 }

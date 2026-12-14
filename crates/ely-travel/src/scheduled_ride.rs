@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ScheduledRide`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ScheduledRideProps {
     /// The day, `2026-12-09`.
     #[prop(default)]
@@ -40,22 +40,27 @@ pub enum ScheduledRideEvent {
 /// booking a ride for later: the day, the pickup time, a line on how early to book, and a key to schedule it.
 #[component]
 pub fn ScheduledRide(props: ScheduledRideProps, cx: Scope<ScheduledRideEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let day = signal(props.date.get_untracked().to_string());
-    effect(move || day.set(props.date.get().to_string()));
-    let at = signal(props.time.get_untracked().to_string());
-    effect(move || at.set(props.time.get().to_string()));
-    field_set().legend(copy::SR_TITLE).note(copy::SR_NOTE).variant(FieldSetVariant::Frame)
-        .child(
-            date_picker().label(copy::SR_DAY).value(props.date).keys(split(copy::SR_KEYS)).weekdays(split(copy::SR_WEEKDAYS)).months(split(copy::SR_MONTHS)).variant(DatePickerVariant::Single)
-                .on_change(move |v: &String| day.set(v.clone()))
-        )
-        .child(
-            time_picker().label(copy::SR_TIME).value(props.time)
-                .variant(Prop::bind(move || match props.variant.get() { ScheduledRideVariant::Box => TimePickerVariant::Box, ScheduledRideVariant::Period => TimePickerVariant::Period }))
-                .on_change(move |v: &String| at.set(v.clone()))
-        )
-        .child(
-            button().label(copy::SR_SCHEDULE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ScheduledRideEvent::Schedule(format!("{} {}", day.get_untracked(), at.get_untracked()))))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let day = signal(props.date.get_untracked().to_string());
+            effect(move || day.set(props.date.get().to_string()));
+            let at = signal(props.time.get_untracked().to_string());
+            effect(move || at.set(props.time.get().to_string()));
+            field_set().legend(copy::SR_TITLE()).note(copy::SR_NOTE()).variant(FieldSetVariant::Frame)
+                .child(
+                    date_picker().label(copy::SR_DAY()).value(props.date).keys(split(copy::SR_KEYS())).weekdays(split(copy::SR_WEEKDAYS())).months(split(copy::SR_MONTHS())).variant(DatePickerVariant::Single)
+                        .on_change(move |v: &String| day.set(v.clone()))
+                )
+                .child(
+                    time_picker().label(copy::SR_TIME()).value(props.time)
+                        .variant(Prop::bind(move || match props.variant.get() { ScheduledRideVariant::Box => TimePickerVariant::Box, ScheduledRideVariant::Period => TimePickerVariant::Period }))
+                        .on_change(move |v: &String| at.set(v.clone()))
+                )
+                .child(
+                    button().label(copy::SR_SCHEDULE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ScheduledRideEvent::Schedule(format!("{} {}", day.get_untracked(), at.get_untracked()))))
+                )
+        })
+    })
 }

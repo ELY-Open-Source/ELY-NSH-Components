@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MessageGroup`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MessageGroupProps {
     /// Who wrote them.
     #[prop(default)]
@@ -41,21 +41,26 @@ pub enum MessageGroupVariant {
 /// a run of messages from one person: their avatar on a rail, their name and the first time, then each message, the last with its delivery mark.
 #[component]
 pub fn MessageGroup(props: MessageGroupProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let look = move || match props.variant.get() { MessageGroupVariant::Incoming => MessageBubbleVariant::Incoming, MessageGroupVariant::Outgoing => MessageBubbleVariant::Outgoing };
-    let runs = dynamic(move || { let n = props.messages.with(|m| m.len()); stack().variant(StackVariant::Column).children(props.messages.get().into_iter().enumerate().map(move |(i, m)|
-        message_bubble().text(m).statuses(split(copy::MG_STATUSES)).status(if i + 1 == n { props.status.get() } else { 0 }).variant(look()).size(Size::Default))).into_element() });
-    stack().variant(StackVariant::Row)
-        .child(
-            avatar().name(props.author).src(props.src).variant(AvatarVariant::Round).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let look = move || match props.variant.get() { MessageGroupVariant::Incoming => MessageBubbleVariant::Incoming, MessageGroupVariant::Outgoing => MessageBubbleVariant::Outgoing };
+            let runs = dynamic(move || { let n = props.messages.with(|m| m.len()); stack().variant(StackVariant::Column).children(props.messages.get().into_iter().enumerate().map(move |(i, m)|
+                message_bubble().text(m).statuses(split(copy::MG_STATUSES())).status(if i + 1 == n { props.status.get() } else { 0 }).variant(look()).size(Size::Default))).into_element() });
+            stack().variant(StackVariant::Row)
                 .child(
-                    label().text(props.author).note(props.time)
+                    avatar().name(props.author).src(props.src).variant(AvatarVariant::Round).size(Size::Small)
                 )
                 .child(
-                    runs
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            label().text(props.author).note(props.time)
+                        )
+                        .child(
+                            runs
+                        )
                 )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PromoApply`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PromoApplyProps {
     /// The code typed.
     #[prop(default)]
@@ -43,22 +43,27 @@ pub enum PromoApplyEvent {
 /// a promo code: a field to type it, a key to apply it, and the saving or the reason it failed.
 #[component]
 pub fn PromoApply(props: PromoApplyProps, cx: Scope<PromoApplyEvent>) -> impl IntoElement {
-    let typed = signal(props.code.get_untracked().to_string());
-    effect(move || typed.set(props.code.get().to_string()));
-    let result = dynamic(move || if props.invalid.get() { alert().title(copy::PA_FAILED).body(copy::PA_FAILED_BODY).variant(AlertVariant::Danger).into_element() } else { tag().label(Prop::bind(move || SharedString::from(copy::PA_SAVED.replace("{saving}", &props.saving.get())))).variant(TagVariant::Rail).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let typed = signal(props.code.get_untracked().to_string());
+            effect(move || typed.set(props.code.get().to_string()));
+            let result = dynamic(move || if props.invalid.get() { alert().title(copy::PA_FAILED()).body(copy::PA_FAILED_BODY()).variant(AlertVariant::Danger).into_element() } else { tag().label(Prop::bind(move || SharedString::from(copy::PA_SAVED().replace("{saving}", &props.saving.get())))).variant(TagVariant::Rail).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    otp_input().label(copy::PA_LABEL).value(props.code).length(6u32).invalid(props.invalid)
-                        .variant(Prop::bind(move || match props.variant.get() { PromoApplyVariant::Letters => OtpInputVariant::Letters, PromoApplyVariant::Code => OtpInputVariant::Code }))
-                        .on_change(move |v: &String| typed.set(v.clone()))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            otp_input().label(copy::PA_LABEL()).value(props.code).length(6u32).invalid(props.invalid)
+                                .variant(Prop::bind(move || match props.variant.get() { PromoApplyVariant::Letters => OtpInputVariant::Letters, PromoApplyVariant::Code => OtpInputVariant::Code }))
+                                .on_change(move |v: &String| typed.set(v.clone()))
+                        )
+                        .child(
+                            button().label(copy::PA_APPLY()).variant(ButtonVariant::Outline).on_press(move || cx.emit(PromoApplyEvent::Apply(typed.get_untracked())))
+                        )
                 )
                 .child(
-                    button().label(copy::PA_APPLY).variant(ButtonVariant::Outline).on_press(move || cx.emit(PromoApplyEvent::Apply(typed.get_untracked())))
+                    result
                 )
-        )
-        .child(
-            result
-        )
+        })
+    })
 }

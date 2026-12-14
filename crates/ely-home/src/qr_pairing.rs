@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`QrPairing`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct QrPairingProps {
     /// The camera feed; empty shows the plate.
     #[prop(default)]
@@ -42,15 +42,20 @@ pub enum QrPairingEvent {
 /// pairing by the QR code on the device: the camera to scan it, or its setup code typed in.
 #[component]
 pub fn QrPairing(props: QrPairingProps, cx: Scope<QrPairingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            camera_capture().label(copy::QP_LABEL).src(props.src).labels(split(copy::QP_WORDS)).value(2)
-                .variant(Prop::bind(move || match props.variant.get() { QrPairingVariant::Photo => CameraCaptureVariant::Photo, QrPairingVariant::Scan => CameraCaptureVariant::Scan }))
-                .on_capture(move || cx.emit(QrPairingEvent::Scan))
-        )
-        .child(
-            text_field().label(copy::QP_CODE).value(props.code).placeholder(copy::QP_PLACEHOLDER).hint(copy::QP_HINT).size(Size::Small)
-                .on_submit(move |t: &String| cx.emit(QrPairingEvent::Code(t.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    camera_capture().label(copy::QP_LABEL()).src(props.src).labels(split(copy::QP_WORDS())).value(2)
+                        .variant(Prop::bind(move || match props.variant.get() { QrPairingVariant::Photo => CameraCaptureVariant::Photo, QrPairingVariant::Scan => CameraCaptureVariant::Scan }))
+                        .on_capture(move || cx.emit(QrPairingEvent::Scan))
+                )
+                .child(
+                    text_field().label(copy::QP_CODE()).value(props.code).placeholder(copy::QP_PLACEHOLDER()).hint(copy::QP_HINT()).size(Size::Small)
+                        .on_submit(move |t: &String| cx.emit(QrPairingEvent::Code(t.clone())))
+                )
+        })
+    })
 }

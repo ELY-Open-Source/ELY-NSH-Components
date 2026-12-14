@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PriceRuleEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PriceRuleEditorProps {
     /// What a rule can test.
     #[prop(default)]
@@ -40,27 +40,32 @@ pub enum PriceRuleEditorEvent {
 /// a price rule: which products it hits as a built query, the cut in percent, the dates it runs and a switch to turn it on; saved with a key.
 #[component]
 pub fn PriceRuleEditor(props: PriceRuleEditorProps, cx: Scope<PriceRuleEditorEvent>) -> impl IntoElement {
-    let query = signal(String::new());
-    let cut = signal(0.0f64);
-    effect(move || cut.set(props.percent.get()));
-    let on = signal(true);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::RU_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            query_builder().title(copy::RU_WHEN).fields(props.fields).operators(split(copy::RU_OPERATORS)).placeholder(copy::RU_VALUE).combinators(split(copy::RU_JOINS))
-                .add(copy::RU_ADD).remove(copy::RU_REMOVE).preview(copy::RU_PREVIEW).on_change(move |q: &String| query.set(q.clone()))
-        )
-        .child(
-            number_field().label(copy::RU_CUT).value(Prop::bind(move || cut.get())).range(NumberRange::new(0.0, 90.0, 1.0)).variant(NumberFieldVariant::Percent).on_change(move |x: &f64| cut.set(*x))
-        )
-        .child(
-            date_picker().label(copy::RU_DATES).keys(split(copy::RU_KEYS)).weekdays(split(copy::RU_WEEKDAYS)).months(split(copy::RU_MONTHS))
-                .variant(Prop::bind(move || match props.variant.get() { PriceRuleEditorVariant::Range => DatePickerVariant::Range, PriceRuleEditorVariant::Single => DatePickerVariant::Single }))
-        )
-        .child(
-            switch().label(copy::RU_ACTIVE).on(copy::RU_ON).off(copy::RU_OFF).checked(Prop::bind(move || on.get())).on_change(move |v: &bool| on.set(*v))
-        )
-        .child(
-            button().label(copy::RU_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(PriceRuleEditorEvent::Save(query.get(), cut.get(), on.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let query = signal(String::new());
+            let cut = signal(0.0f64);
+            effect(move || cut.set(props.percent.get()));
+            let on = signal(true);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::RU_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    query_builder().title(copy::RU_WHEN()).fields(props.fields).operators(split(copy::RU_OPERATORS())).placeholder(copy::RU_VALUE()).combinators(split(copy::RU_JOINS()))
+                        .add(copy::RU_ADD()).remove(copy::RU_REMOVE()).preview(copy::RU_PREVIEW()).on_change(move |q: &String| query.set(q.clone()))
+                )
+                .child(
+                    number_field().label(copy::RU_CUT()).value(Prop::bind(move || cut.get())).range(NumberRange::new(0.0, 90.0, 1.0)).variant(NumberFieldVariant::Percent).on_change(move |x: &f64| cut.set(*x))
+                )
+                .child(
+                    date_picker().label(copy::RU_DATES()).keys(split(copy::RU_KEYS())).weekdays(split(copy::RU_WEEKDAYS())).months(split(copy::RU_MONTHS()))
+                        .variant(Prop::bind(move || match props.variant.get() { PriceRuleEditorVariant::Range => DatePickerVariant::Range, PriceRuleEditorVariant::Single => DatePickerVariant::Single }))
+                )
+                .child(
+                    switch().label(copy::RU_ACTIVE()).on(copy::RU_ON()).off(copy::RU_OFF()).checked(Prop::bind(move || on.get())).on_change(move |v: &bool| on.set(*v))
+                )
+                .child(
+                    button().label(copy::RU_SAVE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(PriceRuleEditorEvent::Save(query.get(), cut.get(), on.get())))
+                )
+        })
+    })
 }

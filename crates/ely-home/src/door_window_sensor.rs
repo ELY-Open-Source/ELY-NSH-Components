@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DoorWindowSensor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DoorWindowSensorProps {
     /// The door or window.
     #[prop(default)]
@@ -38,16 +38,21 @@ pub enum DoorWindowSensorVariant {
 /// one door or window contact: a lamp for open or shut, how long since it changed, and its battery.
 #[component]
 pub fn DoorWindowSensor(props: DoorWindowSensorProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            led_indicator().label(props.name).lit(props.open).on(copy::DW_OPEN).off(copy::DW_SHUT).variant(LedIndicatorVariant::Accent)
-        )
-        .child(
-            relative_time().time(props.changed).label(copy::DW_SINCE).units(split(copy::DW_UNITS)).variant(RelativeTimeVariant::Inline)
-        )
-        .child(
-            battery_gauge().label(copy::DW_BATTERY).value(props.battery).labels(split(copy::DW_BATTERY_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { DoorWindowSensorVariant::Cells => BatteryGaugeVariant::Cells, DoorWindowSensorVariant::Bar => BatteryGaugeVariant::Bar }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    led_indicator().label(props.name).lit(props.open).on(copy::DW_OPEN()).off(copy::DW_SHUT()).variant(LedIndicatorVariant::Accent)
+                )
+                .child(
+                    relative_time().time(props.changed).label(copy::DW_SINCE()).units(split(copy::DW_UNITS())).variant(RelativeTimeVariant::Inline)
+                )
+                .child(
+                    battery_gauge().label(copy::DW_BATTERY()).value(props.battery).labels(split(copy::DW_BATTERY_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { DoorWindowSensorVariant::Cells => BatteryGaugeVariant::Cells, DoorWindowSensorVariant::Bar => BatteryGaugeVariant::Bar }))
+                )
+        })
+    })
 }

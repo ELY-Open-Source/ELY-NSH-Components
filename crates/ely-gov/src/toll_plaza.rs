@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TollPlaza`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TollPlazaProps {
     /// The lanes.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum TollPlazaEvent {
 /// a toll plaza: which lanes are open, vehicles through each lane this hour in bars, and the takings so far today.
 #[component]
 pub fn TollPlaza(props: TollPlazaProps, cx: Scope<TollPlazaEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            checkbox_group().label(copy::TP_LANES).items(props.lanes).value(props.open)
-                .variant(Prop::bind(move || match props.variant.get() { TollPlazaVariant::List => CheckboxGroupVariant::List, TollPlazaVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| cx.emit(TollPlazaEvent::Open(v.clone())))
-        )
-        .child(
-            bar_chart().label(copy::TP_TRAFFIC).series(split(copy::TP_SERIES)).values(Prop::bind(move || vec![props.vehicles.get()])).categories(props.lanes).unit(copy::TP_UNIT)
-        )
-        .child(
-            number_display().value(props.takings).decimals(0).label(copy::TP_TAKINGS).unit(copy::TP_MONEY).size(Size::Large)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    checkbox_group().label(copy::TP_LANES()).items(props.lanes).value(props.open)
+                        .variant(Prop::bind(move || match props.variant.get() { TollPlazaVariant::List => CheckboxGroupVariant::List, TollPlazaVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| cx.emit(TollPlazaEvent::Open(v.clone())))
+                )
+                .child(
+                    bar_chart().label(copy::TP_TRAFFIC()).series(split(copy::TP_SERIES())).values(Prop::bind(move || vec![props.vehicles.get()])).categories(props.lanes).unit(copy::TP_UNIT())
+                )
+                .child(
+                    number_display().value(props.takings).decimals(0).label(copy::TP_TAKINGS()).unit(copy::TP_MONEY()).size(Size::Large)
+                )
+        })
+    })
 }

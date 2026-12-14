@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MapView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MapViewProps {
     /// The tile rows, north first.
     #[prop(default)]
@@ -52,23 +52,28 @@ pub enum MapViewEvent {
 /// the map around the car as a grid of tiles shaded by traffic, keys to zoom out and in, and north up or heading up.
 #[component]
 pub fn MapView(props: MapViewProps, cx: Scope<MapViewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    frame().tag(copy::MV_TAG).variant(FrameVariant::Ruler)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            frame().tag(copy::MV_TAG()).variant(FrameVariant::Ruler)
                 .child(
-                    heatmap().label(copy::MV_LABEL).rows(props.rows).columns(props.columns).values(props.traffic).legend(split(copy::MV_LEGEND))
-                        .variant(Prop::bind(move || match props.variant.get() { MapViewVariant::Cells => HeatmapVariant::Cells, MapViewVariant::Dots => HeatmapVariant::Dots }))
-                        .on_select(move |i: &u32| cx.emit(MapViewEvent::Pick(*i)))
-                )
-                .child(
-                    stack().variant(StackVariant::Row)
+                    stack().variant(StackVariant::Column)
                         .child(
-                            button_group().label(copy::MV_ZOOM).items(split(copy::MV_STEPS)).size(Size::Small).on_press(move |i: &u32| cx.emit(MapViewEvent::Zoom(*i)))
+                            heatmap().label(copy::MV_LABEL()).rows(props.rows).columns(props.columns).values(props.traffic).legend(split(copy::MV_LEGEND()))
+                                .variant(Prop::bind(move || match props.variant.get() { MapViewVariant::Cells => HeatmapVariant::Cells, MapViewVariant::Dots => HeatmapVariant::Dots }))
+                                .on_select(move |i: &u32| cx.emit(MapViewEvent::Pick(*i)))
                         )
                         .child(
-                            segmented_control().label(copy::MV_ORIENT).items(split(copy::MV_ORIENTS)).value(props.orient).size(Size::Small).on_change(move |i: &u32| cx.emit(MapViewEvent::Orient(*i)))
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    button_group().label(copy::MV_ZOOM()).items(split(copy::MV_STEPS())).size(Size::Small).on_press(move |i: &u32| cx.emit(MapViewEvent::Zoom(*i)))
+                                )
+                                .child(
+                                    segmented_control().label(copy::MV_ORIENT()).items(split(copy::MV_ORIENTS())).value(props.orient).size(Size::Small).on_change(move |i: &u32| cx.emit(MapViewEvent::Orient(*i)))
+                                )
                         )
                 )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReportUserFlow`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReportUserFlowProps {
     /// Who is reported.
     #[prop(default)]
@@ -40,18 +40,23 @@ pub enum ReportUserFlowEvent {
 /// reporting a person in steps: why, what happened, whether to block them too, then send; the step track above and back and next below.
 #[component]
 pub fn ReportUserFlow(props: ReportUserFlowProps, cx: Scope<ReportUserFlowEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let step = signal(0u32);
-    let reason = signal(0u32);
-    let fields = dynamic(move || match step.get() {
-      0 => radio_group().label(SharedString::from(copy::RF_WHY.replace("{name}", &props.name.get()))).items(split(copy::RF_REASONS)).value(reason.get()).variant(RadioGroupVariant::List).on_change(move |i: &u32| reason.set(*i)).into_element(),
-      1 => text_area().label(copy::RF_WHAT).placeholder(copy::RF_WHAT_HINT).max(500u32).variant(TextAreaVariant::Grow).into_element(),
-      _ => checkbox().label(SharedString::from(copy::RF_BLOCK.replace("{name}", &props.name.get()))).hint(copy::RF_BLOCK_HINT).on_change(move |v: &bool| cx.emit(ReportUserFlowEvent::Block(*v))).into_element() });
-    form_wizard().steps(split(copy::RF_STEPS)).value(step).next(copy::RF_NEXT).back(copy::RF_BACK).finish(copy::RF_SEND).step_label(copy::RF_STEP)
-        .variant(Prop::bind(move || match props.variant.get() { ReportUserFlowVariant::Stops => FormWizardVariant::Stops, ReportUserFlowVariant::Numbered => FormWizardVariant::Numbered }))
-        .on_change(move |i: &u32| step.set(*i))
-        .on_finish(move || cx.emit(ReportUserFlowEvent::Submit(reason.get_untracked())))
-        .child(
-            fields
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let step = signal(0u32);
+            let reason = signal(0u32);
+            let fields = dynamic(move || match step.get() {
+              0 => radio_group().label(SharedString::from(copy::RF_WHY().replace("{name}", &props.name.get()))).items(split(copy::RF_REASONS())).value(reason.get()).variant(RadioGroupVariant::List).on_change(move |i: &u32| reason.set(*i)).into_element(),
+              1 => text_area().label(copy::RF_WHAT()).placeholder(copy::RF_WHAT_HINT()).max(500u32).variant(TextAreaVariant::Grow).into_element(),
+              _ => checkbox().label(SharedString::from(copy::RF_BLOCK().replace("{name}", &props.name.get()))).hint(copy::RF_BLOCK_HINT()).on_change(move |v: &bool| cx.emit(ReportUserFlowEvent::Block(*v))).into_element() });
+            form_wizard().steps(split(copy::RF_STEPS())).value(step).next(copy::RF_NEXT()).back(copy::RF_BACK()).finish(copy::RF_SEND()).step_label(copy::RF_STEP())
+                .variant(Prop::bind(move || match props.variant.get() { ReportUserFlowVariant::Stops => FormWizardVariant::Stops, ReportUserFlowVariant::Numbered => FormWizardVariant::Numbered }))
+                .on_change(move |i: &u32| step.set(*i))
+                .on_finish(move || cx.emit(ReportUserFlowEvent::Submit(reason.get_untracked())))
+                .child(
+                    fields
+                )
+        })
+    })
 }

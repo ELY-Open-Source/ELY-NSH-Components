@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ItemPreview3D`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ItemPreview3DProps {
     /// The front, side and top pictures.
     #[prop(default)]
@@ -51,27 +51,32 @@ pub enum ItemPreview3DEvent {
 /// an item seen from the front, side and top as drafted views, turned by a dial, zoomed by a slider, with a key to try it on.
 #[component]
 pub fn ItemPreview3D(props: ItemPreview3DProps, cx: Scope<ItemPreview3DEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(Prop::bind(move || props.views.with(|v| v.get(at.get() as usize).cloned().unwrap_or_default()))).alt(props.name).fallback(copy::IP_NO_PICTURE).ratio(1.0)
-                .variant(Prop::bind(move || match props.variant.get() { ItemPreview3DVariant::Frame => ImageVariant::Frame, ItemPreview3DVariant::Plate => ImageVariant::Plate }))
-        )
-        .child(
-            segmented_control().label(copy::IP_VIEW).items(split(copy::IP_VIEWS)).value(Prop::bind(move || at.get())).on_change(move |i: &u32| { at.set(*i); cx.emit(ItemPreview3DEvent::View(*i)) })
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    knob().label(copy::IP_TURN).value(Prop::bind(move || props.turn.get() as f32)).min(0.0).max(360.0).size(Size::Small)
-                        .on_change(move |v: &f32| cx.emit(ItemPreview3DEvent::Turn(*v)))
+                    image().src(Prop::bind(move || props.views.with(|v| v.get(at.get() as usize).cloned().unwrap_or_default()))).alt(props.name).fallback(copy::IP_NO_PICTURE()).ratio(1.0)
+                        .variant(Prop::bind(move || match props.variant.get() { ItemPreview3DVariant::Frame => ImageVariant::Frame, ItemPreview3DVariant::Plate => ImageVariant::Plate }))
                 )
                 .child(
-                    slider().label(copy::IP_ZOOM).range(NumberRange::new(50.0, 200.0, 1.0)).format(copy::IP_PERCENT).value(Prop::bind(move || vec![props.zoom.get()]))
+                    segmented_control().label(copy::IP_VIEW()).items(split(copy::IP_VIEWS())).value(Prop::bind(move || at.get())).on_change(move |i: &u32| { at.set(*i); cx.emit(ItemPreview3DEvent::View(*i)) })
                 )
-        )
-        .child(
-            button().label(copy::IP_TRY).variant(ButtonVariant::Primary).on_press(move || cx.emit(ItemPreview3DEvent::Try))
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            knob().label(copy::IP_TURN()).value(Prop::bind(move || props.turn.get() as f32)).min(0.0).max(360.0).size(Size::Small)
+                                .on_change(move |v: &f32| cx.emit(ItemPreview3DEvent::Turn(*v)))
+                        )
+                        .child(
+                            slider().label(copy::IP_ZOOM()).range(NumberRange::new(50.0, 200.0, 1.0)).format(copy::IP_PERCENT()).value(Prop::bind(move || vec![props.zoom.get()]))
+                        )
+                )
+                .child(
+                    button().label(copy::IP_TRY()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ItemPreview3DEvent::Try))
+                )
+        })
+    })
 }

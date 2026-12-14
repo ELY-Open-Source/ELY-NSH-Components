@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ToolRegistry`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ToolRegistryProps {
     /// Each tool.
     #[prop(default)]
@@ -53,22 +53,27 @@ pub enum ToolRegistryEvent {
 /// the tools an agent can call: a search over them, each tool with where it comes from, its calls this week and its state, and a key to add one.
 #[component]
 pub fn ToolRegistry(props: ToolRegistryProps, cx: Scope<ToolRegistryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+            stack().variant(StackVariant::Column)
                 .child(
-                    search_field().label(copy::TR_SEARCH).placeholder(copy::TR_HINT).clear(copy::TR_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(ToolRegistryEvent::Search(q.clone())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            search_field().label(copy::TR_SEARCH()).placeholder(copy::TR_HINT()).clear(copy::TR_CLEAR()).size(Size::Small).on_submit(move |q: &String| cx.emit(ToolRegistryEvent::Search(q.clone())))
+                        )
+                        .child(
+                            button().label(copy::TR_ADD()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ToolRegistryEvent::Add))
+                        )
                 )
                 .child(
-                    button().label(copy::TR_ADD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ToolRegistryEvent::Add))
+                    data_table().label(copy::TR_TITLE()).columns(split(copy::TR_COLUMNS())).empty(copy::TR_EMPTY()).sort(copy::TR_SORT()).size(Size::Small)
+                        .rows(Prop::bind(move || props.tools.with(|t| t.iter().enumerate().map(|(i, n)| vec![n.clone(), at(props.sources, i), at(props.calls, i), at(props.states, i)]).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { ToolRegistryVariant::Outline => DataTableVariant::Outline, ToolRegistryVariant::Striped => DataTableVariant::Striped, ToolRegistryVariant::Ledger => DataTableVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(ToolRegistryEvent::Open(*i)))
                 )
-        )
-        .child(
-            data_table().label(copy::TR_TITLE).columns(split(copy::TR_COLUMNS)).empty(copy::TR_EMPTY).sort(copy::TR_SORT).size(Size::Small)
-                .rows(Prop::bind(move || props.tools.with(|t| t.iter().enumerate().map(|(i, n)| vec![n.clone(), at(props.sources, i), at(props.calls, i), at(props.states, i)]).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { ToolRegistryVariant::Outline => DataTableVariant::Outline, ToolRegistryVariant::Striped => DataTableVariant::Striped, ToolRegistryVariant::Ledger => DataTableVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(ToolRegistryEvent::Open(*i)))
-        )
+        })
+    })
 }

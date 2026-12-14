@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ServiceMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ServiceMapProps {
     /// The services.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum ServiceMapEvent {
 /// how services call each other: the calls as flows between services, and the services listed with their error rates.
 #[component]
 pub fn ServiceMap(props: ServiceMapProps, cx: Scope<ServiceMapEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            sankey_chart().label(copy::SV_LABEL).nodes(props.services).links(props.calls).unit(copy::SV_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { ServiceMapVariant::Flow => SankeyChartVariant::Flow, ServiceMapVariant::Ruled => SankeyChartVariant::Ruled }))
-        )
-        .child(
-            list().label(copy::SV_LIST).items(props.services).empty(copy::SV_NONE).variant(ListVariant::Index).size(Size::Small)
-                .descriptions(Prop::bind(move || props.errors.with(|e| e.iter().map(|x| SharedString::from(copy::SV_ERRORS.replace("{rate}", &format!("{x:.1}")))).collect::<Vec<_>>())))
-                .on_select(move |i: &u32| cx.emit(ServiceMapEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    sankey_chart().label(copy::SV_LABEL()).nodes(props.services).links(props.calls).unit(copy::SV_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { ServiceMapVariant::Flow => SankeyChartVariant::Flow, ServiceMapVariant::Ruled => SankeyChartVariant::Ruled }))
+                )
+                .child(
+                    list().label(copy::SV_LIST()).items(props.services).empty(copy::SV_NONE()).variant(ListVariant::Index).size(Size::Small)
+                        .descriptions(Prop::bind(move || props.errors.with(|e| e.iter().map(|x| SharedString::from(copy::SV_ERRORS().replace("{rate}", &format!("{x:.1}")))).collect::<Vec<_>>())))
+                        .on_select(move |i: &u32| cx.emit(ServiceMapEvent::Select(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FlashSaleCountdown`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FlashSaleCountdownProps {
     /// When the sale ends, in milliseconds since the Unix epoch.
     #[prop(default)]
@@ -48,25 +48,30 @@ pub enum FlashSaleCountdownEvent {
 /// a flash sale: segments counting down to its end, the deal price over the old one, a bar of how much has been claimed and a buy key.
 #[component]
 pub fn FlashSaleCountdown(props: FlashSaleCountdownProps, cx: Scope<FlashSaleCountdownEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::FL_TITLE).variant(PanelVariant::Ink)
-        .child(
-            countdown().label(copy::FL_ENDS).target(props.ends).units(split(copy::FL_UNITS)).done(copy::FL_OVER).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { FlashSaleCountdownVariant::Segments => CountdownVariant::Segments, FlashSaleCountdownVariant::Inline => CountdownVariant::Inline }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::FL_TITLE()).variant(PanelVariant::Ink)
                 .child(
-                    heading().text(props.price).variant(HeadingVariant::Title)
+                    countdown().label(copy::FL_ENDS()).target(props.ends).units(split(copy::FL_UNITS())).done(copy::FL_OVER()).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { FlashSaleCountdownVariant::Segments => CountdownVariant::Segments, FlashSaleCountdownVariant::Inline => CountdownVariant::Inline }))
                 )
                 .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::FL_WAS.replace("{price}", &props.was.get()))))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.price).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::FL_WAS().replace("{price}", &props.was.get()))))
+                        )
                 )
-        )
-        .child(
-            progress_bar().label(copy::FL_CLAIMED).value(props.claimed).format(copy::FL_CLAIMED_FORMAT).variant(ProgressBarVariant::Cells)
-        )
-        .child(
-            button().label(copy::FL_BUY).variant(ButtonVariant::Accent).size(Size::Large).on_press(move || cx.emit(FlashSaleCountdownEvent::Buy))
-        )
+                .child(
+                    progress_bar().label(copy::FL_CLAIMED()).value(props.claimed).format(copy::FL_CLAIMED_FORMAT()).variant(ProgressBarVariant::Cells)
+                )
+                .child(
+                    button().label(copy::FL_BUY()).variant(ButtonVariant::Accent).size(Size::Large).on_press(move || cx.emit(FlashSaleCountdownEvent::Buy))
+                )
+        })
+    })
 }

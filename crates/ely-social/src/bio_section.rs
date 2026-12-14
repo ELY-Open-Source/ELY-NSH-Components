@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BioSection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BioSectionProps {
     /// The bio.
     #[prop(default)]
@@ -45,20 +45,25 @@ pub enum BioSectionEvent {
 /// the about part of a profile: the bio folded to three lines, pronouns as tags, the place and join date, and the website as an outside link.
 #[component]
 pub fn BioSection(props: BioSectionProps, cx: Scope<BioSectionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.pronouns.get().into_iter().map(|p| tag().label(p).variant(TagVariant::Outline).size(Size::Small))).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            truncate().text(props.bio).lines(3u32).more(copy::BS_MORE).less(copy::BS_LESS)
-        )
-        .child(
-            tags
-        )
-        .child(
-            description_list().title(copy::BS_TITLE).terms(split(copy::BS_TERMS)).details(props.details)
-                .variant(Prop::bind(move || match props.variant.get() { BioSectionVariant::Rows => DescriptionListVariant::Rows, BioSectionVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            link().text(props.website).href(props.website).variant(LinkVariant::External).on_press(move || cx.emit(BioSectionEvent::Open))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.pronouns.get().into_iter().map(|p| tag().label(p).variant(TagVariant::Outline).size(Size::Small))).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    truncate().text(props.bio).lines(3u32).more(copy::BS_MORE()).less(copy::BS_LESS())
+                )
+                .child(
+                    tags
+                )
+                .child(
+                    description_list().title(copy::BS_TITLE()).terms(split(copy::BS_TERMS())).details(props.details)
+                        .variant(Prop::bind(move || match props.variant.get() { BioSectionVariant::Rows => DescriptionListVariant::Rows, BioSectionVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    link().text(props.website).href(props.website).variant(LinkVariant::External).on_press(move || cx.emit(BioSectionEvent::Open))
+                )
+        })
+    })
 }

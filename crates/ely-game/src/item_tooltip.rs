@@ -4,7 +4,7 @@ use ely_base::{HoverCardVariant, hover_card};
 use nsh_core::prelude::*;
 
 /// The props of [`ItemTooltip`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ItemTooltipProps {
     /// The item.
     #[prop(default)]

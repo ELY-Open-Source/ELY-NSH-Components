@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ExchangeSelector`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ExchangeSelectorProps {
     /// The item being swapped.
     #[prop(default)]
@@ -49,21 +49,26 @@ pub enum ExchangeSelectorEvent {
 /// swapping an item for another colour or size: the new pick on swatches and segments, what it costs or saves against the old one, confirmed with a key.
 #[component]
 pub fn ExchangeSelector(props: ExchangeSelectorProps, cx: Scope<ExchangeSelectorEvent>) -> impl IntoElement {
-    let color = signal(0u32);
-    let size = signal(0u32);
-    let diff = move || props.differences.with(|d| d.get(size.get() as usize).copied().unwrap_or_default());
-    panel().variant(PanelVariant::Ruled).title(Prop::bind(move || SharedString::from(copy::XC_SWAP.replace("{product}", &props.product.get()))))
-        .child(
-            color_swatch_picker().label(copy::XC_COLOR).names(props.colors).value(Prop::bind(move || color.get())).variant(ColorSwatchPickerVariant::Strip).on_change(move |i: &u32| color.set(*i))
-        )
-        .child(
-            segmented_control().label(copy::XC_SIZE).items(props.sizes).value(Prop::bind(move || size.get())).on_change(move |i: &u32| size.set(*i))
-                .variant(Prop::bind(move || match props.variant.get() { ExchangeSelectorVariant::Outline => SegmentedControlVariant::Outline, ExchangeSelectorVariant::Solid => SegmentedControlVariant::Solid }))
-        )
-        .child(
-            number_display().label(copy::XC_DIFFERENCE).value(Prop::bind(diff)).decimals(2).unit(props.currency).variant(NumberDisplayVariant::Delta)
-        )
-        .child(
-            button().label(copy::XC_CONFIRM).variant(ButtonVariant::Primary).on_press(move || cx.emit(ExchangeSelectorEvent::Confirm(color.get(), size.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let color = signal(0u32);
+            let size = signal(0u32);
+            let diff = move || props.differences.with(|d| d.get(size.get() as usize).copied().unwrap_or_default());
+            panel().variant(PanelVariant::Ruled).title(Prop::bind(move || SharedString::from(copy::XC_SWAP().replace("{product}", &props.product.get()))))
+                .child(
+                    color_swatch_picker().label(copy::XC_COLOR()).names(props.colors).value(Prop::bind(move || color.get())).variant(ColorSwatchPickerVariant::Strip).on_change(move |i: &u32| color.set(*i))
+                )
+                .child(
+                    segmented_control().label(copy::XC_SIZE()).items(props.sizes).value(Prop::bind(move || size.get())).on_change(move |i: &u32| size.set(*i))
+                        .variant(Prop::bind(move || match props.variant.get() { ExchangeSelectorVariant::Outline => SegmentedControlVariant::Outline, ExchangeSelectorVariant::Solid => SegmentedControlVariant::Solid }))
+                )
+                .child(
+                    number_display().label(copy::XC_DIFFERENCE()).value(Prop::bind(diff)).decimals(2).unit(props.currency).variant(NumberDisplayVariant::Delta)
+                )
+                .child(
+                    button().label(copy::XC_CONFIRM()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ExchangeSelectorEvent::Confirm(color.get(), size.get())))
+                )
+        })
+    })
 }

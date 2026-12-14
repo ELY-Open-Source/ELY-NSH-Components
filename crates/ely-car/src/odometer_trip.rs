@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OdometerTrip`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OdometerTripProps {
     /// The total distance.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum OdometerTripEvent {
 /// the odometer total, and trip A or B on rolling wheels with a reset.
 #[component]
 pub fn OdometerTrip(props: OdometerTripProps, cx: Scope<OdometerTripEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = signal(props.trip.get_untracked());
-    effect(move || shown.set(props.trip.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().label(copy::OD_TOTAL).value(props.total).unit(copy::OD_UNIT)
-        )
-        .child(
-            segmented_control().label(copy::OD_TRIP).items(split(copy::OD_TRIPS)).value(Prop::bind(move || shown.get())).size(Size::Small)
-                .on_change(move |i: &u32| { shown.set(*i); cx.emit(OdometerTripEvent::Trip(*i)) })
-        )
-        .child(
-            tape_counter().label(copy::OD_TRIP).value(Prop::bind(move || props.trips.with(|t| t.get(shown.get() as usize).copied().unwrap_or(0)))).labels(split(copy::OD_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { OdometerTripVariant::Drum => TapeCounterVariant::Drum, OdometerTripVariant::Ink => TapeCounterVariant::Ink }))
-                .on_reset(move || cx.emit(OdometerTripEvent::Reset(shown.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = signal(props.trip.get_untracked());
+            effect(move || shown.set(props.trip.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().label(copy::OD_TOTAL()).value(props.total).unit(copy::OD_UNIT())
+                )
+                .child(
+                    segmented_control().label(copy::OD_TRIP()).items(split(copy::OD_TRIPS())).value(Prop::bind(move || shown.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { shown.set(*i); cx.emit(OdometerTripEvent::Trip(*i)) })
+                )
+                .child(
+                    tape_counter().label(copy::OD_TRIP()).value(Prop::bind(move || props.trips.with(|t| t.get(shown.get() as usize).copied().unwrap_or(0)))).labels(split(copy::OD_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { OdometerTripVariant::Drum => TapeCounterVariant::Drum, OdometerTripVariant::Ink => TapeCounterVariant::Ink }))
+                        .on_reset(move || cx.emit(OdometerTripEvent::Reset(shown.get())))
+                )
+        })
+    })
 }

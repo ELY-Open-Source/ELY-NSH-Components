@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InsuranceCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InsuranceCardProps {
     /// The insurer.
     #[prop(default)]
@@ -45,16 +45,21 @@ pub enum InsuranceCardEvent {
 /// a health insurance card on screen: the insurer, the member, their member and group numbers, the member number as a barcode for the desk, and a key to copy it.
 #[component]
 pub fn InsuranceCard(props: InsuranceCardProps, cx: Scope<InsuranceCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.insurer).variant(PanelVariant::Ink)
-        .child(
-            description_list().title(copy::IC_TITLE).terms(split(copy::IC_TERMS)).details(Prop::bind(move || vec![props.member.get(), props.id.get(), props.group.get()])).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            barcode().value(props.id).label(copy::IC_BARCODE)
-                .variant(Prop::bind(move || match props.variant.get() { InsuranceCardVariant::Ink => BarcodeVariant::Ink, InsuranceCardVariant::Plate => BarcodeVariant::Plate }))
-        )
-        .child(
-            copy_button().value(props.id).label(copy::IC_COPY).on_copy(move || cx.emit(InsuranceCardEvent::Copy))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.insurer).variant(PanelVariant::Ink)
+                .child(
+                    description_list().title(copy::IC_TITLE()).terms(split(copy::IC_TERMS())).details(Prop::bind(move || vec![props.member.get(), props.id.get(), props.group.get()])).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    barcode().value(props.id).label(copy::IC_BARCODE())
+                        .variant(Prop::bind(move || match props.variant.get() { InsuranceCardVariant::Ink => BarcodeVariant::Ink, InsuranceCardVariant::Plate => BarcodeVariant::Plate }))
+                )
+                .child(
+                    copy_button().value(props.id).label(copy::IC_COPY()).on_copy(move || cx.emit(InsuranceCardEvent::Copy))
+                )
+        })
+    })
 }

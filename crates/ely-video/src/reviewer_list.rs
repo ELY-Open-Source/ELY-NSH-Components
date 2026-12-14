@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReviewerList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReviewerListProps {
     /// The reviewers.
     #[prop(default)]
@@ -42,14 +42,19 @@ pub enum ReviewerListEvent {
 /// who reviews the cut: their faces with whether they are watching now, and a key to invite another.
 #[component]
 pub fn ReviewerList(props: ReviewerListProps, cx: Scope<ReviewerListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            presence_avatars().label(copy::RL_LABEL).names(props.names).statuses(props.statuses).labels(split(copy::RL_WORDS)).max(5)
-                .variant(Prop::bind(move || match props.variant.get() { ReviewerListVariant::Stack => PresenceAvatarsVariant::Stack, ReviewerListVariant::Roster => PresenceAvatarsVariant::Roster }))
-                .on_select(move |i: &u32| cx.emit(ReviewerListEvent::Select(*i)))
-        )
-        .child(
-            button().label(copy::RL_INVITE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ReviewerListEvent::Invite))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    presence_avatars().label(copy::RL_LABEL()).names(props.names).statuses(props.statuses).labels(split(copy::RL_WORDS())).max(5)
+                        .variant(Prop::bind(move || match props.variant.get() { ReviewerListVariant::Stack => PresenceAvatarsVariant::Stack, ReviewerListVariant::Roster => PresenceAvatarsVariant::Roster }))
+                        .on_select(move |i: &u32| cx.emit(ReviewerListEvent::Select(*i)))
+                )
+                .child(
+                    button().label(copy::RL_INVITE()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ReviewerListEvent::Invite))
+                )
+        })
+    })
 }

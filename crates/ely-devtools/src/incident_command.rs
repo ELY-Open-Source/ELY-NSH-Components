@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IncidentCommand`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IncidentCommandProps {
     /// The incident.
     #[prop(default)]
@@ -57,26 +57,31 @@ pub enum IncidentCommandEvent {
 /// the room for a live incident: its title and severity, who holds the commander, comms and ops roles, the task checklist, the running log of updates, and a hold key to resolve it.
 #[component]
 pub fn IncidentCommand(props: IncidentCommandProps, cx: Scope<IncidentCommandEvent>) -> impl IntoElement {
-    let done = signal(Vec::<SharedString>::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let sev = move || SharedString::from(copy::IC_SEV.replace("{n}", &props.severity.get().clamp(1, 4).to_string()));
-    panel().title(props.title).meta(Prop::bind(sev)).variant(PanelVariant::Ruled)
-        .child(
-            badge().label(Prop::bind(sev)).size(Size::Small).variant(Prop::bind(move || if props.severity.get() <= 1 { BadgeVariant::Live } else { BadgeVariant::Accent }))
-        )
-        .child(
-            description_list().title(copy::IC_ROLES).terms(split(copy::IC_ROLE_NAMES)).details(props.roles).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            checkbox_group().label(copy::IC_TASKS).items(props.tasks).value(Prop::bind(move || done.get())).variant(CheckboxGroupVariant::List).size(Size::Small)
-                .on_change(move |v: &Vec<String>| done.set(v.iter().map(|x| SharedString::from(x.clone())).collect()))
-        )
-        .child(
-            comment_thread().label(copy::IC_LOG).authors(props.authors).comments(props.updates).times(props.times).labels(split(copy::IC_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { IncidentCommandVariant::Thread => CommentThreadVariant::Thread, IncidentCommandVariant::Margin => CommentThreadVariant::Margin }))
-                .on_reply(move |t: &String| cx.emit(IncidentCommandEvent::Update(t.clone())))
-        )
-        .child(
-            hold_button().label(copy::IC_RESOLVE).variant(HoldButtonVariant::Confirm).size(Size::Small).on_confirm(move || cx.emit(IncidentCommandEvent::Resolve))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let done = signal(Vec::<SharedString>::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let sev = move || SharedString::from(copy::IC_SEV().replace("{n}", &props.severity.get().clamp(1, 4).to_string()));
+            panel().title(props.title).meta(Prop::bind(sev)).variant(PanelVariant::Ruled)
+                .child(
+                    badge().label(Prop::bind(sev)).size(Size::Small).variant(Prop::bind(move || if props.severity.get() <= 1 { BadgeVariant::Live } else { BadgeVariant::Accent }))
+                )
+                .child(
+                    description_list().title(copy::IC_ROLES()).terms(split(copy::IC_ROLE_NAMES())).details(props.roles).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    checkbox_group().label(copy::IC_TASKS()).items(props.tasks).value(Prop::bind(move || done.get())).variant(CheckboxGroupVariant::List).size(Size::Small)
+                        .on_change(move |v: &Vec<String>| done.set(v.iter().map(|x| SharedString::from(x.clone())).collect()))
+                )
+                .child(
+                    comment_thread().label(copy::IC_LOG()).authors(props.authors).comments(props.updates).times(props.times).labels(split(copy::IC_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { IncidentCommandVariant::Thread => CommentThreadVariant::Thread, IncidentCommandVariant::Margin => CommentThreadVariant::Margin }))
+                        .on_reply(move |t: &String| cx.emit(IncidentCommandEvent::Update(t.clone())))
+                )
+                .child(
+                    hold_button().label(copy::IC_RESOLVE()).variant(HoldButtonVariant::Confirm).size(Size::Small).on_confirm(move || cx.emit(IncidentCommandEvent::Resolve))
+                )
+        })
+    })
 }

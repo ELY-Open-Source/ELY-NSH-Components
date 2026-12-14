@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WarningPopup`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WarningPopupProps {
     /// Shown while true.
     #[prop(default)]
@@ -44,7 +44,12 @@ pub enum WarningPopupEvent {
 /// a vehicle warning that must be answered: what is wrong, what to do, and keys to acknowledge or be reminded later.
 #[component]
 pub fn WarningPopup(props: WarningPopupProps, cx: Scope<WarningPopupEvent>) -> impl IntoElement {
-    alert_dialog().open(props.open).title(props.title).body(props.body).confirm(copy::WP_OK).cancel(copy::WP_LATER)
-        .variant(Prop::bind(move || match props.variant.get() { WarningPopupVariant::Confirm => AlertDialogVariant::Confirm, WarningPopupVariant::Danger => AlertDialogVariant::Danger }))
-        .on_confirm(move || cx.emit(WarningPopupEvent::Acknowledge)).on_cancel(move || cx.emit(WarningPopupEvent::Later))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            alert_dialog().open(props.open).title(props.title).body(props.body).confirm(copy::WP_OK()).cancel(copy::WP_LATER())
+                .variant(Prop::bind(move || match props.variant.get() { WarningPopupVariant::Confirm => AlertDialogVariant::Confirm, WarningPopupVariant::Danger => AlertDialogVariant::Danger }))
+                .on_confirm(move || cx.emit(WarningPopupEvent::Acknowledge)).on_cancel(move || cx.emit(WarningPopupEvent::Later))
+        })
+    })
 }

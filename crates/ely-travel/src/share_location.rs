@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ShareLocation`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ShareLocationProps {
     /// The location link.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum ShareLocationEvent {
 /// sharing where the user is: a code to scan, how long to share for, a key to copy the link, and when sharing stops.
 #[component]
 pub fn ShareLocation(props: ShareLocationProps, cx: Scope<ShareLocationEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            qr_code().value(props.link).label(copy::SL_QR).caption(copy::SL_SCAN)
-                .variant(Prop::bind(move || match props.variant.get() { ShareLocationVariant::Ink => QrCodeVariant::Ink, ShareLocationVariant::Accent => QrCodeVariant::Accent }))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    segmented_control().label(copy::SL_FOR).items(split(copy::SL_DURATIONS)).value(props.value).variant(SegmentedControlVariant::Outline)
-                        .on_change(move |i: &u32| cx.emit(ShareLocationEvent::Duration(*i)))
+                    qr_code().value(props.link).label(copy::SL_QR()).caption(copy::SL_SCAN())
+                        .variant(Prop::bind(move || match props.variant.get() { ShareLocationVariant::Ink => QrCodeVariant::Ink, ShareLocationVariant::Accent => QrCodeVariant::Accent }))
                 )
                 .child(
-                    copy_button().value(props.link).label(copy::SL_COPY).variant(CopyButtonVariant::Outline).on_copy(move || cx.emit(ShareLocationEvent::Copy))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            segmented_control().label(copy::SL_FOR()).items(split(copy::SL_DURATIONS())).value(props.value).variant(SegmentedControlVariant::Outline)
+                                .on_change(move |i: &u32| cx.emit(ShareLocationEvent::Duration(*i)))
+                        )
+                        .child(
+                            copy_button().value(props.link).label(copy::SL_COPY()).variant(CopyButtonVariant::Outline).on_copy(move || cx.emit(ShareLocationEvent::Copy))
+                        )
+                        .child(
+                            countdown().label(copy::SL_ENDS()).target(props.until).units(split(copy::SL_UNITS())).done(copy::SL_STOPPED()).variant(CountdownVariant::Inline)
+                        )
                 )
-                .child(
-                    countdown().label(copy::SL_ENDS).target(props.until).units(split(copy::SL_UNITS)).done(copy::SL_STOPPED).variant(CountdownVariant::Inline)
-                )
-        )
+        })
+    })
 }

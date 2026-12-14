@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SsoButtons`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SsoButtonsProps {
     /// The identity providers offered.
     #[prop(default)]
@@ -43,22 +43,27 @@ pub enum SsoButtonsEvent {
 /// single sign-on: a key per identity provider, then a work email that finds the company's own SAML connection.
 #[component]
 pub fn SsoButtons(props: SsoButtonsProps, cx: Scope<SsoButtonsEvent>) -> impl IntoElement {
-    let email = signal(String::new());
-    stack().variant(StackVariant::Column)
-        .child(
-            button_group().label(copy::SB_LABEL).items(props.providers).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { SsoButtonsVariant::Outline => ButtonGroupVariant::Outline, SsoButtonsVariant::Primary => ButtonGroupVariant::Primary }))
-                .on_press(move |i: &u32| cx.emit(SsoButtonsEvent::Provider(*i)))
-        )
-        .child(
-            divider().label(copy::SB_OR).variant(DividerVariant::Rule)
-        )
-        .child(
-            text_field().label(copy::SB_WORK).placeholder(copy::SB_WORK_HINT).variant(TextFieldVariant::Email).size(props.size)
-                .on_change(move |v: &String| email.set(v.clone()))
-                .on_submit(move |v: &String| cx.emit(SsoButtonsEvent::Domain(v.clone())))
-        )
-        .child(
-            button().label(copy::SB_CONTINUE).variant(ButtonVariant::Quiet).size(props.size).on_press(move || cx.emit(SsoButtonsEvent::Domain(email.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let email = signal(String::new());
+            stack().variant(StackVariant::Column)
+                .child(
+                    button_group().label(copy::SB_LABEL()).items(props.providers).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { SsoButtonsVariant::Outline => ButtonGroupVariant::Outline, SsoButtonsVariant::Primary => ButtonGroupVariant::Primary }))
+                        .on_press(move |i: &u32| cx.emit(SsoButtonsEvent::Provider(*i)))
+                )
+                .child(
+                    divider().label(copy::SB_OR()).variant(DividerVariant::Rule)
+                )
+                .child(
+                    text_field().label(copy::SB_WORK()).placeholder(copy::SB_WORK_HINT()).variant(TextFieldVariant::Email).size(props.size)
+                        .on_change(move |v: &String| email.set(v.clone()))
+                        .on_submit(move |v: &String| cx.emit(SsoButtonsEvent::Domain(v.clone())))
+                )
+                .child(
+                    button().label(copy::SB_CONTINUE()).variant(ButtonVariant::Quiet).size(props.size).on_press(move || cx.emit(SsoButtonsEvent::Domain(email.get())))
+                )
+        })
+    })
 }

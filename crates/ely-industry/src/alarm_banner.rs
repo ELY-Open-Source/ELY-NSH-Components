@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AlarmBanner`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AlarmBannerProps {
     /// The newest alarm.
     #[prop(default)]
@@ -41,13 +41,18 @@ pub enum AlarmBannerEvent {
 /// the alarm banner across the top: a lamp lit while alarms stand, the newest alarm's message, how many stand, and keys to acknowledge or silence.
 #[component]
 pub fn AlarmBanner(props: AlarmBannerProps, cx: Scope<AlarmBannerEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            led_indicator().label(copy::AN_LAMP).lit(Prop::bind(move || props.count.get() > 0)).on(copy::AN_STANDING).off(copy::AN_CLEAR).variant(LedIndicatorVariant::Accent)
-        )
-        .child(
-            banner().message(Prop::bind(move || SharedString::from(copy::AN_MESSAGE.replace("{n}", &props.count.get().to_string()).replace("{message}", &props.message.get())))).action(copy::AN_ACK).dismiss(copy::AN_SILENCE)
-                .variant(Prop::bind(move || match props.variant.get() { AlarmBannerVariant::Warning => BannerVariant::Warning, AlarmBannerVariant::Info => BannerVariant::Info }))
-                .on_action(move || cx.emit(AlarmBannerEvent::Acknowledge)).on_dismiss(move || cx.emit(AlarmBannerEvent::Silence))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    led_indicator().label(copy::AN_LAMP()).lit(Prop::bind(move || props.count.get() > 0)).on(copy::AN_STANDING()).off(copy::AN_CLEAR()).variant(LedIndicatorVariant::Accent)
+                )
+                .child(
+                    banner().message(Prop::bind(move || SharedString::from(copy::AN_MESSAGE().replace("{n}", &props.count.get().to_string()).replace("{message}", &props.message.get())))).action(copy::AN_ACK()).dismiss(copy::AN_SILENCE())
+                        .variant(Prop::bind(move || match props.variant.get() { AlarmBannerVariant::Warning => BannerVariant::Warning, AlarmBannerVariant::Info => BannerVariant::Info }))
+                        .on_action(move || cx.emit(AlarmBannerEvent::Acknowledge)).on_dismiss(move || cx.emit(AlarmBannerEvent::Silence))
+                )
+        })
+    })
 }

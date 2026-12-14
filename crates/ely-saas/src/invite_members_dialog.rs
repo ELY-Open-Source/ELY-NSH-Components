@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InviteMembersDialog`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InviteMembersDialogProps {
     /// Shown while true.
     #[prop(default)]
@@ -42,13 +42,18 @@ pub enum InviteMembersDialogEvent {
 /// inviting people by email with a role each, and a note of how many paid seats are left before the invites go out.
 #[component]
 pub fn InviteMembersDialog(props: InviteMembersDialogProps, cx: Scope<InviteMembersDialogEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            invite_dialog().title(copy::IM_TITLE).open(props.open).labels(split(copy::IM_WORDS))
-                .body(Prop::bind(move || SharedString::from(copy::IM_BODY.replace("{n}", &props.seats.get().to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { InviteMembersDialogVariant::Dialog => InviteDialogVariant::Dialog, InviteMembersDialogVariant::Inline => InviteDialogVariant::Inline }))
-                .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(emails, role) = e { cx.emit(InviteMembersDialogEvent::Send(emails.clone(), *role)) })
-                .on_cancel(move || cx.emit(InviteMembersDialogEvent::Cancel))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    invite_dialog().title(copy::IM_TITLE()).open(props.open).labels(split(copy::IM_WORDS()))
+                        .body(Prop::bind(move || SharedString::from(copy::IM_BODY().replace("{n}", &props.seats.get().to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { InviteMembersDialogVariant::Dialog => InviteDialogVariant::Dialog, InviteMembersDialogVariant::Inline => InviteDialogVariant::Inline }))
+                        .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(emails, role) = e { cx.emit(InviteMembersDialogEvent::Send(emails.clone(), *role)) })
+                        .on_cancel(move || cx.emit(InviteMembersDialogEvent::Cancel))
+                )
+        })
+    })
 }

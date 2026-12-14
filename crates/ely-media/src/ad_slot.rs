@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AdSlot`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AdSlotProps {
     /// The advert's picture.
     #[prop(default)]
@@ -49,19 +49,24 @@ pub enum AdSlotEvent {
 /// a place for an advert: an ad tag set in a drafting frame, the advert's picture and line with its link, and a key to say why it shows or hide it.
 #[component]
 pub fn AdSlot(props: AdSlotProps, cx: Scope<AdSlotEvent>) -> impl IntoElement {
-    let shown = signal(true);
-    let body = dynamic(move || if shown.get() {
-      stack().variant(StackVariant::Column)
-        .child(image().src(props.src.get()).alt(props.headline.get()).fallback(copy::AD_MISSING).ratio(props.ratio.get()).variant(ImageVariant::Bleed))
-        .child(link().text(props.headline.get()).href("").variant(LinkVariant::External).on_press(move || cx.emit(AdSlotEvent::Open)))
-        .child(stack().variant(StackVariant::Row)
-          .child(caption().text(props.advertiser.get()).variant(CaptionVariant::Note))
-          .child(button().label(copy::AD_WHY).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(AdSlotEvent::Why)))
-          .child(icon_button().glyph(IconGlyph::Close).label(copy::AD_HIDE).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || { shown.set(false); cx.emit(AdSlotEvent::Hide) }))).into_element()
-    } else { caption().text(copy::AD_HIDDEN).variant(CaptionVariant::Note).into_element() });
-    frame().tag(copy::AD_TAG)
-        .variant(Prop::bind(move || match props.variant.get() { AdSlotVariant::Bracket => FrameVariant::Bracket, AdSlotVariant::Ruler => FrameVariant::Ruler }))
-        .child(
-            body
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let shown = signal(true);
+            let body = dynamic(move || if shown.get() {
+              stack().variant(StackVariant::Column)
+                .child(image().src(props.src.get()).alt(props.headline.get()).fallback(copy::AD_MISSING()).ratio(props.ratio.get()).variant(ImageVariant::Bleed))
+                .child(link().text(props.headline.get()).href("").variant(LinkVariant::External).on_press(move || cx.emit(AdSlotEvent::Open)))
+                .child(stack().variant(StackVariant::Row)
+                  .child(caption().text(props.advertiser.get()).variant(CaptionVariant::Note))
+                  .child(button().label(copy::AD_WHY()).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(AdSlotEvent::Why)))
+                  .child(icon_button().glyph(IconGlyph::Close).label(copy::AD_HIDE()).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || { shown.set(false); cx.emit(AdSlotEvent::Hide) }))).into_element()
+            } else { caption().text(copy::AD_HIDDEN()).variant(CaptionVariant::Note).into_element() });
+            frame().tag(copy::AD_TAG())
+                .variant(Prop::bind(move || match props.variant.get() { AdSlotVariant::Bracket => FrameVariant::Bracket, AdSlotVariant::Ruler => FrameVariant::Ruler }))
+                .child(
+                    body
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InviteLink`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InviteLinkProps {
     /// The invite link.
     #[prop(default)]
@@ -45,34 +45,39 @@ pub enum InviteLinkEvent {
 /// a group's invite link: the link with its copy key, how long it lasts, how many times it may be used, and a reset that asks first.
 #[component]
 pub fn InviteLink(props: InviteLinkProps, cx: Scope<InviteLinkEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    frame().tag(copy::IL_TAG)
-        .variant(Prop::bind(move || match props.variant.get() { InviteLinkVariant::Bracket => FrameVariant::Bracket, InviteLinkVariant::Ruler => FrameVariant::Ruler }))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            frame().tag(copy::IL_TAG())
+                .variant(Prop::bind(move || match props.variant.get() { InviteLinkVariant::Bracket => FrameVariant::Bracket, InviteLinkVariant::Ruler => FrameVariant::Ruler }))
                 .child(
-                    stack().variant(StackVariant::Row)
+                    stack().variant(StackVariant::Column)
                         .child(
-                            code().text(props.link).variant(CodeVariant::Ink)
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    code().text(props.link).variant(CodeVariant::Ink)
+                                )
+                                .child(
+                                    copy_button().value(props.link).label(copy::IL_COPY()).variant(CopyButtonVariant::Outline)
+                                )
                         )
                         .child(
-                            copy_button().value(props.link).label(copy::IL_COPY).variant(CopyButtonVariant::Outline)
+                            caption().text(Prop::bind(move || SharedString::from(copy::IL_USED().replace("{n}", &props.uses.get().to_string())))).variant(CaptionVariant::Note)
+                        )
+                        .child(
+                            segmented_control().label(copy::IL_EXPIRES()).items(split(copy::IL_SPANS())).value(1u32).size(Size::Small).variant(SegmentedControlVariant::Outline)
+                                .on_change(move |i: &u32| cx.emit(InviteLinkEvent::Expiry(*i)))
+                        )
+                        .child(
+                            number_field().label(copy::IL_LIMIT()).hint(copy::IL_LIMIT_HINT()).value(0.0).range(NumberRange::new(0.0, 1000.0, 1.0)).units(split(copy::IL_UNITS())).variant(NumberFieldVariant::Spin).size(Size::Small)
+                                .on_change(move |v: &f64| cx.emit(InviteLinkEvent::Limit(*v)))
+                        )
+                        .child(
+                            inline_confirm().action(copy::IL_RESET()).prompt(copy::IL_RESET_ASK()).confirm(copy::IL_RESET_YES()).cancel(copy::IL_CANCEL()).done(copy::IL_RESET_DONE()).variant(InlineConfirmVariant::Danger).size(Size::Small)
+                                .on_confirm(move || cx.emit(InviteLinkEvent::Reset))
                         )
                 )
-                .child(
-                    caption().text(Prop::bind(move || SharedString::from(copy::IL_USED.replace("{n}", &props.uses.get().to_string())))).variant(CaptionVariant::Note)
-                )
-                .child(
-                    segmented_control().label(copy::IL_EXPIRES).items(split(copy::IL_SPANS)).value(1u32).size(Size::Small).variant(SegmentedControlVariant::Outline)
-                        .on_change(move |i: &u32| cx.emit(InviteLinkEvent::Expiry(*i)))
-                )
-                .child(
-                    number_field().label(copy::IL_LIMIT).hint(copy::IL_LIMIT_HINT).value(0.0).range(NumberRange::new(0.0, 1000.0, 1.0)).units(split(copy::IL_UNITS)).variant(NumberFieldVariant::Spin).size(Size::Small)
-                        .on_change(move |v: &f64| cx.emit(InviteLinkEvent::Limit(*v)))
-                )
-                .child(
-                    inline_confirm().action(copy::IL_RESET).prompt(copy::IL_RESET_ASK).confirm(copy::IL_RESET_YES).cancel(copy::IL_CANCEL).done(copy::IL_RESET_DONE).variant(InlineConfirmVariant::Danger).size(Size::Small)
-                        .on_confirm(move || cx.emit(InviteLinkEvent::Reset))
-                )
-        )
+        })
+    })
 }

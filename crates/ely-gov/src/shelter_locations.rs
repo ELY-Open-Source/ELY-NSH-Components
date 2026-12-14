@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ShelterLocations`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ShelterLocationsProps {
     /// The shelters.
     #[prop(default)]
@@ -46,15 +46,20 @@ pub enum ShelterLocationsEvent {
 /// the emergency shelters: how full they are together, and each shelter as a card with its free places and address, to open.
 #[component]
 pub fn ShelterLocations(props: ShelterLocationsProps, cx: Scope<ShelterLocationsEvent>) -> impl IntoElement {
-    let sum = |v: &Vec<u32>| v.iter().sum::<u32>() as f64;
-    let meta = move || props.shelters.with(|s| (0..s.len()).map(|i| { let cap = props.capacity.with(|c| c.get(i).copied().unwrap_or(0)); let t = props.taken.with(|t| t.get(i).copied().unwrap_or(0)); SharedString::from(copy::SL_META.replace("{free}", &cap.saturating_sub(t).to_string()).replace("{address}", &props.addresses.with(|a| a.get(i).cloned().unwrap_or_default()))) }).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            progress_bar().label(copy::SL_FULL).value(Prop::bind(move || props.taken.with(sum) / props.capacity.with(sum).max(1.0) * 100.0)).format(copy::SL_FORMAT).variant(ProgressBarVariant::Cells)
-        )
-        .child(
-            card_grid().label(copy::SL_TITLE).titles(props.shelters).meta(Prop::bind(meta))
-                .variant(Prop::bind(move || match props.variant.get() { ShelterLocationsVariant::Grid => CardGridVariant::Grid, ShelterLocationsVariant::Masonry => CardGridVariant::Masonry }))
-                .on_select(move |i: &u32| cx.emit(ShelterLocationsEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let sum = |v: &Vec<u32>| v.iter().sum::<u32>() as f64;
+            let meta = move || props.shelters.with(|s| (0..s.len()).map(|i| { let cap = props.capacity.with(|c| c.get(i).copied().unwrap_or(0)); let t = props.taken.with(|t| t.get(i).copied().unwrap_or(0)); SharedString::from(copy::SL_META().replace("{free}", &cap.saturating_sub(t).to_string()).replace("{address}", &props.addresses.with(|a| a.get(i).cloned().unwrap_or_default()))) }).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    progress_bar().label(copy::SL_FULL()).value(Prop::bind(move || props.taken.with(sum) / props.capacity.with(sum).max(1.0) * 100.0)).format(copy::SL_FORMAT()).variant(ProgressBarVariant::Cells)
+                )
+                .child(
+                    card_grid().label(copy::SL_TITLE()).titles(props.shelters).meta(Prop::bind(meta))
+                        .variant(Prop::bind(move || match props.variant.get() { ShelterLocationsVariant::Grid => CardGridVariant::Grid, ShelterLocationsVariant::Masonry => CardGridVariant::Masonry }))
+                        .on_select(move |i: &u32| cx.emit(ShelterLocationsEvent::Open(*i)))
+                )
+        })
+    })
 }

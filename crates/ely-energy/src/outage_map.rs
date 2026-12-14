@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OutageMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OutageMapProps {
     /// Customers out, outages and crews out.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum OutageMapEvent {
 /// where the lights are out: totals in a strip, and customers out by area and hour in a grid of cells to open.
 #[component]
 pub fn OutageMap(props: OutageMapProps, cx: Scope<OutageMapEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::OM_HEADING).variant(HeadingVariant::Section)
-        )
-        .child(
-            kpi_strip().label(copy::OM_TOTALS).items(split(copy::OM_ITEMS)).values(props.totals).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            heatmap().label(copy::OM_TITLE).rows(props.areas).columns(props.hours).values(props.out).legend(split(copy::OM_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { OutageMapVariant::Cells => HeatmapVariant::Cells, OutageMapVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(OutageMapEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::OM_HEADING()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    kpi_strip().label(copy::OM_TOTALS()).items(split(copy::OM_ITEMS())).values(props.totals).variant(KpiStripVariant::Ink)
+                )
+                .child(
+                    heatmap().label(copy::OM_TITLE()).rows(props.areas).columns(props.hours).values(props.out).legend(split(copy::OM_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { OutageMapVariant::Cells => HeatmapVariant::Cells, OutageMapVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(OutageMapEvent::Open(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RenderProgress`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RenderProgressProps {
     /// How far it is, 0 to 100.
     #[prop(default)]
@@ -39,19 +39,24 @@ pub enum RenderProgressEvent {
 /// one render running: how far it is, the frame, speed, time spent and time left, and a key to cancel.
 #[component]
 pub fn RenderProgress(props: RenderProgressProps, cx: Scope<RenderProgressEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            progress_ring().label(copy::RG_LABEL).value(props.progress).format(copy::RG_RING)
-                .variant(Prop::bind(move || match props.variant.get() { RenderProgressVariant::Ticks => ProgressRingVariant::Ticks, RenderProgressVariant::Segments => ProgressRingVariant::Segments }))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    kpi_strip().label(copy::RG_FIGURES).items(split(copy::RG_NAMES)).values(props.figures).variant(KpiStripVariant::Strip)
+                    progress_ring().label(copy::RG_LABEL()).value(props.progress).format(copy::RG_RING())
+                        .variant(Prop::bind(move || match props.variant.get() { RenderProgressVariant::Ticks => ProgressRingVariant::Ticks, RenderProgressVariant::Segments => ProgressRingVariant::Segments }))
                 )
                 .child(
-                    button().label(copy::RG_CANCEL).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RenderProgressEvent::Cancel))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            kpi_strip().label(copy::RG_FIGURES()).items(split(copy::RG_NAMES())).values(props.figures).variant(KpiStripVariant::Strip)
+                        )
+                        .child(
+                            button().label(copy::RG_CANCEL()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RenderProgressEvent::Cancel))
+                        )
                 )
-        )
+        })
+    })
 }

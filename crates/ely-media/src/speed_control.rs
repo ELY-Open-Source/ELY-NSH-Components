@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SpeedControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpeedControlProps {
     /// The rate.
     #[prop(default)]
@@ -49,18 +49,23 @@ pub enum SpeedControlEvent {
 /// how fast an episode plays: the rate from half to double, and switches to trim silences and lift voices.
 #[component]
 pub fn SpeedControl(props: SpeedControlProps, cx: Scope<SpeedControlEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            playback_speed().label(copy::SC_LABEL).value(props.rate).normal(copy::SC_NORMAL)
-                .variant(Prop::bind(move || match props.variant.get() { SpeedControlVariant::Segments => PlaybackSpeedVariant::Segments, SpeedControlVariant::Ruler => PlaybackSpeedVariant::Ruler }))
-                .on_change(move |v: &f64| cx.emit(SpeedControlEvent::Rate(*v)))
-        )
-        .child(
-            switch().label(copy::SC_TRIM).hint(copy::SC_TRIM_HINT).on(copy::SC_ON).off(copy::SC_OFF).checked(props.trim).variant(SwitchVariant::Fill).size(Size::Small)
-                .on_change(move |v: &bool| cx.emit(SpeedControlEvent::Trim(*v)))
-        )
-        .child(
-            switch().label(copy::SC_BOOST).hint(copy::SC_BOOST_HINT).on(copy::SC_ON).off(copy::SC_OFF).checked(props.boost).variant(SwitchVariant::Fill).size(Size::Small)
-                .on_change(move |v: &bool| cx.emit(SpeedControlEvent::Boost(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    playback_speed().label(copy::SC_LABEL()).value(props.rate).normal(copy::SC_NORMAL())
+                        .variant(Prop::bind(move || match props.variant.get() { SpeedControlVariant::Segments => PlaybackSpeedVariant::Segments, SpeedControlVariant::Ruler => PlaybackSpeedVariant::Ruler }))
+                        .on_change(move |v: &f64| cx.emit(SpeedControlEvent::Rate(*v)))
+                )
+                .child(
+                    switch().label(copy::SC_TRIM()).hint(copy::SC_TRIM_HINT()).on(copy::SC_ON()).off(copy::SC_OFF()).checked(props.trim).variant(SwitchVariant::Fill).size(Size::Small)
+                        .on_change(move |v: &bool| cx.emit(SpeedControlEvent::Trim(*v)))
+                )
+                .child(
+                    switch().label(copy::SC_BOOST()).hint(copy::SC_BOOST_HINT()).on(copy::SC_ON()).off(copy::SC_OFF()).checked(props.boost).variant(SwitchVariant::Fill).size(Size::Small)
+                        .on_change(move |v: &bool| cx.emit(SpeedControlEvent::Boost(*v)))
+                )
+        })
+    })
 }

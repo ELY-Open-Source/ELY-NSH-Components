@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HoldingDetailCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HoldingDetailCardProps {
     /// The instrument.
     #[prop(default)]
@@ -50,22 +50,27 @@ pub enum HoldingDetailCardEvent {
 /// one holding: its value and return on a stat card, the position's terms listed and close or add one press away.
 #[component]
 pub fn HoldingDetailCard(props: HoldingDetailCardProps, cx: Scope<HoldingDetailCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.symbol).meta(copy::HD_TITLE)
-        .variant(Prop::bind(move || match props.variant.get() { HoldingDetailCardVariant::Outline => CardVariant::Outline, HoldingDetailCardVariant::Ink => CardVariant::Ink }))
-        .child(
-            stat_card().label(copy::HD_VALUE).value(props.value).delta(props.change).up(copy::HD_UP).down(copy::HD_DOWN).period(copy::HD_PERIOD).trend(props.trend)
-        )
-        .child(
-            description_list().title(copy::HD_TERMS).terms(split(copy::HD_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.symbol).meta(copy::HD_TITLE())
+                .variant(Prop::bind(move || match props.variant.get() { HoldingDetailCardVariant::Outline => CardVariant::Outline, HoldingDetailCardVariant::Ink => CardVariant::Ink }))
                 .child(
-                    button().label(copy::HD_ADD).variant(ButtonVariant::Outline).on_press(move || cx.emit(HoldingDetailCardEvent::Add))
+                    stat_card().label(copy::HD_VALUE()).value(props.value).delta(props.change).up(copy::HD_UP()).down(copy::HD_DOWN()).period(copy::HD_PERIOD()).trend(props.trend)
                 )
                 .child(
-                    button().label(copy::HD_CLOSE).variant(ButtonVariant::Primary).on_press(move || cx.emit(HoldingDetailCardEvent::Close))
+                    description_list().title(copy::HD_TERMS()).terms(split(copy::HD_TERM_NAMES())).details(props.terms).variant(DescriptionListVariant::Rows)
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::HD_ADD()).variant(ButtonVariant::Outline).on_press(move || cx.emit(HoldingDetailCardEvent::Add))
+                        )
+                        .child(
+                            button().label(copy::HD_CLOSE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(HoldingDetailCardEvent::Close))
+                        )
+                )
+        })
+    })
 }

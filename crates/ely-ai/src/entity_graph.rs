@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EntityGraph`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EntityGraphProps {
     /// The entity kinds.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum EntityGraphEvent {
 /// entities and how they relate: a search, the entities plotted by kind and how linked they are, and each relation as subject, relation and object.
 #[component]
 pub fn EntityGraph(props: EntityGraphProps, cx: Scope<EntityGraphEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            search_field().label(copy::EG_SEARCH).placeholder(copy::EG_HINT).clear(copy::EG_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(EntityGraphEvent::Search(q.clone())))
-        )
-        .child(
-            scatter_chart().label(copy::EG_MAP).series(props.kinds).points(props.points).units(split(copy::EG_AXES))
-                .variant(Prop::bind(move || match props.variant.get() { EntityGraphVariant::Bubble => ScatterChartVariant::Bubble, EntityGraphVariant::Scatter => ScatterChartVariant::Scatter }))
-        )
-        .child(
-            data_table().label(copy::EG_TABLE).columns(split(copy::EG_COLUMNS)).rows(props.relations).empty(copy::EG_EMPTY).sort(copy::EG_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(EntityGraphEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_field().label(copy::EG_SEARCH()).placeholder(copy::EG_HINT()).clear(copy::EG_CLEAR()).size(Size::Small).on_submit(move |q: &String| cx.emit(EntityGraphEvent::Search(q.clone())))
+                )
+                .child(
+                    scatter_chart().label(copy::EG_MAP()).series(props.kinds).points(props.points).units(split(copy::EG_AXES()))
+                        .variant(Prop::bind(move || match props.variant.get() { EntityGraphVariant::Bubble => ScatterChartVariant::Bubble, EntityGraphVariant::Scatter => ScatterChartVariant::Scatter }))
+                )
+                .child(
+                    data_table().label(copy::EG_TABLE()).columns(split(copy::EG_COLUMNS())).rows(props.relations).empty(copy::EG_EMPTY()).sort(copy::EG_SORT()).variant(DataTableVariant::Ledger).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(EntityGraphEvent::Open(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChorusPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChorusPanelProps {
     /// The wobble shape.
     #[prop(default)]
@@ -58,22 +58,27 @@ pub enum ChorusPanelEvent {
 /// a chorus: the wobble's shape, rate and depth, the number of voices, and the mix.
 #[component]
 pub fn ChorusPanel(props: ChorusPanelProps, cx: Scope<ChorusPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            lfo_shape().label(copy::CR_LFO).shapes(split(copy::CR_SHAPES)).value(props.shape).values(props.motion).labels(split(copy::CR_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ChorusPanelVariant::Inverse => LfoShapeVariant::Inverse, ChorusPanelVariant::Outline => LfoShapeVariant::Outline }))
-                .on_shape(move |i: &u32| cx.emit(ChorusPanelEvent::Shape(*i)))
-                .on_rate(move |v: &f32| cx.emit(ChorusPanelEvent::Rate(*v)))
-                .on_depth(move |v: &f32| cx.emit(ChorusPanelEvent::Depth(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    segmented_control().label(copy::CR_VOICES).items(split(copy::CR_VOICE_COUNTS)).value(props.voices).size(Size::Small).on_change(move |i: &u32| cx.emit(ChorusPanelEvent::Voices(*i)))
+                    lfo_shape().label(copy::CR_LFO()).shapes(split(copy::CR_SHAPES())).value(props.shape).values(props.motion).labels(split(copy::CR_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ChorusPanelVariant::Inverse => LfoShapeVariant::Inverse, ChorusPanelVariant::Outline => LfoShapeVariant::Outline }))
+                        .on_shape(move |i: &u32| cx.emit(ChorusPanelEvent::Shape(*i)))
+                        .on_rate(move |v: &f32| cx.emit(ChorusPanelEvent::Rate(*v)))
+                        .on_depth(move |v: &f32| cx.emit(ChorusPanelEvent::Depth(*v)))
                 )
                 .child(
-                    knob().label(copy::CR_MIX).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(ChorusPanelEvent::Mix(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segmented_control().label(copy::CR_VOICES()).items(split(copy::CR_VOICE_COUNTS())).value(props.voices).size(Size::Small).on_change(move |i: &u32| cx.emit(ChorusPanelEvent::Voices(*i)))
+                        )
+                        .child(
+                            knob().label(copy::CR_MIX()).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(ChorusPanelEvent::Mix(*v)))
+                        )
                 )
-        )
+        })
+    })
 }

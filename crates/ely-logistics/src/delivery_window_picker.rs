@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeliveryWindowPicker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeliveryWindowPickerProps {
     /// The days on offer.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum DeliveryWindowPickerEvent {
 /// picking when to receive a parcel: day and time window on wheels, the fee for that window shown, chosen with a key.
 #[component]
 pub fn DeliveryWindowPicker(props: DeliveryWindowPickerProps, cx: Scope<DeliveryWindowPickerEvent>) -> impl IntoElement {
-    let day = signal(0u32);
-    let slot = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            picker_wheel().label(copy::DW_LABEL).names(split(copy::DW_NAMES)).columns(Prop::bind(move || vec![props.days.get(), props.windows.get()]))
-                .values(Prop::bind(move || vec![day.get(), slot.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { DeliveryWindowPickerVariant::Drum => PickerWheelVariant::Drum, DeliveryWindowPickerVariant::Flat => PickerWheelVariant::Flat }))
-                .on_change(move |e: &PickerWheelEvent| { let PickerWheelEvent::Change(c, v) = e; if *c == 0 { day.set(*v) } else { slot.set(*v) } })
-        )
-        .child(
-            number_display().label(copy::DW_FEE).value(Prop::bind(move || props.fees.with(|f| f.get(slot.get() as usize).copied().unwrap_or_default()))).decimals(2).unit(props.currency)
-        )
-        .child(
-            button().label(copy::DW_CHOOSE).variant(ButtonVariant::Primary).on_press(move || cx.emit(DeliveryWindowPickerEvent::Choose(day.get(), slot.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let day = signal(0u32);
+            let slot = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    picker_wheel().label(copy::DW_LABEL()).names(split(copy::DW_NAMES())).columns(Prop::bind(move || vec![props.days.get(), props.windows.get()]))
+                        .values(Prop::bind(move || vec![day.get(), slot.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { DeliveryWindowPickerVariant::Drum => PickerWheelVariant::Drum, DeliveryWindowPickerVariant::Flat => PickerWheelVariant::Flat }))
+                        .on_change(move |e: &PickerWheelEvent| { let PickerWheelEvent::Change(c, v) = e; if *c == 0 { day.set(*v) } else { slot.set(*v) } })
+                )
+                .child(
+                    number_display().label(copy::DW_FEE()).value(Prop::bind(move || props.fees.with(|f| f.get(slot.get() as usize).copied().unwrap_or_default()))).decimals(2).unit(props.currency)
+                )
+                .child(
+                    button().label(copy::DW_CHOOSE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(DeliveryWindowPickerEvent::Choose(day.get(), slot.get())))
+                )
+        })
+    })
 }

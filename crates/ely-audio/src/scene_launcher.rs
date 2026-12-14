@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SceneLauncher`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SceneLauncherProps {
     /// The scene names, top to bottom.
     #[prop(default)]
@@ -48,18 +48,23 @@ pub enum SceneLauncherEvent {
 /// the scene column of a session: a key per scene with its tempo and signature, a lamp on the scene playing, and a key to stop all.
 #[component]
 pub fn SceneLauncher(props: SceneLauncherProps, cx: Scope<SceneLauncherEvent>) -> impl IntoElement {
-    let on = signal(Some(props.playing.get_untracked()));
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.scenes.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32;
-        stack().variant(StackVariant::Row)
-            .child(led_indicator().label(s.clone()).lit(on.get() == Some(i)).on(copy::SL_PLAYING).off(copy::SL_IDLE).variant(LedIndicatorVariant::Signal).size(Size::Small))
-            .child(button().label(s).size(Size::Small).variant(match props.variant.get() { SceneLauncherVariant::Outline => ButtonVariant::Outline, SceneLauncherVariant::Primary => ButtonVariant::Primary })
-                .on_press(move || { on.set(Some(i)); cx.emit(SceneLauncherEvent::Launch(i)) }))
-            .child(text().variant(TextVariant::Muted).text(SharedString::from(copy::SL_META.replace("{tempo}", &format!("{:.0}", props.tempos.with(|t| t.get(i as usize).copied().unwrap_or(0.0)))).replace("{meter}", &props.meters.with(|m| m.get(i as usize).cloned().unwrap_or_default()))))) })).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            rows
-        )
-        .child(
-            button().label(copy::SL_STOP).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { on.set(None); cx.emit(SceneLauncherEvent::StopAll) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let on = signal(Some(props.playing.get_untracked()));
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.scenes.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32;
+                stack().variant(StackVariant::Row)
+                    .child(led_indicator().label(s.clone()).lit(on.get() == Some(i)).on(copy::SL_PLAYING()).off(copy::SL_IDLE()).variant(LedIndicatorVariant::Signal).size(Size::Small))
+                    .child(button().label(s).size(Size::Small).variant(match props.variant.get() { SceneLauncherVariant::Outline => ButtonVariant::Outline, SceneLauncherVariant::Primary => ButtonVariant::Primary })
+                        .on_press(move || { on.set(Some(i)); cx.emit(SceneLauncherEvent::Launch(i)) }))
+                    .child(text().variant(TextVariant::Muted).text(SharedString::from(copy::SL_META().replace("{tempo}", &format!("{:.0}", props.tempos.with(|t| t.get(i as usize).copied().unwrap_or(0.0)))).replace("{meter}", &props.meters.with(|m| m.get(i as usize).cloned().unwrap_or_default()))))) })).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    rows
+                )
+                .child(
+                    button().label(copy::SL_STOP()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { on.set(None); cx.emit(SceneLauncherEvent::StopAll) })
+                )
+        })
+    })
 }

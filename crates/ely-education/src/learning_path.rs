@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LearningPath`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LearningPathProps {
     /// The goal the path leads to.
     #[prop(default)]
@@ -49,17 +49,22 @@ pub enum LearningPathEvent {
 /// a track of courses toward a goal: the goal and how far along it is, then each course in order on a rail with its length, the one being taken marked, and its state when opened.
 #[component]
 pub fn LearningPath(props: LearningPathProps, cx: Scope<LearningPathEvent>) -> impl IntoElement {
-    let share = move || { let n = props.courses.with(|c| c.len()).max(1) as f64; props.current.get() as f64 / n * 100.0 };
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.goal).variant(HeadingVariant::Title)
-        )
-        .child(
-            progress_bar().label(copy::PA_PROGRESS).value(Prop::bind(share)).format(copy::PA_FORMAT).variant(ProgressBarVariant::Scan)
-        )
-        .child(
-            timeline().label(copy::PA_LABEL).events(props.courses).times(props.lengths).details(props.states).now(copy::PA_NOW).current(props.current)
-                .variant(Prop::bind(move || match props.variant.get() { LearningPathVariant::Rail => TimelineVariant::Rail, LearningPathVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(LearningPathEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let share = move || { let n = props.courses.with(|c| c.len()).max(1) as f64; props.current.get() as f64 / n * 100.0 };
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.goal).variant(HeadingVariant::Title)
+                )
+                .child(
+                    progress_bar().label(copy::PA_PROGRESS()).value(Prop::bind(share)).format(copy::PA_FORMAT()).variant(ProgressBarVariant::Scan)
+                )
+                .child(
+                    timeline().label(copy::PA_LABEL()).events(props.courses).times(props.lengths).details(props.states).now(copy::PA_NOW()).current(props.current)
+                        .variant(Prop::bind(move || match props.variant.get() { LearningPathVariant::Rail => TimelineVariant::Rail, LearningPathVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(LearningPathEvent::Select(*i)))
+                )
+        })
+    })
 }

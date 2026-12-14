@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MaskTool`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MaskToolProps {
     /// The feather in pixels.
     #[prop(default)]
@@ -49,22 +49,27 @@ pub enum MaskToolEvent {
 /// a mask on the picture: the shape to draw, its feather and opacity, and a chip to turn it over.
 #[component]
 pub fn MaskTool(props: MaskToolProps, cx: Scope<MaskToolEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::MK_SHAPE).items(split(copy::MK_SHAPES)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { MaskToolVariant::Outline => SegmentedControlVariant::Outline, MaskToolVariant::Solid => SegmentedControlVariant::Solid }))
-                .on_change(move |i: &u32| cx.emit(MaskToolEvent::Shape(*i)))
-        )
-        .child(
-            slider().label(copy::MK_FEATHER).format(copy::MK_PIXELS).value(Prop::bind(move || vec![props.feather.get()])).range(NumberRange::new(0.0, 200.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| cx.emit(MaskToolEvent::Feather(v.first().copied().unwrap_or(0.0))))
-        )
-        .child(
-            slider().label(copy::MK_OPACITY).format(copy::MK_PERCENT).value(Prop::bind(move || vec![props.opacity.get()])).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Steps).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| cx.emit(MaskToolEvent::Opacity(v.first().copied().unwrap_or(0.0))))
-        )
-        .child(
-            toggle_chip().label(copy::MK_INVERT).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(MaskToolEvent::Invert(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::MK_SHAPE()).items(split(copy::MK_SHAPES())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { MaskToolVariant::Outline => SegmentedControlVariant::Outline, MaskToolVariant::Solid => SegmentedControlVariant::Solid }))
+                        .on_change(move |i: &u32| cx.emit(MaskToolEvent::Shape(*i)))
+                )
+                .child(
+                    slider().label(copy::MK_FEATHER()).format(copy::MK_PIXELS()).value(Prop::bind(move || vec![props.feather.get()])).range(NumberRange::new(0.0, 200.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| cx.emit(MaskToolEvent::Feather(v.first().copied().unwrap_or(0.0))))
+                )
+                .child(
+                    slider().label(copy::MK_OPACITY()).format(copy::MK_PERCENT()).value(Prop::bind(move || vec![props.opacity.get()])).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Steps).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| cx.emit(MaskToolEvent::Opacity(v.first().copied().unwrap_or(0.0))))
+                )
+                .child(
+                    toggle_chip().label(copy::MK_INVERT()).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(MaskToolEvent::Invert(*v)))
+                )
+        })
+    })
 }

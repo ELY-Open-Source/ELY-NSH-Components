@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AutomationList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AutomationListProps {
     /// The automations.
     #[prop(default)]
@@ -46,16 +46,21 @@ pub enum AutomationListEvent {
 /// the home's automations, each with what starts it; swipe a row to pin, share or delete it.
 #[component]
 pub fn AutomationList(props: AutomationListProps, cx: Scope<AutomationListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::AL_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            swipe_actions().label(copy::AL_TITLE).titles(props.names).details(props.triggers).labels(split(copy::AL_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { AutomationListVariant::Solid => SwipeActionsVariant::Solid, AutomationListVariant::Plates => SwipeActionsVariant::Plates }))
-                .on_pin(move |i: &u32| cx.emit(AutomationListEvent::Pin(*i)))
-                .on_export(move |i: &u32| cx.emit(AutomationListEvent::Share(*i)))
-                .on_delete(move |i: &u32| cx.emit(AutomationListEvent::Delete(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::AL_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    swipe_actions().label(copy::AL_TITLE()).titles(props.names).details(props.triggers).labels(split(copy::AL_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { AutomationListVariant::Solid => SwipeActionsVariant::Solid, AutomationListVariant::Plates => SwipeActionsVariant::Plates }))
+                        .on_pin(move |i: &u32| cx.emit(AutomationListEvent::Pin(*i)))
+                        .on_export(move |i: &u32| cx.emit(AutomationListEvent::Share(*i)))
+                        .on_delete(move |i: &u32| cx.emit(AutomationListEvent::Delete(*i)))
+                )
+        })
+    })
 }

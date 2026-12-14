@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MvpCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MvpCardProps {
     /// The player.
     #[prop(default)]
@@ -45,26 +45,31 @@ pub enum MvpCardEvent {
 /// the player of the match: their face, name and hero, the number that earned it, an MVP badge, and a key to commend them.
 #[component]
 pub fn MvpCard(props: MvpCardProps, cx: Scope<MvpCardEvent>) -> impl IntoElement {
-    let done = signal(false);
-    card().variant(Prop::bind(move || match props.variant.get() { MvpCardVariant::Outline => CardVariant::Outline, MvpCardVariant::Ink => CardVariant::Ink }))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let done = signal(false);
+            card().variant(Prop::bind(move || match props.variant.get() { MvpCardVariant::Outline => CardVariant::Outline, MvpCardVariant::Ink => CardVariant::Ink }))
                 .child(
-                    avatar().name(props.name).variant(AvatarVariant::Ink).size(Size::Large)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.name).variant(AvatarVariant::Ink).size(Size::Large)
+                        )
+                        .child(
+                            heading().text(props.name).index(props.hero).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            badge().label(copy::MV_BADGE()).variant(BadgeVariant::Accent)
+                        )
                 )
                 .child(
-                    heading().text(props.name).index(props.hero).variant(HeadingVariant::Title)
+                    number_display().label(props.feat).value(props.value).decimals(0u32).variant(NumberDisplayVariant::Plain).size(Size::Large)
                 )
                 .child(
-                    badge().label(copy::MV_BADGE).variant(BadgeVariant::Accent)
+                    button().variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || done.get()))
+                        .label(Prop::bind(move || SharedString::from(if done.get() { copy::MV_COMMENDED() } else { copy::MV_COMMEND() })))
+                        .on_press(move || { done.set(true); cx.emit(MvpCardEvent::Commend) })
                 )
-        )
-        .child(
-            number_display().label(props.feat).value(props.value).decimals(0u32).variant(NumberDisplayVariant::Plain).size(Size::Large)
-        )
-        .child(
-            button().variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || done.get()))
-                .label(Prop::bind(move || SharedString::from(if done.get() { copy::MV_COMMENDED } else { copy::MV_COMMEND })))
-                .on_press(move || { done.set(true); cx.emit(MvpCardEvent::Commend) })
-        )
+        })
+    })
 }

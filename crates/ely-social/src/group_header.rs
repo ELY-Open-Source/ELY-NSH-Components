@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GroupHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GroupHeaderProps {
     /// The group's name.
     #[prop(default)]
@@ -54,40 +54,45 @@ pub enum GroupHeaderEvent {
 /// the top of a group: its cover, name, public or private stamp, who is here now with the member count, and join and invite keys.
 #[component]
 pub fn GroupHeader(props: GroupHeaderProps, cx: Scope<GroupHeaderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let joined = signal(false);
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.cover).alt(copy::GH_COVER).fallback(copy::GH_NO_COVER).ratio(2.5).variant(ImageVariant::Bleed)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let joined = signal(false);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Title)
+                    image().src(props.cover).alt(copy::GH_COVER()).fallback(copy::GH_NO_COVER()).ratio(2.5).variant(ImageVariant::Bleed)
                 )
                 .child(
-                    badge().variant(BadgeVariant::Outline).size(Size::Small).label(Prop::bind(move || SharedString::from(if props.private.get() { copy::GH_PRIVATE } else { copy::GH_PUBLIC })))
-                )
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    presence_avatars().label(copy::GH_HERE).names(props.members).statuses(props.statuses).labels(split(copy::GH_WORDS)).max(5u32).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { GroupHeaderVariant::Stack => PresenceAvatarsVariant::Stack, GroupHeaderVariant::Roster => PresenceAvatarsVariant::Roster }))
-                )
-                .child(
-                    caption().text(Prop::bind(move || SharedString::from(copy::GH_TOTAL.replace("{n}", &props.total.get().to_string())))).variant(CaptionVariant::Note)
-                )
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    toggle_button().pressed(joined).variant(ToggleButtonVariant::Ink)
-                        .label(Prop::bind(move || SharedString::from(if joined.get() { copy::GH_JOINED } else { copy::GH_JOIN })))
-                        .on_change(move |v: &bool| { joined.set(*v); cx.emit(GroupHeaderEvent::Join(*v)) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            badge().variant(BadgeVariant::Outline).size(Size::Small).label(Prop::bind(move || SharedString::from(if props.private.get() { copy::GH_PRIVATE() } else { copy::GH_PUBLIC() })))
+                        )
                 )
                 .child(
-                    button().label(copy::GH_INVITE).variant(ButtonVariant::Outline).on_press(move || cx.emit(GroupHeaderEvent::Invite))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            presence_avatars().label(copy::GH_HERE()).names(props.members).statuses(props.statuses).labels(split(copy::GH_WORDS())).max(5u32).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { GroupHeaderVariant::Stack => PresenceAvatarsVariant::Stack, GroupHeaderVariant::Roster => PresenceAvatarsVariant::Roster }))
+                        )
+                        .child(
+                            caption().text(Prop::bind(move || SharedString::from(copy::GH_TOTAL().replace("{n}", &props.total.get().to_string())))).variant(CaptionVariant::Note)
+                        )
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            toggle_button().pressed(joined).variant(ToggleButtonVariant::Ink)
+                                .label(Prop::bind(move || SharedString::from(if joined.get() { copy::GH_JOINED() } else { copy::GH_JOIN() })))
+                                .on_change(move |v: &bool| { joined.set(*v); cx.emit(GroupHeaderEvent::Join(*v)) })
+                        )
+                        .child(
+                            button().label(copy::GH_INVITE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(GroupHeaderEvent::Invite))
+                        )
+                )
+        })
+    })
 }

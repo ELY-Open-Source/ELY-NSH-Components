@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AnswerReview`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AnswerReviewProps {
     /// Each question: number, your answer, right answer, mark.
     #[prop(default)]
@@ -42,16 +42,21 @@ pub enum AnswerReviewEvent {
 /// going back over a marked test: each question with the learner's answer, the right one and the mark in a table; the row chosen shows why the answer is right.
 #[component]
 pub fn AnswerReview(props: AnswerReviewProps, cx: Scope<AnswerReviewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(None::<u32>);
-    stack().variant(StackVariant::Column)
-        .child(
-            data_table().label(copy::AW_LABEL).columns(split(copy::AW_COLUMNS)).rows(props.rows).empty(copy::AW_EMPTY).sort(copy::AW_SORT)
-                .variant(Prop::bind(move || match props.variant.get() { AnswerReviewVariant::Outline => DataTableVariant::Outline, AnswerReviewVariant::Striped => DataTableVariant::Striped, AnswerReviewVariant::Ledger => DataTableVariant::Ledger }))
-                .on_select(move |i: &u32| { at.set(Some(*i)); cx.emit(AnswerReviewEvent::Select(*i)) })
-        )
-        .child(
-            callout().title(Prop::bind(move || match at.get() { Some(i) => SharedString::from(copy::AW_WHY.replace("{n}", &(i + 1).to_string())), None => SharedString::from(copy::AW_PICK) }))
-                .body(Prop::bind(move || at.get().and_then(|i| props.reasons.with(|r| r.get(i as usize).cloned())).unwrap_or_default())).variant(CalloutVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(None::<u32>);
+            stack().variant(StackVariant::Column)
+                .child(
+                    data_table().label(copy::AW_LABEL()).columns(split(copy::AW_COLUMNS())).rows(props.rows).empty(copy::AW_EMPTY()).sort(copy::AW_SORT())
+                        .variant(Prop::bind(move || match props.variant.get() { AnswerReviewVariant::Outline => DataTableVariant::Outline, AnswerReviewVariant::Striped => DataTableVariant::Striped, AnswerReviewVariant::Ledger => DataTableVariant::Ledger }))
+                        .on_select(move |i: &u32| { at.set(Some(*i)); cx.emit(AnswerReviewEvent::Select(*i)) })
+                )
+                .child(
+                    callout().title(Prop::bind(move || match at.get() { Some(i) => SharedString::from(copy::AW_WHY().replace("{n}", &(i + 1).to_string())), None => SharedString::from(copy::AW_PICK()) }))
+                        .body(Prop::bind(move || at.get().and_then(|i| props.reasons.with(|r| r.get(i as usize).cloned())).unwrap_or_default())).variant(CalloutVariant::Note)
+                )
+        })
+    })
 }

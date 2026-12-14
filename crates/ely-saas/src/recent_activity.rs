@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RecentActivity`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RecentActivityProps {
     /// Who did each thing.
     #[prop(default)]
@@ -47,15 +47,20 @@ pub enum RecentActivityEvent {
 /// what happened lately in an account: who did what and when, filtered by kind, with a link to the full log.
 #[component]
 pub fn RecentActivity(props: RecentActivityProps, cx: Scope<RecentActivityEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let words = move || props.kinds.with(|k| k.iter().map(|i| SharedString::from(copy::RA_WORDS.split(" | ").nth(*i as usize + 1).unwrap_or_default())).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            activity_log().label(copy::RA_TITLE).actors(props.actors).actions(props.actions).kinds(Prop::bind(words)).times(props.times).labels(split(copy::RA_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { RecentActivityVariant::Ledger => ActivityLogVariant::Ledger, RecentActivityVariant::Lines => ActivityLogVariant::Lines }))
-                .on_earlier(move || cx.emit(RecentActivityEvent::Earlier))
-        )
-        .child(
-            link().text(copy::RA_ALL).on_press(move || cx.emit(RecentActivityEvent::All))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let words = move || props.kinds.with(|k| k.iter().map(|i| SharedString::from(ely_base::copy::parts(copy::RA_WORDS()).into_iter().nth(*i as usize + 1).unwrap_or_default())).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    activity_log().label(copy::RA_TITLE()).actors(props.actors).actions(props.actions).kinds(Prop::bind(words)).times(props.times).labels(split(copy::RA_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { RecentActivityVariant::Ledger => ActivityLogVariant::Ledger, RecentActivityVariant::Lines => ActivityLogVariant::Lines }))
+                        .on_earlier(move || cx.emit(RecentActivityEvent::Earlier))
+                )
+                .child(
+                    link().text(copy::RA_ALL()).on_press(move || cx.emit(RecentActivityEvent::All))
+                )
+        })
+    })
 }

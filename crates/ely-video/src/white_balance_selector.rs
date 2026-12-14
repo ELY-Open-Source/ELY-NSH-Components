@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WhiteBalanceSelector`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WhiteBalanceSelectorProps {
     /// The presets, top to bottom.
     #[prop(default)]
@@ -46,14 +46,19 @@ pub enum WhiteBalanceSelectorEvent {
 /// white balance: the presets as a column of modes, and the color temperature to drag.
 #[component]
 pub fn WhiteBalanceSelector(props: WhiteBalanceSelectorProps, cx: Scope<WhiteBalanceSelectorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            mode_selector().label(copy::WB_PRESETS).modes(props.presets).value(props.value).labels(split(copy::WB_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { WhiteBalanceSelectorVariant::Bone => ModeSelectorVariant::Bone, WhiteBalanceSelectorVariant::Ink => ModeSelectorVariant::Ink }))
-                .on_change(move |i: &u32| cx.emit(WhiteBalanceSelectorEvent::Preset(*i)))
-        )
-        .child(
-            scrubbable_number().label(copy::WB_KELVIN).format(copy::WB_K).value(props.kelvin).range(NumberRange::new(2000.0, 10000.0, 50.0)).size(Size::Small).on_change(move |v: &f64| cx.emit(WhiteBalanceSelectorEvent::Kelvin(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    mode_selector().label(copy::WB_PRESETS()).modes(props.presets).value(props.value).labels(split(copy::WB_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { WhiteBalanceSelectorVariant::Bone => ModeSelectorVariant::Bone, WhiteBalanceSelectorVariant::Ink => ModeSelectorVariant::Ink }))
+                        .on_change(move |i: &u32| cx.emit(WhiteBalanceSelectorEvent::Preset(*i)))
+                )
+                .child(
+                    scrubbable_number().label(copy::WB_KELVIN()).format(copy::WB_K()).value(props.kelvin).range(NumberRange::new(2000.0, 10000.0, 50.0)).size(Size::Small).on_change(move |v: &f64| cx.emit(WhiteBalanceSelectorEvent::Kelvin(*v)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VerifiedBadge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VerifiedBadgeProps {
     /// What was confirmed: 0 a person, 1 a business, 2 a public body.
     #[prop(default)]
@@ -35,14 +35,19 @@ pub enum VerifiedBadgeVariant {
 /// a verified mark beside a name: the tick and its kind, with a hint that says who confirmed it and when.
 #[component]
 pub fn VerifiedBadge(props: VerifiedBadgeProps) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            icon().glyph(IconGlyph::Check).label(copy::VB_SAY).variant(IconVariant::Accent).size(props.size)
-        )
-        .child(
-            tooltip().size(props.size)
-                .label(Prop::bind(move || SharedString::from(copy::VB_KINDS.split(" | ").nth(props.kind.get().min(2) as usize).unwrap_or_default())))
-                .text(Prop::bind(move || SharedString::from(copy::VB_HINT.replace("{date}", &props.since.get()))))
-                .variant(Prop::bind(move || match props.variant.get() { VerifiedBadgeVariant::Ink => TooltipVariant::Ink, VerifiedBadgeVariant::Outline => TooltipVariant::Outline }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    icon().glyph(IconGlyph::Check).label(copy::VB_SAY()).variant(IconVariant::Accent).size(props.size)
+                )
+                .child(
+                    tooltip().size(props.size)
+                        .label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::VB_KINDS()).into_iter().nth(props.kind.get().min(2) as usize).unwrap_or_default())))
+                        .text(Prop::bind(move || SharedString::from(copy::VB_HINT().replace("{date}", &props.since.get()))))
+                        .variant(Prop::bind(move || match props.variant.get() { VerifiedBadgeVariant::Ink => TooltipVariant::Ink, VerifiedBadgeVariant::Outline => TooltipVariant::Outline }))
+                )
+        })
+    })
 }

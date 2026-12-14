@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StressTestTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StressTestTableProps {
     /// Scenario names.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum StressTestTableEvent {
 /// historical and hypothetical shocks with their portfolio impact, the impacts ranked as bars beside the table.
 #[component]
 pub fn StressTestTable(props: StressTestTableProps, cx: Scope<StressTestTableEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            data_table().label(copy::ST_TITLE).columns(split(copy::ST_COLUMNS)).rows(props.rows)
-                .variant(Prop::bind(move || match props.variant.get() { StressTestTableVariant::Ledger => DataTableVariant::Ledger, StressTestTableVariant::Outline => DataTableVariant::Outline }))
-                .on_select(move |i: &u32| cx.emit(StressTestTableEvent::Select(*i)))
-        )
-        .child(
-            bar_chart().label(copy::ST_IMPACT).series(split(copy::ST_SERIES)).categories(props.scenarios).unit(copy::ST_UNIT).variant(BarChartVariant::Grouped)
-                .values(Prop::bind(move || props.impacts.with(|v| v.iter().map(|x| vec![*x]).collect::<Vec<_>>())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    data_table().label(copy::ST_TITLE()).columns(split(copy::ST_COLUMNS())).rows(props.rows)
+                        .variant(Prop::bind(move || match props.variant.get() { StressTestTableVariant::Ledger => DataTableVariant::Ledger, StressTestTableVariant::Outline => DataTableVariant::Outline }))
+                        .on_select(move |i: &u32| cx.emit(StressTestTableEvent::Select(*i)))
+                )
+                .child(
+                    bar_chart().label(copy::ST_IMPACT()).series(split(copy::ST_SERIES())).categories(props.scenarios).unit(copy::ST_UNIT()).variant(BarChartVariant::Grouped)
+                        .values(Prop::bind(move || props.impacts.with(|v| v.iter().map(|x| vec![*x]).collect::<Vec<_>>())))
+                )
+        })
+    })
 }

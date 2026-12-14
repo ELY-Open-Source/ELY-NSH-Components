@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RefundEligibility`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RefundEligibilityProps {
     /// The purchase.
     #[prop(default)]
@@ -46,26 +46,31 @@ pub enum RefundEligibilityEvent {
 /// whether a purchase can be refunded: when it was bought, how long it was played, the window left, a verdict, a reason to pick, and a key to ask.
 #[component]
 pub fn RefundEligibility(props: RefundEligibilityProps, cx: Scope<RefundEligibilityEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let ok = move || props.days.get() <= 14 && props.played.get() < 2.0;
-    let reason = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.item).variant(HeadingVariant::Section)
-        )
-        .child(
-            description_list().terms(split(copy::RE_TERMS))
-                .details(Prop::bind(move || vec![props.bought.get(), SharedString::from(copy::RE_HOURS.replace("{n}", &format!("{:.1}", props.played.get()))), SharedString::from(copy::RE_DAYS.replace("{n}", &(14u32.saturating_sub(props.days.get())).to_string()))]))
-                .variant(Prop::bind(move || match props.variant.get() { RefundEligibilityVariant::Rows => DescriptionListVariant::Rows, RefundEligibilityVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            callout().title(Prop::bind(move || SharedString::from(if ok() { copy::RE_OK } else { copy::RE_NO }))).body(Prop::bind(move || SharedString::from(if ok() { copy::RE_OK_BODY } else { copy::RE_NO_BODY })))
-                .variant(Prop::bind(move || if ok() { CalloutVariant::Note } else { CalloutVariant::Warning }))
-        )
-        .child(
-            radio_group().label(copy::RE_REASON).items(split(copy::RE_REASONS)).value(Prop::bind(move || reason.get())).size(Size::Small).on_change(move |i: &u32| reason.set(*i))
-        )
-        .child(
-            button().label(copy::RE_ASK).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !ok())).on_press(move || cx.emit(RefundEligibilityEvent::Request(reason.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let ok = move || props.days.get() <= 14 && props.played.get() < 2.0;
+            let reason = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.item).variant(HeadingVariant::Section)
+                )
+                .child(
+                    description_list().terms(split(copy::RE_TERMS()))
+                        .details(Prop::bind(move || vec![props.bought.get(), SharedString::from(copy::RE_HOURS().replace("{n}", &format!("{:.1}", props.played.get()))), SharedString::from(copy::RE_DAYS().replace("{n}", &(14u32.saturating_sub(props.days.get())).to_string()))]))
+                        .variant(Prop::bind(move || match props.variant.get() { RefundEligibilityVariant::Rows => DescriptionListVariant::Rows, RefundEligibilityVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    callout().title(Prop::bind(move || SharedString::from(if ok() { copy::RE_OK() } else { copy::RE_NO() }))).body(Prop::bind(move || SharedString::from(if ok() { copy::RE_OK_BODY() } else { copy::RE_NO_BODY() })))
+                        .variant(Prop::bind(move || if ok() { CalloutVariant::Note } else { CalloutVariant::Warning }))
+                )
+                .child(
+                    radio_group().label(copy::RE_REASON()).items(split(copy::RE_REASONS())).value(Prop::bind(move || reason.get())).size(Size::Small).on_change(move |i: &u32| reason.set(*i))
+                )
+                .child(
+                    button().label(copy::RE_ASK()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !ok())).on_press(move || cx.emit(RefundEligibilityEvent::Request(reason.get_untracked())))
+                )
+        })
+    })
 }

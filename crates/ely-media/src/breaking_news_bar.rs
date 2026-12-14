@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BreakingNewsBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BreakingNewsBarProps {
     /// What broke.
     #[prop(default)]
@@ -41,19 +41,24 @@ pub enum BreakingNewsBarEvent {
 /// a band across the top for breaking news: a live badge, the headline, when it broke, a read key and a dismiss key.
 #[component]
 pub fn BreakingNewsBar(props: BreakingNewsBarProps, cx: Scope<BreakingNewsBarEvent>) -> impl IntoElement {
-    let shown = signal(true);
-    let band = dynamic(move || if shown.get() {
-      stack().variant(StackVariant::Column)
-        .child(stack().variant(StackVariant::Row)
-          .child(badge().label(copy::BN_LIVE).announce(copy::BN_LIVE).variant(BadgeVariant::Live).size(Size::Small))
-          .child(caption().text(props.time.get()).variant(CaptionVariant::Note)))
-        .child(banner().message(props.headline.get()).action(copy::BN_READ).dismiss(copy::BN_DISMISS)
-          .variant(match props.variant.get() { BreakingNewsBarVariant::Warning => BannerVariant::Warning, BreakingNewsBarVariant::Info => BannerVariant::Info })
-          .on_action(move || cx.emit(BreakingNewsBarEvent::Read))
-          .on_dismiss(move || { shown.set(false); cx.emit(BreakingNewsBarEvent::Dismiss) })).into_element()
-    } else { stack().variant(StackVariant::Column).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            band
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let shown = signal(true);
+            let band = dynamic(move || if shown.get() {
+              stack().variant(StackVariant::Column)
+                .child(stack().variant(StackVariant::Row)
+                  .child(badge().label(copy::BN_LIVE()).announce(copy::BN_LIVE()).variant(BadgeVariant::Live).size(Size::Small))
+                  .child(caption().text(props.time.get()).variant(CaptionVariant::Note)))
+                .child(banner().message(props.headline.get()).action(copy::BN_READ()).dismiss(copy::BN_DISMISS())
+                  .variant(match props.variant.get() { BreakingNewsBarVariant::Warning => BannerVariant::Warning, BreakingNewsBarVariant::Info => BannerVariant::Info })
+                  .on_action(move || cx.emit(BreakingNewsBarEvent::Read))
+                  .on_dismiss(move || { shown.set(false); cx.emit(BreakingNewsBarEvent::Dismiss) })).into_element()
+            } else { stack().variant(StackVariant::Column).into_element() });
+            stack().variant(StackVariant::Column)
+                .child(
+                    band
+                )
+        })
+    })
 }

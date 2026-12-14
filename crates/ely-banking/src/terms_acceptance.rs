@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TermsAcceptance`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TermsAcceptanceProps {
     /// The terms, one paragraph each.
     #[prop(default)]
@@ -41,14 +41,19 @@ pub enum TermsAcceptanceEvent {
 /// the account's terms read to the end before they can be accepted, marketing consent kept separate, the full PDF one link away.
 #[component]
 pub fn TermsAcceptance(props: TermsAcceptanceProps, cx: Scope<TermsAcceptanceEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            consent_form().title(copy::TA_TITLE).terms(props.terms).required(copy::TA_REQUIRED).optional(copy::TA_OPTIONAL).accept(copy::TA_ACCEPT).decline(copy::TA_DECLINE).hint(copy::TA_HINT)
-                .variant(Prop::bind(move || match props.variant.get() { TermsAcceptanceVariant::Sheet => ConsentFormVariant::Sheet, TermsAcceptanceVariant::Ink => ConsentFormVariant::Ink }))
-                .on_accept(move |m: &bool| cx.emit(TermsAcceptanceEvent::Accept(*m)))
-                .on_decline(move || cx.emit(TermsAcceptanceEvent::Decline))
-        )
-        .child(
-            link().text(copy::TA_PDF).variant(LinkVariant::External).on_press(move || cx.emit(TermsAcceptanceEvent::Pdf))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    consent_form().title(copy::TA_TITLE()).terms(props.terms).required(copy::TA_REQUIRED()).optional(copy::TA_OPTIONAL()).accept(copy::TA_ACCEPT()).decline(copy::TA_DECLINE()).hint(copy::TA_HINT())
+                        .variant(Prop::bind(move || match props.variant.get() { TermsAcceptanceVariant::Sheet => ConsentFormVariant::Sheet, TermsAcceptanceVariant::Ink => ConsentFormVariant::Ink }))
+                        .on_accept(move |m: &bool| cx.emit(TermsAcceptanceEvent::Accept(*m)))
+                        .on_decline(move || cx.emit(TermsAcceptanceEvent::Decline))
+                )
+                .child(
+                    link().text(copy::TA_PDF()).variant(LinkVariant::External).on_press(move || cx.emit(TermsAcceptanceEvent::Pdf))
+                )
+        })
+    })
 }

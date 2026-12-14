@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MergeBox`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MergeBoxProps {
     /// The checks.
     #[prop(default)]
@@ -43,31 +43,36 @@ pub enum MergeBoxEvent {
 /// the merge gate of a pull request: whether it can merge, each check with its state, a box to delete the branch after, and a split key that merges by the chosen method.
 #[component]
 pub fn MergeBox(props: MergeBoxProps, cx: Scope<MergeBoxEvent>) -> impl IntoElement {
-    let method = signal(0u32);
-    let drop = signal(true);
-    let word = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
-    let passing = move || props.states.with(|s| s.iter().filter(|x| **x == 0).count());
-    let blocked = move || props.invalid.get() || props.states.with(|s| s.iter().any(|x| *x != 0));
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::MB_TITLE).meta(Prop::bind(move || SharedString::from(copy::MB_PASSING.replace("{n}", &passing().to_string()).replace("{total}", &props.states.with(|s| s.len()).to_string()))))
-        .variant(Prop::bind(move || match props.variant.get() { MergeBoxVariant::Ruled => PanelVariant::Ruled, MergeBoxVariant::Inset => PanelVariant::Inset }))
-        .child(
-            alert().action("").dismiss("")
-                .title(Prop::bind(move || word(copy::MB_VERDICTS, if props.invalid.get() { 2 } else if blocked() { 1 } else { 0 })))
-                .body(Prop::bind(move || word(copy::MB_VERDICT_BODIES, if props.invalid.get() { 2 } else if blocked() { 1 } else { 0 })))
-                .variant(Prop::bind(move || if props.invalid.get() { AlertVariant::Danger } else if blocked() { AlertVariant::Warning } else { AlertVariant::Success }))
-        )
-        .child(
-            list().label(copy::MB_CHECKS).items(props.checks).empty(copy::MB_NO_CHECKS).size(Size::Small)
-                .descriptions(Prop::bind(move || props.states.with(|s| s.iter().map(|x| word(copy::MB_STATES, (*x).min(2))).collect::<Vec<_>>())))
-        )
-        .child(
-            checkbox().label(copy::MB_DELETE).checked(Prop::bind(move || drop.get())).size(Size::Small).on_change(move |v: &bool| drop.set(*v))
-        )
-        .child(
-            split_button().items(split(copy::MB_METHODS)).more(copy::MB_MORE).variant(SplitButtonVariant::Primary).disabled(Prop::bind(blocked))
-                .label(Prop::bind(move || word(copy::MB_METHODS, method.get())))
-                .on_press(move || cx.emit(MergeBoxEvent::Merge(method.get(), drop.get())))
-                .on_select(move |i: &u32| method.set(*i))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let method = signal(0u32);
+            let drop = signal(true);
+            let word = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let passing = move || props.states.with(|s| s.iter().filter(|x| **x == 0).count());
+            let blocked = move || props.invalid.get() || props.states.with(|s| s.iter().any(|x| *x != 0));
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::MB_TITLE()).meta(Prop::bind(move || SharedString::from(copy::MB_PASSING().replace("{n}", &passing().to_string()).replace("{total}", &props.states.with(|s| s.len()).to_string()))))
+                .variant(Prop::bind(move || match props.variant.get() { MergeBoxVariant::Ruled => PanelVariant::Ruled, MergeBoxVariant::Inset => PanelVariant::Inset }))
+                .child(
+                    alert().action("").dismiss("")
+                        .title(Prop::bind(move || word(copy::MB_VERDICTS(), if props.invalid.get() { 2 } else if blocked() { 1 } else { 0 })))
+                        .body(Prop::bind(move || word(copy::MB_VERDICT_BODIES(), if props.invalid.get() { 2 } else if blocked() { 1 } else { 0 })))
+                        .variant(Prop::bind(move || if props.invalid.get() { AlertVariant::Danger } else if blocked() { AlertVariant::Warning } else { AlertVariant::Success }))
+                )
+                .child(
+                    list().label(copy::MB_CHECKS()).items(props.checks).empty(copy::MB_NO_CHECKS()).size(Size::Small)
+                        .descriptions(Prop::bind(move || props.states.with(|s| s.iter().map(|x| word(copy::MB_STATES(), (*x).min(2))).collect::<Vec<_>>())))
+                )
+                .child(
+                    checkbox().label(copy::MB_DELETE()).checked(Prop::bind(move || drop.get())).size(Size::Small).on_change(move |v: &bool| drop.set(*v))
+                )
+                .child(
+                    split_button().items(split(copy::MB_METHODS())).more(copy::MB_MORE()).variant(SplitButtonVariant::Primary).disabled(Prop::bind(blocked))
+                        .label(Prop::bind(move || word(copy::MB_METHODS(), method.get())))
+                        .on_press(move || cx.emit(MergeBoxEvent::Merge(method.get(), drop.get())))
+                        .on_select(move |i: &u32| method.set(*i))
+                )
+        })
+    })
 }

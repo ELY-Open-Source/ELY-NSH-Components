@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrunkFrunk`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrunkFrunkProps {
     /// The open ones: 0 front, 1 rear.
     #[prop(default)]
@@ -37,16 +37,21 @@ pub enum TrunkFrunkEvent {
 /// the front and rear boots: a lamp for each that lights while open, and a key held to open each.
 #[component]
 pub fn TrunkFrunk(props: TrunkFrunkProps, cx: Scope<TrunkFrunkEvent>) -> impl IntoElement {
-    let names = copy::TK_BOOTS.split(" | ").collect::<Vec<_>>();
-    let boot = move |i: u32| stack().variant(StackVariant::Column)
-      .child(led_indicator().label(names[i as usize]).lit(Prop::bind(move || props.open.with(|o| o.contains(&i)))).on(copy::TK_OPEN).off(copy::TK_SHUT)
-        .variant(Prop::bind(move || match props.variant.get() { TrunkFrunkVariant::Accent => LedIndicatorVariant::Accent, TrunkFrunkVariant::Signal => LedIndicatorVariant::Signal })))
-      .child(hold_button().label(copy::TK_HOLD).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(TrunkFrunkEvent::Open(i))));
-    stack().variant(StackVariant::Row)
-        .child(
-            boot(0)
-        )
-        .child(
-            boot(1)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let names = ely_base::copy::parts(copy::TK_BOOTS()).into_iter().collect::<Vec<_>>();
+            let boot = move |i: u32| stack().variant(StackVariant::Column)
+              .child(led_indicator().label(names[i as usize].clone()).lit(Prop::bind(move || props.open.with(|o| o.contains(&i)))).on(copy::TK_OPEN()).off(copy::TK_SHUT())
+                .variant(Prop::bind(move || match props.variant.get() { TrunkFrunkVariant::Accent => LedIndicatorVariant::Accent, TrunkFrunkVariant::Signal => LedIndicatorVariant::Signal })))
+              .child(hold_button().label(copy::TK_HOLD()).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(TrunkFrunkEvent::Open(i))));
+            stack().variant(StackVariant::Row)
+                .child(
+                    boot(0)
+                )
+                .child(
+                    boot(1)
+                )
+        })
+    })
 }

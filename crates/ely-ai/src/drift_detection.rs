@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DriftDetection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DriftDetectionProps {
     /// The drift score, 0 to 1.
     #[prop(default)]
@@ -38,19 +38,24 @@ pub enum DriftDetectionVariant {
 /// inputs drifting from what the model saw before: the drift score on a dial, each feature's spread then and now, and a lamp once it passes the limit.
 #[component]
 pub fn DriftDetection(props: DriftDetectionProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    gauge_chart().label(copy::DD_SCORE).value(props.score).max(1.0).unit(copy::DD_UNIT).marks(split(copy::DD_ENDS)).variant(GaugeChartVariant::Arc).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            gauge_chart().label(copy::DD_SCORE()).value(props.score).max(1.0).unit(copy::DD_UNIT()).marks(split(copy::DD_ENDS())).variant(GaugeChartVariant::Arc).size(Size::Small)
+                        )
+                        .child(
+                            led_indicator().label(copy::DD_STATE()).lit(Prop::bind(move || props.score.get() >= props.limit.get())).on(copy::DD_DRIFT()).off(copy::DD_STABLE()).variant(LedIndicatorVariant::Accent)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::DD_STATE).lit(Prop::bind(move || props.score.get() >= props.limit.get())).on(copy::DD_DRIFT).off(copy::DD_STABLE).variant(LedIndicatorVariant::Accent)
+                    box_plot().label(copy::DD_SPREAD()).groups(props.groups).values(props.values).unit(copy::DD_VALUE())
+                        .variant(Prop::bind(move || match props.variant.get() { DriftDetectionVariant::Box => BoxPlotVariant::Box, DriftDetectionVariant::Points => BoxPlotVariant::Points }))
                 )
-        )
-        .child(
-            box_plot().label(copy::DD_SPREAD).groups(props.groups).values(props.values).unit(copy::DD_VALUE)
-                .variant(Prop::bind(move || match props.variant.get() { DriftDetectionVariant::Box => BoxPlotVariant::Box, DriftDetectionVariant::Points => BoxPlotVariant::Points }))
-        )
+        })
+    })
 }

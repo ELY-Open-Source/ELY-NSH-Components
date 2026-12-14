@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ParentReport`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ParentReportProps {
     /// The student.
     #[prop(default)]
@@ -52,25 +52,30 @@ pub enum ParentReportEvent {
 /// a term report for a family: the student and term, the grade in each subject with effort, attendance on a gauge, the teacher's comment, and keys to download it or confirm it was read.
 #[component]
 pub fn ParentReport(props: ParentReportProps, cx: Scope<ParentReportEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.student).index(props.term).variant(HeadingVariant::Title)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    data_table().label(copy::PRP_LABEL).columns(split(copy::PRP_COLUMNS)).rows(props.rows).empty(copy::PRP_EMPTY).sort(copy::PRP_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
+                    heading().text(props.student).index(props.term).variant(HeadingVariant::Title)
                 )
                 .child(
-                    gauge_chart().label(copy::PRP_ATTENDANCE).value(props.attendance).max(100.0).unit(copy::PRP_PERCENT).marks(split(copy::PRP_MARKS)).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { ParentReportVariant::Arc => GaugeChartVariant::Arc, ParentReportVariant::Meter => GaugeChartVariant::Meter }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            data_table().label(copy::PRP_LABEL()).columns(split(copy::PRP_COLUMNS())).rows(props.rows).empty(copy::PRP_EMPTY()).sort(copy::PRP_SORT()).variant(DataTableVariant::Ledger).size(Size::Small)
+                        )
+                        .child(
+                            gauge_chart().label(copy::PRP_ATTENDANCE()).value(props.attendance).max(100.0).unit(copy::PRP_PERCENT()).marks(split(copy::PRP_MARKS())).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { ParentReportVariant::Arc => GaugeChartVariant::Arc, ParentReportVariant::Meter => GaugeChartVariant::Meter }))
+                        )
                 )
-        )
-        .child(
-            blockquote().text(props.comment).cite(props.teacher).variant(BlockquoteVariant::Mark)
-        )
-        .child(
-            button_group().label(copy::PRP_ACTIONS).items(split(copy::PRP_KEYS)).on_press(move |i: &u32| cx.emit(ParentReportEvent::Action(*i)))
-        )
+                .child(
+                    blockquote().text(props.comment).cite(props.teacher).variant(BlockquoteVariant::Mark)
+                )
+                .child(
+                    button_group().label(copy::PRP_ACTIONS()).items(split(copy::PRP_KEYS())).on_press(move |i: &u32| cx.emit(ParentReportEvent::Action(*i)))
+                )
+        })
+    })
 }

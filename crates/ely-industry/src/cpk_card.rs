@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CpkCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CpkCardProps {
     /// The characteristic.
     #[prop(default)]
@@ -38,29 +38,34 @@ pub enum CpkCardVariant {
 /// process capability for one characteristic: Cpk and Ppk on segments, whether it is capable, and the limits, mean and spread behind them.
 #[component]
 pub fn CpkCard(props: CpkCardProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let seg = move || match props.variant.get() { CpkCardVariant::Led => SegmentDisplayVariant::Led, CpkCardVariant::Lcd => SegmentDisplayVariant::Lcd };
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let seg = move || match props.variant.get() { CpkCardVariant::Led => SegmentDisplayVariant::Led, CpkCardVariant::Lcd => SegmentDisplayVariant::Lcd };
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            tag().label(Prop::bind(move || SharedString::from(if props.cpk.get() >= 1.33 { copy::CK_CAPABLE() } else { copy::CK_NOT() }))).size(Size::Small)
+                                .variant(Prop::bind(move || if props.cpk.get() >= 1.33 { TagVariant::Outline } else { TagVariant::Ink }))
+                        )
                 )
                 .child(
-                    tag().label(Prop::bind(move || SharedString::from(if props.cpk.get() >= 1.33 { copy::CK_CAPABLE } else { copy::CK_NOT }))).size(Size::Small)
-                        .variant(Prop::bind(move || if props.cpk.get() >= 1.33 { TagVariant::Outline } else { TagVariant::Ink }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segment_display().label(copy::CK_CPK()).value(Prop::bind(move || SharedString::from(format!("{:.2}", props.cpk.get())))).places(4u32).variant(Prop::bind(seg))
+                        )
+                        .child(
+                            segment_display().label(copy::CK_PPK()).value(Prop::bind(move || SharedString::from(format!("{:.2}", props.ppk.get())))).places(4u32).variant(Prop::bind(seg))
+                        )
                 )
-        )
-        .child(
-            stack().variant(StackVariant::Row)
                 .child(
-                    segment_display().label(copy::CK_CPK).value(Prop::bind(move || SharedString::from(format!("{:.2}", props.cpk.get())))).places(4u32).variant(Prop::bind(seg))
+                    description_list().title(copy::CK_BASIS()).terms(split(copy::CK_TERMS())).details(props.figures).variant(DescriptionListVariant::Cells)
                 )
-                .child(
-                    segment_display().label(copy::CK_PPK).value(Prop::bind(move || SharedString::from(format!("{:.2}", props.ppk.get())))).places(4u32).variant(Prop::bind(seg))
-                )
-        )
-        .child(
-            description_list().title(copy::CK_BASIS).terms(split(copy::CK_TERMS)).details(props.figures).variant(DescriptionListVariant::Cells)
-        )
+        })
+    })
 }

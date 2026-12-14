@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DoseSchedule`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DoseScheduleProps {
     /// The medicines.
     #[prop(default)]
@@ -40,12 +40,17 @@ pub enum DoseScheduleEvent {
 /// the day's doses as a grid: each medicine in a row against morning, midday, evening and night, the tablets in each cell shaded by count.
 #[component]
 pub fn DoseSchedule(props: DoseScheduleProps, cx: Scope<DoseScheduleEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let total = move || props.doses.with(|d| d.iter().flatten().sum::<f64>());
-    panel().title(copy::DD_TITLE).meta(Prop::bind(move || SharedString::from(copy::DD_TOTAL.replace("{n}", &format!("{:.0}", total()))))).variant(PanelVariant::Ruled)
-        .child(
-            heatmap().label(copy::DD_GRID).rows(props.medicines).columns(split(copy::DD_TIMES)).values(props.doses).legend(split(copy::DD_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { DoseScheduleVariant::Cells => HeatmapVariant::Cells, DoseScheduleVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(DoseScheduleEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let total = move || props.doses.with(|d| d.iter().flatten().sum::<f64>());
+            panel().title(copy::DD_TITLE()).meta(Prop::bind(move || SharedString::from(copy::DD_TOTAL().replace("{n}", &format!("{:.0}", total()))))).variant(PanelVariant::Ruled)
+                .child(
+                    heatmap().label(copy::DD_GRID()).rows(props.medicines).columns(split(copy::DD_TIMES())).values(props.doses).legend(split(copy::DD_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { DoseScheduleVariant::Cells => HeatmapVariant::Cells, DoseScheduleVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(DoseScheduleEvent::Open(*i)))
+                )
+        })
+    })
 }

@@ -64,3 +64,44 @@ fn cancel_closes() {
     assert!(app.settle());
     assert!(app.shows("result:closed") && !app.shows("CONFIRM CLOSE"), "{:?}", app.screen().texts());
 }
+
+fn close_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([
+        ("CLOSE_TITLE".into(), "QV0".into()),
+        ("CLOSE_BODY".into(), "QV1 {qty} {symbol}".into()),
+        ("CLOSE_CONFIRM".into(), "QV2".into()),
+        ("CLOSE_PERCENT".into(), "QV3 {percent}".into()),
+    ])
+}
+
+#[component]
+fn ClosePreCopy() -> impl IntoElement {
+    ely_finance::copy::register();
+    ely_base::copy::set("finance", close_overrides()).unwrap();
+    position_close_dialog().open(true).symbol("AAPL").qty(200.0)
+}
+
+#[component]
+fn CloseLiveCopy() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| {
+        ely_finance::copy::register();
+        ely_base::copy::set("finance", close_overrides()).unwrap();
+    });
+    position_close_dialog().open(true).symbol("AAPL").qty(200.0)
+}
+
+#[test]
+fn position_close_dialog_overrides_copy() {
+    let pre = crate::screen_texts(&crate::start_bare::<ClosePreCopy>(nsh_core::time::Clock::system()));
+    let mut live = crate::start_bare::<CloseLiveCopy>(nsh_core::time::Clock::system());
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre);
+    assert_ne!(after, before);
+    assert!(
+        live.shows("QV0") && live.shows("QV1 200 AAPL") && live.shows("QV3 100") && live.shows("CANCEL"),
+        "placeholders and fallback must hold: {after:?}"
+    );
+}

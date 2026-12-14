@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BattlePassTrack`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BattlePassTrackProps {
     /// Each level's free reward.
     #[prop(default)]
@@ -49,24 +49,29 @@ pub enum BattlePassTrackEvent {
 /// the pass's reward track: each level with its free reward above and premium reward below, the level reached, and keys to claim what is unlocked.
 #[component]
 pub fn BattlePassTrack(props: BattlePassTrackProps, cx: Scope<BattlePassTrackEvent>) -> impl IntoElement {
-    let columns = dynamic(move || stack().variant(StackVariant::Row).children(props.free.get().into_iter().enumerate().map(move |(i, f)| { let k = i as u32;
-      let open = k < props.level.get() && !props.claimed.with(|c| c.contains(&k));
-      let paid = props.paid.with(|p| p.get(i).cloned().unwrap_or_default());
-      card().title(SharedString::from(copy::BP_LEVEL.replace("{n}", &(i + 1).to_string())))
-        .variant(match props.variant.get() { BattlePassTrackVariant::Ink => CardVariant::Ink, BattlePassTrackVariant::Outline => CardVariant::Outline })
-        .child(button().label(f).variant(ButtonVariant::Outline).size(Size::Small).disabled(!open).on_press(move || cx.emit(BattlePassTrackEvent::Claim(k, 0))))
-        .child(button().label(paid).variant(ButtonVariant::Accent).size(Size::Small).disabled(!open || !props.premium.get()).on_press(move || cx.emit(BattlePassTrackEvent::Claim(k, 1))))
-        .into_element()
-    }).collect::<Vec<_>>()).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            step_indicator().items(Prop::bind(move || props.free.with(|f| (1..=f.len()).map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>()))).value(props.level)
-                .step_label(copy::BP_STEP).complete(copy::BP_DONE).current(copy::BP_NOW).upcoming(copy::BP_NEXT).variant(StepIndicatorVariant::Numbered).size(Size::Small)
-        )
-        .child(
-            scroll_area().label(copy::BP_TITLE)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let columns = dynamic(move || stack().variant(StackVariant::Row).children(props.free.get().into_iter().enumerate().map(move |(i, f)| { let k = i as u32;
+              let open = k < props.level.get() && !props.claimed.with(|c| c.contains(&k));
+              let paid = props.paid.with(|p| p.get(i).cloned().unwrap_or_default());
+              card().title(SharedString::from(copy::BP_LEVEL().replace("{n}", &(i + 1).to_string())))
+                .variant(match props.variant.get() { BattlePassTrackVariant::Ink => CardVariant::Ink, BattlePassTrackVariant::Outline => CardVariant::Outline })
+                .child(button().label(f).variant(ButtonVariant::Outline).size(Size::Small).disabled(!open).on_press(move || cx.emit(BattlePassTrackEvent::Claim(k, 0))))
+                .child(button().label(paid).variant(ButtonVariant::Accent).size(Size::Small).disabled(!open || !props.premium.get()).on_press(move || cx.emit(BattlePassTrackEvent::Claim(k, 1))))
+                .into_element()
+            }).collect::<Vec<_>>()).into_element());
+            stack().variant(StackVariant::Column)
                 .child(
-                    columns
+                    step_indicator().items(Prop::bind(move || props.free.with(|f| (1..=f.len()).map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>()))).value(props.level)
+                        .step_label(copy::BP_STEP()).complete(copy::BP_DONE()).current(copy::BP_NOW()).upcoming(copy::BP_NEXT()).variant(StepIndicatorVariant::Numbered).size(Size::Small)
                 )
-        )
+                .child(
+                    scroll_area().label(copy::BP_TITLE())
+                        .child(
+                            columns
+                        )
+                )
+        })
+    })
 }

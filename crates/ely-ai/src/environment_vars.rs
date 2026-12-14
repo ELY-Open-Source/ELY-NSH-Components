@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EnvironmentVars`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EnvironmentVarsProps {
     /// The variables as KEY=VALUE.
     #[prop(default)]
@@ -43,19 +43,24 @@ pub enum EnvironmentVarsEvent {
 /// a workflow's environment variables: the environment to edit, its variables as key and value rows, and a key to save them.
 #[component]
 pub fn EnvironmentVars(props: EnvironmentVarsProps, cx: Scope<EnvironmentVarsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let pairs = signal(props.pairs.get_untracked().iter().map(|p| p.to_string()).collect::<Vec<String>>());
-    effect(move || pairs.set(props.pairs.get().iter().map(|p| p.to_string()).collect::<Vec<String>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::EN_ENV).items(split(copy::EN_ENVS)).value(props.environment).size(Size::Small).on_change(move |i: &u32| cx.emit(EnvironmentVarsEvent::Environment(*i)))
-        )
-        .child(
-            key_value_editor().title(copy::EN_TITLE).key_label(copy::EN_KEY).value_label(copy::EN_VALUE).pairs(props.pairs).add(copy::EN_ADD).remove(copy::EN_REMOVE).duplicate(copy::EN_DUPLICATE)
-                .variant(Prop::bind(move || match props.variant.get() { EnvironmentVarsVariant::Table => KeyValueEditorVariant::Table, EnvironmentVarsVariant::Ink => KeyValueEditorVariant::Ink }))
-                .on_change(move |v: &Vec<String>| pairs.set(v.clone()))
-        )
-        .child(
-            button().label(copy::EN_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(EnvironmentVarsEvent::Save(pairs.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let pairs = signal(props.pairs.get_untracked().iter().map(|p| p.to_string()).collect::<Vec<String>>());
+            effect(move || pairs.set(props.pairs.get().iter().map(|p| p.to_string()).collect::<Vec<String>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::EN_ENV()).items(split(copy::EN_ENVS())).value(props.environment).size(Size::Small).on_change(move |i: &u32| cx.emit(EnvironmentVarsEvent::Environment(*i)))
+                )
+                .child(
+                    key_value_editor().title(copy::EN_TITLE()).key_label(copy::EN_KEY()).value_label(copy::EN_VALUE()).pairs(props.pairs).add(copy::EN_ADD()).remove(copy::EN_REMOVE()).duplicate(copy::EN_DUPLICATE())
+                        .variant(Prop::bind(move || match props.variant.get() { EnvironmentVarsVariant::Table => KeyValueEditorVariant::Table, EnvironmentVarsVariant::Ink => KeyValueEditorVariant::Ink }))
+                        .on_change(move |v: &Vec<String>| pairs.set(v.clone()))
+                )
+                .child(
+                    button().label(copy::EN_SAVE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(EnvironmentVarsEvent::Save(pairs.get_untracked())))
+                )
+        })
+    })
 }

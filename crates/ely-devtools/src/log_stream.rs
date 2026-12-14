@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LogStream`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LogStreamProps {
     /// The services.
     #[prop(default)]
@@ -38,25 +38,30 @@ pub enum LogStreamVariant {
 /// logs as they arrive: a live lamp, a switch between services, a count of lines, and the stream filtered by level and pinned to the newest line.
 #[component]
 pub fn LogStream(props: LogStreamProps) -> impl IntoElement {
-    let show = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let keep = move || props.lines.with(|l| props.sources.with(|s| l.iter().enumerate().filter(|(i, _)| show.get() == 0 || s.get(*i).copied().unwrap_or(0) + 1 == show.get()).map(|(_, x)| x.clone()).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let show = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let keep = move || props.lines.with(|l| props.sources.with(|s| l.iter().enumerate().filter(|(i, _)| show.get() == 0 || s.get(*i).copied().unwrap_or(0) + 1 == show.get()).map(|(_, x)| x.clone()).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    led_indicator().label(copy::LT_LIVE).lit(props.live).on(copy::LT_ON).off(copy::LT_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(copy::LT_LIVE()).lit(props.live).on(copy::LT_ON()).off(copy::LT_OFF()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
+                        .child(
+                            segmented_control().label(copy::LT_SOURCE()).value(Prop::bind(move || show.get())).size(Size::Small).on_change(move |i: &u32| show.set(*i))
+                                .items(Prop::bind(move || std::iter::once(SharedString::from(copy::LT_ALL())).chain(props.services.get()).collect::<Vec<_>>()))
+                        )
+                        .child(
+                            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::LT_COUNT().replace("{n}", &keep().len().to_string()))))
+                        )
                 )
                 .child(
-                    segmented_control().label(copy::LT_SOURCE).value(Prop::bind(move || show.get())).size(Size::Small).on_change(move |i: &u32| show.set(*i))
-                        .items(Prop::bind(move || std::iter::once(SharedString::from(copy::LT_ALL)).chain(props.services.get()).collect::<Vec<_>>()))
+                    log_viewer().label(copy::LT_LABEL()).lines(Prop::bind(keep)).placeholder(copy::LT_FILTER_HINT()).levels(split(copy::LT_LEVELS())).follow(copy::LT_FOLLOW()).paused(copy::LT_PAUSED())
+                        .variant(Prop::bind(move || match props.variant.get() { LogStreamVariant::Console => LogViewerVariant::Console, LogStreamVariant::Bare => LogViewerVariant::Bare }))
                 )
-                .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::LT_COUNT.replace("{n}", &keep().len().to_string()))))
-                )
-        )
-        .child(
-            log_viewer().label(copy::LT_LABEL).lines(Prop::bind(keep)).placeholder(copy::LT_FILTER_HINT).levels(split(copy::LT_LEVELS)).follow(copy::LT_FOLLOW).paused(copy::LT_PAUSED)
-                .variant(Prop::bind(move || match props.variant.get() { LogStreamVariant::Console => LogViewerVariant::Console, LogStreamVariant::Bare => LogViewerVariant::Bare }))
-        )
+        })
+    })
 }

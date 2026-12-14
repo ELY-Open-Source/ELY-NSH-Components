@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MedAdherenceChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MedAdherenceChartProps {
     /// The weeks.
     #[prop(default)]
@@ -35,21 +35,26 @@ pub enum MedAdherenceChartVariant {
 /// how well medicines have been taken: each week's days shaded by the share of doses taken, the share for the period on a ring, and the streak of full days.
 #[component]
 pub fn MedAdherenceChart(props: MedAdherenceChartProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let share = move || props.taken.with(|t| { let all = t.iter().flatten().collect::<Vec<_>>(); if all.is_empty() { 0.0 } else { all.iter().copied().sum::<f64>() / all.len() as f64 * 100.0 } });
-    let streak = move || SharedString::from(copy::MH_STREAK.replace("{n}", &props.streak.get().to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let share = move || props.taken.with(|t| { let all = t.iter().flatten().collect::<Vec<_>>(); if all.is_empty() { 0.0 } else { all.iter().copied().sum::<f64>() / all.len() as f64 * 100.0 } });
+            let streak = move || SharedString::from(copy::MH_STREAK().replace("{n}", &props.streak.get().to_string()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_ring().label(copy::MH_SHARE).value(Prop::bind(share)).format(copy::MH_PERCENT).variant(ProgressRingVariant::Segments)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::MH_SHARE()).value(Prop::bind(share)).format(copy::MH_PERCENT()).variant(ProgressRingVariant::Segments)
+                        )
+                        .child(
+                            badge().label(Prop::bind(streak)).announce(Prop::bind(streak)).variant(BadgeVariant::Accent)
+                        )
                 )
                 .child(
-                    badge().label(Prop::bind(streak)).announce(Prop::bind(streak)).variant(BadgeVariant::Accent)
+                    heatmap().label(copy::MH_GRID()).rows(props.weeks).columns(split(copy::MH_DAYS())).values(props.taken).legend(split(copy::MH_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { MedAdherenceChartVariant::Cells => HeatmapVariant::Cells, MedAdherenceChartVariant::Dots => HeatmapVariant::Dots }))
                 )
-        )
-        .child(
-            heatmap().label(copy::MH_GRID).rows(props.weeks).columns(split(copy::MH_DAYS)).values(props.taken).legend(split(copy::MH_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { MedAdherenceChartVariant::Cells => HeatmapVariant::Cells, MedAdherenceChartVariant::Dots => HeatmapVariant::Dots }))
-        )
+        })
+    })
 }

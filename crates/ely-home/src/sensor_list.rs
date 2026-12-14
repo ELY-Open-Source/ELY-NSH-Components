@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SensorList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SensorListProps {
     /// The sensors: name, room, state and battery.
     #[prop(default)]
@@ -37,14 +37,19 @@ pub enum SensorListEvent {
 /// every sensor in a table: its room, its state and its battery; a row opens the sensor.
 #[component]
 pub fn SensorList(props: SensorListProps, cx: Scope<SensorListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::SL_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            data_table().columns(split(copy::SL_COLUMNS)).rows(props.rows).label(copy::SL_TITLE).empty(copy::SL_EMPTY).sort(copy::SL_SORT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { SensorListVariant::Outline => DataTableVariant::Outline, SensorListVariant::Striped => DataTableVariant::Striped }))
-                .on_select(move |i: &u32| cx.emit(SensorListEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::SL_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    data_table().columns(split(copy::SL_COLUMNS())).rows(props.rows).label(copy::SL_TITLE()).empty(copy::SL_EMPTY()).sort(copy::SL_SORT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { SensorListVariant::Outline => DataTableVariant::Outline, SensorListVariant::Striped => DataTableVariant::Striped }))
+                        .on_select(move |i: &u32| cx.emit(SensorListEvent::Select(*i)))
+                )
+        })
+    })
 }

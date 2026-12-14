@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`YawPitchStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct YawPitchStatusProps {
     /// The nacelle's heading, in degrees.
     #[prop(default)]
@@ -43,23 +43,28 @@ pub enum YawPitchStatusEvent {
 /// yaw and pitch: a knob to set the nacelle's heading, a lamp while it is misaligned with the wind, and each blade's pitch on a dial.
 #[component]
 pub fn YawPitchStatus(props: YawPitchStatusProps, cx: Scope<YawPitchStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let off = move || { let d = (props.yaw.get() - props.wind.get()).rem_euclid(360.0); d.min(360.0 - d) > 8.0 };
-    let blades = dynamic(move || stack().variant(StackVariant::Row).children(split(copy::YP_BLADES).into_iter().enumerate().map(move |(i, b)|
-      analog_gauge().label(b).value(props.pitch.with(|p| p.get(i).copied().unwrap_or(0.0))).min(-5.0).max(90.0).labels(split(copy::YP_GAUGE)).size(Size::Small).into_element()).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let off = move || { let d = (props.yaw.get() - props.wind.get()).rem_euclid(360.0); d.min(360.0 - d) > 8.0 };
+            let blades = dynamic(move || stack().variant(StackVariant::Row).children(split(copy::YP_BLADES()).into_iter().enumerate().map(move |(i, b)|
+              analog_gauge().label(b).value(props.pitch.with(|p| p.get(i).copied().unwrap_or(0.0))).min(-5.0).max(90.0).labels(split(copy::YP_GAUGE())).size(Size::Small).into_element()).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    knob().value(props.yaw).min(0.0).max(360.0).step(1.0).label(copy::YP_YAW)
-                        .variant(Prop::bind(move || match props.variant.get() { YawPitchStatusVariant::Outline => KnobVariant::Outline, YawPitchStatusVariant::Inverse => KnobVariant::Inverse }))
-                        .on_change(move |v: &f32| cx.emit(YawPitchStatusEvent::Yaw(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            knob().value(props.yaw).min(0.0).max(360.0).step(1.0).label(copy::YP_YAW())
+                                .variant(Prop::bind(move || match props.variant.get() { YawPitchStatusVariant::Outline => KnobVariant::Outline, YawPitchStatusVariant::Inverse => KnobVariant::Inverse }))
+                                .on_change(move |v: &f32| cx.emit(YawPitchStatusEvent::Yaw(*v)))
+                        )
+                        .child(
+                            led_indicator().label(copy::YP_ALIGN()).lit(Prop::bind(off)).on(copy::YP_OFF()).off(copy::YP_ON()).variant(LedIndicatorVariant::Accent)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::YP_ALIGN).lit(Prop::bind(off)).on(copy::YP_OFF).off(copy::YP_ON).variant(LedIndicatorVariant::Accent)
+                    blades
                 )
-        )
-        .child(
-            blades
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MusicLibraryPicker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MusicLibraryPickerProps {
     /// The moods to filter by.
     #[prop(default)]
@@ -49,17 +49,22 @@ pub enum MusicLibraryPickerEvent {
 /// picking music for the edit: mood chips, the tracks with their length, and a key to lay the chosen track in.
 #[component]
 pub fn MusicLibraryPicker(props: MusicLibraryPickerProps, cx: Scope<MusicLibraryPickerEvent>) -> impl IntoElement {
-    let chosen = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            chip_select().label(copy::MU_MOODS).items(props.moods).variant(ChipSelectVariant::Accent).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(MusicLibraryPickerEvent::Mood(v.clone())))
-        )
-        .child(
-            playlist().label(copy::MU_LIST).tracks(props.tracks).durations(props.lengths).value(Prop::bind(move || chosen.get())).count(copy::MU_COUNT).current_label(copy::MU_CURRENT)
-                .variant(Prop::bind(move || match props.variant.get() { MusicLibraryPickerVariant::Ruled => PlaylistVariant::Ruled, MusicLibraryPickerVariant::Blocks => PlaylistVariant::Blocks }))
-                .on_select(move |i: &u32| { chosen.set(*i); cx.emit(MusicLibraryPickerEvent::Select(*i)) })
-        )
-        .child(
-            button().label(copy::MU_USE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(MusicLibraryPickerEvent::Use(chosen.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let chosen = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    chip_select().label(copy::MU_MOODS()).items(props.moods).variant(ChipSelectVariant::Accent).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(MusicLibraryPickerEvent::Mood(v.clone())))
+                )
+                .child(
+                    playlist().label(copy::MU_LIST()).tracks(props.tracks).durations(props.lengths).value(Prop::bind(move || chosen.get())).count(copy::MU_COUNT()).current_label(copy::MU_CURRENT())
+                        .variant(Prop::bind(move || match props.variant.get() { MusicLibraryPickerVariant::Ruled => PlaylistVariant::Ruled, MusicLibraryPickerVariant::Blocks => PlaylistVariant::Blocks }))
+                        .on_select(move |i: &u32| { chosen.set(*i); cx.emit(MusicLibraryPickerEvent::Select(*i)) })
+                )
+                .child(
+                    button().label(copy::MU_USE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(MusicLibraryPickerEvent::Use(chosen.get())))
+                )
+        })
+    })
 }

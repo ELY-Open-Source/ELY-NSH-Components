@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CompassControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CompassControlProps {
     /// The heading in degrees, 0 to 360.
     #[prop(default)]
@@ -42,20 +42,25 @@ pub enum CompassControlEvent {
 /// which way the map faces: the heading lit on a ring of lamps, north up or heading up, and a key to turn north up again.
 #[component]
 pub fn CompassControl(props: CompassControlProps, cx: Scope<CompassControlEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            led_ring().label(copy::CC_LABEL).modes(split(copy::CC_RING)).value(Prop::bind(move || props.heading.get().rem_euclid(360.0) / 360.0)).mode(0u32).readout(copy::CC_READ)
-                .variant(Prop::bind(move || match props.variant.get() { CompassControlVariant::Signal => LedRingVariant::Signal, CompassControlVariant::Ink => LedRingVariant::Ink }))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    segmented_control().label(copy::CC_ORIENT).items(split(copy::CC_MODES)).value(props.mode).variant(SegmentedControlVariant::Outline).size(Size::Small)
-                        .on_change(move |i: &u32| cx.emit(CompassControlEvent::Mode(*i)))
+                    led_ring().label(copy::CC_LABEL()).modes(split(copy::CC_RING())).value(Prop::bind(move || props.heading.get().rem_euclid(360.0) / 360.0)).mode(0u32).readout(copy::CC_READ())
+                        .variant(Prop::bind(move || match props.variant.get() { CompassControlVariant::Signal => LedRingVariant::Signal, CompassControlVariant::Ink => LedRingVariant::Ink }))
                 )
                 .child(
-                    button().label(copy::CC_NORTH).variant(ButtonVariant::Quiet).on_press(move || cx.emit(CompassControlEvent::North))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            segmented_control().label(copy::CC_ORIENT()).items(split(copy::CC_MODES())).value(props.mode).variant(SegmentedControlVariant::Outline).size(Size::Small)
+                                .on_change(move |i: &u32| cx.emit(CompassControlEvent::Mode(*i)))
+                        )
+                        .child(
+                            button().label(copy::CC_NORTH()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(CompassControlEvent::North))
+                        )
                 )
-        )
+        })
+    })
 }

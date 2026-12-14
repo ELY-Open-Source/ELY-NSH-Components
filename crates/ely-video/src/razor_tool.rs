@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RazorTool`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RazorToolProps {
     /// The clip's peaks, 0 to 1.
     #[prop(default)]
@@ -49,24 +49,29 @@ pub enum RazorToolEvent {
 /// the razor: a key to arm it with its shortcut, the count of cuts, and the clip's wave with the cut marks to move.
 #[component]
 pub fn RazorTool(props: RazorToolProps, cx: Scope<RazorToolEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let count = move || SharedString::from(copy::RZ_COUNT.replace("{n}", &props.cuts.with(|c| c.len()).to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let count = move || SharedString::from(copy::RZ_COUNT().replace("{n}", &props.cuts.with(|c| c.len()).to_string()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    toggle_button().label(copy::RZ_TOOL).pressed(props.pressed).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(RazorToolEvent::Arm(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            toggle_button().label(copy::RZ_TOOL()).pressed(props.pressed).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(RazorToolEvent::Arm(*v)))
+                        )
+                        .child(
+                            kbd().keys(split(copy::RZ_SHORTCUT())).action(copy::RZ_ACTION()).size(Size::Small)
+                        )
+                        .child(
+                            text().variant(TextVariant::Muted).text(Prop::bind(count))
+                        )
                 )
                 .child(
-                    kbd().keys(split(copy::RZ_SHORTCUT)).action(copy::RZ_ACTION).size(Size::Small)
+                    sample_slicer().label(copy::RZ_LANE()).peaks(props.peaks).values(props.cuts).duration(props.duration).modes(split(copy::RZ_SNAPS())).labels(split(copy::RZ_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { RazorToolVariant::Paper => SampleSlicerVariant::Paper, RazorToolVariant::Ink => SampleSlicerVariant::Ink }))
+                        .on_move(move |e: &SampleSlicerEvent| if let SampleSlicerEvent::Move(i, s) = e { cx.emit(RazorToolEvent::Move(*i, *s)) })
                 )
-                .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(count))
-                )
-        )
-        .child(
-            sample_slicer().label(copy::RZ_LANE).peaks(props.peaks).values(props.cuts).duration(props.duration).modes(split(copy::RZ_SNAPS)).labels(split(copy::RZ_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { RazorToolVariant::Paper => SampleSlicerVariant::Paper, RazorToolVariant::Ink => SampleSlicerVariant::Ink }))
-                .on_move(move |e: &SampleSlicerEvent| if let SampleSlicerEvent::Move(i, s) = e { cx.emit(RazorToolEvent::Move(*i, *s)) })
-        )
+        })
+    })
 }

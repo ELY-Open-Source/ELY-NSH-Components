@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PromptInjectionAlert`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PromptInjectionAlertProps {
     /// The text it came in.
     #[prop(default)]
@@ -44,25 +44,30 @@ pub enum PromptInjectionAlertEvent {
 /// a prompt injection caught: the alert, the text it came in with the injected words marked, where it came from and what was done, and keys to allow once or block the source.
 #[component]
 pub fn PromptInjectionAlert(props: PromptInjectionAlertProps, cx: Scope<PromptInjectionAlertEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            alert().title(copy::IA_TITLE).body(copy::IA_BODY).variant(AlertVariant::Danger)
-        )
-        .child(
-            highlight().text(props.text).query(props.phrase)
-                .variant(Prop::bind(move || match props.variant.get() { PromptInjectionAlertVariant::Fill => HighlightVariant::Fill, PromptInjectionAlertVariant::Underline => HighlightVariant::Underline }))
-        )
-        .child(
-            description_list().title(copy::IA_FACTS).terms(split(copy::IA_TERMS)).details(props.facts).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::IA_ALLOW).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PromptInjectionAlertEvent::Allow))
+                    alert().title(copy::IA_TITLE()).body(copy::IA_BODY()).variant(AlertVariant::Danger)
                 )
                 .child(
-                    button().label(copy::IA_BLOCK).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(PromptInjectionAlertEvent::Block))
+                    highlight().text(props.text).query(props.phrase)
+                        .variant(Prop::bind(move || match props.variant.get() { PromptInjectionAlertVariant::Fill => HighlightVariant::Fill, PromptInjectionAlertVariant::Underline => HighlightVariant::Underline }))
                 )
-        )
+                .child(
+                    description_list().title(copy::IA_FACTS()).terms(split(copy::IA_TERMS())).details(props.facts).variant(DescriptionListVariant::Rows)
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::IA_ALLOW()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PromptInjectionAlertEvent::Allow))
+                        )
+                        .child(
+                            button().label(copy::IA_BLOCK()).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(PromptInjectionAlertEvent::Block))
+                        )
+                )
+        })
+    })
 }

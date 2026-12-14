@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RepoHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RepoHeaderProps {
     /// The repository, as owner/name.
     #[prop(default)]
@@ -54,25 +54,30 @@ pub enum RepoHeaderEvent {
 /// the head of a repository page: its name, whether it is public, the description, the counts of stars, forks, issues and pull requests, and keys to star, fork and copy the clone URL.
 #[component]
 pub fn RepoHeader(props: RepoHeaderProps, cx: Scope<RepoHeaderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.name).meta(Prop::bind(move || SharedString::from(copy::RH_VISIBILITY.split(" | ").nth(props.visibility.get().min(1) as usize).unwrap_or_default())))
-        .variant(Prop::bind(move || match props.variant.get() { RepoHeaderVariant::Ruled => PanelVariant::Ruled, RepoHeaderVariant::Ink => PanelVariant::Ink }))
-        .child(
-            text().text(props.description)
-        )
-        .child(
-            kpi_strip().label(copy::RH_STATS_LABEL).items(split(copy::RH_STATS)).values(Prop::bind(move || props.counts.with(|c| c.iter().map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>())))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.name).meta(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::RH_VISIBILITY()).into_iter().nth(props.visibility.get().min(1) as usize).unwrap_or_default())))
+                .variant(Prop::bind(move || match props.variant.get() { RepoHeaderVariant::Ruled => PanelVariant::Ruled, RepoHeaderVariant::Ink => PanelVariant::Ink }))
                 .child(
-                    toggle_button().label(copy::RH_STAR).pressed(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(RepoHeaderEvent::Star(*v)))
+                    text().text(props.description)
                 )
                 .child(
-                    button().label(copy::RH_FORK).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(RepoHeaderEvent::Fork))
+                    kpi_strip().label(copy::RH_STATS_LABEL()).items(split(copy::RH_STATS())).values(Prop::bind(move || props.counts.with(|c| c.iter().map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>())))
                 )
                 .child(
-                    copy_button().value(props.clone).label(copy::RH_CLONE).variant(CopyButtonVariant::Outline).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            toggle_button().label(copy::RH_STAR()).pressed(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(RepoHeaderEvent::Star(*v)))
+                        )
+                        .child(
+                            button().label(copy::RH_FORK()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(RepoHeaderEvent::Fork))
+                        )
+                        .child(
+                            copy_button().value(props.clone).label(copy::RH_CLONE()).variant(CopyButtonVariant::Outline).size(Size::Small)
+                        )
                 )
-        )
+        })
+    })
 }

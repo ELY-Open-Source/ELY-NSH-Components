@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WallpaperPicker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WallpaperPickerProps {
     /// The wallpapers.
     #[prop(default)]
@@ -49,24 +49,29 @@ pub enum WallpaperPickerEvent {
 /// the screen's wallpaper: a plate for each, the one in use framed, and which screens it goes on.
 #[component]
 pub fn WallpaperPicker(props: WallpaperPickerProps, cx: Scope<WallpaperPickerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let plates = dynamic(move || {
-      let look = match props.variant.get() { WallpaperPickerVariant::Frame => ThumbnailVariant::Frame, WallpaperPickerVariant::Film => ThumbnailVariant::Film };
-      let names = props.names.get();
-      let current = props.current.get();
-      stack().variant(StackVariant::Grid).columns(3).children(props.images.get().into_iter().enumerate().map(move |(i, src)| {
-        let name = names.get(i).cloned().unwrap_or_default();
-        thumbnail().src(src).label(name.clone()).selected(i as u32 == current).announce(SharedString::from(copy::WA_PICK.replace("{name}", &name))).variant(look).on_press(move || cx.emit(WallpaperPickerEvent::Pick(i as u32))).into_element()
-      }).collect::<Vec<_>>())
-    });
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::WA_LABEL).variant(HeadingVariant::Section)
-        )
-        .child(
-            plates
-        )
-        .child(
-            segmented_control().label(copy::WA_TARGET).items(split(copy::WA_TARGETS)).value(props.target).size(Size::Small).on_change(move |i: &u32| cx.emit(WallpaperPickerEvent::Target(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let plates = dynamic(move || {
+              let look = match props.variant.get() { WallpaperPickerVariant::Frame => ThumbnailVariant::Frame, WallpaperPickerVariant::Film => ThumbnailVariant::Film };
+              let names = props.names.get();
+              let current = props.current.get();
+              stack().variant(StackVariant::Grid).columns(3).children(props.images.get().into_iter().enumerate().map(move |(i, src)| {
+                let name = names.get(i).cloned().unwrap_or_default();
+                thumbnail().src(src).label(name.clone()).selected(i as u32 == current).announce(SharedString::from(copy::WA_PICK().replace("{name}", &name))).variant(look).on_press(move || cx.emit(WallpaperPickerEvent::Pick(i as u32))).into_element()
+              }).collect::<Vec<_>>())
+            });
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::WA_LABEL()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    plates
+                )
+                .child(
+                    segmented_control().label(copy::WA_TARGET()).items(split(copy::WA_TARGETS())).value(props.target).size(Size::Small).on_change(move |i: &u32| cx.emit(WallpaperPickerEvent::Target(*i)))
+                )
+        })
+    })
 }

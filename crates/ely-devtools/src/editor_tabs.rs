@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EditorTabs`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EditorTabsProps {
     /// The open files.
     #[prop(default)]
@@ -48,16 +48,21 @@ pub enum EditorTabsEvent {
 /// the files open in an editor: a tab per file with a dot on unsaved ones, the shown file's text, and a line counting unsaved files.
 #[component]
 pub fn EditorTabs(props: EditorTabsProps, cx: Scope<EditorTabsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            tabbed_document().label(copy::ET_LABEL).names(props.names).bodies(props.bodies).edited(props.edited).labels(split(copy::ET_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { EditorTabsVariant::Folder => TabbedDocumentVariant::Folder, EditorTabsVariant::Strip => TabbedDocumentVariant::Strip }))
-                .on_select(move |i: &u32| cx.emit(EditorTabsEvent::Select(*i)))
-                .on_close(move |i: &u32| cx.emit(EditorTabsEvent::Close(*i)))
-                .on_new(move || cx.emit(EditorTabsEvent::New))
-        )
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::ET_UNSAVED.replace("{n}", &props.edited.with(|e| e.len()).to_string()))))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    tabbed_document().label(copy::ET_LABEL()).names(props.names).bodies(props.bodies).edited(props.edited).labels(split(copy::ET_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { EditorTabsVariant::Folder => TabbedDocumentVariant::Folder, EditorTabsVariant::Strip => TabbedDocumentVariant::Strip }))
+                        .on_select(move |i: &u32| cx.emit(EditorTabsEvent::Select(*i)))
+                        .on_close(move |i: &u32| cx.emit(EditorTabsEvent::Close(*i)))
+                        .on_new(move || cx.emit(EditorTabsEvent::New))
+                )
+                .child(
+                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::ET_UNSAVED().replace("{n}", &props.edited.with(|e| e.len()).to_string()))))
+                )
+        })
+    })
 }

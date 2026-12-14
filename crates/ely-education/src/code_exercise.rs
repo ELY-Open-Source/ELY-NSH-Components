@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CodeExercise`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CodeExerciseProps {
     /// What to write.
     #[prop(default)]
@@ -49,28 +49,33 @@ pub enum CodeExerciseEvent {
 /// a coding task: the brief, the learner's code in an editor, a key that runs the checks, their output in a console, and a lamp that lights once every check passes.
 #[component]
 pub fn CodeExercise(props: CodeExerciseProps, cx: Scope<CodeExerciseEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let code = signal(String::new());
-    effect(move || code.set(props.value.get().to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            callout().title(copy::CE_TASK).body(props.brief).variant(CalloutVariant::Note)
-        )
-        .child(
-            code_editor().label(copy::CE_EDITOR).value(props.value).filename(props.filename).labels(split(copy::CE_EDITOR_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { CodeExerciseVariant::Panel => CodeEditorVariant::Panel, CodeExerciseVariant::Bare => CodeEditorVariant::Bare }))
-                .on_change(move |v: &String| code.set(v.clone()))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let code = signal(String::new());
+            effect(move || code.set(props.value.get().to_string()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::CE_RUN).variant(ButtonVariant::Primary).on_press(move || cx.emit(CodeExerciseEvent::Run(code.get())))
+                    callout().title(copy::CE_TASK()).body(props.brief).variant(CalloutVariant::Note)
                 )
                 .child(
-                    led_indicator().label(copy::CE_PASSED).lit(props.done).on(copy::CE_ON).off(copy::CE_OFF).variant(LedIndicatorVariant::Signal)
+                    code_editor().label(copy::CE_EDITOR()).value(props.value).filename(props.filename).labels(split(copy::CE_EDITOR_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { CodeExerciseVariant::Panel => CodeEditorVariant::Panel, CodeExerciseVariant::Bare => CodeEditorVariant::Bare }))
+                        .on_change(move |v: &String| code.set(v.clone()))
                 )
-        )
-        .child(
-            terminal_view().label(copy::CE_OUTPUT).prompt(copy::CE_PROMPT).lines(props.output).labels(split(copy::CE_CONSOLE)).size(Size::Small).variant(TerminalViewVariant::Bare)
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::CE_RUN()).variant(ButtonVariant::Primary).on_press(move || cx.emit(CodeExerciseEvent::Run(code.get())))
+                        )
+                        .child(
+                            led_indicator().label(copy::CE_PASSED()).lit(props.done).on(copy::CE_ON()).off(copy::CE_OFF()).variant(LedIndicatorVariant::Signal)
+                        )
+                )
+                .child(
+                    terminal_view().label(copy::CE_OUTPUT()).prompt(copy::CE_PROMPT()).lines(props.output).labels(split(copy::CE_CONSOLE())).size(Size::Small).variant(TerminalViewVariant::Bare)
+                )
+        })
+    })
 }

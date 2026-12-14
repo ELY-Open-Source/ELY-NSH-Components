@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VideoTrack`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VideoTrackProps {
     /// The track name.
     #[prop(default)]
@@ -55,23 +55,28 @@ pub enum VideoTrackEvent {
 /// one picture track: its name with lock and hide chips, and its clips as bars along the seconds with the playhead rule.
 #[component]
 pub fn VideoTrack(props: VideoTrackProps, cx: Scope<VideoTrackEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Boxed).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Boxed).size(Size::Small)
+                        )
+                        .child(
+                            toggle_chip().label(copy::VK_LOCK()).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(VideoTrackEvent::Lock(*v)))
+                        )
+                        .child(
+                            toggle_chip().label(copy::VK_HIDE()).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(VideoTrackEvent::Hide(*v)))
+                        )
                 )
                 .child(
-                    toggle_chip().label(copy::VK_LOCK).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(VideoTrackEvent::Lock(*v)))
+                    gantt_chart().label(props.name).tasks(props.clips).starts(props.starts).durations(props.lengths).today(props.at).marks(split(copy::VK_MARKS())).bar(copy::VK_BAR())
+                        .variant(Prop::bind(move || match props.variant.get() { VideoTrackVariant::Bars => GanttChartVariant::Bars, VideoTrackVariant::Ruled => GanttChartVariant::Ruled }))
+                        .on_select(move |i: &u32| cx.emit(VideoTrackEvent::Select(*i)))
                 )
-                .child(
-                    toggle_chip().label(copy::VK_HIDE).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(VideoTrackEvent::Hide(*v)))
-                )
-        )
-        .child(
-            gantt_chart().label(props.name).tasks(props.clips).starts(props.starts).durations(props.lengths).today(props.at).marks(split(copy::VK_MARKS)).bar(copy::VK_BAR)
-                .variant(Prop::bind(move || match props.variant.get() { VideoTrackVariant::Bars => GanttChartVariant::Bars, VideoTrackVariant::Ruled => GanttChartVariant::Ruled }))
-                .on_select(move |i: &u32| cx.emit(VideoTrackEvent::Select(*i)))
-        )
+        })
+    })
 }

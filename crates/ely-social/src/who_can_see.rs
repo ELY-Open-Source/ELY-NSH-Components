@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WhoCanSee`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WhoCanSeeProps {
     /// 0 public, 1 friends, 2 close friends, 3 only you, 4 chosen people.
     #[prop(default)]
@@ -46,18 +46,23 @@ pub enum WhoCanSeeEvent {
 /// who may see something: public, friends, close friends, only you or chosen people, and the chosen people as tags when it is them.
 #[component]
 pub fn WhoCanSee(props: WhoCanSeeProps, cx: Scope<WhoCanSeeEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(props.value.get_untracked());
-    effect(move || at.set(props.value.get()));
-    let chosen = dynamic(move || if at.get() == 4 { tag_input().label(copy::WC_PEOPLE).tags(props.people.get()).add(copy::WC_ADD).placeholder(copy::WC_FIND).remove(copy::WC_REMOVE).variant(TagInputVariant::Outline)
-      .on_add(move |v: &String| cx.emit(WhoCanSeeEvent::Add(v.clone()))).on_remove(move |i: &u32| cx.emit(WhoCanSeeEvent::Remove(*i))).into_element() } else { caption().text(copy::WC_NOTE).variant(CaptionVariant::Note).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::WC_LABEL).items(split(copy::WC_AUDIENCES)).hints(split(copy::WC_HINTS)).value(at)
-                .variant(Prop::bind(move || match props.variant.get() { WhoCanSeeVariant::List => RadioGroupVariant::List, WhoCanSeeVariant::Card => RadioGroupVariant::Card }))
-                .on_change(move |i: &u32| { at.set(*i); cx.emit(WhoCanSeeEvent::Change(*i)) })
-        )
-        .child(
-            chosen
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(props.value.get_untracked());
+            effect(move || at.set(props.value.get()));
+            let chosen = dynamic(move || if at.get() == 4 { tag_input().label(copy::WC_PEOPLE()).tags(props.people.get()).add(copy::WC_ADD()).placeholder(copy::WC_FIND()).remove(copy::WC_REMOVE()).variant(TagInputVariant::Outline)
+              .on_add(move |v: &String| cx.emit(WhoCanSeeEvent::Add(v.clone()))).on_remove(move |i: &u32| cx.emit(WhoCanSeeEvent::Remove(*i))).into_element() } else { caption().text(copy::WC_NOTE()).variant(CaptionVariant::Note).into_element() });
+            stack().variant(StackVariant::Column)
+                .child(
+                    radio_group().label(copy::WC_LABEL()).items(split(copy::WC_AUDIENCES())).hints(split(copy::WC_HINTS())).value(at)
+                        .variant(Prop::bind(move || match props.variant.get() { WhoCanSeeVariant::List => RadioGroupVariant::List, WhoCanSeeVariant::Card => RadioGroupVariant::Card }))
+                        .on_change(move |i: &u32| { at.set(*i); cx.emit(WhoCanSeeEvent::Change(*i)) })
+                )
+                .child(
+                    chosen
+                )
+        })
+    })
 }

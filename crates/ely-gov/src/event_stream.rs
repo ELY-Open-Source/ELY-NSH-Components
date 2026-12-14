@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EventStream`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EventStreamProps {
     /// Who reported each event.
     #[prop(default)]
@@ -51,15 +51,20 @@ pub enum EventStreamEvent {
 /// the live stream of city events: a lamp while the feed is live, and each event with its source, kind and time, filtered by kind.
 #[component]
 pub fn EventStream(props: EventStreamProps, cx: Scope<EventStreamEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            led_indicator().label(copy::ES_FEED).lit(props.live).on(copy::ES_LIVE).off(copy::ES_HELD).variant(LedIndicatorVariant::Accent).size(Size::Small)
-        )
-        .child(
-            activity_log().label(copy::ES_LOG).actors(props.sources).actions(props.events).kinds(props.kinds).times(props.times).labels(split(copy::ES_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { EventStreamVariant::Ledger => ActivityLogVariant::Ledger, EventStreamVariant::Lines => ActivityLogVariant::Lines }))
-                .on_filter(move |i: &u32| cx.emit(EventStreamEvent::Filter(*i)))
-                .on_earlier(move || cx.emit(EventStreamEvent::Earlier))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_indicator().label(copy::ES_FEED()).lit(props.live).on(copy::ES_LIVE()).off(copy::ES_HELD()).variant(LedIndicatorVariant::Accent).size(Size::Small)
+                )
+                .child(
+                    activity_log().label(copy::ES_LOG()).actors(props.sources).actions(props.events).kinds(props.kinds).times(props.times).labels(split(copy::ES_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { EventStreamVariant::Ledger => ActivityLogVariant::Ledger, EventStreamVariant::Lines => ActivityLogVariant::Lines }))
+                        .on_filter(move |i: &u32| cx.emit(EventStreamEvent::Filter(*i)))
+                        .on_earlier(move || cx.emit(EventStreamEvent::Earlier))
+                )
+        })
+    })
 }

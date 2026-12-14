@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BulkShipmentUpload`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BulkShipmentUploadProps {
     /// The sheets uploading.
     #[prop(default)]
@@ -54,29 +54,34 @@ pub enum BulkShipmentUploadEvent {
 /// many shipments from one sheet: dropped, uploading, its problems listed with a jump to each row, its first rows previewed, then created in one go.
 #[component]
 pub fn BulkShipmentUpload(props: BulkShipmentUploadProps, cx: Scope<BulkShipmentUploadEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let problems = dynamic(move || if props.errors.with(|e| e.is_empty()) { stack().into_element() } else {
-        validation_summary().heading(copy::BU_PROBLEMS).items(props.errors.get()).label(copy::BU_PROBLEMS_LABEL).jump(copy::BU_JUMP).variant(ValidationSummaryVariant::Box)
-            .on_jump(move |i: &u32| cx.emit(BulkShipmentUploadEvent::Jump(*i))).into_element()
-    });
-    stack().variant(StackVariant::Column)
-        .child(
-            dropzone().label(copy::BU_DROP).labels(split(copy::BU_DROP_WORDS)).accept(split(copy::BU_ACCEPT))
-                .variant(Prop::bind(move || match props.variant.get() { BulkShipmentUploadVariant::Plate => DropzoneVariant::Plate, BulkShipmentUploadVariant::Strip => DropzoneVariant::Strip }))
-                .on_drop(move |v: &Vec<SharedString>| cx.emit(BulkShipmentUploadEvent::Drop(v.iter().map(|s| s.to_string()).collect())))
-        )
-        .child(
-            upload_progress().label(copy::BU_UPLOADS).files(props.files).progress(props.progress).states(props.states).labels(split(copy::BU_WORDS)).variant(UploadProgressVariant::Summary)
-        )
-        .child(
-            problems
-        )
-        .child(
-            data_table().label(copy::BU_PREVIEW).columns(split(copy::BU_COLUMNS)).rows(props.rows).empty(copy::BU_EMPTY).variant(DataTableVariant::Striped).size(Size::Small)
-        )
-        .child(
-            button().label(Prop::bind(move || SharedString::from(copy::BU_CREATE.replace("{n}", &props.rows.with(|r| r.len()).to_string()))))
-                .variant(ButtonVariant::Primary).disabled(Prop::bind(move || !props.errors.with(|e| e.is_empty()) || props.rows.with(|r| r.is_empty())))
-                .on_press(move || cx.emit(BulkShipmentUploadEvent::Create))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let problems = dynamic(move || if props.errors.with(|e| e.is_empty()) { stack().into_element() } else {
+                validation_summary().heading(copy::BU_PROBLEMS()).items(props.errors.get()).label(copy::BU_PROBLEMS_LABEL()).jump(copy::BU_JUMP()).variant(ValidationSummaryVariant::Box)
+                    .on_jump(move |i: &u32| cx.emit(BulkShipmentUploadEvent::Jump(*i))).into_element()
+            });
+            stack().variant(StackVariant::Column)
+                .child(
+                    dropzone().label(copy::BU_DROP()).labels(split(copy::BU_DROP_WORDS())).accept(split(copy::BU_ACCEPT()))
+                        .variant(Prop::bind(move || match props.variant.get() { BulkShipmentUploadVariant::Plate => DropzoneVariant::Plate, BulkShipmentUploadVariant::Strip => DropzoneVariant::Strip }))
+                        .on_drop(move |v: &Vec<SharedString>| cx.emit(BulkShipmentUploadEvent::Drop(v.iter().map(|s| s.to_string()).collect())))
+                )
+                .child(
+                    upload_progress().label(copy::BU_UPLOADS()).files(props.files).progress(props.progress).states(props.states).labels(split(copy::BU_WORDS())).variant(UploadProgressVariant::Summary)
+                )
+                .child(
+                    problems
+                )
+                .child(
+                    data_table().label(copy::BU_PREVIEW()).columns(split(copy::BU_COLUMNS())).rows(props.rows).empty(copy::BU_EMPTY()).variant(DataTableVariant::Striped).size(Size::Small)
+                )
+                .child(
+                    button().label(Prop::bind(move || SharedString::from(copy::BU_CREATE().replace("{n}", &props.rows.with(|r| r.len()).to_string()))))
+                        .variant(ButtonVariant::Primary).disabled(Prop::bind(move || !props.errors.with(|e| e.is_empty()) || props.rows.with(|r| r.is_empty())))
+                        .on_press(move || cx.emit(BulkShipmentUploadEvent::Create))
+                )
+        })
+    })
 }

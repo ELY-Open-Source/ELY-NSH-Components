@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GroupRide`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GroupRideProps {
     /// The riders.
     #[prop(default)]
@@ -40,16 +40,21 @@ pub enum GroupRideEvent {
 /// riding with friends on one account: who is riding and their state, keys to add a rider or unlock all, and the limit on riders.
 #[component]
 pub fn GroupRide(props: GroupRideProps, cx: Scope<GroupRideEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            presence_avatars().label(copy::GR_RIDERS).names(props.riders).statuses(props.statuses).labels(split(copy::GR_WORDS)).max(5u32)
-                .variant(Prop::bind(move || match props.variant.get() { GroupRideVariant::Stack => PresenceAvatarsVariant::Stack, GroupRideVariant::Roster => PresenceAvatarsVariant::Roster }))
-        )
-        .child(
-            button_group().label(copy::GR_ACTIONS).items(split(copy::GR_KEYS)).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(GroupRideEvent::Action(*i)))
-        )
-        .child(
-            text().text(copy::GR_LIMIT).variant(TextVariant::Muted)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    presence_avatars().label(copy::GR_RIDERS()).names(props.riders).statuses(props.statuses).labels(split(copy::GR_WORDS())).max(5u32)
+                        .variant(Prop::bind(move || match props.variant.get() { GroupRideVariant::Stack => PresenceAvatarsVariant::Stack, GroupRideVariant::Roster => PresenceAvatarsVariant::Roster }))
+                )
+                .child(
+                    button_group().label(copy::GR_ACTIONS()).items(split(copy::GR_KEYS())).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(GroupRideEvent::Action(*i)))
+                )
+                .child(
+                    text().text(copy::GR_LIMIT()).variant(TextVariant::Muted)
+                )
+        })
+    })
 }

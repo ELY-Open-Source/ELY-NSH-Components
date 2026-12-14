@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SuggestedUsers`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SuggestedUsersProps {
     /// The people suggested.
     #[prop(default)]
@@ -45,25 +45,30 @@ pub enum SuggestedUsersEvent {
 /// people you may know, in a row of plates: each avatar, name and why they are suggested, a follow key and a key that drops them.
 #[component]
 pub fn SuggestedUsers(props: SuggestedUsersProps, cx: Scope<SuggestedUsersEvent>) -> impl IntoElement {
-    let gone = signal(Vec::<u32>::new());
-    let plates = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().filter(move |(i, _)| !gone.with(|g| g.contains(&(*i as u32)))).map(move |(i, n)| { let i = i as u32;
-      stack().variant(StackVariant::Column)
-        .child(icon_button().glyph(IconGlyph::Close).label(SharedString::from(copy::SU_DROP.replace("{name}", &n))).variant(IconButtonVariant::Close).size(Size::Small).on_press(move || { gone.update(|g| g.push(i)); cx.emit(SuggestedUsersEvent::Dismiss(i)) }))
-        .child(avatar().name(n.clone()).size(Size::Large).variant(match props.variant.get() { SuggestedUsersVariant::Square => AvatarVariant::Square, SuggestedUsersVariant::Ink => AvatarVariant::Ink }))
-        .child(heading().text(n).variant(HeadingVariant::Section))
-        .child(caption().text(props.reasons.with(|r| r.get(i as usize).cloned().unwrap_or_default())).variant(CaptionVariant::Note))
-        .child(button().label(copy::SU_FOLLOW).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SuggestedUsersEvent::Follow(i)))) })).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let gone = signal(Vec::<u32>::new());
+            let plates = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().filter(move |(i, _)| !gone.with(|g| g.contains(&(*i as u32)))).map(move |(i, n)| { let i = i as u32;
+              stack().variant(StackVariant::Column)
+                .child(icon_button().glyph(IconGlyph::Close).label(SharedString::from(copy::SU_DROP().replace("{name}", &n))).variant(IconButtonVariant::Close).size(Size::Small).on_press(move || { gone.update(|g| g.push(i)); cx.emit(SuggestedUsersEvent::Dismiss(i)) }))
+                .child(avatar().name(n.clone()).size(Size::Large).variant(match props.variant.get() { SuggestedUsersVariant::Square => AvatarVariant::Square, SuggestedUsersVariant::Ink => AvatarVariant::Ink }))
+                .child(heading().text(n).variant(HeadingVariant::Section))
+                .child(caption().text(props.reasons.with(|r| r.get(i as usize).cloned().unwrap_or_default())).variant(CaptionVariant::Note))
+                .child(button().label(copy::SU_FOLLOW()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SuggestedUsersEvent::Follow(i)))) })).into_element());
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::SU_TITLE).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::SU_TITLE()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            button().label(copy::SU_ALL()).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(SuggestedUsersEvent::All))
+                        )
                 )
                 .child(
-                    button().label(copy::SU_ALL).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(SuggestedUsersEvent::All))
+                    plates
                 )
-        )
-        .child(
-            plates
-        )
+        })
+    })
 }

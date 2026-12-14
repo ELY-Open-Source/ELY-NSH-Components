@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SessionExpired`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SessionExpiredProps {
     /// Shown while true.
     #[prop(default)]
@@ -48,24 +48,29 @@ pub enum SessionExpiredEvent {
 /// a session that timed out: a dialog over the work saying so, the password to carry on as the same person, and a key to sign out instead.
 #[component]
 pub fn SessionExpired(props: SessionExpiredProps, cx: Scope<SessionExpiredEvent>) -> impl IntoElement {
-    let pass = signal(String::new());
-    dialog().open(props.open).title(copy::SE_TITLE)
-        .variant(Prop::bind(move || match props.variant.get() { SessionExpiredVariant::Outline => DialogVariant::Outline, SessionExpiredVariant::Destructive => DialogVariant::Destructive }))
-        .on_close(move || cx.emit(SessionExpiredEvent::SignOut))
-        .child(
-            text().text(Prop::bind(move || SharedString::from(copy::SE_BODY.replace("{email}", &props.email.get()))))
-        )
-        .child(
-            password_field().label(copy::SE_PASSWORD).reveal(copy::SE_REVEAL).variant(PasswordFieldVariant::Current).hint(props.error).invalid(Prop::bind(move || !props.error.get().is_empty()))
-                .on_change(move |v: &String| pass.set(v.clone())).on_submit(move |v: &String| cx.emit(SessionExpiredEvent::Resume(v.clone())))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pass = signal(String::new());
+            dialog().open(props.open).title(copy::SE_TITLE())
+                .variant(Prop::bind(move || match props.variant.get() { SessionExpiredVariant::Outline => DialogVariant::Outline, SessionExpiredVariant::Destructive => DialogVariant::Destructive }))
+                .on_close(move || cx.emit(SessionExpiredEvent::SignOut))
                 .child(
-                    loading_button().label(copy::SE_RESUME).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(SessionExpiredEvent::Resume(pass.get())))
+                    text().text(Prop::bind(move || SharedString::from(copy::SE_BODY().replace("{email}", &props.email.get()))))
                 )
                 .child(
-                    button().label(copy::SE_SIGN_OUT).variant(ButtonVariant::Quiet).on_press(move || cx.emit(SessionExpiredEvent::SignOut))
+                    password_field().label(copy::SE_PASSWORD()).reveal(copy::SE_REVEAL()).variant(PasswordFieldVariant::Current).hint(props.error).invalid(Prop::bind(move || !props.error.get().is_empty()))
+                        .on_change(move |v: &String| pass.set(v.clone())).on_submit(move |v: &String| cx.emit(SessionExpiredEvent::Resume(v.clone())))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            loading_button().label(copy::SE_RESUME()).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(SessionExpiredEvent::Resume(pass.get())))
+                        )
+                        .child(
+                            button().label(copy::SE_SIGN_OUT()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(SessionExpiredEvent::SignOut))
+                        )
+                )
+        })
+    })
 }

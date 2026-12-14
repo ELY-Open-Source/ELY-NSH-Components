@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TaskFromComment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TaskFromCommentProps {
     /// Who wrote the comment.
     #[prop(default)]
@@ -51,15 +51,20 @@ pub enum TaskFromCommentEvent {
 /// turning a comment into a task: the comment, who does it, when it is due, and a key to make the task.
 #[component]
 pub fn TaskFromComment(props: TaskFromCommentProps, cx: Scope<TaskFromCommentEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.author).body(props.comment).variant(Prop::bind(move || match props.variant.get() { TaskFromCommentVariant::Outline => CardVariant::Outline, TaskFromCommentVariant::Rail => CardVariant::Rail }))
-        .child(
-            dropdown_menu().label(copy::TF_ASSIGN).trigger(copy::TF_PICK).checked(copy::TF_CHECKED).items(props.people).size(Size::Small).on_change(move |i: &u32| cx.emit(TaskFromCommentEvent::Assign(*i)))
-        )
-        .child(
-            date_picker().label(copy::TF_DUE).value(props.due).keys(split(copy::TF_KEYS)).weekdays(split(copy::TF_WEEKDAYS)).months(split(copy::TF_MONTHS)).variant(DatePickerVariant::Single).size(Size::Small).on_change(move |d: &String| cx.emit(TaskFromCommentEvent::Due(d.clone())))
-        )
-        .child(
-            button().label(copy::TF_CREATE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(TaskFromCommentEvent::Create))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.author).body(props.comment).variant(Prop::bind(move || match props.variant.get() { TaskFromCommentVariant::Outline => CardVariant::Outline, TaskFromCommentVariant::Rail => CardVariant::Rail }))
+                .child(
+                    dropdown_menu().label(copy::TF_ASSIGN()).trigger(copy::TF_PICK()).checked(copy::TF_CHECKED()).items(props.people).size(Size::Small).on_change(move |i: &u32| cx.emit(TaskFromCommentEvent::Assign(*i)))
+                )
+                .child(
+                    date_picker().label(copy::TF_DUE()).value(props.due).keys(split(copy::TF_KEYS())).weekdays(split(copy::TF_WEEKDAYS())).months(split(copy::TF_MONTHS())).variant(DatePickerVariant::Single).size(Size::Small).on_change(move |d: &String| cx.emit(TaskFromCommentEvent::Due(d.clone())))
+                )
+                .child(
+                    button().label(copy::TF_CREATE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(TaskFromCommentEvent::Create))
+                )
+        })
+    })
 }

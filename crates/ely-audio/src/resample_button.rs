@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ResampleButton`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ResampleButtonProps {
     /// The tracks that can be printed.
     #[prop(default)]
@@ -46,21 +46,26 @@ pub enum ResampleButtonEvent {
 /// printing a track's sound to new audio: the source track, the sample rate, a progress bar while it renders, and the key to start.
 #[component]
 pub fn ResampleButton(props: ResampleButtonProps, cx: Scope<ResampleButtonEvent>) -> impl IntoElement {
-    let from = signal(0u32);
-    let rate = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            dropdown_menu().label(copy::RS_SOURCE).trigger(copy::RS_PICK).checked(copy::RS_CHECKED).items(props.sources).value(Prop::bind(move || from.get())).size(Size::Small).on_change(move |i: &u32| from.set(*i))
-        )
-        .child(
-            segmented_control().label(copy::RS_RATE).items(props.rates).value(Prop::bind(move || rate.get())).size(Size::Small).on_change(move |i: &u32| rate.set(*i))
-        )
-        .child(
-            progress_bar().label(copy::RS_PROGRESS).value(props.progress).format(copy::RS_PERCENT).variant(ProgressBarVariant::Scan).size(Size::Small)
-        )
-        .child(
-            loading_button().label(copy::RS_GO).loading(props.loading).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ResampleButtonVariant::Primary => LoadingButtonVariant::Primary, ResampleButtonVariant::Accent => LoadingButtonVariant::Accent }))
-                .on_press(move || cx.emit(ResampleButtonEvent::Resample(from.get(), rate.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let from = signal(0u32);
+            let rate = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    dropdown_menu().label(copy::RS_SOURCE()).trigger(copy::RS_PICK()).checked(copy::RS_CHECKED()).items(props.sources).value(Prop::bind(move || from.get())).size(Size::Small).on_change(move |i: &u32| from.set(*i))
+                )
+                .child(
+                    segmented_control().label(copy::RS_RATE()).items(props.rates).value(Prop::bind(move || rate.get())).size(Size::Small).on_change(move |i: &u32| rate.set(*i))
+                )
+                .child(
+                    progress_bar().label(copy::RS_PROGRESS()).value(props.progress).format(copy::RS_PERCENT()).variant(ProgressBarVariant::Scan).size(Size::Small)
+                )
+                .child(
+                    loading_button().label(copy::RS_GO()).loading(props.loading).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ResampleButtonVariant::Primary => LoadingButtonVariant::Primary, ResampleButtonVariant::Accent => LoadingButtonVariant::Accent }))
+                        .on_press(move || cx.emit(ResampleButtonEvent::Resample(from.get(), rate.get())))
+                )
+        })
+    })
 }

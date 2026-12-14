@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PodcastCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PodcastCardProps {
     /// The show's art.
     #[prop(default)]
@@ -55,31 +55,36 @@ pub enum PodcastCardEvent {
 /// a show on a card: its square art, the host, a description folded to three lines, its category and episode count, and a follow key.
 #[component]
 pub fn PodcastCard(props: PodcastCardProps, cx: Scope<PodcastCardEvent>) -> impl IntoElement {
-    card().title(props.title).meta(props.host).action(copy::PC_OPEN)
-        .variant(Prop::bind(move || match props.variant.get() { PodcastCardVariant::Outline => CardVariant::Outline, PodcastCardVariant::Ink => CardVariant::Ink, PodcastCardVariant::Rail => CardVariant::Rail }))
-        .on_action(move || cx.emit(PodcastCardEvent::Open))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.title).meta(props.host).action(copy::PC_OPEN())
+                .variant(Prop::bind(move || match props.variant.get() { PodcastCardVariant::Outline => CardVariant::Outline, PodcastCardVariant::Ink => CardVariant::Ink, PodcastCardVariant::Rail => CardVariant::Rail }))
+                .on_action(move || cx.emit(PodcastCardEvent::Open))
                 .child(
-                    image().src(props.art).alt(props.title).fallback(copy::PC_MISSING).ratio(1.0).variant(ImageVariant::Plate)
-                )
-                .child(
-                    stack().variant(StackVariant::Column)
+                    stack().variant(StackVariant::Row)
                         .child(
-                            truncate().text(props.about).lines(3u32).more(copy::PC_MORE).less(copy::PC_LESS)
+                            image().src(props.art).alt(props.title).fallback(copy::PC_MISSING()).ratio(1.0).variant(ImageVariant::Plate)
                         )
                         .child(
-                            stack().variant(StackVariant::Row)
+                            stack().variant(StackVariant::Column)
                                 .child(
-                                    tag().label(props.category).variant(TagVariant::Outline).size(Size::Small)
+                                    truncate().text(props.about).lines(3u32).more(copy::PC_MORE()).less(copy::PC_LESS())
                                 )
                                 .child(
-                                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::PC_EPISODES.replace("{n}", &props.episodes.get().to_string()))))
+                                    stack().variant(StackVariant::Row)
+                                        .child(
+                                            tag().label(props.category).variant(TagVariant::Outline).size(Size::Small)
+                                        )
+                                        .child(
+                                            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::PC_EPISODES().replace("{n}", &props.episodes.get().to_string()))))
+                                        )
+                                )
+                                .child(
+                                    button().label(copy::PC_FOLLOW()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(PodcastCardEvent::Follow))
                                 )
                         )
-                        .child(
-                            button().label(copy::PC_FOLLOW).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(PodcastCardEvent::Follow))
-                        )
                 )
-        )
+        })
+    })
 }

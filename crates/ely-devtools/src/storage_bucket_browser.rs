@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StorageBucketBrowser`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StorageBucketBrowserProps {
     /// The buckets.
     #[prop(default)]
@@ -60,28 +60,33 @@ pub enum StorageBucketBrowserEvent {
 /// an object storage bucket: a pick of bucket, how full it is on a lamp bar, an upload key, and the bucket's folders and objects to browse.
 #[component]
 pub fn StorageBucketBrowser(props: StorageBucketBrowserProps, cx: Scope<StorageBucketBrowserEvent>) -> impl IntoElement {
-    let at = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    select().label(copy::SG_BUCKET).placeholder(copy::SG_PICK).clear("").size(Size::Small).variant(SelectVariant::Outline)
-                        .items(Prop::bind(move || props.buckets.with(|b| b.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>())))
-                        .value(Prop::bind(move || Some(SharedString::from(at.get().to_string()))))
-                        .on_change(move |v: &String| { if let Ok(i) = v.parse::<u32>() { at.set(i); cx.emit(StorageBucketBrowserEvent::Bucket(i)) } })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            select().label(copy::SG_BUCKET()).placeholder(copy::SG_PICK()).clear("").size(Size::Small).variant(SelectVariant::Outline)
+                                .items(Prop::bind(move || props.buckets.with(|b| b.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>())))
+                                .value(Prop::bind(move || Some(SharedString::from(at.get().to_string()))))
+                                .on_change(move |v: &String| { if let Ok(i) = v.parse::<u32>() { at.set(i); cx.emit(StorageBucketBrowserEvent::Bucket(i)) } })
+                        )
+                        .child(
+                            led_bar().label(copy::SG_USED()).value(Prop::bind(move || props.used.get() as f32)).readout(copy::SG_READOUT()).segments(12).variant(LedBarVariant::Block).size(Size::Small)
+                        )
+                        .child(
+                            button().label(copy::SG_UPLOAD()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(StorageBucketBrowserEvent::Upload))
+                        )
                 )
                 .child(
-                    led_bar().label(copy::SG_USED).value(Prop::bind(move || props.used.get() as f32)).readout(copy::SG_READOUT).segments(12).variant(LedBarVariant::Block).size(Size::Small)
+                    file_browser().label(copy::SG_LABEL()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_base::copy::parts_n(copy::SG_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { StorageBucketBrowserVariant::List => FileBrowserVariant::List, StorageBucketBrowserVariant::Grid => FileBrowserVariant::Grid }))
+                        .on_enter(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Enter(*i)))
+                        .on_open(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Open(*i)))
+                        .on_navigate(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Navigate(*i)))
                 )
-                .child(
-                    button().label(copy::SG_UPLOAD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(StorageBucketBrowserEvent::Upload))
-                )
-        )
-        .child(
-            file_browser().label(copy::SG_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(copy::SG_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { StorageBucketBrowserVariant::List => FileBrowserVariant::List, StorageBucketBrowserVariant::Grid => FileBrowserVariant::Grid }))
-                .on_enter(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Enter(*i)))
-                .on_open(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Open(*i)))
-                .on_navigate(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Navigate(*i)))
-        )
+        })
+    })
 }

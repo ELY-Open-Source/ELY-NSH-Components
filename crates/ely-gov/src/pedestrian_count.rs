@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PedestrianCount`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PedestrianCountProps {
     /// The counting point.
     #[prop(default)]
@@ -38,16 +38,21 @@ pub enum PedestrianCountVariant {
 /// people crossing at a counting point: today's count, a trace of the last hours, and the peak and average.
 #[component]
 pub fn PedestrianCount(props: PedestrianCountProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.place).meta(copy::PC_META).variant(CardVariant::Outline)
-        .child(
-            counter().label(copy::PC_TODAY).value(props.today).places(6)
-                .variant(Prop::bind(move || match props.variant.get() { PedestrianCountVariant::Cells => CounterVariant::Cells, PedestrianCountVariant::Ink => CounterVariant::Ink }))
-        )
-        .child(
-            sparkline().label(copy::PC_TRACE).values(props.counts).unit(copy::PC_UNIT).variant(SparklineVariant::Bars).size(Size::Large)
-        )
-        .child(
-            description_list().title(copy::PC_FACTS).terms(split(copy::PC_TERMS)).details(props.facts).variant(DescriptionListVariant::Cells)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.place).meta(copy::PC_META()).variant(CardVariant::Outline)
+                .child(
+                    counter().label(copy::PC_TODAY()).value(props.today).places(6)
+                        .variant(Prop::bind(move || match props.variant.get() { PedestrianCountVariant::Cells => CounterVariant::Cells, PedestrianCountVariant::Ink => CounterVariant::Ink }))
+                )
+                .child(
+                    sparkline().label(copy::PC_TRACE()).values(props.counts).unit(copy::PC_UNIT()).variant(SparklineVariant::Bars).size(Size::Large)
+                )
+                .child(
+                    description_list().title(copy::PC_FACTS()).terms(split(copy::PC_TERMS())).details(props.facts).variant(DescriptionListVariant::Cells)
+                )
+        })
+    })
 }

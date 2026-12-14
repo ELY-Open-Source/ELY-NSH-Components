@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StandardsAlignment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StandardsAlignmentProps {
     /// The lessons.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum StandardsAlignmentEvent {
 /// which standards a unit's lessons cover: lessons down, standards across, how strongly each lesson teaches each standard as a heat grid, and the standards no lesson covers yet.
 #[component]
 pub fn StandardsAlignment(props: StandardsAlignmentProps, cx: Scope<StandardsAlignmentEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let gaps = move || props.standards.with(|s| props.coverage.with(|c| s.iter().enumerate().filter(|(j, _)| c.iter().all(|r| r.get(*j).copied().unwrap_or(0.0) == 0.0)).map(|(_, x)| x.clone()).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heatmap().label(copy::SA_LABEL).rows(props.lessons).columns(props.standards).values(props.coverage).legend(split(copy::SA_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { StandardsAlignmentVariant::Cells => HeatmapVariant::Cells, StandardsAlignmentVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(StandardsAlignmentEvent::Select(*i)))
-        )
-        .child(
-            list().label(copy::SA_GAPS).items(Prop::bind(gaps)).empty(copy::SA_NO_GAPS).variant(ListVariant::Index).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let gaps = move || props.standards.with(|s| props.coverage.with(|c| s.iter().enumerate().filter(|(j, _)| c.iter().all(|r| r.get(*j).copied().unwrap_or(0.0) == 0.0)).map(|(_, x)| x.clone()).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heatmap().label(copy::SA_LABEL()).rows(props.lessons).columns(props.standards).values(props.coverage).legend(split(copy::SA_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { StandardsAlignmentVariant::Cells => HeatmapVariant::Cells, StandardsAlignmentVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(StandardsAlignmentEvent::Select(*i)))
+                )
+                .child(
+                    list().label(copy::SA_GAPS()).items(Prop::bind(gaps)).empty(copy::SA_NO_GAPS()).variant(ListVariant::Index).size(Size::Small)
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CaseLifecycle`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CaseLifecycleProps {
     /// The case.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum CaseLifecycleEvent {
 /// a case's closed loop: the six stages from report to closing with when each was reached, and a ring of how far the case has come.
 #[component]
 pub fn CaseLifecycle(props: CaseLifecycleProps, cx: Scope<CaseLifecycleEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.case).meta(copy::CL_META).variant(CardVariant::Outline)
-        .child(
-            progress_ring().label(copy::CL_LOOP).value(Prop::bind(move || props.current.get().min(5) as f64 / 5.0 * 100.0)).format(copy::CL_FORMAT).variant(ProgressRingVariant::Segments).size(Size::Small)
-        )
-        .child(
-            steps_nav().label(copy::CL_STAGES).steps(split(copy::CL_STEPS)).descriptions(props.times).current(props.current).step(copy::CL_STEP).done(copy::CL_DONE)
-                .variant(Prop::bind(move || match props.variant.get() { CaseLifecycleVariant::Column => StepsNavVariant::Column, CaseLifecycleVariant::Row => StepsNavVariant::Row }))
-                .on_change(move |i: &u32| cx.emit(CaseLifecycleEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.case).meta(copy::CL_META()).variant(CardVariant::Outline)
+                .child(
+                    progress_ring().label(copy::CL_LOOP()).value(Prop::bind(move || props.current.get().min(5) as f64 / 5.0 * 100.0)).format(copy::CL_FORMAT()).variant(ProgressRingVariant::Segments).size(Size::Small)
+                )
+                .child(
+                    steps_nav().label(copy::CL_STAGES()).steps(split(copy::CL_STEPS())).descriptions(props.times).current(props.current).step(copy::CL_STEP()).done(copy::CL_DONE())
+                        .variant(Prop::bind(move || match props.variant.get() { CaseLifecycleVariant::Column => StepsNavVariant::Column, CaseLifecycleVariant::Row => StepsNavVariant::Row }))
+                        .on_change(move |i: &u32| cx.emit(CaseLifecycleEvent::Open(*i)))
+                )
+        })
+    })
 }

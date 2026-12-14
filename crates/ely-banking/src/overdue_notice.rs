@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OverdueNotice`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OverdueNoticeProps {
     /// Days past due.
     #[prop(default)]
@@ -47,24 +47,29 @@ pub enum OverdueNoticeEvent {
 /// a payment overdue: the days late in a segment window beside the amount, the late fee in a red alert, paid now or moved to a plan.
 #[component]
 pub fn OverdueNotice(props: OverdueNoticeProps, cx: Scope<OverdueNoticeEvent>) -> impl IntoElement {
-    panel().title(copy::OD_TITLE)
-        .variant(Prop::bind(move || match props.variant.get() { OverdueNoticeVariant::Ink => PanelVariant::Ink, OverdueNoticeVariant::Inset => PanelVariant::Inset }))
-        .child(
-            alert().title(copy::OD_ALERT).variant(AlertVariant::Danger).body(Prop::bind(move || SharedString::from(copy::OD_FEE.replace("{fee}", &props.fee.get()))))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::OD_TITLE())
+                .variant(Prop::bind(move || match props.variant.get() { OverdueNoticeVariant::Ink => PanelVariant::Ink, OverdueNoticeVariant::Inset => PanelVariant::Inset }))
                 .child(
-                    segment_display().label(copy::OD_DAYS).unit(copy::OD_DAYS_UNIT).places(3).value(Prop::bind(move || SharedString::from(props.days.get().to_string()))).variant(SegmentDisplayVariant::Led)
+                    alert().title(copy::OD_ALERT()).variant(AlertVariant::Danger).body(Prop::bind(move || SharedString::from(copy::OD_FEE().replace("{fee}", &props.fee.get()))))
                 )
                 .child(
-                    number_display().value(props.amount).decimals(2).label(copy::OD_AMOUNT).unit(props.currency)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segment_display().label(copy::OD_DAYS()).unit(copy::OD_DAYS_UNIT()).places(3).value(Prop::bind(move || SharedString::from(props.days.get().to_string()))).variant(SegmentDisplayVariant::Led)
+                        )
+                        .child(
+                            number_display().value(props.amount).decimals(2).label(copy::OD_AMOUNT()).unit(props.currency)
+                        )
                 )
-        )
-        .child(
-            button().label(copy::OD_PAY).variant(ButtonVariant::Primary).on_press(move || cx.emit(OverdueNoticeEvent::Pay))
-        )
-        .child(
-            link().text(copy::OD_PLAN).variant(LinkVariant::Inline).on_press(move || cx.emit(OverdueNoticeEvent::Plan))
-        )
+                .child(
+                    button().label(copy::OD_PAY()).variant(ButtonVariant::Primary).on_press(move || cx.emit(OverdueNoticeEvent::Pay))
+                )
+                .child(
+                    link().text(copy::OD_PLAN()).variant(LinkVariant::Inline).on_press(move || cx.emit(OverdueNoticeEvent::Plan))
+                )
+        })
+    })
 }

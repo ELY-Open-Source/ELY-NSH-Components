@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrendingTopics`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrendingTopicsProps {
     /// The topics, top first.
     #[prop(default)]
@@ -45,17 +45,22 @@ pub enum TrendingTopicsEvent {
 /// what is talked about now: a ranked list of topics, each with its category and post count, and a key for more.
 #[component]
 pub fn TrendingTopics(props: TrendingTopicsProps, cx: Scope<TrendingTopicsEvent>) -> impl IntoElement {
-    panel().title(copy::TT_TITLE).meta(copy::TT_WHERE).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::TT_TITLE()).meta(copy::TT_WHERE()).variant(PanelVariant::Ruled)
                 .child(
-                    list().label(copy::TT_LABEL).items(props.topics).empty(copy::TT_EMPTY)
-                        .descriptions(Prop::bind(move || props.categories.with(|c| c.iter().zip(props.counts.get()).map(|(c, n)| SharedString::from(copy::TT_LINE.replace("{category}", c).replace("{n}", &n))).collect::<Vec<_>>())))
-                        .variant(Prop::bind(move || match props.variant.get() { TrendingTopicsVariant::Index => ListVariant::Index, TrendingTopicsVariant::Rows => ListVariant::Rows }))
-                        .on_select(move |i: &u32| cx.emit(TrendingTopicsEvent::Select(*i)))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            list().label(copy::TT_LABEL()).items(props.topics).empty(copy::TT_EMPTY())
+                                .descriptions(Prop::bind(move || props.categories.with(|c| c.iter().zip(props.counts.get()).map(|(c, n)| SharedString::from(copy::TT_LINE().replace("{category}", c).replace("{n}", &n))).collect::<Vec<_>>())))
+                                .variant(Prop::bind(move || match props.variant.get() { TrendingTopicsVariant::Index => ListVariant::Index, TrendingTopicsVariant::Rows => ListVariant::Rows }))
+                                .on_select(move |i: &u32| cx.emit(TrendingTopicsEvent::Select(*i)))
+                        )
+                        .child(
+                            button().label(copy::TT_MORE()).variant(ButtonVariant::Link).on_press(move || cx.emit(TrendingTopicsEvent::More))
+                        )
                 )
-                .child(
-                    button().label(copy::TT_MORE).variant(ButtonVariant::Link).on_press(move || cx.emit(TrendingTopicsEvent::More))
-                )
-        )
+        })
+    })
 }

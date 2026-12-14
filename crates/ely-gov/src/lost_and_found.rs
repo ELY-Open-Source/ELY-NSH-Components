@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LostAndFound`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LostAndFoundProps {
     /// The found items' photos.
     #[prop(default)]
@@ -48,18 +48,23 @@ pub enum LostAndFoundEvent {
 /// lost and found: a search over found items and lost reports, the found items as photos with captions, and a key to report something lost.
 #[component]
 pub fn LostAndFound(props: LostAndFoundProps, cx: Scope<LostAndFoundEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            search_bar().placeholder(copy::LF_HINT).scopes(split(copy::LF_SCOPES)).scope_label(copy::LF_SCOPE).submit(copy::LF_GO).recent_heading(copy::LF_RECENT).recent(props.recent).clear(copy::LF_CLEAR)
-                .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(s, q) = e; cx.emit(LostAndFoundEvent::Search(*s, q.clone())) })
-        )
-        .child(
-            image_gallery().label(copy::LF_FOUND).images(props.photos).captions(props.captions).labels(split(copy::LF_GALLERY))
-                .variant(Prop::bind(move || match props.variant.get() { LostAndFoundVariant::Grid => ImageGalleryVariant::Grid, LostAndFoundVariant::Strip => ImageGalleryVariant::Strip }))
-                .on_open(move |i: &u32| cx.emit(LostAndFoundEvent::Open(*i)))
-        )
-        .child(
-            button().label(copy::LF_REPORT).variant(ButtonVariant::Outline).on_press(move || cx.emit(LostAndFoundEvent::Report))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_bar().placeholder(copy::LF_HINT()).scopes(split(copy::LF_SCOPES())).scope_label(copy::LF_SCOPE()).submit(copy::LF_GO()).recent_heading(copy::LF_RECENT()).recent(props.recent).clear(copy::LF_CLEAR())
+                        .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(s, q) = e; cx.emit(LostAndFoundEvent::Search(*s, q.clone())) })
+                )
+                .child(
+                    image_gallery().label(copy::LF_FOUND()).images(props.photos).captions(props.captions).labels(split(copy::LF_GALLERY()))
+                        .variant(Prop::bind(move || match props.variant.get() { LostAndFoundVariant::Grid => ImageGalleryVariant::Grid, LostAndFoundVariant::Strip => ImageGalleryVariant::Strip }))
+                        .on_open(move |i: &u32| cx.emit(LostAndFoundEvent::Open(*i)))
+                )
+                .child(
+                    button().label(copy::LF_REPORT()).variant(ButtonVariant::Outline).on_press(move || cx.emit(LostAndFoundEvent::Report))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LicensePlateHits`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LicensePlateHitsProps {
     /// The plates read.
     #[prop(default)]
@@ -43,26 +43,31 @@ pub enum LicensePlateHitsEvent {
 /// number plate hits from the road cameras: how many are new, each hit with camera, time and watch list, and the chosen hit's photo with a dispatch key.
 #[component]
 pub fn LicensePlateHits(props: LicensePlateHitsProps, cx: Scope<LicensePlateHitsEvent>) -> impl IntoElement {
-    let at = signal(0usize);
-    let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
-    stack().variant(StackVariant::Column)
-        .child(
-            indicator().label(copy::LP_HITS).count(Prop::bind(move || props.plates.with(|p| p.len() as u32))).max(99).announce(copy::LP_HITS_SAY).variant(IndicatorVariant::Count)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0usize);
+            let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+            stack().variant(StackVariant::Column)
                 .child(
-                    list().label(copy::LP_LIST).items(props.plates).descriptions(props.lines).empty(copy::LP_NONE).size(Size::Small).on_select(move |i: &u32| at.set(*i as usize))
+                    indicator().label(copy::LP_HITS()).count(Prop::bind(move || props.plates.with(|p| p.len() as u32))).max(99).announce(copy::LP_HITS_SAY()).variant(IndicatorVariant::Count)
                 )
                 .child(
-                    stack().variant(StackVariant::Column)
+                    stack().variant(StackVariant::Row)
                         .child(
-                            thumbnail().src(Prop::bind(move || props.photos.with(|p| cell(p, at.get())))).label(Prop::bind(move || props.plates.with(|p| cell(p, at.get())))).selected(true).announce(copy::LP_PHOTO).size(Size::Large)
-                                .variant(Prop::bind(move || match props.variant.get() { LicensePlateHitsVariant::Frame => ThumbnailVariant::Frame, LicensePlateHitsVariant::Film => ThumbnailVariant::Film }))
+                            list().label(copy::LP_LIST()).items(props.plates).descriptions(props.lines).empty(copy::LP_NONE()).size(Size::Small).on_select(move |i: &u32| at.set(*i as usize))
                         )
                         .child(
-                            button().label(copy::LP_SEND).variant(ButtonVariant::Primary).on_press(move || cx.emit(LicensePlateHitsEvent::Dispatch(at.get() as u32)))
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    thumbnail().src(Prop::bind(move || props.photos.with(|p| cell(p, at.get())))).label(Prop::bind(move || props.plates.with(|p| cell(p, at.get())))).selected(true).announce(copy::LP_PHOTO()).size(Size::Large)
+                                        .variant(Prop::bind(move || match props.variant.get() { LicensePlateHitsVariant::Frame => ThumbnailVariant::Frame, LicensePlateHitsVariant::Film => ThumbnailVariant::Film }))
+                                )
+                                .child(
+                                    button().label(copy::LP_SEND()).variant(ButtonVariant::Primary).on_press(move || cx.emit(LicensePlateHitsEvent::Dispatch(at.get() as u32)))
+                                )
                         )
                 )
-        )
+        })
+    })
 }

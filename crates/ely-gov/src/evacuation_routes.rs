@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EvacuationRoutes`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EvacuationRoutesProps {
     /// The routes.
     #[prop(default)]
@@ -46,15 +46,20 @@ pub enum EvacuationRoutesEvent {
 /// choosing an evacuation route: each route with its walk time and whether it is open, and the chosen route's turns in order.
 #[component]
 pub fn EvacuationRoutes(props: EvacuationRoutesProps, cx: Scope<EvacuationRoutesEvent>) -> impl IntoElement {
-    let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
-    let at = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::ER_ROUTES).items(props.routes).hints(props.times).meta(Prop::bind(move || props.states.with(|s| s.iter().map(|x| nth(copy::ER_STATES, *x)).collect::<Vec<_>>()))).value(Prop::bind(move || at.get()))
-                .variant(Prop::bind(move || match props.variant.get() { EvacuationRoutesVariant::List => RadioGroupVariant::List, EvacuationRoutesVariant::Card => RadioGroupVariant::Card }))
-                .on_change(move |i: &u32| { at.set(*i); cx.emit(EvacuationRoutesEvent::Choose(*i)) })
-        )
-        .child(
-            list().label(copy::ER_TURNS).items(Prop::bind(move || props.turns.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default()))).empty(copy::ER_NO_TURNS).variant(ListVariant::Index).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let at = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    radio_group().label(copy::ER_ROUTES()).items(props.routes).hints(props.times).meta(Prop::bind(move || props.states.with(|s| s.iter().map(|x| nth(copy::ER_STATES(), *x)).collect::<Vec<_>>()))).value(Prop::bind(move || at.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { EvacuationRoutesVariant::List => RadioGroupVariant::List, EvacuationRoutesVariant::Card => RadioGroupVariant::Card }))
+                        .on_change(move |i: &u32| { at.set(*i); cx.emit(EvacuationRoutesEvent::Choose(*i)) })
+                )
+                .child(
+                    list().label(copy::ER_TURNS()).items(Prop::bind(move || props.turns.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default()))).empty(copy::ER_NO_TURNS()).variant(ListVariant::Index).size(Size::Small)
+                )
+        })
+    })
 }

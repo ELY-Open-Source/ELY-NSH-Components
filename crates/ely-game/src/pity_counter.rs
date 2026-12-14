@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PityCounter`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PityCounterProps {
     /// Summons since the last top prize.
     #[prop(default)]
@@ -35,17 +35,22 @@ pub enum PityCounterVariant {
 /// how close the guarantee is: summons since the last top prize on a dial, the share of the way to the sure one as LEDs, and when the odds start rising.
 #[component]
 pub fn PityCounter(props: PityCounterProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            analog_gauge().label(copy::PY_LABEL).value(Prop::bind(move || props.pulls.get() as f32)).min(0.0).max(Prop::bind(move || props.hard.get().max(1) as f32)).size(Size::Small)
-        )
-        .child(
-            led_bar().label(copy::PY_TO_SURE).segments(16u32).readout(copy::PY_READOUT)
-                .value(Prop::bind(move || (props.pulls.get() as f32 / props.hard.get().max(1) as f32).min(1.0)))
-                .variant(Prop::bind(move || match props.variant.get() { PityCounterVariant::Block => LedBarVariant::Block, PityCounterVariant::Dot => LedBarVariant::Dot }))
-        )
-        .child(
-            caption().variant(CaptionVariant::Note)
-                .text(Prop::bind(move || SharedString::from(if props.pulls.get() >= props.soft.get() { copy::PY_RISING.to_string() } else { copy::PY_UNTIL.replace("{n}", &(props.soft.get() - props.pulls.get()).to_string()) })))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    analog_gauge().label(copy::PY_LABEL()).value(Prop::bind(move || props.pulls.get() as f32)).min(0.0).max(Prop::bind(move || props.hard.get().max(1) as f32)).size(Size::Small)
+                )
+                .child(
+                    led_bar().label(copy::PY_TO_SURE()).segments(16u32).readout(copy::PY_READOUT())
+                        .value(Prop::bind(move || (props.pulls.get() as f32 / props.hard.get().max(1) as f32).min(1.0)))
+                        .variant(Prop::bind(move || match props.variant.get() { PityCounterVariant::Block => LedBarVariant::Block, PityCounterVariant::Dot => LedBarVariant::Dot }))
+                )
+                .child(
+                    caption().variant(CaptionVariant::Note)
+                        .text(Prop::bind(move || SharedString::from(if props.pulls.get() >= props.soft.get() { copy::PY_RISING().to_string() } else { copy::PY_UNTIL().replace("{n}", &(props.soft.get() - props.pulls.get()).to_string()) })))
+                )
+        })
+    })
 }

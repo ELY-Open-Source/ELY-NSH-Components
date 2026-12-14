@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PidFaceplate`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PidFaceplateProps {
     /// The loop tag.
     #[prop(default)]
@@ -55,27 +55,32 @@ pub enum PidFaceplateEvent {
 /// a PID loop's faceplate: process value, setpoint and output as readings, the process value as a bar, the setpoint to drag, the loop mode, and the tuning gains.
 #[component]
 pub fn PidFaceplate(props: PidFaceplateProps, cx: Scope<PidFaceplateEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.tag).variant(HeadingVariant::Section)
-        )
-        .child(
-            kpi_strip().label(copy::PD_READINGS).items(split(copy::PD_TERMS))
-                .values(Prop::bind(move || vec![props.pv.get(), props.sp.get(), props.out.get()].into_iter().map(|v| SharedString::from(copy::PD_PERCENT.replace("{n}", &format!("{v:.1}")))).collect::<Vec<_>>()))
-        )
-        .child(
-            led_bar().label(copy::PD_PV).value(Prop::bind(move || (props.pv.get() / 100.0).clamp(0.0, 1.0) as f32)).readout(copy::PD_READOUT).segments(24u32)
-        )
-        .child(
-            slider().label(copy::PD_SP).range(NumberRange::new(0.0, 100.0, 0.5)).format(copy::PD_THUMB).value(Prop::bind(move || vec![props.sp.get()])).disabled(Prop::bind(move || props.mode.get() == 2))
-                .on_change(move |v: &Vec<f64>| if let Some(p) = v.first() { cx.emit(PidFaceplateEvent::Setpoint(*p)) })
-        )
-        .child(
-            segmented_control().label(copy::PD_MODE).items(split(copy::PD_MODES)).value(props.mode).size(Size::Small).on_change(move |i: &u32| cx.emit(PidFaceplateEvent::Mode(*i)))
-        )
-        .child(
-            parameter_readout().label(copy::PD_TUNING).names(split(copy::PD_GAINS)).values(props.gains).stored(props.gains).labels(split(copy::PD_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { PidFaceplateVariant::Ink => ParameterReadoutVariant::Ink, PidFaceplateVariant::Paper => ParameterReadoutVariant::Paper }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.tag).variant(HeadingVariant::Section)
+                )
+                .child(
+                    kpi_strip().label(copy::PD_READINGS()).items(split(copy::PD_TERMS()))
+                        .values(Prop::bind(move || vec![props.pv.get(), props.sp.get(), props.out.get()].into_iter().map(|v| SharedString::from(copy::PD_PERCENT().replace("{n}", &format!("{v:.1}")))).collect::<Vec<_>>()))
+                )
+                .child(
+                    led_bar().label(copy::PD_PV()).value(Prop::bind(move || (props.pv.get() / 100.0).clamp(0.0, 1.0) as f32)).readout(copy::PD_READOUT()).segments(24u32)
+                )
+                .child(
+                    slider().label(copy::PD_SP()).range(NumberRange::new(0.0, 100.0, 0.5)).format(copy::PD_THUMB()).value(Prop::bind(move || vec![props.sp.get()])).disabled(Prop::bind(move || props.mode.get() == 2))
+                        .on_change(move |v: &Vec<f64>| if let Some(p) = v.first() { cx.emit(PidFaceplateEvent::Setpoint(*p)) })
+                )
+                .child(
+                    segmented_control().label(copy::PD_MODE()).items(split(copy::PD_MODES())).value(props.mode).size(Size::Small).on_change(move |i: &u32| cx.emit(PidFaceplateEvent::Mode(*i)))
+                )
+                .child(
+                    parameter_readout().label(copy::PD_TUNING()).names(split(copy::PD_GAINS())).values(props.gains).stored(props.gains).labels(split(copy::PD_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { PidFaceplateVariant::Ink => ParameterReadoutVariant::Ink, PidFaceplateVariant::Paper => ParameterReadoutVariant::Paper }))
+                )
+        })
+    })
 }

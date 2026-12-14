@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`Speedometer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpeedometerProps {
     /// The speed.
     #[prop(default)]
@@ -32,13 +32,18 @@ pub enum SpeedometerVariant {
 /// the road speed on a dial that sweeps to each reading, with the same speed in digits under it.
 #[component]
 pub fn Speedometer(props: SpeedometerProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            gauge_chart().label(copy::SP_LABEL).value(props.speed).max(props.max).unit(copy::SP_UNIT).marks(split(copy::SP_MARKS)).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { SpeedometerVariant::Arc => GaugeChartVariant::Arc, SpeedometerVariant::Meter => GaugeChartVariant::Meter }))
-        )
-        .child(
-            segment_display().label(copy::SP_DIGITAL).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.speed.get())))).unit(copy::SP_UNIT).places(3).variant(SegmentDisplayVariant::Lcd)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    gauge_chart().label(copy::SP_LABEL()).value(props.speed).max(props.max).unit(copy::SP_UNIT()).marks(split(copy::SP_MARKS())).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { SpeedometerVariant::Arc => GaugeChartVariant::Arc, SpeedometerVariant::Meter => GaugeChartVariant::Meter }))
+                )
+                .child(
+                    segment_display().label(copy::SP_DIGITAL()).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.speed.get())))).unit(copy::SP_UNIT()).places(3).variant(SegmentDisplayVariant::Lcd)
+                )
+        })
+    })
 }

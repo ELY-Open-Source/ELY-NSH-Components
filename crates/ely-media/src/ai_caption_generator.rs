@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AiCaptionGenerator`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AiCaptionGeneratorProps {
     /// The drafts written.
     #[prop(default)]
@@ -43,25 +43,30 @@ pub enum AiCaptionGeneratorEvent {
 /// drafting a caption with help: a tone to write in, a generate key that spins while it works, the drafts to choose from, and a copy key for the chosen one.
 #[component]
 pub fn AiCaptionGenerator(props: AiCaptionGeneratorProps, cx: Scope<AiCaptionGeneratorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let tone = signal(0u32);
-    let pick = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::AI_TONE).items(split(copy::AI_TONES)).value(Prop::bind(move || tone.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
-                .on_change(move |i: &u32| tone.set(*i))
-        )
-        .child(
-            loading_button().label(copy::AI_GENERATE).loading(props.loading)
-                .variant(Prop::bind(move || match props.variant.get() { AiCaptionGeneratorVariant::Outline => LoadingButtonVariant::Outline, AiCaptionGeneratorVariant::Accent => LoadingButtonVariant::Accent }))
-                .on_press(move || cx.emit(AiCaptionGeneratorEvent::Generate(tone.get_untracked())))
-        )
-        .child(
-            radio_group().label(copy::AI_DRAFTS).items(props.drafts).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::List).size(Size::Small)
-                .on_change(move |i: &u32| { pick.set(*i); cx.emit(AiCaptionGeneratorEvent::Pick(*i)) })
-        )
-        .child(
-            copy_button().label(copy::AI_COPY).variant(CopyButtonVariant::Outline).size(Size::Small)
-                .value(Prop::bind(move || props.drafts.with(|d| d.get(pick.get() as usize).cloned().unwrap_or_default())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let tone = signal(0u32);
+            let pick = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::AI_TONE()).items(split(copy::AI_TONES())).value(Prop::bind(move || tone.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+                        .on_change(move |i: &u32| tone.set(*i))
+                )
+                .child(
+                    loading_button().label(copy::AI_GENERATE()).loading(props.loading)
+                        .variant(Prop::bind(move || match props.variant.get() { AiCaptionGeneratorVariant::Outline => LoadingButtonVariant::Outline, AiCaptionGeneratorVariant::Accent => LoadingButtonVariant::Accent }))
+                        .on_press(move || cx.emit(AiCaptionGeneratorEvent::Generate(tone.get_untracked())))
+                )
+                .child(
+                    radio_group().label(copy::AI_DRAFTS()).items(props.drafts).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::List).size(Size::Small)
+                        .on_change(move |i: &u32| { pick.set(*i); cx.emit(AiCaptionGeneratorEvent::Pick(*i)) })
+                )
+                .child(
+                    copy_button().label(copy::AI_COPY()).variant(CopyButtonVariant::Outline).size(Size::Small)
+                        .value(Prop::bind(move || props.drafts.with(|d| d.get(pick.get() as usize).cloned().unwrap_or_default())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MeterReading`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MeterReadingProps {
     /// The meter.
     #[prop(default)]
@@ -43,24 +43,29 @@ pub enum MeterReadingEvent {
 /// a meter to read on a round: the last reading on segments, the new reading to enter, how much it moved, and a key to save it.
 #[component]
 pub fn MeterReading(props: MeterReadingProps, cx: Scope<MeterReadingEvent>) -> impl IntoElement {
-    let read = signal(props.previous.get_untracked());
-    effect(move || read.set(props.previous.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.tag).variant(HeadingVariant::Section)
-        )
-        .child(
-            segment_display().label(copy::MR_LAST).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.previous.get())))).unit(props.unit).places(8u32)
-                .variant(Prop::bind(move || match props.variant.get() { MeterReadingVariant::Led => SegmentDisplayVariant::Led, MeterReadingVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            number_field().label(copy::MR_NEW).value(Prop::bind(move || read.get())).range(NumberRange::new(0.0, 99_999_999.0, 0.1)).units(Prop::bind(move || vec![props.unit.get()])).variant(NumberFieldVariant::Unit)
-                .on_change(move |v: &f64| read.set(*v))
-        )
-        .child(
-            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::MR_MOVED.replace("{n}", &format!("{:.1}", read.get() - props.previous.get())).replace("{unit}", &props.unit.get()))))
-        )
-        .child(
-            button().label(copy::MR_SAVE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || read.get() < props.previous.get())).on_press(move || cx.emit(MeterReadingEvent::Save(read.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let read = signal(props.previous.get_untracked());
+            effect(move || read.set(props.previous.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.tag).variant(HeadingVariant::Section)
+                )
+                .child(
+                    segment_display().label(copy::MR_LAST()).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.previous.get())))).unit(props.unit).places(8u32)
+                        .variant(Prop::bind(move || match props.variant.get() { MeterReadingVariant::Led => SegmentDisplayVariant::Led, MeterReadingVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                )
+                .child(
+                    number_field().label(copy::MR_NEW()).value(Prop::bind(move || read.get())).range(NumberRange::new(0.0, 99_999_999.0, 0.1)).units(Prop::bind(move || vec![props.unit.get()])).variant(NumberFieldVariant::Unit)
+                        .on_change(move |v: &f64| read.set(*v))
+                )
+                .child(
+                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::MR_MOVED().replace("{n}", &format!("{:.1}", read.get() - props.previous.get())).replace("{unit}", &props.unit.get()))))
+                )
+                .child(
+                    button().label(copy::MR_SAVE()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || read.get() < props.previous.get())).on_press(move || cx.emit(MeterReadingEvent::Save(read.get_untracked())))
+                )
+        })
+    })
 }

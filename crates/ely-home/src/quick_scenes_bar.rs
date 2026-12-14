@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`QuickScenesBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct QuickScenesBarProps {
     /// The scenes.
     #[prop(default)]
@@ -37,13 +37,18 @@ pub enum QuickScenesBarEvent {
 /// a row of scene keys under a caption, one press each.
 #[component]
 pub fn QuickScenesBar(props: QuickScenesBarProps, cx: Scope<QuickScenesBarEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            silkscreen_label().text(copy::QS_LABEL)
-        )
-        .child(
-            button_group().label(copy::QS_LABEL).items(props.scenes)
-                .variant(Prop::bind(move || match props.variant.get() { QuickScenesBarVariant::Outline => ButtonGroupVariant::Outline, QuickScenesBarVariant::Primary => ButtonGroupVariant::Primary }))
-                .on_press(move |i: &u32| cx.emit(QuickScenesBarEvent::Run(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    silkscreen_label().text(copy::QS_LABEL())
+                )
+                .child(
+                    button_group().label(copy::QS_LABEL()).items(props.scenes)
+                        .variant(Prop::bind(move || match props.variant.get() { QuickScenesBarVariant::Outline => ButtonGroupVariant::Outline, QuickScenesBarVariant::Primary => ButtonGroupVariant::Primary }))
+                        .on_press(move |i: &u32| cx.emit(QuickScenesBarEvent::Run(*i)))
+                )
+        })
+    })
 }

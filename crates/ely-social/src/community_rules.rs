@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CommunityRules`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CommunityRulesProps {
     /// The rules, one paragraph each.
     #[prop(default)]
@@ -38,15 +38,20 @@ pub enum CommunityRulesEvent {
 /// a community's rules to read before joining, in a scroll box with a read gauge; agree wakes once they are read to the end.
 #[component]
 pub fn CommunityRules(props: CommunityRulesProps, cx: Scope<CommunityRulesEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            caption().text(Prop::bind(move || SharedString::from(copy::RU_COUNT.replace("{n}", &props.rules.with(|r| r.len()).to_string())))).variant(CaptionVariant::Figure)
-        )
-        .child(
-            consent_form().title(copy::RU_TITLE).required(copy::RU_REQUIRED).accept(copy::RU_AGREE).decline(copy::RU_DECLINE).hint(copy::RU_HINT)
-                .terms(Prop::bind(move || props.rules.with(|r| r.iter().enumerate().map(|(i, t)| SharedString::from(format!("{}. {t}", i + 1))).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { CommunityRulesVariant::Sheet => ConsentFormVariant::Sheet, CommunityRulesVariant::Ink => ConsentFormVariant::Ink }))
-                .on_accept(move |_: &bool| cx.emit(CommunityRulesEvent::Agree))
-                .on_decline(move || cx.emit(CommunityRulesEvent::Decline))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    caption().text(Prop::bind(move || SharedString::from(copy::RU_COUNT().replace("{n}", &props.rules.with(|r| r.len()).to_string())))).variant(CaptionVariant::Figure)
+                )
+                .child(
+                    consent_form().title(copy::RU_TITLE()).required(copy::RU_REQUIRED()).accept(copy::RU_AGREE()).decline(copy::RU_DECLINE()).hint(copy::RU_HINT())
+                        .terms(Prop::bind(move || props.rules.with(|r| r.iter().enumerate().map(|(i, t)| SharedString::from(format!("{}. {t}", i + 1))).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { CommunityRulesVariant::Sheet => ConsentFormVariant::Sheet, CommunityRulesVariant::Ink => ConsentFormVariant::Ink }))
+                        .on_accept(move |_: &bool| cx.emit(CommunityRulesEvent::Agree))
+                        .on_decline(move || cx.emit(CommunityRulesEvent::Decline))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SirenButton`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SirenButtonProps {
     /// The siren sounds.
     #[prop(default)]
@@ -37,19 +37,24 @@ pub enum SirenButtonEvent {
 /// the siren: a lamp while it sounds, a key held to sound or stop it, and a line on what it does.
 #[component]
 pub fn SirenButton(props: SirenButtonProps, cx: Scope<SirenButtonEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    led_indicator().label(copy::SB_LABEL).lit(props.running).on(copy::SB_SOUNDING).off(copy::SB_QUIET)
-                        .variant(Prop::bind(move || match props.variant.get() { SirenButtonVariant::Signal => LedIndicatorVariant::Signal, SirenButtonVariant::Accent => LedIndicatorVariant::Accent }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(copy::SB_LABEL()).lit(props.running).on(copy::SB_SOUNDING()).off(copy::SB_QUIET())
+                                .variant(Prop::bind(move || match props.variant.get() { SirenButtonVariant::Signal => LedIndicatorVariant::Signal, SirenButtonVariant::Accent => LedIndicatorVariant::Accent }))
+                        )
+                        .child(
+                            hold_button().label(Prop::bind(move || SharedString::from(if props.running.get() { copy::SB_STOP() } else { copy::SB_SOUND() }))).variant(HoldButtonVariant::Emergency)
+                                .on_confirm(move || cx.emit(SirenButtonEvent::Siren(!props.running.get())))
+                        )
                 )
                 .child(
-                    hold_button().label(Prop::bind(move || SharedString::from(if props.running.get() { copy::SB_STOP } else { copy::SB_SOUND }))).variant(HoldButtonVariant::Emergency)
-                        .on_confirm(move || cx.emit(SirenButtonEvent::Siren(!props.running.get())))
+                    text().text(copy::SB_NOTE()).variant(TextVariant::Muted)
                 )
-        )
-        .child(
-            text().text(copy::SB_NOTE).variant(TextVariant::Muted)
-        )
+        })
+    })
 }

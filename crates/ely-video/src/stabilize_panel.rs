@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StabilizePanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StabilizePanelProps {
     /// The smoothing, 0 to 100.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum StabilizePanelEvent {
 /// the stabilizer: the method, the smoothing, how far the analysis has run, and a key to analyse.
 #[component]
 pub fn StabilizePanel(props: StabilizePanelProps, cx: Scope<StabilizePanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::SB_METHOD).items(split(copy::SB_METHODS)).size(Size::Small).on_change(move |i: &u32| cx.emit(StabilizePanelEvent::Method(*i)))
-        )
-        .child(
-            slider().label(copy::SB_SMOOTHING).format(copy::SB_PERCENT).value(Prop::bind(move || vec![props.smoothing.get()])).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| cx.emit(StabilizePanelEvent::Smoothing(v.first().copied().unwrap_or(0.0))))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_ring().label(copy::SB_ANALYSIS).value(props.progress).format(copy::SB_RING).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { StabilizePanelVariant::Ticks => ProgressRingVariant::Ticks, StabilizePanelVariant::Segments => ProgressRingVariant::Segments }))
+                    segmented_control().label(copy::SB_METHOD()).items(split(copy::SB_METHODS())).size(Size::Small).on_change(move |i: &u32| cx.emit(StabilizePanelEvent::Method(*i)))
                 )
                 .child(
-                    button().label(copy::SB_ANALYZE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(StabilizePanelEvent::Analyze))
+                    slider().label(copy::SB_SMOOTHING()).format(copy::SB_PERCENT()).value(Prop::bind(move || vec![props.smoothing.get()])).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| cx.emit(StabilizePanelEvent::Smoothing(v.first().copied().unwrap_or(0.0))))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::SB_ANALYSIS()).value(props.progress).format(copy::SB_RING()).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { StabilizePanelVariant::Ticks => ProgressRingVariant::Ticks, StabilizePanelVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            button().label(copy::SB_ANALYZE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(StabilizePanelEvent::Analyze))
+                        )
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TransitMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TransitMapProps {
     /// The lines.
     #[prop(default)]
@@ -46,16 +46,21 @@ pub enum TransitMapEvent {
 /// a line drawn as its stations on a ticked track, the train's station filled, with tabs to switch line.
 #[component]
 pub fn TransitMap(props: TransitMapProps, cx: Scope<TransitMapEvent>) -> impl IntoElement {
-    frame().tag(copy::TM_TAG).variant(FrameVariant::Ruler)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            frame().tag(copy::TM_TAG()).variant(FrameVariant::Ruler)
                 .child(
-                    segmented_nav().label(copy::TM_LINES).items(props.lines).current(props.line).variant(SegmentedNavVariant::Open)
-                        .on_change(move |i: &u32| cx.emit(TransitMapEvent::Line(*i)))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            segmented_nav().label(copy::TM_LINES()).items(props.lines).current(props.line).variant(SegmentedNavVariant::Open)
+                                .on_change(move |i: &u32| cx.emit(TransitMapEvent::Line(*i)))
+                        )
+                        .child(
+                            step_indicator().items(props.stations).value(props.value).step_label(copy::TM_STEP()).complete(copy::TM_PASSED()).current(copy::TM_HERE()).upcoming(copy::TM_AHEAD())
+                                .variant(Prop::bind(move || match props.variant.get() { TransitMapVariant::Stops => StepIndicatorVariant::Stops, TransitMapVariant::Numbered => StepIndicatorVariant::Numbered }))
+                        )
                 )
-                .child(
-                    step_indicator().items(props.stations).value(props.value).step_label(copy::TM_STEP).complete(copy::TM_PASSED).current(copy::TM_HERE).upcoming(copy::TM_AHEAD)
-                        .variant(Prop::bind(move || match props.variant.get() { TransitMapVariant::Stops => StepIndicatorVariant::Stops, TransitMapVariant::Numbered => StepIndicatorVariant::Numbered }))
-                )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InstanceCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InstanceCardProps {
     /// The instance.
     #[prop(default)]
@@ -54,24 +54,29 @@ pub enum InstanceCardEvent {
 /// one virtual machine on a card: its name, type and region, a lamp for its state, CPU, memory and disk readings, a CPU trace, and a split key to connect or act on it.
 #[component]
 pub fn InstanceCard(props: InstanceCardProps, cx: Scope<InstanceCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let pct = |x: f64| SharedString::from(format!("{x:.0}%"));
-    card().title(props.name).body(props.machine).meta(props.region).action("")
-        .variant(Prop::bind(move || match props.variant.get() { InstanceCardVariant::Outline => CardVariant::Outline, InstanceCardVariant::Rail => CardVariant::Rail }))
-        .child(
-            status_dot().label(Prop::bind(move || SharedString::from(copy::IN_STATES.split(" | ").nth(props.state.get().min(2) as usize).unwrap_or_default()))).size(Size::Small)
-                .variant(Prop::bind(move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Offline, _ => StatusDotVariant::Busy }))
-        )
-        .child(
-            kpi_strip().label(copy::IN_USE).items(split(copy::IN_USE_NAMES)).variant(KpiStripVariant::Strip)
-                .values(Prop::bind(move || { let u = props.usage.get(); vec![pct(props.cpu.with(|c| c.last().copied().unwrap_or(0.0))), pct(u.first().copied().unwrap_or(0.0)), pct(u.get(1).copied().unwrap_or(0.0))] }))
-        )
-        .child(
-            sparkline().label(copy::IN_TRACE).values(props.cpu).unit("%").variant(SparklineVariant::Line).size(Size::Small)
-        )
-        .child(
-            split_button().label(copy::IN_CONNECT).items(split(copy::IN_ACTIONS)).more(copy::IN_MORE).variant(SplitButtonVariant::Primary).size(Size::Small)
-                .on_press(move || cx.emit(InstanceCardEvent::Connect))
-                .on_select(move |i: &u32| cx.emit(InstanceCardEvent::Act(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let pct = |x: f64| SharedString::from(format!("{x:.0}%"));
+            card().title(props.name).body(props.machine).meta(props.region).action("")
+                .variant(Prop::bind(move || match props.variant.get() { InstanceCardVariant::Outline => CardVariant::Outline, InstanceCardVariant::Rail => CardVariant::Rail }))
+                .child(
+                    status_dot().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::IN_STATES()).into_iter().nth(props.state.get().min(2) as usize).unwrap_or_default()))).size(Size::Small)
+                        .variant(Prop::bind(move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Offline, _ => StatusDotVariant::Busy }))
+                )
+                .child(
+                    kpi_strip().label(copy::IN_USE()).items(split(copy::IN_USE_NAMES())).variant(KpiStripVariant::Strip)
+                        .values(Prop::bind(move || { let u = props.usage.get(); vec![pct(props.cpu.with(|c| c.last().copied().unwrap_or(0.0))), pct(u.first().copied().unwrap_or(0.0)), pct(u.get(1).copied().unwrap_or(0.0))] }))
+                )
+                .child(
+                    sparkline().label(copy::IN_TRACE()).values(props.cpu).unit("%").variant(SparklineVariant::Line).size(Size::Small)
+                )
+                .child(
+                    split_button().label(copy::IN_CONNECT()).items(split(copy::IN_ACTIONS())).more(copy::IN_MORE()).variant(SplitButtonVariant::Primary).size(Size::Small)
+                        .on_press(move || cx.emit(InstanceCardEvent::Connect))
+                        .on_select(move |i: &u32| cx.emit(InstanceCardEvent::Act(*i)))
+                )
+        })
+    })
 }

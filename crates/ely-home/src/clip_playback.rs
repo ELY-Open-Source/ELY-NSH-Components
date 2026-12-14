@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ClipPlayback`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ClipPlaybackProps {
     /// The clip.
     #[prop(default)]
@@ -51,20 +51,25 @@ pub enum ClipPlaybackEvent {
 /// a recorded clip: the player with its notes on the rail, when it was taken, and a key to save it.
 #[component]
 pub fn ClipPlayback(props: ClipPlaybackProps, cx: Scope<ClipPlaybackEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            video_player().src(props.src).title(props.title).labels(split(copy::CP_WORDS)).cues(props.cues).times(props.times)
-                .variant(Prop::bind(move || match props.variant.get() { ClipPlaybackVariant::Inline => VideoPlayerVariant::Inline, ClipPlaybackVariant::Theater => VideoPlayerVariant::Theater }))
-                .on_play(move |v: &bool| cx.emit(ClipPlaybackEvent::Play(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    caption().text(props.taken).variant(CaptionVariant::Note)
+                    video_player().src(props.src).title(props.title).labels(split(copy::CP_WORDS())).cues(props.cues).times(props.times)
+                        .variant(Prop::bind(move || match props.variant.get() { ClipPlaybackVariant::Inline => VideoPlayerVariant::Inline, ClipPlaybackVariant::Theater => VideoPlayerVariant::Theater }))
+                        .on_play(move |v: &bool| cx.emit(ClipPlaybackEvent::Play(*v)))
                 )
                 .child(
-                    button().label(copy::CP_SAVE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ClipPlaybackEvent::Save))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            caption().text(props.taken).variant(CaptionVariant::Note)
+                        )
+                        .child(
+                            button().label(copy::CP_SAVE()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ClipPlaybackEvent::Save))
+                        )
                 )
-        )
+        })
+    })
 }

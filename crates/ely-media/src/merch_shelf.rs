@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MerchShelf`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MerchShelfProps {
     /// The goods' pictures.
     #[prop(default)]
@@ -46,21 +46,26 @@ pub enum MerchShelfEvent {
 /// the creator's shop: the goods in a carousel with names and prices, the one shown with its sizes, and a key to add it to the bag.
 #[component]
 pub fn MerchShelf(props: MerchShelfProps, cx: Scope<MerchShelfEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0u32);
-    let size = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            carousel().label(copy::MS_LABEL).images(props.images).value(Prop::bind(move || at.get())).labels(split(copy::MS_KEYS))
-                .captions(Prop::bind(move || props.names.with(|n| n.iter().enumerate().map(|(i, s)| SharedString::from(format!("{s} · {}", props.prices.with(|p| p.get(i).cloned().unwrap_or_default())))).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { MerchShelfVariant::Peek => CarouselVariant::Peek, MerchShelfVariant::Full => CarouselVariant::Full }))
-                .on_change(move |i: &u32| at.set(*i))
-        )
-        .child(
-            segmented_control().label(copy::MS_SIZE).items(props.sizes).value(Prop::bind(move || size.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
-                .on_change(move |i: &u32| size.set(*i))
-        )
-        .child(
-            button().label(copy::MS_ADD).variant(ButtonVariant::Primary).on_press(move || cx.emit(MerchShelfEvent::Add(at.get_untracked(), size.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0u32);
+            let size = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    carousel().label(copy::MS_LABEL()).images(props.images).value(Prop::bind(move || at.get())).labels(split(copy::MS_KEYS()))
+                        .captions(Prop::bind(move || props.names.with(|n| n.iter().enumerate().map(|(i, s)| SharedString::from(format!("{s} · {}", props.prices.with(|p| p.get(i).cloned().unwrap_or_default())))).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { MerchShelfVariant::Peek => CarouselVariant::Peek, MerchShelfVariant::Full => CarouselVariant::Full }))
+                        .on_change(move |i: &u32| at.set(*i))
+                )
+                .child(
+                    segmented_control().label(copy::MS_SIZE()).items(props.sizes).value(Prop::bind(move || size.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+                        .on_change(move |i: &u32| size.set(*i))
+                )
+                .child(
+                    button().label(copy::MS_ADD()).variant(ButtonVariant::Primary).on_press(move || cx.emit(MerchShelfEvent::Add(at.get_untracked(), size.get_untracked())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LightControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LightControlProps {
     /// The light's name.
     #[prop(default)]
@@ -46,13 +46,18 @@ pub enum LightControlEvent {
 /// one light: a power key with its state, and the brightness to drag.
 #[component]
 pub fn LightControl(props: LightControlProps, cx: Scope<LightControlEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            power_toggle().label(props.name).on(copy::LC_ON).off(copy::LC_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(LightControlEvent::Power(*v)))
-        )
-        .child(
-            slider().label(copy::LC_LEVEL).format(copy::LC_PERCENT).value(Prop::bind(move || vec![props.level.get()])).range(NumberRange::new(1.0, 100.0, 1.0)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { LightControlVariant::Bar => SliderVariant::Bar, LightControlVariant::Steps => SliderVariant::Steps }))
-                .on_change(move |v: &Vec<f64>| cx.emit(LightControlEvent::Level(v.first().copied().unwrap_or(0.0))))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    power_toggle().label(props.name).on(copy::LC_ON()).off(copy::LC_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(LightControlEvent::Power(*v)))
+                )
+                .child(
+                    slider().label(copy::LC_LEVEL()).format(copy::LC_PERCENT()).value(Prop::bind(move || vec![props.level.get()])).range(NumberRange::new(1.0, 100.0, 1.0)).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { LightControlVariant::Bar => SliderVariant::Bar, LightControlVariant::Steps => SliderVariant::Steps }))
+                        .on_change(move |v: &Vec<f64>| cx.emit(LightControlEvent::Level(v.first().copied().unwrap_or(0.0))))
+                )
+        })
+    })
 }

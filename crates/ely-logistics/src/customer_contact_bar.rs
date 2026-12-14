@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CustomerContactBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CustomerContactBarProps {
     /// The recipient.
     #[prop(default)]
@@ -43,25 +43,30 @@ pub enum CustomerContactBarEvent {
 /// reaching the recipient from the road: their face and name, when they were last reached, and keys to call, text or ask the depot to.
 #[component]
 pub fn CustomerContactBar(props: CustomerContactBarProps, cx: Scope<CustomerContactBarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let when = dynamic(move || if props.last.get() == 0.0 { text().text(copy::CB_NEVER).variant(TextVariant::Muted).into_element() } else {
-        relative_time().time(props.last.get()).label(copy::CB_LAST).units(split(copy::CB_UNITS)).variant(RelativeTimeVariant::Inline).into_element() });
-    stack().variant(StackVariant::Row)
-        .child(
-            avatar().name(props.name).src(props.photo).variant(AvatarVariant::Round)
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let when = dynamic(move || if props.last.get() == 0.0 { text().text(copy::CB_NEVER()).variant(TextVariant::Muted).into_element() } else {
+                relative_time().time(props.last.get()).label(copy::CB_LAST()).units(split(copy::CB_UNITS())).variant(RelativeTimeVariant::Inline).into_element() });
+            stack().variant(StackVariant::Row)
                 .child(
-                    text().text(props.name).variant(TextVariant::Body)
+                    avatar().name(props.name).src(props.photo).variant(AvatarVariant::Round)
                 )
                 .child(
-                    when
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            text().text(props.name).variant(TextVariant::Body)
+                        )
+                        .child(
+                            when
+                        )
                 )
-        )
-        .child(
-            button_group().label(copy::CB_ACTIONS).items(split(copy::CB_CHANNELS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { CustomerContactBarVariant::Outline => ButtonGroupVariant::Outline, CustomerContactBarVariant::Primary => ButtonGroupVariant::Primary }))
-                .on_press(move |i: &u32| cx.emit(CustomerContactBarEvent::Contact(*i)))
-        )
+                .child(
+                    button_group().label(copy::CB_ACTIONS()).items(split(copy::CB_CHANNELS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { CustomerContactBarVariant::Outline => ButtonGroupVariant::Outline, CustomerContactBarVariant::Primary => ButtonGroupVariant::Primary }))
+                        .on_press(move |i: &u32| cx.emit(CustomerContactBarEvent::Contact(*i)))
+                )
+        })
+    })
 }

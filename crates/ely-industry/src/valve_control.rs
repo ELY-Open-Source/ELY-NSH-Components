@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ValveControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ValveControlProps {
     /// The valve tag.
     #[prop(default)]
@@ -46,27 +46,32 @@ pub enum ValveControlEvent {
 /// a valve's faceplate: its tag, an open or close command, the position to drive it to, and the limit switches lit at the ends.
 #[component]
 pub fn ValveControl(props: ValveControlProps, cx: Scope<ValveControlEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.tag).variant(HeadingVariant::Section)
-                .index(Prop::bind(move || SharedString::from(if props.locked.get() { copy::VC_LOCKED } else { "" })))
-        )
-        .child(
-            rocker_switch().label(copy::VC_COMMAND).on(copy::VC_OPEN).off(copy::VC_CLOSE).checked(Prop::bind(move || props.position.get() > 0.0)).disabled(props.locked)
-                .variant(Prop::bind(move || match props.variant.get() { ValveControlVariant::Accent => RockerSwitchVariant::Accent, ValveControlVariant::Ink => RockerSwitchVariant::Ink }))
-                .on_change(move |v: &bool| cx.emit(ValveControlEvent::Command(*v)))
-        )
-        .child(
-            slider().label(copy::VC_POSITION).range(NumberRange::new(0.0, 100.0, 1.0)).format(copy::VC_PERCENT).value(Prop::bind(move || vec![props.position.get()])).disabled(props.locked)
-                .on_change(move |v: &Vec<f64>| if let Some(p) = v.first() { cx.emit(ValveControlEvent::Position(*p)) })
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    led_indicator().label(copy::VC_OPENED).lit(Prop::bind(move || props.position.get() >= 100.0)).on(copy::VC_LIMIT).off("").variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    heading().text(props.tag).variant(HeadingVariant::Section)
+                        .index(Prop::bind(move || SharedString::from(if props.locked.get() { copy::VC_LOCKED() } else { SharedString::default() })))
                 )
                 .child(
-                    led_indicator().label(copy::VC_CLOSED).lit(Prop::bind(move || props.position.get() <= 0.0)).on(copy::VC_LIMIT).off("").variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    rocker_switch().label(copy::VC_COMMAND()).on(copy::VC_OPEN()).off(copy::VC_CLOSE()).checked(Prop::bind(move || props.position.get() > 0.0)).disabled(props.locked)
+                        .variant(Prop::bind(move || match props.variant.get() { ValveControlVariant::Accent => RockerSwitchVariant::Accent, ValveControlVariant::Ink => RockerSwitchVariant::Ink }))
+                        .on_change(move |v: &bool| cx.emit(ValveControlEvent::Command(*v)))
                 )
-        )
+                .child(
+                    slider().label(copy::VC_POSITION()).range(NumberRange::new(0.0, 100.0, 1.0)).format(copy::VC_PERCENT()).value(Prop::bind(move || vec![props.position.get()])).disabled(props.locked)
+                        .on_change(move |v: &Vec<f64>| if let Some(p) = v.first() { cx.emit(ValveControlEvent::Position(*p)) })
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(copy::VC_OPENED()).lit(Prop::bind(move || props.position.get() >= 100.0)).on(copy::VC_LIMIT()).off("").variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
+                        .child(
+                            led_indicator().label(copy::VC_CLOSED()).lit(Prop::bind(move || props.position.get() <= 0.0)).on(copy::VC_LIMIT()).off("").variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RepostCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RepostCardProps {
     /// Who reposted it.
     #[prop(default)]
@@ -48,22 +48,27 @@ pub enum RepostCardEvent {
 /// a post shared on: who reposted it and what they added, then the original post on a card of its own with a key to open it.
 #[component]
 pub fn RepostCard(props: RepostCardProps, cx: Scope<RepostCardEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon().glyph(IconGlyph::Turn).variant(IconVariant::Muted).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon().glyph(IconGlyph::Turn).variant(IconVariant::Muted).size(Size::Small)
+                        )
+                        .child(
+                            caption().text(Prop::bind(move || SharedString::from(copy::RC_BY().replace("{name}", &props.reposter.get())))).variant(CaptionVariant::Note)
+                        )
                 )
                 .child(
-                    caption().text(Prop::bind(move || SharedString::from(copy::RC_BY.replace("{name}", &props.reposter.get())))).variant(CaptionVariant::Note)
+                    text().text(props.comment).variant(TextVariant::Body)
                 )
-        )
-        .child(
-            text().text(props.comment).variant(TextVariant::Body)
-        )
-        .child(
-            card().title(props.author).body(props.text).meta(props.time).action(copy::RC_OPEN)
-                .variant(Prop::bind(move || match props.variant.get() { RepostCardVariant::Outline => CardVariant::Outline, RepostCardVariant::Ink => CardVariant::Ink }))
-                .on_action(move || cx.emit(RepostCardEvent::Open))
-        )
+                .child(
+                    card().title(props.author).body(props.text).meta(props.time).action(copy::RC_OPEN())
+                        .variant(Prop::bind(move || match props.variant.get() { RepostCardVariant::Outline => CardVariant::Outline, RepostCardVariant::Ink => CardVariant::Ink }))
+                        .on_action(move || cx.emit(RepostCardEvent::Open))
+                )
+        })
+    })
 }

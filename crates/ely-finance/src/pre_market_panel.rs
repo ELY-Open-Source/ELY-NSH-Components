@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PreMarketPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PreMarketPanelProps {
     /// Pre and post: price, change and volume.
     #[prop(default)]
@@ -43,24 +43,29 @@ pub enum PreMarketPanelEvent {
 /// extended-hours trading: the session picked on a switch, its price and change on a stat card and its volume beside.
 #[component]
 pub fn PreMarketPanel(props: PreMarketPanelProps, cx: Scope<PreMarketPanelEvent>) -> impl IntoElement {
-    let session = signal(0u32);
-    effect(move || session.set(props.value.get()));
-    let names: Vec<SharedString> = [copy::PM_PRE, copy::PM_POST].map(SharedString::from).to_vec();
-    let cell = move |k: usize| props.sessions.with(|s| s.get(session.get() as usize).and_then(|r| r.get(k).cloned()).unwrap_or_default());
-    panel().title(copy::PM_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            segmented_control().label(copy::PM_SESSION).items(names).value(Prop::bind(move || session.get())).size(Size::Small)
-                .on_change(move |i: &u32| { session.set(*i); cx.emit(PreMarketPanelEvent::Session(*i)); })
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let session = signal(0u32);
+            effect(move || session.set(props.value.get()));
+            let names: Vec<SharedString> = [copy::PM_PRE(), copy::PM_POST()].map(SharedString::from).to_vec();
+            let cell = move |k: usize| props.sessions.with(|s| s.get(session.get() as usize).and_then(|r| r.get(k).cloned()).unwrap_or_default());
+            panel().title(copy::PM_TITLE()).variant(PanelVariant::Ruled)
                 .child(
-                    stat_card().label(copy::PM_PRICE).value(Prop::bind(move || cell(0))).delta(Prop::bind(move || cell(1))).up(copy::PM_UP).down(copy::PM_DOWN).period(copy::PM_PERIOD)
-                        .trend(Prop::bind(move || props.trends.with(|t| t.get(session.get() as usize).cloned().unwrap_or_default())))
-                        .variant(Prop::bind(move || match props.variant.get() { PreMarketPanelVariant::Plate => StatCardVariant::Plate, PreMarketPanelVariant::Ink => StatCardVariant::Ink }))
+                    segmented_control().label(copy::PM_SESSION()).items(names).value(Prop::bind(move || session.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { session.set(*i); cx.emit(PreMarketPanelEvent::Session(*i)); })
                 )
                 .child(
-                    mono_readout().label(copy::PM_VOLUME).value(Prop::bind(move || cell(2))).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            stat_card().label(copy::PM_PRICE()).value(Prop::bind(move || cell(0))).delta(Prop::bind(move || cell(1))).up(copy::PM_UP()).down(copy::PM_DOWN()).period(copy::PM_PERIOD())
+                                .trend(Prop::bind(move || props.trends.with(|t| t.get(session.get() as usize).cloned().unwrap_or_default())))
+                                .variant(Prop::bind(move || match props.variant.get() { PreMarketPanelVariant::Plate => StatCardVariant::Plate, PreMarketPanelVariant::Ink => StatCardVariant::Ink }))
+                        )
+                        .child(
+                            mono_readout().label(copy::PM_VOLUME()).value(Prop::bind(move || cell(2))).size(Size::Small)
+                        )
                 )
-        )
+        })
+    })
 }

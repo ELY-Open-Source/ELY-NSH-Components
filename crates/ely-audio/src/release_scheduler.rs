@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReleaseScheduler`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReleaseSchedulerProps {
     /// The release date, 2026-12-09.
     #[prop(default)]
@@ -51,21 +51,26 @@ pub enum ReleaseSchedulerEvent {
 /// planning a release: the release date, the stores to send it to, a countdown to the day, and a key to schedule it.
 #[component]
 pub fn ReleaseScheduler(props: ReleaseSchedulerProps, cx: Scope<ReleaseSchedulerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            date_picker().label(copy::RL_DATE).value(props.date).keys(split(copy::RL_KEYS)).weekdays(split(copy::RL_WEEKDAYS)).months(split(copy::RL_MONTHS)).variant(DatePickerVariant::Single).size(Size::Small)
-                .on_change(move |v: &String| cx.emit(ReleaseSchedulerEvent::Date(v.clone())))
-        )
-        .child(
-            checkbox_group().label(copy::RL_STORES).items(props.stores).value(props.chosen).variant(CheckboxGroupVariant::List).size(Size::Small)
-                .on_change(move |v: &Vec<String>| cx.emit(ReleaseSchedulerEvent::Stores(v.clone())))
-        )
-        .child(
-            countdown().label(copy::RL_COUNTDOWN).target(props.target).units(split(copy::RL_UNITS)).done(copy::RL_OUT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ReleaseSchedulerVariant::Segments => CountdownVariant::Segments, ReleaseSchedulerVariant::Inline => CountdownVariant::Inline }))
-        )
-        .child(
-            button().label(copy::RL_GO).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ReleaseSchedulerEvent::Schedule))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    date_picker().label(copy::RL_DATE()).value(props.date).keys(split(copy::RL_KEYS())).weekdays(split(copy::RL_WEEKDAYS())).months(split(copy::RL_MONTHS())).variant(DatePickerVariant::Single).size(Size::Small)
+                        .on_change(move |v: &String| cx.emit(ReleaseSchedulerEvent::Date(v.clone())))
+                )
+                .child(
+                    checkbox_group().label(copy::RL_STORES()).items(props.stores).value(props.chosen).variant(CheckboxGroupVariant::List).size(Size::Small)
+                        .on_change(move |v: &Vec<String>| cx.emit(ReleaseSchedulerEvent::Stores(v.clone())))
+                )
+                .child(
+                    countdown().label(copy::RL_COUNTDOWN()).target(props.target).units(split(copy::RL_UNITS())).done(copy::RL_OUT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ReleaseSchedulerVariant::Segments => CountdownVariant::Segments, ReleaseSchedulerVariant::Inline => CountdownVariant::Inline }))
+                )
+                .child(
+                    button().label(copy::RL_GO()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ReleaseSchedulerEvent::Schedule))
+                )
+        })
+    })
 }

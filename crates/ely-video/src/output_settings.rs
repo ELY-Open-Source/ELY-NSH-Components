@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OutputSettings`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OutputSettingsProps {
     /// The encoders.
     #[prop(default)]
@@ -49,16 +49,21 @@ pub enum OutputSettingsEvent {
 /// the encoder output in one section: the encoder, the bitrate, and the keyframe interval.
 #[component]
 pub fn OutputSettings(props: OutputSettingsProps, cx: Scope<OutputSettingsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    form_section().title(copy::OS_TITLE).description(copy::OS_DESCRIPTION).expanded(props.expanded).expand(copy::OS_EXPAND).collapse(copy::OS_COLLAPSE)
-        .variant(Prop::bind(move || match props.variant.get() { OutputSettingsVariant::Rule => FormSectionVariant::Rule, OutputSettingsVariant::Card => FormSectionVariant::Card }))
-        .child(
-            dropdown_menu().label(copy::OS_ENCODER).trigger(copy::OS_PICK).checked(copy::OS_CHECKED).items(props.encoders).size(Size::Small).on_change(move |i: &u32| cx.emit(OutputSettingsEvent::Encoder(*i)))
-        )
-        .child(
-            number_field().label(copy::OS_BITRATE).value(props.bitrate).range(NumberRange::new(500.0, 50000.0, 500.0)).units(split(copy::OS_UNITS)).variant(NumberFieldVariant::Unit).size(Size::Small).on_change(move |v: &f64| cx.emit(OutputSettingsEvent::Bitrate(*v)))
-        )
-        .child(
-            segmented_control().label(copy::OS_KEYFRAMES).items(split(copy::OS_INTERVALS)).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(OutputSettingsEvent::Keyframes(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            form_section().title(copy::OS_TITLE()).description(copy::OS_DESCRIPTION()).expanded(props.expanded).expand(copy::OS_EXPAND()).collapse(copy::OS_COLLAPSE())
+                .variant(Prop::bind(move || match props.variant.get() { OutputSettingsVariant::Rule => FormSectionVariant::Rule, OutputSettingsVariant::Card => FormSectionVariant::Card }))
+                .child(
+                    dropdown_menu().label(copy::OS_ENCODER()).trigger(copy::OS_PICK()).checked(copy::OS_CHECKED()).items(props.encoders).size(Size::Small).on_change(move |i: &u32| cx.emit(OutputSettingsEvent::Encoder(*i)))
+                )
+                .child(
+                    number_field().label(copy::OS_BITRATE()).value(props.bitrate).range(NumberRange::new(500.0, 50000.0, 500.0)).units(split(copy::OS_UNITS())).variant(NumberFieldVariant::Unit).size(Size::Small).on_change(move |v: &f64| cx.emit(OutputSettingsEvent::Bitrate(*v)))
+                )
+                .child(
+                    segmented_control().label(copy::OS_KEYFRAMES()).items(split(copy::OS_INTERVALS())).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(OutputSettingsEvent::Keyframes(*i)))
+                )
+        })
+    })
 }

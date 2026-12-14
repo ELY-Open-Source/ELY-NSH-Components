@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LabelPrinting`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LabelPrintingProps {
     /// The product.
     #[prop(default)]
@@ -43,28 +43,33 @@ pub enum LabelPrintingEvent {
 /// a label to print: the product and lot, the code as a barcode, how many copies, and a key to print them.
 #[component]
 pub fn LabelPrinting(props: LabelPrintingProps, cx: Scope<LabelPrintingEvent>) -> impl IntoElement {
-    let copies = signal(1.0f64);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let copies = signal(1.0f64);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.product).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.product).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            tag().label(props.lot).variant(TagVariant::Outline).size(Size::Small)
+                        )
                 )
                 .child(
-                    tag().label(props.lot).variant(TagVariant::Outline).size(Size::Small)
-                )
-        )
-        .child(
-            barcode().value(props.code).label(Prop::bind(move || SharedString::from(copy::LP_CODE.replace("{code}", &props.code.get()))))
-                .variant(Prop::bind(move || match props.variant.get() { LabelPrintingVariant::Ink => BarcodeVariant::Ink, LabelPrintingVariant::Plate => BarcodeVariant::Plate }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    number_field().label(copy::LP_COPIES).value(Prop::bind(move || copies.get())).range(NumberRange::new(1.0, 999.0, 1.0)).variant(NumberFieldVariant::Stepper).size(Size::Small).on_change(move |v: &f64| copies.set(*v))
+                    barcode().value(props.code).label(Prop::bind(move || SharedString::from(copy::LP_CODE().replace("{code}", &props.code.get()))))
+                        .variant(Prop::bind(move || match props.variant.get() { LabelPrintingVariant::Ink => BarcodeVariant::Ink, LabelPrintingVariant::Plate => BarcodeVariant::Plate }))
                 )
                 .child(
-                    button().label(copy::LP_PRINT).variant(ButtonVariant::Primary).on_press(move || cx.emit(LabelPrintingEvent::Print(copies.get_untracked())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            number_field().label(copy::LP_COPIES()).value(Prop::bind(move || copies.get())).range(NumberRange::new(1.0, 999.0, 1.0)).variant(NumberFieldVariant::Stepper).size(Size::Small).on_change(move |v: &f64| copies.set(*v))
+                        )
+                        .child(
+                            button().label(copy::LP_PRINT()).variant(ButtonVariant::Primary).on_press(move || cx.emit(LabelPrintingEvent::Print(copies.get_untracked())))
+                        )
                 )
-        )
+        })
+    })
 }

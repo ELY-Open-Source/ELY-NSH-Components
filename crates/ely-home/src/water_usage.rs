@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WaterUsage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WaterUsageProps {
     /// This week's total in litres.
     #[prop(default)]
@@ -32,13 +32,18 @@ pub enum WaterUsageVariant {
 /// the water used this week against last, day by day, under the week's total.
 #[component]
 pub fn WaterUsage(props: WaterUsageProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().label(copy::WU_TOTAL).value(props.total).decimals(0).unit(copy::WU_UNIT).variant(NumberDisplayVariant::Plain)
-        )
-        .child(
-            bar_chart().label(copy::WU_LABEL).series(split(copy::WU_SERIES)).values(props.values).categories(split(copy::WU_DAYS)).unit(copy::WU_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { WaterUsageVariant::Grouped => BarChartVariant::Grouped, WaterUsageVariant::Stacked => BarChartVariant::Stacked }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().label(copy::WU_TOTAL()).value(props.total).decimals(0).unit(copy::WU_UNIT()).variant(NumberDisplayVariant::Plain)
+                )
+                .child(
+                    bar_chart().label(copy::WU_LABEL()).series(split(copy::WU_SERIES())).values(props.values).categories(split(copy::WU_DAYS())).unit(copy::WU_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { WaterUsageVariant::Grouped => BarChartVariant::Grouped, WaterUsageVariant::Stacked => BarChartVariant::Stacked }))
+                )
+        })
+    })
 }

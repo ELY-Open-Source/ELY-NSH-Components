@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ApprovalGate`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ApprovalGateProps {
     /// Environment, version, who asked.
     #[prop(default)]
@@ -49,28 +49,33 @@ pub enum ApprovalGateEvent {
 /// a deploy waiting for sign-off: what goes where and who asked, the approvers, a ring of approvals against those required, a comment, and keys to approve or reject.
 #[component]
 pub fn ApprovalGate(props: ApprovalGateProps, cx: Scope<ApprovalGateEvent>) -> impl IntoElement {
-    let note = signal(String::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let share = move || if props.required.get() == 0 { 100.0 } else { (props.approvals.get() as f64 * 100.0 / props.required.get() as f64).min(100.0) };
-    panel().title(copy::AG_TITLE).meta(Prop::bind(move || SharedString::from(copy::AG_COUNT.replace("{n}", &props.approvals.get().to_string()).replace("{total}", &props.required.get().to_string()))))
-        .variant(Prop::bind(move || match props.variant.get() { ApprovalGateVariant::Ruled => PanelVariant::Ruled, ApprovalGateVariant::Ink => PanelVariant::Ink }))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let note = signal(String::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let share = move || if props.required.get() == 0 { 100.0 } else { (props.approvals.get() as f64 * 100.0 / props.required.get() as f64).min(100.0) };
+            panel().title(copy::AG_TITLE()).meta(Prop::bind(move || SharedString::from(copy::AG_COUNT().replace("{n}", &props.approvals.get().to_string()).replace("{total}", &props.required.get().to_string()))))
+                .variant(Prop::bind(move || match props.variant.get() { ApprovalGateVariant::Ruled => PanelVariant::Ruled, ApprovalGateVariant::Ink => PanelVariant::Ink }))
                 .child(
-                    description_list().title("").terms(split(copy::AG_TERMS)).details(props.facts).variant(DescriptionListVariant::Rows)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            description_list().title("").terms(split(copy::AG_TERMS())).details(props.facts).variant(DescriptionListVariant::Rows)
+                        )
+                        .child(
+                            progress_ring().label(copy::AG_RING()).value(Prop::bind(share)).format(copy::AG_FORMAT()).size(Size::Small)
+                        )
                 )
                 .child(
-                    progress_ring().label(copy::AG_RING).value(Prop::bind(share)).format(copy::AG_FORMAT).size(Size::Small)
+                    avatar_group().names(props.approvers).label(copy::AG_APPROVERS()).max(4).overflow(copy::AG_MORE()).more(copy::AG_MORE_SAY()).size(Size::Small)
                 )
-        )
-        .child(
-            avatar_group().names(props.approvers).label(copy::AG_APPROVERS).max(4).overflow(copy::AG_MORE).more(copy::AG_MORE_SAY).size(Size::Small)
-        )
-        .child(
-            text_area().label(copy::AG_NOTE).placeholder(copy::AG_NOTE_HINT).max(300).on_change(move |v: &String| note.set(v.clone()))
-        )
-        .child(
-            button_group().label(copy::AG_DECIDE).items(split(copy::AG_KEYS)).size(Size::Small)
-                .on_press(move |i: &u32| if *i == 0 { cx.emit(ApprovalGateEvent::Reject(note.get())) } else { cx.emit(ApprovalGateEvent::Approve(note.get())) })
-        )
+                .child(
+                    text_area().label(copy::AG_NOTE()).placeholder(copy::AG_NOTE_HINT()).max(300).on_change(move |v: &String| note.set(v.clone()))
+                )
+                .child(
+                    button_group().label(copy::AG_DECIDE()).items(split(copy::AG_KEYS())).size(Size::Small)
+                        .on_press(move |i: &u32| if *i == 0 { cx.emit(ApprovalGateEvent::Reject(note.get())) } else { cx.emit(ApprovalGateEvent::Approve(note.get())) })
+                )
+        })
+    })
 }

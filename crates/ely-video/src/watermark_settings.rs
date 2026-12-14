@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WatermarkSettings`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WatermarkSettingsProps {
     /// The watermark words.
     #[prop(default)]
@@ -49,21 +49,26 @@ pub enum WatermarkSettingsEvent {
 /// the watermark on review copies: its words, where it sits, how strong it is, and a chip to burn in each viewer's name.
 #[component]
 pub fn WatermarkSettings(props: WatermarkSettingsProps, cx: Scope<WatermarkSettingsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            text_field().label(copy::WM_TEXT).value(props.text).placeholder(copy::WM_PLACEHOLDER).size(Size::Small).on_change(move |t: &String| cx.emit(WatermarkSettingsEvent::Text(t.clone())))
-        )
-        .child(
-            segmented_control().label(copy::WM_POSITION).items(split(copy::WM_PLACES)).value(4).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { WatermarkSettingsVariant::Outline => SegmentedControlVariant::Outline, WatermarkSettingsVariant::Solid => SegmentedControlVariant::Solid }))
-                .on_change(move |i: &u32| cx.emit(WatermarkSettingsEvent::Position(*i)))
-        )
-        .child(
-            slider().label(copy::WM_OPACITY).format(copy::WM_PERCENT).value(Prop::bind(move || vec![props.opacity.get()])).range(NumberRange::new(5.0, 100.0, 5.0)).variant(SliderVariant::Steps).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| cx.emit(WatermarkSettingsEvent::Opacity(v.first().copied().unwrap_or(0.0))))
-        )
-        .child(
-            toggle_chip().label(copy::WM_VIEWER).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(WatermarkSettingsEvent::Viewer(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    text_field().label(copy::WM_TEXT()).value(props.text).placeholder(copy::WM_PLACEHOLDER()).size(Size::Small).on_change(move |t: &String| cx.emit(WatermarkSettingsEvent::Text(t.clone())))
+                )
+                .child(
+                    segmented_control().label(copy::WM_POSITION()).items(split(copy::WM_PLACES())).value(4).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { WatermarkSettingsVariant::Outline => SegmentedControlVariant::Outline, WatermarkSettingsVariant::Solid => SegmentedControlVariant::Solid }))
+                        .on_change(move |i: &u32| cx.emit(WatermarkSettingsEvent::Position(*i)))
+                )
+                .child(
+                    slider().label(copy::WM_OPACITY()).format(copy::WM_PERCENT()).value(Prop::bind(move || vec![props.opacity.get()])).range(NumberRange::new(5.0, 100.0, 5.0)).variant(SliderVariant::Steps).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| cx.emit(WatermarkSettingsEvent::Opacity(v.first().copied().unwrap_or(0.0))))
+                )
+                .child(
+                    toggle_chip().label(copy::WM_VIEWER()).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(WatermarkSettingsEvent::Viewer(*v)))
+                )
+        })
+    })
 }

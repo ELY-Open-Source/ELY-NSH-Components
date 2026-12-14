@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VehicleRealtime`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VehicleRealtimeProps {
     /// How far to the next stop, 0 to 100.
     #[prop(default)]
@@ -38,22 +38,27 @@ pub enum VehicleRealtimeVariant {
 /// a bus or train live: a LIVE tag, how far it is between stops, the next stop, the time to arrive, and how full it is.
 #[component]
 pub fn VehicleRealtime(props: VehicleRealtimeProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::VR_TITLE).meta(props.next).variant(PanelVariant::Ink)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::VR_TITLE()).meta(props.next).variant(PanelVariant::Ink)
                 .child(
-                    badge().label(copy::VR_LIVE).variant(BadgeVariant::Live)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            badge().label(copy::VR_LIVE()).variant(BadgeVariant::Live)
+                        )
+                        .child(
+                            countdown().label(copy::VR_DUE()).target(props.arrives).units(split(copy::VR_UNITS())).done(copy::VR_HERE()).variant(CountdownVariant::Inline)
+                        )
                 )
                 .child(
-                    countdown().label(copy::VR_DUE).target(props.arrives).units(split(copy::VR_UNITS)).done(copy::VR_HERE).variant(CountdownVariant::Inline)
+                    progress_bar().label(copy::VR_TO_NEXT()).value(props.progress).format(copy::VR_PERCENT())
+                        .variant(Prop::bind(move || match props.variant.get() { VehicleRealtimeVariant::Fill => ProgressBarVariant::Fill, VehicleRealtimeVariant::Cells => ProgressBarVariant::Cells }))
                 )
-        )
-        .child(
-            progress_bar().label(copy::VR_TO_NEXT).value(props.progress).format(copy::VR_PERCENT)
-                .variant(Prop::bind(move || match props.variant.get() { VehicleRealtimeVariant::Fill => ProgressBarVariant::Fill, VehicleRealtimeVariant::Cells => ProgressBarVariant::Cells }))
-        )
-        .child(
-            led_bar().label(copy::VR_FULL).value(props.full).readout(copy::VR_FULL_READ).segments(10u32).variant(LedBarVariant::Block)
-        )
+                .child(
+                    led_bar().label(copy::VR_FULL()).value(props.full).readout(copy::VR_FULL_READ()).segments(10u32).variant(LedBarVariant::Block)
+                )
+        })
+    })
 }

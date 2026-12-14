@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HseDashboard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HseDashboardProps {
     /// The recordable rate, lost-time rate and near misses.
     #[prop(default)]
@@ -49,23 +49,28 @@ pub enum HseDashboardEvent {
 /// health, safety and environment: the injury rates, days since a lost-time injury, incidents by type, and the open actions, each to open.
 #[component]
 pub fn HseDashboard(props: HseDashboardProps, cx: Scope<HseDashboardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    counter().label(copy::HS_DAYS).value(props.days).places(4)
-                        .variant(Prop::bind(move || match props.variant.get() { HseDashboardVariant::Cells => CounterVariant::Cells, HseDashboardVariant::Ink => CounterVariant::Ink }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            counter().label(copy::HS_DAYS()).value(props.days).places(4)
+                                .variant(Prop::bind(move || match props.variant.get() { HseDashboardVariant::Cells => CounterVariant::Cells, HseDashboardVariant::Ink => CounterVariant::Ink }))
+                        )
+                        .child(
+                            kpi_strip().label(copy::HS_RATES()).items(split(copy::HS_ITEMS())).values(props.rates).variant(KpiStripVariant::Strip)
+                        )
                 )
                 .child(
-                    kpi_strip().label(copy::HS_RATES).items(split(copy::HS_ITEMS)).values(props.rates).variant(KpiStripVariant::Strip)
+                    bar_chart().label(copy::HS_INCIDENTS()).series(split(copy::HS_SERIES())).values(Prop::bind(move || vec![props.incidents.get()])).categories(props.kinds).unit(copy::HS_UNIT()).variant(BarChartVariant::Grouped)
                 )
-        )
-        .child(
-            bar_chart().label(copy::HS_INCIDENTS).series(split(copy::HS_SERIES)).values(Prop::bind(move || vec![props.incidents.get()])).categories(props.kinds).unit(copy::HS_UNIT).variant(BarChartVariant::Grouped)
-        )
-        .child(
-            list().label(copy::HS_ACTIONS).items(props.actions).empty(copy::HS_NONE).variant(ListVariant::Index).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(HseDashboardEvent::Open(*i)))
-        )
+                .child(
+                    list().label(copy::HS_ACTIONS()).items(props.actions).empty(copy::HS_NONE()).variant(ListVariant::Index).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(HseDashboardEvent::Open(*i)))
+                )
+        })
+    })
 }

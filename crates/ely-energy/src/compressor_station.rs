@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CompressorStation`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CompressorStationProps {
     /// Suction pressure, discharge pressure and throughput.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum CompressorStationEvent {
 /// a compressor station: suction and discharge pressure and throughput, and a lever for each unit to run, hold or stop it.
 #[component]
 pub fn CompressorStation(props: CompressorStationProps, cx: Scope<CompressorStationEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::CO_READINGS).items(split(copy::CO_ITEMS)).values(props.readings).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            toggle_lever().labels(props.units).positions(Prop::bind(move || vec![split(copy::CO_STATES); props.units.with(|u| u.len())])).values(props.states)
-                .variant(Prop::bind(move || match props.variant.get() { CompressorStationVariant::Bat => ToggleLeverVariant::Bat, CompressorStationVariant::Rocker => ToggleLeverVariant::Rocker }))
-                .on_change(move |e: &ToggleLeverEvent| { let ToggleLeverEvent::Change(u, s) = e; cx.emit(CompressorStationEvent::Unit(*u, *s)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::CO_READINGS()).items(split(copy::CO_ITEMS())).values(props.readings).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    toggle_lever().labels(props.units).positions(Prop::bind(move || vec![split(copy::CO_STATES()); props.units.with(|u| u.len())])).values(props.states)
+                        .variant(Prop::bind(move || match props.variant.get() { CompressorStationVariant::Bat => ToggleLeverVariant::Bat, CompressorStationVariant::Rocker => ToggleLeverVariant::Rocker }))
+                        .on_change(move |e: &ToggleLeverEvent| { let ToggleLeverEvent::Change(u, s) = e; cx.emit(CompressorStationEvent::Unit(*u, *s)) })
+                )
+        })
+    })
 }

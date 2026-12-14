@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ThermalRunawayAlert`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ThermalRunawayAlertProps {
     /// The rack.
     #[prop(default)]
@@ -42,20 +42,25 @@ pub enum ThermalRunawayAlertEvent {
 /// a thermal runaway warning: a banner naming the rack, the temperature, its rise and the gas reading, and a held key to isolate the rack.
 #[component]
 pub fn ThermalRunawayAlert(props: ThermalRunawayAlertProps, cx: Scope<ThermalRunawayAlertEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            banner().message(Prop::bind(move || SharedString::from(copy::TR_MESSAGE.replace("{rack}", &props.rack.get())))).variant(BannerVariant::Warning)
-        )
-        .child(
-            led_indicator().label(copy::TR_THRESHOLD).lit(props.breached).on(copy::TR_PAST).off(copy::TR_BELOW).variant(LedIndicatorVariant::Accent)
-        )
-        .child(
-            description_list().terms(split(copy::TR_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            hold_button().label(copy::TR_ISOLATE)
-                .variant(Prop::bind(move || match props.variant.get() { ThermalRunawayAlertVariant::Emergency => HoldButtonVariant::Emergency, ThermalRunawayAlertVariant::Confirm => HoldButtonVariant::Confirm }))
-                .on_confirm(move || cx.emit(ThermalRunawayAlertEvent::Isolate))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    banner().message(Prop::bind(move || SharedString::from(copy::TR_MESSAGE().replace("{rack}", &props.rack.get())))).variant(BannerVariant::Warning)
+                )
+                .child(
+                    led_indicator().label(copy::TR_THRESHOLD()).lit(props.breached).on(copy::TR_PAST()).off(copy::TR_BELOW()).variant(LedIndicatorVariant::Accent)
+                )
+                .child(
+                    description_list().terms(split(copy::TR_TERMS())).details(props.details).variant(DescriptionListVariant::Rows)
+                )
+                .child(
+                    hold_button().label(copy::TR_ISOLATE())
+                        .variant(Prop::bind(move || match props.variant.get() { ThermalRunawayAlertVariant::Emergency => HoldButtonVariant::Emergency, ThermalRunawayAlertVariant::Confirm => HoldButtonVariant::Confirm }))
+                        .on_confirm(move || cx.emit(ThermalRunawayAlertEvent::Isolate))
+                )
+        })
+    })
 }

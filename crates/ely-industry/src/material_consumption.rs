@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MaterialConsumption`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MaterialConsumptionProps {
     /// Each material.
     #[prop(default)]
@@ -38,15 +38,20 @@ pub enum MaterialConsumptionVariant {
 /// material used against the plan: planned and used per material as paired bars, and each material's planned, used and variance in a table.
 #[component]
 pub fn MaterialConsumption(props: MaterialConsumptionProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            bar_chart().label(copy::MC_TITLE).series(split(copy::MC_SERIES)).values(Prop::bind(move || vec![props.planned.get(), props.used.get()])).categories(props.materials).unit(props.unit)
-                .variant(Prop::bind(move || match props.variant.get() { MaterialConsumptionVariant::Grouped => BarChartVariant::Grouped, MaterialConsumptionVariant::Stacked => BarChartVariant::Stacked }))
-        )
-        .child(
-            data_table().label(copy::MC_TABLE).columns(split(copy::MC_COLUMNS)).empty(copy::MC_EMPTY).sort(copy::MC_SORT).size(Size::Small)
-                .rows(Prop::bind(move || props.materials.with(|m| m.iter().enumerate().map(|(i, n)| { let p = props.planned.with(|v| v.get(i).copied().unwrap_or(0.0)); let u = props.used.with(|v| v.get(i).copied().unwrap_or(0.0));
-                vec![n.clone(), SharedString::from(format!("{p:.1}")), SharedString::from(format!("{u:.1}")), SharedString::from(format!("{:+.1}", u - p))] }).collect::<Vec<_>>())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    bar_chart().label(copy::MC_TITLE()).series(split(copy::MC_SERIES())).values(Prop::bind(move || vec![props.planned.get(), props.used.get()])).categories(props.materials).unit(props.unit)
+                        .variant(Prop::bind(move || match props.variant.get() { MaterialConsumptionVariant::Grouped => BarChartVariant::Grouped, MaterialConsumptionVariant::Stacked => BarChartVariant::Stacked }))
+                )
+                .child(
+                    data_table().label(copy::MC_TABLE()).columns(split(copy::MC_COLUMNS())).empty(copy::MC_EMPTY()).sort(copy::MC_SORT()).size(Size::Small)
+                        .rows(Prop::bind(move || props.materials.with(|m| m.iter().enumerate().map(|(i, n)| { let p = props.planned.with(|v| v.get(i).copied().unwrap_or(0.0)); let u = props.used.with(|v| v.get(i).copied().unwrap_or(0.0));
+                        vec![n.clone(), SharedString::from(format!("{p:.1}")), SharedString::from(format!("{u:.1}")), SharedString::from(format!("{:+.1}", u - p))] }).collect::<Vec<_>>())))
+                )
+        })
+    })
 }

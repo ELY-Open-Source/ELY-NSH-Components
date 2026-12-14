@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FloodGauge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FloodGaugeProps {
     /// The gauge station.
     #[prop(default)]
@@ -44,21 +44,26 @@ pub enum FloodGaugeVariant {
 /// a river gauge: the water level on a dial and in digits, and the level through the day against the warning and danger lines.
 #[component]
 pub fn FloodGauge(props: FloodGaugeProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let state = move || if props.level.get() >= props.danger.get() { copy::FG_DANGER } else if props.level.get() >= props.warning.get() { copy::FG_WARNING } else { copy::FG_NORMAL };
-    panel().title(props.station).meta(Prop::bind(move || SharedString::from(state()))).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let state = move || if props.level.get() >= props.danger.get() { copy::FG_DANGER() } else if props.level.get() >= props.warning.get() { copy::FG_WARNING() } else { copy::FG_NORMAL() };
+            panel().title(props.station).meta(Prop::bind(move || SharedString::from(state()))).variant(PanelVariant::Ruled)
                 .child(
-                    gauge_chart().label(copy::FG_DIAL).value(props.level).max(Prop::bind(move || props.danger.get() * 1.25)).unit(copy::FG_UNIT).marks(split(copy::FG_ENDS)).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { FloodGaugeVariant::Arc => GaugeChartVariant::Arc, FloodGaugeVariant::Meter => GaugeChartVariant::Meter }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            gauge_chart().label(copy::FG_DIAL()).value(props.level).max(Prop::bind(move || props.danger.get() * 1.25)).unit(copy::FG_UNIT()).marks(split(copy::FG_ENDS())).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { FloodGaugeVariant::Arc => GaugeChartVariant::Arc, FloodGaugeVariant::Meter => GaugeChartVariant::Meter }))
+                        )
+                        .child(
+                            mono_readout().label(copy::FG_NOW()).value(Prop::bind(move || SharedString::from(format!("{:.2}", props.level.get())))).unit(copy::FG_UNIT()).places(5)
+                        )
                 )
                 .child(
-                    mono_readout().label(copy::FG_NOW).value(Prop::bind(move || SharedString::from(format!("{:.2}", props.level.get())))).unit(copy::FG_UNIT).places(5)
+                    line_chart().label(copy::FG_DAY()).series(split(copy::FG_SERIES())).ticks(props.hours).unit(copy::FG_UNIT())
+                        .values(Prop::bind(move || { let h = props.history.get(); let n = h.len(); vec![h, vec![props.warning.get(); n], vec![props.danger.get(); n]] }))
                 )
-        )
-        .child(
-            line_chart().label(copy::FG_DAY).series(split(copy::FG_SERIES)).ticks(props.hours).unit(copy::FG_UNIT)
-                .values(Prop::bind(move || { let h = props.history.get(); let n = h.len(); vec![h, vec![props.warning.get(); n], vec![props.danger.get(); n]] }))
-        )
+        })
+    })
 }

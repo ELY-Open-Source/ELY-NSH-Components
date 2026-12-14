@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TransientShaper`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TransientShaperProps {
     /// The hit's peaks, 0 to 1.
     #[prop(default)]
@@ -46,24 +46,29 @@ pub enum TransientShaperEvent {
 /// a transient shaper: the hit's wave, knobs to push or soften its attack and its tail, and the change in words.
 #[component]
 pub fn TransientShaper(props: TransientShaperProps, cx: Scope<TransientShaperEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shape = signal((props.attack.get_untracked(), props.sustain.get_untracked()));
-    let words = move || { let (a, s) = shape.get(); SharedString::from(copy::TX_SUMMARY.replace("{attack}", &format!("{a:+.0}")).replace("{sustain}", &format!("{s:+.0}"))) };
-    stack().variant(StackVariant::Column)
-        .child(
-            waveform().label(copy::TX_WAVE).peaks(props.peaks).duration(props.duration).labels(split(copy::TX_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { TransientShaperVariant::Paper => WaveformVariant::Paper, TransientShaperVariant::Ink => WaveformVariant::Ink }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shape = signal((props.attack.get_untracked(), props.sustain.get_untracked()));
+            let words = move || { let (a, s) = shape.get(); SharedString::from(copy::TX_SUMMARY().replace("{attack}", &format!("{a:+.0}")).replace("{sustain}", &format!("{s:+.0}"))) };
+            stack().variant(StackVariant::Column)
                 .child(
-                    knob().label(copy::TX_ATTACK).value(Prop::bind(move || shape.get().0)).min(-100.0).max(100.0).step(1.0).on_change(move |v: &f32| { shape.update(|s| s.0 = *v); cx.emit(TransientShaperEvent::Change(0, *v)) })
+                    waveform().label(copy::TX_WAVE()).peaks(props.peaks).duration(props.duration).labels(split(copy::TX_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { TransientShaperVariant::Paper => WaveformVariant::Paper, TransientShaperVariant::Ink => WaveformVariant::Ink }))
                 )
                 .child(
-                    knob().label(copy::TX_SUSTAIN).value(Prop::bind(move || shape.get().1)).min(-100.0).max(100.0).step(1.0).on_change(move |v: &f32| { shape.update(|s| s.1 = *v); cx.emit(TransientShaperEvent::Change(1, *v)) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            knob().label(copy::TX_ATTACK()).value(Prop::bind(move || shape.get().0)).min(-100.0).max(100.0).step(1.0).on_change(move |v: &f32| { shape.update(|s| s.0 = *v); cx.emit(TransientShaperEvent::Change(0, *v)) })
+                        )
+                        .child(
+                            knob().label(copy::TX_SUSTAIN()).value(Prop::bind(move || shape.get().1)).min(-100.0).max(100.0).step(1.0).on_change(move |v: &f32| { shape.update(|s| s.1 = *v); cx.emit(TransientShaperEvent::Change(1, *v)) })
+                        )
                 )
-        )
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(words))
-        )
+                .child(
+                    text().variant(TextVariant::Muted).text(Prop::bind(words))
+                )
+        })
+    })
 }

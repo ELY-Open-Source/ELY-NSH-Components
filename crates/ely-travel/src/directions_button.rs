@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DirectionsButton`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DirectionsButtonProps {
     /// The time it takes, as shown.
     #[prop(default)]
@@ -40,16 +40,21 @@ pub enum DirectionsButtonEvent {
 /// the directions key: go by the mode chosen, a chevron for the other modes, and the time it takes beside it.
 #[component]
 pub fn DirectionsButton(props: DirectionsButtonProps, cx: Scope<DirectionsButtonEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let by = signal(props.mode.get_untracked());
-    effect(move || by.set(props.mode.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            split_button().label(Prop::bind(move || SharedString::from(copy::DN_GO.replace("{mode}", copy::DN_MODES.split(" | ").nth(by.get() as usize).unwrap_or_default())))).items(split(copy::DN_MODES)).more(copy::DN_MORE)
-                .variant(Prop::bind(move || match props.variant.get() { DirectionsButtonVariant::Primary => SplitButtonVariant::Primary, DirectionsButtonVariant::Accent => SplitButtonVariant::Accent }))
-                .on_press(move || cx.emit(DirectionsButtonEvent::Go(by.get_untracked()))).on_select(move |i: &u32| by.set(*i))
-        )
-        .child(
-            badge().label(props.eta).variant(BadgeVariant::Ink)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let by = signal(props.mode.get_untracked());
+            effect(move || by.set(props.mode.get()));
+            stack().variant(StackVariant::Row)
+                .child(
+                    split_button().label(Prop::bind(move || SharedString::from(copy::DN_GO().replace("{mode}", &ely_base::copy::part(copy::DN_MODES(), by.get() as usize))))).items(split(copy::DN_MODES())).more(copy::DN_MORE())
+                        .variant(Prop::bind(move || match props.variant.get() { DirectionsButtonVariant::Primary => SplitButtonVariant::Primary, DirectionsButtonVariant::Accent => SplitButtonVariant::Accent }))
+                        .on_press(move || cx.emit(DirectionsButtonEvent::Go(by.get_untracked()))).on_select(move |i: &u32| by.set(*i))
+                )
+                .child(
+                    badge().label(props.eta).variant(BadgeVariant::Ink)
+                )
+        })
+    })
 }

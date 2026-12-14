@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VoltageProfile`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VoltageProfileProps {
     /// The buses.
     #[prop(default)]
@@ -32,15 +32,20 @@ pub enum VoltageProfileVariant {
 /// bus voltages in per unit: a bar for each bus, and a table of the buses outside the band.
 #[component]
 pub fn VoltageProfile(props: VoltageProfileProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let out = move || props.buses.with(|b| b.iter().zip(props.values.get()).filter(|(_, v)| !(0.95..=1.05).contains(v))
-      .map(|(n, v)| vec![n.clone(), SharedString::from(format!("{v:.3}")), SharedString::from(if v < 0.95 { copy::VP_LOW } else { copy::VP_HIGH })]).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            bar_chart().label(copy::VP_TITLE).series(split(copy::VP_SERIES)).values(Prop::bind(move || vec![props.values.get()])).categories(props.buses).unit(copy::VP_PU).variant(BarChartVariant::Grouped)
-        )
-        .child(
-            data_table().label(copy::VP_OUT).columns(split(copy::VP_COLUMNS)).rows(Prop::bind(out)).empty(copy::VP_NONE).sort(copy::VP_SORT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { VoltageProfileVariant::Outline => DataTableVariant::Outline, VoltageProfileVariant::Striped => DataTableVariant::Striped }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let out = move || props.buses.with(|b| b.iter().zip(props.values.get()).filter(|(_, v)| !(0.95..=1.05).contains(v))
+              .map(|(n, v)| vec![n.clone(), SharedString::from(format!("{v:.3}")), SharedString::from(if v < 0.95 { copy::VP_LOW() } else { copy::VP_HIGH() })]).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    bar_chart().label(copy::VP_TITLE()).series(split(copy::VP_SERIES())).values(Prop::bind(move || vec![props.values.get()])).categories(props.buses).unit(copy::VP_PU()).variant(BarChartVariant::Grouped)
+                )
+                .child(
+                    data_table().label(copy::VP_OUT()).columns(split(copy::VP_COLUMNS())).rows(Prop::bind(out)).empty(copy::VP_NONE()).sort(copy::VP_SORT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { VoltageProfileVariant::Outline => DataTableVariant::Outline, VoltageProfileVariant::Striped => DataTableVariant::Striped }))
+                )
+        })
+    })
 }

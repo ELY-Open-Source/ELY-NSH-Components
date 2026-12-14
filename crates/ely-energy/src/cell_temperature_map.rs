@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CellTemperatureMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CellTemperatureMapProps {
     /// The modules.
     #[prop(default)]
@@ -46,13 +46,18 @@ pub enum CellTemperatureMapEvent {
 /// cell temperatures: each module's sensors in a heat table with totals, and a lamp once any sensor runs hot.
 #[component]
 pub fn CellTemperatureMap(props: CellTemperatureMapProps, cx: Scope<CellTemperatureMapEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            led_indicator().label(copy::CT_HOT).lit(Prop::bind(move || props.temperatures.with(|t| t.iter().flatten().any(|v| *v >= props.limit.get())))).on(copy::CT_YES).off(copy::CT_NO).variant(LedIndicatorVariant::Accent)
-        )
-        .child(
-            pivot_table().label(copy::CT_TITLE).row_field(copy::CT_ROWS).column_field(copy::CT_COLUMNS).rows(props.modules).columns(props.sensors).values(props.temperatures).total(copy::CT_TOTAL)
-                .variant(Prop::bind(move || match props.variant.get() { CellTemperatureMapVariant::Heat => PivotTableVariant::Heat, CellTemperatureMapVariant::Plain => PivotTableVariant::Plain }))
-                .on_select(move |i: &u32| cx.emit(CellTemperatureMapEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_indicator().label(copy::CT_HOT()).lit(Prop::bind(move || props.temperatures.with(|t| t.iter().flatten().any(|v| *v >= props.limit.get())))).on(copy::CT_YES()).off(copy::CT_NO()).variant(LedIndicatorVariant::Accent)
+                )
+                .child(
+                    pivot_table().label(copy::CT_TITLE()).row_field(copy::CT_ROWS()).column_field(copy::CT_COLUMNS()).rows(props.modules).columns(props.sensors).values(props.temperatures).total(copy::CT_TOTAL())
+                        .variant(Prop::bind(move || match props.variant.get() { CellTemperatureMapVariant::Heat => PivotTableVariant::Heat, CellTemperatureMapVariant::Plain => PivotTableVariant::Plain }))
+                        .on_select(move |i: &u32| cx.emit(CellTemperatureMapEvent::Open(*i)))
+                )
+        })
+    })
 }

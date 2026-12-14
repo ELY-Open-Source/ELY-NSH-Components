@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ArchiveSearch`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ArchiveSearchProps {
     /// The stories found.
     #[prop(default)]
@@ -43,28 +43,33 @@ pub enum ArchiveSearchEvent {
 /// searching past coverage: a query, a date span, filters by section and kind, the hits with date and section, and how many were found.
 #[component]
 pub fn ArchiveSearch(props: ArchiveSearchProps, cx: Scope<ArchiveSearchEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let span = signal(SharedString::default());
-    let filters = signal(Vec::<SharedString>::new());
-    stack().variant(StackVariant::Column)
-        .child(
-            search_field().label(copy::AS_SEARCH).placeholder(copy::AS_SEARCH_HINT).clear(copy::AS_CLEAR).variant(SearchFieldVariant::Outline)
-                .on_submit(move |q: &String| cx.emit(ArchiveSearchEvent::Search(q.clone(), span.get_untracked().to_string())))
-        )
-        .child(
-            date_picker().label(copy::AS_SPAN).value(Prop::bind(move || span.get())).keys(split(copy::AS_KEYS)).weekdays(split(copy::AS_WEEKDAYS)).months(split(copy::AS_MONTHS)).variant(DatePickerVariant::Range).size(Size::Small)
-                .on_change(move |v: &String| span.set(v.clone().into()))
-        )
-        .child(
-            chip_select().label(copy::AS_FILTERS).items(split(copy::AS_FILTER_NAMES)).value(Prop::bind(move || filters.get())).variant(ChipSelectVariant::Outline).size(Size::Small)
-                .on_change(move |v: &Vec<String>| filters.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
-        )
-        .child(
-            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::AS_FOUND.replace("{n}", &props.hits.with(|h| h.len()).to_string()))))
-        )
-        .child(
-            list().label(copy::AS_RESULTS).items(props.hits).descriptions(props.notes).empty(copy::AS_EMPTY).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ArchiveSearchVariant::Rows => ListVariant::Rows, ArchiveSearchVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| cx.emit(ArchiveSearchEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let span = signal(SharedString::default());
+            let filters = signal(Vec::<SharedString>::new());
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_field().label(copy::AS_SEARCH()).placeholder(copy::AS_SEARCH_HINT()).clear(copy::AS_CLEAR()).variant(SearchFieldVariant::Outline)
+                        .on_submit(move |q: &String| cx.emit(ArchiveSearchEvent::Search(q.clone(), span.get_untracked().to_string())))
+                )
+                .child(
+                    date_picker().label(copy::AS_SPAN()).value(Prop::bind(move || span.get())).keys(split(copy::AS_KEYS())).weekdays(split(copy::AS_WEEKDAYS())).months(split(copy::AS_MONTHS())).variant(DatePickerVariant::Range).size(Size::Small)
+                        .on_change(move |v: &String| span.set(v.clone().into()))
+                )
+                .child(
+                    chip_select().label(copy::AS_FILTERS()).items(split(copy::AS_FILTER_NAMES())).value(Prop::bind(move || filters.get())).variant(ChipSelectVariant::Outline).size(Size::Small)
+                        .on_change(move |v: &Vec<String>| filters.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
+                )
+                .child(
+                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::AS_FOUND().replace("{n}", &props.hits.with(|h| h.len()).to_string()))))
+                )
+                .child(
+                    list().label(copy::AS_RESULTS()).items(props.hits).descriptions(props.notes).empty(copy::AS_EMPTY()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ArchiveSearchVariant::Rows => ListVariant::Rows, ArchiveSearchVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| cx.emit(ArchiveSearchEvent::Open(*i)))
+                )
+        })
+    })
 }

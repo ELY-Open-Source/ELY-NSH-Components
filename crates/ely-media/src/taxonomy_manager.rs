@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TaxonomyManager`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TaxonomyManagerProps {
     /// The sections and topics in outline order.
     #[prop(default)]
@@ -49,29 +49,34 @@ pub enum TaxonomyManagerEvent {
 /// the site's sections and topics as an outline: each with its story count, a field to add a topic, and the topic chosen with keys to rename or merge it.
 #[component]
 pub fn TaxonomyManager(props: TaxonomyManagerProps, cx: Scope<TaxonomyManagerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let picked = signal(None::<u32>);
-    let draft = signal(SharedString::default());
-    stack().variant(StackVariant::Column)
-        .child(
-            tree_table().label(copy::TX_LABEL).columns(split(copy::TX_COLUMNS)).depths(props.depths)
-                .rows(Prop::bind(move || props.terms.with(|t| t.iter().enumerate().map(|(i, n)| vec![n.clone(), SharedString::from(props.counts.with(|c| c.get(i).copied().unwrap_or(0)).to_string())]).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { TaxonomyManagerVariant::Table => TreeTableVariant::Table, TaxonomyManagerVariant::Outline => TreeTableVariant::Outline }))
-                .on_select(move |i: &u32| { picked.set(Some(*i)); cx.emit(TaxonomyManagerEvent::Select(*i)) })
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let picked = signal(None::<u32>);
+            let draft = signal(SharedString::default());
+            stack().variant(StackVariant::Column)
                 .child(
-                    text_field().label(copy::TX_NEW).placeholder(copy::TX_NEW_HINT).value(Prop::bind(move || draft.get())).size(Size::Small)
-                        .on_change(move |v: &String| draft.set(v.clone().into()))
+                    tree_table().label(copy::TX_LABEL()).columns(split(copy::TX_COLUMNS())).depths(props.depths)
+                        .rows(Prop::bind(move || props.terms.with(|t| t.iter().enumerate().map(|(i, n)| vec![n.clone(), SharedString::from(props.counts.with(|c| c.get(i).copied().unwrap_or(0)).to_string())]).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { TaxonomyManagerVariant::Table => TreeTableVariant::Table, TaxonomyManagerVariant::Outline => TreeTableVariant::Outline }))
+                        .on_select(move |i: &u32| { picked.set(Some(*i)); cx.emit(TaxonomyManagerEvent::Select(*i)) })
                 )
                 .child(
-                    button().label(copy::TX_ADD).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || draft.get().is_empty()))
-                        .on_press(move || { cx.emit(TaxonomyManagerEvent::Add(draft.get_untracked().to_string())); draft.set(SharedString::default()) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            text_field().label(copy::TX_NEW()).placeholder(copy::TX_NEW_HINT()).value(Prop::bind(move || draft.get())).size(Size::Small)
+                                .on_change(move |v: &String| draft.set(v.clone().into()))
+                        )
+                        .child(
+                            button().label(copy::TX_ADD()).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || draft.get().is_empty()))
+                                .on_press(move || { cx.emit(TaxonomyManagerEvent::Add(draft.get_untracked().to_string())); draft.set(SharedString::default()) })
+                        )
                 )
-        )
-        .child(
-            button().label(copy::TX_MERGE).variant(ButtonVariant::Quiet).size(Size::Small).disabled(Prop::bind(move || picked.get().is_none()))
-                .on_press(move || if let Some(i) = picked.get_untracked() { cx.emit(TaxonomyManagerEvent::Merge(i)) })
-        )
+                .child(
+                    button().label(copy::TX_MERGE()).variant(ButtonVariant::Quiet).size(Size::Small).disabled(Prop::bind(move || picked.get().is_none()))
+                        .on_press(move || if let Some(i) = picked.get_untracked() { cx.emit(TaxonomyManagerEvent::Merge(i)) })
+                )
+        })
+    })
 }

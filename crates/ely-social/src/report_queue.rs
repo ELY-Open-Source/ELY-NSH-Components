@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReportQueue`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReportQueueProps {
     /// What was reported.
     #[prop(default)]
@@ -51,22 +51,27 @@ pub enum ReportQueueEvent {
 /// the reports waiting for a moderator: open or closed ones in a table of what, why, who reported it and when, and keep and remove keys for the row chosen.
 #[component]
 pub fn ReportQueue(props: ReportQueueProps, cx: Scope<ReportQueueEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let picked = signal(None::<u32>);
-    let verdict = dynamic(move || match picked.get() {
-      Some(i) => stack().variant(StackVariant::Row)
-        .child(caption().text(SharedString::from(copy::RX_PICKED.replace("{item}", &props.items.with(|t| t.get(i as usize).cloned().unwrap_or_default())))).variant(CaptionVariant::Note))
-        .child(button().label(copy::RX_KEEP).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || { picked.set(None); cx.emit(ReportQueueEvent::Keep(i)) }))
-        .child(button().label(copy::RX_REMOVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || { picked.set(None); cx.emit(ReportQueueEvent::Remove(i)) })).into_element(),
-      None => caption().text(copy::RX_PICK).variant(CaptionVariant::Note).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            data_table().label(copy::RX_LABEL).columns(split(copy::RX_COLUMNS)).empty(copy::RX_EMPTY).sort(copy::RX_SORT).size(Size::Small)
-                .rows(Prop::bind(move || props.items.with(|it| it.iter().enumerate().map(|(i, t)| vec![t.clone(), props.reasons.with(|r| r.get(i).cloned().unwrap_or_default()), props.reporters.with(|r| r.get(i).cloned().unwrap_or_default()), props.times.with(|r| r.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { ReportQueueVariant::Ledger => DataTableVariant::Ledger, ReportQueueVariant::Striped => DataTableVariant::Striped, ReportQueueVariant::Outline => DataTableVariant::Outline }))
-                .on_select(move |i: &u32| picked.set(Some(*i)))
-        )
-        .child(
-            verdict
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let picked = signal(None::<u32>);
+            let verdict = dynamic(move || match picked.get() {
+              Some(i) => stack().variant(StackVariant::Row)
+                .child(caption().text(SharedString::from(copy::RX_PICKED().replace("{item}", &props.items.with(|t| t.get(i as usize).cloned().unwrap_or_default())))).variant(CaptionVariant::Note))
+                .child(button().label(copy::RX_KEEP()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || { picked.set(None); cx.emit(ReportQueueEvent::Keep(i)) }))
+                .child(button().label(copy::RX_REMOVE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || { picked.set(None); cx.emit(ReportQueueEvent::Remove(i)) })).into_element(),
+              None => caption().text(copy::RX_PICK()).variant(CaptionVariant::Note).into_element() });
+            stack().variant(StackVariant::Column)
+                .child(
+                    data_table().label(copy::RX_LABEL()).columns(split(copy::RX_COLUMNS())).empty(copy::RX_EMPTY()).sort(copy::RX_SORT()).size(Size::Small)
+                        .rows(Prop::bind(move || props.items.with(|it| it.iter().enumerate().map(|(i, t)| vec![t.clone(), props.reasons.with(|r| r.get(i).cloned().unwrap_or_default()), props.reporters.with(|r| r.get(i).cloned().unwrap_or_default()), props.times.with(|r| r.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { ReportQueueVariant::Ledger => DataTableVariant::Ledger, ReportQueueVariant::Striped => DataTableVariant::Striped, ReportQueueVariant::Outline => DataTableVariant::Outline }))
+                        .on_select(move |i: &u32| picked.set(Some(*i)))
+                )
+                .child(
+                    verdict
+                )
+        })
+    })
 }

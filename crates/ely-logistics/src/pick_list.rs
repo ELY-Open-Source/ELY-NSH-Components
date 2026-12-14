@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PickList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PickListProps {
     /// What to pick.
     #[prop(default)]
@@ -45,18 +45,23 @@ pub enum PickListEvent {
 /// the lines of a pick as ticks, each with its bin and count, how many are picked as a bar, and finished once all are ticked.
 #[component]
 pub fn PickList(props: PickListProps, cx: Scope<PickListEvent>) -> impl IntoElement {
-    let picked = signal(Vec::<SharedString>::new());
-    let total = move || props.skus.with(|s| s.len());
-    stack().variant(StackVariant::Column)
-        .child(
-            progress_bar().label(copy::PL_PROGRESS).value(Prop::bind(move || picked.with(|p| p.len()) as f64 / total().max(1) as f64 * 100.0)).format(copy::PL_FORMAT).variant(ProgressBarVariant::Cells)
-        )
-        .child(
-            checkbox_group().label(copy::PL_LINES).items(props.skus).hints(props.bins).meta(props.counts).value(Prop::bind(move || picked.get()))
-                .variant(Prop::bind(move || match props.variant.get() { PickListVariant::List => CheckboxGroupVariant::List, PickListVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| { picked.set(v.iter().map(|s| SharedString::from(s.clone())).collect()); cx.emit(PickListEvent::Change(v.len() as u32)) })
-        )
-        .child(
-            button().label(copy::PL_DONE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.len()) < total())).on_press(move || cx.emit(PickListEvent::Done))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let picked = signal(Vec::<SharedString>::new());
+            let total = move || props.skus.with(|s| s.len());
+            stack().variant(StackVariant::Column)
+                .child(
+                    progress_bar().label(copy::PL_PROGRESS()).value(Prop::bind(move || picked.with(|p| p.len()) as f64 / total().max(1) as f64 * 100.0)).format(copy::PL_FORMAT()).variant(ProgressBarVariant::Cells)
+                )
+                .child(
+                    checkbox_group().label(copy::PL_LINES()).items(props.skus).hints(props.bins).meta(props.counts).value(Prop::bind(move || picked.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { PickListVariant::List => CheckboxGroupVariant::List, PickListVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| { picked.set(v.iter().map(|s| SharedString::from(s.clone())).collect()); cx.emit(PickListEvent::Change(v.len() as u32)) })
+                )
+                .child(
+                    button().label(copy::PL_DONE()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.len()) < total())).on_press(move || cx.emit(PickListEvent::Done))
+                )
+        })
+    })
 }

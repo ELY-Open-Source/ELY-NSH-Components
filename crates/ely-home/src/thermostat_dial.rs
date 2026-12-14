@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ThermostatDial`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ThermostatDialProps {
     /// The set point in °C, 10 to 30.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum ThermostatDialEvent {
 /// the thermostat: a dial for the set point, the room temperature now, and the heat, cool, auto or off mode.
 #[component]
 pub fn ThermostatDial(props: ThermostatDialProps, cx: Scope<ThermostatDialEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            knob().label(copy::TH_TARGET).value(props.target).min(10.0).max(30.0).step(0.5).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { ThermostatDialVariant::Outline => KnobVariant::Outline, ThermostatDialVariant::Inverse => KnobVariant::Inverse }))
-                .on_change(move |v: &f32| cx.emit(ThermostatDialEvent::Target(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    segment_display().label(copy::TH_NOW).value(props.current).unit(copy::TH_UNIT).places(4).variant(SegmentDisplayVariant::Lcd)
+                    knob().label(copy::TH_TARGET()).value(props.target).min(10.0).max(30.0).step(0.5).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { ThermostatDialVariant::Outline => KnobVariant::Outline, ThermostatDialVariant::Inverse => KnobVariant::Inverse }))
+                        .on_change(move |v: &f32| cx.emit(ThermostatDialEvent::Target(*v)))
                 )
                 .child(
-                    mode_selector().label(copy::TH_MODE).modes(split(copy::TH_MODES)).value(props.mode).labels(split(copy::TH_MODE_WORDS)).size(Size::Small).on_change(move |i: &u32| cx.emit(ThermostatDialEvent::Mode(*i)))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            segment_display().label(copy::TH_NOW()).value(props.current).unit(copy::TH_UNIT()).places(4).variant(SegmentDisplayVariant::Lcd)
+                        )
+                        .child(
+                            mode_selector().label(copy::TH_MODE()).modes(split(copy::TH_MODES())).value(props.mode).labels(split(copy::TH_MODE_WORDS())).size(Size::Small).on_change(move |i: &u32| cx.emit(ThermostatDialEvent::Mode(*i)))
+                        )
                 )
-        )
+        })
+    })
 }

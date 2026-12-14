@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GuestInvite`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GuestInviteProps {
     /// The join link.
     #[prop(default)]
@@ -39,21 +39,26 @@ pub enum GuestInviteEvent {
 /// inviting a guest onto the stream: the invite form with their role, and the join link as a code to scan or copy.
 #[component]
 pub fn GuestInvite(props: GuestInviteProps, cx: Scope<GuestInviteEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            invite_dialog().title(copy::GI_TITLE).body(copy::GI_BODY).open(true).labels(split(copy::GI_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { GuestInviteVariant::Inline => InviteDialogVariant::Inline, GuestInviteVariant::Dialog => InviteDialogVariant::Dialog }))
-                .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(m, r) = e { cx.emit(GuestInviteEvent::Send(m.clone(), *r)) })
-                .on_cancel(move || cx.emit(GuestInviteEvent::Cancel))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    qr_code().value(props.link).label(copy::GI_CODE).caption(copy::GI_SCAN).size(Size::Small)
+                    invite_dialog().title(copy::GI_TITLE()).body(copy::GI_BODY()).open(true).labels(split(copy::GI_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { GuestInviteVariant::Inline => InviteDialogVariant::Inline, GuestInviteVariant::Dialog => InviteDialogVariant::Dialog }))
+                        .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(m, r) = e { cx.emit(GuestInviteEvent::Send(m.clone(), *r)) })
+                        .on_cancel(move || cx.emit(GuestInviteEvent::Cancel))
                 )
                 .child(
-                    copy_button().value(props.link).label(copy::GI_COPY).variant(CopyButtonVariant::Outline).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            qr_code().value(props.link).label(copy::GI_CODE()).caption(copy::GI_SCAN()).size(Size::Small)
+                        )
+                        .child(
+                            copy_button().value(props.link).label(copy::GI_COPY()).variant(CopyButtonVariant::Outline).size(Size::Small)
+                        )
                 )
-        )
+        })
+    })
 }

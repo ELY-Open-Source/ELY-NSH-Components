@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GameMinimap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GameMinimapProps {
     /// Each mark: its kind (0 allies, 1 foes, 2 goals), x, y and size.
     #[prop(default)]
@@ -40,25 +40,30 @@ pub enum GameMinimapEvent {
 /// the map around the player: allies, foes and goals as points on a grid, with keys to zoom in and out.
 #[component]
 pub fn GameMinimap(props: GameMinimapProps, cx: Scope<GameMinimapEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let zoom = signal(props.zoom.get_untracked().clamp(1, 4));
-    effect(move || zoom.set(props.zoom.get().clamp(1, 4)));
-    let step = move |d: i32| { zoom.set((zoom.get_untracked() as i32 + d).clamp(1, 4) as u32); cx.emit(GameMinimapEvent::Zoom(zoom.get_untracked())) };
-    stack().variant(StackVariant::Column)
-        .child(
-            scatter_chart().label(copy::MM_LABEL).series(split(copy::MM_KINDS)).points(props.points).units(split(copy::MM_UNITS))
-                .variant(Prop::bind(move || match props.variant.get() { GameMinimapVariant::Points => ScatterChartVariant::Scatter, GameMinimapVariant::Bubbles => ScatterChartVariant::Bubble }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let zoom = signal(props.zoom.get_untracked().clamp(1, 4));
+            effect(move || zoom.set(props.zoom.get().clamp(1, 4)));
+            let step = move |d: i32| { zoom.set((zoom.get_untracked() as i32 + d).clamp(1, 4) as u32); cx.emit(GameMinimapEvent::Zoom(zoom.get_untracked())) };
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon_button().glyph(IconGlyph::Minus).label(copy::MM_OUT).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || step(-1))
+                    scatter_chart().label(copy::MM_LABEL()).series(split(copy::MM_KINDS())).points(props.points).units(split(copy::MM_UNITS()))
+                        .variant(Prop::bind(move || match props.variant.get() { GameMinimapVariant::Points => ScatterChartVariant::Scatter, GameMinimapVariant::Bubbles => ScatterChartVariant::Bubble }))
                 )
                 .child(
-                    caption().text(Prop::bind(move || SharedString::from(copy::MM_ZOOM.replace("{n}", &zoom.get().to_string())))).variant(CaptionVariant::Note)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon_button().glyph(IconGlyph::Minus).label(copy::MM_OUT()).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || step(-1))
+                        )
+                        .child(
+                            caption().text(Prop::bind(move || SharedString::from(copy::MM_ZOOM().replace("{n}", &zoom.get().to_string())))).variant(CaptionVariant::Note)
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Plus).label(copy::MM_IN()).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || step(1))
+                        )
                 )
-                .child(
-                    icon_button().glyph(IconGlyph::Plus).label(copy::MM_IN).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || step(1))
-                )
-        )
+        })
+    })
 }

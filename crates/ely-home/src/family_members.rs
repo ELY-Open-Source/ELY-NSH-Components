@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FamilyMembers`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FamilyMembersProps {
     /// The people.
     #[prop(default)]
@@ -42,16 +42,21 @@ pub enum FamilyMembersEvent {
 /// the people in the home: their faces in a row, each with a role, and a key to invite someone.
 #[component]
 pub fn FamilyMembers(props: FamilyMembersProps, cx: Scope<FamilyMembersEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            avatar_group().names(props.names).label(copy::FM_LABEL).max(5).overflow(copy::FM_OVERFLOW).more(copy::FM_MORE).size(Size::Small)
-        )
-        .child(
-            list().label(copy::FM_LABEL).items(props.names).descriptions(props.roles).empty(copy::FM_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { FamilyMembersVariant::Rows => ListVariant::Rows, FamilyMembersVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| cx.emit(FamilyMembersEvent::Select(*i)))
-        )
-        .child(
-            button().label(copy::FM_INVITE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FamilyMembersEvent::Invite))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    avatar_group().names(props.names).label(copy::FM_LABEL()).max(5).overflow(copy::FM_OVERFLOW()).more(copy::FM_MORE()).size(Size::Small)
+                )
+                .child(
+                    list().label(copy::FM_LABEL()).items(props.names).descriptions(props.roles).empty(copy::FM_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { FamilyMembersVariant::Rows => ListVariant::Rows, FamilyMembersVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| cx.emit(FamilyMembersEvent::Select(*i)))
+                )
+                .child(
+                    button().label(copy::FM_INVITE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FamilyMembersEvent::Invite))
+                )
+        })
+    })
 }

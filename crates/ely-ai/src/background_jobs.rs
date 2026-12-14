@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BackgroundJobs`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BackgroundJobsProps {
     /// Each job.
     #[prop(default)]
@@ -49,15 +49,20 @@ pub enum BackgroundJobsEvent {
 /// jobs the agent runs in the background: how many are running, then each job with its state, progress and time left, to retry or cancel.
 #[component]
 pub fn BackgroundJobs(props: BackgroundJobsProps, cx: Scope<BackgroundJobsEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::BJ_TITLE).variant(HeadingVariant::Section)
-                .index(Prop::bind(move || SharedString::from(copy::BJ_RUNNING.replace("{n}", &props.states.with(|s| s.iter().filter(|&&x| x == 1).count()).to_string()))))
-        )
-        .child(
-            upload_progress().label(copy::BJ_TITLE).files(props.jobs).progress(props.progress).states(props.states).etas(props.etas).labels(copy::BJ_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { BackgroundJobsVariant::Stack => UploadProgressVariant::Stack, BackgroundJobsVariant::Summary => UploadProgressVariant::Summary }))
-                .on_retry(move |i: &u32| cx.emit(BackgroundJobsEvent::Retry(*i)))
-                .on_cancel(move |i: &u32| cx.emit(BackgroundJobsEvent::Cancel(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::BJ_TITLE()).variant(HeadingVariant::Section)
+                        .index(Prop::bind(move || SharedString::from(copy::BJ_RUNNING().replace("{n}", &props.states.with(|s| s.iter().filter(|&&x| x == 1).count()).to_string()))))
+                )
+                .child(
+                    upload_progress().label(copy::BJ_TITLE()).files(props.jobs).progress(props.progress).states(props.states).etas(props.etas).labels(ely_base::copy::parts_n(copy::BJ_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { BackgroundJobsVariant::Stack => UploadProgressVariant::Stack, BackgroundJobsVariant::Summary => UploadProgressVariant::Summary }))
+                        .on_retry(move |i: &u32| cx.emit(BackgroundJobsEvent::Retry(*i)))
+                        .on_cancel(move |i: &u32| cx.emit(BackgroundJobsEvent::Cancel(*i)))
+                )
+        })
+    })
 }

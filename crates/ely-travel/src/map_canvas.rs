@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MapCanvas`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MapCanvasProps {
     /// The map tile.
     #[prop(default)]
@@ -43,23 +43,28 @@ pub enum MapCanvasEvent {
 /// the map itself: a tile held at its ratio under crop marks, the centre's coordinates, and a stepper for the zoom level.
 #[component]
 pub fn MapCanvas(props: MapCanvasProps, cx: Scope<MapCanvasEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            aspect_ratio().ratio(1.5).label(copy::MC_LABEL)
-                .variant(Prop::bind(move || match props.variant.get() { MapCanvasVariant::Frame => AspectRatioVariant::Frame, MapCanvasVariant::Plain => AspectRatioVariant::Plain }))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    image().src(props.src).alt(copy::MC_ALT).fallback(copy::MC_NO_TILE).ratio(1.5).variant(ImageVariant::Bleed)
-                )
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    code().text(props.coords).variant(CodeVariant::Muted)
+                    aspect_ratio().ratio(1.5).label(copy::MC_LABEL())
+                        .variant(Prop::bind(move || match props.variant.get() { MapCanvasVariant::Frame => AspectRatioVariant::Frame, MapCanvasVariant::Plain => AspectRatioVariant::Plain }))
+                        .child(
+                            image().src(props.src).alt(copy::MC_ALT()).fallback(copy::MC_NO_TILE()).ratio(1.5).variant(ImageVariant::Bleed)
+                        )
                 )
                 .child(
-                    number_field().label(copy::MC_ZOOM).value(props.zoom).range(NumberRange::new(1.0, 20.0, 1.0)).units(split(copy::MC_LEVEL)).variant(NumberFieldVariant::Stepper).size(Size::Small)
-                        .on_change(move |v: &f64| cx.emit(MapCanvasEvent::Zoom(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            code().text(props.coords).variant(CodeVariant::Muted)
+                        )
+                        .child(
+                            number_field().label(copy::MC_ZOOM()).value(props.zoom).range(NumberRange::new(1.0, 20.0, 1.0)).units(split(copy::MC_LEVEL())).variant(NumberFieldVariant::Stepper).size(Size::Small)
+                                .on_change(move |v: &f64| cx.emit(MapCanvasEvent::Zoom(*v)))
+                        )
                 )
-        )
+        })
+    })
 }

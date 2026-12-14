@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WifiProvision`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WifiProvisionProps {
     /// The networks in range.
     #[prop(default)]
@@ -49,24 +49,29 @@ pub enum WifiProvisionEvent {
 /// giving a new device the Wi‑Fi: the network with its signal, the password, and a key to connect, busy while it joins.
 #[component]
 pub fn WifiProvision(props: WifiProvisionProps, cx: Scope<WifiProvisionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let items = move || props.networks.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
-    let pass = signal(String::new());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let items = move || props.networks.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+            let pass = signal(String::new());
+            stack().variant(StackVariant::Column)
                 .child(
-                    select().label(copy::WF_NETWORK).items(Prop::bind(items)).placeholder(copy::WF_PICK).variant(SelectVariant::Outline).size(Size::Small).on_change(move |v: &String| cx.emit(WifiProvisionEvent::Network(v.clone())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            select().label(copy::WF_NETWORK()).items(Prop::bind(items)).placeholder(copy::WF_PICK()).variant(SelectVariant::Outline).size(Size::Small).on_change(move |v: &String| cx.emit(WifiProvisionEvent::Network(v.clone())))
+                        )
+                        .child(
+                            signal_bars().label(copy::WF_SIGNAL()).value(props.bars).total(4).labels(split(copy::WF_BARS())).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { WifiProvisionVariant::Signal => SignalBarsVariant::Signal, WifiProvisionVariant::Ink => SignalBarsVariant::Ink }))
+                        )
                 )
                 .child(
-                    signal_bars().label(copy::WF_SIGNAL).value(props.bars).total(4).labels(split(copy::WF_BARS)).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { WifiProvisionVariant::Signal => SignalBarsVariant::Signal, WifiProvisionVariant::Ink => SignalBarsVariant::Ink }))
+                    password_field().label(copy::WF_PASSWORD()).hint(copy::WF_HINT()).reveal(copy::WF_REVEAL()).invalid(props.invalid).size(Size::Small).on_change(move |t: &String| pass.set(t.clone()))
                 )
-        )
-        .child(
-            password_field().label(copy::WF_PASSWORD).hint(copy::WF_HINT).reveal(copy::WF_REVEAL).invalid(props.invalid).size(Size::Small).on_change(move |t: &String| pass.set(t.clone()))
-        )
-        .child(
-            loading_button().label(copy::WF_CONNECT).loading(props.running).variant(LoadingButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WifiProvisionEvent::Connect(pass.get())))
-        )
+                .child(
+                    loading_button().label(copy::WF_CONNECT()).loading(props.running).variant(LoadingButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WifiProvisionEvent::Connect(pass.get())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IncidentInvestigation`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IncidentInvestigationProps {
     /// The incident.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum IncidentInvestigationEvent {
 /// investigating an incident: what happened, when, where and who was there, the chain of whys to fill in, and the root cause found.
 #[component]
 pub fn IncidentInvestigation(props: IncidentInvestigationProps, cx: Scope<IncidentInvestigationEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            description_list().title(props.title).terms(split(copy::II_TERMS)).details(props.facts).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            dynamic_field_list().title(copy::II_WHYS).item_label(copy::II_WHY).items(props.whys).max(5u32).add(copy::II_ADD).limit(copy::II_LIMIT).actions(split(copy::II_ACTIONS))
-                .variant(Prop::bind(move || match props.variant.get() { IncidentInvestigationVariant::Slots => DynamicFieldListVariant::Slots, IncidentInvestigationVariant::Rows => DynamicFieldListVariant::Rows }))
-                .on_change(move |v: &Vec<String>| cx.emit(IncidentInvestigationEvent::Whys(v.clone())))
-        )
-        .child(
-            text_area().label(copy::II_CAUSE).placeholder(copy::II_CAUSE_HINT).on_change(move |v: &String| cx.emit(IncidentInvestigationEvent::Cause(v.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    description_list().title(props.title).terms(split(copy::II_TERMS())).details(props.facts).variant(DescriptionListVariant::Rows)
+                )
+                .child(
+                    dynamic_field_list().title(copy::II_WHYS()).item_label(copy::II_WHY()).items(props.whys).max(5u32).add(copy::II_ADD()).limit(copy::II_LIMIT()).actions(split(copy::II_ACTIONS()))
+                        .variant(Prop::bind(move || match props.variant.get() { IncidentInvestigationVariant::Slots => DynamicFieldListVariant::Slots, IncidentInvestigationVariant::Rows => DynamicFieldListVariant::Rows }))
+                        .on_change(move |v: &Vec<String>| cx.emit(IncidentInvestigationEvent::Whys(v.clone())))
+                )
+                .child(
+                    text_area().label(copy::II_CAUSE()).placeholder(copy::II_CAUSE_HINT()).on_change(move |v: &String| cx.emit(IncidentInvestigationEvent::Cause(v.clone())))
+                )
+        })
+    })
 }

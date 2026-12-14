@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PackageDetection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PackageDetectionProps {
     /// The snapshot.
     #[prop(default)]
@@ -45,15 +45,20 @@ pub enum PackageDetectionEvent {
 /// a parcel seen at the door: a notice with the time and keys to view the clip or dismiss, beside the snapshot.
 #[component]
 pub fn PackageDetection(props: PackageDetectionProps, cx: Scope<PackageDetectionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            thumbnail().src(props.src).label(copy::PD_SNAPSHOT).announce(copy::PD_SNAPSHOT).size(Size::Small)
-        )
-        .child(
-            notification().title(copy::PD_TITLE).body(props.spot).time(props.time).actions(split(copy::PD_ACTIONS)).dismiss(copy::PD_DISMISS).unread(copy::PD_UNREAD).lit(true)
-                .variant(Prop::bind(move || match props.variant.get() { PackageDetectionVariant::Card => NotificationVariant::Card, PackageDetectionVariant::Row => NotificationVariant::Row }))
-                .on_action(move |i: &u32| cx.emit(PackageDetectionEvent::Action(*i)))
-                .on_dismiss(move || cx.emit(PackageDetectionEvent::Dismiss))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    thumbnail().src(props.src).label(copy::PD_SNAPSHOT()).announce(copy::PD_SNAPSHOT()).size(Size::Small)
+                )
+                .child(
+                    notification().title(copy::PD_TITLE()).body(props.spot).time(props.time).actions(split(copy::PD_ACTIONS())).dismiss(copy::PD_DISMISS()).unread(copy::PD_UNREAD()).lit(true)
+                        .variant(Prop::bind(move || match props.variant.get() { PackageDetectionVariant::Card => NotificationVariant::Card, PackageDetectionVariant::Row => NotificationVariant::Row }))
+                        .on_action(move |i: &u32| cx.emit(PackageDetectionEvent::Action(*i)))
+                        .on_dismiss(move || cx.emit(PackageDetectionEvent::Dismiss))
+                )
+        })
+    })
 }

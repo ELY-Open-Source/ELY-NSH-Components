@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SidechainRouting`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SidechainRoutingProps {
     /// The tracks that can key it.
     #[prop(default)]
@@ -52,20 +52,25 @@ pub enum SidechainRoutingEvent {
 /// what keys a compressor from another track: the source track, a filter on the key signal, the key's level, and a key to listen to it.
 #[component]
 pub fn SidechainRouting(props: SidechainRoutingProps, cx: Scope<SidechainRoutingEvent>) -> impl IntoElement {
-    let cut = signal(props.filter.get_untracked());
-    effect(move || cut.set(props.filter.get()));
-    panel().title(copy::SC_TITLE).meta(Prop::bind(move || props.sources.with(|s| s.get(props.source.get() as usize).cloned().unwrap_or_default()))).variant(Prop::bind(move || match props.variant.get() { SidechainRoutingVariant::Ruled => PanelVariant::Ruled, SidechainRoutingVariant::Ink => PanelVariant::Ink }))
-        .child(
-            dropdown_menu().label(copy::SC_SOURCE).trigger(copy::SC_PICK).checked(copy::SC_CHECKED).items(props.sources).value(props.source).size(Size::Small).on_change(move |i: &u32| cx.emit(SidechainRoutingEvent::Source(*i)))
-        )
-        .child(
-            slider().label(copy::SC_FILTER).format(copy::SC_FILTER_VALUE).value(Prop::bind(move || vec![cut.get()])).range(NumberRange::new(20.0, 500.0, 5.0)).variant(SliderVariant::Bar).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| { let f = v.first().copied().unwrap_or(20.0); cut.set(f); cx.emit(SidechainRoutingEvent::Filter(f)) })
-        )
-        .child(
-            led_bar().label(copy::SC_LEVEL).value(props.level).readout(copy::SC_LEVEL_READOUT).segments(16).variant(LedBarVariant::Block).size(Size::Small)
-        )
-        .child(
-            toggle_button().label(copy::SC_LISTEN).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(SidechainRoutingEvent::Listen(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let cut = signal(props.filter.get_untracked());
+            effect(move || cut.set(props.filter.get()));
+            panel().title(copy::SC_TITLE()).meta(Prop::bind(move || props.sources.with(|s| s.get(props.source.get() as usize).cloned().unwrap_or_default()))).variant(Prop::bind(move || match props.variant.get() { SidechainRoutingVariant::Ruled => PanelVariant::Ruled, SidechainRoutingVariant::Ink => PanelVariant::Ink }))
+                .child(
+                    dropdown_menu().label(copy::SC_SOURCE()).trigger(copy::SC_PICK()).checked(copy::SC_CHECKED()).items(props.sources).value(props.source).size(Size::Small).on_change(move |i: &u32| cx.emit(SidechainRoutingEvent::Source(*i)))
+                )
+                .child(
+                    slider().label(copy::SC_FILTER()).format(copy::SC_FILTER_VALUE()).value(Prop::bind(move || vec![cut.get()])).range(NumberRange::new(20.0, 500.0, 5.0)).variant(SliderVariant::Bar).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| { let f = v.first().copied().unwrap_or(20.0); cut.set(f); cx.emit(SidechainRoutingEvent::Filter(f)) })
+                )
+                .child(
+                    led_bar().label(copy::SC_LEVEL()).value(props.level).readout(copy::SC_LEVEL_READOUT()).segments(16).variant(LedBarVariant::Block).size(Size::Small)
+                )
+                .child(
+                    toggle_button().label(copy::SC_LISTEN()).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(SidechainRoutingEvent::Listen(*v)))
+                )
+        })
+    })
 }

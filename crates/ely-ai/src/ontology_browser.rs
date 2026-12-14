@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OntologyBrowser`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OntologyBrowserProps {
     /// The classes above the one open.
     #[prop(default)]
@@ -52,16 +52,21 @@ pub enum OntologyBrowserEvent {
 /// an ontology: the path to the class open, the classes as an outline with their instances and properties, to open one.
 #[component]
 pub fn OntologyBrowser(props: OntologyBrowserProps, cx: Scope<OntologyBrowserEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            breadcrumb().items(props.path).label(copy::OB_PATH).expand(copy::OB_EXPAND).variant(BreadcrumbVariant::Arrow).on_navigate(move |i: &u32| cx.emit(OntologyBrowserEvent::Up(*i)))
-        )
-        .child(
-            tree_table().label(copy::OB_TITLE).columns(split(copy::OB_COLUMNS)).depths(props.depths)
-                .rows(Prop::bind(move || props.classes.with(|c| c.iter().enumerate().map(|(i, n)| vec![n.clone(), at(props.instances, i), at(props.properties, i)]).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { OntologyBrowserVariant::Table => TreeTableVariant::Table, OntologyBrowserVariant::Outline => TreeTableVariant::Outline }))
-                .on_select(move |i: &u32| cx.emit(OntologyBrowserEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+            stack().variant(StackVariant::Column)
+                .child(
+                    breadcrumb().items(props.path).label(copy::OB_PATH()).expand(copy::OB_EXPAND()).variant(BreadcrumbVariant::Arrow).on_navigate(move |i: &u32| cx.emit(OntologyBrowserEvent::Up(*i)))
+                )
+                .child(
+                    tree_table().label(copy::OB_TITLE()).columns(split(copy::OB_COLUMNS())).depths(props.depths)
+                        .rows(Prop::bind(move || props.classes.with(|c| c.iter().enumerate().map(|(i, n)| vec![n.clone(), at(props.instances, i), at(props.properties, i)]).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { OntologyBrowserVariant::Table => TreeTableVariant::Table, OntologyBrowserVariant::Outline => TreeTableVariant::Outline }))
+                        .on_select(move |i: &u32| cx.emit(OntologyBrowserEvent::Open(*i)))
+                )
+        })
+    })
 }

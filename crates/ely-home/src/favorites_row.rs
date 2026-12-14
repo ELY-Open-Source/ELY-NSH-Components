@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FavoritesRow`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FavoritesRowProps {
     /// The favorite devices.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum FavoritesRowEvent {
 /// the favorite devices as chips that switch them, under a heading with a key to edit the row.
 #[component]
 pub fn FavoritesRow(props: FavoritesRowProps, cx: Scope<FavoritesRowEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::FV_TITLE).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::FV_TITLE()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            button().label(copy::FV_EDIT()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(FavoritesRowEvent::Edit))
+                        )
                 )
                 .child(
-                    button().label(copy::FV_EDIT).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(FavoritesRowEvent::Edit))
+                    chip_select().label(copy::FV_LABEL()).items(props.names).value(props.on)
+                        .variant(Prop::bind(move || match props.variant.get() { FavoritesRowVariant::Outline => ChipSelectVariant::Outline, FavoritesRowVariant::Accent => ChipSelectVariant::Accent }))
+                        .on_change(move |v: &Vec<String>| cx.emit(FavoritesRowEvent::Change(v.clone())))
                 )
-        )
-        .child(
-            chip_select().label(copy::FV_LABEL).items(props.names).value(props.on)
-                .variant(Prop::bind(move || match props.variant.get() { FavoritesRowVariant::Outline => ChipSelectVariant::Outline, FavoritesRowVariant::Accent => ChipSelectVariant::Accent }))
-                .on_change(move |v: &Vec<String>| cx.emit(FavoritesRowEvent::Change(v.clone())))
-        )
+        })
+    })
 }

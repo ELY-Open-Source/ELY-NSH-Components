@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProcessOptimizer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProcessOptimizerProps {
     /// Each setpoint.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum ProcessOptimizerEvent {
 /// the process optimizer's advice: each setpoint now and as recommended side by side, the saving expected, and a key to apply the recommendation.
 #[component]
 pub fn ProcessOptimizer(props: ProcessOptimizerProps, cx: Scope<ProcessOptimizerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            comparison().label(copy::PO_TITLE).products(split(copy::PO_COLUMNS)).features(props.settings).values(props.values).recommended(copy::PO_PICK).pick(1u32)
-                .variant(Prop::bind(move || match props.variant.get() { ProcessOptimizerVariant::Table => ComparisonVariant::Table, ProcessOptimizerVariant::Columns => ComparisonVariant::Columns }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    caption().index(copy::PO_SAVING).text(props.saving).variant(CaptionVariant::Figure)
+                    comparison().label(copy::PO_TITLE()).products(split(copy::PO_COLUMNS())).features(props.settings).values(props.values).recommended(copy::PO_PICK()).pick(1u32)
+                        .variant(Prop::bind(move || match props.variant.get() { ProcessOptimizerVariant::Table => ComparisonVariant::Table, ProcessOptimizerVariant::Columns => ComparisonVariant::Columns }))
                 )
                 .child(
-                    button().label(copy::PO_APPLY).variant(ButtonVariant::Primary).on_press(move || cx.emit(ProcessOptimizerEvent::Apply))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            caption().index(copy::PO_SAVING()).text(props.saving).variant(CaptionVariant::Figure)
+                        )
+                        .child(
+                            button().label(copy::PO_APPLY()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ProcessOptimizerEvent::Apply))
+                        )
                 )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AudioSettings`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AudioSettingsProps {
     /// Bass, mid, treble and overall, in dB.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum AudioSettingsEvent {
 /// the sound: faders for bass, mid and treble with the overall level, and a pad that moves the sound between left and right, front and back.
 #[component]
 pub fn AudioSettings(props: AudioSettingsProps, cx: Scope<AudioSettingsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            fader_bank().label(copy::AU_TONE).channels(split(copy::AU_BANDS)).labels(split(copy::AU_WORDS)).values(props.levels)
-                .variant(Prop::bind(move || match props.variant.get() { AudioSettingsVariant::Strips => FaderBankVariant::Strips, AudioSettingsVariant::Flush => FaderBankVariant::Flush }))
-                .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(i, v) = e; cx.emit(AudioSettingsEvent::Level(*i, *v)) })
-        )
-        .child(
-            xy_pad().label(copy::AU_BALANCE).labels(split(copy::AU_AXES)).value(props.balance)
-                .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(AudioSettingsEvent::Balance(*x, *y)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    fader_bank().label(copy::AU_TONE()).channels(split(copy::AU_BANDS())).labels(split(copy::AU_WORDS())).values(props.levels)
+                        .variant(Prop::bind(move || match props.variant.get() { AudioSettingsVariant::Strips => FaderBankVariant::Strips, AudioSettingsVariant::Flush => FaderBankVariant::Flush }))
+                        .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(i, v) = e; cx.emit(AudioSettingsEvent::Level(*i, *v)) })
+                )
+                .child(
+                    xy_pad().label(copy::AU_BALANCE()).labels(split(copy::AU_AXES())).value(props.balance)
+                        .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(AudioSettingsEvent::Balance(*x, *y)) })
+                )
+        })
+    })
 }

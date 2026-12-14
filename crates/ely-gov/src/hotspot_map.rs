@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HotspotMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HotspotMapProps {
     /// The offences.
     #[prop(default)]
@@ -49,20 +49,25 @@ pub enum HotspotMapEvent {
 /// crime hotspots: the offence to show, offences by area and weekday in a heat grid, and the three busiest areas.
 #[component]
 pub fn HotspotMap(props: HotspotMapProps, cx: Scope<HotspotMapEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let top = move || { let mut t: Vec<(usize, f64)> = props.counts.with(|c| c.iter().map(|r| r.iter().sum::<f64>()).enumerate().collect()); t.sort_by(|a, b| b.1.total_cmp(&a.1)); t.truncate(3); t };
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::HS_OFFENCES).items(props.offences).current(props.offence).variant(SegmentedNavVariant::Open)
-                .on_change(move |i: &u32| cx.emit(HotspotMapEvent::Offence(*i)))
-        )
-        .child(
-            heatmap().label(copy::HS_GRID).rows(props.areas).columns(split(copy::HS_DAYS)).values(props.counts).legend(split(copy::HS_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { HotspotMapVariant::Cells => HeatmapVariant::Cells, HotspotMapVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(HotspotMapEvent::Select(*i)))
-        )
-        .child(
-            list().label(copy::HS_TOP).items(Prop::bind(move || top().into_iter().map(|(i, _)| props.areas.with(|a| a.get(i).cloned().unwrap_or_default())).collect::<Vec<_>>()))
-                .descriptions(Prop::bind(move || top().into_iter().map(|(_, n)| SharedString::from(copy::HS_COUNT.replace("{n}", &format!("{n:.0}")))).collect::<Vec<_>>())).empty(copy::HS_NONE).variant(ListVariant::Index).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let top = move || { let mut t: Vec<(usize, f64)> = props.counts.with(|c| c.iter().map(|r| r.iter().sum::<f64>()).enumerate().collect()); t.sort_by(|a, b| b.1.total_cmp(&a.1)); t.truncate(3); t };
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_nav().label(copy::HS_OFFENCES()).items(props.offences).current(props.offence).variant(SegmentedNavVariant::Open)
+                        .on_change(move |i: &u32| cx.emit(HotspotMapEvent::Offence(*i)))
+                )
+                .child(
+                    heatmap().label(copy::HS_GRID()).rows(props.areas).columns(split(copy::HS_DAYS())).values(props.counts).legend(split(copy::HS_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { HotspotMapVariant::Cells => HeatmapVariant::Cells, HotspotMapVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(HotspotMapEvent::Select(*i)))
+                )
+                .child(
+                    list().label(copy::HS_TOP()).items(Prop::bind(move || top().into_iter().map(|(i, _)| props.areas.with(|a| a.get(i).cloned().unwrap_or_default())).collect::<Vec<_>>()))
+                        .descriptions(Prop::bind(move || top().into_iter().map(|(_, n)| SharedString::from(copy::HS_COUNT().replace("{n}", &format!("{n:.0}")))).collect::<Vec<_>>())).empty(copy::HS_NONE()).variant(ListVariant::Index).size(Size::Small)
+                )
+        })
+    })
 }

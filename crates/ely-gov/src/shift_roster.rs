@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ShiftRoster`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ShiftRosterProps {
     /// The first day shown, `2026-12-07`.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum ShiftRosterEvent {
 /// the duty roster: who is on duty now, and the shifts across the week with each officer's post.
 #[component]
 pub fn ShiftRoster(props: ShiftRosterProps, cx: Scope<ShiftRosterEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            avatar_group().names(props.on_duty).label(copy::SH_NOW).max(8).overflow(copy::SH_OVERFLOW).more(copy::SH_MORE).variant(AvatarGroupVariant::Row).size(Size::Small)
-        )
-        .child(
-            week_view().label(copy::SH_WEEK).start(props.start).events(props.shifts).weekdays(split(copy::SH_WEEKDAYS)).now(copy::SH_NOW_LINE)
-                .variant(Prop::bind(move || match props.variant.get() { ShiftRosterVariant::Week => WeekViewVariant::Week, ShiftRosterVariant::Day => WeekViewVariant::Day }))
-                .on_select(move |i: &u32| cx.emit(ShiftRosterEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    avatar_group().names(props.on_duty).label(copy::SH_NOW()).max(8).overflow(copy::SH_OVERFLOW()).more(copy::SH_MORE()).variant(AvatarGroupVariant::Row).size(Size::Small)
+                )
+                .child(
+                    week_view().label(copy::SH_WEEK()).start(props.start).events(props.shifts).weekdays(split(copy::SH_WEEKDAYS())).now(copy::SH_NOW_LINE())
+                        .variant(Prop::bind(move || match props.variant.get() { ShiftRosterVariant::Week => WeekViewVariant::Week, ShiftRosterVariant::Day => WeekViewVariant::Day }))
+                        .on_select(move |i: &u32| cx.emit(ShiftRosterEvent::Select(*i)))
+                )
+        })
+    })
 }

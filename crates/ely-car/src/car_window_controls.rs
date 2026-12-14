@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CarWindowControls`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CarWindowControlsProps {
     /// Each window open, 0 shut to 100: front left, front right, rear left, rear right.
     #[prop(default)]
@@ -40,29 +40,34 @@ pub enum CarWindowControlsEvent {
 /// the four windows, a tall slider each for how far it is open, and keys to close or vent all.
 #[component]
 pub fn CarWindowControls(props: CarWindowControlsProps, cx: Scope<CarWindowControlsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let names = copy::WN_WINDOWS.split(" | ").collect::<Vec<_>>();
-    let window = move |i: u32| slider().label(names[i as usize]).format(copy::WN_PERCENT).value(Prop::bind(move || vec![props.open.with(|o| o.get(i as usize).copied().unwrap_or(0.0))])).range(NumberRange::new(0.0, 100.0, 5.0)).variant(SliderVariant::Vertical)
-      .on_change(move |v: &Vec<f64>| cx.emit(CarWindowControlsEvent::Window(i, v.first().copied().unwrap_or(0.0))));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let names = ely_base::copy::parts(copy::WN_WINDOWS()).into_iter().collect::<Vec<_>>();
+            let window = move |i: u32| slider().label(names[i as usize].clone()).format(copy::WN_PERCENT()).value(Prop::bind(move || vec![props.open.with(|o| o.get(i as usize).copied().unwrap_or(0.0))])).range(NumberRange::new(0.0, 100.0, 5.0)).variant(SliderVariant::Vertical)
+              .on_change(move |v: &Vec<f64>| cx.emit(CarWindowControlsEvent::Window(i, v.first().copied().unwrap_or(0.0))));
+            stack().variant(StackVariant::Column)
                 .child(
-                    window(0)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            window(0)
+                        )
+                        .child(
+                            window(1)
+                        )
+                        .child(
+                            window(2)
+                        )
+                        .child(
+                            window(3)
+                        )
                 )
                 .child(
-                    window(1)
+                    button_group().label(copy::WN_ALL()).items(split(copy::WN_ACTIONS()))
+                        .variant(Prop::bind(move || match props.variant.get() { CarWindowControlsVariant::Outline => ButtonGroupVariant::Outline, CarWindowControlsVariant::Primary => ButtonGroupVariant::Primary }))
+                        .on_press(move |i: &u32| cx.emit(CarWindowControlsEvent::All(*i)))
                 )
-                .child(
-                    window(2)
-                )
-                .child(
-                    window(3)
-                )
-        )
-        .child(
-            button_group().label(copy::WN_ALL).items(split(copy::WN_ACTIONS))
-                .variant(Prop::bind(move || match props.variant.get() { CarWindowControlsVariant::Outline => ButtonGroupVariant::Outline, CarWindowControlsVariant::Primary => ButtonGroupVariant::Primary }))
-                .on_press(move |i: &u32| cx.emit(CarWindowControlsEvent::All(*i)))
-        )
+        })
+    })
 }

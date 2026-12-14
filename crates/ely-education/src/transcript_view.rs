@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TranscriptView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TranscriptViewProps {
     /// The terms.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum TranscriptViewEvent {
 /// a student's academic record: the terms as tabs, the courses taken that term with credits and grades, the term and overall grade point average with credits earned, and a key to download it.
 #[component]
 pub fn TranscriptView(props: TranscriptViewProps, cx: Scope<TranscriptViewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let term = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let term = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    segmented_nav().label(copy::TV_TERMS).items(props.terms).current(Prop::bind(move || term.get())).variant(SegmentedNavVariant::Strip).size(Size::Small).on_change(move |i: &u32| { term.set(*i); cx.emit(TranscriptViewEvent::Term(*i)) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segmented_nav().label(copy::TV_TERMS()).items(props.terms).current(Prop::bind(move || term.get())).variant(SegmentedNavVariant::Strip).size(Size::Small).on_change(move |i: &u32| { term.set(*i); cx.emit(TranscriptViewEvent::Term(*i)) })
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Download).label(copy::TV_DOWNLOAD()).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(TranscriptViewEvent::Download))
+                        )
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Download).label(copy::TV_DOWNLOAD).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(TranscriptViewEvent::Download))
+                    data_table().label(copy::TV_LABEL()).columns(split(copy::TV_COLUMNS())).rows(Prop::bind(move || props.courses.with(|c| c.get(term.get() as usize).cloned().unwrap_or_default()))).empty(copy::TV_EMPTY()).sort(copy::TV_SORT())
+                        .variant(Prop::bind(move || match props.variant.get() { TranscriptViewVariant::Outline => DataTableVariant::Outline, TranscriptViewVariant::Striped => DataTableVariant::Striped }))
                 )
-        )
-        .child(
-            data_table().label(copy::TV_LABEL).columns(split(copy::TV_COLUMNS)).rows(Prop::bind(move || props.courses.with(|c| c.get(term.get() as usize).cloned().unwrap_or_default()))).empty(copy::TV_EMPTY).sort(copy::TV_SORT)
-                .variant(Prop::bind(move || match props.variant.get() { TranscriptViewVariant::Outline => DataTableVariant::Outline, TranscriptViewVariant::Striped => DataTableVariant::Striped }))
-        )
-        .child(
-            kpi_strip().label(copy::TV_FIGURES).items(split(copy::TV_ITEMS)).values(Prop::bind(move || props.values.with(|v| v.get(term.get() as usize).cloned().unwrap_or_default()))).variant(KpiStripVariant::Strip)
-        )
+                .child(
+                    kpi_strip().label(copy::TV_FIGURES()).items(split(copy::TV_ITEMS())).values(Prop::bind(move || props.values.with(|v| v.get(term.get() as usize).cloned().unwrap_or_default()))).variant(KpiStripVariant::Strip)
+                )
+        })
+    })
 }

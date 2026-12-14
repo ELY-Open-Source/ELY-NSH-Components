@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RoomTabs`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RoomTabsProps {
     /// The rooms.
     #[prop(default)]
@@ -46,16 +46,21 @@ pub enum RoomTabsEvent {
 /// the rooms as tabs over a line on each room, with a count of its devices on in the strip above.
 #[component]
 pub fn RoomTabs(props: RoomTabsProps, cx: Scope<RoomTabsEvent>) -> impl IntoElement {
-    let current = signal(props.current.get_untracked());
-    effect(move || current.set(props.current.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::RT_LABEL).items(props.rooms).counts(props.counts).current(Prop::bind(move || current.get())).size(Size::Small)
-                .on_change(move |i: &u32| { current.set(*i); cx.emit(RoomTabsEvent::Change(*i)) })
-        )
-        .child(
-            tabs().label(copy::RT_TABS).tabs(props.rooms).panels(props.summaries).current(Prop::bind(move || current.get()))
-                .variant(Prop::bind(move || match props.variant.get() { RoomTabsVariant::Underline => TabsVariant::Underline, RoomTabsVariant::Folder => TabsVariant::Folder }))
-                .on_change(move |i: &u32| { current.set(*i); cx.emit(RoomTabsEvent::Change(*i)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let current = signal(props.current.get_untracked());
+            effect(move || current.set(props.current.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_nav().label(copy::RT_LABEL()).items(props.rooms).counts(props.counts).current(Prop::bind(move || current.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { current.set(*i); cx.emit(RoomTabsEvent::Change(*i)) })
+                )
+                .child(
+                    tabs().label(copy::RT_TABS()).tabs(props.rooms).panels(props.summaries).current(Prop::bind(move || current.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { RoomTabsVariant::Underline => TabsVariant::Underline, RoomTabsVariant::Folder => TabsVariant::Folder }))
+                        .on_change(move |i: &u32| { current.set(*i); cx.emit(RoomTabsEvent::Change(*i)) })
+                )
+        })
+    })
 }

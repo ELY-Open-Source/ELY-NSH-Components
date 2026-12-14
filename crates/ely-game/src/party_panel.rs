@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PartyPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PartyPanelProps {
     /// The members, leader first.
     #[prop(default)]
@@ -47,29 +47,34 @@ pub enum PartyPanelEvent {
 /// the party: each member's face, presence and role, the leader marked, and keys to invite someone or leave.
 #[component]
 pub fn PartyPanel(props: PartyPanelProps, cx: Scope<PartyPanelEvent>) -> impl IntoElement {
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.members.get().into_iter().enumerate().map(move |(i, m)| {
-      let dot = match props.statuses.with(|s| s.get(i).copied().unwrap_or(0)) { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline };
-      let row = stack().variant(StackVariant::Row)
-        .child(avatar().name(m.clone()).variant(AvatarVariant::Round).size(Size::Small))
-        .child(label().text(m).note(props.roles.with(|r| r.get(i).cloned().unwrap_or_default())))
-        .child(status_dot().label(SharedString::from(copy::PP_STATUS.split(" | ").nth(dot as usize).unwrap_or_default())).variant(dot).size(Size::Small));
-      if i == 0 { row.child(tag().label(copy::PP_LEADER).size(Size::Small).variant(match props.variant.get() { PartyPanelVariant::Outline => TagVariant::Outline, PartyPanelVariant::Ink => TagVariant::Ink })).into_element() } else { row.into_element() }
-    }).collect::<Vec<_>>()).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::PP_TITLE).variant(HeadingVariant::Section)
-                .index(Prop::bind(move || SharedString::from(copy::PP_COUNT.replace("{n}", &props.members.with(|m| m.len()).to_string()).replace("{max}", &props.room.get().to_string()))))
-        )
-        .child(
-            rows
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.members.get().into_iter().enumerate().map(move |(i, m)| {
+              let dot = match props.statuses.with(|s| s.get(i).copied().unwrap_or(0)) { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline };
+              let row = stack().variant(StackVariant::Row)
+                .child(avatar().name(m.clone()).variant(AvatarVariant::Round).size(Size::Small))
+                .child(label().text(m).note(props.roles.with(|r| r.get(i).cloned().unwrap_or_default())))
+                .child(status_dot().label(SharedString::from(ely_base::copy::parts(copy::PP_STATUS()).into_iter().nth(dot as usize).unwrap_or_default())).variant(dot).size(Size::Small));
+              if i == 0 { row.child(tag().label(copy::PP_LEADER()).size(Size::Small).variant(match props.variant.get() { PartyPanelVariant::Outline => TagVariant::Outline, PartyPanelVariant::Ink => TagVariant::Ink })).into_element() } else { row.into_element() }
+            }).collect::<Vec<_>>()).into_element());
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::PP_INVITE).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || props.members.with(|m| m.len() as u32) >= props.room.get())).on_press(move || cx.emit(PartyPanelEvent::Invite))
+                    heading().text(copy::PP_TITLE()).variant(HeadingVariant::Section)
+                        .index(Prop::bind(move || SharedString::from(copy::PP_COUNT().replace("{n}", &props.members.with(|m| m.len()).to_string()).replace("{max}", &props.room.get().to_string()))))
                 )
                 .child(
-                    button().label(copy::PP_LEAVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PartyPanelEvent::Leave))
+                    rows
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::PP_INVITE()).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || props.members.with(|m| m.len() as u32) >= props.room.get())).on_press(move || cx.emit(PartyPanelEvent::Invite))
+                        )
+                        .child(
+                            button().label(copy::PP_LEAVE()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PartyPanelEvent::Leave))
+                        )
+                )
+        })
+    })
 }

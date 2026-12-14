@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PhotoCarousel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PhotoCarouselProps {
     /// The photos.
     #[prop(default)]
@@ -43,17 +43,22 @@ pub enum PhotoCarouselEvent {
 /// a place's photos: the large one that swipes, and every photo as a strip under it that opens full screen.
 #[component]
 pub fn PhotoCarousel(props: PhotoCarouselProps, cx: Scope<PhotoCarouselEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = signal(props.value.get_untracked());
-    effect(move || shown.set(props.value.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            carousel().label(copy::PH_LABEL).images(props.images).captions(props.captions).value(Prop::bind(move || shown.get())).labels(split(copy::PH_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { PhotoCarouselVariant::Full => CarouselVariant::Full, PhotoCarouselVariant::Peek => CarouselVariant::Peek }))
-                .on_change(move |i: &u32| shown.set(*i))
-        )
-        .child(
-            image_gallery().label(copy::PH_ALL).images(props.images).captions(props.captions).labels(split(copy::PH_GALLERY)).variant(ImageGalleryVariant::Strip)
-                .on_open(move |i: &u32| cx.emit(PhotoCarouselEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = signal(props.value.get_untracked());
+            effect(move || shown.set(props.value.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    carousel().label(copy::PH_LABEL()).images(props.images).captions(props.captions).value(Prop::bind(move || shown.get())).labels(split(copy::PH_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { PhotoCarouselVariant::Full => CarouselVariant::Full, PhotoCarouselVariant::Peek => CarouselVariant::Peek }))
+                        .on_change(move |i: &u32| shown.set(*i))
+                )
+                .child(
+                    image_gallery().label(copy::PH_ALL()).images(props.images).captions(props.captions).labels(split(copy::PH_GALLERY())).variant(ImageGalleryVariant::Strip)
+                        .on_open(move |i: &u32| cx.emit(PhotoCarouselEvent::Open(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NoiseSuppression`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NoiseSuppressionProps {
     /// The filter is on.
     #[prop(default)]
@@ -46,24 +46,29 @@ pub enum NoiseSuppressionEvent {
 /// the noise filter on your microphone: a switch, how hard it works, and lamps for the noise taken out.
 #[component]
 pub fn NoiseSuppression(props: NoiseSuppressionProps, cx: Scope<NoiseSuppressionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let on = signal(props.checked.get_untracked());
-    effect(move || on.set(props.checked.get()));
-    field_set().legend(copy::NS_TITLE).note(copy::NS_NOTE).variant(FieldSetVariant::Rail)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let on = signal(props.checked.get_untracked());
+            effect(move || on.set(props.checked.get()));
+            field_set().legend(copy::NS_TITLE()).note(copy::NS_NOTE()).variant(FieldSetVariant::Rail)
                 .child(
-                    switch().label(copy::NS_LABEL).hint(copy::NS_HINT).on(copy::NS_ON).off(copy::NS_OFF).checked(on)
-                        .variant(Prop::bind(move || match props.variant.get() { NoiseSuppressionVariant::Fill => SwitchVariant::Fill, NoiseSuppressionVariant::Dot => SwitchVariant::Dot }))
-                        .on_change(move |v: &bool| { on.set(*v); cx.emit(NoiseSuppressionEvent::Change(*v)) })
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            switch().label(copy::NS_LABEL()).hint(copy::NS_HINT()).on(copy::NS_ON()).off(copy::NS_OFF()).checked(on)
+                                .variant(Prop::bind(move || match props.variant.get() { NoiseSuppressionVariant::Fill => SwitchVariant::Fill, NoiseSuppressionVariant::Dot => SwitchVariant::Dot }))
+                                .on_change(move |v: &bool| { on.set(*v); cx.emit(NoiseSuppressionEvent::Change(*v)) })
+                        )
+                        .child(
+                            radio_group().label(copy::NS_LEVEL()).items(split(copy::NS_LEVELS())).value(props.level).disabled(Prop::bind(move || !on.get())).variant(RadioGroupVariant::List).size(Size::Small)
+                                .on_change(move |i: &u32| cx.emit(NoiseSuppressionEvent::Level(*i)))
+                        )
+                        .child(
+                            led_bar().label(copy::NS_REMOVED()).readout(copy::NS_READ()).segments(12u32).variant(LedBarVariant::Block).size(Size::Small)
+                                .value(Prop::bind(move || if on.get() { props.removed.get() } else { 0.0 }))
+                        )
                 )
-                .child(
-                    radio_group().label(copy::NS_LEVEL).items(split(copy::NS_LEVELS)).value(props.level).disabled(Prop::bind(move || !on.get())).variant(RadioGroupVariant::List).size(Size::Small)
-                        .on_change(move |i: &u32| cx.emit(NoiseSuppressionEvent::Level(*i)))
-                )
-                .child(
-                    led_bar().label(copy::NS_REMOVED).readout(copy::NS_READ).segments(12u32).variant(LedBarVariant::Block).size(Size::Small)
-                        .value(Prop::bind(move || if on.get() { props.removed.get() } else { 0.0 }))
-                )
-        )
+        })
+    })
 }

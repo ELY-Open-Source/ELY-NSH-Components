@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SceneSwitcher`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SceneSwitcherProps {
     /// The scenes.
     #[prop(default)]
@@ -43,16 +43,21 @@ pub enum SceneSwitcherEvent {
 /// the scenes to put on air, eight to a bank, and keys to cut or fade to the chosen scene.
 #[component]
 pub fn SceneSwitcher(props: SceneSwitcherProps, cx: Scope<SceneSwitcherEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let next = signal(props.live.get_untracked());
-    effect(move || next.set(props.live.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            grid_label_strip().label(copy::SW_SCENES).names(props.scenes).value(Prop::bind(move || next.get())).labels(split(copy::SW_BANK_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { SceneSwitcherVariant::Ink => GridLabelStripVariant::Ink, SceneSwitcherVariant::Bone => GridLabelStripVariant::Bone }))
-                .on_select(move |i: &u32| { next.set(*i); cx.emit(SceneSwitcherEvent::Preview(*i)) })
-        )
-        .child(
-            button_group().label(copy::SW_TAKE).items(split(copy::SW_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(SceneSwitcherEvent::Take(next.get(), *k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let next = signal(props.live.get_untracked());
+            effect(move || next.set(props.live.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    grid_label_strip().label(copy::SW_SCENES()).names(props.scenes).value(Prop::bind(move || next.get())).labels(split(copy::SW_BANK_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { SceneSwitcherVariant::Ink => GridLabelStripVariant::Ink, SceneSwitcherVariant::Bone => GridLabelStripVariant::Bone }))
+                        .on_select(move |i: &u32| { next.set(*i); cx.emit(SceneSwitcherEvent::Preview(*i)) })
+                )
+                .child(
+                    button_group().label(copy::SW_TAKE()).items(split(copy::SW_KEYS())).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(SceneSwitcherEvent::Take(next.get(), *k)))
+                )
+        })
+    })
 }

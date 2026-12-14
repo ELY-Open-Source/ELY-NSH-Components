@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HistogramOverlay`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HistogramOverlayProps {
     /// The counts from dark to bright.
     #[prop(default)]
@@ -32,19 +32,24 @@ pub enum HistogramOverlayVariant {
 /// a small live histogram over the picture, with lamps when the shadows or highlights clip.
 #[component]
 pub fn HistogramOverlay(props: HistogramOverlayProps) -> impl IntoElement {
-    let lamp = move |label: &'static str, bit: u32| led_indicator().label(label).lit(Prop::bind(move || props.clipping.get() & bit != 0)).on(copy::HO_CLIPS).off(copy::HO_CLEAN).variant(LedIndicatorVariant::Signal).size(Size::Small);
-    stack().variant(StackVariant::Column)
-        .child(
-            sparkline().label(copy::HO_LABEL).values(props.values)
-                .variant(Prop::bind(move || match props.variant.get() { HistogramOverlayVariant::Bars => SparklineVariant::Bars, HistogramOverlayVariant::Line => SparklineVariant::Line }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let lamp = move |label: SharedString, bit: u32| led_indicator().label(label).lit(Prop::bind(move || props.clipping.get() & bit != 0)).on(copy::HO_CLIPS()).off(copy::HO_CLEAN()).variant(LedIndicatorVariant::Signal).size(Size::Small);
+            stack().variant(StackVariant::Column)
                 .child(
-                    lamp(copy::HO_SHADOWS, 1)
+                    sparkline().label(copy::HO_LABEL()).values(props.values)
+                        .variant(Prop::bind(move || match props.variant.get() { HistogramOverlayVariant::Bars => SparklineVariant::Bars, HistogramOverlayVariant::Line => SparklineVariant::Line }))
                 )
                 .child(
-                    lamp(copy::HO_HIGHLIGHTS, 2)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            lamp(copy::HO_SHADOWS(), 1)
+                        )
+                        .child(
+                            lamp(copy::HO_HIGHLIGHTS(), 2)
+                        )
                 )
-        )
+        })
+    })
 }

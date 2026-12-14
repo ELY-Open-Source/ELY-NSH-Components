@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SuspensionHeight`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SuspensionHeightProps {
     /// The step: 0 low to 4 high.
     #[prop(default)]
@@ -46,19 +46,24 @@ pub enum SuspensionHeightEvent {
 /// the ride height: a stepped slider from low to high, the ground clearance in millimetres, and a switch to lower it at speed.
 #[component]
 pub fn SuspensionHeight(props: SuspensionHeightProps, cx: Scope<SuspensionHeightEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    slider().label(copy::SU_HEIGHT).format(copy::SU_STEP).value(Prop::bind(move || vec![props.height.get()])).range(NumberRange::new(0.0, 4.0, 1.0)).variant(SliderVariant::Vertical)
-                        .on_change(move |v: &Vec<f64>| cx.emit(SuspensionHeightEvent::Height(v.first().copied().unwrap_or(0.0))))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            slider().label(copy::SU_HEIGHT()).format(copy::SU_STEP()).value(Prop::bind(move || vec![props.height.get()])).range(NumberRange::new(0.0, 4.0, 1.0)).variant(SliderVariant::Vertical)
+                                .on_change(move |v: &Vec<f64>| cx.emit(SuspensionHeightEvent::Height(v.first().copied().unwrap_or(0.0))))
+                        )
+                        .child(
+                            mono_readout().label(copy::SU_CLEARANCE()).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.clearance.get())))).unit(copy::SU_UNIT()).places(3)
+                                .variant(Prop::bind(move || match props.variant.get() { SuspensionHeightVariant::Lcd => MonoReadoutVariant::Lcd, SuspensionHeightVariant::Frame => MonoReadoutVariant::Frame }))
+                        )
                 )
                 .child(
-                    mono_readout().label(copy::SU_CLEARANCE).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.clearance.get())))).unit(copy::SU_UNIT).places(3)
-                        .variant(Prop::bind(move || match props.variant.get() { SuspensionHeightVariant::Lcd => MonoReadoutVariant::Lcd, SuspensionHeightVariant::Frame => MonoReadoutVariant::Frame }))
+                    switch().label(copy::SU_AUTO()).hint(copy::SU_HINT()).on(copy::SU_ON()).off(copy::SU_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(SuspensionHeightEvent::Auto(*v)))
                 )
-        )
-        .child(
-            switch().label(copy::SU_AUTO).hint(copy::SU_HINT).on(copy::SU_ON).off(copy::SU_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(SuspensionHeightEvent::Auto(*v)))
-        )
+        })
+    })
 }

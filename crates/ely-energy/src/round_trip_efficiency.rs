@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RoundTripEfficiency`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RoundTripEfficiencyProps {
     /// This month's efficiency, in percent.
     #[prop(default)]
@@ -35,12 +35,17 @@ pub enum RoundTripEfficiencyVariant {
 /// round-trip efficiency: this month's figure and its change, and the spread of daily efficiency month by month.
 #[component]
 pub fn RoundTripEfficiency(props: RoundTripEfficiencyProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().value(props.efficiency).decimals(1).label(copy::RT_MONTH).unit(copy::RT_PERCENT).variant(NumberDisplayVariant::Plain).size(Size::Large)
-        )
-        .child(
-            box_plot().label(copy::RT_TITLE).groups(props.months).values(props.daily).unit(copy::RT_PERCENT)
-                .variant(Prop::bind(move || match props.variant.get() { RoundTripEfficiencyVariant::Box => BoxPlotVariant::Box, RoundTripEfficiencyVariant::Points => BoxPlotVariant::Points }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().value(props.efficiency).decimals(1).label(copy::RT_MONTH()).unit(copy::RT_PERCENT()).variant(NumberDisplayVariant::Plain).size(Size::Large)
+                )
+                .child(
+                    box_plot().label(copy::RT_TITLE()).groups(props.months).values(props.daily).unit(copy::RT_PERCENT())
+                        .variant(Prop::bind(move || match props.variant.get() { RoundTripEfficiencyVariant::Box => BoxPlotVariant::Box, RoundTripEfficiencyVariant::Points => BoxPlotVariant::Points }))
+                )
+        })
+    })
 }

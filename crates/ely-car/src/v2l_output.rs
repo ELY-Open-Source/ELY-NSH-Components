@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`V2lOutput`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct V2lOutputProps {
     /// Output is on.
     #[prop(default)]
@@ -46,19 +46,24 @@ pub enum V2lOutputEvent {
 /// powering things from the car: a power key, the floor the battery stops at, and the power going out now.
 #[component]
 pub fn V2lOutput(props: V2lOutputProps, cx: Scope<V2lOutputEvent>) -> impl IntoElement {
-    panel().title(copy::VL_TITLE).variant(PanelVariant::Ink)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::VL_TITLE()).variant(PanelVariant::Ink)
                 .child(
-                    power_toggle().label(copy::VL_LABEL).on(copy::VL_ON).off(copy::VL_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(V2lOutputEvent::Change(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            power_toggle().label(copy::VL_LABEL()).on(copy::VL_ON()).off(copy::VL_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(V2lOutputEvent::Change(*v)))
+                        )
+                        .child(
+                            number_display().label(copy::VL_NOW()).value(props.power).decimals(1).unit(copy::VL_UNIT())
+                        )
                 )
                 .child(
-                    number_display().label(copy::VL_NOW).value(props.power).decimals(1).unit(copy::VL_UNIT)
+                    slider().label(copy::VL_FLOOR()).format(copy::VL_PERCENT()).value(Prop::bind(move || vec![props.floor.get()])).range(NumberRange::new(10.0, 80.0, 5.0))
+                        .variant(Prop::bind(move || match props.variant.get() { V2lOutputVariant::Bar => SliderVariant::Bar, V2lOutputVariant::Steps => SliderVariant::Steps }))
+                        .on_change(move |v: &Vec<f64>| cx.emit(V2lOutputEvent::Floor(v.first().copied().unwrap_or(0.0))))
                 )
-        )
-        .child(
-            slider().label(copy::VL_FLOOR).format(copy::VL_PERCENT).value(Prop::bind(move || vec![props.floor.get()])).range(NumberRange::new(10.0, 80.0, 5.0))
-                .variant(Prop::bind(move || match props.variant.get() { V2lOutputVariant::Bar => SliderVariant::Bar, V2lOutputVariant::Steps => SliderVariant::Steps }))
-                .on_change(move |v: &Vec<f64>| cx.emit(V2lOutputEvent::Floor(v.first().copied().unwrap_or(0.0))))
-        )
+        })
+    })
 }

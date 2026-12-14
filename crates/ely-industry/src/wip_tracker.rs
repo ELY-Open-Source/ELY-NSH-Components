@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WipTracker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WipTrackerProps {
     /// Each operation, in route order.
     #[prop(default)]
@@ -43,20 +43,25 @@ pub enum WipTrackerEvent {
 /// work in progress along the route: units at each operation as a narrowing funnel, and a count of lots waiting too long.
 #[component]
 pub fn WipTracker(props: WipTrackerProps, cx: Scope<WipTrackerEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::WT_TITLE).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::WT_TITLE()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            badge().label(Prop::bind(move || SharedString::from(props.aging.get().to_string()))).announce(copy::WT_AGING()).size(Size::Small)
+                                .variant(Prop::bind(move || if props.aging.get() > 0 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+                        )
                 )
                 .child(
-                    badge().label(Prop::bind(move || SharedString::from(props.aging.get().to_string()))).announce(copy::WT_AGING).size(Size::Small)
-                        .variant(Prop::bind(move || if props.aging.get() > 0 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+                    funnel_chart().label(copy::WT_TITLE()).stages(props.operations).values(props.units).unit(copy::WT_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { WipTrackerVariant::Centered => FunnelChartVariant::Centered, WipTrackerVariant::Steps => FunnelChartVariant::Steps }))
+                        .on_hover(move |i: &Option<u32>| if let Some(i) = i { cx.emit(WipTrackerEvent::Open(*i)) })
                 )
-        )
-        .child(
-            funnel_chart().label(copy::WT_TITLE).stages(props.operations).values(props.units).unit(copy::WT_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { WipTrackerVariant::Centered => FunnelChartVariant::Centered, WipTrackerVariant::Steps => FunnelChartVariant::Steps }))
-                .on_hover(move |i: &Option<u32>| if let Some(i) = i { cx.emit(WipTrackerEvent::Open(*i)) })
-        )
+        })
+    })
 }

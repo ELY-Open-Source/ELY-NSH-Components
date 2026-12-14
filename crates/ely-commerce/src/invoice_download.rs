@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InvoiceDownload`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InvoiceDownloadProps {
     /// The invoices.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum InvoiceDownloadEvent {
 /// an order's invoices as a file list, downloaded as PDF or CSV picked on a segment.
 #[component]
 pub fn InvoiceDownload(props: InvoiceDownloadProps, cx: Scope<InvoiceDownloadEvent>) -> impl IntoElement {
-    let format = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::IV_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            segmented_control().label(copy::IV_FORMAT).items(split(copy::IV_FORMATS)).value(Prop::bind(move || format.get())).size(Size::Small).on_change(move |i: &u32| format.set(*i))
-        )
-        .child(
-            file_list().label(copy::IV_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(copy::IV_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { InvoiceDownloadVariant::Table => FileListVariant::Table, InvoiceDownloadVariant::Compact => FileListVariant::Compact }))
-                .on_open(move |i: &u32| cx.emit(InvoiceDownloadEvent::Download(*i, format.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let format = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::IV_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    segmented_control().label(copy::IV_FORMAT()).items(split(copy::IV_FORMATS())).value(Prop::bind(move || format.get())).size(Size::Small).on_change(move |i: &u32| format.set(*i))
+                )
+                .child(
+                    file_list().label(copy::IV_TITLE()).files(props.files).sizes(props.sizes).modified(props.dates).labels(ely_base::copy::parts_n(copy::IV_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { InvoiceDownloadVariant::Table => FileListVariant::Table, InvoiceDownloadVariant::Compact => FileListVariant::Compact }))
+                        .on_open(move |i: &u32| cx.emit(InvoiceDownloadEvent::Download(*i, format.get())))
+                )
+        })
+    })
 }

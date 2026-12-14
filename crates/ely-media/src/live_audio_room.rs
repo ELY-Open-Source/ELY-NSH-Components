@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LiveAudioRoom`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LiveAudioRoomProps {
     /// What the room is about.
     #[prop(default)]
@@ -48,33 +48,38 @@ pub enum LiveAudioRoomEvent {
 /// a live talk room: its topic with a live badge, the speakers with their status, the listeners stacked with a count, a raise-hand key and a leave key.
 #[component]
 pub fn LiveAudioRoom(props: LiveAudioRoomProps, cx: Scope<LiveAudioRoomEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let hand = signal(false);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let hand = signal(false);
+            stack().variant(StackVariant::Column)
                 .child(
-                    badge().label(copy::LR_LIVE).announce(copy::LR_LIVE).variant(BadgeVariant::Live).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            badge().label(copy::LR_LIVE()).announce(copy::LR_LIVE()).variant(BadgeVariant::Live).size(Size::Small)
+                        )
+                        .child(
+                            heading().text(props.topic).variant(HeadingVariant::Section)
+                        )
                 )
                 .child(
-                    heading().text(props.topic).variant(HeadingVariant::Section)
-                )
-        )
-        .child(
-            presence_avatars().label(copy::LR_STAGE).names(props.speakers).statuses(props.statuses).labels(split(copy::LR_STAGE_WORDS)).max(6u32)
-                .variant(Prop::bind(move || match props.variant.get() { LiveAudioRoomVariant::Roster => PresenceAvatarsVariant::Roster, LiveAudioRoomVariant::Stack => PresenceAvatarsVariant::Stack }))
-        )
-        .child(
-            avatar_group().names(props.listeners).label(copy::LR_LISTENERS).max(5u32).overflow(copy::LR_OVERFLOW).more(copy::LR_MORE).variant(AvatarGroupVariant::Stack).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    toggle_button().label(copy::LR_HAND).pressed(Prop::bind(move || hand.get())).variant(ToggleButtonVariant::Accent).size(Size::Small)
-                        .on_change(move |v: &bool| { hand.set(*v); cx.emit(LiveAudioRoomEvent::Hand(*v)) })
+                    presence_avatars().label(copy::LR_STAGE()).names(props.speakers).statuses(props.statuses).labels(split(copy::LR_STAGE_WORDS())).max(6u32)
+                        .variant(Prop::bind(move || match props.variant.get() { LiveAudioRoomVariant::Roster => PresenceAvatarsVariant::Roster, LiveAudioRoomVariant::Stack => PresenceAvatarsVariant::Stack }))
                 )
                 .child(
-                    button().label(copy::LR_LEAVE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(LiveAudioRoomEvent::Leave))
+                    avatar_group().names(props.listeners).label(copy::LR_LISTENERS()).max(5u32).overflow(copy::LR_OVERFLOW()).more(copy::LR_MORE()).variant(AvatarGroupVariant::Stack).size(Size::Small)
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            toggle_button().label(copy::LR_HAND()).pressed(Prop::bind(move || hand.get())).variant(ToggleButtonVariant::Accent).size(Size::Small)
+                                .on_change(move |v: &bool| { hand.set(*v); cx.emit(LiveAudioRoomEvent::Hand(*v)) })
+                        )
+                        .child(
+                            button().label(copy::LR_LEAVE()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(LiveAudioRoomEvent::Leave))
+                        )
+                )
+        })
+    })
 }

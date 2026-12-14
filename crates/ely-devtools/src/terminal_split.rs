@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TerminalSplit`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TerminalSplitProps {
     /// The two terminals' titles.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum TerminalSplitEvent {
 /// two terminals side by side or stacked: a switch between the two layouts, and each terminal under its title.
 #[component]
 pub fn TerminalSplit(props: TerminalSplitProps, cx: Scope<TerminalSplitEvent>) -> impl IntoElement {
-    let layout = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let look = move || match props.variant.get() { TerminalSplitVariant::Panel => TerminalViewVariant::Panel, TerminalSplitVariant::Bare => TerminalViewVariant::Bare };
-    let pane = move |k: u32| stack().variant(StackVariant::Column)
-        .child(heading().text(props.titles.with(|t| t.get(k as usize).cloned().unwrap_or_default())).variant(HeadingVariant::Section))
-        .child(terminal_view().label(copy::TX_CONSOLE).prompt(props.prompt.get()).labels(split(copy::TX_WORDS)).connected(true).size(Size::Small).variant(look())
-            .lines(if k == 0 { props.first.get() } else { props.second.get() })
-            .on_command(move |c: &String| cx.emit(TerminalSplitEvent::Command(k, c.clone()))));
-    let panes = dynamic(move || stack().variant(if layout.get() == 0 { StackVariant::Row } else { StackVariant::Column }).child(pane(0)).child(pane(1)).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::TX_LAYOUT).items(split(copy::TX_LAYOUTS)).value(Prop::bind(move || layout.get())).size(Size::Small).on_change(move |i: &u32| layout.set(*i))
-        )
-        .child(
-            panes
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let layout = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let look = move || match props.variant.get() { TerminalSplitVariant::Panel => TerminalViewVariant::Panel, TerminalSplitVariant::Bare => TerminalViewVariant::Bare };
+            let pane = move |k: u32| stack().variant(StackVariant::Column)
+                .child(heading().text(props.titles.with(|t| t.get(k as usize).cloned().unwrap_or_default())).variant(HeadingVariant::Section))
+                .child(terminal_view().label(copy::TX_CONSOLE()).prompt(props.prompt.get()).labels(split(copy::TX_WORDS())).connected(true).size(Size::Small).variant(look())
+                    .lines(if k == 0 { props.first.get() } else { props.second.get() })
+                    .on_command(move |c: &String| cx.emit(TerminalSplitEvent::Command(k, c.clone()))));
+            let panes = dynamic(move || stack().variant(if layout.get() == 0 { StackVariant::Row } else { StackVariant::Column }).child(pane(0)).child(pane(1)).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::TX_LAYOUT()).items(split(copy::TX_LAYOUTS())).value(Prop::bind(move || layout.get())).size(Size::Small).on_change(move |i: &u32| layout.set(*i))
+                )
+                .child(
+                    panes
+                )
+        })
+    })
 }

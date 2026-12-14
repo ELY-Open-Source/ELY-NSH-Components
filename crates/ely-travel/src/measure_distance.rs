@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MeasureDistance`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MeasureDistanceProps {
     /// The points dropped, in order.
     #[prop(default)]
@@ -40,19 +40,24 @@ pub enum MeasureDistanceEvent {
 /// measuring on the map: the points dropped in order, the distance and area they make, and keys to undo the last or clear.
 #[component]
 pub fn MeasureDistance(props: MeasureDistanceProps, cx: Scope<MeasureDistanceEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    frame().tag(copy::MD_TAG)
-        .variant(Prop::bind(move || match props.variant.get() { MeasureDistanceVariant::Ruler => FrameVariant::Ruler, MeasureDistanceVariant::Bracket => FrameVariant::Bracket }))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            frame().tag(copy::MD_TAG())
+                .variant(Prop::bind(move || match props.variant.get() { MeasureDistanceVariant::Ruler => FrameVariant::Ruler, MeasureDistanceVariant::Bracket => FrameVariant::Bracket }))
                 .child(
-                    kpi_strip().label(copy::MD_FIGURES).items(split(copy::MD_ITEMS)).values(props.figures).variant(KpiStripVariant::Strip)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            kpi_strip().label(copy::MD_FIGURES()).items(split(copy::MD_ITEMS())).values(props.figures).variant(KpiStripVariant::Strip)
+                        )
+                        .child(
+                            list().label(copy::MD_POINTS()).items(props.points).empty(copy::MD_EMPTY()).variant(ListVariant::Index).size(Size::Small)
+                        )
+                        .child(
+                            button_group().label(copy::MD_ACTIONS()).items(split(copy::MD_KEYS())).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(MeasureDistanceEvent::Key(*i)))
+                        )
                 )
-                .child(
-                    list().label(copy::MD_POINTS).items(props.points).empty(copy::MD_EMPTY).variant(ListVariant::Index).size(Size::Small)
-                )
-                .child(
-                    button_group().label(copy::MD_ACTIONS).items(split(copy::MD_KEYS)).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(MeasureDistanceEvent::Key(*i)))
-                )
-        )
+        })
+    })
 }

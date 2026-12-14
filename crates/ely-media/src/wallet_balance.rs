@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WalletBalance`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WalletBalanceProps {
     /// The balance.
     #[prop(default)]
@@ -48,19 +48,24 @@ pub enum WalletBalanceEvent {
 /// a creator wallet: the balance, its trace over recent weeks, set top-up amounts, and keys to top up or send to the bank.
 #[component]
 pub fn WalletBalance(props: WalletBalanceProps, cx: Scope<WalletBalanceEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().label(copy::WB_BALANCE).value(props.balance).decimals(2u32).unit(props.currency).variant(NumberDisplayVariant::Delta).size(Size::Large)
-        )
-        .child(
-            sparkline().label(copy::WB_TREND).values(props.trend).unit(props.currency)
-                .variant(Prop::bind(move || match props.variant.get() { WalletBalanceVariant::Line => SparklineVariant::Line, WalletBalanceVariant::Bars => SparklineVariant::Bars }))
-        )
-        .child(
-            button_group().label(copy::WB_TOP_UP).items(props.amounts).variant(ButtonGroupVariant::Outline).size(Size::Small)
-                .on_press(move |i: &u32| cx.emit(WalletBalanceEvent::TopUp(*i)))
-        )
-        .child(
-            button().label(copy::WB_WITHDRAW).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(WalletBalanceEvent::Withdraw))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().label(copy::WB_BALANCE()).value(props.balance).decimals(2u32).unit(props.currency).variant(NumberDisplayVariant::Delta).size(Size::Large)
+                )
+                .child(
+                    sparkline().label(copy::WB_TREND()).values(props.trend).unit(props.currency)
+                        .variant(Prop::bind(move || match props.variant.get() { WalletBalanceVariant::Line => SparklineVariant::Line, WalletBalanceVariant::Bars => SparklineVariant::Bars }))
+                )
+                .child(
+                    button_group().label(copy::WB_TOP_UP()).items(props.amounts).variant(ButtonGroupVariant::Outline).size(Size::Small)
+                        .on_press(move |i: &u32| cx.emit(WalletBalanceEvent::TopUp(*i)))
+                )
+                .child(
+                    button().label(copy::WB_WITHDRAW()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(WalletBalanceEvent::Withdraw))
+                )
+        })
+    })
 }

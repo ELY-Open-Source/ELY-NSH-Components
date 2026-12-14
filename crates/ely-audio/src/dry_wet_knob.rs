@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DryWetKnob`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DryWetKnobProps {
     /// The wet share, 0 to 1.
     #[prop(default)]
@@ -43,24 +43,29 @@ pub enum DryWetKnobEvent {
 /// the balance between the untouched and the processed sound: a fader from dry to wet with a smooth or sharp curve, and the two shares as figures.
 #[component]
 pub fn DryWetKnob(props: DryWetKnobProps, cx: Scope<DryWetKnobEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let wet = signal(props.mix.get_untracked());
-    effect(move || wet.set(props.mix.get()));
-    let share = move |w: bool| SharedString::from(format!("{:.0}", if w { wet.get() * 100.0 } else { (1.0 - wet.get()) * 100.0 }));
-    stack().variant(StackVariant::Column)
-        .child(
-            crossfader().label(copy::DW_FADER).labels(split(copy::DW_SIDES)).curves(split(copy::DW_CURVES)).value(Prop::bind(move || wet.get() * 2.0 - 1.0)).curve(props.curve)
-                .variant(Prop::bind(move || match props.variant.get() { DryWetKnobVariant::Slot => CrossfaderVariant::Slot, DryWetKnobVariant::Plate => CrossfaderVariant::Plate }))
-                .on_change(move |v: &f32| { wet.set((v + 1.0) / 2.0); cx.emit(DryWetKnobEvent::Change((v + 1.0) / 2.0)) })
-                .on_curve(move |i: &u32| cx.emit(DryWetKnobEvent::Curve(*i)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let wet = signal(props.mix.get_untracked());
+            effect(move || wet.set(props.mix.get()));
+            let share = move |w: bool| SharedString::from(format!("{:.0}", if w { wet.get() * 100.0 } else { (1.0 - wet.get()) * 100.0 }));
+            stack().variant(StackVariant::Column)
                 .child(
-                    mono_readout().label(copy::DW_DRY).value(Prop::bind(move || share(false))).unit(copy::DW_UNIT).places(3).variant(MonoReadoutVariant::Frame).size(Size::Small)
+                    crossfader().label(copy::DW_FADER()).labels(split(copy::DW_SIDES())).curves(split(copy::DW_CURVES())).value(Prop::bind(move || wet.get() * 2.0 - 1.0)).curve(props.curve)
+                        .variant(Prop::bind(move || match props.variant.get() { DryWetKnobVariant::Slot => CrossfaderVariant::Slot, DryWetKnobVariant::Plate => CrossfaderVariant::Plate }))
+                        .on_change(move |v: &f32| { wet.set((v + 1.0) / 2.0); cx.emit(DryWetKnobEvent::Change((v + 1.0) / 2.0)) })
+                        .on_curve(move |i: &u32| cx.emit(DryWetKnobEvent::Curve(*i)))
                 )
                 .child(
-                    mono_readout().label(copy::DW_WET).value(Prop::bind(move || share(true))).unit(copy::DW_UNIT).places(3).variant(MonoReadoutVariant::Frame).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::DW_DRY()).value(Prop::bind(move || share(false))).unit(copy::DW_UNIT()).places(3).variant(MonoReadoutVariant::Frame).size(Size::Small)
+                        )
+                        .child(
+                            mono_readout().label(copy::DW_WET()).value(Prop::bind(move || share(true))).unit(copy::DW_UNIT()).places(3).variant(MonoReadoutVariant::Frame).size(Size::Small)
+                        )
                 )
-        )
+        })
+    })
 }

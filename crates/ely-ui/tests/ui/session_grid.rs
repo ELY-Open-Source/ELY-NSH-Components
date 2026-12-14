@@ -16,3 +16,36 @@ fn session_grid_answers_its_checks() {
     let (app, _) = start::<Probe>();
     assert!(app.screen().matches("text:120").unwrap(), "missing {}; on screen: {:?}", "text:120", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("SN_GRID".into(), "QV0S0".into()), ("SN_TOTALS".into(), "QV1S0".into()), ("SN_TOTAL_NAMES".into(), "QV2S0 | QV2S1 | QV2S2".into()), ("SN_WORDS".into(), "QV3S0 {n} | QV3S1 | QV3S2 {track}".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_audio::copy::register();
+    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(session_grid().tracks(vec!["Drums".into(), "Bass".into()]).clips(vec!["Beat".into(), "".into(), "Sub".into(), "Walk".into()]).tempo(120.0))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(session_grid().tracks(vec!["Drums".into(), "Bass".into()]).clips(vec!["Beat".into(), "".into(), "Sub".into(), "Walk".into()]).tempo(120.0))))
+}
+
+#[test]
+fn session_grid_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CongestionIndex`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CongestionIndexProps {
     /// The index now, 1 free to 10 gridlock.
     #[prop(default)]
@@ -41,22 +41,27 @@ pub enum CongestionIndexVariant {
 /// the city congestion index: the index now with its change and trace, its level as a badge, and today against a usual day by hour.
 #[component]
 pub fn CongestionIndex(props: CongestionIndexProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
-    let level = move || { let v = props.index.get(); if v < 3.0 { 0 } else if v < 5.0 { 1 } else if v < 7.0 { 2 } else { 3 } };
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let level = move || { let v = props.index.get(); if v < 3.0 { 0 } else if v < 5.0 { 1 } else if v < 7.0 { 2 } else { 3 } };
+            stack().variant(StackVariant::Column)
                 .child(
-                    stat_card().label(copy::CI_INDEX).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.index.get())))).delta(props.change).up(copy::CI_UP).down(copy::CI_DOWN).period(copy::CI_PERIOD)
-                        .trend(Prop::bind(move || props.today.with(|t| t.iter().map(|x| *x as f32).collect::<Vec<_>>())))
-                        .variant(Prop::bind(move || match props.variant.get() { CongestionIndexVariant::Plate => StatCardVariant::Plate, CongestionIndexVariant::Ink => StatCardVariant::Ink }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            stat_card().label(copy::CI_INDEX()).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.index.get())))).delta(props.change).up(copy::CI_UP()).down(copy::CI_DOWN()).period(copy::CI_PERIOD())
+                                .trend(Prop::bind(move || props.today.with(|t| t.iter().map(|x| *x as f32).collect::<Vec<_>>())))
+                                .variant(Prop::bind(move || match props.variant.get() { CongestionIndexVariant::Plate => StatCardVariant::Plate, CongestionIndexVariant::Ink => StatCardVariant::Ink }))
+                        )
+                        .child(
+                            badge().label(Prop::bind(move || nth(copy::CI_LEVELS(), level()))).variant(Prop::bind(move || if level() >= 2 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+                        )
                 )
                 .child(
-                    badge().label(Prop::bind(move || nth(copy::CI_LEVELS, level()))).variant(Prop::bind(move || if level() >= 2 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+                    line_chart().label(copy::CI_DAY()).series(split(copy::CI_SERIES())).values(Prop::bind(move || vec![props.today.get(), props.usual.get()])).ticks(props.hours)
                 )
-        )
-        .child(
-            line_chart().label(copy::CI_DAY).series(split(copy::CI_SERIES)).values(Prop::bind(move || vec![props.today.get(), props.usual.get()])).ticks(props.hours)
-        )
+        })
+    })
 }

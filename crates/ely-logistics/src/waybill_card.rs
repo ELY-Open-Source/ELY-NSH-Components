@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WaybillCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WaybillCardProps {
     /// The waybill number.
     #[prop(default)]
@@ -45,16 +45,21 @@ pub enum WaybillCardEvent {
 /// one waybill: its number as bars, the carrier, where it goes from and to on what service, its status lamp and a key to track it.
 #[component]
 pub fn WaybillCard(props: WaybillCardProps, cx: Scope<WaybillCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.number).meta(props.carrier).action(copy::WB_TRACK).variant(CardVariant::Outline).on_action(move || cx.emit(WaybillCardEvent::Track))
-        .child(
-            barcode().value(props.number).label(copy::WB_BARS)
-                .variant(Prop::bind(move || match props.variant.get() { WaybillCardVariant::Ink => BarcodeVariant::Ink, WaybillCardVariant::Plate => BarcodeVariant::Plate }))
-        )
-        .child(
-            description_list().title(copy::WB_ROUTE).terms(split(copy::WB_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            badge().label(props.status).announce(Prop::bind(move || SharedString::from(copy::WB_STATUS.replace("{status}", &props.status.get())))).variant(BadgeVariant::Live)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.number).meta(props.carrier).action(copy::WB_TRACK()).variant(CardVariant::Outline).on_action(move || cx.emit(WaybillCardEvent::Track))
+                .child(
+                    barcode().value(props.number).label(copy::WB_BARS())
+                        .variant(Prop::bind(move || match props.variant.get() { WaybillCardVariant::Ink => BarcodeVariant::Ink, WaybillCardVariant::Plate => BarcodeVariant::Plate }))
+                )
+                .child(
+                    description_list().title(copy::WB_ROUTE()).terms(split(copy::WB_TERMS())).details(props.details).variant(DescriptionListVariant::Rows)
+                )
+                .child(
+                    badge().label(props.status).announce(Prop::bind(move || SharedString::from(copy::WB_STATUS().replace("{status}", &props.status.get())))).variant(BadgeVariant::Live)
+                )
+        })
+    })
 }

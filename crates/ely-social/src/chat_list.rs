@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChatList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChatListProps {
     /// Each chat's name.
     #[prop(default)]
@@ -51,20 +51,25 @@ pub enum ChatListEvent {
 /// the chats under a title with a new-chat key: each name, last line and time, unread counts and pinned and muted marks.
 #[component]
 pub fn ChatList(props: ChatListProps, cx: Scope<ChatListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::CL_TITLE).variant(HeadingVariant::Title)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::CL_TITLE()).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Edit).label(copy::CL_NEW()).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(ChatListEvent::Compose))
+                        )
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Edit).label(copy::CL_NEW).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(ChatListEvent::Compose))
+                    conversation_list().label(copy::CL_LABEL()).names(props.names).previews(props.previews).times(props.times).unread(props.unread).marks(props.marks).labels(split(copy::CL_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ChatListVariant::Rows => ConversationListVariant::Rows, ChatListVariant::Dense => ConversationListVariant::Dense }))
+                        .on_select(move |i: &u32| cx.emit(ChatListEvent::Select(*i)))
                 )
-        )
-        .child(
-            conversation_list().label(copy::CL_LABEL).names(props.names).previews(props.previews).times(props.times).unread(props.unread).marks(props.marks).labels(split(copy::CL_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { ChatListVariant::Rows => ConversationListVariant::Rows, ChatListVariant::Dense => ConversationListVariant::Dense }))
-                .on_select(move |i: &u32| cx.emit(ChatListEvent::Select(*i)))
-        )
+        })
+    })
 }

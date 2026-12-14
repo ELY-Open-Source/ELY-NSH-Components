@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProductionSchedule`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProductionScheduleProps {
     /// Each line.
     #[prop(default)]
@@ -46,13 +46,18 @@ pub enum ProductionScheduleEvent {
 /// the production plan: units planned per line per day as a grid with totals, a cell to open, and the week shown.
 #[component]
 pub fn ProductionSchedule(props: ProductionScheduleProps, cx: Scope<ProductionScheduleEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::PR_TITLE).index(props.week).variant(HeadingVariant::Section)
-        )
-        .child(
-            pivot_table().label(copy::PR_TITLE).row_field(copy::PR_LINE).column_field(copy::PR_DAY).rows(props.lines).columns(props.days).values(props.quantities).total(copy::PR_TOTAL)
-                .variant(Prop::bind(move || match props.variant.get() { ProductionScheduleVariant::Heat => PivotTableVariant::Heat, ProductionScheduleVariant::Plain => PivotTableVariant::Plain }))
-                .on_select(move |i: &u32| cx.emit(ProductionScheduleEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::PR_TITLE()).index(props.week).variant(HeadingVariant::Section)
+                )
+                .child(
+                    pivot_table().label(copy::PR_TITLE()).row_field(copy::PR_LINE()).column_field(copy::PR_DAY()).rows(props.lines).columns(props.days).values(props.quantities).total(copy::PR_TOTAL())
+                        .variant(Prop::bind(move || match props.variant.get() { ProductionScheduleVariant::Heat => PivotTableVariant::Heat, ProductionScheduleVariant::Plain => PivotTableVariant::Plain }))
+                        .on_select(move |i: &u32| cx.emit(ProductionScheduleEvent::Open(*i)))
+                )
+        })
+    })
 }

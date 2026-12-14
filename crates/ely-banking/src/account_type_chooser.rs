@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AccountTypeChooser`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AccountTypeChooserProps {
     /// The account types.
     #[prop(default)]
@@ -43,19 +43,24 @@ pub enum AccountTypeChooserEvent {
 /// choosing an account: the types on a segmented strip with their monthly fee, the chosen one's features listed, then continue.
 #[component]
 pub fn AccountTypeChooser(props: AccountTypeChooserProps, cx: Scope<AccountTypeChooserEvent>) -> impl IntoElement {
-    let current = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::AT_LABEL).items(props.types).counts(props.fees).current(Prop::bind(move || current.get()))
-                .variant(Prop::bind(move || match props.variant.get() { AccountTypeChooserVariant::Strip => SegmentedNavVariant::Strip, AccountTypeChooserVariant::Open => SegmentedNavVariant::Open }))
-                .on_change(move |i: &u32| current.set(*i))
-        )
-        .child(
-            description_list().title(copy::AT_FEATURES).terms(split(copy::AT_FEATURE_NAMES)).variant(DescriptionListVariant::Rows)
-                .details(Prop::bind(move || props.features.with(|f| f.get(current.get() as usize).cloned().unwrap_or_default())))
-        )
-        .child(
-            button().label(copy::AT_CONTINUE).variant(ButtonVariant::Primary).on_press(move || cx.emit(AccountTypeChooserEvent::Choose(current.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let current = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_nav().label(copy::AT_LABEL()).items(props.types).counts(props.fees).current(Prop::bind(move || current.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { AccountTypeChooserVariant::Strip => SegmentedNavVariant::Strip, AccountTypeChooserVariant::Open => SegmentedNavVariant::Open }))
+                        .on_change(move |i: &u32| current.set(*i))
+                )
+                .child(
+                    description_list().title(copy::AT_FEATURES()).terms(split(copy::AT_FEATURE_NAMES())).variant(DescriptionListVariant::Rows)
+                        .details(Prop::bind(move || props.features.with(|f| f.get(current.get() as usize).cloned().unwrap_or_default())))
+                )
+                .child(
+                    button().label(copy::AT_CONTINUE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(AccountTypeChooserEvent::Choose(current.get())))
+                )
+        })
+    })
 }

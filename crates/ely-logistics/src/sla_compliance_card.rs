@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SlaComplianceCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SlaComplianceCardProps {
     /// The customer.
     #[prop(default)]
@@ -44,21 +44,26 @@ pub enum SlaComplianceCardVariant {
 /// how a customer's service levels are being met: overall compliance on a ring, a lamp lit while any is breached, each SLA's target and actual, and the recent trend.
 #[component]
 pub fn SlaComplianceCard(props: SlaComplianceCardProps) -> impl IntoElement {
-    card().title(props.customer).meta(copy::SA_TITLE).variant(CardVariant::Outline)
-        .child(
-            stack().variant(StackVariant::Fold)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.customer).meta(copy::SA_TITLE()).variant(CardVariant::Outline)
                 .child(
-                    progress_ring().label(copy::SA_COMPLIANCE).value(props.compliance).format(copy::SA_FORMAT)
-                        .variant(Prop::bind(move || match props.variant.get() { SlaComplianceCardVariant::Ticks => ProgressRingVariant::Ticks, SlaComplianceCardVariant::Segments => ProgressRingVariant::Segments }))
+                    stack().variant(StackVariant::Fold)
+                        .child(
+                            progress_ring().label(copy::SA_COMPLIANCE()).value(props.compliance).format(copy::SA_FORMAT())
+                                .variant(Prop::bind(move || match props.variant.get() { SlaComplianceCardVariant::Ticks => ProgressRingVariant::Ticks, SlaComplianceCardVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            led_indicator().label(copy::SA_BREACH()).lit(props.breached).on(copy::SA_BREACHED()).off(copy::SA_MET()).variant(LedIndicatorVariant::Signal)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::SA_BREACH).lit(props.breached).on(copy::SA_BREACHED).off(copy::SA_MET).variant(LedIndicatorVariant::Signal)
+                    description_list().title(copy::SA_LEVELS()).terms(props.slas).details(props.results).variant(DescriptionListVariant::Rows)
                 )
-        )
-        .child(
-            description_list().title(copy::SA_LEVELS).terms(props.slas).details(props.results).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            sparkline().label(copy::SA_TREND).values(props.trend).unit(copy::SA_PERCENT).variant(SparklineVariant::Bars)
-        )
+                .child(
+                    sparkline().label(copy::SA_TREND()).values(props.trend).unit(copy::SA_PERCENT()).variant(SparklineVariant::Bars)
+                )
+        })
+    })
 }

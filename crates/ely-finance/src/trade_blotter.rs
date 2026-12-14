@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TradeBlotter`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TradeBlotterProps {
     /// Time, symbol, side, quantity, price and venue per execution.
     #[prop(default)]
@@ -51,20 +51,25 @@ pub enum TradeBlotterEvent {
 /// the day's executions in a ledger with removable filters, the count, volume and notional totalled above.
 #[component]
 pub fn TradeBlotter(props: TradeBlotterProps, cx: Scope<TradeBlotterEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column).size(props.size)
-        .child(
-            kpi_strip().label(copy::TB_TOTALS).items(split(copy::TB_TOTAL_NAMES)).values(props.totals)
-        )
-        .child(
-            filter_bar().label(copy::TB_FILTERS).filters(props.filters).add(copy::TB_ADD).clear(copy::TB_CLEAR).remove(copy::TB_REMOVE).count(copy::TB_COUNT)
-                .results(Prop::bind(move || props.trades.with(Vec::len) as u32))
-                .on_remove(move |i: &u32| cx.emit(TradeBlotterEvent::Remove(*i)))
-                .on_clear(move || cx.emit(TradeBlotterEvent::Clear))
-        )
-        .child(
-            data_table().label(copy::TB_TITLE).columns(split(copy::TB_COLUMNS)).rows(props.trades).empty(copy::TB_EMPTY).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { TradeBlotterVariant::Ledger => DataTableVariant::Ledger, TradeBlotterVariant::Striped => DataTableVariant::Striped }))
-                .on_select(move |i: &u32| cx.emit(TradeBlotterEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column).size(props.size)
+                .child(
+                    kpi_strip().label(copy::TB_TOTALS()).items(split(copy::TB_TOTAL_NAMES())).values(props.totals)
+                )
+                .child(
+                    filter_bar().label(copy::TB_FILTERS()).filters(props.filters).add(copy::TB_ADD()).clear(copy::TB_CLEAR()).remove(copy::TB_REMOVE()).count(copy::TB_COUNT())
+                        .results(Prop::bind(move || props.trades.with(Vec::len) as u32))
+                        .on_remove(move |i: &u32| cx.emit(TradeBlotterEvent::Remove(*i)))
+                        .on_clear(move || cx.emit(TradeBlotterEvent::Clear))
+                )
+                .child(
+                    data_table().label(copy::TB_TITLE()).columns(split(copy::TB_COLUMNS())).rows(props.trades).empty(copy::TB_EMPTY()).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { TradeBlotterVariant::Ledger => DataTableVariant::Ledger, TradeBlotterVariant::Striped => DataTableVariant::Striped }))
+                        .on_select(move |i: &u32| cx.emit(TradeBlotterEvent::Select(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HandRaiseQueue`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HandRaiseQueueProps {
     /// Who raised a hand, first first.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum HandRaiseQueueEvent {
 /// the raised hands waiting, in the order raised: each person's place, name and how long they have waited, an invite-to-speak and a lower key, and lower-all.
 #[component]
 pub fn HandRaiseQueue(props: HandRaiseQueueProps, cx: Scope<HandRaiseQueueEvent>) -> impl IntoElement {
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
-      stack().variant(StackVariant::Row)
-        .child(counter().label(n.clone()).value(i + 1).places(2u32).variant(CounterVariant::Cells).size(Size::Small))
-        .child(label().text(n).note(props.waits.with(|w| w.get(i as usize).cloned().unwrap_or_default())))
-        .child(button().label(copy::HQ_INVITE).size(Size::Small).variant(match props.variant.get() { HandRaiseQueueVariant::Primary => ButtonVariant::Primary, HandRaiseQueueVariant::Accent => ButtonVariant::Accent }).on_press(move || cx.emit(HandRaiseQueueEvent::Invite(i))))
-        .child(button().label(copy::HQ_LOWER).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(HandRaiseQueueEvent::Lower(i)))) })).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
+              stack().variant(StackVariant::Row)
+                .child(counter().label(n.clone()).value(i + 1).places(2u32).variant(CounterVariant::Cells).size(Size::Small))
+                .child(label().text(n).note(props.waits.with(|w| w.get(i as usize).cloned().unwrap_or_default())))
+                .child(button().label(copy::HQ_INVITE()).size(Size::Small).variant(match props.variant.get() { HandRaiseQueueVariant::Primary => ButtonVariant::Primary, HandRaiseQueueVariant::Accent => ButtonVariant::Accent }).on_press(move || cx.emit(HandRaiseQueueEvent::Invite(i))))
+                .child(button().label(copy::HQ_LOWER()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(HandRaiseQueueEvent::Lower(i)))) })).into_element());
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().variant(HeadingVariant::Section).text(Prop::bind(move || SharedString::from(copy::HQ_TITLE.replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().variant(HeadingVariant::Section).text(Prop::bind(move || SharedString::from(copy::HQ_TITLE().replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+                        )
+                        .child(
+                            button().label(copy::HQ_LOWER_ALL()).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(HandRaiseQueueEvent::LowerAll))
+                        )
                 )
                 .child(
-                    button().label(copy::HQ_LOWER_ALL).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(HandRaiseQueueEvent::LowerAll))
+                    rows
                 )
-        )
-        .child(
-            rows
-        )
+        })
+    })
 }

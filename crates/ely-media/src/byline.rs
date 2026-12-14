@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`Byline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BylineProps {
     /// Who wrote it.
     #[prop(default)]
@@ -52,28 +52,33 @@ pub enum BylineEvent {
 /// who wrote a story: the author's photo, name and role, when it was published and updated, and a follow key.
 #[component]
 pub fn Byline(props: BylineProps, cx: Scope<BylineEvent>) -> impl IntoElement {
-    let on = signal(props.following.get_untracked());
-    effect(move || on.set(props.following.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            avatar().name(props.author).src(props.src).variant(AvatarVariant::Square)
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let on = signal(props.following.get_untracked());
+            effect(move || on.set(props.following.get()));
+            stack().variant(StackVariant::Row)
                 .child(
-                    label().text(props.author).note(props.role)
+                    avatar().name(props.author).src(props.src).variant(AvatarVariant::Square)
                 )
                 .child(
-                    caption().text(Prop::bind(move || SharedString::from(copy::BY_PUBLISHED.replace("{time}", &props.published.get())))).variant(CaptionVariant::Note)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            label().text(props.author).note(props.role)
+                        )
+                        .child(
+                            caption().text(Prop::bind(move || SharedString::from(copy::BY_PUBLISHED().replace("{time}", &props.published.get())))).variant(CaptionVariant::Note)
+                        )
+                        .child(
+                            caption().text(Prop::bind(move || if props.updated.with(|u| u.is_empty()) { SharedString::default() } else { SharedString::from(copy::BY_UPDATED().replace("{time}", &props.updated.get())) })).variant(CaptionVariant::Note)
+                        )
                 )
                 .child(
-                    caption().text(Prop::bind(move || if props.updated.with(|u| u.is_empty()) { SharedString::default() } else { SharedString::from(copy::BY_UPDATED.replace("{time}", &props.updated.get())) })).variant(CaptionVariant::Note)
+                    toggle_button().pressed(Prop::bind(move || on.get())).size(Size::Small)
+                        .label(Prop::bind(move || SharedString::from(if on.get() { copy::BY_FOLLOWING() } else { copy::BY_FOLLOW() })))
+                        .variant(Prop::bind(move || match props.variant.get() { BylineVariant::Ink => ToggleButtonVariant::Ink, BylineVariant::Accent => ToggleButtonVariant::Accent }))
+                        .on_change(move |v: &bool| { on.set(*v); cx.emit(BylineEvent::Follow(*v)) })
                 )
-        )
-        .child(
-            toggle_button().pressed(Prop::bind(move || on.get())).size(Size::Small)
-                .label(Prop::bind(move || SharedString::from(if on.get() { copy::BY_FOLLOWING } else { copy::BY_FOLLOW })))
-                .variant(Prop::bind(move || match props.variant.get() { BylineVariant::Ink => ToggleButtonVariant::Ink, BylineVariant::Accent => ToggleButtonVariant::Accent }))
-                .on_change(move |v: &bool| { on.set(*v); cx.emit(BylineEvent::Follow(*v)) })
-        )
+        })
+    })
 }

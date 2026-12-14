@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ScheduledPublish`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ScheduledPublishProps {
     /// The date and time, `2026-12-09T09:30`.
     #[prop(default)]
@@ -46,22 +46,27 @@ pub enum ScheduledPublishEvent {
 /// setting when a video goes live: the date and time, the time zone in use, the count to that moment, and a schedule key.
 #[component]
 pub fn ScheduledPublish(props: ScheduledPublishProps, cx: Scope<ScheduledPublishEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(props.when.get_untracked());
-    effect(move || at.set(props.when.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            date_picker().label(copy::SD_WHEN).value(Prop::bind(move || at.get())).keys(split(copy::SD_KEYS)).weekdays(split(copy::SD_WEEKDAYS)).months(split(copy::SD_MONTHS)).variant(DatePickerVariant::Time)
-                .on_change(move |v: &String| { at.set(v.clone().into()); cx.emit(ScheduledPublishEvent::Change(v.clone())) })
-        )
-        .child(
-            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::SD_ZONE.replace("{zone}", &props.zone.get()))))
-        )
-        .child(
-            countdown().label(copy::SD_IN).target(props.target).units(split(copy::SD_UNITS)).done(copy::SD_LIVE).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ScheduledPublishVariant::Segments => CountdownVariant::Segments, ScheduledPublishVariant::Inline => CountdownVariant::Inline }))
-        )
-        .child(
-            button().label(copy::SD_SCHEDULE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ScheduledPublishEvent::Schedule(at.get_untracked().to_string())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(props.when.get_untracked());
+            effect(move || at.set(props.when.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    date_picker().label(copy::SD_WHEN()).value(Prop::bind(move || at.get())).keys(split(copy::SD_KEYS())).weekdays(split(copy::SD_WEEKDAYS())).months(split(copy::SD_MONTHS())).variant(DatePickerVariant::Time)
+                        .on_change(move |v: &String| { at.set(v.clone().into()); cx.emit(ScheduledPublishEvent::Change(v.clone())) })
+                )
+                .child(
+                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::SD_ZONE().replace("{zone}", &props.zone.get()))))
+                )
+                .child(
+                    countdown().label(copy::SD_IN()).target(props.target).units(split(copy::SD_UNITS())).done(copy::SD_LIVE()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ScheduledPublishVariant::Segments => CountdownVariant::Segments, ScheduledPublishVariant::Inline => CountdownVariant::Inline }))
+                )
+                .child(
+                    button().label(copy::SD_SCHEDULE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ScheduledPublishEvent::Schedule(at.get_untracked().to_string())))
+                )
+        })
+    })
 }

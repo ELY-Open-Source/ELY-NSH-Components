@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LoadoutSelect`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LoadoutSelectProps {
     /// Each slot's choices.
     #[prop(default)]
@@ -43,29 +43,34 @@ pub enum LoadoutSelectEvent {
 /// the gear to take in: a tab for each slot, the choices for that slot as cards with what they do, the chosen one's damage, range and handling compared on bars, and an equip key.
 #[component]
 pub fn LoadoutSelect(props: LoadoutSelectProps, cx: Scope<LoadoutSelectEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let slot = signal(0u32);
-    let pick = signal(0u32);
-    let bars = dynamic(move || stack().variant(StackVariant::Column).children(copy::LO_STATS.split(" | ").enumerate().map(|(k, n)| {
-      let v = props.stats.with(|s| s.get(slot.get() as usize).and_then(|c| c.get(pick.get() as usize)).and_then(|x| x.get(k)).copied().unwrap_or(0.0));
-      progress_bar().label(SharedString::from(n)).value(v).format(copy::LO_VALUE).variant(ProgressBarVariant::Cells).size(Size::Small).into_element()
-    }).collect::<Vec<_>>()).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            tabs().label(copy::LO_TITLE).tabs(split(copy::LO_SLOTS)).panels(split(copy::LO_SLOT_HINTS)).current(Prop::bind(move || slot.get()))
-                .variant(Prop::bind(move || match props.variant.get() { LoadoutSelectVariant::Underline => TabsVariant::Underline, LoadoutSelectVariant::Folder => TabsVariant::Folder }))
-                .on_change(move |i: &u32| { slot.set(*i); pick.set(0) })
-        )
-        .child(
-            radio_group().label(copy::LO_CHOICE).size(Size::Small).variant(RadioGroupVariant::Card).value(Prop::bind(move || pick.get()))
-                .items(Prop::bind(move || props.choices.with(|c| c.get(slot.get() as usize).cloned().unwrap_or_default())))
-                .hints(Prop::bind(move || props.notes.with(|c| c.get(slot.get() as usize).cloned().unwrap_or_default())))
-                .on_change(move |i: &u32| pick.set(*i))
-        )
-        .child(
-            bars
-        )
-        .child(
-            button().label(copy::LO_EQUIP).variant(ButtonVariant::Primary).on_press(move || cx.emit(LoadoutSelectEvent::Equip(slot.get_untracked(), pick.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let slot = signal(0u32);
+            let pick = signal(0u32);
+            let bars = dynamic(move || stack().variant(StackVariant::Column).children(ely_base::copy::parts(copy::LO_STATS()).into_iter().enumerate().map(|(k, n)| {
+              let v = props.stats.with(|s| s.get(slot.get() as usize).and_then(|c| c.get(pick.get() as usize)).and_then(|x| x.get(k)).copied().unwrap_or(0.0));
+              progress_bar().label(SharedString::from(n)).value(v).format(copy::LO_VALUE()).variant(ProgressBarVariant::Cells).size(Size::Small).into_element()
+            }).collect::<Vec<_>>()).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    tabs().label(copy::LO_TITLE()).tabs(split(copy::LO_SLOTS())).panels(split(copy::LO_SLOT_HINTS())).current(Prop::bind(move || slot.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { LoadoutSelectVariant::Underline => TabsVariant::Underline, LoadoutSelectVariant::Folder => TabsVariant::Folder }))
+                        .on_change(move |i: &u32| { slot.set(*i); pick.set(0) })
+                )
+                .child(
+                    radio_group().label(copy::LO_CHOICE()).size(Size::Small).variant(RadioGroupVariant::Card).value(Prop::bind(move || pick.get()))
+                        .items(Prop::bind(move || props.choices.with(|c| c.get(slot.get() as usize).cloned().unwrap_or_default())))
+                        .hints(Prop::bind(move || props.notes.with(|c| c.get(slot.get() as usize).cloned().unwrap_or_default())))
+                        .on_change(move |i: &u32| pick.set(*i))
+                )
+                .child(
+                    bars
+                )
+                .child(
+                    button().label(copy::LO_EQUIP()).variant(ButtonVariant::Primary).on_press(move || cx.emit(LoadoutSelectEvent::Equip(slot.get_untracked(), pick.get_untracked())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AddressBookPicker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AddressBookPickerProps {
     /// Each address's name.
     #[prop(default)]
@@ -51,22 +51,27 @@ pub enum AddressBookPickerEvent {
 /// the saved addresses as cards to pick one, the default marked, with keys to add another or edit the one picked.
 #[component]
 pub fn AddressBookPicker(props: AddressBookPickerProps, cx: Scope<AddressBookPickerEvent>) -> impl IntoElement {
-    let picked = signal(0u32);
-    effect(move || picked.set(props.value.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::AB_LABEL).items(props.names).hints(props.addresses).value(Prop::bind(move || picked.get()))
-                .meta(Prop::bind(move || (0..props.names.with(|n| n.len())).map(|i| SharedString::from(if i as u32 == props.fallback.get() { copy::AB_DEFAULT } else { "" })).collect::<Vec<_>>()))
-                .variant(Prop::bind(move || match props.variant.get() { AddressBookPickerVariant::Card => RadioGroupVariant::Card, AddressBookPickerVariant::List => RadioGroupVariant::List }))
-                .on_change(move |i: &u32| { picked.set(*i); cx.emit(AddressBookPickerEvent::Change(*i)) })
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let picked = signal(0u32);
+            effect(move || picked.set(props.value.get()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::AB_ADD).variant(ButtonVariant::Outline).on_press(move || cx.emit(AddressBookPickerEvent::Add))
+                    radio_group().label(copy::AB_LABEL()).items(props.names).hints(props.addresses).value(Prop::bind(move || picked.get()))
+                        .meta(Prop::bind(move || (0..props.names.with(|n| n.len())).map(|i| SharedString::from(if i as u32 == props.fallback.get() { copy::AB_DEFAULT() } else { SharedString::default() })).collect::<Vec<_>>()))
+                        .variant(Prop::bind(move || match props.variant.get() { AddressBookPickerVariant::Card => RadioGroupVariant::Card, AddressBookPickerVariant::List => RadioGroupVariant::List }))
+                        .on_change(move |i: &u32| { picked.set(*i); cx.emit(AddressBookPickerEvent::Change(*i)) })
                 )
                 .child(
-                    button().label(copy::AB_EDIT).variant(ButtonVariant::Quiet).on_press(move || cx.emit(AddressBookPickerEvent::Edit(picked.get())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::AB_ADD()).variant(ButtonVariant::Outline).on_press(move || cx.emit(AddressBookPickerEvent::Add))
+                        )
+                        .child(
+                            button().label(copy::AB_EDIT()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(AddressBookPickerEvent::Edit(picked.get())))
+                        )
                 )
-        )
+        })
+    })
 }

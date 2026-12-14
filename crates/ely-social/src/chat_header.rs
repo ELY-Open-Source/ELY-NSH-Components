@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChatHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChatHeaderProps {
     /// Who the chat is with.
     #[prop(default)]
@@ -45,27 +45,32 @@ pub enum ChatHeaderEvent {
 /// the top of a chat: a back key, the other side's avatar, name and status lamp, and call, video and more keys.
 #[component]
 pub fn ChatHeader(props: ChatHeaderProps, cx: Scope<ChatHeaderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            icon_button().glyph(IconGlyph::Previous).label(copy::CH_BACK).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(ChatHeaderEvent::Back))
-        )
-        .child(
-            avatar().name(props.name).src(props.src).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ChatHeaderVariant::Square => AvatarVariant::Square, ChatHeaderVariant::Round => AvatarVariant::Round }))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Section)
+                    icon_button().glyph(IconGlyph::Previous).label(copy::CH_BACK()).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(ChatHeaderEvent::Back))
                 )
                 .child(
-                    status_dot().size(Size::Small).label(Prop::bind(move || SharedString::from(copy::CH_STATES.split(" | ").nth(props.presence.get().min(3) as usize).unwrap_or_default())))
-                        .variant(Prop::bind(move || match props.presence.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+                    avatar().name(props.name).src(props.src).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ChatHeaderVariant::Square => AvatarVariant::Square, ChatHeaderVariant::Round => AvatarVariant::Round }))
                 )
-        )
-        .child(
-            toolbar().label(copy::CH_TOOLS_LABEL).tools(split(copy::CH_TOOLS)).glyphs(vec![IconGlyph::Mic, IconGlyph::Camera, IconGlyph::More]).groups(split(copy::CH_GROUP)).members(vec![0, 0, 0]).more(copy::CH_MORE).size(Size::Small)
-                .on_use(move |i: &u32| cx.emit(ChatHeaderEvent::Tool(*i)))
-        )
+                .child(
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            status_dot().size(Size::Small).label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::CH_STATES()).into_iter().nth(props.presence.get().min(3) as usize).unwrap_or_default())))
+                                .variant(Prop::bind(move || match props.presence.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+                        )
+                )
+                .child(
+                    toolbar().label(copy::CH_TOOLS_LABEL()).tools(split(copy::CH_TOOLS())).glyphs(vec![IconGlyph::Mic, IconGlyph::Camera, IconGlyph::More]).groups(split(copy::CH_GROUP())).members(vec![0, 0, 0]).more(copy::CH_MORE()).size(Size::Small)
+                        .on_use(move |i: &u32| cx.emit(ChatHeaderEvent::Tool(*i)))
+                )
+        })
+    })
 }

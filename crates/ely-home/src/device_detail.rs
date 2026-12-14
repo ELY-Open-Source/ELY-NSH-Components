@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeviceDetail`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeviceDetailProps {
     /// The device.
     #[prop(default)]
@@ -40,16 +40,21 @@ pub enum DeviceDetailEvent {
 /// one device's facts: its model, firmware, address, protocol and when it was added, with keys to rename, move or remove it.
 #[component]
 pub fn DeviceDetail(props: DeviceDetailProps, cx: Scope<DeviceDetailEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.name).variant(HeadingVariant::Title)
-        )
-        .child(
-            description_list().title(copy::DD_ABOUT).terms(split(copy::DD_TERMS)).details(props.details)
-                .variant(Prop::bind(move || match props.variant.get() { DeviceDetailVariant::Rows => DescriptionListVariant::Rows, DeviceDetailVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            button_group().label(copy::DD_ACTIONS).items(split(copy::DD_KEYS)).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |k: &u32| cx.emit(DeviceDetailEvent::Act(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.name).variant(HeadingVariant::Title)
+                )
+                .child(
+                    description_list().title(copy::DD_ABOUT()).terms(split(copy::DD_TERMS())).details(props.details)
+                        .variant(Prop::bind(move || match props.variant.get() { DeviceDetailVariant::Rows => DescriptionListVariant::Rows, DeviceDetailVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    button_group().label(copy::DD_ACTIONS()).items(split(copy::DD_KEYS())).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |k: &u32| cx.emit(DeviceDetailEvent::Act(*k)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProductDescription`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProductDescriptionProps {
     /// The description.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum ProductDescriptionEvent {
 /// the long description clipped to a few lines that open in place, with the product's highlights as a numbered list under it.
 #[component]
 pub fn ProductDescription(props: ProductDescriptionProps, cx: Scope<ProductDescriptionEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::PD_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            truncate().text(props.text).lines(props.lines).more(copy::PD_MORE).less(copy::PD_LESS).on_toggle(move |o: &bool| cx.emit(ProductDescriptionEvent::Toggle(*o)))
-        )
-        .child(
-            list().label(copy::PD_HIGHLIGHTS).items(props.highlights).empty(copy::PD_NONE)
-                .variant(Prop::bind(move || match props.variant.get() { ProductDescriptionVariant::Rows => ListVariant::Rows, ProductDescriptionVariant::Index => ListVariant::Index }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::PD_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    truncate().text(props.text).lines(props.lines).more(copy::PD_MORE()).less(copy::PD_LESS()).on_toggle(move |o: &bool| cx.emit(ProductDescriptionEvent::Toggle(*o)))
+                )
+                .child(
+                    list().label(copy::PD_HIGHLIGHTS()).items(props.highlights).empty(copy::PD_NONE())
+                        .variant(Prop::bind(move || match props.variant.get() { ProductDescriptionVariant::Rows => ListVariant::Rows, ProductDescriptionVariant::Index => ListVariant::Index }))
+                )
+        })
+    })
 }

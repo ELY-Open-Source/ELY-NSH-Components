@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VoiceAssistantBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VoiceAssistantBarProps {
     /// The microphone is listening.
     #[prop(default)]
@@ -43,20 +43,25 @@ pub enum VoiceAssistantBarEvent {
 /// the voice bar: a key to listen, the assistant's last reply, and a field to type a request instead.
 #[component]
 pub fn VoiceAssistantBar(props: VoiceAssistantBarProps, cx: Scope<VoiceAssistantBarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    toggle_button().label(copy::VA_LISTEN).pressed(props.live).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(VoiceAssistantBarEvent::Listen(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            toggle_button().label(copy::VA_LISTEN()).pressed(props.live).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(VoiceAssistantBarEvent::Listen(*v)))
+                        )
+                        .child(
+                            text().text(props.reply).variant(TextVariant::Muted)
+                        )
                 )
                 .child(
-                    text().text(props.reply).variant(TextVariant::Muted)
+                    composer().label(copy::VA_LABEL()).placeholder(copy::VA_PLACEHOLDER()).labels(split(copy::VA_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { VoiceAssistantBarVariant::Bar => ComposerVariant::Bar, VoiceAssistantBarVariant::Card => ComposerVariant::Card }))
+                        .on_send(move |t: &String| cx.emit(VoiceAssistantBarEvent::Send(t.clone())))
                 )
-        )
-        .child(
-            composer().label(copy::VA_LABEL).placeholder(copy::VA_PLACEHOLDER).labels(split(copy::VA_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { VoiceAssistantBarVariant::Bar => ComposerVariant::Bar, VoiceAssistantBarVariant::Card => ComposerVariant::Card }))
-                .on_send(move |t: &String| cx.emit(VoiceAssistantBarEvent::Send(t.clone())))
-        )
+        })
+    })
 }

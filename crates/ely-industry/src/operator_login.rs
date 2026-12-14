@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OperatorLogin`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OperatorLoginProps {
     /// The station.
     #[prop(default)]
@@ -45,14 +45,19 @@ pub enum OperatorLoginEvent {
 /// signing on at a station: the station, operator number and PIN, the reason when it fails, and a badge scan instead.
 #[component]
 pub fn OperatorLogin(props: OperatorLoginProps, cx: Scope<OperatorLoginEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            login_form().title(Prop::bind(move || SharedString::from(copy::OL_TITLE.replace("{station}", &props.station.get())))).labels(split(copy::OL_WORDS)).submit(copy::OL_SUBMIT).error(props.error).loading(props.loading)
-                .variant(Prop::bind(move || match props.variant.get() { OperatorLoginVariant::Card => LoginFormVariant::Card, OperatorLoginVariant::Bare => LoginFormVariant::Bare }))
-                .on_submit(move |e: &LoginFormEvent| if let LoginFormEvent::Submit(u, p, _) = e { cx.emit(OperatorLoginEvent::Submit(u.clone(), p.clone())) })
-        )
-        .child(
-            button().label(copy::OL_SCAN).variant(ButtonVariant::Outline).on_press(move || cx.emit(OperatorLoginEvent::Scan))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    login_form().title(Prop::bind(move || SharedString::from(copy::OL_TITLE().replace("{station}", &props.station.get())))).labels(split(copy::OL_WORDS())).submit(copy::OL_SUBMIT()).error(props.error).loading(props.loading)
+                        .variant(Prop::bind(move || match props.variant.get() { OperatorLoginVariant::Card => LoginFormVariant::Card, OperatorLoginVariant::Bare => LoginFormVariant::Bare }))
+                        .on_submit(move |e: &LoginFormEvent| if let LoginFormEvent::Submit(u, p, _) = e { cx.emit(OperatorLoginEvent::Submit(u.clone(), p.clone())) })
+                )
+                .child(
+                    button().label(copy::OL_SCAN()).variant(ButtonVariant::Outline).on_press(move || cx.emit(OperatorLoginEvent::Scan))
+                )
+        })
+    })
 }

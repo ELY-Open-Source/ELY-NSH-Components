@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VictoryScreen`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VictoryScreenProps {
     /// The rank earned, 1 to 5.
     #[prop(default)]
@@ -45,21 +45,26 @@ pub enum VictoryScreenEvent {
 /// the level won: the rank earned as lit pads, the experience gained filling toward the next level, the rewards picked up, and a key to go on.
 #[component]
 pub fn VictoryScreen(props: VictoryScreenProps, cx: Scope<VictoryScreenEvent>) -> impl IntoElement {
-    panel().title(copy::VS_TITLE).variant(PanelVariant::Ink)
-        .child(
-            heading().text(copy::VS_HEADLINE).variant(HeadingVariant::Display)
-        )
-        .child(
-            rating().label(copy::VS_RANK).total(5u32).value(props.rank).step(copy::VS_STEP).format(copy::VS_OF).disabled(true)
-                .variant(Prop::bind(move || match props.variant.get() { VictoryScreenVariant::Pads => RatingVariant::Pads, VictoryScreenVariant::Bars => RatingVariant::Bars }))
-        )
-        .child(
-            progress_bar().label(Prop::bind(move || SharedString::from(copy::VS_XP.replace("{n}", &props.gained.get().to_string())))).value(props.xp).format(copy::VS_PERCENT)
-        )
-        .child(
-            list().label(copy::VS_REWARDS).items(props.rewards).empty(copy::VS_NONE).variant(ListVariant::Index).size(Size::Small)
-        )
-        .child(
-            button().label(copy::VS_CONTINUE).variant(ButtonVariant::Primary).on_press(move || cx.emit(VictoryScreenEvent::Continue))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::VS_TITLE()).variant(PanelVariant::Ink)
+                .child(
+                    heading().text(copy::VS_HEADLINE()).variant(HeadingVariant::Display)
+                )
+                .child(
+                    rating().label(copy::VS_RANK()).total(5u32).value(props.rank).step(copy::VS_STEP()).format(copy::VS_OF()).disabled(true)
+                        .variant(Prop::bind(move || match props.variant.get() { VictoryScreenVariant::Pads => RatingVariant::Pads, VictoryScreenVariant::Bars => RatingVariant::Bars }))
+                )
+                .child(
+                    progress_bar().label(Prop::bind(move || SharedString::from(copy::VS_XP().replace("{n}", &props.gained.get().to_string())))).value(props.xp).format(copy::VS_PERCENT())
+                )
+                .child(
+                    list().label(copy::VS_REWARDS()).items(props.rewards).empty(copy::VS_NONE()).variant(ListVariant::Index).size(Size::Small)
+                )
+                .child(
+                    button().label(copy::VS_CONTINUE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(VictoryScreenEvent::Continue))
+                )
+        })
+    })
 }

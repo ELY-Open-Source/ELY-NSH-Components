@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GuardrailRules`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GuardrailRulesProps {
     /// Each rule.
     #[prop(default)]
@@ -51,17 +51,22 @@ pub enum GuardrailRulesEvent {
 /// the guardrails on an agent: each rule to turn on with what it checks, what happens when one trips, and a key to add a rule.
 #[component]
 pub fn GuardrailRules(props: GuardrailRulesProps, cx: Scope<GuardrailRulesEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            checkbox_group().label(copy::GR_TITLE).items(props.rules).hints(props.notes).value(props.enabled)
-                .variant(Prop::bind(move || match props.variant.get() { GuardrailRulesVariant::List => CheckboxGroupVariant::List, GuardrailRulesVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| cx.emit(GuardrailRulesEvent::Change(v.clone())))
-        )
-        .child(
-            segmented_control().label(copy::GR_ACTION).items(split(copy::GR_ACTIONS)).value(props.action).size(Size::Small).on_change(move |i: &u32| cx.emit(GuardrailRulesEvent::Action(*i)))
-        )
-        .child(
-            button().label(copy::GR_ADD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(GuardrailRulesEvent::Add))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    checkbox_group().label(copy::GR_TITLE()).items(props.rules).hints(props.notes).value(props.enabled)
+                        .variant(Prop::bind(move || match props.variant.get() { GuardrailRulesVariant::List => CheckboxGroupVariant::List, GuardrailRulesVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| cx.emit(GuardrailRulesEvent::Change(v.clone())))
+                )
+                .child(
+                    segmented_control().label(copy::GR_ACTION()).items(split(copy::GR_ACTIONS())).value(props.action).size(Size::Small).on_change(move |i: &u32| cx.emit(GuardrailRulesEvent::Action(*i)))
+                )
+                .child(
+                    button().label(copy::GR_ADD()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(GuardrailRulesEvent::Add))
+                )
+        })
+    })
 }

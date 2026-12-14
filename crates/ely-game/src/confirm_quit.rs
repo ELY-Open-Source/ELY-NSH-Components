@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ConfirmQuit`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ConfirmQuitProps {
     /// Whether it shows.
     #[prop(default)]
@@ -41,19 +41,24 @@ pub enum ConfirmQuitEvent {
 /// asking before quitting: what will be lost since the last save, a key to quit anyway and one to stay.
 #[component]
 pub fn ConfirmQuit(props: ConfirmQuitProps, cx: Scope<ConfirmQuitEvent>) -> impl IntoElement {
-    dialog().open(props.open).title(copy::CQ_TITLE).size(Size::Small).on_close(move || cx.emit(ConfirmQuitEvent::Stay))
-        .variant(Prop::bind(move || match props.variant.get() { ConfirmQuitVariant::Confirm => DialogVariant::Outline, ConfirmQuitVariant::Danger => DialogVariant::Destructive }))
-        .child(
-            caption().variant(CaptionVariant::Note)
-                .text(Prop::bind(move || SharedString::from(if props.since.with(|s| s.is_empty()) { copy::CQ_SAVED.to_string() } else { copy::CQ_BODY.replace("{time}", &props.since.get()) })))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            dialog().open(props.open).title(copy::CQ_TITLE()).size(Size::Small).on_close(move || cx.emit(ConfirmQuitEvent::Stay))
+                .variant(Prop::bind(move || match props.variant.get() { ConfirmQuitVariant::Confirm => DialogVariant::Outline, ConfirmQuitVariant::Danger => DialogVariant::Destructive }))
                 .child(
-                    button().label(copy::CQ_STAY).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ConfirmQuitEvent::Stay))
+                    caption().variant(CaptionVariant::Note)
+                        .text(Prop::bind(move || SharedString::from(if props.since.with(|s| s.is_empty()) { copy::CQ_SAVED().to_string() } else { copy::CQ_BODY().replace("{time}", &props.since.get()) })))
                 )
                 .child(
-                    button().label(copy::CQ_QUIT).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ConfirmQuitEvent::Quit))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::CQ_STAY()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ConfirmQuitEvent::Stay))
+                        )
+                        .child(
+                            button().label(copy::CQ_QUIT()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ConfirmQuitEvent::Quit))
+                        )
                 )
-        )
+        })
+    })
 }

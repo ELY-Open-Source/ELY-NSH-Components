@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RightOfWayPatrol`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RightOfWayPatrolProps {
     /// The photos taken.
     #[prop(default)]
@@ -40,23 +40,28 @@ pub enum RightOfWayPatrolEvent {
 /// a right-of-way patrol: photos from the walk, the findings to tick, notes, and a key to file the report.
 #[component]
 pub fn RightOfWayPatrol(props: RightOfWayPatrolProps, cx: Scope<RightOfWayPatrolEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let found = signal(Vec::<SharedString>::new());
-    let notes = signal(SharedString::default());
-    stack().variant(StackVariant::Column)
-        .child(
-            image_gallery().label(copy::RW_PHOTOS).images(props.photos).captions(props.captions).labels(split(copy::RW_GALLERY))
-                .variant(Prop::bind(move || match props.variant.get() { RightOfWayPatrolVariant::Grid => ImageGalleryVariant::Grid, RightOfWayPatrolVariant::Strip => ImageGalleryVariant::Strip }))
-        )
-        .child(
-            checkbox_group().label(copy::RW_FINDINGS).items(split(copy::RW_ITEMS)).value(Prop::bind(move || found.get())).variant(CheckboxGroupVariant::List)
-                .on_change(move |v: &Vec<String>| found.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
-        )
-        .child(
-            text_area().label(copy::RW_NOTES).value(Prop::bind(move || notes.get())).placeholder(copy::RW_NOTES_HINT).max(800).on_change(move |v: &String| notes.set(SharedString::from(v.clone())))
-        )
-        .child(
-            button().label(copy::RW_FILE).variant(ButtonVariant::Primary)
-                .on_press(move || cx.emit(RightOfWayPatrolEvent::File(found.get_untracked().iter().map(|s| s.to_string()).collect(), notes.get_untracked().to_string())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let found = signal(Vec::<SharedString>::new());
+            let notes = signal(SharedString::default());
+            stack().variant(StackVariant::Column)
+                .child(
+                    image_gallery().label(copy::RW_PHOTOS()).images(props.photos).captions(props.captions).labels(split(copy::RW_GALLERY()))
+                        .variant(Prop::bind(move || match props.variant.get() { RightOfWayPatrolVariant::Grid => ImageGalleryVariant::Grid, RightOfWayPatrolVariant::Strip => ImageGalleryVariant::Strip }))
+                )
+                .child(
+                    checkbox_group().label(copy::RW_FINDINGS()).items(split(copy::RW_ITEMS())).value(Prop::bind(move || found.get())).variant(CheckboxGroupVariant::List)
+                        .on_change(move |v: &Vec<String>| found.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
+                )
+                .child(
+                    text_area().label(copy::RW_NOTES()).value(Prop::bind(move || notes.get())).placeholder(copy::RW_NOTES_HINT()).max(800).on_change(move |v: &String| notes.set(SharedString::from(v.clone())))
+                )
+                .child(
+                    button().label(copy::RW_FILE()).variant(ButtonVariant::Primary)
+                        .on_press(move || cx.emit(RightOfWayPatrolEvent::File(found.get_untracked().iter().map(|s| s.to_string()).collect(), notes.get_untracked().to_string())))
+                )
+        })
+    })
 }

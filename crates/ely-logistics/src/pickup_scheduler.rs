@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PickupScheduler`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PickupSchedulerProps {
     /// The collection windows on offer.
     #[prop(default)]
@@ -40,23 +40,28 @@ pub enum PickupSchedulerEvent {
 /// booking a courier to collect: the day on a calendar, a time window, instructions for the driver, booked with one key.
 #[component]
 pub fn PickupScheduler(props: PickupSchedulerProps, cx: Scope<PickupSchedulerEvent>) -> impl IntoElement {
-    let day = signal(String::new());
-    let window = signal(0u32);
-    let note = signal(String::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            date_picker().label(copy::PS_DAY).keys(split(copy::PS_KEYS)).weekdays(split(copy::PS_WEEKDAYS)).months(split(copy::PS_MONTHS)).variant(DatePickerVariant::Single).size(props.size)
-                .on_change(move |d: &String| day.set(d.clone()))
-        )
-        .child(
-            radio_group().label(copy::PS_WINDOW).items(props.windows).value(Prop::bind(move || window.get())).on_change(move |i: &u32| window.set(*i))
-                .variant(Prop::bind(move || match props.variant.get() { PickupSchedulerVariant::List => RadioGroupVariant::List, PickupSchedulerVariant::Card => RadioGroupVariant::Card }))
-        )
-        .child(
-            text_area().label(copy::PS_NOTE).placeholder(copy::PS_NOTE_HINT).max(200).variant(TextAreaVariant::Grow).on_change(move |v: &String| note.set(v.clone()))
-        )
-        .child(
-            button().label(copy::PS_BOOK).variant(ButtonVariant::Primary).on_press(move || cx.emit(PickupSchedulerEvent::Book(day.get(), window.get(), note.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let day = signal(String::new());
+            let window = signal(0u32);
+            let note = signal(String::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    date_picker().label(copy::PS_DAY()).keys(split(copy::PS_KEYS())).weekdays(split(copy::PS_WEEKDAYS())).months(split(copy::PS_MONTHS())).variant(DatePickerVariant::Single).size(props.size)
+                        .on_change(move |d: &String| day.set(d.clone()))
+                )
+                .child(
+                    radio_group().label(copy::PS_WINDOW()).items(props.windows).value(Prop::bind(move || window.get())).on_change(move |i: &u32| window.set(*i))
+                        .variant(Prop::bind(move || match props.variant.get() { PickupSchedulerVariant::List => RadioGroupVariant::List, PickupSchedulerVariant::Card => RadioGroupVariant::Card }))
+                )
+                .child(
+                    text_area().label(copy::PS_NOTE()).placeholder(copy::PS_NOTE_HINT()).max(200).variant(TextAreaVariant::Grow).on_change(move |v: &String| note.set(v.clone()))
+                )
+                .child(
+                    button().label(copy::PS_BOOK()).variant(ButtonVariant::Primary).on_press(move || cx.emit(PickupSchedulerEvent::Book(day.get(), window.get(), note.get())))
+                )
+        })
+    })
 }

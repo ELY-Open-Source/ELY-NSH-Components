@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PressureProfile`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PressureProfileProps {
     /// The distances along the line.
     #[prop(default)]
@@ -35,13 +35,18 @@ pub enum PressureProfileVariant {
 /// pressure along the line: operating pressure against the maximum allowed by distance, and a lamp once it runs over anywhere.
 #[component]
 pub fn PressureProfile(props: PressureProfileProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            led_indicator().label(copy::PF_OVER).lit(Prop::bind(move || props.operating.with(|o| o.iter().zip(props.allowed.get()).any(|(a, m)| *a > m)))).on(copy::PF_YES).off(copy::PF_NO).variant(LedIndicatorVariant::Accent)
-        )
-        .child(
-            line_chart().label(copy::PF_TITLE).series(split(copy::PF_SERIES)).values(Prop::bind(move || vec![props.operating.get(), props.allowed.get()])).ticks(props.posts).unit(copy::PF_BAR)
-                .variant(Prop::bind(move || match props.variant.get() { PressureProfileVariant::Line => LineChartVariant::Line, PressureProfileVariant::Area => LineChartVariant::Area }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_indicator().label(copy::PF_OVER()).lit(Prop::bind(move || props.operating.with(|o| o.iter().zip(props.allowed.get()).any(|(a, m)| *a > m)))).on(copy::PF_YES()).off(copy::PF_NO()).variant(LedIndicatorVariant::Accent)
+                )
+                .child(
+                    line_chart().label(copy::PF_TITLE()).series(split(copy::PF_SERIES())).values(Prop::bind(move || vec![props.operating.get(), props.allowed.get()])).ticks(props.posts).unit(copy::PF_BAR())
+                        .variant(Prop::bind(move || match props.variant.get() { PressureProfileVariant::Line => LineChartVariant::Line, PressureProfileVariant::Area => LineChartVariant::Area }))
+                )
+        })
+    })
 }

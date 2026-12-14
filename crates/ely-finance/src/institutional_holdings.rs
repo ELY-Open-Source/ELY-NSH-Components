@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InstitutionalHoldings`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InstitutionalHoldingsProps {
     /// Holder names, largest first.
     #[prop(default)]
@@ -35,13 +35,18 @@ pub enum InstitutionalHoldingsVariant {
 /// who owns the stock: the top holders' shares on a pie, each holder's position and quarter change in a table.
 #[component]
 pub fn InstitutionalHoldings(props: InstitutionalHoldingsProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::IH_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            pie_chart().label(copy::IH_TITLE).slices(props.holders).values(props.shares).unit(copy::IH_UNIT).total(copy::IH_TOTAL)
-                .variant(Prop::bind(move || match props.variant.get() { InstitutionalHoldingsVariant::Pie => PieChartVariant::Pie, InstitutionalHoldingsVariant::Donut => PieChartVariant::Donut }))
-        )
-        .child(
-            data_table().label(copy::IH_TABLE).columns(split(copy::IH_COLUMNS)).rows(props.rows).size(Size::Small).variant(DataTableVariant::Outline)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::IH_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    pie_chart().label(copy::IH_TITLE()).slices(props.holders).values(props.shares).unit(copy::IH_UNIT()).total(copy::IH_TOTAL())
+                        .variant(Prop::bind(move || match props.variant.get() { InstitutionalHoldingsVariant::Pie => PieChartVariant::Pie, InstitutionalHoldingsVariant::Donut => PieChartVariant::Donut }))
+                )
+                .child(
+                    data_table().label(copy::IH_TABLE()).columns(split(copy::IH_COLUMNS())).rows(props.rows).size(Size::Small).variant(DataTableVariant::Outline)
+                )
+        })
+    })
 }

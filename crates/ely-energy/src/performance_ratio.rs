@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PerformanceRatio`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PerformanceRatioProps {
     /// Today's performance ratio, in percent.
     #[prop(default)]
@@ -38,19 +38,24 @@ pub enum PerformanceRatioVariant {
 /// the performance ratio: today's ratio in a ring, expected and actual yield, and the ratio day by day.
 #[component]
 pub fn PerformanceRatio(props: PerformanceRatioProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_ring().label(copy::PR_TODAY).value(props.ratio).format(copy::PR_FORMAT)
-                        .variant(Prop::bind(move || match props.variant.get() { PerformanceRatioVariant::Ticks => ProgressRingVariant::Ticks, PerformanceRatioVariant::Segments => ProgressRingVariant::Segments }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::PR_TODAY()).value(props.ratio).format(copy::PR_FORMAT())
+                                .variant(Prop::bind(move || match props.variant.get() { PerformanceRatioVariant::Ticks => ProgressRingVariant::Ticks, PerformanceRatioVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            description_list().title(copy::PR_YIELD()).terms(split(copy::PR_TERMS())).details(props.yields).variant(DescriptionListVariant::Rows)
+                        )
                 )
                 .child(
-                    description_list().title(copy::PR_YIELD).terms(split(copy::PR_TERMS)).details(props.yields).variant(DescriptionListVariant::Rows)
+                    bar_chart().label(copy::PR_HISTORY()).series(split(copy::PR_SERIES())).values(Prop::bind(move || vec![props.history.get()])).categories(props.days).unit(copy::PR_PERCENT()).variant(BarChartVariant::Grouped)
                 )
-        )
-        .child(
-            bar_chart().label(copy::PR_HISTORY).series(split(copy::PR_SERIES)).values(Prop::bind(move || vec![props.history.get()])).categories(props.days).unit(copy::PR_PERCENT).variant(BarChartVariant::Grouped)
-        )
+        })
+    })
 }

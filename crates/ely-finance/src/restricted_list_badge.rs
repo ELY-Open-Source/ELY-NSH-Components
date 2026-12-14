@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RestrictedListBadge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RestrictedListBadgeProps {
     /// Why it is restricted.
     #[prop(default)]
@@ -32,15 +32,20 @@ pub enum RestrictedListBadgeVariant {
 /// a restricted instrument marked by a live badge and stop icon, the restriction's reason on its tooltip.
 #[component]
 pub fn RestrictedListBadge(props: RestrictedListBadgeProps) -> impl IntoElement {
-    stack().variant(StackVariant::Row).size(props.size)
-        .child(
-            icon().glyph(IconGlyph::Stop).variant(IconVariant::Accent).size(props.size)
-        )
-        .child(
-            badge().label(copy::RL_LABEL).announce(props.reason).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { RestrictedListBadgeVariant::Live => BadgeVariant::Live, RestrictedListBadgeVariant::Ink => BadgeVariant::Ink }))
-        )
-        .child(
-            tooltip().label(copy::RL_WHY).text(props.reason).size(props.size)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row).size(props.size)
+                .child(
+                    icon().glyph(IconGlyph::Stop).variant(IconVariant::Accent).size(props.size)
+                )
+                .child(
+                    badge().label(copy::RL_LABEL()).announce(props.reason).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { RestrictedListBadgeVariant::Live => BadgeVariant::Live, RestrictedListBadgeVariant::Ink => BadgeVariant::Ink }))
+                )
+                .child(
+                    tooltip().label(copy::RL_WHY()).text(props.reason).size(props.size)
+                )
+        })
+    })
 }

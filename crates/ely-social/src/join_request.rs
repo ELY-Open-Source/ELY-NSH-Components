@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`JoinRequest`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct JoinRequestProps {
     /// Who asked.
     #[prop(default)]
@@ -47,27 +47,32 @@ pub enum JoinRequestEvent {
 /// one request to join a group: the person and how long they have had an account, their answers to the entry questions, and approve and decline keys.
 #[component]
 pub fn JoinRequest(props: JoinRequestProps, cx: Scope<JoinRequestEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.name).variant(AvatarVariant::Square)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.name).variant(AvatarVariant::Square)
+                        )
+                        .child(
+                            label().text(props.name).note(Prop::bind(move || SharedString::from(copy::JR_SINCE().replace("{time}", &props.since.get()))))
+                        )
                 )
                 .child(
-                    label().text(props.name).note(Prop::bind(move || SharedString::from(copy::JR_SINCE.replace("{time}", &props.since.get()))))
-                )
-        )
-        .child(
-            description_list().title(copy::JR_ANSWERS).terms(props.questions).details(props.answers)
-                .variant(Prop::bind(move || match props.variant.get() { JoinRequestVariant::Rows => DescriptionListVariant::Rows, JoinRequestVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    button().label(copy::JR_DECLINE).variant(ButtonVariant::Outline).on_press(move || cx.emit(JoinRequestEvent::Decline))
+                    description_list().title(copy::JR_ANSWERS()).terms(props.questions).details(props.answers)
+                        .variant(Prop::bind(move || match props.variant.get() { JoinRequestVariant::Rows => DescriptionListVariant::Rows, JoinRequestVariant::Cells => DescriptionListVariant::Cells }))
                 )
                 .child(
-                    button().label(copy::JR_APPROVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(JoinRequestEvent::Approve))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::JR_DECLINE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(JoinRequestEvent::Decline))
+                        )
+                        .child(
+                            button().label(copy::JR_APPROVE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(JoinRequestEvent::Approve))
+                        )
                 )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`KeyShare`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct KeyShareProps {
     /// Shown while true.
     #[prop(default)]
@@ -39,9 +39,14 @@ pub enum KeyShareEvent {
 /// lending the car: addresses to send a key to, the access it gives, and a send key that counts them.
 #[component]
 pub fn KeyShare(props: KeyShareProps, cx: Scope<KeyShareEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    invite_dialog().title(copy::KS_TITLE).body(copy::KS_BODY).open(props.open).labels(split(copy::KS_WORDS))
-        .variant(Prop::bind(move || match props.variant.get() { KeyShareVariant::Dialog => InviteDialogVariant::Dialog, KeyShareVariant::Inline => InviteDialogVariant::Inline }))
-        .on_send(move |e: &InviteDialogEvent| { if let InviteDialogEvent::Send(m, a) = e { cx.emit(KeyShareEvent::Send(m.clone(), *a)) } })
-        .on_cancel(move || cx.emit(KeyShareEvent::Cancel))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            invite_dialog().title(copy::KS_TITLE()).body(copy::KS_BODY()).open(props.open).labels(split(copy::KS_WORDS()))
+                .variant(Prop::bind(move || match props.variant.get() { KeyShareVariant::Dialog => InviteDialogVariant::Dialog, KeyShareVariant::Inline => InviteDialogVariant::Inline }))
+                .on_send(move |e: &InviteDialogEvent| { if let InviteDialogEvent::Send(m, a) = e { cx.emit(KeyShareEvent::Send(m.clone(), *a)) } })
+                .on_cancel(move || cx.emit(KeyShareEvent::Cancel))
+        })
+    })
 }

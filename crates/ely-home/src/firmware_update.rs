@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FirmwareUpdate`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FirmwareUpdateProps {
     /// The version now and the new one, as shown.
     #[prop(default)]
@@ -42,21 +42,26 @@ pub enum FirmwareUpdateEvent {
 /// a firmware update: the version now and the new one, the release notes folded to a few lines, the install progress, and a key to install.
 #[component]
 pub fn FirmwareUpdate(props: FirmwareUpdateProps, cx: Scope<FirmwareUpdateEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    code().text(props.versions).variant(CodeVariant::Ink)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            code().text(props.versions).variant(CodeVariant::Ink)
+                        )
+                        .child(
+                            button().label(copy::FU_INSTALL()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FirmwareUpdateEvent::Install))
+                        )
                 )
                 .child(
-                    button().label(copy::FU_INSTALL).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FirmwareUpdateEvent::Install))
+                    truncate().text(props.notes).lines(3).more(copy::FU_MORE()).less(copy::FU_LESS())
                 )
-        )
-        .child(
-            truncate().text(props.notes).lines(3).more(copy::FU_MORE).less(copy::FU_LESS)
-        )
-        .child(
-            progress_bar().label(copy::FU_PROGRESS).value(props.progress).format(copy::FU_PERCENT)
-                .variant(Prop::bind(move || match props.variant.get() { FirmwareUpdateVariant::Fill => ProgressBarVariant::Fill, FirmwareUpdateVariant::Scan => ProgressBarVariant::Scan }))
-        )
+                .child(
+                    progress_bar().label(copy::FU_PROGRESS()).value(props.progress).format(copy::FU_PERCENT())
+                        .variant(Prop::bind(move || match props.variant.get() { FirmwareUpdateVariant::Fill => ProgressBarVariant::Fill, FirmwareUpdateVariant::Scan => ProgressBarVariant::Scan }))
+                )
+        })
+    })
 }

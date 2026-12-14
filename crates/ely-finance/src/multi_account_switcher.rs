@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MultiAccountSwitcher`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MultiAccountSwitcherProps {
     /// Account names.
     #[prop(default)]
@@ -49,19 +49,24 @@ pub enum MultiAccountSwitcherEvent {
 /// accounts in a menu with their type and value, the current one on the trigger; switching slides the figures over.
 #[component]
 pub fn MultiAccountSwitcher(props: MultiAccountSwitcherProps, cx: Scope<MultiAccountSwitcherEvent>) -> impl IntoElement {
-    let current = signal(0u32);
-    effect(move || current.set(props.value.get()));
-    let field = move |list: Prop<Vec<SharedString>>| list.with(|l| l.get(current.get() as usize).cloned().unwrap_or_default());
-    stack().variant(StackVariant::Row).size(props.size)
-        .child(
-            dropdown_menu().label(copy::MA_TITLE).trigger(Prop::bind(move || field(props.accounts))).items(props.accounts).value(Prop::bind(move || current.get())).checked(copy::MA_CURRENT).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { MultiAccountSwitcherVariant::Field => DropdownMenuVariant::Field, MultiAccountSwitcherVariant::Quiet => DropdownMenuVariant::Quiet }))
-                .on_change(move |i: &u32| { current.set(*i); cx.emit(MultiAccountSwitcherEvent::Switch(*i)); })
-        )
-        .child(
-            badge().label(Prop::bind(move || field(props.kinds))).variant(BadgeVariant::Outline).size(props.size)
-        )
-        .child(
-            mono_readout().label(copy::MA_VALUE).value(Prop::bind(move || field(props.values))).size(props.size)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let current = signal(0u32);
+            effect(move || current.set(props.value.get()));
+            let field = move |list: Prop<Vec<SharedString>>| list.with(|l| l.get(current.get() as usize).cloned().unwrap_or_default());
+            stack().variant(StackVariant::Row).size(props.size)
+                .child(
+                    dropdown_menu().label(copy::MA_TITLE()).trigger(Prop::bind(move || field(props.accounts))).items(props.accounts).value(Prop::bind(move || current.get())).checked(copy::MA_CURRENT()).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { MultiAccountSwitcherVariant::Field => DropdownMenuVariant::Field, MultiAccountSwitcherVariant::Quiet => DropdownMenuVariant::Quiet }))
+                        .on_change(move |i: &u32| { current.set(*i); cx.emit(MultiAccountSwitcherEvent::Switch(*i)); })
+                )
+                .child(
+                    badge().label(Prop::bind(move || field(props.kinds))).variant(BadgeVariant::Outline).size(props.size)
+                )
+                .child(
+                    mono_readout().label(copy::MA_VALUE()).value(Prop::bind(move || field(props.values))).size(props.size)
+                )
+        })
+    })
 }

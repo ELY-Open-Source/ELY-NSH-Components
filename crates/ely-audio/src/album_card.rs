@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AlbumCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AlbumCardProps {
     /// The cover picture.
     #[prop(default)]
@@ -48,11 +48,16 @@ pub enum AlbumCardEvent {
 /// an album as a card: the cover, the title, the artist, the year and track count, and a key to play it.
 #[component]
 pub fn AlbumCard(props: AlbumCardProps, cx: Scope<AlbumCardEvent>) -> impl IntoElement {
-    let meta = move || SharedString::from(copy::AC_META.replace("{year}", &props.year.get().to_string()).replace("{n}", &props.tracks.get().to_string()));
-    card().title(props.title).body(props.artist).meta(Prop::bind(meta)).action(copy::AC_PLAY)
-        .variant(Prop::bind(move || match props.variant.get() { AlbumCardVariant::Outline => CardVariant::Outline, AlbumCardVariant::Ink => CardVariant::Ink }))
-        .on_action(move || cx.emit(AlbumCardEvent::Play))
-        .child(
-            image().src(props.cover).alt(props.title).fallback(copy::AC_NO_COVER).ratio(1.0).variant(ImageVariant::Plate)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let meta = move || SharedString::from(copy::AC_META().replace("{year}", &props.year.get().to_string()).replace("{n}", &props.tracks.get().to_string()));
+            card().title(props.title).body(props.artist).meta(Prop::bind(meta)).action(copy::AC_PLAY())
+                .variant(Prop::bind(move || match props.variant.get() { AlbumCardVariant::Outline => CardVariant::Outline, AlbumCardVariant::Ink => CardVariant::Ink }))
+                .on_action(move || cx.emit(AlbumCardEvent::Play))
+                .child(
+                    image().src(props.cover).alt(props.title).fallback(copy::AC_NO_COVER()).ratio(1.0).variant(ImageVariant::Plate)
+                )
+        })
+    })
 }

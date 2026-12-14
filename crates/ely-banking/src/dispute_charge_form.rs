@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DisputeChargeForm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DisputeChargeFormProps {
     /// Date, merchant and amount of the charge, as the caller writes them.
     #[prop(default)]
@@ -42,28 +42,33 @@ pub enum DisputeChargeFormEvent {
 /// disputing a charge: the charge listed, why it is wrong, what happened in words and the receipts attached.
 #[component]
 pub fn DisputeChargeForm(props: DisputeChargeFormProps, cx: Scope<DisputeChargeFormEvent>) -> impl IntoElement {
-    let reason = signal(Option::<SharedString>::None);
-    let story = signal(String::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let reasons = copy::DC_REASONS.split(" | ").enumerate().map(|(i, r)| SelectItem::new(i.to_string(), r)).collect::<Vec<_>>();
-    let missing = move || reason.with(Option::is_none) || story.with(|s| s.len() < 20);
-    form().title(copy::DC_TITLE).submit(copy::DC_FILE)
-        .invalid(Prop::bind(missing)).message(Prop::bind(move || SharedString::from(if missing() { copy::DC_MISSING } else { "" })))
-        .variant(Prop::bind(move || match props.variant.get() { DisputeChargeFormVariant::Sheet => FormVariant::Sheet, DisputeChargeFormVariant::Bare => FormVariant::Bare }))
-        .on_submit(move || cx.emit(DisputeChargeFormEvent::Submit(reason.with(|r| r.as_ref().and_then(|v| v.parse().ok()).unwrap_or_default()), story.get())))
-        .child(
-            description_list().title(copy::DC_CHARGE).terms(split(copy::DC_CHARGE_NAMES)).details(props.charge).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            select().label(copy::DC_REASON).items(reasons).value(Prop::bind(move || reason.get())).placeholder(copy::DC_REASON_PICK)
-                .on_change(move |v: &String| reason.set(Some(v.clone().into())))
-        )
-        .child(
-            text_area().label(copy::DC_STORY).placeholder(copy::DC_STORY_HINT).max(600).variant(TextAreaVariant::Grow).value(Prop::bind(move || SharedString::from(story.get())))
-                .on_change(move |v: &String| story.set(v.clone()))
-        )
-        .child(
-            file_upload().label(copy::DC_EVIDENCE).files(props.files).limit(10485760.0).labels(copy::DC_UPLOAD.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Compact)
-                .on_choose(move || cx.emit(DisputeChargeFormEvent::Attach))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let reason = signal(Option::<SharedString>::None);
+            let story = signal(String::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let reasons = ely_base::copy::parts(copy::DC_REASONS()).into_iter().enumerate().map(|(i, r)| SelectItem::new(i.to_string(), r)).collect::<Vec<_>>();
+            let missing = move || reason.with(Option::is_none) || story.with(|s| s.len() < 20);
+            form().title(copy::DC_TITLE()).submit(copy::DC_FILE())
+                .invalid(Prop::bind(missing)).message(Prop::bind(move || SharedString::from(if missing() { copy::DC_MISSING() } else { SharedString::default() })))
+                .variant(Prop::bind(move || match props.variant.get() { DisputeChargeFormVariant::Sheet => FormVariant::Sheet, DisputeChargeFormVariant::Bare => FormVariant::Bare }))
+                .on_submit(move || cx.emit(DisputeChargeFormEvent::Submit(reason.with(|r| r.as_ref().and_then(|v| v.parse().ok()).unwrap_or_default()), story.get())))
+                .child(
+                    description_list().title(copy::DC_CHARGE()).terms(split(copy::DC_CHARGE_NAMES())).details(props.charge).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    select().label(copy::DC_REASON()).items(reasons).value(Prop::bind(move || reason.get())).placeholder(copy::DC_REASON_PICK())
+                        .on_change(move |v: &String| reason.set(Some(v.clone().into())))
+                )
+                .child(
+                    text_area().label(copy::DC_STORY()).placeholder(copy::DC_STORY_HINT()).max(600).variant(TextAreaVariant::Grow).value(Prop::bind(move || SharedString::from(story.get())))
+                        .on_change(move |v: &String| story.set(v.clone()))
+                )
+                .child(
+                    file_upload().label(copy::DC_EVIDENCE()).files(props.files).limit(10485760.0).labels(ely_base::copy::parts_n(copy::DC_UPLOAD(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Compact)
+                        .on_choose(move || cx.emit(DisputeChargeFormEvent::Attach))
+                )
+        })
+    })
 }

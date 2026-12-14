@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CountInToggle`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CountInToggleProps {
     /// The count-in is on.
     #[prop(default)]
@@ -49,16 +49,21 @@ pub enum CountInToggleEvent {
 /// a count before recording starts: the count-in on or off, how many bars it counts, and a lamp per beat of the count.
 #[component]
 pub fn CountInToggle(props: CountInToggleProps, cx: Scope<CountInToggleEvent>) -> impl IntoElement {
-    let lamps = dynamic(move || stack().variant(StackVariant::Row).children((0..4u32).map(move |i| led_indicator().label(SharedString::from((i + 1).to_string())).lit(props.beat.get() == i).on(copy::CI_BEAT_ON).off(copy::CI_BEAT_OFF).size(Size::Small)
-        .variant(match props.variant.get() { CountInToggleVariant::Accent => LedIndicatorVariant::Accent, CountInToggleVariant::Signal => LedIndicatorVariant::Signal }))).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            power_toggle().label(copy::CI_COUNT).on(copy::CI_ON).off(copy::CI_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(CountInToggleEvent::Toggle(*v)))
-        )
-        .child(
-            segmented_control().label(copy::CI_BARS).items(props.bars).value(props.chosen).size(Size::Small).on_change(move |i: &u32| cx.emit(CountInToggleEvent::Bars(*i)))
-        )
-        .child(
-            lamps
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let lamps = dynamic(move || stack().variant(StackVariant::Row).children((0..4u32).map(move |i| led_indicator().label(SharedString::from((i + 1).to_string())).lit(props.beat.get() == i).on(copy::CI_BEAT_ON()).off(copy::CI_BEAT_OFF()).size(Size::Small)
+                .variant(match props.variant.get() { CountInToggleVariant::Accent => LedIndicatorVariant::Accent, CountInToggleVariant::Signal => LedIndicatorVariant::Signal }))).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    power_toggle().label(copy::CI_COUNT()).on(copy::CI_ON()).off(copy::CI_OFF()).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(CountInToggleEvent::Toggle(*v)))
+                )
+                .child(
+                    segmented_control().label(copy::CI_BARS()).items(props.bars).value(props.chosen).size(Size::Small).on_change(move |i: &u32| cx.emit(CountInToggleEvent::Bars(*i)))
+                )
+                .child(
+                    lamps
+                )
+        })
+    })
 }

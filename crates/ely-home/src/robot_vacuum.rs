@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RobotVacuum`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RobotVacuumProps {
     /// It is cleaning.
     #[prop(default)]
@@ -43,22 +43,27 @@ pub enum RobotVacuumEvent {
 /// the robot vacuum: how much of the floor is done, a lamp while it runs, the suction, and keys to start, pause or send it home.
 #[component]
 pub fn RobotVacuum(props: RobotVacuumProps, cx: Scope<RobotVacuumEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            progress_ring().label(copy::RV_DONE).value(props.progress).format(copy::RV_PERCENT)
-                .variant(Prop::bind(move || match props.variant.get() { RobotVacuumVariant::Ticks => ProgressRingVariant::Ticks, RobotVacuumVariant::Segments => ProgressRingVariant::Segments }))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    led_indicator().label(copy::RV_STATE).lit(props.running).on(copy::RV_CLEANING).off(copy::RV_IDLE).variant(LedIndicatorVariant::Signal)
+                    progress_ring().label(copy::RV_DONE()).value(props.progress).format(copy::RV_PERCENT())
+                        .variant(Prop::bind(move || match props.variant.get() { RobotVacuumVariant::Ticks => ProgressRingVariant::Ticks, RobotVacuumVariant::Segments => ProgressRingVariant::Segments }))
                 )
                 .child(
-                    segmented_control().label(copy::RV_SUCTION).items(split(copy::RV_LEVELS)).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(RobotVacuumEvent::Suction(*i)))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            led_indicator().label(copy::RV_STATE()).lit(props.running).on(copy::RV_CLEANING()).off(copy::RV_IDLE()).variant(LedIndicatorVariant::Signal)
+                        )
+                        .child(
+                            segmented_control().label(copy::RV_SUCTION()).items(split(copy::RV_LEVELS())).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(RobotVacuumEvent::Suction(*i)))
+                        )
+                        .child(
+                            button_group().label(copy::RV_ACTIONS()).items(split(copy::RV_KEYS())).size(Size::Small).on_press(move |k: &u32| cx.emit(RobotVacuumEvent::Act(*k)))
+                        )
                 )
-                .child(
-                    button_group().label(copy::RV_ACTIONS).items(split(copy::RV_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(RobotVacuumEvent::Act(*k)))
-                )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BalanceSpreadsheet`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BalanceSpreadsheetProps {
     /// The columns' captions.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum BalanceSpreadsheetEvent {
 /// tuning the numbers: a sheet of levels and their values with live formulas, and the curve of the chosen column drawn beside it.
 #[component]
 pub fn BalanceSpreadsheet(props: BalanceSpreadsheetProps, cx: Scope<BalanceSpreadsheetEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            spreadsheet_grid().label(copy::BS_TITLE).columns(props.columns).rows(props.rows).labels(split(copy::BS_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { BalanceSpreadsheetVariant::Grid => SpreadsheetGridVariant::Grid, BalanceSpreadsheetVariant::Ledger => SpreadsheetGridVariant::Ledger }))
-                .on_edit(move |e: &SpreadsheetGridEvent| if let SpreadsheetGridEvent::Edit(r, c, v) = e { cx.emit(BalanceSpreadsheetEvent::Edit(*r, *c, v.clone())) })
-        )
-        .child(
-            line_chart().label(copy::BS_CURVE).series(vec![SharedString::from(copy::BS_CURVE)]).values(Prop::bind(move || vec![props.curve.get()]))
-                .ticks(Prop::bind(move || props.curve.with(|c| (1..=c.len()).map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>()))).variant(LineChartVariant::Line)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    spreadsheet_grid().label(copy::BS_TITLE()).columns(props.columns).rows(props.rows).labels(split(copy::BS_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { BalanceSpreadsheetVariant::Grid => SpreadsheetGridVariant::Grid, BalanceSpreadsheetVariant::Ledger => SpreadsheetGridVariant::Ledger }))
+                        .on_edit(move |e: &SpreadsheetGridEvent| if let SpreadsheetGridEvent::Edit(r, c, v) = e { cx.emit(BalanceSpreadsheetEvent::Edit(*r, *c, v.clone())) })
+                )
+                .child(
+                    line_chart().label(copy::BS_CURVE()).series(vec![SharedString::from(copy::BS_CURVE())]).values(Prop::bind(move || vec![props.curve.get()]))
+                        .ticks(Prop::bind(move || props.curve.with(|c| (1..=c.len()).map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>()))).variant(LineChartVariant::Line)
+                )
+        })
+    })
 }

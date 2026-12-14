@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrafficSources`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrafficSourcesProps {
     /// The sources.
     #[prop(default)]
@@ -40,17 +40,22 @@ pub enum TrafficSourcesEvent {
 /// where viewers come from: search, suggested, external, browse and direct as a ring with the total views, and a legend that hides a source.
 #[component]
 pub fn TrafficSources(props: TrafficSourcesProps, cx: Scope<TrafficSourcesEvent>) -> impl IntoElement {
-    let off = signal(Vec::<u32>::new());
-    stack().variant(StackVariant::Column)
-        .child(
-            pie_chart().label(copy::TR_TITLE).unit(copy::TR_UNIT)
-                .slices(Prop::bind(move || { let o = off.get(); props.sources.with(|s| s.iter().enumerate().filter(|(i, _)| !o.contains(&(*i as u32))).map(|(_, v)| v.clone()).collect::<Vec<_>>()) }))
-                .values(Prop::bind(move || { let o = off.get(); props.views.with(|s| s.iter().enumerate().filter(|(i, _)| !o.contains(&(*i as u32))).map(|(_, v)| *v).collect::<Vec<_>>()) }))
-                .total(Prop::bind(move || { let o = off.get(); let t: f64 = props.views.with(|s| s.iter().enumerate().filter(|(i, _)| !o.contains(&(*i as u32))).map(|(_, v)| *v).sum()); SharedString::from(copy::TR_TOTAL.replace("{n}", &format!("{t:.0}"))) }))
-                .variant(Prop::bind(move || match props.variant.get() { TrafficSourcesVariant::Donut => PieChartVariant::Donut, TrafficSourcesVariant::Pie => PieChartVariant::Pie }))
-        )
-        .child(
-            chart_legend().label(copy::TR_LEGEND).items(props.sources).hidden(copy::TR_HIDDEN).variant(ChartLegendVariant::Row)
-                .on_toggle(move |e: &ChartLegendEvent| { let ChartLegendEvent::Toggle(i, h) = e; off.update(|o| { o.retain(|x| x != i); if *h { o.push(*i) } }); cx.emit(TrafficSourcesEvent::Hide(*i, *h)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let off = signal(Vec::<u32>::new());
+            stack().variant(StackVariant::Column)
+                .child(
+                    pie_chart().label(copy::TR_TITLE()).unit(copy::TR_UNIT())
+                        .slices(Prop::bind(move || { let o = off.get(); props.sources.with(|s| s.iter().enumerate().filter(|(i, _)| !o.contains(&(*i as u32))).map(|(_, v)| v.clone()).collect::<Vec<_>>()) }))
+                        .values(Prop::bind(move || { let o = off.get(); props.views.with(|s| s.iter().enumerate().filter(|(i, _)| !o.contains(&(*i as u32))).map(|(_, v)| *v).collect::<Vec<_>>()) }))
+                        .total(Prop::bind(move || { let o = off.get(); let t: f64 = props.views.with(|s| s.iter().enumerate().filter(|(i, _)| !o.contains(&(*i as u32))).map(|(_, v)| *v).sum()); SharedString::from(copy::TR_TOTAL().replace("{n}", &format!("{t:.0}"))) }))
+                        .variant(Prop::bind(move || match props.variant.get() { TrafficSourcesVariant::Donut => PieChartVariant::Donut, TrafficSourcesVariant::Pie => PieChartVariant::Pie }))
+                )
+                .child(
+                    chart_legend().label(copy::TR_LEGEND()).items(props.sources).hidden(copy::TR_HIDDEN()).variant(ChartLegendVariant::Row)
+                        .on_toggle(move |e: &ChartLegendEvent| { let ChartLegendEvent::Toggle(i, h) = e; off.update(|o| { o.retain(|x| x != i); if *h { o.push(*i) } }); cx.emit(TrafficSourcesEvent::Hide(*i, *h)) })
+                )
+        })
+    })
 }

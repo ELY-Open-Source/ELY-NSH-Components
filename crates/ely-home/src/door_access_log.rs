@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DoorAccessLog`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DoorAccessLogProps {
     /// The door.
     #[prop(default)]
@@ -51,15 +51,20 @@ pub enum DoorAccessLogEvent {
 /// who came and went through a door: each entry with how they got in and when, filtered by kind, with earlier entries on request.
 #[component]
 pub fn DoorAccessLog(props: DoorAccessLogProps, cx: Scope<DoorAccessLogEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.door).variant(HeadingVariant::Section)
-        )
-        .child(
-            activity_log().label(copy::DL_LABEL).actors(props.people).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::DL_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { DoorAccessLogVariant::Ledger => ActivityLogVariant::Ledger, DoorAccessLogVariant::Lines => ActivityLogVariant::Lines }))
-                .on_filter(move |i: &u32| cx.emit(DoorAccessLogEvent::Filter(*i)))
-                .on_earlier(move || cx.emit(DoorAccessLogEvent::Earlier))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.door).variant(HeadingVariant::Section)
+                )
+                .child(
+                    activity_log().label(copy::DL_LABEL()).actors(props.people).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::DL_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { DoorAccessLogVariant::Ledger => ActivityLogVariant::Ledger, DoorAccessLogVariant::Lines => ActivityLogVariant::Lines }))
+                        .on_filter(move |i: &u32| cx.emit(DoorAccessLogEvent::Filter(*i)))
+                        .on_earlier(move || cx.emit(DoorAccessLogEvent::Earlier))
+                )
+        })
+    })
 }

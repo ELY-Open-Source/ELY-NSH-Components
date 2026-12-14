@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TranscriptPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TranscriptPanelProps {
     /// Each line's speaker.
     #[prop(default)]
@@ -45,13 +45,18 @@ pub enum TranscriptPanelEvent {
 /// the transcript of an interview by speaker and time, and a key to export it.
 #[component]
 pub fn TranscriptPanel(props: TranscriptPanelProps, cx: Scope<TranscriptPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            chat_thread().label(copy::TR_LABEL).authors(props.speakers).messages(props.lines).times(props.times).me(props.host).labels(split(copy::TR_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { TranscriptPanelVariant::Log => ChatThreadVariant::Log, TranscriptPanelVariant::Bubbles => ChatThreadVariant::Bubbles }))
-        )
-        .child(
-            button().label(copy::TR_EXPORT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(TranscriptPanelEvent::Export))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    chat_thread().label(copy::TR_LABEL()).authors(props.speakers).messages(props.lines).times(props.times).me(props.host).labels(split(copy::TR_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { TranscriptPanelVariant::Log => ChatThreadVariant::Log, TranscriptPanelVariant::Bubbles => ChatThreadVariant::Bubbles }))
+                )
+                .child(
+                    button().label(copy::TR_EXPORT()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(TranscriptPanelEvent::Export))
+                )
+        })
+    })
 }

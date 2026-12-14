@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TerminalLoading`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TerminalLoadingProps {
     /// Each truck booked.
     #[prop(default)]
@@ -48,14 +48,19 @@ pub enum TerminalLoadingEvent {
 /// the loading rack: each bay's trucks booked by hour on a chart, and a key to call the next truck.
 #[component]
 pub fn TerminalLoading(props: TerminalLoadingProps, cx: Scope<TerminalLoadingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            gantt_chart().label(copy::TL_TITLE).tasks(props.trucks).starts(props.starts).durations(props.hours).today(props.now).marks(split(copy::TL_MARKS)).bar(copy::TL_BAR)
-                .variant(Prop::bind(move || match props.variant.get() { TerminalLoadingVariant::Bars => GanttChartVariant::Bars, TerminalLoadingVariant::Ruled => GanttChartVariant::Ruled }))
-                .on_select(move |i: &u32| cx.emit(TerminalLoadingEvent::Open(*i)))
-        )
-        .child(
-            button().label(copy::TL_CALL).variant(ButtonVariant::Primary).on_press(move || cx.emit(TerminalLoadingEvent::Call))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    gantt_chart().label(copy::TL_TITLE()).tasks(props.trucks).starts(props.starts).durations(props.hours).today(props.now).marks(split(copy::TL_MARKS())).bar(copy::TL_BAR())
+                        .variant(Prop::bind(move || match props.variant.get() { TerminalLoadingVariant::Bars => GanttChartVariant::Bars, TerminalLoadingVariant::Ruled => GanttChartVariant::Ruled }))
+                        .on_select(move |i: &u32| cx.emit(TerminalLoadingEvent::Open(*i)))
+                )
+                .child(
+                    button().label(copy::TL_CALL()).variant(ButtonVariant::Primary).on_press(move || cx.emit(TerminalLoadingEvent::Call))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AmbientLighting`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AmbientLightingProps {
     /// The swatch chosen.
     #[prop(default)]
@@ -49,18 +49,23 @@ pub enum AmbientLightingEvent {
 /// the cabin light: the color from the theme's swatches, the brightness, and a switch to pulse with the music.
 #[component]
 pub fn AmbientLighting(props: AmbientLightingProps, cx: Scope<AmbientLightingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            color_swatch_picker().label(copy::AL_COLOR).names(split(copy::AL_SWATCHES)).value(props.color)
-                .variant(Prop::bind(move || match props.variant.get() { AmbientLightingVariant::Grid => ColorSwatchPickerVariant::Grid, AmbientLightingVariant::Strip => ColorSwatchPickerVariant::Strip }))
-                .on_change(move |i: &u32| cx.emit(AmbientLightingEvent::Color(*i)))
-        )
-        .child(
-            slider().label(copy::AL_LEVEL).format(copy::AL_PERCENT).value(Prop::bind(move || vec![props.level.get()])).range(NumberRange::new(0.0, 100.0, 5.0)).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| cx.emit(AmbientLightingEvent::Level(v.first().copied().unwrap_or(0.0))))
-        )
-        .child(
-            switch().label(copy::AL_MUSIC).on(copy::AL_ON).off(copy::AL_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(AmbientLightingEvent::Music(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    color_swatch_picker().label(copy::AL_COLOR()).names(split(copy::AL_SWATCHES())).value(props.color)
+                        .variant(Prop::bind(move || match props.variant.get() { AmbientLightingVariant::Grid => ColorSwatchPickerVariant::Grid, AmbientLightingVariant::Strip => ColorSwatchPickerVariant::Strip }))
+                        .on_change(move |i: &u32| cx.emit(AmbientLightingEvent::Color(*i)))
+                )
+                .child(
+                    slider().label(copy::AL_LEVEL()).format(copy::AL_PERCENT()).value(Prop::bind(move || vec![props.level.get()])).range(NumberRange::new(0.0, 100.0, 5.0)).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| cx.emit(AmbientLightingEvent::Level(v.first().copied().unwrap_or(0.0))))
+                )
+                .child(
+                    switch().label(copy::AL_MUSIC()).on(copy::AL_ON()).off(copy::AL_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(AmbientLightingEvent::Music(*v)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LngTerminal`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LngTerminalProps {
     /// Each storage tank.
     #[prop(default)]
@@ -41,21 +41,26 @@ pub enum LngTerminalVariant {
 /// an LNG terminal: each storage tank's level on a dial, the send-out rate, the ship at the berth and how far its unloading has come.
 #[component]
 pub fn LngTerminal(props: LngTerminalProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let dials = dynamic(move || stack().variant(StackVariant::Row).children(props.tanks.get().into_iter().enumerate().map(move |(i, t)|
-      gauge_chart().label(t).value(props.levels.with(|l| l.get(i).copied().unwrap_or(0.0))).max(100.0).unit(copy::LN_PERCENT).marks(split(copy::LN_MARKS)).size(Size::Small)
-        .variant(match props.variant.get() { LngTerminalVariant::Arc => GaugeChartVariant::Arc, LngTerminalVariant::Meter => GaugeChartVariant::Meter }).into_element()).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::LN_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            dials
-        )
-        .child(
-            mono_readout().label(copy::LN_SENDOUT).value(props.sendout).unit(copy::LN_UNIT).places(6).variant(MonoReadoutVariant::Frame)
-        )
-        .child(
-            progress_bar().label(Prop::bind(move || SharedString::from(copy::LN_UNLOADING.replace("{ship}", &props.ship.get())))).value(props.unloaded).format(copy::LN_FORMAT).variant(ProgressBarVariant::Scan)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let dials = dynamic(move || stack().variant(StackVariant::Row).children(props.tanks.get().into_iter().enumerate().map(move |(i, t)|
+              gauge_chart().label(t).value(props.levels.with(|l| l.get(i).copied().unwrap_or(0.0))).max(100.0).unit(copy::LN_PERCENT()).marks(split(copy::LN_MARKS())).size(Size::Small)
+                .variant(match props.variant.get() { LngTerminalVariant::Arc => GaugeChartVariant::Arc, LngTerminalVariant::Meter => GaugeChartVariant::Meter }).into_element()).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::LN_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    dials
+                )
+                .child(
+                    mono_readout().label(copy::LN_SENDOUT()).value(props.sendout).unit(copy::LN_UNIT()).places(6).variant(MonoReadoutVariant::Frame)
+                )
+                .child(
+                    progress_bar().label(Prop::bind(move || SharedString::from(copy::LN_UNLOADING().replace("{ship}", &props.ship.get())))).value(props.unloaded).format(copy::LN_FORMAT()).variant(ProgressBarVariant::Scan)
+                )
+        })
+    })
 }

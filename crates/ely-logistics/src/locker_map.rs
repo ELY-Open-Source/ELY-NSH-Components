@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LockerMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LockerMapProps {
     /// The lockers.
     #[prop(default)]
@@ -43,18 +43,23 @@ pub enum LockerMapEvent {
 /// parcel lockers nearby plotted around you, each with its free compartments and distance to pick from, chosen with a key.
 #[component]
 pub fn LockerMap(props: LockerMapProps, cx: Scope<LockerMapEvent>) -> impl IntoElement {
-    let pick = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            scatter_chart().label(copy::LX_MAP).series(split(copy::LX_SERIES)).units(split(copy::LX_UNITS))
-                .points(Prop::bind(move || [vec![vec![1.0, 0.0, 0.0]], props.places.get().into_iter().map(|xy| [vec![0.0], xy].concat()).collect()].concat()))
-                .variant(Prop::bind(move || match props.variant.get() { LockerMapVariant::Scatter => ScatterChartVariant::Scatter, LockerMapVariant::Bubble => ScatterChartVariant::Bubble }))
-        )
-        .child(
-            radio_group().label(copy::LX_PICK).items(props.lockers).hints(props.free).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::List).on_change(move |i: &u32| pick.set(*i))
-        )
-        .child(
-            button().label(copy::LX_CHOOSE).variant(ButtonVariant::Primary).on_press(move || cx.emit(LockerMapEvent::Choose(pick.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pick = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    scatter_chart().label(copy::LX_MAP()).series(split(copy::LX_SERIES())).units(split(copy::LX_UNITS()))
+                        .points(Prop::bind(move || [vec![vec![1.0, 0.0, 0.0]], props.places.get().into_iter().map(|xy| [vec![0.0], xy].concat()).collect()].concat()))
+                        .variant(Prop::bind(move || match props.variant.get() { LockerMapVariant::Scatter => ScatterChartVariant::Scatter, LockerMapVariant::Bubble => ScatterChartVariant::Bubble }))
+                )
+                .child(
+                    radio_group().label(copy::LX_PICK()).items(props.lockers).hints(props.free).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::List).on_change(move |i: &u32| pick.set(*i))
+                )
+                .child(
+                    button().label(copy::LX_CHOOSE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(LockerMapEvent::Choose(pick.get())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DetentionTimer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DetentionTimerProps {
     /// Minutes on site.
     #[prop(default)]
@@ -46,23 +46,28 @@ pub enum DetentionTimerEvent {
 /// a truck kept waiting: time on site on a lit readout, free time used up on a bar, the lamp lit once charges run, the charge so far, and a key to bill it.
 #[component]
 pub fn DetentionTimer(props: DetentionTimerProps, cx: Scope<DetentionTimerEvent>) -> impl IntoElement {
-    let over = move || (props.minutes.get() - props.free.get()).max(0.0);
-    let charge = move || over() / 60.0 * props.rate.get();
-    panel().title(copy::DT_TITLE).variant(PanelVariant::Inset)
-        .child(
-            segment_display().label(copy::DT_ON_SITE).value(Prop::bind(move || { let m = props.minutes.get() as u32; SharedString::from(format!("{:02}:{:02}", m / 60, m % 60)) })).places(5)
-                .variant(Prop::bind(move || match props.variant.get() { DetentionTimerVariant::Led => SegmentDisplayVariant::Led, DetentionTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            progress_bar().label(copy::DT_FREE).value(Prop::bind(move || (props.minutes.get() / props.free.get().max(1.0) * 100.0).min(100.0))).format(copy::DT_FORMAT).variant(ProgressBarVariant::Cells)
-        )
-        .child(
-            led_indicator().label(copy::DT_BILLING).lit(Prop::bind(move || over() > 0.0)).on(copy::DT_ON).off(copy::DT_OFF).variant(LedIndicatorVariant::Accent)
-        )
-        .child(
-            number_display().label(copy::DT_CHARGE).value(Prop::bind(charge)).decimals(2).unit(props.currency)
-        )
-        .child(
-            button().label(copy::DT_BILL).variant(ButtonVariant::Primary).disabled(Prop::bind(move || over() == 0.0)).on_press(move || cx.emit(DetentionTimerEvent::Bill(charge())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let over = move || (props.minutes.get() - props.free.get()).max(0.0);
+            let charge = move || over() / 60.0 * props.rate.get();
+            panel().title(copy::DT_TITLE()).variant(PanelVariant::Inset)
+                .child(
+                    segment_display().label(copy::DT_ON_SITE()).value(Prop::bind(move || { let m = props.minutes.get() as u32; SharedString::from(format!("{:02}:{:02}", m / 60, m % 60)) })).places(5)
+                        .variant(Prop::bind(move || match props.variant.get() { DetentionTimerVariant::Led => SegmentDisplayVariant::Led, DetentionTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                )
+                .child(
+                    progress_bar().label(copy::DT_FREE()).value(Prop::bind(move || (props.minutes.get() / props.free.get().max(1.0) * 100.0).min(100.0))).format(copy::DT_FORMAT()).variant(ProgressBarVariant::Cells)
+                )
+                .child(
+                    led_indicator().label(copy::DT_BILLING()).lit(Prop::bind(move || over() > 0.0)).on(copy::DT_ON()).off(copy::DT_OFF()).variant(LedIndicatorVariant::Accent)
+                )
+                .child(
+                    number_display().label(copy::DT_CHARGE()).value(Prop::bind(charge)).decimals(2).unit(props.currency)
+                )
+                .child(
+                    button().label(copy::DT_BILL()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || over() == 0.0)).on_press(move || cx.emit(DetentionTimerEvent::Bill(charge())))
+                )
+        })
+    })
 }

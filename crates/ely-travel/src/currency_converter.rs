@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CurrencyConverter`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CurrencyConverterProps {
     /// The currency codes.
     #[prop(default)]
@@ -43,36 +43,41 @@ pub enum CurrencyConverterEvent {
 /// changing money: the amount in one currency, the currencies from and to with a swap key, the amount it makes, and the rate used.
 #[component]
 pub fn CurrencyConverter(props: CurrencyConverterProps, cx: Scope<CurrencyConverterEvent>) -> impl IntoElement {
-    let from = signal(0u32);
-    let to = signal(1u32);
-    let sum = signal(props.amount.get_untracked());
-    effect(move || sum.set(props.amount.get()));
-    let cur = move |i: u32| props.currencies.with(|c| c.get(i as usize).cloned().unwrap_or_default());
-    let rate = move || props.rates.with(|r| { let a = r.get(from.get() as usize).copied().unwrap_or(1.0); let b = r.get(to.get() as usize).copied().unwrap_or(1.0); if a == 0.0 { 0.0 } else { b / a } });
-    stack().variant(StackVariant::Column)
-        .child(
-            input_affix().label(copy::CV_AMOUNT).value(Prop::bind(move || SharedString::from(sum.get().to_string()))).suffix(Prop::bind(move || cur(from.get())))
-                .on_change(move |v: &String| { sum.set(v.parse().unwrap_or(0.0)); cx.emit(CurrencyConverterEvent::Change(sum.get_untracked() * rate())) })
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let from = signal(0u32);
+            let to = signal(1u32);
+            let sum = signal(props.amount.get_untracked());
+            effect(move || sum.set(props.amount.get()));
+            let cur = move |i: u32| props.currencies.with(|c| c.get(i as usize).cloned().unwrap_or_default());
+            let rate = move || props.rates.with(|r| { let a = r.get(from.get() as usize).copied().unwrap_or(1.0); let b = r.get(to.get() as usize).copied().unwrap_or(1.0); if a == 0.0 { 0.0 } else { b / a } });
+            stack().variant(StackVariant::Column)
                 .child(
-                    dropdown_menu().label(copy::CV_FROM).trigger(Prop::bind(move || cur(from.get()))).items(props.currencies).value(Prop::bind(move || from.get())).checked(copy::CV_CHECKED).variant(DropdownMenuVariant::Field)
-                        .on_change(move |i: &u32| from.set(*i))
+                    input_affix().label(copy::CV_AMOUNT()).value(Prop::bind(move || SharedString::from(sum.get().to_string()))).suffix(Prop::bind(move || cur(from.get())))
+                        .on_change(move |v: &String| { sum.set(v.parse().unwrap_or(0.0)); cx.emit(CurrencyConverterEvent::Change(sum.get_untracked() * rate())) })
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Turn).label(copy::CV_SWAP).variant(IconButtonVariant::Quiet).on_press(move || { let a = from.get_untracked(); from.set(to.get_untracked()); to.set(a) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dropdown_menu().label(copy::CV_FROM()).trigger(Prop::bind(move || cur(from.get()))).items(props.currencies).value(Prop::bind(move || from.get())).checked(copy::CV_CHECKED()).variant(DropdownMenuVariant::Field)
+                                .on_change(move |i: &u32| from.set(*i))
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Turn).label(copy::CV_SWAP()).variant(IconButtonVariant::Quiet).on_press(move || { let a = from.get_untracked(); from.set(to.get_untracked()); to.set(a) })
+                        )
+                        .child(
+                            dropdown_menu().label(copy::CV_TO()).trigger(Prop::bind(move || cur(to.get()))).items(props.currencies).value(Prop::bind(move || to.get())).checked(copy::CV_CHECKED()).variant(DropdownMenuVariant::Field)
+                                .on_change(move |i: &u32| to.set(*i))
+                        )
                 )
                 .child(
-                    dropdown_menu().label(copy::CV_TO).trigger(Prop::bind(move || cur(to.get()))).items(props.currencies).value(Prop::bind(move || to.get())).checked(copy::CV_CHECKED).variant(DropdownMenuVariant::Field)
-                        .on_change(move |i: &u32| to.set(*i))
+                    number_display().label(copy::CV_RESULT()).value(Prop::bind(move || sum.get() * rate())).decimals(2u32).unit(Prop::bind(move || cur(to.get()))).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { CurrencyConverterVariant::Plain => NumberDisplayVariant::Plain, CurrencyConverterVariant::Delta => NumberDisplayVariant::Delta }))
                 )
-        )
-        .child(
-            number_display().label(copy::CV_RESULT).value(Prop::bind(move || sum.get() * rate())).decimals(2u32).unit(Prop::bind(move || cur(to.get()))).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { CurrencyConverterVariant::Plain => NumberDisplayVariant::Plain, CurrencyConverterVariant::Delta => NumberDisplayVariant::Delta }))
-        )
-        .child(
-            caption().text(Prop::bind(move || SharedString::from(copy::CV_RATE.replace("{from}", &cur(from.get())).replace("{rate}", &format!("{:.4}", rate())).replace("{to}", &cur(to.get()))))).variant(CaptionVariant::Note)
-        )
+                .child(
+                    caption().text(Prop::bind(move || SharedString::from(copy::CV_RATE().replace("{from}", &cur(from.get())).replace("{rate}", &format!("{:.4}", rate())).replace("{to}", &cur(to.get()))))).variant(CaptionVariant::Note)
+                )
+        })
+    })
 }

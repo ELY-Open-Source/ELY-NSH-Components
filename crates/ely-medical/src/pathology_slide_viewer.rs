@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PathologySlideViewer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PathologySlideViewerProps {
     /// The case and block.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum PathologySlideViewerEvent {
 /// a pathology slide under two stains: a divider wiped across to compare the stains, the magnification picked from five to forty times, and the case and stain named.
 #[component]
 pub fn PathologySlideViewer(props: PathologySlideViewerProps, cx: Scope<PathologySlideViewerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let zoom = signal(1u32);
-    panel().title(props.case).meta(Prop::bind(move || split(copy::PV_ZOOMS)[zoom.get() as usize].clone())).variant(PanelVariant::Ink)
-        .child(
-            image_compare().before(props.before).after(props.after).labels(split(copy::PV_STAINS)).value(0.5).ratio(1.33)
-                .variant(Prop::bind(move || match props.variant.get() { PathologySlideViewerVariant::Wipe => ImageCompareVariant::Wipe, PathologySlideViewerVariant::Fade => ImageCompareVariant::Fade }))
-        )
-        .child(
-            segmented_control().label(copy::PV_ZOOM).items(split(copy::PV_ZOOMS)).value(Prop::bind(move || zoom.get())).on_change(move |i: &u32| { zoom.set(*i); cx.emit(PathologySlideViewerEvent::Zoom(*i)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let zoom = signal(1u32);
+            panel().title(props.case).meta(Prop::bind(move || split(copy::PV_ZOOMS())[zoom.get() as usize].clone())).variant(PanelVariant::Ink)
+                .child(
+                    image_compare().before(props.before).after(props.after).labels(split(copy::PV_STAINS())).value(0.5).ratio(1.33)
+                        .variant(Prop::bind(move || match props.variant.get() { PathologySlideViewerVariant::Wipe => ImageCompareVariant::Wipe, PathologySlideViewerVariant::Fade => ImageCompareVariant::Fade }))
+                )
+                .child(
+                    segmented_control().label(copy::PV_ZOOM()).items(split(copy::PV_ZOOMS())).value(Prop::bind(move || zoom.get())).on_change(move |i: &u32| { zoom.set(*i); cx.emit(PathologySlideViewerEvent::Zoom(*i)) })
+                )
+        })
+    })
 }

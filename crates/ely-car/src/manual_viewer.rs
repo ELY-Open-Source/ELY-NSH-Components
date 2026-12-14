@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ManualViewer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ManualViewerProps {
     /// The chapter headings.
     #[prop(default)]
@@ -49,15 +49,20 @@ pub enum ManualViewerEvent {
 /// the owner's manual: its chapters down a ruled column, the one open marked, and the pages to read through.
 #[component]
 pub fn ManualViewer(props: ManualViewerProps, cx: Scope<ManualViewerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            table_of_contents().title(copy::MW_TITLE).headings(props.chapters).levels(props.levels).label(copy::MW_HERE).variant(TableOfContentsVariant::Numbered)
-                .on_jump(move |i: &u32| cx.emit(ManualViewerEvent::Jump(*i)))
-        )
-        .child(
-            pdf_viewer().label(copy::MW_PAGES).pages(props.pages).value(props.page).ratio(0.71).labels(split(copy::MW_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { ManualViewerVariant::Scroll => PdfViewerVariant::Scroll, ManualViewerVariant::Single => PdfViewerVariant::Single }))
-                .on_page(move |p: &u32| cx.emit(ManualViewerEvent::Page(*p)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    table_of_contents().title(copy::MW_TITLE()).headings(props.chapters).levels(props.levels).label(copy::MW_HERE()).variant(TableOfContentsVariant::Numbered)
+                        .on_jump(move |i: &u32| cx.emit(ManualViewerEvent::Jump(*i)))
+                )
+                .child(
+                    pdf_viewer().label(copy::MW_PAGES()).pages(props.pages).value(props.page).ratio(0.71).labels(split(copy::MW_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ManualViewerVariant::Scroll => PdfViewerVariant::Scroll, ManualViewerVariant::Single => PdfViewerVariant::Single }))
+                        .on_page(move |p: &u32| cx.emit(ManualViewerEvent::Page(*p)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RerouteBanner`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RerouteBannerProps {
     /// The minutes the new route saves.
     #[prop(default)]
@@ -38,7 +38,12 @@ pub enum RerouteBannerEvent {
 /// a banner when a faster route turns up, with the minutes it saves, a key to take it and a close key.
 #[component]
 pub fn RerouteBanner(props: RerouteBannerProps, cx: Scope<RerouteBannerEvent>) -> impl IntoElement {
-    banner().message(Prop::bind(move || SharedString::from(copy::RB_MESSAGE.replace("{n}", &props.minutes.get().to_string())))).action(copy::RB_TAKE).dismiss(copy::RB_DISMISS)
-        .variant(Prop::bind(move || match props.variant.get() { RerouteBannerVariant::Info => BannerVariant::Info, RerouteBannerVariant::Warning => BannerVariant::Warning }))
-        .on_action(move || cx.emit(RerouteBannerEvent::Take)).on_dismiss(move || cx.emit(RerouteBannerEvent::Dismiss))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            banner().message(Prop::bind(move || SharedString::from(copy::RB_MESSAGE().replace("{n}", &props.minutes.get().to_string())))).action(copy::RB_TAKE()).dismiss(copy::RB_DISMISS())
+                .variant(Prop::bind(move || match props.variant.get() { RerouteBannerVariant::Info => BannerVariant::Info, RerouteBannerVariant::Warning => BannerVariant::Warning }))
+                .on_action(move || cx.emit(RerouteBannerEvent::Take)).on_dismiss(move || cx.emit(RerouteBannerEvent::Dismiss))
+        })
+    })
 }

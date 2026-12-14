@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TariffSchedule`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TariffScheduleProps {
     /// The hours.
     #[prop(default)]
@@ -35,13 +35,18 @@ pub enum TariffScheduleVariant {
 /// the electricity price through the day as bars, with each rate band and its price listed below.
 #[component]
 pub fn TariffSchedule(props: TariffScheduleProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            bar_chart().label(copy::TS_LABEL).series(split(copy::TS_SERIES)).values(Prop::bind(move || vec![props.prices.get()])).categories(props.hours).unit(copy::TS_UNIT).variant(BarChartVariant::Stacked)
-        )
-        .child(
-            description_list().title(copy::TS_BANDS).terms(split(copy::TS_TERMS)).details(props.rates)
-                .variant(Prop::bind(move || match props.variant.get() { TariffScheduleVariant::Rows => DescriptionListVariant::Rows, TariffScheduleVariant::Cells => DescriptionListVariant::Cells }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    bar_chart().label(copy::TS_LABEL()).series(split(copy::TS_SERIES())).values(Prop::bind(move || vec![props.prices.get()])).categories(props.hours).unit(copy::TS_UNIT()).variant(BarChartVariant::Stacked)
+                )
+                .child(
+                    description_list().title(copy::TS_BANDS()).terms(split(copy::TS_TERMS())).details(props.rates)
+                        .variant(Prop::bind(move || match props.variant.get() { TariffScheduleVariant::Rows => DescriptionListVariant::Rows, TariffScheduleVariant::Cells => DescriptionListVariant::Cells }))
+                )
+        })
+    })
 }

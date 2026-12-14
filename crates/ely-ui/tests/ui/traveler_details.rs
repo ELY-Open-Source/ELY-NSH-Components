@@ -18,3 +18,36 @@ fn traveler_details_answers_its_checks() {
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:said:save Mira Patel 123456789").unwrap(), "missing {}; on screen: {:?}", "text:said:save Mira Patel 123456789", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("TV_AS_PASSPORT".into(), "QV0S0".into()), ("TV_BIRTH".into(), "QV1S0".into()), ("TV_ERRORS".into(), "QV2S0 | QV2S1 | QV2S2".into()), ("TV_ERRORS_LABEL".into(), "QV3S0".into()), ("TV_FIELDS".into(), "QV4S0 | QV4S1 | QV4S2".into()), ("TV_FIRST".into(), "QV5S0".into()), ("TV_FIX".into(), "QV6S0 {n}".into()), ("TV_JUMP".into(), "QV7S0 {field}".into()), ("TV_KEYS".into(), "QV8S0 | QV8S1 | QV8S2".into()), ("TV_LAST".into(), "QV9S0".into()), ("TV_MONTHS".into(), "QV10S0 | QV10S1 | QV10S2 | QV10S3 | QV10S4 | QV10S5 | QV10S6 | QV10S7 | QV10S8 | QV10S9 | QV10S10 | QV10S11".into()), ("TV_PASSPORT".into(), "QV11S0".into()), ("TV_PASSPORT_HINT".into(), "QV12S0".into()), ("TV_SAVE".into(), "QV13S0".into()), ("TV_TITLE".into(), "QV14S0".into()), ("TV_WEEKDAYS".into(), "QV15S0 | QV15S1 | QV15S2 | QV15S3 | QV15S4 | QV15S5 | QV15S6".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_travel::copy::register();
+    ely_base::copy::set("travel", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(traveler_details().value(vec!["Mira".into(), "Patel".into(), "123456789".into()]).on_save(move |v: &Vec<String>| said.set(format!("save {}", v.join(" ")).into())))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_travel::copy::register(); ely_base::copy::set("travel", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(traveler_details().value(vec!["Mira".into(), "Patel".into(), "123456789".into()]).on_save(move |v: &Vec<String>| said.set(format!("save {}", v.join(" ")).into())))))
+}
+
+#[test]
+fn traveler_details_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

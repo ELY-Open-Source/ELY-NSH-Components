@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WatchLaterQueue`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WatchLaterQueueProps {
     /// The saved videos.
     #[prop(default)]
@@ -48,22 +48,27 @@ pub enum WatchLaterQueueEvent {
 /// videos saved for later: the count and a play-all key, then rows that slide aside to pin, share or remove, with an undo.
 #[component]
 pub fn WatchLaterQueue(props: WatchLaterQueueProps, cx: Scope<WatchLaterQueueEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::WL_TITLE).index(Prop::bind(move || SharedString::from(props.titles.with(|t| t.len()).to_string()))).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::WL_TITLE()).index(Prop::bind(move || SharedString::from(props.titles.with(|t| t.len()).to_string()))).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            button().label(copy::WL_PLAY_ALL()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WatchLaterQueueEvent::PlayAll))
+                        )
                 )
                 .child(
-                    button().label(copy::WL_PLAY_ALL).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WatchLaterQueueEvent::PlayAll))
+                    swipe_actions().label(copy::WL_TITLE()).titles(props.titles).details(props.details).labels(split(copy::WL_KEYS()))
+                        .variant(Prop::bind(move || match props.variant.get() { WatchLaterQueueVariant::Solid => SwipeActionsVariant::Solid, WatchLaterQueueVariant::Plates => SwipeActionsVariant::Plates }))
+                        .on_pin(move |i: &u32| cx.emit(WatchLaterQueueEvent::Pin(*i)))
+                        .on_export(move |i: &u32| cx.emit(WatchLaterQueueEvent::Share(*i)))
+                        .on_delete(move |i: &u32| cx.emit(WatchLaterQueueEvent::Remove(*i)))
                 )
-        )
-        .child(
-            swipe_actions().label(copy::WL_TITLE).titles(props.titles).details(props.details).labels(split(copy::WL_KEYS))
-                .variant(Prop::bind(move || match props.variant.get() { WatchLaterQueueVariant::Solid => SwipeActionsVariant::Solid, WatchLaterQueueVariant::Plates => SwipeActionsVariant::Plates }))
-                .on_pin(move |i: &u32| cx.emit(WatchLaterQueueEvent::Pin(*i)))
-                .on_export(move |i: &u32| cx.emit(WatchLaterQueueEvent::Share(*i)))
-                .on_delete(move |i: &u32| cx.emit(WatchLaterQueueEvent::Remove(*i)))
-        )
+        })
+    })
 }

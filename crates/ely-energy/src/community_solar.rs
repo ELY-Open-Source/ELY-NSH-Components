@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CommunitySolar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CommunitySolarProps {
     /// The project.
     #[prop(default)]
@@ -45,14 +45,19 @@ pub enum CommunitySolarEvent {
 /// a community solar share: the project, the share of it subscribed, credits this year, and a key to manage the subscription.
 #[component]
 pub fn CommunitySolar(props: CommunitySolarProps, cx: Scope<CommunitySolarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.project).body(props.location).meta(copy::CS_META).action(copy::CS_MANAGE)
-        .variant(Prop::bind(move || match props.variant.get() { CommunitySolarVariant::Outline => CardVariant::Outline, CommunitySolarVariant::Rail => CardVariant::Rail }))
-        .on_action(move || cx.emit(CommunitySolarEvent::Manage))
-        .child(
-            progress_ring().label(copy::CS_SHARE).value(props.share).format(copy::CS_FORMAT).variant(ProgressRingVariant::Segments)
-        )
-        .child(
-            description_list().terms(split(copy::CS_TERMS)).details(props.figures).variant(DescriptionListVariant::Cells)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.project).body(props.location).meta(copy::CS_META()).action(copy::CS_MANAGE())
+                .variant(Prop::bind(move || match props.variant.get() { CommunitySolarVariant::Outline => CardVariant::Outline, CommunitySolarVariant::Rail => CardVariant::Rail }))
+                .on_action(move || cx.emit(CommunitySolarEvent::Manage))
+                .child(
+                    progress_ring().label(copy::CS_SHARE()).value(props.share).format(copy::CS_FORMAT()).variant(ProgressRingVariant::Segments)
+                )
+                .child(
+                    description_list().terms(split(copy::CS_TERMS())).details(props.figures).variant(DescriptionListVariant::Cells)
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LabelPrintQueue`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LabelPrintQueueProps {
     /// Each job: label, copies, state.
     #[prop(default)]
@@ -46,30 +46,35 @@ pub enum LabelPrintQueueEvent {
 /// labels waiting to print as a table, the printer's lamp and name, a switch to pause the queue, and a picked job printed again.
 #[component]
 pub fn LabelPrintQueue(props: LabelPrintQueueProps, cx: Scope<LabelPrintQueueEvent>) -> impl IntoElement {
-    let paused = signal(false);
-    let picked = signal(None::<u32>);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let paused = signal(false);
+            let picked = signal(None::<u32>);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::LQ_ONLINE } else { copy::LQ_OFFLINE })))
-                        .variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::LQ_ONLINE() } else { copy::LQ_OFFLINE() })))
+                                .variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+                        )
+                        .child(
+                            text().text(props.printer).variant(TextVariant::Body)
+                        )
                 )
                 .child(
-                    text().text(props.printer).variant(TextVariant::Body)
+                    switch().label(copy::LQ_PAUSE()).on(copy::LQ_PAUSED()).off(copy::LQ_RUNNING()).checked(Prop::bind(move || paused.get())).on_change(move |v: &bool| { paused.set(*v); cx.emit(LabelPrintQueueEvent::Pause(*v)) })
                 )
-        )
-        .child(
-            switch().label(copy::LQ_PAUSE).on(copy::LQ_PAUSED).off(copy::LQ_RUNNING).checked(Prop::bind(move || paused.get())).on_change(move |v: &bool| { paused.set(*v); cx.emit(LabelPrintQueueEvent::Pause(*v)) })
-        )
-        .child(
-            data_table().label(copy::LQ_JOBS).columns(split(copy::LQ_COLUMNS)).rows(props.rows).empty(copy::LQ_EMPTY).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { LabelPrintQueueVariant::Outline => DataTableVariant::Outline, LabelPrintQueueVariant::Ledger => DataTableVariant::Ledger }))
-                .on_select(move |i: &u32| picked.set(Some(*i)))
-        )
-        .child(
-            button().label(copy::LQ_REPRINT).variant(ButtonVariant::Outline).disabled(Prop::bind(move || picked.get().is_none()))
-                .on_press(move || if let Some(i) = picked.get() { cx.emit(LabelPrintQueueEvent::Reprint(i)) })
-        )
+                .child(
+                    data_table().label(copy::LQ_JOBS()).columns(split(copy::LQ_COLUMNS())).rows(props.rows).empty(copy::LQ_EMPTY()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { LabelPrintQueueVariant::Outline => DataTableVariant::Outline, LabelPrintQueueVariant::Ledger => DataTableVariant::Ledger }))
+                        .on_select(move |i: &u32| picked.set(Some(*i)))
+                )
+                .child(
+                    button().label(copy::LQ_REPRINT()).variant(ButtonVariant::Outline).disabled(Prop::bind(move || picked.get().is_none()))
+                        .on_press(move || if let Some(i) = picked.get() { cx.emit(LabelPrintQueueEvent::Reprint(i)) })
+                )
+        })
+    })
 }

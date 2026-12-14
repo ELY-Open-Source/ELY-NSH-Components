@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DriverInfo`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DriverInfoProps {
     /// The driver's name.
     #[prop(default)]
@@ -50,20 +50,25 @@ pub enum DriverInfoEvent {
 /// who is driving: the photo, a line about them, their rating, trips and years, and keys to message or call.
 #[component]
 pub fn DriverInfo(props: DriverInfoProps, cx: Scope<DriverInfoEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            user_card().name(props.name).bio(props.bio).src(props.src).stats(split(copy::DI_STATS)).values(props.values).labels(split(copy::DI_WORDS)).presence(0u32)
-                .variant(Prop::bind(move || match props.variant.get() { DriverInfoVariant::Card => UserCardVariant::Card, DriverInfoVariant::Hover => UserCardVariant::Hover }))
-                .on_message(move || cx.emit(DriverInfoEvent::Message)).on_call(move || cx.emit(DriverInfoEvent::Call))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    badge().label(copy::DI_TOP).variant(BadgeVariant::Outline)
+                    user_card().name(props.name).bio(props.bio).src(props.src).stats(split(copy::DI_STATS())).values(props.values).labels(split(copy::DI_WORDS())).presence(0u32)
+                        .variant(Prop::bind(move || match props.variant.get() { DriverInfoVariant::Card => UserCardVariant::Card, DriverInfoVariant::Hover => UserCardVariant::Hover }))
+                        .on_message(move || cx.emit(DriverInfoEvent::Message)).on_call(move || cx.emit(DriverInfoEvent::Call))
                 )
                 .child(
-                    text().text(Prop::bind(move || SharedString::from(copy::DI_SPEAKS.replace("{languages}", &props.languages.get())))).variant(TextVariant::Muted)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            badge().label(copy::DI_TOP()).variant(BadgeVariant::Outline)
+                        )
+                        .child(
+                            text().text(Prop::bind(move || SharedString::from(copy::DI_SPEAKS().replace("{languages}", &props.languages.get())))).variant(TextVariant::Muted)
+                        )
                 )
-        )
+        })
+    })
 }

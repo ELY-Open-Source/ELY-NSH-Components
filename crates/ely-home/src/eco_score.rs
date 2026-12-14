@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EcoScore`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EcoScoreProps {
     /// The score, 0 to 1.
     #[prop(default)]
@@ -40,13 +40,18 @@ pub enum EcoScoreEvent {
 /// the home's eco score as a lit ring, with tips to raise it.
 #[component]
 pub fn EcoScore(props: EcoScoreProps, cx: Scope<EcoScoreEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            led_ring().label(copy::EO_LABEL).modes(split(copy::EO_MODES)).value(props.score).mode(1).readout(copy::EO_READOUT).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { EcoScoreVariant::Signal => LedRingVariant::Signal, EcoScoreVariant::Ink => LedRingVariant::Ink }))
-        )
-        .child(
-            list().label(copy::EO_TIPS).items(props.tips).empty(copy::EO_EMPTY).variant(ListVariant::Index).size(Size::Small).on_select(move |i: &u32| cx.emit(EcoScoreEvent::Tip(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    led_ring().label(copy::EO_LABEL()).modes(split(copy::EO_MODES())).value(props.score).mode(1).readout(copy::EO_READOUT()).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { EcoScoreVariant::Signal => LedRingVariant::Signal, EcoScoreVariant::Ink => LedRingVariant::Ink }))
+                )
+                .child(
+                    list().label(copy::EO_TIPS()).items(props.tips).empty(copy::EO_EMPTY()).variant(ListVariant::Index).size(Size::Small).on_select(move |i: &u32| cx.emit(EcoScoreEvent::Tip(*i)))
+                )
+        })
+    })
 }

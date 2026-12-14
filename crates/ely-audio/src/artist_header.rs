@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ArtistHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ArtistHeaderProps {
     /// The artist.
     #[prop(default)]
@@ -48,28 +48,33 @@ pub enum ArtistHeaderEvent {
 /// the top of an artist's page: the photo, the name in large type, monthly listeners, and keys to play and follow.
 #[component]
 pub fn ArtistHeader(props: ArtistHeaderProps, cx: Scope<ArtistHeaderEvent>) -> impl IntoElement {
-    let heard = move || SharedString::from(copy::AH_LISTENERS.replace("{n}", &props.listeners.get().to_string()));
-    stack().variant(StackVariant::Row)
-        .child(
-            avatar().name(props.name).src(props.photo).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { ArtistHeaderVariant::Round => AvatarVariant::Round, ArtistHeaderVariant::Square => AvatarVariant::Square }))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let heard = move || SharedString::from(copy::AH_LISTENERS().replace("{n}", &props.listeners.get().to_string()));
+            stack().variant(StackVariant::Row)
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Display)
+                    avatar().name(props.name).src(props.photo).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { ArtistHeaderVariant::Round => AvatarVariant::Round, ArtistHeaderVariant::Square => AvatarVariant::Square }))
                 )
                 .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(heard))
-                )
-                .child(
-                    stack().variant(StackVariant::Row)
+                    stack().variant(StackVariant::Column)
                         .child(
-                            button().label(copy::AH_PLAY).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ArtistHeaderEvent::Play))
+                            heading().text(props.name).variant(HeadingVariant::Display)
                         )
                         .child(
-                            toggle_button().label(copy::AH_FOLLOW).pressed(props.pressed).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(ArtistHeaderEvent::Follow(*v)))
+                            text().variant(TextVariant::Muted).text(Prop::bind(heard))
+                        )
+                        .child(
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    button().label(copy::AH_PLAY()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ArtistHeaderEvent::Play))
+                                )
+                                .child(
+                                    toggle_button().label(copy::AH_FOLLOW()).pressed(props.pressed).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(ArtistHeaderEvent::Follow(*v)))
+                                )
                         )
                 )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`QueueTicketGov`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct QueueTicketGovProps {
     /// The ticket number.
     #[prop(default)]
@@ -48,26 +48,31 @@ pub enum QueueTicketGovEvent {
 /// a queue ticket: the number in big digits, how many are ahead, the wait and the window, a lamp when called, and a key to leave the queue.
 #[component]
 pub fn QueueTicketGov(props: QueueTicketGovProps, cx: Scope<QueueTicketGovEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::QT_TITLE).meta(copy::QT_META).variant(PanelVariant::Inset)
-        .child(
-            segment_display().label(copy::QT_NUMBER).value(props.number).places(4).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { QueueTicketGovVariant::Led => SegmentDisplayVariant::Led, QueueTicketGovVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::QT_TITLE()).meta(copy::QT_META()).variant(PanelVariant::Inset)
                 .child(
-                    counter().label(copy::QT_AHEAD).value(props.ahead).places(3).variant(CounterVariant::Cells)
+                    segment_display().label(copy::QT_NUMBER()).value(props.number).places(4).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { QueueTicketGovVariant::Led => SegmentDisplayVariant::Led, QueueTicketGovVariant::Lcd => SegmentDisplayVariant::Lcd }))
                 )
                 .child(
-                    description_list().title(copy::QT_WHERE).terms(split(copy::QT_TERMS)).details(Prop::bind(move || vec![props.wait.get(), props.window.get()])).variant(DescriptionListVariant::Cells)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            counter().label(copy::QT_AHEAD()).value(props.ahead).places(3).variant(CounterVariant::Cells)
+                        )
+                        .child(
+                            description_list().title(copy::QT_WHERE()).terms(split(copy::QT_TERMS())).details(Prop::bind(move || vec![props.wait.get(), props.window.get()])).variant(DescriptionListVariant::Cells)
+                        )
                 )
-        )
-        .child(
-            led_indicator().label(copy::QT_CALLED).lit(props.called).on(copy::QT_GO).off(copy::QT_WAITING).variant(LedIndicatorVariant::Signal)
-        )
-        .child(
-            inline_confirm().action(copy::QT_LEAVE).prompt(copy::QT_LEAVE_ASK).confirm(copy::QT_YES).cancel(copy::QT_NO).done(copy::QT_LEFT)
-                .on_confirm(move || cx.emit(QueueTicketGovEvent::Leave))
-        )
+                .child(
+                    led_indicator().label(copy::QT_CALLED()).lit(props.called).on(copy::QT_GO()).off(copy::QT_WAITING()).variant(LedIndicatorVariant::Signal)
+                )
+                .child(
+                    inline_confirm().action(copy::QT_LEAVE()).prompt(copy::QT_LEAVE_ASK()).confirm(copy::QT_YES()).cancel(copy::QT_NO()).done(copy::QT_LEFT())
+                        .on_confirm(move || cx.emit(QueueTicketGovEvent::Leave))
+                )
+        })
+    })
 }

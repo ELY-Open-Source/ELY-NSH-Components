@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ImpersonateBanner`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ImpersonateBannerProps {
     /// Who is being viewed.
     #[prop(default)]
@@ -39,14 +39,19 @@ pub enum ImpersonateBannerEvent {
 /// a support agent signed in as a customer: a banner naming who is being viewed, the time left before the session ends, and a key to go back.
 #[component]
 pub fn ImpersonateBanner(props: ImpersonateBannerProps, cx: Scope<ImpersonateBannerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            banner().message(Prop::bind(move || SharedString::from(copy::IB_MESSAGE.replace("{name}", &props.name.get())))).action(copy::IB_EXIT)
-                .variant(Prop::bind(move || match props.variant.get() { ImpersonateBannerVariant::Warning => BannerVariant::Warning, ImpersonateBannerVariant::Info => BannerVariant::Info }))
-                .on_action(move || cx.emit(ImpersonateBannerEvent::Exit))
-        )
-        .child(
-            countdown().label(copy::IB_LEFT).target(props.until).units(split(copy::IB_UNITS)).done(copy::IB_OVER).variant(CountdownVariant::Inline).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    banner().message(Prop::bind(move || SharedString::from(copy::IB_MESSAGE().replace("{name}", &props.name.get())))).action(copy::IB_EXIT())
+                        .variant(Prop::bind(move || match props.variant.get() { ImpersonateBannerVariant::Warning => BannerVariant::Warning, ImpersonateBannerVariant::Info => BannerVariant::Info }))
+                        .on_action(move || cx.emit(ImpersonateBannerEvent::Exit))
+                )
+                .child(
+                    countdown().label(copy::IB_LEFT()).target(props.until).units(split(copy::IB_UNITS())).done(copy::IB_OVER()).variant(CountdownVariant::Inline).size(Size::Small)
+                )
+        })
+    })
 }

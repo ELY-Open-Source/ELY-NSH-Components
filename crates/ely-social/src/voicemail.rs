@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`Voicemail`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VoicemailProps {
     /// Who left each message.
     #[prop(default)]
@@ -53,29 +53,34 @@ pub enum VoicemailEvent {
 /// voicemail: the messages left, the chosen one on a deck with its waveform, its transcript folded to three lines, and call-back and delete keys.
 #[component]
 pub fn Voicemail(props: VoicemailProps, cx: Scope<VoicemailEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            list().label(copy::VO_LABEL).items(props.names).descriptions(props.times).empty(copy::VO_EMPTY).variant(ListVariant::Rows).size(Size::Small)
-                .on_select(move |i: &u32| { at.set(*i); cx.emit(VoicemailEvent::Select(*i)) })
-        )
-        .child(
-            audio_player().src(props.src).peaks(props.peaks).labels(split(copy::VO_WORDS))
-                .title(Prop::bind(move || props.names.with(|n| n.get(at.get() as usize).cloned().unwrap_or_default())))
-                .source(Prop::bind(move || props.times.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default())))
-                .variant(Prop::bind(move || match props.variant.get() { VoicemailVariant::Deck => AudioPlayerVariant::Deck, VoicemailVariant::Strip => AudioPlayerVariant::Strip }))
-        )
-        .child(
-            truncate().text(props.transcript).lines(3u32).more(copy::VO_MORE).less(copy::VO_LESS)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::VO_CALL).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(VoicemailEvent::Call))
+                    list().label(copy::VO_LABEL()).items(props.names).descriptions(props.times).empty(copy::VO_EMPTY()).variant(ListVariant::Rows).size(Size::Small)
+                        .on_select(move |i: &u32| { at.set(*i); cx.emit(VoicemailEvent::Select(*i)) })
                 )
                 .child(
-                    button().label(copy::VO_DELETE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(VoicemailEvent::Delete))
+                    audio_player().src(props.src).peaks(props.peaks).labels(split(copy::VO_WORDS()))
+                        .title(Prop::bind(move || props.names.with(|n| n.get(at.get() as usize).cloned().unwrap_or_default())))
+                        .source(Prop::bind(move || props.times.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default())))
+                        .variant(Prop::bind(move || match props.variant.get() { VoicemailVariant::Deck => AudioPlayerVariant::Deck, VoicemailVariant::Strip => AudioPlayerVariant::Strip }))
                 )
-        )
+                .child(
+                    truncate().text(props.transcript).lines(3u32).more(copy::VO_MORE()).less(copy::VO_LESS())
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::VO_CALL()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(VoicemailEvent::Call))
+                        )
+                        .child(
+                            button().label(copy::VO_DELETE()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(VoicemailEvent::Delete))
+                        )
+                )
+        })
+    })
 }

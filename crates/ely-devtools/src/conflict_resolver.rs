@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ConflictResolver`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ConflictResolverProps {
     /// The conflicted file.
     #[prop(default)]
@@ -43,25 +43,30 @@ pub enum ConflictResolverEvent {
 /// one merge conflict: our side and theirs side by side, a choice to keep ours, theirs or both, the result in an editor that takes hand edits, and a key to mark it resolved.
 #[component]
 pub fn ConflictResolver(props: ConflictResolverProps, cx: Scope<ConflictResolverEvent>) -> impl IntoElement {
-    let pick = signal(0u32);
-    let hand = signal(None::<String>);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let join = |v: Vec<SharedString>| v.iter().map(|l| l.to_string()).collect::<Vec<_>>().join("\n");
-    let merged = move || hand.get().unwrap_or_else(|| match pick.get() { 0 => join(props.ours.get()), 1 => join(props.theirs.get()), _ => join(props.ours.get().into_iter().chain(props.theirs.get()).collect()) });
-    panel().title(props.path).meta(copy::CR_META)
-        .variant(Prop::bind(move || match props.variant.get() { ConflictResolverVariant::Ruled => PanelVariant::Ruled, ConflictResolverVariant::Ink => PanelVariant::Ink }))
-        .child(
-            diff_viewer().label(copy::CR_LABEL).titles(split(copy::CR_SIDES)).before(props.ours).after(props.theirs).counts(split(copy::CR_COUNTS)).modes(split(copy::CR_MODES)).variant(DiffViewerVariant::Split)
-        )
-        .child(
-            radio_group().label(copy::CR_KEEP).items(split(copy::CR_CHOICES)).value(Prop::bind(move || pick.get())).size(Size::Small).on_change(move |i: &u32| { hand.set(None); pick.set(*i) })
-        )
-        .child(
-            code_editor().label(copy::CR_RESULT).filename(props.path).labels(split(copy::CR_EDITOR_WORDS)).size(Size::Small).value(Prop::bind(move || SharedString::from(merged())))
-                .on_change(move |v: &String| hand.set(Some(v.clone())))
-        )
-        .child(
-            button().label(copy::CR_MARK).variant(ButtonVariant::Primary).size(Size::Small)
-                .on_press(move || cx.emit(ConflictResolverEvent::Resolve(if hand.with(|h| h.is_some()) { 3 } else { pick.get() }, merged())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pick = signal(0u32);
+            let hand = signal(None::<String>);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let join = |v: Vec<SharedString>| v.iter().map(|l| l.to_string()).collect::<Vec<_>>().join("\n");
+            let merged = move || hand.get().unwrap_or_else(|| match pick.get() { 0 => join(props.ours.get()), 1 => join(props.theirs.get()), _ => join(props.ours.get().into_iter().chain(props.theirs.get()).collect()) });
+            panel().title(props.path).meta(copy::CR_META())
+                .variant(Prop::bind(move || match props.variant.get() { ConflictResolverVariant::Ruled => PanelVariant::Ruled, ConflictResolverVariant::Ink => PanelVariant::Ink }))
+                .child(
+                    diff_viewer().label(copy::CR_LABEL()).titles(split(copy::CR_SIDES())).before(props.ours).after(props.theirs).counts(split(copy::CR_COUNTS())).modes(split(copy::CR_MODES())).variant(DiffViewerVariant::Split)
+                )
+                .child(
+                    radio_group().label(copy::CR_KEEP()).items(split(copy::CR_CHOICES())).value(Prop::bind(move || pick.get())).size(Size::Small).on_change(move |i: &u32| { hand.set(None); pick.set(*i) })
+                )
+                .child(
+                    code_editor().label(copy::CR_RESULT()).filename(props.path).labels(split(copy::CR_EDITOR_WORDS())).size(Size::Small).value(Prop::bind(move || SharedString::from(merged())))
+                        .on_change(move |v: &String| hand.set(Some(v.clone())))
+                )
+                .child(
+                    button().label(copy::CR_MARK()).variant(ButtonVariant::Primary).size(Size::Small)
+                        .on_press(move || cx.emit(ConflictResolverEvent::Resolve(if hand.with(|h| h.is_some()) { 3 } else { pick.get() }, merged())))
+                )
+        })
+    })
 }

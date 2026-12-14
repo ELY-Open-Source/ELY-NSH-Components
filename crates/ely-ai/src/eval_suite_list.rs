@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EvalSuiteList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EvalSuiteListProps {
     /// Each suite.
     #[prop(default)]
@@ -43,18 +43,23 @@ pub enum EvalSuiteListEvent {
 /// the eval suites: each suite with its cases, its scores over recent runs as a trace, and a key to run it.
 #[component]
 pub fn EvalSuiteList(props: EvalSuiteListProps, cx: Scope<EvalSuiteListEvent>) -> impl IntoElement {
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.suites.get().into_iter().enumerate().map(move |(i, s)|
-      stack().variant(StackVariant::Row)
-        .child(label().text(s.clone()).note(props.cases.with(|c| c.get(i).cloned().unwrap_or_default())))
-        .child(sparkline().label(s).values(props.trends.with(|t| t.get(i).cloned().unwrap_or_default())).unit(copy::ES_UNIT).size(Size::Small)
-          .variant(match props.variant.get() { EvalSuiteListVariant::Line => SparklineVariant::Line, EvalSuiteListVariant::Bars => SparklineVariant::Bars }))
-        .child(button().label(copy::ES_RUN).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(EvalSuiteListEvent::Run(i as u32)))).into_element()).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::ES_TITLE).variant(HeadingVariant::Section)
-                .index(Prop::bind(move || SharedString::from(props.suites.with(|s| s.len()).to_string())))
-        )
-        .child(
-            rows
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.suites.get().into_iter().enumerate().map(move |(i, s)|
+              stack().variant(StackVariant::Row)
+                .child(label().text(s.clone()).note(props.cases.with(|c| c.get(i).cloned().unwrap_or_default())))
+                .child(sparkline().label(s).values(props.trends.with(|t| t.get(i).cloned().unwrap_or_default())).unit(copy::ES_UNIT()).size(Size::Small)
+                  .variant(match props.variant.get() { EvalSuiteListVariant::Line => SparklineVariant::Line, EvalSuiteListVariant::Bars => SparklineVariant::Bars }))
+                .child(button().label(copy::ES_RUN()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(EvalSuiteListEvent::Run(i as u32)))).into_element()).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::ES_TITLE()).variant(HeadingVariant::Section)
+                        .index(Prop::bind(move || SharedString::from(props.suites.with(|s| s.len()).to_string())))
+                )
+                .child(
+                    rows
+                )
+        })
+    })
 }

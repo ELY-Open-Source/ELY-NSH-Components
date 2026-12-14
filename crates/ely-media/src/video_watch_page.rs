@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VideoWatchPage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VideoWatchPageProps {
     /// The video.
     #[prop(default)]
@@ -57,32 +57,37 @@ pub enum VideoWatchPageEvent {
 /// watching a video: the player in theater mode, the title, the channel with a subscribe key, the description folded to three lines, and what plays next.
 #[component]
 pub fn VideoWatchPage(props: VideoWatchPageProps, cx: Scope<VideoWatchPageEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            video_player().src(props.src).title(props.channel).poster(props.poster).labels(split(copy::WP_PLAYER))
-                .variant(Prop::bind(move || match props.variant.get() { VideoWatchPageVariant::Theater => VideoPlayerVariant::Theater, VideoWatchPageVariant::Inline => VideoPlayerVariant::Inline }))
-        )
-        .child(
-            heading().text(props.title).variant(HeadingVariant::Title)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.channel).variant(AvatarVariant::Ink).size(Size::Small)
+                    video_player().src(props.src).title(props.channel).poster(props.poster).labels(split(copy::WP_PLAYER()))
+                        .variant(Prop::bind(move || match props.variant.get() { VideoWatchPageVariant::Theater => VideoPlayerVariant::Theater, VideoWatchPageVariant::Inline => VideoPlayerVariant::Inline }))
                 )
                 .child(
-                    label().text(props.channel)
+                    heading().text(props.title).variant(HeadingVariant::Title)
                 )
                 .child(
-                    button().label(copy::WP_SUBSCRIBE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(VideoWatchPageEvent::Subscribe))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.channel).variant(AvatarVariant::Ink).size(Size::Small)
+                        )
+                        .child(
+                            label().text(props.channel)
+                        )
+                        .child(
+                            button().label(copy::WP_SUBSCRIBE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(VideoWatchPageEvent::Subscribe))
+                        )
                 )
-        )
-        .child(
-            truncate().text(props.description).lines(3u32).more(copy::WP_MORE).less(copy::WP_LESS)
-        )
-        .child(
-            playlist().label(copy::WP_NEXT).tracks(props.next).durations(props.lengths).value(u32::MAX).count(copy::WP_COUNT).current_label(copy::WP_CURRENT).variant(PlaylistVariant::Blocks)
-                .on_select(move |i: &u32| cx.emit(VideoWatchPageEvent::Next(*i)))
-        )
+                .child(
+                    truncate().text(props.description).lines(3u32).more(copy::WP_MORE()).less(copy::WP_LESS())
+                )
+                .child(
+                    playlist().label(copy::WP_NEXT()).tracks(props.next).durations(props.lengths).value(u32::MAX).count(copy::WP_COUNT()).current_label(copy::WP_CURRENT()).variant(PlaylistVariant::Blocks)
+                        .on_select(move |i: &u32| cx.emit(VideoWatchPageEvent::Next(*i)))
+                )
+        })
+    })
 }

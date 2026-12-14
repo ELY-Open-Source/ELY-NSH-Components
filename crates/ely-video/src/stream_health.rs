@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StreamHealth`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StreamHealthProps {
     /// The link bars lit, 0 to 5.
     #[prop(default)]
@@ -32,19 +32,24 @@ pub enum StreamHealthVariant {
 /// how the stream is holding up: the link bars with a health lamp, and the bitrate, frame rate, dropped frames and round trip.
 #[component]
 pub fn StreamHealth(props: StreamHealthProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    signal_bars().label(copy::HE_LINK).value(props.bars).total(5).labels(split(copy::HE_BAR_WORDS)).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { StreamHealthVariant::Signal => SignalBarsVariant::Signal, StreamHealthVariant::Ink => SignalBarsVariant::Ink }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            signal_bars().label(copy::HE_LINK()).value(props.bars).total(5).labels(split(copy::HE_BAR_WORDS())).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { StreamHealthVariant::Signal => SignalBarsVariant::Signal, StreamHealthVariant::Ink => SignalBarsVariant::Ink }))
+                        )
+                        .child(
+                            led_indicator().label(copy::HE_HEALTH()).lit(Prop::bind(move || props.bars.get() >= 3)).on(copy::HE_GOOD()).off(copy::HE_POOR()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::HE_HEALTH).lit(Prop::bind(move || props.bars.get() >= 3)).on(copy::HE_GOOD).off(copy::HE_POOR).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    kpi_strip().label(copy::HE_FIGURES()).items(split(copy::HE_NAMES())).values(props.figures).variant(KpiStripVariant::Strip)
                 )
-        )
-        .child(
-            kpi_strip().label(copy::HE_FIGURES).items(split(copy::HE_NAMES)).values(props.figures).variant(KpiStripVariant::Strip)
-        )
+        })
+    })
 }

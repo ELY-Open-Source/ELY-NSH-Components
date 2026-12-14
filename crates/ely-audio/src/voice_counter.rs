@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VoiceCounter`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VoiceCounterProps {
     /// The voices sounding.
     #[prop(default)]
@@ -43,24 +43,29 @@ pub enum VoiceCounterEvent {
 /// how many voices are sounding: the count as a big figure, the share of the limit as LEDs, a warning lamp when notes are stolen, and the voice limit.
 #[component]
 pub fn VoiceCounter(props: VoiceCounterProps, cx: Scope<VoiceCounterEvent>) -> impl IntoElement {
-    let cap = signal(props.limit.get_untracked());
-    effect(move || cap.set(props.limit.get()));
-    let max = move || props.limits.with(|l| l.get(cap.get() as usize).and_then(|x| x.parse::<u32>().ok()).unwrap_or(1).max(1));
-    stack().variant(StackVariant::Row)
-        .child(
-            segment_display().label(copy::VN_USED).value(Prop::bind(move || SharedString::from(props.used.get().to_string()))).unit(copy::VN_UNIT).places(3).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { VoiceCounterVariant::Led => SegmentDisplayVariant::Led, VoiceCounterVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let cap = signal(props.limit.get_untracked());
+            effect(move || cap.set(props.limit.get()));
+            let max = move || props.limits.with(|l| l.get(cap.get() as usize).and_then(|x| x.parse::<u32>().ok()).unwrap_or(1).max(1));
+            stack().variant(StackVariant::Row)
                 .child(
-                    led_bar().label(copy::VN_SHARE).value(Prop::bind(move || (props.used.get() as f32 / max() as f32).min(1.0))).readout(copy::VN_SHARE_READOUT).segments(16).variant(LedBarVariant::Block).size(Size::Small)
+                    segment_display().label(copy::VN_USED()).value(Prop::bind(move || SharedString::from(props.used.get().to_string()))).unit(copy::VN_UNIT()).places(3).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { VoiceCounterVariant::Led => SegmentDisplayVariant::Led, VoiceCounterVariant::Lcd => SegmentDisplayVariant::Lcd }))
                 )
                 .child(
-                    led_indicator().label(copy::VN_STEAL).lit(Prop::bind(move || props.used.get() >= max())).on(copy::VN_STEAL_ON).off(copy::VN_STEAL_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            led_bar().label(copy::VN_SHARE()).value(Prop::bind(move || (props.used.get() as f32 / max() as f32).min(1.0))).readout(copy::VN_SHARE_READOUT()).segments(16).variant(LedBarVariant::Block).size(Size::Small)
+                        )
+                        .child(
+                            led_indicator().label(copy::VN_STEAL()).lit(Prop::bind(move || props.used.get() >= max())).on(copy::VN_STEAL_ON()).off(copy::VN_STEAL_OFF()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
                 )
-        )
-        .child(
-            stepped_knob().label(copy::VN_LIMIT).positions(props.limits).value(Prop::bind(move || cap.get())).size(Size::Small).on_change(move |i: &u32| { cap.set(*i); cx.emit(VoiceCounterEvent::Limit(*i)) })
-        )
+                .child(
+                    stepped_knob().label(copy::VN_LIMIT()).positions(props.limits).value(Prop::bind(move || cap.get())).size(Size::Small).on_change(move |i: &u32| { cap.set(*i); cx.emit(VoiceCounterEvent::Limit(*i)) })
+                )
+        })
+    })
 }

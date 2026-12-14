@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WeatherOutdoor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WeatherOutdoorProps {
     /// The temperature, as shown.
     #[prop(default)]
@@ -35,19 +35,24 @@ pub enum WeatherOutdoorVariant {
 /// the weather outside: the temperature on a segment display, the sky, and the humidity, wind and rain.
 #[component]
 pub fn WeatherOutdoor(props: WeatherOutdoorProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    segment_display().label(copy::WO_TEMP).value(props.temperature).unit(copy::WO_UNIT).places(4)
-                        .variant(Prop::bind(move || match props.variant.get() { WeatherOutdoorVariant::Led => SegmentDisplayVariant::Led, WeatherOutdoorVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segment_display().label(copy::WO_TEMP()).value(props.temperature).unit(copy::WO_UNIT()).places(4)
+                                .variant(Prop::bind(move || match props.variant.get() { WeatherOutdoorVariant::Led => SegmentDisplayVariant::Led, WeatherOutdoorVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                        )
+                        .child(
+                            text().text(props.sky).variant(TextVariant::Body)
+                        )
                 )
                 .child(
-                    text().text(props.sky).variant(TextVariant::Body)
+                    description_list().title(copy::WO_TITLE()).terms(split(copy::WO_TERMS())).details(props.details).variant(DescriptionListVariant::Cells)
                 )
-        )
-        .child(
-            description_list().title(copy::WO_TITLE).terms(split(copy::WO_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
-        )
+        })
+    })
 }

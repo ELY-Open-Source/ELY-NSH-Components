@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CustomsStatusCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CustomsStatusCardProps {
     /// Submitted, under review, duties assessed or released.
     #[prop(default)]
@@ -51,23 +51,28 @@ pub enum CustomsStatusCardEvent {
 /// a parcel through customs as stops, the declaration's facts, the hold reason when it is held, and the duty to pay with a working key.
 #[component]
 pub fn CustomsStatusCard(props: CustomsStatusCardProps, cx: Scope<CustomsStatusCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let held = dynamic(move || if props.hold.get().is_empty() { stack().into_element() } else { callout().title(copy::CS_HELD).body(props.hold.get()).variant(CalloutVariant::Warning).into_element() });
-    panel().title(copy::CS_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            step_indicator().items(split(copy::CS_STAGES)).value(props.stage).step_label(copy::CS_STEP).complete(copy::CS_DONE).current(copy::CS_NOW).upcoming(copy::CS_NEXT)
-                .variant(Prop::bind(move || match props.variant.get() { CustomsStatusCardVariant::Stops => StepIndicatorVariant::Stops, CustomsStatusCardVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            held
-        )
-        .child(
-            description_list().title(copy::CS_DECLARATION).terms(split(copy::CS_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            number_display().label(copy::CS_DUTY).value(props.duty).decimals(2).unit(props.currency)
-        )
-        .child(
-            loading_button().label(copy::CS_PAY).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(CustomsStatusCardEvent::Pay))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let held = dynamic(move || if props.hold.get().is_empty() { stack().into_element() } else { callout().title(copy::CS_HELD()).body(props.hold.get()).variant(CalloutVariant::Warning).into_element() });
+            panel().title(copy::CS_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    step_indicator().items(split(copy::CS_STAGES())).value(props.stage).step_label(copy::CS_STEP()).complete(copy::CS_DONE()).current(copy::CS_NOW()).upcoming(copy::CS_NEXT())
+                        .variant(Prop::bind(move || match props.variant.get() { CustomsStatusCardVariant::Stops => StepIndicatorVariant::Stops, CustomsStatusCardVariant::Numbered => StepIndicatorVariant::Numbered }))
+                )
+                .child(
+                    held
+                )
+                .child(
+                    description_list().title(copy::CS_DECLARATION()).terms(split(copy::CS_TERMS())).details(props.details).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    number_display().label(copy::CS_DUTY()).value(props.duty).decimals(2).unit(props.currency)
+                )
+                .child(
+                    loading_button().label(copy::CS_PAY()).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(CustomsStatusCardEvent::Pay))
+                )
+        })
+    })
 }

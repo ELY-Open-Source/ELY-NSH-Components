@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FileIngestQueue`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FileIngestQueueProps {
     /// Each file.
     #[prop(default)]
@@ -55,16 +55,21 @@ pub enum FileIngestQueueEvent {
 /// files going into a knowledge base: a drop area for the file types taken, then each file with its state, progress, speed and time left, to retry or cancel.
 #[component]
 pub fn FileIngestQueue(props: FileIngestQueueProps, cx: Scope<FileIngestQueueEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::FI_TITLE).meta(Prop::bind(move || SharedString::from(props.files.with(|f| f.len()).to_string()))).variant(PanelVariant::Inset)
-        .child(
-            dropzone().label(copy::FI_DROP).labels(split(copy::FI_DROP_WORDS)).accept(split(copy::FI_TYPES))
-                .variant(Prop::bind(move || match props.variant.get() { FileIngestQueueVariant::Plate => DropzoneVariant::Plate, FileIngestQueueVariant::Strip => DropzoneVariant::Strip }))
-                .on_drop(move |f: &Vec<SharedString>| cx.emit(FileIngestQueueEvent::Drop(f.clone())))
-        )
-        .child(
-            upload_progress().label(copy::FI_TITLE).files(props.files).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(copy::FI_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
-                .on_retry(move |i: &u32| cx.emit(FileIngestQueueEvent::Retry(*i)))
-                .on_cancel(move |i: &u32| cx.emit(FileIngestQueueEvent::Cancel(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::FI_TITLE()).meta(Prop::bind(move || SharedString::from(props.files.with(|f| f.len()).to_string()))).variant(PanelVariant::Inset)
+                .child(
+                    dropzone().label(copy::FI_DROP()).labels(split(copy::FI_DROP_WORDS())).accept(split(copy::FI_TYPES()))
+                        .variant(Prop::bind(move || match props.variant.get() { FileIngestQueueVariant::Plate => DropzoneVariant::Plate, FileIngestQueueVariant::Strip => DropzoneVariant::Strip }))
+                        .on_drop(move |f: &Vec<SharedString>| cx.emit(FileIngestQueueEvent::Drop(f.clone())))
+                )
+                .child(
+                    upload_progress().label(copy::FI_TITLE()).files(props.files).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(ely_base::copy::parts_n(copy::FI_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
+                        .on_retry(move |i: &u32| cx.emit(FileIngestQueueEvent::Retry(*i)))
+                        .on_cancel(move |i: &u32| cx.emit(FileIngestQueueEvent::Cancel(*i)))
+                )
+        })
+    })
 }

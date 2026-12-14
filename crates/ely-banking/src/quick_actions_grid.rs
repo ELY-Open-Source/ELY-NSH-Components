@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`QuickActionsGrid`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct QuickActionsGridProps {
     /// Outlined or solid keys.
     #[prop(default)]
@@ -37,10 +37,15 @@ pub enum QuickActionsGridEvent {
 /// the everyday actions as a grid of glyph keys: transfer, pay, request, top up, cards and statements.
 #[component]
 pub fn QuickActionsGrid(props: QuickActionsGridProps, cx: Scope<QuickActionsGridEvent>) -> impl IntoElement {
-    let glyphs = [IconGlyph::ArrowRight, IconGlyph::ArrowUpRight, IconGlyph::Download, IconGlyph::Plus, IconGlyph::Grid, IconGlyph::File];
-    let keys = copy::QA_ACTIONS.split(" | ").zip(glyphs).enumerate().map(move |(i, (name, glyph))| key_cap().label(name).glyph(Some(glyph)).size(props.size)
-        .variant(Prop::bind(move || match props.variant.get() { QuickActionsGridVariant::Outline => KeyCapVariant::Outline, QuickActionsGridVariant::Solid => KeyCapVariant::Primary }))
-        .on_press(move || cx.emit(QuickActionsGridEvent::Use(i as u32))));
-    stack().variant(StackVariant::Grid).columns(3)
-        .children(keys)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let glyphs = [IconGlyph::ArrowRight, IconGlyph::ArrowUpRight, IconGlyph::Download, IconGlyph::Plus, IconGlyph::Grid, IconGlyph::File];
+            let keys = ely_base::copy::parts(copy::QA_ACTIONS()).into_iter().zip(glyphs).enumerate().map(move |(i, (name, glyph))| key_cap().label(name).glyph(Some(glyph)).size(props.size)
+                .variant(Prop::bind(move || match props.variant.get() { QuickActionsGridVariant::Outline => KeyCapVariant::Outline, QuickActionsGridVariant::Solid => KeyCapVariant::Primary }))
+                .on_press(move || cx.emit(QuickActionsGridEvent::Use(i as u32))));
+            stack().variant(StackVariant::Grid).columns(3)
+                .children(keys)
+        })
+    })
 }

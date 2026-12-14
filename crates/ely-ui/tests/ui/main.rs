@@ -42,6 +42,7 @@ mod comparison;
 mod consent_form;
 mod conventions;
 mod copy_button;
+mod copy_override;
 mod countdown;
 mod counter;
 mod crossfader;
@@ -278,6 +279,32 @@ where
     let rebuilt = restyle_rebuilds(&mut app, &seen);
     assert!(rebuilt.is_empty(), "a theme or appearance switch created or removed views: {rebuilt:?}");
     (app, seen)
+}
+
+/// Owned snapshot of every visible text and accessibility tree on `app`'s screen.
+fn screen_texts(app: &Headless) -> Vec<String> {
+    let mut out: Vec<String> = app.screen().texts().into_iter().map(str::to_owned).collect();
+    if let Ok(Some(root)) = app.screen().accessibility(None) {
+        out.push(format!("{root:?}"));
+    }
+    out
+}
+
+/// `C` rendered headless on `clock` without repeating restyle checks (for differential copy-override tests).
+fn start_bare<C: Component>(clock: Clock) -> Headless
+where
+    C::Props: Default,
+{
+    let manual = clock.is_manual();
+    let root = Root::of::<C>().tokens(ely_base::theme::tokens("orthographic").unwrap());
+    let config = EngineConfig { viewport: SCREEN, clock, ..EngineConfig::new(root) };
+    let mut app = Headless::start(config).unwrap();
+    if manual {
+        app.pause_clock().unwrap();
+    }
+    app.first_render().unwrap();
+    assert!(app.settle(), "the app never settled");
+    app
 }
 
 /// `C` rendered headless as in a desktop browser, in the orthographic theme: the desktop layout, which an app reads at its first render.

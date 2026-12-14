@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DriverRoster`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DriverRosterProps {
     /// The drivers.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum DriverRosterEvent {
 /// the drivers on today's roster as faces with their status, and each one's shift, vehicle and hours left in a table that opens them.
 #[component]
 pub fn DriverRoster(props: DriverRosterProps, cx: Scope<DriverRosterEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            presence_avatars().label(copy::DR_ON_SHIFT).names(props.names).statuses(props.statuses).labels(split(copy::DR_WORDS)).max(6)
-                .variant(Prop::bind(move || match props.variant.get() { DriverRosterVariant::Stack => PresenceAvatarsVariant::Stack, DriverRosterVariant::Roster => PresenceAvatarsVariant::Roster }))
-                .on_select(move |i: &u32| cx.emit(DriverRosterEvent::Open(*i)))
-        )
-        .child(
-            data_table().label(copy::DR_TABLE).columns(split(copy::DR_COLUMNS)).rows(props.rows).empty(copy::DR_EMPTY).variant(DataTableVariant::Outline).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(DriverRosterEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    presence_avatars().label(copy::DR_ON_SHIFT()).names(props.names).statuses(props.statuses).labels(split(copy::DR_WORDS())).max(6)
+                        .variant(Prop::bind(move || match props.variant.get() { DriverRosterVariant::Stack => PresenceAvatarsVariant::Stack, DriverRosterVariant::Roster => PresenceAvatarsVariant::Roster }))
+                        .on_select(move |i: &u32| cx.emit(DriverRosterEvent::Open(*i)))
+                )
+                .child(
+                    data_table().label(copy::DR_TABLE()).columns(split(copy::DR_COLUMNS())).rows(props.rows).empty(copy::DR_EMPTY()).variant(DataTableVariant::Outline).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(DriverRosterEvent::Open(*i)))
+                )
+        })
+    })
 }

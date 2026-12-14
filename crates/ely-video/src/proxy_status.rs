@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProxyStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProxyStatusProps {
     /// The clips.
     #[prop(default)]
@@ -58,14 +58,19 @@ pub enum ProxyStatusEvent {
 /// the proxies being made: each clip with its share done, speed and time left, and a switch to edit on proxies.
 #[component]
 pub fn ProxyStatus(props: ProxyStatusProps, cx: Scope<ProxyStatusEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            switch().label(copy::PX_USE).hint(copy::PX_HINT).on(copy::PX_ON).off(copy::PX_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(ProxyStatusEvent::Use(*v)))
-        )
-        .child(
-            upload_progress().label(copy::PX_QUEUE).files(props.clips).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(copy::PX_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { ProxyStatusVariant::Stack => UploadProgressVariant::Stack, ProxyStatusVariant::Summary => UploadProgressVariant::Summary }))
-                .on_retry(move |i: &u32| cx.emit(ProxyStatusEvent::Retry(*i)))
-                .on_cancel(move |i: &u32| cx.emit(ProxyStatusEvent::Cancel(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    switch().label(copy::PX_USE()).hint(copy::PX_HINT()).on(copy::PX_ON()).off(copy::PX_OFF()).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(ProxyStatusEvent::Use(*v)))
+                )
+                .child(
+                    upload_progress().label(copy::PX_QUEUE()).files(props.clips).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(ely_base::copy::parts_n(copy::PX_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { ProxyStatusVariant::Stack => UploadProgressVariant::Stack, ProxyStatusVariant::Summary => UploadProgressVariant::Summary }))
+                        .on_retry(move |i: &u32| cx.emit(ProxyStatusEvent::Retry(*i)))
+                        .on_cancel(move |i: &u32| cx.emit(ProxyStatusEvent::Cancel(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VehiclePlate`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VehiclePlateProps {
     /// The number plate.
     #[prop(default)]
@@ -35,21 +35,26 @@ pub enum VehiclePlateVariant {
 /// the number plate to look for, set large on a plate, with the car's make, colour and a lamp that blinks when it is near.
 #[component]
 pub fn VehiclePlate(props: VehiclePlateProps) -> impl IntoElement {
-    frame().tag(copy::VP_TAG).variant(FrameVariant::Bracket)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            frame().tag(copy::VP_TAG()).variant(FrameVariant::Bracket)
                 .child(
-                    barcode().value(props.plate).label(copy::VP_LABEL).size(Size::Large)
-                        .variant(Prop::bind(move || match props.variant.get() { VehiclePlateVariant::Ink => BarcodeVariant::Ink, VehiclePlateVariant::Plate => BarcodeVariant::Plate }))
-                )
-                .child(
-                    stack().variant(StackVariant::Row)
+                    stack().variant(StackVariant::Column)
                         .child(
-                            silkscreen_label().text(props.car).variant(SilkscreenLabelVariant::Boxed)
+                            barcode().value(props.plate).label(copy::VP_LABEL()).size(Size::Large)
+                                .variant(Prop::bind(move || match props.variant.get() { VehiclePlateVariant::Ink => BarcodeVariant::Ink, VehiclePlateVariant::Plate => BarcodeVariant::Plate }))
                         )
                         .child(
-                            led_indicator().label(copy::VP_NEAR).lit(props.checked).on(copy::VP_HERE).off(copy::VP_AWAY).variant(LedIndicatorVariant::Accent)
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    silkscreen_label().text(props.car).variant(SilkscreenLabelVariant::Boxed)
+                                )
+                                .child(
+                                    led_indicator().label(copy::VP_NEAR()).lit(props.checked).on(copy::VP_HERE()).off(copy::VP_AWAY()).variant(LedIndicatorVariant::Accent)
+                                )
                         )
                 )
-        )
+        })
+    })
 }

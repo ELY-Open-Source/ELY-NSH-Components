@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MaintenanceNotice`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MaintenanceNoticeProps {
     /// What will happen.
     #[prop(default)]
@@ -45,14 +45,19 @@ pub enum MaintenanceNoticeEvent {
 /// planned downtime ahead: what will happen and when, the time left before it starts, the parts affected as tags, and a key to be told when it is over.
 #[component]
 pub fn MaintenanceNotice(props: MaintenanceNoticeProps, cx: Scope<MaintenanceNoticeEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.title).body(props.window).meta(copy::MN_META).action(copy::MN_SUBSCRIBE).variant(CardVariant::Rail).on_action(move || cx.emit(MaintenanceNoticeEvent::Subscribe))
-        .child(
-            countdown().label(copy::MN_LEFT).target(props.starts).units(split(copy::MN_UNITS)).done(copy::MN_UNDERWAY)
-                .variant(Prop::bind(move || match props.variant.get() { MaintenanceNoticeVariant::Segments => CountdownVariant::Segments, MaintenanceNoticeVariant::Inline => CountdownVariant::Inline }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .children(props.parts.get().into_iter().map(|p| tag().label(p).variant(TagVariant::Outline).size(Size::Small)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.title).body(props.window).meta(copy::MN_META()).action(copy::MN_SUBSCRIBE()).variant(CardVariant::Rail).on_action(move || cx.emit(MaintenanceNoticeEvent::Subscribe))
+                .child(
+                    countdown().label(copy::MN_LEFT()).target(props.starts).units(split(copy::MN_UNITS())).done(copy::MN_UNDERWAY())
+                        .variant(Prop::bind(move || match props.variant.get() { MaintenanceNoticeVariant::Segments => CountdownVariant::Segments, MaintenanceNoticeVariant::Inline => CountdownVariant::Inline }))
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .children(props.parts.get().into_iter().map(|p| tag().label(p).variant(TagVariant::Outline).size(Size::Small)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MedicationCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MedicationCardProps {
     /// The medicine.
     #[prop(default)]
@@ -50,17 +50,22 @@ pub enum MedicationCardEvent {
 /// one medicine: its picture, name and strength, how to take it, the dose, times a day and tablets left on a strip, and keys to take it now or skip.
 #[component]
 pub fn MedicationCard(props: MedicationCardProps, cx: Scope<MedicationCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.name).body(props.how).meta(props.strength)
-        .variant(Prop::bind(move || match props.variant.get() { MedicationCardVariant::Outline => CardVariant::Outline, MedicationCardVariant::Ink => CardVariant::Ink }))
-        .child(
-            image().src(props.src).alt(props.name).fallback(copy::MC_NO_IMAGE).ratio(2.0).variant(ImageVariant::Plate)
-        )
-        .child(
-            kpi_strip().label(copy::MC_LABEL).items(split(copy::MC_FIELDS)).values(props.values)
-        )
-        .child(
-            button_group().label(copy::MC_ACTIONS).items(split(copy::MC_KEYS)).variant(ButtonGroupVariant::Primary)
-                .on_press(move |i: &u32| cx.emit(if *i == 0 { MedicationCardEvent::Take } else { MedicationCardEvent::Skip }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.name).body(props.how).meta(props.strength)
+                .variant(Prop::bind(move || match props.variant.get() { MedicationCardVariant::Outline => CardVariant::Outline, MedicationCardVariant::Ink => CardVariant::Ink }))
+                .child(
+                    image().src(props.src).alt(props.name).fallback(copy::MC_NO_IMAGE()).ratio(2.0).variant(ImageVariant::Plate)
+                )
+                .child(
+                    kpi_strip().label(copy::MC_LABEL()).items(split(copy::MC_FIELDS())).values(props.values)
+                )
+                .child(
+                    button_group().label(copy::MC_ACTIONS()).items(split(copy::MC_KEYS())).variant(ButtonGroupVariant::Primary)
+                        .on_press(move |i: &u32| cx.emit(if *i == 0 { MedicationCardEvent::Take } else { MedicationCardEvent::Skip }))
+                )
+        })
+    })
 }

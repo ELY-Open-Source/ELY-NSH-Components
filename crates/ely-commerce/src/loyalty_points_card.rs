@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LoyaltyPointsCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LoyaltyPointsCardProps {
     /// The points held.
     #[prop(default)]
@@ -42,18 +42,23 @@ pub enum LoyaltyPointsCardEvent {
 /// the points balance as a reading with its recent trace, a bar to the next reward and a key to redeem once there.
 #[component]
 pub fn LoyaltyPointsCard(props: LoyaltyPointsCardProps, cx: Scope<LoyaltyPointsCardEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::LP_POINTS).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.points.get())))).period(copy::LP_PERIOD).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { LoyaltyPointsCardVariant::Plate => StatCardVariant::Plate, LoyaltyPointsCardVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            progress_bar().label(copy::LP_NEXT).value(Prop::bind(move || (props.points.get() / props.goal.get().max(1.0)).min(1.0))).format(copy::LP_FORMAT)
-        )
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::LP_LEFT.replace("{n}", &format!("{:.0}", (props.goal.get() - props.points.get()).max(0.0))))))
-        )
-        .child(
-            button().label(copy::LP_REDEEM).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.points.get() < props.goal.get())).on_press(move || cx.emit(LoyaltyPointsCardEvent::Redeem))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::LP_POINTS()).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.points.get())))).period(copy::LP_PERIOD()).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { LoyaltyPointsCardVariant::Plate => StatCardVariant::Plate, LoyaltyPointsCardVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    progress_bar().label(copy::LP_NEXT()).value(Prop::bind(move || (props.points.get() / props.goal.get().max(1.0)).min(1.0))).format(copy::LP_FORMAT())
+                )
+                .child(
+                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::LP_LEFT().replace("{n}", &format!("{:.0}", (props.goal.get() - props.points.get()).max(0.0))))))
+                )
+                .child(
+                    button().label(copy::LP_REDEEM()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.points.get() < props.goal.get())).on_press(move || cx.emit(LoyaltyPointsCardEvent::Redeem))
+                )
+        })
+    })
 }

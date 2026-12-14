@@ -22,5 +22,23 @@ class Fingerprint(unittest.TestCase):
             self.assertEqual(compose.fingerprint(Path(root)), compose.hashlib.sha256(TOML.encode()).hexdigest()[:8])
 
 
+class CopyTransform(unittest.TestCase):
+    def test_override_value_preserves_segments_and_placeholders(self):
+        self.assertEqual(compose.override_value("One | {n} of {total}", 3), "QV3S0 | QV3S1 {n} {total}")
+
+    def test_unknown_copy_key_fails(self):
+        with self.assertRaisesRegex(ValueError, "unknown copy key"):
+            compose.transform_copy("button().label(copy::MISSING)", {"KNOWN"}, "Test")
+
+    def test_unclassified_static_str_helper_fails(self):
+        with self.assertRaisesRegex(ValueError, "unclassified &'static str"):
+            compose.transform_copy("let f = |x: &'static str| x; button().label(f(copy::A))", {"A"}, "Test")
+
+    def test_validate_copy_all_domains_overridable(self):
+        total, failures = compose.validate_copy()
+        self.assertGreater(total, 14000)
+        self.assertEqual(failures, [])
+
+
 if __name__ == "__main__":
     unittest.main()

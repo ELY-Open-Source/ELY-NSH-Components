@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReadyCheck`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReadyCheckProps {
     /// Seconds left to answer.
     #[prop(default)]
@@ -47,23 +47,28 @@ pub enum ReadyCheckEvent {
 /// a match is found: a ring running out the seconds to answer, how many have accepted as lamps, and keys to accept or decline.
 #[component]
 pub fn ReadyCheck(props: ReadyCheckProps, cx: Scope<ReadyCheckEvent>) -> impl IntoElement {
-    panel().title(copy::RC_TITLE).variant(PanelVariant::Ink)
-        .child(
-            progress_ring().label(copy::RC_LEFT).size(Size::Large)
-                .value(Prop::bind(move || { let t = props.total.get(); if t <= 0.0 { 0.0 } else { (props.left.get() / t * 100.0).clamp(0.0, 100.0) } }))
-                .format(Prop::bind(move || SharedString::from(copy::RC_SECONDS.replace("{s}", &format!("{:.0}", props.left.get().ceil())))))
-        )
-        .child(
-            page_indicator_leds().label(copy::RC_ACCEPTED).total(props.players).value(Prop::bind(move || props.accepted.get().saturating_sub(1)))
-                .variant(Prop::bind(move || match props.variant.get() { ReadyCheckVariant::Signal => PageIndicatorLedsVariant::Signal, ReadyCheckVariant::Accent => PageIndicatorLedsVariant::Accent }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::RC_TITLE()).variant(PanelVariant::Ink)
                 .child(
-                    button().label(copy::RC_DECLINE).variant(ButtonVariant::Outline).on_press(move || cx.emit(ReadyCheckEvent::Decline))
+                    progress_ring().label(copy::RC_LEFT()).size(Size::Large)
+                        .value(Prop::bind(move || { let t = props.total.get(); if t <= 0.0 { 0.0 } else { (props.left.get() / t * 100.0).clamp(0.0, 100.0) } }))
+                        .format(Prop::bind(move || SharedString::from(copy::RC_SECONDS().replace("{s}", &format!("{:.0}", props.left.get().ceil())))))
                 )
                 .child(
-                    button().label(copy::RC_ACCEPT).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(ReadyCheckEvent::Accept))
+                    page_indicator_leds().label(copy::RC_ACCEPTED()).total(props.players).value(Prop::bind(move || props.accepted.get().saturating_sub(1)))
+                        .variant(Prop::bind(move || match props.variant.get() { ReadyCheckVariant::Signal => PageIndicatorLedsVariant::Signal, ReadyCheckVariant::Accent => PageIndicatorLedsVariant::Accent }))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::RC_DECLINE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(ReadyCheckEvent::Decline))
+                        )
+                        .child(
+                            button().label(copy::RC_ACCEPT()).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(ReadyCheckEvent::Accept))
+                        )
+                )
+        })
+    })
 }

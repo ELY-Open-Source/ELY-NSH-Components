@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SceneEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SceneEditorProps {
     /// The scene's name.
     #[prop(default)]
@@ -49,17 +49,22 @@ pub enum SceneEditorEvent {
 /// a scene being built: its name, the devices it sets with what each does, and keys to add a device or save.
 #[component]
 pub fn SceneEditor(props: SceneEditorProps, cx: Scope<SceneEditorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            text_field().label(copy::SE_NAME).value(props.name).placeholder(copy::SE_PLACEHOLDER).size(Size::Small).on_change(move |t: &String| cx.emit(SceneEditorEvent::Name(t.clone())))
-        )
-        .child(
-            list().label(copy::SE_DEVICES).items(props.devices).descriptions(props.settings).empty(copy::SE_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { SceneEditorVariant::Rows => ListVariant::Rows, SceneEditorVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| cx.emit(SceneEditorEvent::Pick(*i)))
-        )
-        .child(
-            button_group().label(copy::SE_ACTIONS).items(split(copy::SE_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(SceneEditorEvent::Act(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    text_field().label(copy::SE_NAME()).value(props.name).placeholder(copy::SE_PLACEHOLDER()).size(Size::Small).on_change(move |t: &String| cx.emit(SceneEditorEvent::Name(t.clone())))
+                )
+                .child(
+                    list().label(copy::SE_DEVICES()).items(props.devices).descriptions(props.settings).empty(copy::SE_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { SceneEditorVariant::Rows => ListVariant::Rows, SceneEditorVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| cx.emit(SceneEditorEvent::Pick(*i)))
+                )
+                .child(
+                    button_group().label(copy::SE_ACTIONS()).items(split(copy::SE_KEYS())).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(SceneEditorEvent::Act(*k)))
+                )
+        })
+    })
 }

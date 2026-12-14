@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ConnectorCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ConnectorCardProps {
     /// The connector.
     #[prop(default)]
@@ -54,13 +54,18 @@ pub enum ConnectorCardEvent {
 /// one connector: its name and what it reaches, whether it is connected, the scopes it may use to tick, and a key to connect or disconnect.
 #[component]
 pub fn ConnectorCard(props: ConnectorCardProps, cx: Scope<ConnectorCardEvent>) -> impl IntoElement {
-    card().title(props.name).body(props.about)
-        .meta(Prop::bind(move || SharedString::from(if props.connected.get() { copy::CN_CONNECTED } else { copy::CN_OFF })))
-        .action(Prop::bind(move || SharedString::from(if props.connected.get() { copy::CN_DISCONNECT } else { copy::CN_CONNECT })))
-        .variant(Prop::bind(move || match props.variant.get() { ConnectorCardVariant::Outline => CardVariant::Outline, ConnectorCardVariant::Ink => CardVariant::Ink, ConnectorCardVariant::Rail => CardVariant::Rail }))
-        .on_action(move || cx.emit(ConnectorCardEvent::Connect(!props.connected.get_untracked())))
-        .child(
-            checkbox_group().label(copy::CN_SCOPES).items(props.scopes).value(props.granted).size(Size::Small).disabled(Prop::bind(move || !props.connected.get()))
-                .on_change(move |v: &Vec<String>| cx.emit(ConnectorCardEvent::Scopes(v.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.name).body(props.about)
+                .meta(Prop::bind(move || SharedString::from(if props.connected.get() { copy::CN_CONNECTED() } else { copy::CN_OFF() })))
+                .action(Prop::bind(move || SharedString::from(if props.connected.get() { copy::CN_DISCONNECT() } else { copy::CN_CONNECT() })))
+                .variant(Prop::bind(move || match props.variant.get() { ConnectorCardVariant::Outline => CardVariant::Outline, ConnectorCardVariant::Ink => CardVariant::Ink, ConnectorCardVariant::Rail => CardVariant::Rail }))
+                .on_action(move || cx.emit(ConnectorCardEvent::Connect(!props.connected.get_untracked())))
+                .child(
+                    checkbox_group().label(copy::CN_SCOPES()).items(props.scopes).value(props.granted).size(Size::Small).disabled(Prop::bind(move || !props.connected.get()))
+                        .on_change(move |v: &Vec<String>| cx.emit(ConnectorCardEvent::Scopes(v.clone())))
+                )
+        })
+    })
 }

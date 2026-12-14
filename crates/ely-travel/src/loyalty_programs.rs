@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LoyaltyPrograms`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LoyaltyProgramsProps {
     /// The memberships.
     #[prop(default)]
@@ -45,16 +45,21 @@ pub enum LoyaltyProgramsEvent {
 /// the user's travel memberships with their points, how far to the next tier on a bar, and a link to add one.
 #[component]
 pub fn LoyaltyPrograms(props: LoyaltyProgramsProps, cx: Scope<LoyaltyProgramsEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            list().label(copy::LY_LABEL).items(props.programs).descriptions(props.points).empty(copy::LY_EMPTY).variant(ListVariant::Rows)
-                .on_select(move |i: &u32| cx.emit(LoyaltyProgramsEvent::Open(*i)))
-        )
-        .child(
-            progress_bar().label(copy::LY_TIER).value(props.tier).format(copy::LY_TIER_READ)
-                .variant(Prop::bind(move || match props.variant.get() { LoyaltyProgramsVariant::Fill => ProgressBarVariant::Fill, LoyaltyProgramsVariant::Cells => ProgressBarVariant::Cells }))
-        )
-        .child(
-            link().text(copy::LY_ADD).variant(LinkVariant::Inline).on_press(move || cx.emit(LoyaltyProgramsEvent::Add))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    list().label(copy::LY_LABEL()).items(props.programs).descriptions(props.points).empty(copy::LY_EMPTY()).variant(ListVariant::Rows)
+                        .on_select(move |i: &u32| cx.emit(LoyaltyProgramsEvent::Open(*i)))
+                )
+                .child(
+                    progress_bar().label(copy::LY_TIER()).value(props.tier).format(copy::LY_TIER_READ())
+                        .variant(Prop::bind(move || match props.variant.get() { LoyaltyProgramsVariant::Fill => ProgressBarVariant::Fill, LoyaltyProgramsVariant::Cells => ProgressBarVariant::Cells }))
+                )
+                .child(
+                    link().text(copy::LY_ADD()).variant(LinkVariant::Inline).on_press(move || cx.emit(LoyaltyProgramsEvent::Add))
+                )
+        })
+    })
 }

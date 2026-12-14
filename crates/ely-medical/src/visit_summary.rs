@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VisitSummary`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VisitSummaryProps {
     /// Who was seen.
     #[prop(default)]
@@ -45,16 +45,21 @@ pub enum VisitSummaryEvent {
 /// what happened at a visit: the clinician and date, the reason, diagnosis and plan set out as terms, the clinician's note folded to a few lines, and a key to download it.
 #[component]
 pub fn VisitSummary(props: VisitSummaryProps, cx: Scope<VisitSummaryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.clinician).meta(props.date).variant(PanelVariant::Ruled)
-        .child(
-            description_list().title(copy::VS_TITLE).terms(split(copy::VS_TERMS)).details(props.details)
-                .variant(Prop::bind(move || match props.variant.get() { VisitSummaryVariant::Rows => DescriptionListVariant::Rows, VisitSummaryVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            truncate().text(props.note).lines(3).more(copy::VS_MORE).less(copy::VS_LESS)
-        )
-        .child(
-            button().label(copy::VS_DOWNLOAD).variant(ButtonVariant::Outline).on_press(move || cx.emit(VisitSummaryEvent::Download))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.clinician).meta(props.date).variant(PanelVariant::Ruled)
+                .child(
+                    description_list().title(copy::VS_TITLE()).terms(split(copy::VS_TERMS())).details(props.details)
+                        .variant(Prop::bind(move || match props.variant.get() { VisitSummaryVariant::Rows => DescriptionListVariant::Rows, VisitSummaryVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    truncate().text(props.note).lines(3).more(copy::VS_MORE()).less(copy::VS_LESS())
+                )
+                .child(
+                    button().label(copy::VS_DOWNLOAD()).variant(ButtonVariant::Outline).on_press(move || cx.emit(VisitSummaryEvent::Download))
+                )
+        })
+    })
 }

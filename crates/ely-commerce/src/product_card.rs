@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProductCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProductCardProps {
     /// The product name.
     #[prop(default)]
@@ -48,24 +48,29 @@ pub enum ProductCardEvent {
 /// a product as a card: its photo square, the name, the price with the old price struck beside it, the stars, and an add key.
 #[component]
 pub fn ProductCard(props: ProductCardProps, cx: Scope<ProductCardEvent>) -> impl IntoElement {
-    let was = dynamic(move || if props.was.with(|w| w.is_empty()) { stack().into_element() } else {
-        text().variant(TextVariant::Muted).text(SharedString::from(copy::PC_WAS.replace("{price}", &props.was.get()))).into_element()
-    });
-    card().title(props.title).action(copy::PC_ADD).on_action(move || cx.emit(ProductCardEvent::Add))
-        .variant(Prop::bind(move || match props.variant.get() { ProductCardVariant::Outline => CardVariant::Outline, ProductCardVariant::Rail => CardVariant::Rail }))
-        .child(
-            image().src(props.src).alt(props.title).ratio(1.0).fallback(copy::PC_NO_PHOTO).variant(ImageVariant::Plate)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let was = dynamic(move || if props.was.with(|w| w.is_empty()) { stack().into_element() } else {
+                text().variant(TextVariant::Muted).text(SharedString::from(copy::PC_WAS().replace("{price}", &props.was.get()))).into_element()
+            });
+            card().title(props.title).action(copy::PC_ADD()).on_action(move || cx.emit(ProductCardEvent::Add))
+                .variant(Prop::bind(move || match props.variant.get() { ProductCardVariant::Outline => CardVariant::Outline, ProductCardVariant::Rail => CardVariant::Rail }))
                 .child(
-                    text().text(props.price).variant(TextVariant::Body)
+                    image().src(props.src).alt(props.title).ratio(1.0).fallback(copy::PC_NO_PHOTO()).variant(ImageVariant::Plate)
                 )
                 .child(
-                    was
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            text().text(props.price).variant(TextVariant::Body)
+                        )
+                        .child(
+                            was
+                        )
                 )
-        )
-        .child(
-            rating().label(copy::PC_STARS).value(props.stars).total(5).format(copy::PC_STARS_OF).variant(RatingVariant::Bars).size(Size::Small).disabled(true)
-        )
+                .child(
+                    rating().label(copy::PC_STARS()).value(props.stars).total(5).format(copy::PC_STARS_OF()).variant(RatingVariant::Bars).size(Size::Small).disabled(true)
+                )
+        })
+    })
 }

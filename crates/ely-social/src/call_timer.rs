@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CallTimer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CallTimerProps {
     /// How long the call has run.
     #[prop(default)]
@@ -35,13 +35,18 @@ pub enum CallTimerVariant {
 /// how long a call has run, in segment digits beside a lamp that lights once the call connects.
 #[component]
 pub fn CallTimer(props: CallTimerProps) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            led_indicator().label(copy::TI_LINK).lit(props.connected).on(copy::TI_ON).off(copy::TI_OFF).variant(LedIndicatorVariant::Accent).size(props.size)
-        )
-        .child(
-            segment_display().label(copy::TI_LABEL).size(props.size)
-                .value(Prop::bind(move || { let s = props.seconds.get(); SharedString::from(if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{:02}:{:02}", s / 60, s % 60) }) }))
-                .variant(Prop::bind(move || match props.variant.get() { CallTimerVariant::Led => SegmentDisplayVariant::Led, CallTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    led_indicator().label(copy::TI_LINK()).lit(props.connected).on(copy::TI_ON()).off(copy::TI_OFF()).variant(LedIndicatorVariant::Accent).size(props.size)
+                )
+                .child(
+                    segment_display().label(copy::TI_LABEL()).size(props.size)
+                        .value(Prop::bind(move || { let s = props.seconds.get(); SharedString::from(if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{:02}:{:02}", s / 60, s % 60) }) }))
+                        .variant(Prop::bind(move || match props.variant.get() { CallTimerVariant::Led => SegmentDisplayVariant::Led, CallTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                )
+        })
+    })
 }

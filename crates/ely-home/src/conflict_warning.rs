@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ConflictWarning`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ConflictWarningProps {
     /// The device they fight over.
     #[prop(default)]
@@ -43,16 +43,21 @@ pub enum ConflictWarningEvent {
 /// two automations fight over one device: a note on the clash, the two automations, and keys to keep one or edit.
 #[component]
 pub fn ConflictWarning(props: ConflictWarningProps, cx: Scope<ConflictWarningEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            callout().title(copy::CW_TITLE).body(Prop::bind(move || SharedString::from(copy::CW_BODY.replace("{device}", &props.device.get()))))
-                .variant(Prop::bind(move || match props.variant.get() { ConflictWarningVariant::Note => CalloutVariant::Note, ConflictWarningVariant::Warning => CalloutVariant::Warning }))
-        )
-        .child(
-            list().label(copy::CW_LIST).items(props.names).descriptions(props.actions).empty(copy::CW_EMPTY).variant(ListVariant::Index).size(Size::Small)
-        )
-        .child(
-            button_group().label(copy::CW_ACTIONS).items(split(copy::CW_KEYS)).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |k: &u32| cx.emit(ConflictWarningEvent::Resolve(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    callout().title(copy::CW_TITLE()).body(Prop::bind(move || SharedString::from(copy::CW_BODY().replace("{device}", &props.device.get()))))
+                        .variant(Prop::bind(move || match props.variant.get() { ConflictWarningVariant::Note => CalloutVariant::Note, ConflictWarningVariant::Warning => CalloutVariant::Warning }))
+                )
+                .child(
+                    list().label(copy::CW_LIST()).items(props.names).descriptions(props.actions).empty(copy::CW_EMPTY()).variant(ListVariant::Index).size(Size::Small)
+                )
+                .child(
+                    button_group().label(copy::CW_ACTIONS()).items(split(copy::CW_KEYS())).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |k: &u32| cx.emit(ConflictWarningEvent::Resolve(*k)))
+                )
+        })
+    })
 }

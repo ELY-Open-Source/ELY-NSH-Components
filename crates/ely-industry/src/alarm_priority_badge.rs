@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AlarmPriorityBadge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AlarmPriorityBadgeProps {
     /// 0 urgent, 1 high, 2 medium, 3 low.
     #[prop(default)]
@@ -39,17 +39,22 @@ pub enum AlarmPriorityBadgeVariant {
 /// an alarm's priority as a badge: the priority named with how many stand at it, a lamp lit while any are unacknowledged, and what the priority asks of the operator.
 #[component]
 pub fn AlarmPriorityBadge(props: AlarmPriorityBadgeProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let pick = move |s: &'static str| split(s).get(props.priority.get() as usize).cloned().unwrap_or_default();
-    stack().variant(StackVariant::Row)
-        .child(
-            led_indicator().label(Prop::bind(move || pick(copy::AP_NAMES))).lit(props.lit).on(copy::AP_UNACKED).off(copy::AP_ACKED).variant(LedIndicatorVariant::Accent).size(Size::Small)
-        )
-        .child(
-            badge().label(Prop::bind(move || SharedString::from(format!("{} {}", pick(copy::AP_NAMES), props.count.get())))).announce(copy::AP_ANNOUNCE)
-                .variant(Prop::bind(move || match props.variant.get() { AlarmPriorityBadgeVariant::Ink => BadgeVariant::Ink, AlarmPriorityBadgeVariant::Accent => BadgeVariant::Accent, AlarmPriorityBadgeVariant::Outline => BadgeVariant::Outline, AlarmPriorityBadgeVariant::Live => BadgeVariant::Live }))
-        )
-        .child(
-            caption().variant(CaptionVariant::Note).text(Prop::bind(move || pick(copy::AP_RESPONSES)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let pick = move |s: SharedString| split(s).get(props.priority.get() as usize).cloned().unwrap_or_default();
+            stack().variant(StackVariant::Row)
+                .child(
+                    led_indicator().label(Prop::bind(move || pick(copy::AP_NAMES()))).lit(props.lit).on(copy::AP_UNACKED()).off(copy::AP_ACKED()).variant(LedIndicatorVariant::Accent).size(Size::Small)
+                )
+                .child(
+                    badge().label(Prop::bind(move || SharedString::from(format!("{} {}", pick(copy::AP_NAMES()), props.count.get())))).announce(copy::AP_ANNOUNCE())
+                        .variant(Prop::bind(move || match props.variant.get() { AlarmPriorityBadgeVariant::Ink => BadgeVariant::Ink, AlarmPriorityBadgeVariant::Accent => BadgeVariant::Accent, AlarmPriorityBadgeVariant::Outline => BadgeVariant::Outline, AlarmPriorityBadgeVariant::Live => BadgeVariant::Live }))
+                )
+                .child(
+                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || pick(copy::AP_RESPONSES())))
+                )
+        })
+    })
 }

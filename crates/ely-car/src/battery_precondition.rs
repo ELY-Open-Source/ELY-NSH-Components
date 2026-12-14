@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BatteryPrecondition`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BatteryPreconditionProps {
     /// Warming is on.
     #[prop(default)]
@@ -46,22 +46,27 @@ pub enum BatteryPreconditionEvent {
 /// warming the battery before a fast charge: a power key, the battery temperature, how warm it is against ready, and when it will be.
 #[component]
 pub fn BatteryPrecondition(props: BatteryPreconditionProps, cx: Scope<BatteryPreconditionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            power_toggle().label(copy::BP_LABEL).on(copy::BP_ON).off(copy::BP_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(BatteryPreconditionEvent::Change(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    mono_readout().label(copy::BP_TEMP).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.celsius.get())))).unit(copy::BP_UNIT).places(3).variant(MonoReadoutVariant::Frame)
+                    power_toggle().label(copy::BP_LABEL()).on(copy::BP_ON()).off(copy::BP_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(BatteryPreconditionEvent::Change(*v)))
                 )
                 .child(
-                    progress_ring().label(copy::BP_READY).value(props.ready).format(copy::BP_PERCENT)
-                        .variant(Prop::bind(move || match props.variant.get() { BatteryPreconditionVariant::Ticks => ProgressRingVariant::Ticks, BatteryPreconditionVariant::Segments => ProgressRingVariant::Segments }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::BP_TEMP()).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.celsius.get())))).unit(copy::BP_UNIT()).places(3).variant(MonoReadoutVariant::Frame)
+                        )
+                        .child(
+                            progress_ring().label(copy::BP_READY()).value(props.ready).format(copy::BP_PERCENT())
+                                .variant(Prop::bind(move || match props.variant.get() { BatteryPreconditionVariant::Ticks => ProgressRingVariant::Ticks, BatteryPreconditionVariant::Segments => ProgressRingVariant::Segments }))
+                        )
                 )
-        )
-        .child(
-            countdown().label(copy::BP_UNTIL).target(props.until).units(split(copy::BP_UNITS)).done(copy::BP_DONE).variant(CountdownVariant::Inline).size(Size::Small)
-        )
+                .child(
+                    countdown().label(copy::BP_UNTIL()).target(props.until).units(split(copy::BP_UNITS())).done(copy::BP_DONE()).variant(CountdownVariant::Inline).size(Size::Small)
+                )
+        })
+    })
 }

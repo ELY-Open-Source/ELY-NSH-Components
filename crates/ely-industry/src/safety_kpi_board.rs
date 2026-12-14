@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SafetyKpiBoard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SafetyKpiBoardProps {
     /// Days without a lost-time injury.
     #[prop(default)]
@@ -35,16 +35,21 @@ pub enum SafetyKpiBoardVariant {
 /// the safety board: days without a lost-time injury on big wheels, the recordable and lost-time rates with near misses, and the trend of incidents.
 #[component]
 pub fn SafetyKpiBoard(props: SafetyKpiBoardProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            counter().label(copy::SK_DAYS).value(props.days).places(4u32).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { SafetyKpiBoardVariant::Cells => CounterVariant::Cells, SafetyKpiBoardVariant::Ink => CounterVariant::Ink }))
-        )
-        .child(
-            kpi_strip().label(copy::SK_RATES).items(split(copy::SK_TERMS)).values(props.figures)
-        )
-        .child(
-            sparkline().label(copy::SK_TREND).values(props.trend).variant(SparklineVariant::Bars)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    counter().label(copy::SK_DAYS()).value(props.days).places(4u32).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { SafetyKpiBoardVariant::Cells => CounterVariant::Cells, SafetyKpiBoardVariant::Ink => CounterVariant::Ink }))
+                )
+                .child(
+                    kpi_strip().label(copy::SK_RATES()).items(split(copy::SK_TERMS())).values(props.figures)
+                )
+                .child(
+                    sparkline().label(copy::SK_TREND()).values(props.trend).variant(SparklineVariant::Bars)
+                )
+        })
+    })
 }

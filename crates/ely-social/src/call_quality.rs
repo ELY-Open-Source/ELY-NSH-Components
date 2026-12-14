@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CallQuality`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CallQualityProps {
     /// Signal bars lit, 0 to 4.
     #[prop(default)]
@@ -40,26 +40,31 @@ pub enum CallQualityEvent {
 /// how well a call is carried: signal bars with a verdict, and on request the round trip, packet loss and bitrate.
 #[component]
 pub fn CallQuality(props: CallQualityProps, cx: Scope<CallQualityEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let open = signal(false);
-    let figures = dynamic(move || if open.get() { description_list().title(copy::CQ_FIGURES).terms(split(copy::CQ_TERMS)).details(props.figures.get()).variant(DescriptionListVariant::Cells).into_element() } else { caption().text(copy::CQ_HIDDEN).variant(CaptionVariant::Note).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let open = signal(false);
+            let figures = dynamic(move || if open.get() { description_list().title(copy::CQ_FIGURES()).terms(split(copy::CQ_TERMS())).details(props.figures.get()).variant(DescriptionListVariant::Cells).into_element() } else { caption().text(copy::CQ_HIDDEN()).variant(CaptionVariant::Note).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    signal_bars().label(copy::CQ_LABEL).value(props.bars).total(4u32).labels(split(copy::CQ_WORDS))
-                        .variant(Prop::bind(move || match props.variant.get() { CallQualityVariant::Signal => SignalBarsVariant::Signal, CallQualityVariant::Ink => SignalBarsVariant::Ink }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            signal_bars().label(copy::CQ_LABEL()).value(props.bars).total(4u32).labels(split(copy::CQ_WORDS()))
+                                .variant(Prop::bind(move || match props.variant.get() { CallQualityVariant::Signal => SignalBarsVariant::Signal, CallQualityVariant::Ink => SignalBarsVariant::Ink }))
+                        )
+                        .child(
+                            badge().size(Size::Small).variant(BadgeVariant::Outline).label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::CQ_VERDICTS()).into_iter().nth(match props.bars.get() { 0..=1 => 0, 2 => 1, _ => 2 }).unwrap_or_default())))
+                        )
                 )
                 .child(
-                    badge().size(Size::Small).variant(BadgeVariant::Outline).label(Prop::bind(move || SharedString::from(copy::CQ_VERDICTS.split(" | ").nth(match props.bars.get() { 0..=1 => 0, 2 => 1, _ => 2 }).unwrap_or_default())))
+                    button().variant(ButtonVariant::Link).size(Size::Small)
+                        .label(Prop::bind(move || SharedString::from(if open.get() { copy::CQ_HIDE() } else { copy::CQ_SHOW() })))
+                        .on_press(move || { open.update(|o| *o = !*o); cx.emit(CallQualityEvent::Details(open.get_untracked())) })
                 )
-        )
-        .child(
-            button().variant(ButtonVariant::Link).size(Size::Small)
-                .label(Prop::bind(move || SharedString::from(if open.get() { copy::CQ_HIDE } else { copy::CQ_SHOW })))
-                .on_press(move || { open.update(|o| *o = !*o); cx.emit(CallQualityEvent::Details(open.get_untracked())) })
-        )
-        .child(
-            figures
-        )
+                .child(
+                    figures
+                )
+        })
+    })
 }

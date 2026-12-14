@@ -4,7 +4,7 @@ use ely_base::{AvatarVariant, ButtonVariant, HeadingVariant, Size, StackVariant,
 use nsh_core::prelude::*;
 
 /// The props of [`ArticleHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ArticleHeaderProps {
     /// The section it runs in.
     #[prop(default)]

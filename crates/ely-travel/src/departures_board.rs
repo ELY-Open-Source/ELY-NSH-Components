@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeparturesBoard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeparturesBoardProps {
     /// The station's name.
     #[prop(default)]
@@ -40,25 +40,30 @@ pub enum DeparturesBoardEvent {
 /// a station's departure board: the next departures scrolling on a dot matrix over a table of line, destination, due time and platform.
 #[component]
 pub fn DeparturesBoard(props: DeparturesBoardProps, cx: Scope<DeparturesBoardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.station).variant(HeadingVariant::Display)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.station).variant(HeadingVariant::Display)
+                        )
+                        .child(
+                            badge().label(copy::DB_LIVE()).variant(BadgeVariant::Live)
+                        )
                 )
                 .child(
-                    badge().label(copy::DB_LIVE).variant(BadgeVariant::Live)
+                    dot_matrix_display().label(copy::DB_NEXT()).messages(Prop::bind(move || props.rows.get().iter().map(|r| SharedString::from(r.iter().take(3).map(|c| c.to_uppercase()).collect::<Vec<_>>().join(" "))).collect::<Vec<_>>())).value(Prop::bind(move || shown.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { DeparturesBoardVariant::Ink => DotMatrixDisplayVariant::Ink, DeparturesBoardVariant::Paper => DotMatrixDisplayVariant::Paper }))
+                        .on_change(move |i: &u32| shown.set(*i))
                 )
-        )
-        .child(
-            dot_matrix_display().label(copy::DB_NEXT).messages(Prop::bind(move || props.rows.get().iter().map(|r| SharedString::from(r.iter().take(3).map(|c| c.to_uppercase()).collect::<Vec<_>>().join(" "))).collect::<Vec<_>>())).value(Prop::bind(move || shown.get()))
-                .variant(Prop::bind(move || match props.variant.get() { DeparturesBoardVariant::Ink => DotMatrixDisplayVariant::Ink, DeparturesBoardVariant::Paper => DotMatrixDisplayVariant::Paper }))
-                .on_change(move |i: &u32| shown.set(*i))
-        )
-        .child(
-            data_table().label(copy::DB_TITLE).columns(split(copy::DB_COLUMNS)).rows(props.rows).empty(copy::DB_EMPTY).sort(copy::DB_SORT).variant(DataTableVariant::Ledger)
-                .on_select(move |i: &u32| cx.emit(DeparturesBoardEvent::Select(*i)))
-        )
+                .child(
+                    data_table().label(copy::DB_TITLE()).columns(split(copy::DB_COLUMNS())).rows(props.rows).empty(copy::DB_EMPTY()).sort(copy::DB_SORT()).variant(DataTableVariant::Ledger)
+                        .on_select(move |i: &u32| cx.emit(DeparturesBoardEvent::Select(*i)))
+                )
+        })
+    })
 }

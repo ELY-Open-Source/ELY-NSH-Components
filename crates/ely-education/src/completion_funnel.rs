@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CompletionFunnel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CompletionFunnelProps {
     /// The stages.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum CompletionFunnelEvent {
 /// how far learners get through a course: enrolled, started, halfway, finished and certified as a funnel, the completion rate, and where learners left, module by module.
 #[component]
 pub fn CompletionFunnel(props: CompletionFunnelProps, cx: Scope<CompletionFunnelEvent>) -> impl IntoElement {
-    let rate = move || props.counts.with(|c| match (c.first(), c.last()) { (Some(a), Some(b)) if *a > 0.0 => b / a * 100.0, _ => 0.0 });
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rate = move || props.counts.with(|c| match (c.first(), c.last()) { (Some(a), Some(b)) if *a > 0.0 => b / a * 100.0, _ => 0.0 });
+            stack().variant(StackVariant::Column)
                 .child(
-                    funnel_chart().label(copy::CF2_FUNNEL).stages(props.stages).values(props.counts).unit(copy::CF2_UNIT)
-                        .variant(Prop::bind(move || match props.variant.get() { CompletionFunnelVariant::Centered => FunnelChartVariant::Centered, CompletionFunnelVariant::Steps => FunnelChartVariant::Steps }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            funnel_chart().label(copy::CF2_FUNNEL()).stages(props.stages).values(props.counts).unit(copy::CF2_UNIT())
+                                .variant(Prop::bind(move || match props.variant.get() { CompletionFunnelVariant::Centered => FunnelChartVariant::Centered, CompletionFunnelVariant::Steps => FunnelChartVariant::Steps }))
+                        )
+                        .child(
+                            gauge_chart().label(copy::CF2_RATE()).value(Prop::bind(rate)).max(100.0).unit(copy::CF2_PERCENT()).variant(GaugeChartVariant::Arc).size(Size::Small)
+                        )
                 )
                 .child(
-                    gauge_chart().label(copy::CF2_RATE).value(Prop::bind(rate)).max(100.0).unit(copy::CF2_PERCENT).variant(GaugeChartVariant::Arc).size(Size::Small)
+                    bar_chart().label(copy::CF2_LEFT()).series(vec![SharedString::from(copy::CF2_SERIES())]).categories(props.modules).values(Prop::bind(move || vec![props.left.get()])).unit(copy::CF2_UNIT()).variant(BarChartVariant::Grouped)
+                        .on_hover(move |i: &Option<u32>| { if let Some(i) = i { cx.emit(CompletionFunnelEvent::Module(*i)) } })
                 )
-        )
-        .child(
-            bar_chart().label(copy::CF2_LEFT).series(vec![SharedString::from(copy::CF2_SERIES)]).categories(props.modules).values(Prop::bind(move || vec![props.left.get()])).unit(copy::CF2_UNIT).variant(BarChartVariant::Grouped)
-                .on_hover(move |i: &Option<u32>| { if let Some(i) = i { cx.emit(CompletionFunnelEvent::Module(*i)) } })
-        )
+        })
+    })
 }

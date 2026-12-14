@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FlowMeterPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FlowMeterPanelProps {
     /// The serial number.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum FlowMeterPanelEvent {
 /// a flow meter on its panel: the flow rate, the totalizer in a backlit window, a lamp while it is in calibration, and a power key.
 #[component]
 pub fn FlowMeterPanel(props: FlowMeterPanelProps, cx: Scope<FlowMeterPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    device_panel().label(copy::FM_LABEL).value(props.serial).labels(split(copy::FM_LEGENDS))
-        .variant(Prop::bind(move || match props.variant.get() { FlowMeterPanelVariant::Bone => DevicePanelVariant::Bone, FlowMeterPanelVariant::Ink => DevicePanelVariant::Ink }))
-        .on_power(move |b: &bool| cx.emit(FlowMeterPanelEvent::Power(*b)))
-        .child(
-            segment_display().label(copy::FM_RATE).value(props.rate).unit(copy::FM_UNIT).places(7).variant(SegmentDisplayVariant::Led)
-        )
-        .child(
-            lcd_readout().label(copy::FM_TOTAL).lines(props.totals).labels(split(copy::FM_BACKLIGHT)).variant(LcdReadoutVariant::Backlit)
-        )
-        .child(
-            led_indicator().label(copy::FM_CAL).lit(props.lit).on(copy::FM_CAL_ON).off(copy::FM_CAL_OFF).variant(LedIndicatorVariant::Signal)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            device_panel().label(copy::FM_LABEL()).value(props.serial).labels(split(copy::FM_LEGENDS()))
+                .variant(Prop::bind(move || match props.variant.get() { FlowMeterPanelVariant::Bone => DevicePanelVariant::Bone, FlowMeterPanelVariant::Ink => DevicePanelVariant::Ink }))
+                .on_power(move |b: &bool| cx.emit(FlowMeterPanelEvent::Power(*b)))
+                .child(
+                    segment_display().label(copy::FM_RATE()).value(props.rate).unit(copy::FM_UNIT()).places(7).variant(SegmentDisplayVariant::Led)
+                )
+                .child(
+                    lcd_readout().label(copy::FM_TOTAL()).lines(props.totals).labels(split(copy::FM_BACKLIGHT())).variant(LcdReadoutVariant::Backlit)
+                )
+                .child(
+                    led_indicator().label(copy::FM_CAL()).lit(props.lit).on(copy::FM_CAL_ON()).off(copy::FM_CAL_OFF()).variant(LedIndicatorVariant::Signal)
+                )
+        })
+    })
 }

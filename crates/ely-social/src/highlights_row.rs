@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HighlightsRow`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HighlightsRowProps {
     /// Each highlight's name.
     #[prop(default)]
@@ -42,16 +42,21 @@ pub enum HighlightsRowEvent {
 /// saved story highlights along a profile: each cover with its name, a vermilion reticle on the one chosen, and a new key at the end.
 #[component]
 pub fn HighlightsRow(props: HighlightsRowProps, cx: Scope<HighlightsRowEvent>) -> impl IntoElement {
-    let chosen = signal(u32::MAX);
-    let covers = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
-      thumbnail().src(props.covers.with(|c| c.get(i as usize).cloned().unwrap_or_default())).label(n.clone()).selected(chosen.get() == i).announce(SharedString::from(copy::HR_OPEN.replace("{name}", &n))).size(Size::Small)
-        .variant(match props.variant.get() { HighlightsRowVariant::Frame => ThumbnailVariant::Frame, HighlightsRowVariant::Film => ThumbnailVariant::Film })
-        .on_press(move || { chosen.set(i); cx.emit(HighlightsRowEvent::Open(i)) }) })).into_element());
-    stack().variant(StackVariant::Row)
-        .child(
-            covers
-        )
-        .child(
-            icon_button().glyph(IconGlyph::Plus).label(copy::HR_NEW).variant(IconButtonVariant::Outline).on_press(move || cx.emit(HighlightsRowEvent::Add))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let chosen = signal(u32::MAX);
+            let covers = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
+              thumbnail().src(props.covers.with(|c| c.get(i as usize).cloned().unwrap_or_default())).label(n.clone()).selected(chosen.get() == i).announce(SharedString::from(copy::HR_OPEN().replace("{name}", &n))).size(Size::Small)
+                .variant(match props.variant.get() { HighlightsRowVariant::Frame => ThumbnailVariant::Frame, HighlightsRowVariant::Film => ThumbnailVariant::Film })
+                .on_press(move || { chosen.set(i); cx.emit(HighlightsRowEvent::Open(i)) }) })).into_element());
+            stack().variant(StackVariant::Row)
+                .child(
+                    covers
+                )
+                .child(
+                    icon_button().glyph(IconGlyph::Plus).label(copy::HR_NEW()).variant(IconButtonVariant::Outline).on_press(move || cx.emit(HighlightsRowEvent::Add))
+                )
+        })
+    })
 }

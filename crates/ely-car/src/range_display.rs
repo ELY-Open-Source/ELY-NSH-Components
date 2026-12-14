@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RangeDisplay`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RangeDisplayProps {
     /// The range left.
     #[prop(default)]
@@ -32,12 +32,17 @@ pub enum RangeDisplayVariant {
 /// how far the car goes on what is left, in big digits over a bar of the charge.
 #[component]
 pub fn RangeDisplay(props: RangeDisplayProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            mono_readout().label(copy::RD_LABEL).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.range.get())))).unit(copy::RD_UNIT).places(4).variant(MonoReadoutVariant::Lcd).size(Size::Large)
-        )
-        .child(
-            progress_bar().label(copy::RD_CHARGE).value(props.charge).format(copy::RD_PERCENT)
-                .variant(Prop::bind(move || match props.variant.get() { RangeDisplayVariant::Fill => ProgressBarVariant::Fill, RangeDisplayVariant::Cells => ProgressBarVariant::Cells }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    mono_readout().label(copy::RD_LABEL()).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.range.get())))).unit(copy::RD_UNIT()).places(4).variant(MonoReadoutVariant::Lcd).size(Size::Large)
+                )
+                .child(
+                    progress_bar().label(copy::RD_CHARGE()).value(props.charge).format(copy::RD_PERCENT())
+                        .variant(Prop::bind(move || match props.variant.get() { RangeDisplayVariant::Fill => ProgressBarVariant::Fill, RangeDisplayVariant::Cells => ProgressBarVariant::Cells }))
+                )
+        })
+    })
 }

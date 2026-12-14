@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MagicLinkForm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MagicLinkFormProps {
     /// The email to start with.
     #[prop(default)]
@@ -45,17 +45,22 @@ pub enum MagicLinkFormEvent {
 /// a password-free sign-in: the email to send a one-time link to, a status line that turns to check-your-inbox once sent, and a way back to the password.
 #[component]
 pub fn MagicLinkForm(props: MagicLinkFormProps, cx: Scope<MagicLinkFormEvent>) -> impl IntoElement {
-    let typed = signal(None::<String>);
-    let sent = signal(false);
-    let email = move || typed.get().unwrap_or_else(|| props.email.get().to_string());
-    form().title(copy::ML_TITLE).submit(copy::ML_SEND).loading(props.loading)
-        .message(Prop::bind(move || SharedString::from(if sent.get() { copy::ML_SENT } else { copy::ML_NOTE })))
-        .variant(Prop::bind(move || match props.variant.get() { MagicLinkFormVariant::Sheet => FormVariant::Sheet, MagicLinkFormVariant::Bare => FormVariant::Bare }))
-        .on_submit(move || { sent.set(true); cx.emit(MagicLinkFormEvent::Send(email())) })
-        .child(
-            text_field().label(copy::ML_EMAIL).placeholder(copy::ML_PLACEHOLDER).value(props.email).variant(TextFieldVariant::Email).size(props.size).on_change(move |v: &String| typed.set(Some(v.clone())))
-        )
-        .child(
-            link().text(copy::ML_PASSWORD).on_press(move || cx.emit(MagicLinkFormEvent::Password))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let typed = signal(None::<String>);
+            let sent = signal(false);
+            let email = move || typed.get().unwrap_or_else(|| props.email.get().to_string());
+            form().title(copy::ML_TITLE()).submit(copy::ML_SEND()).loading(props.loading)
+                .message(Prop::bind(move || SharedString::from(if sent.get() { copy::ML_SENT() } else { copy::ML_NOTE() })))
+                .variant(Prop::bind(move || match props.variant.get() { MagicLinkFormVariant::Sheet => FormVariant::Sheet, MagicLinkFormVariant::Bare => FormVariant::Bare }))
+                .on_submit(move || { sent.set(true); cx.emit(MagicLinkFormEvent::Send(email())) })
+                .child(
+                    text_field().label(copy::ML_EMAIL()).placeholder(copy::ML_PLACEHOLDER()).value(props.email).variant(TextFieldVariant::Email).size(props.size).on_change(move |v: &String| typed.set(Some(v.clone())))
+                )
+                .child(
+                    link().text(copy::ML_PASSWORD()).on_press(move || cx.emit(MagicLinkFormEvent::Password))
+                )
+        })
+    })
 }

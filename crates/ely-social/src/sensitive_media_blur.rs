@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SensitiveMediaBlur`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SensitiveMediaBlurProps {
     /// The picture.
     #[prop(default)]
@@ -42,27 +42,32 @@ pub enum SensitiveMediaBlurEvent {
 /// a picture that may upset, laid under a hatched veil with why it is hidden and a view key; a switch shows such pictures always.
 #[component]
 pub fn SensitiveMediaBlur(props: SensitiveMediaBlurProps, cx: Scope<SensitiveMediaBlurEvent>) -> impl IntoElement {
-    let veiled = signal(true);
-    stack().variant(StackVariant::Column)
-        .child(
-            overlay().open(veiled).message(copy::BL_TITLE).detail(props.reason).dismiss(copy::BL_VIEW)
-                .variant(Prop::bind(move || match props.variant.get() { SensitiveMediaBlurVariant::Hatch => OverlayVariant::Hatch, SensitiveMediaBlurVariant::Dim => OverlayVariant::Dim }))
-                .on_dismiss(move || { veiled.set(false); cx.emit(SensitiveMediaBlurEvent::View) })
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let veiled = signal(true);
+            stack().variant(StackVariant::Column)
                 .child(
-                    aspect_ratio().ratio(1.5).label(copy::BL_LABEL).variant(AspectRatioVariant::Frame)
+                    overlay().open(veiled).message(copy::BL_TITLE()).detail(props.reason).dismiss(copy::BL_VIEW())
+                        .variant(Prop::bind(move || match props.variant.get() { SensitiveMediaBlurVariant::Hatch => OverlayVariant::Hatch, SensitiveMediaBlurVariant::Dim => OverlayVariant::Dim }))
+                        .on_dismiss(move || { veiled.set(false); cx.emit(SensitiveMediaBlurEvent::View) })
                         .child(
-                            image().src(props.src).alt(copy::BL_ALT).fallback(copy::BL_MISSING).ratio(1.5).variant(ImageVariant::Bleed)
+                            aspect_ratio().ratio(1.5).label(copy::BL_LABEL()).variant(AspectRatioVariant::Frame)
+                                .child(
+                                    image().src(props.src).alt(copy::BL_ALT()).fallback(copy::BL_MISSING()).ratio(1.5).variant(ImageVariant::Bleed)
+                                )
                         )
                 )
-        )
-        .child(
-            stack().variant(StackVariant::Row)
                 .child(
-                    icon().glyph(IconGlyph::EyeOff).variant(IconVariant::Muted).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon().glyph(IconGlyph::EyeOff).variant(IconVariant::Muted).size(Size::Small)
+                        )
+                        .child(
+                            switch().label(copy::BL_ALWAYS()).on(copy::BL_ON()).off(copy::BL_OFF()).variant(SwitchVariant::Dot).size(Size::Small)
+                                .on_change(move |v: &bool| { if *v { veiled.set(false) } cx.emit(SensitiveMediaBlurEvent::Always(*v)) })
+                        )
                 )
-                .child(
-                    switch().label(copy::BL_ALWAYS).on(copy::BL_ON).off(copy::BL_OFF).variant(SwitchVariant::Dot).size(Size::Small)
-                        .on_change(move |v: &bool| { if *v { veiled.set(false) } cx.emit(SensitiveMediaBlurEvent::Always(*v)) })
-                )
-        )
+        })
+    })
 }

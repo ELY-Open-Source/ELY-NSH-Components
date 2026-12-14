@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AudioArticle`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AudioArticleProps {
     /// The recording.
     #[prop(default)]
@@ -52,25 +52,30 @@ pub enum AudioArticleEvent {
 /// a story read aloud: the narrator and length over a waveform deck, and the reading speed.
 #[component]
 pub fn AudioArticle(props: AudioArticleProps, cx: Scope<AudioArticleEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let speed = signal(1u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let speed = signal(1u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon().glyph(IconGlyph::Volume).variant(IconVariant::Muted).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon().glyph(IconGlyph::Volume).variant(IconVariant::Muted).size(Size::Small)
+                        )
+                        .child(
+                            caption().text(Prop::bind(move || SharedString::from(copy::AA_READ_BY().replace("{name}", &props.narrator.get()).replace("{time}", &props.length.get())))).variant(CaptionVariant::Note)
+                        )
                 )
                 .child(
-                    caption().text(Prop::bind(move || SharedString::from(copy::AA_READ_BY.replace("{name}", &props.narrator.get()).replace("{time}", &props.length.get())))).variant(CaptionVariant::Note)
+                    audio_player().src(props.src).title(props.title).source(props.narrator).peaks(props.peaks).labels(split(copy::AA_KEYS()))
+                        .variant(Prop::bind(move || match props.variant.get() { AudioArticleVariant::Deck => AudioPlayerVariant::Deck, AudioArticleVariant::Strip => AudioPlayerVariant::Strip }))
+                        .on_play(move |v: &bool| cx.emit(AudioArticleEvent::Play(*v)))
                 )
-        )
-        .child(
-            audio_player().src(props.src).title(props.title).source(props.narrator).peaks(props.peaks).labels(split(copy::AA_KEYS))
-                .variant(Prop::bind(move || match props.variant.get() { AudioArticleVariant::Deck => AudioPlayerVariant::Deck, AudioArticleVariant::Strip => AudioPlayerVariant::Strip }))
-                .on_play(move |v: &bool| cx.emit(AudioArticleEvent::Play(*v)))
-        )
-        .child(
-            segmented_control().label(copy::AA_SPEED).items(split(copy::AA_SPEEDS)).value(Prop::bind(move || speed.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
-                .on_change(move |i: &u32| { speed.set(*i); cx.emit(AudioArticleEvent::Speed(*i)) })
-        )
+                .child(
+                    segmented_control().label(copy::AA_SPEED()).items(split(copy::AA_SPEEDS())).value(Prop::bind(move || speed.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+                        .on_change(move |i: &u32| { speed.set(*i); cx.emit(AudioArticleEvent::Speed(*i)) })
+                )
+        })
+    })
 }

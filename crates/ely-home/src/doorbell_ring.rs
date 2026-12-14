@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DoorbellRing`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DoorbellRingProps {
     /// The snapshot.
     #[prop(default)]
@@ -40,16 +40,21 @@ pub enum DoorbellRingEvent {
 /// someone rang: the doorbell's snapshot with the time, and keys to answer, send a quick reply or ignore.
 #[component]
 pub fn DoorbellRing(props: DoorbellRingProps, cx: Scope<DoorbellRingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::DB_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            image().src(props.src).alt(copy::DB_ALT).caption(props.time).fallback(copy::DB_FALLBACK).ratio(1.333)
-                .variant(Prop::bind(move || match props.variant.get() { DoorbellRingVariant::Frame => ImageVariant::Frame, DoorbellRingVariant::Plate => ImageVariant::Plate }))
-        )
-        .child(
-            button_group().label(copy::DB_ACTIONS).items(split(copy::DB_KEYS)).variant(ButtonGroupVariant::Primary).on_press(move |k: &u32| cx.emit(DoorbellRingEvent::Act(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::DB_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    image().src(props.src).alt(copy::DB_ALT()).caption(props.time).fallback(copy::DB_FALLBACK()).ratio(1.333)
+                        .variant(Prop::bind(move || match props.variant.get() { DoorbellRingVariant::Frame => ImageVariant::Frame, DoorbellRingVariant::Plate => ImageVariant::Plate }))
+                )
+                .child(
+                    button_group().label(copy::DB_ACTIONS()).items(split(copy::DB_KEYS())).variant(ButtonGroupVariant::Primary).on_press(move |k: &u32| cx.emit(DoorbellRingEvent::Act(*k)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SkinSelector`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SkinSelectorProps {
     /// Each skin's picture.
     #[prop(default)]
@@ -49,26 +49,31 @@ pub enum SkinSelectorEvent {
 /// skins for a hero: each one's picture to swipe through, its name and rarity, owned or its price, and a key to wear or buy it.
 #[component]
 pub fn SkinSelector(props: SkinSelectorProps, cx: Scope<SkinSelectorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(props.worn.get_untracked());
-    effect(move || at.set(props.worn.get()));
-    let price = move || props.prices.with(|p| p.get(at.get() as usize).cloned().unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            carousel().label(copy::SN_TITLE).images(props.pictures).captions(props.names).value(Prop::bind(move || at.get())).labels(split(copy::SN_KEYS))
-                .variant(Prop::bind(move || match props.variant.get() { SkinSelectorVariant::Full => CarouselVariant::Full, SkinSelectorVariant::Peek => CarouselVariant::Peek }))
-                .on_change(move |i: &u32| at.set(*i))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(props.worn.get_untracked());
+            effect(move || at.set(props.worn.get()));
+            let price = move || props.prices.with(|p| p.get(at.get() as usize).cloned().unwrap_or_default());
+            stack().variant(StackVariant::Column)
                 .child(
-                    label().text(Prop::bind(move || props.names.with(|n| n.get(at.get() as usize).cloned().unwrap_or_default())))
-                        .note(Prop::bind(move || if at.get() == props.worn.get() { SharedString::from(copy::SN_WORN) } else if price().is_empty() { SharedString::from(copy::SN_OWNED) } else { price() }))
+                    carousel().label(copy::SN_TITLE()).images(props.pictures).captions(props.names).value(Prop::bind(move || at.get())).labels(split(copy::SN_KEYS()))
+                        .variant(Prop::bind(move || match props.variant.get() { SkinSelectorVariant::Full => CarouselVariant::Full, SkinSelectorVariant::Peek => CarouselVariant::Peek }))
+                        .on_change(move |i: &u32| at.set(*i))
                 )
                 .child(
-                    button().variant(ButtonVariant::Primary)
-                        .label(Prop::bind(move || SharedString::from(if price().is_empty() { copy::SN_WEAR } else { copy::SN_BUY })))
-                        .on_press(move || { let i = at.get_untracked(); if price().is_empty() { cx.emit(SkinSelectorEvent::Wear(i)) } else { cx.emit(SkinSelectorEvent::Buy(i)) } })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            label().text(Prop::bind(move || props.names.with(|n| n.get(at.get() as usize).cloned().unwrap_or_default())))
+                                .note(Prop::bind(move || if at.get() == props.worn.get() { SharedString::from(copy::SN_WORN()) } else if price().is_empty() { SharedString::from(copy::SN_OWNED()) } else { price() }))
+                        )
+                        .child(
+                            button().variant(ButtonVariant::Primary)
+                                .label(Prop::bind(move || SharedString::from(if price().is_empty() { copy::SN_WEAR() } else { copy::SN_BUY() })))
+                                .on_press(move || { let i = at.get_untracked(); if price().is_empty() { cx.emit(SkinSelectorEvent::Wear(i)) } else { cx.emit(SkinSelectorEvent::Buy(i)) } })
+                        )
                 )
-        )
+        })
+    })
 }

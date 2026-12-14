@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DrillSchedule`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DrillScheduleProps {
     /// Each drill: date, from, to, title and place.
     #[prop(default)]
@@ -39,14 +39,19 @@ pub enum DrillScheduleEvent {
 /// the drill schedule: planned drills by day with their time and place, and a key to plan another.
 #[component]
 pub fn DrillSchedule(props: DrillScheduleProps, cx: Scope<DrillScheduleEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::DS_TITLE).meta(Prop::bind(move || SharedString::from(copy::DS_COUNT.replace("{n}", &props.drills.with(|d| d.len()).to_string())))).variant(PanelVariant::Inset)
-        .child(
-            agenda_view().label(copy::DS_AGENDA).events(props.drills).weekdays(split(copy::DS_WEEKDAYS)).months(split(copy::DS_MONTHS)).today(copy::DS_TODAY).empty(copy::DS_NONE)
-                .variant(Prop::bind(move || match props.variant.get() { DrillScheduleVariant::Ruled => AgendaViewVariant::Ruled, DrillScheduleVariant::Compact => AgendaViewVariant::Compact }))
-                .on_select(move |i: &u32| cx.emit(DrillScheduleEvent::Select(*i)))
-        )
-        .child(
-            button().label(copy::DS_PLAN).variant(ButtonVariant::Primary).on_press(move || cx.emit(DrillScheduleEvent::Plan))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::DS_TITLE()).meta(Prop::bind(move || SharedString::from(copy::DS_COUNT().replace("{n}", &props.drills.with(|d| d.len()).to_string())))).variant(PanelVariant::Inset)
+                .child(
+                    agenda_view().label(copy::DS_AGENDA()).events(props.drills).weekdays(split(copy::DS_WEEKDAYS())).months(split(copy::DS_MONTHS())).today(copy::DS_TODAY()).empty(copy::DS_NONE())
+                        .variant(Prop::bind(move || match props.variant.get() { DrillScheduleVariant::Ruled => AgendaViewVariant::Ruled, DrillScheduleVariant::Compact => AgendaViewVariant::Compact }))
+                        .on_select(move |i: &u32| cx.emit(DrillScheduleEvent::Select(*i)))
+                )
+                .child(
+                    button().label(copy::DS_PLAN()).variant(ButtonVariant::Primary).on_press(move || cx.emit(DrillScheduleEvent::Plan))
+                )
+        })
+    })
 }

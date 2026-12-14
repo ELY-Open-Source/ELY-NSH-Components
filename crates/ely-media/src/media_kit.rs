@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MediaKit`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MediaKitProps {
     /// The audience numbers.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum MediaKitEvent {
 /// a creator's press kit: the audience numbers in a strip, the rates by format, the logo files to download, and a code linking to it.
 #[component]
 pub fn MediaKit(props: MediaKitProps, cx: Scope<MediaKitEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::MK_AUDIENCE).items(split(copy::MK_FIGURES)).values(props.figures)
-                .variant(Prop::bind(move || match props.variant.get() { MediaKitVariant::Strip => KpiStripVariant::Strip, MediaKitVariant::Ink => KpiStripVariant::Ink }))
-        )
-        .child(
-            description_list().title(copy::MK_RATES).terms(props.formats).details(props.rates).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    qr_code().value(props.link).label(copy::MK_QR).caption(props.link).variant(QrCodeVariant::Ink).size(Size::Small)
+                    kpi_strip().label(copy::MK_AUDIENCE()).items(split(copy::MK_FIGURES())).values(props.figures)
+                        .variant(Prop::bind(move || match props.variant.get() { MediaKitVariant::Strip => KpiStripVariant::Strip, MediaKitVariant::Ink => KpiStripVariant::Ink }))
                 )
                 .child(
-                    button().label(copy::MK_DOWNLOAD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(MediaKitEvent::Download))
+                    description_list().title(copy::MK_RATES()).terms(props.formats).details(props.rates).variant(DescriptionListVariant::Cells)
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            qr_code().value(props.link).label(copy::MK_QR()).caption(props.link).variant(QrCodeVariant::Ink).size(Size::Small)
+                        )
+                        .child(
+                            button().label(copy::MK_DOWNLOAD()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(MediaKitEvent::Download))
+                        )
+                )
+        })
+    })
 }

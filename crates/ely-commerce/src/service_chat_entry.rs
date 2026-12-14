@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ServiceChatEntry`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ServiceChatEntryProps {
     /// How many agents are on now.
     #[prop(default)]
@@ -43,21 +43,26 @@ pub enum ServiceChatEntryEvent {
 /// the way into a chat with the shop: a key with a lamp for whether anyone is on, the wait, and a popover of topics to start from.
 #[component]
 pub fn ServiceChatEntry(props: ServiceChatEntryProps, cx: Scope<ServiceChatEntryEvent>) -> impl IntoElement {
-    let topics = dynamic(move || stack().variant(StackVariant::Column).children(props.topics.get().into_iter().enumerate().map(|(i, t)|
-        button().label(t).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ServiceChatEntryEvent::Start(i as u32))))).into_element());
-    stack().variant(StackVariant::Row)
-        .child(
-            status_dot().label(Prop::bind(move || SharedString::from(if props.agents.get() > 0 { copy::CE_ONLINE } else { copy::CE_OFFLINE })))
-                .variant(Prop::bind(move || if props.agents.get() > 0 { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
-        )
-        .child(
-            popover().trigger(copy::CE_OPEN).title(copy::CE_TITLE).close(copy::CE_CLOSE)
-                .variant(Prop::bind(move || match props.variant.get() { ServiceChatEntryVariant::Card => PopoverVariant::Card, ServiceChatEntryVariant::Ink => PopoverVariant::Ink }))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let topics = dynamic(move || stack().variant(StackVariant::Column).children(props.topics.get().into_iter().enumerate().map(|(i, t)|
+                button().label(t).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ServiceChatEntryEvent::Start(i as u32))))).into_element());
+            stack().variant(StackVariant::Row)
                 .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::CE_WAIT.replace("{wait}", &props.wait.get()))))
+                    status_dot().label(Prop::bind(move || SharedString::from(if props.agents.get() > 0 { copy::CE_ONLINE() } else { copy::CE_OFFLINE() })))
+                        .variant(Prop::bind(move || if props.agents.get() > 0 { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
                 )
                 .child(
-                    topics
+                    popover().trigger(copy::CE_OPEN()).title(copy::CE_TITLE()).close(copy::CE_CLOSE())
+                        .variant(Prop::bind(move || match props.variant.get() { ServiceChatEntryVariant::Card => PopoverVariant::Card, ServiceChatEntryVariant::Ink => PopoverVariant::Ink }))
+                        .child(
+                            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::CE_WAIT().replace("{wait}", &props.wait.get()))))
+                        )
+                        .child(
+                            topics
+                        )
                 )
-        )
+        })
+    })
 }

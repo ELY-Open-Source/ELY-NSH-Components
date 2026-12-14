@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`UpNextList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct UpNextListProps {
     /// The videos.
     #[prop(default)]
@@ -49,16 +49,21 @@ pub enum UpNextListEvent {
 /// the queue after this video: an autoplay switch over the list, the playing one ruled vermilion with bouncing bars.
 #[component]
 pub fn UpNextList(props: UpNextListProps, cx: Scope<UpNextListEvent>) -> impl IntoElement {
-    let at = signal(props.current.get_untracked());
-    effect(move || at.set(props.current.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            switch().label(copy::UN_AUTOPLAY).on(copy::UN_ON).off(copy::UN_OFF).checked(props.autoplay).variant(SwitchVariant::Dot).size(Size::Small)
-                .on_change(move |v: &bool| cx.emit(UpNextListEvent::Autoplay(*v)))
-        )
-        .child(
-            playlist().label(copy::UN_LABEL).tracks(props.titles).durations(props.lengths).value(Prop::bind(move || at.get())).playing(true).count(copy::UN_COUNT).current_label(copy::UN_PLAYING)
-                .variant(Prop::bind(move || match props.variant.get() { UpNextListVariant::Ruled => PlaylistVariant::Ruled, UpNextListVariant::Blocks => PlaylistVariant::Blocks }))
-                .on_select(move |i: &u32| { at.set(*i); cx.emit(UpNextListEvent::Select(*i)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(props.current.get_untracked());
+            effect(move || at.set(props.current.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    switch().label(copy::UN_AUTOPLAY()).on(copy::UN_ON()).off(copy::UN_OFF()).checked(props.autoplay).variant(SwitchVariant::Dot).size(Size::Small)
+                        .on_change(move |v: &bool| cx.emit(UpNextListEvent::Autoplay(*v)))
+                )
+                .child(
+                    playlist().label(copy::UN_LABEL()).tracks(props.titles).durations(props.lengths).value(Prop::bind(move || at.get())).playing(true).count(copy::UN_COUNT()).current_label(copy::UN_PLAYING())
+                        .variant(Prop::bind(move || match props.variant.get() { UpNextListVariant::Ruled => PlaylistVariant::Ruled, UpNextListVariant::Blocks => PlaylistVariant::Blocks }))
+                        .on_select(move |i: &u32| { at.set(*i); cx.emit(UpNextListEvent::Select(*i)) })
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ContinueWatching`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ContinueWatchingProps {
     /// Each video's frame.
     #[prop(default)]
@@ -49,21 +49,26 @@ pub enum ContinueWatchingEvent {
 /// videos started but not finished: a strip of frames, each with a bar of how much is watched and the time left, and a key to drop it.
 #[component]
 pub fn ContinueWatching(props: ContinueWatchingProps, cx: Scope<ContinueWatchingEvent>) -> impl IntoElement {
-    let gone = signal(Vec::<usize>::new());
-    let strip = dynamic(move || { let look = match props.variant.get() { ContinueWatchingVariant::Frame => ThumbnailVariant::Frame, ContinueWatchingVariant::Film => ThumbnailVariant::Film }; let out = gone.get();
-      stack().variant(StackVariant::Row).children(props.titles.get().into_iter().enumerate().filter(move |(i, _)| !out.contains(i)).map(move |(i, t)|
-        stack().variant(StackVariant::Column)
-          .child(thumbnail().src(props.srcs.with(|s| s.get(i).cloned().unwrap_or_default())).label(t.clone()).duration(props.left.with(|l| l.get(i).cloned().unwrap_or_default())).announce(copy::CW_ANNOUNCE).variant(look).on_press(move || cx.emit(ContinueWatchingEvent::Resume(i as u32))))
-          .child(progress_bar().label(t).format("").value(props.watched.with(|w| w.get(i).copied().unwrap_or(0.0)) * 100.0).variant(ProgressBarVariant::Fill).size(Size::Small))
-          .child(button().label(copy::CW_REMOVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { gone.update(|g| g.push(i)); cx.emit(ContinueWatchingEvent::Remove(i as u32)) })))).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::CW_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            scroll_area().label(copy::CW_TITLE).variant(ScrollAreaVariant::Rail)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let gone = signal(Vec::<usize>::new());
+            let strip = dynamic(move || { let look = match props.variant.get() { ContinueWatchingVariant::Frame => ThumbnailVariant::Frame, ContinueWatchingVariant::Film => ThumbnailVariant::Film }; let out = gone.get();
+              stack().variant(StackVariant::Row).children(props.titles.get().into_iter().enumerate().filter(move |(i, _)| !out.contains(i)).map(move |(i, t)|
+                stack().variant(StackVariant::Column)
+                  .child(thumbnail().src(props.srcs.with(|s| s.get(i).cloned().unwrap_or_default())).label(t.clone()).duration(props.left.with(|l| l.get(i).cloned().unwrap_or_default())).announce(copy::CW_ANNOUNCE()).variant(look).on_press(move || cx.emit(ContinueWatchingEvent::Resume(i as u32))))
+                  .child(progress_bar().label(t).format("").value(props.watched.with(|w| w.get(i).copied().unwrap_or(0.0)) * 100.0).variant(ProgressBarVariant::Fill).size(Size::Small))
+                  .child(button().label(copy::CW_REMOVE()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { gone.update(|g| g.push(i)); cx.emit(ContinueWatchingEvent::Remove(i as u32)) })))).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    strip
+                    heading().text(copy::CW_TITLE()).variant(HeadingVariant::Section)
                 )
-        )
+                .child(
+                    scroll_area().label(copy::CW_TITLE()).variant(ScrollAreaVariant::Rail)
+                        .child(
+                            strip
+                        )
+                )
+        })
+    })
 }

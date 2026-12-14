@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SentryMode`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SentryModeProps {
     /// Sentry mode is on.
     #[prop(default)]
@@ -46,19 +46,24 @@ pub enum SentryModeEvent {
 /// sentry mode: a power key, a lamp while it records, and the events it caught on a rail.
 #[component]
 pub fn SentryMode(props: SentryModeProps, cx: Scope<SentryModeEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    power_toggle().label(copy::SN_LABEL).on(copy::SN_ON).off(copy::SN_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(SentryModeEvent::Change(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            power_toggle().label(copy::SN_LABEL()).on(copy::SN_ON()).off(copy::SN_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(SentryModeEvent::Change(*v)))
+                        )
+                        .child(
+                            led_indicator().label(copy::SN_REC()).lit(props.checked).on(copy::SN_RECORDING()).off(copy::SN_IDLE()).variant(LedIndicatorVariant::Accent)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::SN_REC).lit(props.checked).on(copy::SN_RECORDING).off(copy::SN_IDLE).variant(LedIndicatorVariant::Accent)
+                    timeline().label(copy::SN_CAUGHT()).events(props.events).times(props.times).now(copy::SN_LATEST()).current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1) as u32)))
+                        .variant(Prop::bind(move || match props.variant.get() { SentryModeVariant::Rail => TimelineVariant::Rail, SentryModeVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(SentryModeEvent::Pick(*i)))
                 )
-        )
-        .child(
-            timeline().label(copy::SN_CAUGHT).events(props.events).times(props.times).now(copy::SN_LATEST).current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1) as u32)))
-                .variant(Prop::bind(move || match props.variant.get() { SentryModeVariant::Rail => TimelineVariant::Rail, SentryModeVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(SentryModeEvent::Pick(*i)))
-        )
+        })
+    })
 }

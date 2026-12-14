@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SituationReport`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SituationReportProps {
     /// The report.
     #[prop(default)]
@@ -51,15 +51,20 @@ pub enum SituationReportEvent {
 /// a situation report: its title and issue time, the headline figures, its sections as tabs, and a key to export it.
 #[component]
 pub fn SituationReport(props: SituationReportProps, cx: Scope<SituationReportEvent>) -> impl IntoElement {
-    panel().title(props.title).meta(props.issued).variant(PanelVariant::Ruled)
-        .child(
-            kpi_strip().label(copy::SR_FIGURES).items(props.items).values(props.values).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            tabs().label(copy::SR_SECTIONS).tabs(props.sections).panels(props.texts).current(0)
-                .variant(Prop::bind(move || match props.variant.get() { SituationReportVariant::Underline => TabsVariant::Underline, SituationReportVariant::Folder => TabsVariant::Folder }))
-        )
-        .child(
-            button().label(copy::SR_EXPORT).variant(ButtonVariant::Outline).on_press(move || cx.emit(SituationReportEvent::Export))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(props.title).meta(props.issued).variant(PanelVariant::Ruled)
+                .child(
+                    kpi_strip().label(copy::SR_FIGURES()).items(props.items).values(props.values).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    tabs().label(copy::SR_SECTIONS()).tabs(props.sections).panels(props.texts).current(0)
+                        .variant(Prop::bind(move || match props.variant.get() { SituationReportVariant::Underline => TabsVariant::Underline, SituationReportVariant::Folder => TabsVariant::Folder }))
+                )
+                .child(
+                    button().label(copy::SR_EXPORT()).variant(ButtonVariant::Outline).on_press(move || cx.emit(SituationReportEvent::Export))
+                )
+        })
+    })
 }

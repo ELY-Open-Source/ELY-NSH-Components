@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChapterList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChapterListProps {
     /// The chapters.
     #[prop(default)]
@@ -43,20 +43,25 @@ pub enum ChapterListEvent {
 /// a book's chapters down a column: the heard ones done, the one playing current, each with its length, a press jumping there.
 #[component]
 pub fn ChapterList(props: ChapterListProps, cx: Scope<ChapterListEvent>) -> impl IntoElement {
-    let at = signal(props.current.get_untracked());
-    effect(move || at.set(props.current.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::CL_TITLE).variant(HeadingVariant::Section)
-                .index(Prop::bind(move || SharedString::from(copy::CL_PLACE.replace("{n}", &(at.get() + 1).to_string()).replace("{total}", &props.chapters.with(|c| c.len()).to_string()))))
-        )
-        .child(
-            steps_nav().label(copy::CL_TITLE).steps(props.chapters).descriptions(props.lengths).current(Prop::bind(move || at.get())).step(copy::CL_STEP).done(copy::CL_DONE)
-                .variant(Prop::bind(move || match props.variant.get() { ChapterListVariant::Column => StepsNavVariant::Column, ChapterListVariant::Row => StepsNavVariant::Row }))
-                .on_change(move |i: &u32| { at.set(*i); cx.emit(ChapterListEvent::Jump(*i)) })
-        )
-        .child(
-            progress_bar().label(copy::CL_TITLE).variant(ProgressBarVariant::Cells).size(Size::Small)
-                .value(Prop::bind(move || props.chapters.with(|c| if c.is_empty() { 0.0 } else { (at.get() + 1) as f64 * 100.0 / c.len() as f64 })))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(props.current.get_untracked());
+            effect(move || at.set(props.current.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::CL_TITLE()).variant(HeadingVariant::Section)
+                        .index(Prop::bind(move || SharedString::from(copy::CL_PLACE().replace("{n}", &(at.get() + 1).to_string()).replace("{total}", &props.chapters.with(|c| c.len()).to_string()))))
+                )
+                .child(
+                    steps_nav().label(copy::CL_TITLE()).steps(props.chapters).descriptions(props.lengths).current(Prop::bind(move || at.get())).step(copy::CL_STEP()).done(copy::CL_DONE())
+                        .variant(Prop::bind(move || match props.variant.get() { ChapterListVariant::Column => StepsNavVariant::Column, ChapterListVariant::Row => StepsNavVariant::Row }))
+                        .on_change(move |i: &u32| { at.set(*i); cx.emit(ChapterListEvent::Jump(*i)) })
+                )
+                .child(
+                    progress_bar().label(copy::CL_TITLE()).variant(ProgressBarVariant::Cells).size(Size::Small)
+                        .value(Prop::bind(move || props.chapters.with(|c| if c.is_empty() { 0.0 } else { (at.get() + 1) as f64 * 100.0 / c.len() as f64 })))
+                )
+        })
+    })
 }

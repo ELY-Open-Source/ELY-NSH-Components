@@ -18,3 +18,36 @@ fn hsl_qualifier_answers_its_checks() {
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:said:matte true").unwrap(), "missing {}; on screen: {:?}", "text:said:matte true", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("HQ_CHANNELS".into(), "QV0S0 | QV0S1 | QV0S2".into()), ("HQ_INVERT".into(), "QV1S0".into()), ("HQ_MATTE".into(), "QV2S0".into()), ("HQ_THUMBS".into(), "QV3S0 | QV3S1".into()), ("HQ_VALUE".into(), "QV4S0 {value}".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_video::copy::register();
+    ely_base::copy::set("video", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(hsl_qualifier().ranges(vec![10.0, 40.0, 20.0, 90.0, 15.0, 85.0]).on_matte(move |v: &bool| said.set(format!("matte {v}").into())))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_video::copy::register(); ely_base::copy::set("video", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(hsl_qualifier().ranges(vec![10.0, 40.0, 20.0, 90.0, 15.0, 85.0]).on_matte(move |v: &bool| said.set(format!("matte {v}").into())))))
+}
+
+#[test]
+fn hsl_qualifier_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

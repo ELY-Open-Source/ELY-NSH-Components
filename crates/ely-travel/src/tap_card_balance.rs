@@ -8,7 +8,7 @@ use crate::copy;
 const LOW: f64 = 5.0;
 
 /// The props of [`TapCardBalance`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TapCardBalanceProps {
     /// The money left.
     #[prop(default)]
@@ -48,23 +48,28 @@ pub enum TapCardBalanceEvent {
 /// the travel card's balance: the money left, a lamp when it runs low, keys to top up set amounts, and a switch to top up by itself.
 #[component]
 pub fn TapCardBalance(props: TapCardBalanceProps, cx: Scope<TapCardBalanceEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::TB_TITLE).meta(props.card).variant(PanelVariant::Inset)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::TB_TITLE()).meta(props.card).variant(PanelVariant::Inset)
                 .child(
-                    number_display().label(copy::TB_BALANCE).value(props.balance).decimals(2u32).unit(copy::TB_CURRENCY).size(Size::Large)
-                        .variant(Prop::bind(move || match props.variant.get() { TapCardBalanceVariant::Plain => NumberDisplayVariant::Plain, TapCardBalanceVariant::Delta => NumberDisplayVariant::Delta }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            number_display().label(copy::TB_BALANCE()).value(props.balance).decimals(2u32).unit(copy::TB_CURRENCY()).size(Size::Large)
+                                .variant(Prop::bind(move || match props.variant.get() { TapCardBalanceVariant::Plain => NumberDisplayVariant::Plain, TapCardBalanceVariant::Delta => NumberDisplayVariant::Delta }))
+                        )
+                        .child(
+                            led_indicator().label(copy::TB_LOW()).lit(Prop::bind(move || props.balance.get() < LOW)).on(copy::TB_LOW_ON()).off(copy::TB_LOW_OFF()).variant(LedIndicatorVariant::Signal)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::TB_LOW).lit(Prop::bind(move || props.balance.get() < LOW)).on(copy::TB_LOW_ON).off(copy::TB_LOW_OFF).variant(LedIndicatorVariant::Signal)
+                    button_group().label(copy::TB_TOP_UP()).items(split(copy::TB_AMOUNTS())).variant(ButtonGroupVariant::Primary).on_press(move |i: &u32| cx.emit(TapCardBalanceEvent::TopUp(*i)))
                 )
-        )
-        .child(
-            button_group().label(copy::TB_TOP_UP).items(split(copy::TB_AMOUNTS)).variant(ButtonGroupVariant::Primary).on_press(move |i: &u32| cx.emit(TapCardBalanceEvent::TopUp(*i)))
-        )
-        .child(
-            switch().label(copy::TB_AUTO).hint(copy::TB_AUTO_HINT).on(copy::TB_ON).off(copy::TB_OFF).checked(props.checked).variant(SwitchVariant::Fill)
-                .on_change(move |v: &bool| cx.emit(TapCardBalanceEvent::Auto(*v)))
-        )
+                .child(
+                    switch().label(copy::TB_AUTO()).hint(copy::TB_AUTO_HINT()).on(copy::TB_ON()).off(copy::TB_OFF()).checked(props.checked).variant(SwitchVariant::Fill)
+                        .on_change(move |v: &bool| cx.emit(TapCardBalanceEvent::Auto(*v)))
+                )
+        })
+    })
 }

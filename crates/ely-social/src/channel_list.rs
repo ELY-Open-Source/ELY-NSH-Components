@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChannelList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChannelListProps {
     /// The category names.
     #[prop(default)]
@@ -51,16 +51,21 @@ pub enum ChannelListEvent {
 /// a server's channels in folding categories down the side, the open one marked, the unread count at the foot and a key to make a channel.
 #[component]
 pub fn ChannelList(props: ChannelListProps, cx: Scope<ChannelListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            side_bar().label(copy::CN_LABEL).sections(props.categories).members(props.members).current(props.current).toggle(split(copy::CN_FOLD))
-                .items(Prop::bind(move || props.channels.with(|c| c.iter().map(|c| SharedString::from(format!("# {c}"))).collect::<Vec<_>>())))
-                .footer(Prop::bind(move || SharedString::from(copy::CN_UNREAD.replace("{n}", &props.unread.get().to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { ChannelListVariant::Panel => SideBarVariant::Panel, ChannelListVariant::Ink => SideBarVariant::Ink }))
-                .on_navigate(move |i: &u32| cx.emit(ChannelListEvent::Open(*i)))
-        )
-        .child(
-            button().label(copy::CN_NEW).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ChannelListEvent::Create))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    side_bar().label(copy::CN_LABEL()).sections(props.categories).members(props.members).current(props.current).toggle(split(copy::CN_FOLD()))
+                        .items(Prop::bind(move || props.channels.with(|c| c.iter().map(|c| SharedString::from(format!("# {c}"))).collect::<Vec<_>>())))
+                        .footer(Prop::bind(move || SharedString::from(copy::CN_UNREAD().replace("{n}", &props.unread.get().to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { ChannelListVariant::Panel => SideBarVariant::Panel, ChannelListVariant::Ink => SideBarVariant::Ink }))
+                        .on_navigate(move |i: &u32| cx.emit(ChannelListEvent::Open(*i)))
+                )
+                .child(
+                    button().label(copy::CN_NEW()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ChannelListEvent::Create))
+                )
+        })
+    })
 }

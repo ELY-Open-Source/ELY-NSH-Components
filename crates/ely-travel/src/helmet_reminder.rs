@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HelmetReminder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HelmetReminderProps {
     /// A helmet is on.
     #[prop(default)]
@@ -39,13 +39,18 @@ pub enum HelmetReminderEvent {
 /// a reminder to wear a helmet: a beacon on the start key with why, and a box to say one is on.
 #[component]
 pub fn HelmetReminder(props: HelmetReminderProps, cx: Scope<HelmetReminderEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            coachmark().target(copy::HR_TARGET).title(copy::HR_TITLE).body(copy::HR_BODY).dismiss(copy::HR_OK)
-                .variant(Prop::bind(move || match props.variant.get() { HelmetReminderVariant::Card => CoachmarkVariant::Card, HelmetReminderVariant::Ink => CoachmarkVariant::Ink }))
-                .on_dismiss(move || cx.emit(HelmetReminderEvent::Dismiss))
-        )
-        .child(
-            checkbox().label(copy::HR_WEARING).hint(copy::HR_WEARING_HINT).checked(props.checked).on_change(move |v: &bool| cx.emit(HelmetReminderEvent::Wearing(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    coachmark().target(copy::HR_TARGET()).title(copy::HR_TITLE()).body(copy::HR_BODY()).dismiss(copy::HR_OK())
+                        .variant(Prop::bind(move || match props.variant.get() { HelmetReminderVariant::Card => CoachmarkVariant::Card, HelmetReminderVariant::Ink => CoachmarkVariant::Ink }))
+                        .on_dismiss(move || cx.emit(HelmetReminderEvent::Dismiss))
+                )
+                .child(
+                    checkbox().label(copy::HR_WEARING()).hint(copy::HR_WEARING_HINT()).checked(props.checked).on_change(move |v: &bool| cx.emit(HelmetReminderEvent::Wearing(*v)))
+                )
+        })
+    })
 }

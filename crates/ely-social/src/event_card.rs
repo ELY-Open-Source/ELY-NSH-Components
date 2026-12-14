@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EventCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EventCardProps {
     /// The event's name.
     #[prop(default)]
@@ -50,27 +50,32 @@ pub enum EventCardEvent {
 /// an event at a glance: its date stamped large, title, time and place, who is going, and keys to open it and reply.
 #[component]
 pub fn EventCard(props: EventCardProps, cx: Scope<EventCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.title).action(copy::EC_OPEN)
-        .meta(Prop::bind(move || SharedString::from(copy::EC_GOING.replace("{n}", &props.going.with(|g| g.len()).to_string()))))
-        .variant(Prop::bind(move || match props.variant.get() { EventCardVariant::Outline => CardVariant::Outline, EventCardVariant::Ink => CardVariant::Ink }))
-        .on_action(move || cx.emit(EventCardEvent::Open))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.title).action(copy::EC_OPEN())
+                .meta(Prop::bind(move || SharedString::from(copy::EC_GOING().replace("{n}", &props.going.with(|g| g.len()).to_string()))))
+                .variant(Prop::bind(move || match props.variant.get() { EventCardVariant::Outline => CardVariant::Outline, EventCardVariant::Ink => CardVariant::Ink }))
+                .on_action(move || cx.emit(EventCardEvent::Open))
                 .child(
-                    segment_display().label(copy::EC_DATE).value(props.date).variant(SegmentDisplayVariant::Lcd)
-                )
-                .child(
-                    stack().variant(StackVariant::Column)
+                    stack().variant(StackVariant::Row)
                         .child(
-                            description_list().terms(split(copy::EC_TERMS)).details(Prop::bind(move || vec![props.time.get(), props.place.get()])).variant(DescriptionListVariant::Rows)
+                            segment_display().label(copy::EC_DATE()).value(props.date).variant(SegmentDisplayVariant::Lcd)
                         )
                         .child(
-                            avatar_group().names(props.going).label(copy::EC_WHO).max(4u32).overflow(copy::EC_OVERFLOW).more(copy::EC_MORE).variant(AvatarGroupVariant::Stack).size(Size::Small)
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    description_list().terms(split(copy::EC_TERMS())).details(Prop::bind(move || vec![props.time.get(), props.place.get()])).variant(DescriptionListVariant::Rows)
+                                )
+                                .child(
+                                    avatar_group().names(props.going).label(copy::EC_WHO()).max(4u32).overflow(copy::EC_OVERFLOW()).more(copy::EC_MORE()).variant(AvatarGroupVariant::Stack).size(Size::Small)
+                                )
+                        )
+                        .child(
+                            button().label(copy::EC_RSVP()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(EventCardEvent::Rsvp))
                         )
                 )
-                .child(
-                    button().label(copy::EC_RSVP).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(EventCardEvent::Rsvp))
-                )
-        )
+        })
+    })
 }

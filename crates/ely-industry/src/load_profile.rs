@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LoadProfile`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LoadProfileProps {
     /// Each day.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum LoadProfileEvent {
 /// the site load profile: demand for each hour of each weekday as shaded cells, and the busiest hour named.
 #[component]
 pub fn LoadProfile(props: LoadProfileProps, cx: Scope<LoadProfileEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::LF_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            heatmap().label(copy::LF_TITLE).rows(props.days).columns(props.hours).values(props.values).legend(split(copy::LF_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { LoadProfileVariant::Cells => HeatmapVariant::Cells, LoadProfileVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(LoadProfileEvent::Day(*i)))
-        )
-        .child(
-            caption().index(copy::LF_PEAK).text(props.peak).variant(CaptionVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::LF_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    heatmap().label(copy::LF_TITLE()).rows(props.days).columns(props.hours).values(props.values).legend(split(copy::LF_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { LoadProfileVariant::Cells => HeatmapVariant::Cells, LoadProfileVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(LoadProfileEvent::Day(*i)))
+                )
+                .child(
+                    caption().index(copy::LF_PEAK()).text(props.peak).variant(CaptionVariant::Note)
+                )
+        })
+    })
 }

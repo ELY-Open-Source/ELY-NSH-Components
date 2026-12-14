@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VariantSelector`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VariantSelectorProps {
     /// The colour names.
     #[prop(default)]
@@ -46,30 +46,35 @@ pub enum VariantSelectorEvent {
 /// a product's colour as swatches and its size as chips, sold-out sizes greyed and unpressable, the pick spelled out under them.
 #[component]
 pub fn VariantSelector(props: VariantSelectorProps, cx: Scope<VariantSelectorEvent>) -> impl IntoElement {
-    let color = signal(0u32);
-    let picked = signal(None::<u32>);
-    let chips = dynamic(move || stack().variant(StackVariant::Row).children(props.sizes.get().into_iter().enumerate().map(|(i, name)| {
-        let out = props.soldout.with(|s| s.contains(&name));
-        toggle_chip().label(name).pressed(picked.get() == Some(i as u32)).disabled(out).size(props.size)
-            .on_change(move |_: &bool| { picked.set(Some(i as u32)); cx.emit(VariantSelectorEvent::Change(color.get(), i as u32)) })
-    })).into_element());
-    let summary = move || SharedString::from(match picked.get() {
-        Some(i) => copy::VS_PICKED.replace("{color}", &props.colors.with(|c| c.get(color.get() as usize).cloned().unwrap_or_default())).replace("{size}", &props.sizes.with(|s| s.get(i as usize).cloned().unwrap_or_default())),
-        None => copy::VS_PICK.to_owned(),
-    });
-    stack().variant(StackVariant::Column)
-        .child(
-            color_swatch_picker().label(copy::VS_COLOR).names(props.colors).value(Prop::bind(move || color.get())).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { VariantSelectorVariant::Grid => ColorSwatchPickerVariant::Grid, VariantSelectorVariant::Strip => ColorSwatchPickerVariant::Strip }))
-                .on_change(move |i: &u32| { color.set(*i); if let Some(s) = picked.get() { cx.emit(VariantSelectorEvent::Change(*i, s)) } })
-        )
-        .child(
-            text().text(copy::VS_SIZE).variant(TextVariant::Muted)
-        )
-        .child(
-            chips
-        )
-        .child(
-            text().text(Prop::bind(summary)).variant(TextVariant::Body)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let color = signal(0u32);
+            let picked = signal(None::<u32>);
+            let chips = dynamic(move || stack().variant(StackVariant::Row).children(props.sizes.get().into_iter().enumerate().map(|(i, name)| {
+                let out = props.soldout.with(|s| s.contains(&name));
+                toggle_chip().label(name).pressed(picked.get() == Some(i as u32)).disabled(out).size(props.size)
+                    .on_change(move |_: &bool| { picked.set(Some(i as u32)); cx.emit(VariantSelectorEvent::Change(color.get(), i as u32)) })
+            })).into_element());
+            let summary = move || SharedString::from(match picked.get() {
+                Some(i) => copy::VS_PICKED().replace("{color}", &props.colors.with(|c| c.get(color.get() as usize).cloned().unwrap_or_default())).replace("{size}", &props.sizes.with(|s| s.get(i as usize).cloned().unwrap_or_default())),
+                None => copy::VS_PICK().to_string(),
+            });
+            stack().variant(StackVariant::Column)
+                .child(
+                    color_swatch_picker().label(copy::VS_COLOR()).names(props.colors).value(Prop::bind(move || color.get())).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { VariantSelectorVariant::Grid => ColorSwatchPickerVariant::Grid, VariantSelectorVariant::Strip => ColorSwatchPickerVariant::Strip }))
+                        .on_change(move |i: &u32| { color.set(*i); if let Some(s) = picked.get() { cx.emit(VariantSelectorEvent::Change(*i, s)) } })
+                )
+                .child(
+                    text().text(copy::VS_SIZE()).variant(TextVariant::Muted)
+                )
+                .child(
+                    chips
+                )
+                .child(
+                    text().text(Prop::bind(summary)).variant(TextVariant::Body)
+                )
+        })
+    })
 }

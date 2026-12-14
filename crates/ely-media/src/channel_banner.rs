@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChannelBanner`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChannelBannerProps {
     /// The banner picture.
     #[prop(default)]
@@ -48,33 +48,38 @@ pub enum ChannelBannerEvent {
 /// a channel's top: the wide banner, the avatar, the name with handle and subscribers, the subscribe key, and the channel's tabs.
 #[component]
 pub fn ChannelBanner(props: ChannelBannerProps, cx: Scope<ChannelBannerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let tab = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.banner).alt(props.name).fallback(copy::CB_MISSING).ratio(4.0)
-                .variant(Prop::bind(move || match props.variant.get() { ChannelBannerVariant::Bleed => ImageVariant::Bleed, ChannelBannerVariant::Frame => ImageVariant::Frame }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let tab = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.name).variant(AvatarVariant::Ink).size(Size::Large)
+                    image().src(props.banner).alt(props.name).fallback(copy::CB_MISSING()).ratio(4.0)
+                        .variant(Prop::bind(move || match props.variant.get() { ChannelBannerVariant::Bleed => ImageVariant::Bleed, ChannelBannerVariant::Frame => ImageVariant::Frame }))
                 )
                 .child(
-                    stack().variant(StackVariant::Column)
+                    stack().variant(StackVariant::Row)
                         .child(
-                            heading().text(props.name).variant(HeadingVariant::Title)
+                            avatar().name(props.name).variant(AvatarVariant::Ink).size(Size::Large)
                         )
                         .child(
-                            caption().text(Prop::bind(move || SharedString::from(copy::CB_LINE.replace("{handle}", &props.handle.get()).replace("{n}", &props.subscribers.get())))).variant(CaptionVariant::Note)
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    heading().text(props.name).variant(HeadingVariant::Title)
+                                )
+                                .child(
+                                    caption().text(Prop::bind(move || SharedString::from(copy::CB_LINE().replace("{handle}", &props.handle.get()).replace("{n}", &props.subscribers.get())))).variant(CaptionVariant::Note)
+                                )
+                        )
+                        .child(
+                            button().label(copy::CB_SUBSCRIBE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ChannelBannerEvent::Subscribe))
                         )
                 )
                 .child(
-                    button().label(copy::CB_SUBSCRIBE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ChannelBannerEvent::Subscribe))
+                    segmented_nav().label(copy::CB_TABS()).items(split(copy::CB_TAB_NAMES())).current(Prop::bind(move || tab.get())).variant(SegmentedNavVariant::Open)
+                        .on_change(move |i: &u32| { tab.set(*i); cx.emit(ChannelBannerEvent::Tab(*i)) })
                 )
-        )
-        .child(
-            segmented_nav().label(copy::CB_TABS).items(split(copy::CB_TAB_NAMES)).current(Prop::bind(move || tab.get())).variant(SegmentedNavVariant::Open)
-                .on_change(move |i: &u32| { tab.set(*i); cx.emit(ChannelBannerEvent::Tab(*i)) })
-        )
+        })
+    })
 }

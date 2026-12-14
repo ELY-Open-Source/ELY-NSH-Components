@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RadioStationCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RadioStationCardProps {
     /// The frequency.
     #[prop(default)]
@@ -46,23 +46,28 @@ pub enum RadioStationCardEvent {
 /// a radio station: its frequency in an LCD window, the name and what is on scrolling in dot matrix, the signal bars and a power key.
 #[component]
 pub fn RadioStationCard(props: RadioStationCardProps, cx: Scope<RadioStationCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    mono_readout().label(copy::RS_FREQUENCY).value(props.frequency).unit(props.band).places(6u32).variant(MonoReadoutVariant::Lcd)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::RS_FREQUENCY()).value(props.frequency).unit(props.band).places(6u32).variant(MonoReadoutVariant::Lcd)
+                        )
+                        .child(
+                            signal_bars().label(copy::RS_SIGNAL()).value(props.signal).total(4u32).labels(split(copy::RS_SIGNAL_WORDS())).variant(SignalBarsVariant::Signal).size(Size::Small)
+                        )
                 )
                 .child(
-                    signal_bars().label(copy::RS_SIGNAL).value(props.signal).total(4u32).labels(split(copy::RS_SIGNAL_WORDS)).variant(SignalBarsVariant::Signal).size(Size::Small)
+                    dot_matrix_display().label(copy::RS_NOW()).messages(props.lines).value(0u32)
+                        .variant(Prop::bind(move || match props.variant.get() { RadioStationCardVariant::Ink => DotMatrixDisplayVariant::Ink, RadioStationCardVariant::Paper => DotMatrixDisplayVariant::Paper }))
                 )
-        )
-        .child(
-            dot_matrix_display().label(copy::RS_NOW).messages(props.lines).value(0u32)
-                .variant(Prop::bind(move || match props.variant.get() { RadioStationCardVariant::Ink => DotMatrixDisplayVariant::Ink, RadioStationCardVariant::Paper => DotMatrixDisplayVariant::Paper }))
-        )
-        .child(
-            power_toggle().label(copy::RS_POWER).on(copy::RS_ON).off(copy::RS_OFF).size(Size::Small)
-                .on_change(move |v: &bool| cx.emit(RadioStationCardEvent::Play(*v)))
-        )
+                .child(
+                    power_toggle().label(copy::RS_POWER()).on(copy::RS_ON()).off(copy::RS_OFF()).size(Size::Small)
+                        .on_change(move |v: &bool| cx.emit(RadioStationCardEvent::Play(*v)))
+                )
+        })
+    })
 }

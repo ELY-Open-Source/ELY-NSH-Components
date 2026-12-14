@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FamilyMemberSwitcher`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FamilyMemberSwitcherProps {
     /// The family members.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum FamilyMemberSwitcherEvent {
 /// whose records are open: the family members on the account with how each is related, the one in view marked, and their faces in a row.
 #[component]
 pub fn FamilyMemberSwitcher(props: FamilyMemberSwitcherProps, cx: Scope<FamilyMemberSwitcherEvent>) -> impl IntoElement {
-    let at = signal(0u32);
-    effect(move || at.set(props.current.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            avatar_group().names(props.names).label(copy::FM_FACES).max(5).overflow(copy::FM_MORE).more(copy::FM_MORE_LABEL).variant(AvatarGroupVariant::Row).size(Size::Small)
-        )
-        .child(
-            app_switcher().label(copy::FM_LABEL).apps(props.names).descriptions(props.relations).current(Prop::bind(move || at.get())).open(copy::FM_OPEN)
-                .variant(Prop::bind(move || match props.variant.get() { FamilyMemberSwitcherVariant::Grid => AppSwitcherVariant::Grid, FamilyMemberSwitcherVariant::Strip => AppSwitcherVariant::Strip }))
-                .on_switch(move |i: &u32| { at.set(*i); cx.emit(FamilyMemberSwitcherEvent::Switch(*i)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0u32);
+            effect(move || at.set(props.current.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    avatar_group().names(props.names).label(copy::FM_FACES()).max(5).overflow(copy::FM_MORE()).more(copy::FM_MORE_LABEL()).variant(AvatarGroupVariant::Row).size(Size::Small)
+                )
+                .child(
+                    app_switcher().label(copy::FM_LABEL()).apps(props.names).descriptions(props.relations).current(Prop::bind(move || at.get())).open(copy::FM_OPEN())
+                        .variant(Prop::bind(move || match props.variant.get() { FamilyMemberSwitcherVariant::Grid => AppSwitcherVariant::Grid, FamilyMemberSwitcherVariant::Strip => AppSwitcherVariant::Strip }))
+                        .on_switch(move |i: &u32| { at.set(*i); cx.emit(FamilyMemberSwitcherEvent::Switch(*i)) })
+                )
+        })
+    })
 }

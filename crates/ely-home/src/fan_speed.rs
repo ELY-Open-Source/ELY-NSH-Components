@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FanSpeed`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FanSpeedProps {
     /// The speed: 0 off, then low to high.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum FanSpeedEvent {
 /// a fan: the speed on a stepped knob, and a chip to swing it side to side.
 #[component]
 pub fn FanSpeed(props: FanSpeedProps, cx: Scope<FanSpeedEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            stepped_knob().label(copy::FS_LABEL).positions(split(copy::FS_SPEEDS)).value(props.speed)
-                .variant(Prop::bind(move || match props.variant.get() { FanSpeedVariant::Outline => SteppedKnobVariant::Outline, FanSpeedVariant::Inverse => SteppedKnobVariant::Inverse }))
-                .on_change(move |i: &u32| cx.emit(FanSpeedEvent::Speed(*i)))
-        )
-        .child(
-            toggle_chip().label(copy::FS_SWING).pressed(props.pressed).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(FanSpeedEvent::Swing(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    stepped_knob().label(copy::FS_LABEL()).positions(split(copy::FS_SPEEDS())).value(props.speed)
+                        .variant(Prop::bind(move || match props.variant.get() { FanSpeedVariant::Outline => SteppedKnobVariant::Outline, FanSpeedVariant::Inverse => SteppedKnobVariant::Inverse }))
+                        .on_change(move |i: &u32| cx.emit(FanSpeedEvent::Speed(*i)))
+                )
+                .child(
+                    toggle_chip().label(copy::FS_SWING()).pressed(props.pressed).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(FanSpeedEvent::Swing(*v)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ClipMetadata`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ClipMetadataProps {
     /// The field names.
     #[prop(default)]
@@ -43,8 +43,13 @@ pub enum ClipMetadataEvent {
 /// a clip's metadata to edit, in groups: shot, camera and rights fields with a filter.
 #[component]
 pub fn ClipMetadata(props: ClipMetadataProps, cx: Scope<ClipMetadataEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    property_grid().title(copy::CM_TITLE).groups(split(copy::CM_GROUPS)).members(props.groups).properties(props.fields).values(props.values).placeholder(copy::CM_FILTER).reset(copy::CM_RESET)
-        .variant(Prop::bind(move || match props.variant.get() { ClipMetadataVariant::Panel => PropertyGridVariant::Panel, ClipMetadataVariant::Bare => PropertyGridVariant::Bare }))
-        .on_change(move |v: &Vec<String>| cx.emit(ClipMetadataEvent::Change(v.clone())))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            property_grid().title(copy::CM_TITLE()).groups(split(copy::CM_GROUPS())).members(props.groups).properties(props.fields).values(props.values).placeholder(copy::CM_FILTER()).reset(copy::CM_RESET())
+                .variant(Prop::bind(move || match props.variant.get() { ClipMetadataVariant::Panel => PropertyGridVariant::Panel, ClipMetadataVariant::Bare => PropertyGridVariant::Bare }))
+                .on_change(move |v: &Vec<String>| cx.emit(ClipMetadataEvent::Change(v.clone())))
+        })
+    })
 }

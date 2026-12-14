@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`UploadWizard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct UploadWizardProps {
     /// The step shown.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum UploadWizardEvent {
 /// uploading a video in steps: drop the file, add the details, pick who sees it, then publish, the step track over each step.
 #[component]
 pub fn UploadWizard(props: UploadWizardProps, cx: Scope<UploadWizardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(props.step.get_untracked());
-    effect(move || at.set(props.step.get()));
-    let title = signal(SharedString::default());
-    let seen = signal(0u32);
-    let pane = dynamic(move || match at.get() {
-      0 => dropzone().label(copy::UW_DROP).labels(split(copy::UW_DROP_WORDS)).accept(split(copy::UW_TYPES)).variant(DropzoneVariant::Plate)
-        .on_drop(move |f: &Vec<SharedString>| cx.emit(UploadWizardEvent::Drop(f.clone()))).into_element(),
-      1 => text_field().label(copy::UW_TITLE).placeholder(props.file.get()).value(title.get()).on_change(move |v: &String| title.set(v.clone().into())).into_element(),
-      2 => segmented_control().label(copy::UW_AUDIENCE).items(split(copy::UW_AUDIENCES)).value(seen.get()).variant(SegmentedControlVariant::Outline).on_change(move |i: &u32| seen.set(*i)).into_element(),
-      _ => description_list().title(copy::UW_REVIEW).terms(split(copy::UW_TERMS)).details(vec![props.file.get(), title.get(), split(copy::UW_AUDIENCES).get(seen.get() as usize).cloned().unwrap_or_default()]).variant(DescriptionListVariant::Rows).into_element(),
-    });
-    form_wizard().steps(split(copy::UW_STEPS)).value(Prop::bind(move || at.get())).next(copy::UW_NEXT).back(copy::UW_BACK).finish(copy::UW_PUBLISH).step_label(copy::UW_STEP)
-        .variant(Prop::bind(move || match props.variant.get() { UploadWizardVariant::Stops => FormWizardVariant::Stops, UploadWizardVariant::Numbered => FormWizardVariant::Numbered }))
-        .on_change(move |i: &u32| { at.set(*i); cx.emit(UploadWizardEvent::Step(*i)) })
-        .on_finish(move || cx.emit(UploadWizardEvent::Publish))
-        .child(
-            pane
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(props.step.get_untracked());
+            effect(move || at.set(props.step.get()));
+            let title = signal(SharedString::default());
+            let seen = signal(0u32);
+            let pane = dynamic(move || match at.get() {
+              0 => dropzone().label(copy::UW_DROP()).labels(split(copy::UW_DROP_WORDS())).accept(split(copy::UW_TYPES())).variant(DropzoneVariant::Plate)
+                .on_drop(move |f: &Vec<SharedString>| cx.emit(UploadWizardEvent::Drop(f.clone()))).into_element(),
+              1 => text_field().label(copy::UW_TITLE()).placeholder(props.file.get()).value(title.get()).on_change(move |v: &String| title.set(v.clone().into())).into_element(),
+              2 => segmented_control().label(copy::UW_AUDIENCE()).items(split(copy::UW_AUDIENCES())).value(seen.get()).variant(SegmentedControlVariant::Outline).on_change(move |i: &u32| seen.set(*i)).into_element(),
+              _ => description_list().title(copy::UW_REVIEW()).terms(split(copy::UW_TERMS())).details(vec![props.file.get(), title.get(), split(copy::UW_AUDIENCES()).get(seen.get() as usize).cloned().unwrap_or_default()]).variant(DescriptionListVariant::Rows).into_element(),
+            });
+            form_wizard().steps(split(copy::UW_STEPS())).value(Prop::bind(move || at.get())).next(copy::UW_NEXT()).back(copy::UW_BACK()).finish(copy::UW_PUBLISH()).step_label(copy::UW_STEP())
+                .variant(Prop::bind(move || match props.variant.get() { UploadWizardVariant::Stops => FormWizardVariant::Stops, UploadWizardVariant::Numbered => FormWizardVariant::Numbered }))
+                .on_change(move |i: &u32| { at.set(*i); cx.emit(UploadWizardEvent::Step(*i)) })
+                .on_finish(move || cx.emit(UploadWizardEvent::Publish))
+                .child(
+                    pane
+                )
+        })
+    })
 }

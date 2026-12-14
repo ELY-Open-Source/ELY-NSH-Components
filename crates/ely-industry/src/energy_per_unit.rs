@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EnergyPerUnit`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EnergyPerUnitProps {
     /// This month's energy per unit.
     #[prop(default)]
@@ -41,16 +41,21 @@ pub enum EnergyPerUnitVariant {
 /// energy per unit made: this month's figure with its change and trend, and each line's figure against last month.
 #[component]
 pub fn EnergyPerUnit(props: EnergyPerUnitProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::EU_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            stat_card().label(copy::EU_TITLE).value(props.value).delta(props.delta).up(copy::EU_UP).down(copy::EU_DOWN).period(copy::EU_PERIOD).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { EnergyPerUnitVariant::Plate => StatCardVariant::Plate, EnergyPerUnitVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            bar_chart().label(copy::EU_LINES).series(split(copy::EU_SERIES)).categories(props.lines).values(props.values).unit(copy::EU_UNIT).variant(BarChartVariant::Grouped)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::EU_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    stat_card().label(copy::EU_TITLE()).value(props.value).delta(props.delta).up(copy::EU_UP()).down(copy::EU_DOWN()).period(copy::EU_PERIOD()).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { EnergyPerUnitVariant::Plate => StatCardVariant::Plate, EnergyPerUnitVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    bar_chart().label(copy::EU_LINES()).series(split(copy::EU_SERIES())).categories(props.lines).values(props.values).unit(copy::EU_UNIT()).variant(BarChartVariant::Grouped)
+                )
+        })
+    })
 }

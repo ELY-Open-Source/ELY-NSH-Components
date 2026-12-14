@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SeasonPicker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SeasonPickerProps {
     /// The seasons.
     #[prop(default)]
@@ -46,18 +46,23 @@ pub enum SeasonPickerEvent {
 /// choosing a season: a list of the seasons with the year each aired, and the episode count of the one chosen.
 #[component]
 pub fn SeasonPicker(props: SeasonPickerProps, cx: Scope<SeasonPickerEvent>) -> impl IntoElement {
-    let at = signal(props.value.get_untracked());
-    effect(move || at.set(props.value.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            select().label(copy::SP_LABEL).placeholder(copy::SP_HINT).clear("").size(Size::Small)
-                .items(Prop::bind(move || props.seasons.with(|s| s.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), SharedString::from(format!("{n} · {}", props.years.with(|y| y.get(i).cloned().unwrap_or_default()))))).collect::<Vec<_>>())))
-                .value(Prop::bind(move || Some(SharedString::from(at.get().to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { SeasonPickerVariant::Outline => SelectVariant::Outline, SeasonPickerVariant::Quiet => SelectVariant::Quiet }))
-                .on_change(move |v: &String| { let i = v.parse().unwrap_or(0); at.set(i); cx.emit(SeasonPickerEvent::Change(i)) })
-        )
-        .child(
-            badge().variant(BadgeVariant::Outline).size(Size::Small)
-                .label(Prop::bind(move || SharedString::from(copy::SP_COUNT.replace("{n}", &props.counts.with(|c| c.get(at.get() as usize).copied().unwrap_or(0)).to_string()))))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(props.value.get_untracked());
+            effect(move || at.set(props.value.get()));
+            stack().variant(StackVariant::Row)
+                .child(
+                    select().label(copy::SP_LABEL()).placeholder(copy::SP_HINT()).clear("").size(Size::Small)
+                        .items(Prop::bind(move || props.seasons.with(|s| s.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), SharedString::from(format!("{n} · {}", props.years.with(|y| y.get(i).cloned().unwrap_or_default()))))).collect::<Vec<_>>())))
+                        .value(Prop::bind(move || Some(SharedString::from(at.get().to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { SeasonPickerVariant::Outline => SelectVariant::Outline, SeasonPickerVariant::Quiet => SelectVariant::Quiet }))
+                        .on_change(move |v: &String| { let i = v.parse().unwrap_or(0); at.set(i); cx.emit(SeasonPickerEvent::Change(i)) })
+                )
+                .child(
+                    badge().variant(BadgeVariant::Outline).size(Size::Small)
+                        .label(Prop::bind(move || SharedString::from(copy::SP_COUNT().replace("{n}", &props.counts.with(|c| c.get(at.get() as usize).copied().unwrap_or(0)).to_string()))))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GoalProgressCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GoalProgressCardProps {
     /// The goal's name.
     #[prop(default)]
@@ -45,19 +45,24 @@ pub enum GoalProgressCardEvent {
 /// a savings goal: saved against target on a ring, the date it is on track for and the monthly amount that would close the gap.
 #[component]
 pub fn GoalProgressCard(props: GoalProgressCardProps, cx: Scope<GoalProgressCardEvent>) -> impl IntoElement {
-    let share = move || if props.target.get() > 0.0 { (props.saved.get() / props.target.get()).min(1.0) } else { 0.0 };
-    card().title(props.goal).meta(copy::GP_TITLE).variant(CardVariant::Outline)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let share = move || if props.target.get() > 0.0 { (props.saved.get() / props.target.get()).min(1.0) } else { 0.0 };
+            card().title(props.goal).meta(copy::GP_TITLE()).variant(CardVariant::Outline)
                 .child(
-                    progress_ring().label(copy::GP_PROGRESS).value(Prop::bind(share)).format(copy::GP_FORMAT)
-                        .variant(Prop::bind(move || match props.variant.get() { GoalProgressCardVariant::Ticks => ProgressRingVariant::Ticks, GoalProgressCardVariant::Segments => ProgressRingVariant::Segments }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::GP_PROGRESS()).value(Prop::bind(share)).format(copy::GP_FORMAT())
+                                .variant(Prop::bind(move || match props.variant.get() { GoalProgressCardVariant::Ticks => ProgressRingVariant::Ticks, GoalProgressCardVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            description_list().title(copy::GP_PLAN()).terms(ely_base::copy::parts(copy::GP_TERMS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).details(props.terms).variant(DescriptionListVariant::Rows)
+                        )
                 )
                 .child(
-                    description_list().title(copy::GP_PLAN).terms(copy::GP_TERMS.split(" | ").map(SharedString::from).collect::<Vec<_>>()).details(props.terms).variant(DescriptionListVariant::Rows)
+                    button().label(copy::GP_CONTRIBUTE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(GoalProgressCardEvent::Contribute))
                 )
-        )
-        .child(
-            button().label(copy::GP_CONTRIBUTE).variant(ButtonVariant::Primary).on_press(move || cx.emit(GoalProgressCardEvent::Contribute))
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MinimumPaymentCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MinimumPaymentCardProps {
     /// The minimum due.
     #[prop(default)]
@@ -46,25 +46,30 @@ pub enum MinimumPaymentCardEvent {
 /// paying a card bill: the minimum, the full statement or another amount as cards, a countdown to the due date, then pay.
 #[component]
 pub fn MinimumPaymentCard(props: MinimumPaymentCardProps, cx: Scope<MinimumPaymentCardEvent>) -> impl IntoElement {
-    let choice = signal(0u32);
-    let other = signal(0.0f64);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let amount = move || match choice.get() { 0 => props.minimum.get(), 1 => props.statement.get(), _ => other.get() };
-    stack().variant(StackVariant::Column)
-        .child(
-            countdown().label(copy::MP_DUE).target(props.due).units(split(copy::MP_UNITS)).done(copy::MP_OVERDUE)
-                .variant(Prop::bind(move || match props.variant.get() { MinimumPaymentCardVariant::Segments => CountdownVariant::Segments, MinimumPaymentCardVariant::Inline => CountdownVariant::Inline }))
-        )
-        .child(
-            radio_group().label(copy::MP_AMOUNT).items(split(copy::MP_CHOICES)).variant(RadioGroupVariant::Card).value(Prop::bind(move || choice.get()))
-                .meta(Prop::bind(move || vec![format!("{:.2}", props.minimum.get()).into(), format!("{:.2}", props.statement.get()).into(), SharedString::default()]))
-                .on_change(move |i: &u32| choice.set(*i))
-        )
-        .child(
-            number_field().label(copy::MP_OTHER).value(Prop::bind(move || other.get())).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency)
-                .disabled(Prop::bind(move || choice.get() != 2)).on_change(move |v: &f64| other.set(*v))
-        )
-        .child(
-            button().label(copy::MP_PAY).variant(ButtonVariant::Primary).on_press(move || cx.emit(MinimumPaymentCardEvent::Pay(amount())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let choice = signal(0u32);
+            let other = signal(0.0f64);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let amount = move || match choice.get() { 0 => props.minimum.get(), 1 => props.statement.get(), _ => other.get() };
+            stack().variant(StackVariant::Column)
+                .child(
+                    countdown().label(copy::MP_DUE()).target(props.due).units(split(copy::MP_UNITS())).done(copy::MP_OVERDUE())
+                        .variant(Prop::bind(move || match props.variant.get() { MinimumPaymentCardVariant::Segments => CountdownVariant::Segments, MinimumPaymentCardVariant::Inline => CountdownVariant::Inline }))
+                )
+                .child(
+                    radio_group().label(copy::MP_AMOUNT()).items(split(copy::MP_CHOICES())).variant(RadioGroupVariant::Card).value(Prop::bind(move || choice.get()))
+                        .meta(Prop::bind(move || vec![format!("{:.2}", props.minimum.get()).into(), format!("{:.2}", props.statement.get()).into(), SharedString::default()]))
+                        .on_change(move |i: &u32| choice.set(*i))
+                )
+                .child(
+                    number_field().label(copy::MP_OTHER()).value(Prop::bind(move || other.get())).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency)
+                        .disabled(Prop::bind(move || choice.get() != 2)).on_change(move |v: &f64| other.set(*v))
+                )
+                .child(
+                    button().label(copy::MP_PAY()).variant(ButtonVariant::Primary).on_press(move || cx.emit(MinimumPaymentCardEvent::Pay(amount())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ShippingMethodPicker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ShippingMethodPickerProps {
     /// The shipping methods.
     #[prop(default)]
@@ -49,14 +49,19 @@ pub enum ShippingMethodPickerEvent {
 /// how to ship, picked from rows with when each arrives and what it costs, and a countdown to the cut-off for next-day.
 #[component]
 pub fn ShippingMethodPicker(props: ShippingMethodPickerProps, cx: Scope<ShippingMethodPickerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::SM_LABEL).items(props.methods).hints(props.windows).meta(props.prices).value(props.value)
-                .variant(Prop::bind(move || match props.variant.get() { ShippingMethodPickerVariant::List => RadioGroupVariant::List, ShippingMethodPickerVariant::Card => RadioGroupVariant::Card }))
-                .on_change(move |i: &u32| cx.emit(ShippingMethodPickerEvent::Change(*i)))
-        )
-        .child(
-            countdown().label(copy::SM_CUTOFF).target(props.cutoff).units(split(copy::SM_UNITS)).done(copy::SM_MISSED).variant(CountdownVariant::Inline).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    radio_group().label(copy::SM_LABEL()).items(props.methods).hints(props.windows).meta(props.prices).value(props.value)
+                        .variant(Prop::bind(move || match props.variant.get() { ShippingMethodPickerVariant::List => RadioGroupVariant::List, ShippingMethodPickerVariant::Card => RadioGroupVariant::Card }))
+                        .on_change(move |i: &u32| cx.emit(ShippingMethodPickerEvent::Change(*i)))
+                )
+                .child(
+                    countdown().label(copy::SM_CUTOFF()).target(props.cutoff).units(split(copy::SM_UNITS())).done(copy::SM_MISSED()).variant(CountdownVariant::Inline).size(Size::Small)
+                )
+        })
+    })
 }

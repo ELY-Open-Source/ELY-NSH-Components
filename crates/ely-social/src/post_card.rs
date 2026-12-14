@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PostCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PostCardProps {
     /// Who posted it.
     #[prop(default)]
@@ -56,30 +56,35 @@ pub enum PostCardEvent {
 /// one post on a card: the author's avatar, name, handle and time, the text folded to four lines, and like, comment and share keys with their counts.
 #[component]
 pub fn PostCard(props: PostCardProps, cx: Scope<PostCardEvent>) -> impl IntoElement {
-    let count = move |i: usize| props.counts.with(|c| c.get(i).copied().unwrap_or(0));
-    let keys = dynamic(move || stack().variant(StackVariant::Row).children(copy::PC_ACTIONS.split(" | ").enumerate().map(move |(i, k)|
-        button().label(SharedString::from(format!("{k} {}", count(i)))).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PostCardEvent::Act(i as u32))))).into_element());
-    card().title(props.author).meta(props.time)
-        .variant(Prop::bind(move || match props.variant.get() { PostCardVariant::Outline => CardVariant::Outline, PostCardVariant::Ink => CardVariant::Ink, PostCardVariant::Rail => CardVariant::Rail }))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let count = move |i: usize| props.counts.with(|c| c.get(i).copied().unwrap_or(0));
+            let keys = dynamic(move || stack().variant(StackVariant::Row).children(ely_base::copy::parts(copy::PC_ACTIONS()).into_iter().enumerate().map(move |(i, k)|
+                button().label(SharedString::from(format!("{k} {}", count(i)))).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PostCardEvent::Act(i as u32))))).into_element());
+            card().title(props.author).meta(props.time)
+                .variant(Prop::bind(move || match props.variant.get() { PostCardVariant::Outline => CardVariant::Outline, PostCardVariant::Ink => CardVariant::Ink, PostCardVariant::Rail => CardVariant::Rail }))
                 .child(
-                    stack().variant(StackVariant::Row)
+                    stack().variant(StackVariant::Column)
                         .child(
-                            avatar().name(props.author).src(props.src).variant(AvatarVariant::Square).size(Size::Small)
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    avatar().name(props.author).src(props.src).variant(AvatarVariant::Square).size(Size::Small)
+                                )
+                                .child(
+                                    caption().text(props.handle).variant(CaptionVariant::Note)
+                                )
+                                .child(
+                                    icon_button().glyph(IconGlyph::More).label(copy::PC_MORE()).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PostCardEvent::More))
+                                )
                         )
                         .child(
-                            caption().text(props.handle).variant(CaptionVariant::Note)
+                            truncate().text(props.text).lines(4u32).more(copy::PC_OPEN()).less(copy::PC_CLOSE())
                         )
                         .child(
-                            icon_button().glyph(IconGlyph::More).label(copy::PC_MORE).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PostCardEvent::More))
+                            keys
                         )
                 )
-                .child(
-                    truncate().text(props.text).lines(4u32).more(copy::PC_OPEN).less(copy::PC_CLOSE)
-                )
-                .child(
-                    keys
-                )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TeacherDashboard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TeacherDashboardProps {
     /// Classes, students, to mark and average.
     #[prop(default)]
@@ -49,21 +49,26 @@ pub enum TeacherDashboardEvent {
 /// a teacher's day at a glance: classes, students, work to mark and the average on a strip, today's lessons on an agenda, and the students who need attention with the reason.
 #[component]
 pub fn TeacherDashboard(props: TeacherDashboardProps, cx: Scope<TeacherDashboardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::TD_TODAY).items(split(copy::TD_ITEMS)).values(props.values).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    agenda_view().label(copy::TD_LESSONS).events(props.lessons).weekdays(split(copy::TD_WEEKDAYS)).months(split(copy::TD_MONTHS)).today(copy::TD_TODAY_TAG).empty(copy::TD_NO_LESSONS)
-                        .variant(Prop::bind(move || match props.variant.get() { TeacherDashboardVariant::Ruled => AgendaViewVariant::Ruled, TeacherDashboardVariant::Compact => AgendaViewVariant::Compact }))
-                        .on_select(move |i: &u32| cx.emit(TeacherDashboardEvent::Lesson(*i)))
+                    kpi_strip().label(copy::TD_TODAY()).items(split(copy::TD_ITEMS())).values(props.values).variant(KpiStripVariant::Ink)
                 )
                 .child(
-                    list().label(copy::TD_ATTENTION).items(props.students).descriptions(props.reasons).empty(copy::TD_ALL_WELL).variant(ListVariant::Rows)
-                        .on_select(move |i: &u32| cx.emit(TeacherDashboardEvent::Student(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            agenda_view().label(copy::TD_LESSONS()).events(props.lessons).weekdays(split(copy::TD_WEEKDAYS())).months(split(copy::TD_MONTHS())).today(copy::TD_TODAY_TAG()).empty(copy::TD_NO_LESSONS())
+                                .variant(Prop::bind(move || match props.variant.get() { TeacherDashboardVariant::Ruled => AgendaViewVariant::Ruled, TeacherDashboardVariant::Compact => AgendaViewVariant::Compact }))
+                                .on_select(move |i: &u32| cx.emit(TeacherDashboardEvent::Lesson(*i)))
+                        )
+                        .child(
+                            list().label(copy::TD_ATTENTION()).items(props.students).descriptions(props.reasons).empty(copy::TD_ALL_WELL()).variant(ListVariant::Rows)
+                                .on_select(move |i: &u32| cx.emit(TeacherDashboardEvent::Student(*i)))
+                        )
                 )
-        )
+        })
+    })
 }

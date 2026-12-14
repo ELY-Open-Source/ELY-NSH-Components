@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ScreenShareTile`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ScreenShareTileProps {
     /// Who is presenting.
     #[prop(default)]
@@ -44,23 +44,28 @@ pub enum ScreenShareTileEvent {
 /// a screen being shared: the screen in a monitor bezel with a live tag, who presents it, and stop and full-screen keys.
 #[component]
 pub fn ScreenShareTile(props: ScreenShareTileProps, cx: Scope<ScreenShareTileEvent>) -> impl IntoElement {
-    let stop = dynamic(move || if props.role.get() == 1 { button().label(copy::ST_STOP).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(ScreenShareTileEvent::Stop)).into_element() } else { badge().label(copy::ST_VIEWING).variant(BadgeVariant::Outline).size(Size::Small).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            video_frame().src(props.src).timecode(copy::ST_TIME).live(copy::ST_LIVE).paused(copy::ST_PAUSED).play(copy::ST_PLAY).pause(copy::ST_PAUSE)
-                .title(Prop::bind(move || SharedString::from(copy::ST_BY.replace("{name}", &props.name.get()))))
-                .variant(Prop::bind(move || match props.variant.get() { ScreenShareTileVariant::Monitor => VideoFrameVariant::Monitor, ScreenShareTileVariant::Bare => VideoFrameVariant::Bare }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let stop = dynamic(move || if props.role.get() == 1 { button().label(copy::ST_STOP()).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(ScreenShareTileEvent::Stop)).into_element() } else { badge().label(copy::ST_VIEWING()).variant(BadgeVariant::Outline).size(Size::Small).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon().glyph(IconGlyph::Screen).variant(IconVariant::Accent).size(Size::Small)
+                    video_frame().src(props.src).timecode(copy::ST_TIME()).live(copy::ST_LIVE()).paused(copy::ST_PAUSED()).play(copy::ST_PLAY()).pause(copy::ST_PAUSE())
+                        .title(Prop::bind(move || SharedString::from(copy::ST_BY().replace("{name}", &props.name.get()))))
+                        .variant(Prop::bind(move || match props.variant.get() { ScreenShareTileVariant::Monitor => VideoFrameVariant::Monitor, ScreenShareTileVariant::Bare => VideoFrameVariant::Bare }))
                 )
                 .child(
-                    stop
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon().glyph(IconGlyph::Screen).variant(IconVariant::Accent).size(Size::Small)
+                        )
+                        .child(
+                            stop
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Expand).label(copy::ST_EXPAND()).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ScreenShareTileEvent::Expand))
+                        )
                 )
-                .child(
-                    icon_button().glyph(IconGlyph::Expand).label(copy::ST_EXPAND).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ScreenShareTileEvent::Expand))
-                )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AlertList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AlertListProps {
     /// What each alert watches.
     #[prop(default)]
@@ -49,10 +49,15 @@ pub enum AlertListEvent {
 /// price alerts as rows that swipe to pause, share or delete, a deleted one undoable for a moment.
 #[component]
 pub fn AlertList(props: AlertListProps, cx: Scope<AlertListEvent>) -> impl IntoElement {
-    swipe_actions().label(copy::AL_TITLE).titles(props.alerts).details(props.states).labels(copy::AL_LABELS.split(" | ").map(SharedString::from).collect::<Vec<_>>())
-        .variant(Prop::bind(move || match props.variant.get() { AlertListVariant::Solid => SwipeActionsVariant::Solid, AlertListVariant::Plates => SwipeActionsVariant::Plates }))
-        .on_pin(move |i: &u32| cx.emit(AlertListEvent::Pause(*i)))
-        .on_export(move |i: &u32| cx.emit(AlertListEvent::Share(*i)))
-        .on_delete(move |i: &u32| cx.emit(AlertListEvent::Delete(*i)))
-        .on_undo(move |i: &u32| cx.emit(AlertListEvent::Undo(*i)))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            swipe_actions().label(copy::AL_TITLE()).titles(props.alerts).details(props.states).labels(ely_base::copy::parts(copy::AL_LABELS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                .variant(Prop::bind(move || match props.variant.get() { AlertListVariant::Solid => SwipeActionsVariant::Solid, AlertListVariant::Plates => SwipeActionsVariant::Plates }))
+                .on_pin(move |i: &u32| cx.emit(AlertListEvent::Pause(*i)))
+                .on_export(move |i: &u32| cx.emit(AlertListEvent::Share(*i)))
+                .on_delete(move |i: &u32| cx.emit(AlertListEvent::Delete(*i)))
+                .on_undo(move |i: &u32| cx.emit(AlertListEvent::Undo(*i)))
+        })
+    })
 }

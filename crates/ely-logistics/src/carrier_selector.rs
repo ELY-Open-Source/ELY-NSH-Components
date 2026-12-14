@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CarrierSelector`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CarrierSelectorProps {
     /// The carriers.
     #[prop(default)]
@@ -43,16 +43,21 @@ pub enum CarrierSelectorEvent {
 /// choosing the carrier for a load: each as a card with price and transit, the chosen one's on-time score as bars, booked with a key.
 #[component]
 pub fn CarrierSelector(props: CarrierSelectorProps, cx: Scope<CarrierSelectorEvent>) -> impl IntoElement {
-    let pick = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::CR_LABEL).items(props.carriers).hints(props.offers).value(Prop::bind(move || pick.get())).on_change(move |i: &u32| pick.set(*i))
-                .variant(Prop::bind(move || match props.variant.get() { CarrierSelectorVariant::List => RadioGroupVariant::List, CarrierSelectorVariant::Card => RadioGroupVariant::Card }))
-        )
-        .child(
-            rating().label(copy::CR_SCORE).value(Prop::bind(move || props.scores.with(|s| s.get(pick.get() as usize).copied().unwrap_or_default()))).total(5).step(copy::CR_STEP).format(copy::CR_FORMAT).variant(RatingVariant::Bars).disabled(true)
-        )
-        .child(
-            button().label(copy::CR_BOOK).variant(ButtonVariant::Primary).on_press(move || cx.emit(CarrierSelectorEvent::Book(pick.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pick = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    radio_group().label(copy::CR_LABEL()).items(props.carriers).hints(props.offers).value(Prop::bind(move || pick.get())).on_change(move |i: &u32| pick.set(*i))
+                        .variant(Prop::bind(move || match props.variant.get() { CarrierSelectorVariant::List => RadioGroupVariant::List, CarrierSelectorVariant::Card => RadioGroupVariant::Card }))
+                )
+                .child(
+                    rating().label(copy::CR_SCORE()).value(Prop::bind(move || props.scores.with(|s| s.get(pick.get() as usize).copied().unwrap_or_default()))).total(5).step(copy::CR_STEP()).format(copy::CR_FORMAT()).variant(RatingVariant::Bars).disabled(true)
+                )
+                .child(
+                    button().label(copy::CR_BOOK()).variant(ButtonVariant::Primary).on_press(move || cx.emit(CarrierSelectorEvent::Book(pick.get())))
+                )
+        })
+    })
 }

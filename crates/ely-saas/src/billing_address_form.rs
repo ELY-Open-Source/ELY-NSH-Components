@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BillingAddressForm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BillingAddressFormProps {
     /// The countries to choose from.
     #[prop(default)]
@@ -40,21 +40,26 @@ pub enum BillingAddressFormEvent {
 /// where invoices are addressed: the company name, the address in its fields, and the email invoices go to, saved with a key.
 #[component]
 pub fn BillingAddressForm(props: BillingAddressFormProps, cx: Scope<BillingAddressFormEvent>) -> impl IntoElement {
-    let company = signal(String::new());
-    let address = signal(None::<Vec<String>>);
-    let email = signal(String::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    form().title(copy::BA_TITLE).submit(copy::BA_SAVE).variant(FormVariant::Bare)
-        .on_submit(move || cx.emit(BillingAddressFormEvent::Save(company.get(), address.get().unwrap_or_else(|| props.value.get().iter().map(|s| s.to_string()).collect()), email.get())))
-        .child(
-            text_field().label(copy::BA_COMPANY).size(Size::Small).on_change(move |v: &String| company.set(v.clone()))
-        )
-        .child(
-            address_form().title(copy::BA_ADDRESS).labels(split(copy::BA_FIELDS)).countries(props.countries).error(copy::BA_POSTAL).value(props.value)
-                .variant(Prop::bind(move || match props.variant.get() { BillingAddressFormVariant::Grid => AddressFormVariant::Grid, BillingAddressFormVariant::Column => AddressFormVariant::Column }))
-                .on_change(move |v: &Vec<String>| address.set(Some(v.clone())))
-        )
-        .child(
-            text_field().label(copy::BA_EMAIL).hint(copy::BA_EMAIL_HINT).variant(TextFieldVariant::Email).size(Size::Small).on_change(move |v: &String| email.set(v.clone()))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let company = signal(String::new());
+            let address = signal(None::<Vec<String>>);
+            let email = signal(String::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            form().title(copy::BA_TITLE()).submit(copy::BA_SAVE()).variant(FormVariant::Bare)
+                .on_submit(move || cx.emit(BillingAddressFormEvent::Save(company.get(), address.get().unwrap_or_else(|| props.value.get().iter().map(|s| s.to_string()).collect()), email.get())))
+                .child(
+                    text_field().label(copy::BA_COMPANY()).size(Size::Small).on_change(move |v: &String| company.set(v.clone()))
+                )
+                .child(
+                    address_form().title(copy::BA_ADDRESS()).labels(split(copy::BA_FIELDS())).countries(props.countries).error(copy::BA_POSTAL()).value(props.value)
+                        .variant(Prop::bind(move || match props.variant.get() { BillingAddressFormVariant::Grid => AddressFormVariant::Grid, BillingAddressFormVariant::Column => AddressFormVariant::Column }))
+                        .on_change(move |v: &Vec<String>| address.set(Some(v.clone())))
+                )
+                .child(
+                    text_field().label(copy::BA_EMAIL()).hint(copy::BA_EMAIL_HINT()).variant(TextFieldVariant::Email).size(Size::Small).on_change(move |v: &String| email.set(v.clone()))
+                )
+        })
+    })
 }

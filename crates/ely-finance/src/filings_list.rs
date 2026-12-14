@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FilingsList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FilingsListProps {
     /// Form and title per filing.
     #[prop(default)]
@@ -46,14 +46,19 @@ pub enum FilingsListEvent {
 /// regulatory filings as documents with size and date, the form types filtered on chips; a press opens one.
 #[component]
 pub fn FilingsList(props: FilingsListProps, cx: Scope<FilingsListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            chip_select().label(copy::FL_FORMS).items(split(copy::FL_FORM_TYPES)).size(Size::Small).on_change(move |f: &Vec<String>| cx.emit(FilingsListEvent::Forms(f.clone())))
-        )
-        .child(
-            file_list().label(copy::FL_TITLE).files(props.filings).sizes(props.sizes).modified(props.dates).labels(copy::FL_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { FilingsListVariant::Table => FileListVariant::Table, FilingsListVariant::Compact => FileListVariant::Compact }))
-                .on_open(move |i: &u32| cx.emit(FilingsListEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    chip_select().label(copy::FL_FORMS()).items(split(copy::FL_FORM_TYPES())).size(Size::Small).on_change(move |f: &Vec<String>| cx.emit(FilingsListEvent::Forms(f.clone())))
+                )
+                .child(
+                    file_list().label(copy::FL_TITLE()).files(props.filings).sizes(props.sizes).modified(props.dates).labels(ely_base::copy::parts_n(copy::FL_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { FilingsListVariant::Table => FileListVariant::Table, FilingsListVariant::Compact => FileListVariant::Compact }))
+                        .on_open(move |i: &u32| cx.emit(FilingsListEvent::Open(*i)))
+                )
+        })
+    })
 }

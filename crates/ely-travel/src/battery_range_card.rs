@@ -8,7 +8,7 @@ use crate::copy;
 const LOW: f32 = 0.2;
 
 /// The props of [`BatteryRangeCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BatteryRangeCardProps {
     /// The battery, 0 to 1.
     #[prop(default)]
@@ -37,20 +37,25 @@ pub enum BatteryRangeCardVariant {
 /// how far the charge will go: the battery charging or not, the range and ride time left, and a warning when it is low.
 #[component]
 pub fn BatteryRangeCard(props: BatteryRangeCardProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let warn = dynamic(move || if props.charge.get() < LOW { callout().title(copy::BR_LOW).body(copy::BR_LOW_BODY).variant(CalloutVariant::Warning).into_element() } else { spacer().variant(SpacerVariant::Blank).into_element() });
-    panel().title(copy::BR_TITLE).meta(Prop::bind(move || SharedString::from(copy::BR_PERCENT.replace("{value}", &format!("{:.0}", props.charge.get() * 100.0))))).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let warn = dynamic(move || if props.charge.get() < LOW { callout().title(copy::BR_LOW()).body(copy::BR_LOW_BODY()).variant(CalloutVariant::Warning).into_element() } else { spacer().variant(SpacerVariant::Blank).into_element() });
+            panel().title(copy::BR_TITLE()).meta(Prop::bind(move || SharedString::from(copy::BR_PERCENT().replace("{value}", &format!("{:.0}", props.charge.get() * 100.0))))).variant(PanelVariant::Ruled)
                 .child(
-                    battery_gauge().label(copy::BR_BATTERY).value(props.charge).charging(props.charging).labels(split(copy::BR_WORDS)).size(Size::Large)
-                        .variant(Prop::bind(move || match props.variant.get() { BatteryRangeCardVariant::Cells => BatteryGaugeVariant::Cells, BatteryRangeCardVariant::Bar => BatteryGaugeVariant::Bar }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            battery_gauge().label(copy::BR_BATTERY()).value(props.charge).charging(props.charging).labels(split(copy::BR_WORDS())).size(Size::Large)
+                                .variant(Prop::bind(move || match props.variant.get() { BatteryRangeCardVariant::Cells => BatteryGaugeVariant::Cells, BatteryRangeCardVariant::Bar => BatteryGaugeVariant::Bar }))
+                        )
+                        .child(
+                            description_list().title(copy::BR_LEFT()).terms(split(copy::BR_TERMS())).details(props.details).variant(DescriptionListVariant::Rows)
+                        )
                 )
                 .child(
-                    description_list().title(copy::BR_LEFT).terms(split(copy::BR_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
+                    warn
                 )
-        )
-        .child(
-            warn
-        )
+        })
+    })
 }

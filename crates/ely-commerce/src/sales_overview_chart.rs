@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SalesOverviewChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SalesOverviewChartProps {
     /// Sales this period.
     #[prop(default)]
@@ -46,23 +46,28 @@ pub enum SalesOverviewChartEvent {
 /// sales against the period before as two traces over a range picked on a segment, each trace hidden or shown from the legend.
 #[component]
 pub fn SalesOverviewChart(props: SalesOverviewChartProps, cx: Scope<SalesOverviewChartEvent>) -> impl IntoElement {
-    let range = signal(1u32);
-    let hidden = signal(Vec::<u32>::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = move || { let all = [props.current.get(), props.previous.get()]; let h = hidden.get();
-        (0..2u32).filter(|i| !h.contains(i)).map(|i| all[i as usize].clone()).collect::<Vec<_>>() };
-    let names = move || { let h = hidden.get(); split(copy::SV_SERIES).into_iter().enumerate().filter(|(i, _)| !h.contains(&(*i as u32))).map(|(_, n)| n).collect::<Vec<_>>() };
-    panel().title(copy::SV_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            segmented_control().label(copy::SV_RANGE).items(split(copy::SV_RANGES)).value(Prop::bind(move || range.get())).size(Size::Small)
-                .on_change(move |i: &u32| { range.set(*i); cx.emit(SalesOverviewChartEvent::Range(*i)) })
-        )
-        .child(
-            line_chart().label(copy::SV_TITLE).series(Prop::bind(names)).values(Prop::bind(shown)).ticks(props.ticks).unit(props.unit)
-                .variant(Prop::bind(move || match props.variant.get() { SalesOverviewChartVariant::Line => LineChartVariant::Line, SalesOverviewChartVariant::Area => LineChartVariant::Area }))
-        )
-        .child(
-            chart_legend().label(copy::SV_LEGEND).items(split(copy::SV_SERIES)).hidden(copy::SV_HIDDEN).variant(ChartLegendVariant::Row)
-                .on_toggle(move |e: &ChartLegendEvent| { let ChartLegendEvent::Toggle(i, on) = e; hidden.update(|h| { h.retain(|x| x != i); if !*on { h.push(*i) } }) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let range = signal(1u32);
+            let hidden = signal(Vec::<u32>::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = move || { let all = [props.current.get(), props.previous.get()]; let h = hidden.get();
+                (0..2u32).filter(|i| !h.contains(i)).map(|i| all[i as usize].clone()).collect::<Vec<_>>() };
+            let names = move || { let h = hidden.get(); split(copy::SV_SERIES()).into_iter().enumerate().filter(|(i, _)| !h.contains(&(*i as u32))).map(|(_, n)| n).collect::<Vec<_>>() };
+            panel().title(copy::SV_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    segmented_control().label(copy::SV_RANGE()).items(split(copy::SV_RANGES())).value(Prop::bind(move || range.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { range.set(*i); cx.emit(SalesOverviewChartEvent::Range(*i)) })
+                )
+                .child(
+                    line_chart().label(copy::SV_TITLE()).series(Prop::bind(names)).values(Prop::bind(shown)).ticks(props.ticks).unit(props.unit)
+                        .variant(Prop::bind(move || match props.variant.get() { SalesOverviewChartVariant::Line => LineChartVariant::Line, SalesOverviewChartVariant::Area => LineChartVariant::Area }))
+                )
+                .child(
+                    chart_legend().label(copy::SV_LEGEND()).items(split(copy::SV_SERIES())).hidden(copy::SV_HIDDEN()).variant(ChartLegendVariant::Row)
+                        .on_toggle(move |e: &ChartLegendEvent| { let ChartLegendEvent::Toggle(i, on) = e; hidden.update(|h| { h.retain(|x| x != i); if !*on { h.push(*i) } }) })
+                )
+        })
+    })
 }

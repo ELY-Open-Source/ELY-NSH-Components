@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HeartRateCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HeartRateCardProps {
     /// Beats per minute now.
     #[prop(default)]
@@ -38,16 +38,21 @@ pub enum HeartRateCardVariant {
 /// heart rate from a wearable: the beats per minute now against resting with its recent trace, and the minutes spent in each heart rate zone today.
 #[component]
 pub fn HeartRateCard(props: HeartRateCardProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::HR_NOW).up(copy::HR_UP).down(copy::HR_DOWN).period(copy::HR_PERIOD)
-                .value(Prop::bind(move || SharedString::from(format!("{:.0} {}", props.bpm.get(), copy::HR_BPM))))
-                .delta(Prop::bind(move || SharedString::from(format!("{:+.0}", props.bpm.get() - props.resting.get()))))
-                .trend(Prop::bind(move || props.recent.with(|r| r.iter().map(|x| *x as f32).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { HeartRateCardVariant::Plate => StatCardVariant::Plate, HeartRateCardVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            bar_chart().label(copy::HR_ZONES).series(vec![SharedString::from(copy::HR_MINUTES)]).categories(split(copy::HR_ZONE_NAMES)).values(Prop::bind(move || vec![props.zones.get()])).unit(copy::HR_MIN).variant(BarChartVariant::Histogram)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::HR_NOW()).up(copy::HR_UP()).down(copy::HR_DOWN()).period(copy::HR_PERIOD())
+                        .value(Prop::bind(move || SharedString::from(format!("{:.0} {}", props.bpm.get(), copy::HR_BPM()))))
+                        .delta(Prop::bind(move || SharedString::from(format!("{:+.0}", props.bpm.get() - props.resting.get()))))
+                        .trend(Prop::bind(move || props.recent.with(|r| r.iter().map(|x| *x as f32).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { HeartRateCardVariant::Plate => StatCardVariant::Plate, HeartRateCardVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    bar_chart().label(copy::HR_ZONES()).series(vec![SharedString::from(copy::HR_MINUTES())]).categories(split(copy::HR_ZONE_NAMES())).values(Prop::bind(move || vec![props.zones.get()])).unit(copy::HR_MIN()).variant(BarChartVariant::Histogram)
+                )
+        })
+    })
 }

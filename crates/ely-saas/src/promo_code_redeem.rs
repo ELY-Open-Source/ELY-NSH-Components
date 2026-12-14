@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PromoCodeRedeem`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PromoCodeRedeemProps {
     /// The code in force; empty shows none.
     #[prop(default)]
@@ -47,25 +47,30 @@ pub enum PromoCodeRedeemEvent {
 /// redeeming a promo code: the code typed and applied, why it failed if it did, and the code in force as a tag that can be removed.
 #[component]
 pub fn PromoCodeRedeem(props: PromoCodeRedeemProps, cx: Scope<PromoCodeRedeemEvent>) -> impl IntoElement {
-    let code = signal(String::new());
-    let tag = dynamic(move || if props.applied.get().is_empty() { stack().variant(StackVariant::Row).into_element() } else {
-        tag().label(props.applied.get()).remove(copy::PO_REMOVE).size(Size::Small)
-            .variant(match props.variant.get() { PromoCodeRedeemVariant::Outline => TagVariant::Outline, PromoCodeRedeemVariant::Ink => TagVariant::Ink, PromoCodeRedeemVariant::Rail => TagVariant::Rail })
-            .on_remove(move || cx.emit(PromoCodeRedeemEvent::Remove)).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let code = signal(String::new());
+            let tag = dynamic(move || if props.applied.get().is_empty() { stack().variant(StackVariant::Row).into_element() } else {
+                tag().label(props.applied.get()).remove(copy::PO_REMOVE()).size(Size::Small)
+                    .variant(match props.variant.get() { PromoCodeRedeemVariant::Outline => TagVariant::Outline, PromoCodeRedeemVariant::Ink => TagVariant::Ink, PromoCodeRedeemVariant::Rail => TagVariant::Rail })
+                    .on_remove(move || cx.emit(PromoCodeRedeemEvent::Remove)).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    input_affix().label(copy::PO_CODE).placeholder(copy::PO_HINT).prefix("#").size(Size::Small).on_change(move |v: &String| code.set(v.to_uppercase())).on_submit(move |v: &String| cx.emit(PromoCodeRedeemEvent::Apply(v.to_uppercase())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            input_affix().label(copy::PO_CODE()).placeholder(copy::PO_HINT()).prefix("#").size(Size::Small).on_change(move |v: &String| code.set(v.to_uppercase())).on_submit(move |v: &String| cx.emit(PromoCodeRedeemEvent::Apply(v.to_uppercase())))
+                        )
+                        .child(
+                            loading_button().label(copy::PO_APPLY()).loading(props.loading).variant(LoadingButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(PromoCodeRedeemEvent::Apply(code.get())))
+                        )
                 )
                 .child(
-                    loading_button().label(copy::PO_APPLY).loading(props.loading).variant(LoadingButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(PromoCodeRedeemEvent::Apply(code.get())))
+                    alert().title(copy::PO_FAILED()).body(props.error).variant(AlertVariant::Danger)
                 )
-        )
-        .child(
-            alert().title(copy::PO_FAILED).body(props.error).variant(AlertVariant::Danger)
-        )
-        .child(
-            tag
-        )
+                .child(
+                    tag
+                )
+        })
+    })
 }

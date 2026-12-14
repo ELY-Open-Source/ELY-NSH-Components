@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WorkflowAnalytics`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WorkflowAnalyticsProps {
     /// Runs, success rate, p95 time and cost.
     #[prop(default)]
@@ -41,16 +41,21 @@ pub enum WorkflowAnalyticsVariant {
 /// how a workflow is doing: runs, success rate, p95 time and cost, runs each day, and failures by node.
 #[component]
 pub fn WorkflowAnalytics(props: WorkflowAnalyticsProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::WA_TITLE).items(split(copy::WA_TERMS)).values(props.figures).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            line_chart().label(copy::WA_RUNS).series(split(copy::WA_RUN_SERIES)).ticks(props.days).unit(copy::WA_RUN_UNIT).values(Prop::bind(move || vec![props.runs.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { WorkflowAnalyticsVariant::Line => LineChartVariant::Line, WorkflowAnalyticsVariant::Area => LineChartVariant::Area }))
-        )
-        .child(
-            bar_chart().label(copy::WA_FAILS).series(split(copy::WA_FAIL_SERIES)).categories(props.nodes).values(Prop::bind(move || vec![props.failures.get()])).unit(copy::WA_FAIL_UNIT).variant(BarChartVariant::Grouped)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::WA_TITLE()).items(split(copy::WA_TERMS())).values(props.figures).variant(KpiStripVariant::Ink)
+                )
+                .child(
+                    line_chart().label(copy::WA_RUNS()).series(split(copy::WA_RUN_SERIES())).ticks(props.days).unit(copy::WA_RUN_UNIT()).values(Prop::bind(move || vec![props.runs.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { WorkflowAnalyticsVariant::Line => LineChartVariant::Line, WorkflowAnalyticsVariant::Area => LineChartVariant::Area }))
+                )
+                .child(
+                    bar_chart().label(copy::WA_FAILS()).series(split(copy::WA_FAIL_SERIES())).categories(props.nodes).values(Prop::bind(move || vec![props.failures.get()])).unit(copy::WA_FAIL_UNIT()).variant(BarChartVariant::Grouped)
+                )
+        })
+    })
 }

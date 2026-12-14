@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EnableToggleList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EnableToggleListProps {
     /// The automations.
     #[prop(default)]
@@ -40,21 +40,26 @@ pub enum EnableToggleListEvent {
 /// every automation with its own switch, to turn many on or off at once.
 #[component]
 pub fn EnableToggleList(props: EnableToggleListProps, cx: Scope<EnableToggleListEvent>) -> impl IntoElement {
-    let on = signal(props.on.get_untracked());
-    effect(move || on.set(props.on.get()));
-    let rows = dynamic(move || {
-      let look = match props.variant.get() { EnableToggleListVariant::Fill => SwitchVariant::Fill, EnableToggleListVariant::Dot => SwitchVariant::Dot };
-      stack().variant(StackVariant::Column).children(props.names.get().into_iter().map(move |n| {
-        let key = n.clone();
-        switch().label(n.clone()).on(copy::EN_ON).off(copy::EN_OFF).checked(on.with_untracked(|v| v.contains(&n))).variant(look).size(Size::Small)
-          .on_change(move |v: &bool| { on.update(|s| { s.retain(|x| *x != key); if *v { s.push(key.clone()) } }); cx.emit(EnableToggleListEvent::Change(on.with_untracked(|s| s.iter().map(|x| x.to_string()).collect()))) }).into_element()
-      }).collect::<Vec<_>>())
-    });
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::EN_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            rows
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let on = signal(props.on.get_untracked());
+            effect(move || on.set(props.on.get()));
+            let rows = dynamic(move || {
+              let look = match props.variant.get() { EnableToggleListVariant::Fill => SwitchVariant::Fill, EnableToggleListVariant::Dot => SwitchVariant::Dot };
+              stack().variant(StackVariant::Column).children(props.names.get().into_iter().map(move |n| {
+                let key = n.clone();
+                switch().label(n.clone()).on(copy::EN_ON()).off(copy::EN_OFF()).checked(on.with_untracked(|v| v.contains(&n))).variant(look).size(Size::Small)
+                  .on_change(move |v: &bool| { on.update(|s| { s.retain(|x| *x != key); if *v { s.push(key.clone()) } }); cx.emit(EnableToggleListEvent::Change(on.with_untracked(|s| s.iter().map(|x| x.to_string()).collect()))) }).into_element()
+              }).collect::<Vec<_>>())
+            });
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::EN_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    rows
+                )
+        })
+    })
 }

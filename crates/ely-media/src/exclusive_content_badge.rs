@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ExclusiveContentBadge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ExclusiveContentBadgeProps {
     /// The tier it is for.
     #[prop(default)]
@@ -32,14 +32,19 @@ pub enum ExclusiveContentBadgeVariant {
 /// the mark on members-only work: a lock and the tier it is for, in an ink or accent badge.
 #[component]
 pub fn ExclusiveContentBadge(props: ExclusiveContentBadgeProps) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            icon().glyph(IconGlyph::EyeOff).variant(IconVariant::Muted).size(Size::Small)
-        )
-        .child(
-            badge().size(props.size)
-                .label(Prop::bind(move || SharedString::from(copy::EX_LABEL.replace("{tier}", &props.tier.get()))))
-                .announce(Prop::bind(move || SharedString::from(copy::EX_ANNOUNCE.replace("{tier}", &props.tier.get()))))
-                .variant(Prop::bind(move || match props.variant.get() { ExclusiveContentBadgeVariant::Ink => BadgeVariant::Ink, ExclusiveContentBadgeVariant::Accent => BadgeVariant::Accent }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    icon().glyph(IconGlyph::EyeOff).variant(IconVariant::Muted).size(Size::Small)
+                )
+                .child(
+                    badge().size(props.size)
+                        .label(Prop::bind(move || SharedString::from(copy::EX_LABEL().replace("{tier}", &props.tier.get()))))
+                        .announce(Prop::bind(move || SharedString::from(copy::EX_ANNOUNCE().replace("{tier}", &props.tier.get()))))
+                        .variant(Prop::bind(move || match props.variant.get() { ExclusiveContentBadgeVariant::Ink => BadgeVariant::Ink, ExclusiveContentBadgeVariant::Accent => BadgeVariant::Accent }))
+                )
+        })
+    })
 }

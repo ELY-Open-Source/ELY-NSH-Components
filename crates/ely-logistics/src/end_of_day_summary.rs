@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EndOfDaySummary`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EndOfDaySummaryProps {
     /// Delivered, failed, kilometres and hours.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum EndOfDaySummaryEvent {
 /// the day closed out: delivered, failed, kilometres and hours as readings, the outcomes as a donut, parcels going back to the depot listed, the shift ended by holding.
 #[component]
 pub fn EndOfDaySummary(props: EndOfDaySummaryProps, cx: Scope<EndOfDaySummaryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::ED_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            kpi_strip().label(copy::ED_READINGS).items(split(copy::ED_NAMES)).values(props.values).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            pie_chart().label(copy::ED_OUTCOMES).slices(split(copy::ED_SLICES)).values(props.outcomes).unit(copy::ED_UNIT).total(copy::ED_TOTAL)
-                .variant(Prop::bind(move || match props.variant.get() { EndOfDaySummaryVariant::Donut => PieChartVariant::Donut, EndOfDaySummaryVariant::Pie => PieChartVariant::Pie }))
-        )
-        .child(
-            list().label(copy::ED_RETURNS).items(props.returns).empty(copy::ED_NONE).variant(ListVariant::Index).size(Size::Small)
-        )
-        .child(
-            hold_button().label(copy::ED_END).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(EndOfDaySummaryEvent::End))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::ED_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    kpi_strip().label(copy::ED_READINGS()).items(split(copy::ED_NAMES())).values(props.values).variant(KpiStripVariant::Ink)
+                )
+                .child(
+                    pie_chart().label(copy::ED_OUTCOMES()).slices(split(copy::ED_SLICES())).values(props.outcomes).unit(copy::ED_UNIT()).total(copy::ED_TOTAL())
+                        .variant(Prop::bind(move || match props.variant.get() { EndOfDaySummaryVariant::Donut => PieChartVariant::Donut, EndOfDaySummaryVariant::Pie => PieChartVariant::Pie }))
+                )
+                .child(
+                    list().label(copy::ED_RETURNS()).items(props.returns).empty(copy::ED_NONE()).variant(ListVariant::Index).size(Size::Small)
+                )
+                .child(
+                    hold_button().label(copy::ED_END()).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(EndOfDaySummaryEvent::End))
+                )
+        })
+    })
 }

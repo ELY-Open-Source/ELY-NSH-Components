@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InviteAccept`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InviteAcceptProps {
     /// The workspace.
     #[prop(default)]
@@ -49,14 +49,19 @@ pub enum InviteAcceptEvent {
 /// an invitation to join: the workspace, who sent it and with what role, the people already there, and keys to join or decline.
 #[component]
 pub fn InviteAccept(props: InviteAcceptProps, cx: Scope<InviteAcceptEvent>) -> impl IntoElement {
-    card().title(props.workspace).meta(props.role).action(copy::IA_ACCEPT)
-        .body(Prop::bind(move || SharedString::from(copy::IA_BODY.replace("{name}", &props.inviter.get()).replace("{role}", &props.role.get()))))
-        .variant(Prop::bind(move || match props.variant.get() { InviteAcceptVariant::Outline => CardVariant::Outline, InviteAcceptVariant::Ink => CardVariant::Ink, InviteAcceptVariant::Rail => CardVariant::Rail }))
-        .on_action(move || cx.emit(InviteAcceptEvent::Accept))
-        .child(
-            avatar_group().names(props.members).label(copy::IA_MEMBERS).max(5).overflow(copy::IA_OVERFLOW).more(copy::IA_MORE).size(Size::Small)
-        )
-        .child(
-            button().label(copy::IA_DECLINE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(InviteAcceptEvent::Decline))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.workspace).meta(props.role).action(copy::IA_ACCEPT())
+                .body(Prop::bind(move || SharedString::from(copy::IA_BODY().replace("{name}", &props.inviter.get()).replace("{role}", &props.role.get()))))
+                .variant(Prop::bind(move || match props.variant.get() { InviteAcceptVariant::Outline => CardVariant::Outline, InviteAcceptVariant::Ink => CardVariant::Ink, InviteAcceptVariant::Rail => CardVariant::Rail }))
+                .on_action(move || cx.emit(InviteAcceptEvent::Accept))
+                .child(
+                    avatar_group().names(props.members).label(copy::IA_MEMBERS()).max(5).overflow(copy::IA_OVERFLOW()).more(copy::IA_MORE()).size(Size::Small)
+                )
+                .child(
+                    button().label(copy::IA_DECLINE()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(InviteAcceptEvent::Decline))
+                )
+        })
+    })
 }

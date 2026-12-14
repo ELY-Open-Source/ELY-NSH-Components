@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SkillBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SkillBarProps {
     /// The skills, in slot order.
     #[prop(default)]
@@ -40,17 +40,22 @@ pub enum SkillBarEvent {
 /// the skills on number keys: each key with its skill, the key to press, and the ones cooling down dimmed with seconds left.
 #[component]
 pub fn SkillBar(props: SkillBarProps, cx: Scope<SkillBarEvent>) -> impl IntoElement {
-    let keys = dynamic(move || stack().variant(StackVariant::Row).children(props.skills.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32;
-      let wait = props.cooldowns.with(|c| c.get(i as usize).copied().unwrap_or(0.0));
-      stack().variant(StackVariant::Column)
-        .child(key_cap().label(s).size(Size::Large)
-          .variant(match props.variant.get() { SkillBarVariant::Outline => KeyCapVariant::Outline, SkillBarVariant::Solid => KeyCapVariant::Primary })
-          .on_press(move || if wait <= 0.0 { cx.emit(SkillBarEvent::Cast(i)) }))
-        .child(caption().text(if wait > 0.0 { SharedString::from(copy::SK_WAIT.replace("{s}", &format!("{wait:.0}"))) } else { SharedString::from((i + 1).to_string()) }).variant(CaptionVariant::Note))
-        .into_element()
-    }).collect::<Vec<_>>()).into_element());
-    panel().title(copy::SK_TITLE).variant(PanelVariant::Inset)
-        .child(
-            keys
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let keys = dynamic(move || stack().variant(StackVariant::Row).children(props.skills.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32;
+              let wait = props.cooldowns.with(|c| c.get(i as usize).copied().unwrap_or(0.0));
+              stack().variant(StackVariant::Column)
+                .child(key_cap().label(s).size(Size::Large)
+                  .variant(match props.variant.get() { SkillBarVariant::Outline => KeyCapVariant::Outline, SkillBarVariant::Solid => KeyCapVariant::Primary })
+                  .on_press(move || if wait <= 0.0 { cx.emit(SkillBarEvent::Cast(i)) }))
+                .child(caption().text(if wait > 0.0 { SharedString::from(copy::SK_WAIT().replace("{s}", &format!("{wait:.0}"))) } else { SharedString::from((i + 1).to_string()) }).variant(CaptionVariant::Note))
+                .into_element()
+            }).collect::<Vec<_>>()).into_element());
+            panel().title(copy::SK_TITLE()).variant(PanelVariant::Inset)
+                .child(
+                    keys
+                )
+        })
+    })
 }

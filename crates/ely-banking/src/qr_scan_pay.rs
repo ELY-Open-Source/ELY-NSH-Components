@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`QrScanPay`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct QrScanPayProps {
     /// The merchant the scanned code names.
     #[prop(default)]
@@ -42,22 +42,27 @@ pub enum QrScanPayEvent {
 /// paying by scanning: the viewfinder framed for a code; once read, the merchant shows with an amount to pay.
 #[component]
 pub fn QrScanPay(props: QrScanPayProps, cx: Scope<QrScanPayEvent>) -> impl IntoElement {
-    let read = signal(false);
-    let amount = signal(0.0f64);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let found = dynamic(move || if !read.get() { text().text(copy::QS_AIM).variant(TextVariant::Muted).into_element() } else {
-        card().title(props.merchant.get()).body(copy::QS_FOUND).action(copy::QS_PAY).variant(CardVariant::Rail)
-            .on_action(move || if amount.get() > 0.0 { cx.emit(QrScanPayEvent::Pay(amount.get())) })
-            .child(number_field().label(copy::QS_AMOUNT).value(amount.get()).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency).on_change(move |v: &f64| amount.set(*v)))
-            .into_element()
-    });
-    stack().variant(StackVariant::Column)
-        .child(
-            found
-        )
-        .child(
-            camera_capture().label(copy::QS_VIEWFINDER).src(props.src).labels(split(copy::QS_CAMERA))
-                .variant(Prop::bind(move || match props.variant.get() { QrScanPayVariant::Scan => CameraCaptureVariant::Scan, QrScanPayVariant::Photo => CameraCaptureVariant::Photo }))
-                .on_capture(move || { read.set(true); cx.emit(QrScanPayEvent::Scan) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let read = signal(false);
+            let amount = signal(0.0f64);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let found = dynamic(move || if !read.get() { text().text(copy::QS_AIM()).variant(TextVariant::Muted).into_element() } else {
+                card().title(props.merchant.get()).body(copy::QS_FOUND()).action(copy::QS_PAY()).variant(CardVariant::Rail)
+                    .on_action(move || if amount.get() > 0.0 { cx.emit(QrScanPayEvent::Pay(amount.get())) })
+                    .child(number_field().label(copy::QS_AMOUNT()).value(amount.get()).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency).on_change(move |v: &f64| amount.set(*v)))
+                    .into_element()
+            });
+            stack().variant(StackVariant::Column)
+                .child(
+                    found
+                )
+                .child(
+                    camera_capture().label(copy::QS_VIEWFINDER()).src(props.src).labels(split(copy::QS_CAMERA()))
+                        .variant(Prop::bind(move || match props.variant.get() { QrScanPayVariant::Scan => CameraCaptureVariant::Scan, QrScanPayVariant::Photo => CameraCaptureVariant::Photo }))
+                        .on_capture(move || { read.set(true); cx.emit(QrScanPayEvent::Scan) })
+                )
+        })
+    })
 }

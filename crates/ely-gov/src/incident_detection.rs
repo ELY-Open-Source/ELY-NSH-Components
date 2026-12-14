@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IncidentDetection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IncidentDetectionProps {
     /// Each detection's still.
     #[prop(default)]
@@ -52,21 +52,26 @@ pub enum IncidentDetectionEvent {
 /// reviewing what the road cameras detected: one detection at a time with its still and details, confirmed or dismissed, then the next.
 #[component]
 pub fn IncidentDetection(props: IncidentDetectionProps, cx: Scope<IncidentDetectionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0usize);
-    let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
-    let total = move || props.kinds.with(|k| k.len());
-    panel().title(Prop::bind(move || SharedString::from(copy::ID_COUNT.replace("{n}", &(at.get() + 1).min(total()).to_string()).replace("{total}", &total().to_string())))).variant(PanelVariant::Inset)
-        .child(
-            image().src(Prop::bind(move || props.stills.with(|s| cell(s, at.get())))).alt(copy::ID_STILL).fallback(copy::ID_NO_STILL).ratio(1.78)
-                .variant(Prop::bind(move || match props.variant.get() { IncidentDetectionVariant::Frame => ImageVariant::Frame, IncidentDetectionVariant::Plate => ImageVariant::Plate }))
-        )
-        .child(
-            description_list().title(Prop::bind(move || props.kinds.with(|k| cell(k, at.get())))).terms(split(copy::ID_TERMS)).variant(DescriptionListVariant::Rows)
-                .details(Prop::bind(move || vec![props.places.with(|p| cell(p, at.get())), props.times.with(|t| cell(t, at.get())), SharedString::from(format!("{:.0}%", props.confidence.with(|c| c.get(at.get()).copied().unwrap_or(0.0))))]))
-        )
-        .child(
-            button_group().label(copy::ID_ACTIONS).items(split(copy::ID_KEYS)).disabled(Prop::bind(move || at.get() >= total()))
-                .on_press(move |i: &u32| { let n = at.get() as u32; if *i == 0 { cx.emit(IncidentDetectionEvent::Confirm(n)) } else { cx.emit(IncidentDetectionEvent::Dismiss(n)) }; at.update(|a| *a += 1) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0usize);
+            let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+            let total = move || props.kinds.with(|k| k.len());
+            panel().title(Prop::bind(move || SharedString::from(copy::ID_COUNT().replace("{n}", &(at.get() + 1).min(total()).to_string()).replace("{total}", &total().to_string())))).variant(PanelVariant::Inset)
+                .child(
+                    image().src(Prop::bind(move || props.stills.with(|s| cell(s, at.get())))).alt(copy::ID_STILL()).fallback(copy::ID_NO_STILL()).ratio(1.78)
+                        .variant(Prop::bind(move || match props.variant.get() { IncidentDetectionVariant::Frame => ImageVariant::Frame, IncidentDetectionVariant::Plate => ImageVariant::Plate }))
+                )
+                .child(
+                    description_list().title(Prop::bind(move || props.kinds.with(|k| cell(k, at.get())))).terms(split(copy::ID_TERMS())).variant(DescriptionListVariant::Rows)
+                        .details(Prop::bind(move || vec![props.places.with(|p| cell(p, at.get())), props.times.with(|t| cell(t, at.get())), SharedString::from(format!("{:.0}%", props.confidence.with(|c| c.get(at.get()).copied().unwrap_or(0.0))))]))
+                )
+                .child(
+                    button_group().label(copy::ID_ACTIONS()).items(split(copy::ID_KEYS())).disabled(Prop::bind(move || at.get() >= total()))
+                        .on_press(move |i: &u32| { let n = at.get() as u32; if *i == 0 { cx.emit(IncidentDetectionEvent::Confirm(n)) } else { cx.emit(IncidentDetectionEvent::Dismiss(n)) }; at.update(|a| *a += 1) })
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ParcelScanConfirm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ParcelScanConfirmProps {
     /// The camera feed.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum ParcelScanConfirmEvent {
 /// confirming the parcel at the door: scanned by camera or typed after its prefix, the parcel named on a badge once it matches the stop, then confirmed.
 #[component]
 pub fn ParcelScanConfirm(props: ParcelScanConfirmProps, cx: Scope<ParcelScanConfirmEvent>) -> impl IntoElement {
-    let typed = signal(String::new());
-    let full = move || format!("{}{}", props.prefix.get(), typed.get().trim());
-    let hit = move || props.expected.with(|e| e.iter().any(|x| x.as_ref() == full()));
-    stack().variant(StackVariant::Column)
-        .child(
-            camera_capture().label(copy::PC_CAMERA).src(props.src).labels(copy::PC_CONTROLS.split(" | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { ParcelScanConfirmVariant::Scan => CameraCaptureVariant::Scan, ParcelScanConfirmVariant::Photo => CameraCaptureVariant::Photo }))
-                .on_capture(move || cx.emit(ParcelScanConfirmEvent::Capture))
-        )
-        .child(
-            input_affix().label(copy::PC_MANUAL).prefix(props.prefix).placeholder(copy::PC_MANUAL_HINT).on_change(move |v: &String| typed.set(v.clone()))
-        )
-        .child(
-            badge().label(Prop::bind(move || SharedString::from(if hit() { copy::PC_MATCH } else { copy::PC_NO_MATCH }))).variant(Prop::bind(move || if hit() { BadgeVariant::Accent } else { BadgeVariant::Outline }))
-        )
-        .child(
-            button().label(copy::PC_CONFIRM).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !hit())).on_press(move || cx.emit(ParcelScanConfirmEvent::Confirm(full())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let typed = signal(String::new());
+            let full = move || format!("{}{}", props.prefix.get(), typed.get().trim());
+            let hit = move || props.expected.with(|e| e.iter().any(|x| x.as_ref() == full()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    camera_capture().label(copy::PC_CAMERA()).src(props.src).labels(ely_base::copy::parts(copy::PC_CONTROLS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { ParcelScanConfirmVariant::Scan => CameraCaptureVariant::Scan, ParcelScanConfirmVariant::Photo => CameraCaptureVariant::Photo }))
+                        .on_capture(move || cx.emit(ParcelScanConfirmEvent::Capture))
+                )
+                .child(
+                    input_affix().label(copy::PC_MANUAL()).prefix(props.prefix).placeholder(copy::PC_MANUAL_HINT()).on_change(move |v: &String| typed.set(v.clone()))
+                )
+                .child(
+                    badge().label(Prop::bind(move || SharedString::from(if hit() { copy::PC_MATCH() } else { copy::PC_NO_MATCH() }))).variant(Prop::bind(move || if hit() { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+                )
+                .child(
+                    button().label(copy::PC_CONFIRM()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !hit())).on_press(move || cx.emit(ParcelScanConfirmEvent::Confirm(full())))
+                )
+        })
+    })
 }

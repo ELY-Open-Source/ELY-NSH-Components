@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GoldenBatch`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GoldenBatchProps {
     /// The batch.
     #[prop(default)]
@@ -41,16 +41,21 @@ pub enum GoldenBatchVariant {
 /// a batch against the golden batch: each phase's measures for both on a radar, the batch's progress, and how closely it matches.
 #[component]
 pub fn GoldenBatch(props: GoldenBatchProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.batch).index(Prop::bind(move || SharedString::from(copy::GB_MATCH.replace("{n}", &props.score.get().to_string())))).variant(HeadingVariant::Section)
-        )
-        .child(
-            radar_chart().label(copy::GB_TITLE).axes(split(copy::GB_AXES)).series(split(copy::GB_SERIES)).values(Prop::bind(move || vec![props.golden.get(), props.current.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { GoldenBatchVariant::Filled => RadarChartVariant::Filled, GoldenBatchVariant::Outline => RadarChartVariant::Outline }))
-        )
-        .child(
-            progress_bar().label(copy::GB_PROGRESS).value(props.progress).format(copy::GB_PERCENT).variant(ProgressBarVariant::Fill)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.batch).index(Prop::bind(move || SharedString::from(copy::GB_MATCH().replace("{n}", &props.score.get().to_string())))).variant(HeadingVariant::Section)
+                )
+                .child(
+                    radar_chart().label(copy::GB_TITLE()).axes(split(copy::GB_AXES())).series(split(copy::GB_SERIES())).values(Prop::bind(move || vec![props.golden.get(), props.current.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { GoldenBatchVariant::Filled => RadarChartVariant::Filled, GoldenBatchVariant::Outline => RadarChartVariant::Outline }))
+                )
+                .child(
+                    progress_bar().label(copy::GB_PROGRESS()).value(props.progress).format(copy::GB_PERCENT()).variant(ProgressBarVariant::Fill)
+                )
+        })
+    })
 }

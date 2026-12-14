@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EnergyFlow`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EnergyFlowProps {
     /// The flows: source, target and kW, the nodes in the order solar, grid, battery, home, car.
     #[prop(default)]
@@ -32,13 +32,18 @@ pub enum EnergyFlowVariant {
 /// where power flows now: solar, the grid and the battery into the home and the car, with the grid import and export below.
 #[component]
 pub fn EnergyFlow(props: EnergyFlowProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            sankey_chart().label(copy::EF_LABEL).nodes(split(copy::EF_NODES)).links(props.links).unit(copy::EF_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { EnergyFlowVariant::Flow => SankeyChartVariant::Flow, EnergyFlowVariant::Ruled => SankeyChartVariant::Ruled }))
-        )
-        .child(
-            status_bar().label(copy::EF_GRID).items(split(copy::EF_ITEMS)).values(props.values).variant(StatusBarVariant::Bar)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    sankey_chart().label(copy::EF_LABEL()).nodes(split(copy::EF_NODES())).links(props.links).unit(copy::EF_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { EnergyFlowVariant::Flow => SankeyChartVariant::Flow, EnergyFlowVariant::Ruled => SankeyChartVariant::Ruled }))
+                )
+                .child(
+                    status_bar().label(copy::EF_GRID()).items(split(copy::EF_ITEMS())).values(props.values).variant(StatusBarVariant::Bar)
+                )
+        })
+    })
 }

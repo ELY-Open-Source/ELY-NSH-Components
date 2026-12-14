@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CoverArtUpload`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CoverArtUploadProps {
     /// The cover; empty when none.
     #[prop(default)]
@@ -44,15 +44,20 @@ pub enum CoverArtUploadEvent {
 /// a release's cover art: the picture frame to upload or replace it, the upload progress, and the size and format stores ask for.
 #[component]
 pub fn CoverArtUpload(props: CoverArtUploadProps, cx: Scope<CoverArtUploadEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            image_uploader().label(copy::CA_LABEL).src(props.src).progress(props.progress).labels(split(copy::CA_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { CoverArtUploadVariant::Square => ImageUploaderVariant::Square, CoverArtUploadVariant::Wide => ImageUploaderVariant::Wide }))
-                .on_choose(move || cx.emit(CoverArtUploadEvent::Choose))
-                .on_remove(move || cx.emit(CoverArtUploadEvent::Remove))
-        )
-        .child(
-            description_list().title(copy::CA_SPECS).terms(split(copy::CA_TERMS)).details(props.specs).variant(DescriptionListVariant::Rows)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    image_uploader().label(copy::CA_LABEL()).src(props.src).progress(props.progress).labels(split(copy::CA_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { CoverArtUploadVariant::Square => ImageUploaderVariant::Square, CoverArtUploadVariant::Wide => ImageUploaderVariant::Wide }))
+                        .on_choose(move || cx.emit(CoverArtUploadEvent::Choose))
+                        .on_remove(move || cx.emit(CoverArtUploadEvent::Remove))
+                )
+                .child(
+                    description_list().title(copy::CA_SPECS()).terms(split(copy::CA_TERMS())).details(props.specs).variant(DescriptionListVariant::Rows)
+                )
+        })
+    })
 }

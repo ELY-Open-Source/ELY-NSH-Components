@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BatchProgress`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BatchProgressProps {
     /// The batch number.
     #[prop(default)]
@@ -41,18 +41,23 @@ pub enum BatchProgressVariant {
 /// a batch on its way: the batch number, its phases with the current one, the share done, and the time left.
 #[component]
 pub fn BatchProgress(props: BatchProgressProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            mono_readout().label(copy::BP_BATCH).value(props.batch).places(10u32).size(Size::Small)
-        )
-        .child(
-            step_indicator().items(props.phases).value(props.phase).step_label(copy::BP_STEP).complete(copy::BP_COMPLETE).current(copy::BP_CURRENT).upcoming(copy::BP_UPCOMING)
-                .variant(Prop::bind(move || match props.variant.get() { BatchProgressVariant::Stops => StepIndicatorVariant::Stops, BatchProgressVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            progress_bar().label(copy::BP_DONE).value(props.progress).format(copy::BP_PERCENT).variant(ProgressBarVariant::Cells)
-        )
-        .child(
-            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::BP_LEFT.replace("{n}", &props.minutes.get().to_string()))))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    mono_readout().label(copy::BP_BATCH()).value(props.batch).places(10u32).size(Size::Small)
+                )
+                .child(
+                    step_indicator().items(props.phases).value(props.phase).step_label(copy::BP_STEP()).complete(copy::BP_COMPLETE()).current(copy::BP_CURRENT()).upcoming(copy::BP_UPCOMING())
+                        .variant(Prop::bind(move || match props.variant.get() { BatchProgressVariant::Stops => StepIndicatorVariant::Stops, BatchProgressVariant::Numbered => StepIndicatorVariant::Numbered }))
+                )
+                .child(
+                    progress_bar().label(copy::BP_DONE()).value(props.progress).format(copy::BP_PERCENT()).variant(ProgressBarVariant::Cells)
+                )
+                .child(
+                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::BP_LEFT().replace("{n}", &props.minutes.get().to_string()))))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DrivingScore`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DrivingScoreProps {
     /// The score, 0 to 100.
     #[prop(default)]
@@ -32,13 +32,18 @@ pub enum DrivingScoreVariant {
 /// the driving score as a ring, and a radar of how smooth the acceleration, braking, cornering and speed were.
 #[component]
 pub fn DrivingScore(props: DrivingScoreProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            progress_ring().label(copy::DV_SCORE).value(props.score).format(copy::DV_READ).variant(ProgressRingVariant::Segments).size(Size::Large)
-        )
-        .child(
-            radar_chart().label(copy::DV_LABEL).axes(split(copy::DV_AXES)).series(vec![SharedString::from(copy::DV_SERIES)]).values(Prop::bind(move || vec![props.parts.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { DrivingScoreVariant::Filled => RadarChartVariant::Filled, DrivingScoreVariant::Outline => RadarChartVariant::Outline }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    progress_ring().label(copy::DV_SCORE()).value(props.score).format(copy::DV_READ()).variant(ProgressRingVariant::Segments).size(Size::Large)
+                )
+                .child(
+                    radar_chart().label(copy::DV_LABEL()).axes(split(copy::DV_AXES())).series(vec![SharedString::from(copy::DV_SERIES())]).values(Prop::bind(move || vec![props.parts.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { DrivingScoreVariant::Filled => RadarChartVariant::Filled, DrivingScoreVariant::Outline => RadarChartVariant::Outline }))
+                )
+        })
+    })
 }

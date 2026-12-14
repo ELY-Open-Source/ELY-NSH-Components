@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WorkshopUpload`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WorkshopUploadProps {
     /// The chosen files.
     #[prop(default)]
@@ -42,28 +42,33 @@ pub enum WorkshopUploadEvent {
 /// sharing a creation: its title, what it is, tags, who can see it, the files to upload with their sizes, and an upload key held back until it has a title and files.
 #[component]
 pub fn WorkshopUpload(props: WorkshopUploadProps, cx: Scope<WorkshopUploadEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let title = signal(String::new());
-    let seen = signal(0u32);
-    form().title(copy::WU_TITLE)
-        .variant(Prop::bind(move || match props.variant.get() { WorkshopUploadVariant::Sheet => FormVariant::Sheet, WorkshopUploadVariant::Bare => FormVariant::Bare }))
-        .child(
-            text_field().label(copy::WU_NAME).placeholder(copy::WU_NAME_HINT).on_change(move |v: &String| title.set(v.clone()))
-        )
-        .child(
-            text_area().label(copy::WU_ABOUT).placeholder(copy::WU_ABOUT_HINT)
-        )
-        .child(
-            tag_input().label(copy::WU_TAGS).add(copy::WU_ADD_TAG).placeholder(copy::WU_TAG_HINT).remove(copy::WU_REMOVE_TAG).size(Size::Small)
-        )
-        .child(
-            radio_group().label(copy::WU_SEEN).items(split(copy::WU_SEEN_BY)).value(Prop::bind(move || seen.get())).size(Size::Small).on_change(move |i: &u32| seen.set(*i))
-        )
-        .child(
-            file_upload().label(copy::WU_FILES).files(props.files).sizes(props.sizes).limit(500_000_000.0).labels(copy::WU_FILE_WORDS.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).on_choose(move || cx.emit(WorkshopUploadEvent::Choose))
-        )
-        .child(
-            button().label(copy::WU_UPLOAD).variant(ButtonVariant::Primary).disabled(Prop::bind(move || title.with(|t| t.is_empty()) || props.files.with(|f| f.is_empty())))
-                .on_press(move || cx.emit(WorkshopUploadEvent::Upload(title.get_untracked(), seen.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let title = signal(String::new());
+            let seen = signal(0u32);
+            form().title(copy::WU_TITLE())
+                .variant(Prop::bind(move || match props.variant.get() { WorkshopUploadVariant::Sheet => FormVariant::Sheet, WorkshopUploadVariant::Bare => FormVariant::Bare }))
+                .child(
+                    text_field().label(copy::WU_NAME()).placeholder(copy::WU_NAME_HINT()).on_change(move |v: &String| title.set(v.clone()))
+                )
+                .child(
+                    text_area().label(copy::WU_ABOUT()).placeholder(copy::WU_ABOUT_HINT())
+                )
+                .child(
+                    tag_input().label(copy::WU_TAGS()).add(copy::WU_ADD_TAG()).placeholder(copy::WU_TAG_HINT()).remove(copy::WU_REMOVE_TAG()).size(Size::Small)
+                )
+                .child(
+                    radio_group().label(copy::WU_SEEN()).items(split(copy::WU_SEEN_BY())).value(Prop::bind(move || seen.get())).size(Size::Small).on_change(move |i: &u32| seen.set(*i))
+                )
+                .child(
+                    file_upload().label(copy::WU_FILES()).files(props.files).sizes(props.sizes).limit(500_000_000.0).labels(ely_base::copy::parts_n(copy::WU_FILE_WORDS(), 7).into_iter().map(SharedString::from).collect::<Vec<_>>()).on_choose(move || cx.emit(WorkshopUploadEvent::Choose))
+                )
+                .child(
+                    button().label(copy::WU_UPLOAD()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || title.with(|t| t.is_empty()) || props.files.with(|f| f.is_empty())))
+                        .on_press(move || cx.emit(WorkshopUploadEvent::Upload(title.get_untracked(), seen.get_untracked())))
+                )
+        })
+    })
 }

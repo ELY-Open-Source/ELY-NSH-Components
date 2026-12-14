@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AudioMixerLive`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AudioMixerLiveProps {
     /// The inputs.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum AudioMixerLiveEvent {
 /// the live sound: a meter per input over a fader per input and the program fader.
 #[component]
 pub fn AudioMixerLive(props: AudioMixerLiveProps, cx: Scope<AudioMixerLiveEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            peak_meter().label(copy::AM_METERS).channels(props.inputs).values(props.levels).labels(split(copy::AM_METER_WORDS)).variant(PeakMeterVariant::Zones).size(Size::Small)
-        )
-        .child(
-            fader_bank().label(copy::AM_FADERS).channels(props.inputs).labels(split(copy::AM_WORDS)).values(props.gains).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { AudioMixerLiveVariant::Strips => FaderBankVariant::Strips, AudioMixerLiveVariant::Flush => FaderBankVariant::Flush }))
-                .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(i, v) = e; cx.emit(AudioMixerLiveEvent::Change(*i, *v)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    peak_meter().label(copy::AM_METERS()).channels(props.inputs).values(props.levels).labels(split(copy::AM_METER_WORDS())).variant(PeakMeterVariant::Zones).size(Size::Small)
+                )
+                .child(
+                    fader_bank().label(copy::AM_FADERS()).channels(props.inputs).labels(split(copy::AM_WORDS())).values(props.gains).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { AudioMixerLiveVariant::Strips => FaderBankVariant::Strips, AudioMixerLiveVariant::Flush => FaderBankVariant::Flush }))
+                        .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(i, v) = e; cx.emit(AudioMixerLiveEvent::Change(*i, *v)) })
+                )
+        })
+    })
 }

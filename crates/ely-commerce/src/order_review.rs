@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OrderReview`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OrderReviewProps {
     /// Each line: product, quantity, amount.
     #[prop(default)]
@@ -54,24 +54,29 @@ pub enum OrderReviewEvent {
 /// the last look before paying: the lines as a table, where it ships and how it is paid each with an edit link, the total and a place-order key.
 #[component]
 pub fn OrderReview(props: OrderReviewProps, cx: Scope<OrderReviewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            data_table().label(copy::OR_ITEMS).columns(split(copy::OR_COLUMNS)).rows(props.rows).empty(copy::OR_EMPTY).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { OrderReviewVariant::Outline => DataTableVariant::Outline, OrderReviewVariant::Striped => DataTableVariant::Striped }))
-        )
-        .child(
-            card().title(copy::OR_SHIP).body(Prop::bind(move || SharedString::from(props.address.get().join("\n")))).action(copy::OR_EDIT).variant(CardVariant::Rail)
-                .on_action(move || cx.emit(OrderReviewEvent::Edit(0)))
-        )
-        .child(
-            card().title(copy::OR_PAY).body(Prop::bind(move || SharedString::from(props.payment.get().join("\n")))).action(copy::OR_EDIT).variant(CardVariant::Rail)
-                .on_action(move || cx.emit(OrderReviewEvent::Edit(1)))
-        )
-        .child(
-            number_display().label(copy::OR_TOTAL).value(props.total).decimals(2).unit(props.currency).size(Size::Large)
-        )
-        .child(
-            loading_button().label(copy::OR_PLACE).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(OrderReviewEvent::Place))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    data_table().label(copy::OR_ITEMS()).columns(split(copy::OR_COLUMNS())).rows(props.rows).empty(copy::OR_EMPTY()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { OrderReviewVariant::Outline => DataTableVariant::Outline, OrderReviewVariant::Striped => DataTableVariant::Striped }))
+                )
+                .child(
+                    card().title(copy::OR_SHIP()).body(Prop::bind(move || SharedString::from(props.address.get().join("\n")))).action(copy::OR_EDIT()).variant(CardVariant::Rail)
+                        .on_action(move || cx.emit(OrderReviewEvent::Edit(0)))
+                )
+                .child(
+                    card().title(copy::OR_PAY()).body(Prop::bind(move || SharedString::from(props.payment.get().join("\n")))).action(copy::OR_EDIT()).variant(CardVariant::Rail)
+                        .on_action(move || cx.emit(OrderReviewEvent::Edit(1)))
+                )
+                .child(
+                    number_display().label(copy::OR_TOTAL()).value(props.total).decimals(2).unit(props.currency).size(Size::Large)
+                )
+                .child(
+                    loading_button().label(copy::OR_PLACE()).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(OrderReviewEvent::Place))
+                )
+        })
+    })
 }

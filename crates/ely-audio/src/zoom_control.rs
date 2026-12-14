@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ZoomControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ZoomControlProps {
     /// The zoom in percent.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum ZoomControlEvent {
 /// the timeline's zoom: out and in keys around a slider, the zoom as a percentage, and a key to fit the whole song.
 #[component]
 pub fn ZoomControl(props: ZoomControlProps, cx: Scope<ZoomControlEvent>) -> impl IntoElement {
-    let zoom = signal(props.value.get_untracked());
-    effect(move || zoom.set(props.value.get()));
-    let set = move |v: f64| { let v = v.clamp(props.min.get(), props.max.get()); zoom.set(v); cx.emit(ZoomControlEvent::Change(v)) };
-    stack().variant(StackVariant::Row)
-        .child(
-            icon_button().glyph(IconGlyph::Minus).label(copy::ZC_OUT).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || set(zoom.get() / 2.0))
-        )
-        .child(
-            slider().label(copy::ZC_ZOOM).format(copy::ZC_VALUE).value(Prop::bind(move || vec![zoom.get()])).range(Prop::bind(move || NumberRange::new(props.min.get(), props.max.get(), 1.0))).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ZoomControlVariant::Bar => SliderVariant::Bar, ZoomControlVariant::Steps => SliderVariant::Steps }))
-                .on_change(move |v: &Vec<f64>| set(v.first().copied().unwrap_or(100.0)))
-        )
-        .child(
-            icon_button().glyph(IconGlyph::Plus).label(copy::ZC_IN).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || set(zoom.get() * 2.0))
-        )
-        .child(
-            button().label(copy::ZC_FIT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ZoomControlEvent::Fit))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let zoom = signal(props.value.get_untracked());
+            effect(move || zoom.set(props.value.get()));
+            let set = move |v: f64| { let v = v.clamp(props.min.get(), props.max.get()); zoom.set(v); cx.emit(ZoomControlEvent::Change(v)) };
+            stack().variant(StackVariant::Row)
+                .child(
+                    icon_button().glyph(IconGlyph::Minus).label(copy::ZC_OUT()).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || set(zoom.get() / 2.0))
+                )
+                .child(
+                    slider().label(copy::ZC_ZOOM()).format(copy::ZC_VALUE()).value(Prop::bind(move || vec![zoom.get()])).range(Prop::bind(move || NumberRange::new(props.min.get(), props.max.get(), 1.0))).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ZoomControlVariant::Bar => SliderVariant::Bar, ZoomControlVariant::Steps => SliderVariant::Steps }))
+                        .on_change(move |v: &Vec<f64>| set(v.first().copied().unwrap_or(100.0)))
+                )
+                .child(
+                    icon_button().glyph(IconGlyph::Plus).label(copy::ZC_IN()).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || set(zoom.get() * 2.0))
+                )
+                .child(
+                    button().label(copy::ZC_FIT()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ZoomControlEvent::Fit))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SecureMessageInbox`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SecureMessageInboxProps {
     /// Each thread's subject.
     #[prop(default)]
@@ -51,14 +51,19 @@ pub enum SecureMessageInboxEvent {
 /// messages with the bank: threads with their last line, time and unread count, pinned ones first, a new message one key away.
 #[component]
 pub fn SecureMessageInbox(props: SecureMessageInboxProps, cx: Scope<SecureMessageInboxEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            conversation_list().label(copy::SM_LABEL).names(props.subjects).previews(props.previews).times(props.times).unread(props.unread).marks(props.marks).labels(split(copy::SM_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { SecureMessageInboxVariant::Rows => ConversationListVariant::Rows, SecureMessageInboxVariant::Dense => ConversationListVariant::Dense }))
-                .on_select(move |i: &u32| cx.emit(SecureMessageInboxEvent::Open(*i)))
-        )
-        .child(
-            button().label(copy::SM_COMPOSE).variant(ButtonVariant::Primary).on_press(move || cx.emit(SecureMessageInboxEvent::Compose))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    conversation_list().label(copy::SM_LABEL()).names(props.subjects).previews(props.previews).times(props.times).unread(props.unread).marks(props.marks).labels(split(copy::SM_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { SecureMessageInboxVariant::Rows => ConversationListVariant::Rows, SecureMessageInboxVariant::Dense => ConversationListVariant::Dense }))
+                        .on_select(move |i: &u32| cx.emit(SecureMessageInboxEvent::Open(*i)))
+                )
+                .child(
+                    button().label(copy::SM_COMPOSE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(SecureMessageInboxEvent::Compose))
+                )
+        })
+    })
 }

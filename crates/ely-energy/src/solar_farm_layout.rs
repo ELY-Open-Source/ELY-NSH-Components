@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SolarFarmLayout`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SolarFarmLayoutProps {
     /// Each block.
     #[prop(default)]
@@ -40,13 +40,18 @@ pub enum SolarFarmLayoutEvent {
 /// the solar farm by block: each block as a tile with its output, to open.
 #[component]
 pub fn SolarFarmLayout(props: SolarFarmLayoutProps, cx: Scope<SolarFarmLayoutEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::SF_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            card_grid().label(copy::SF_BLOCKS).titles(props.blocks).meta(props.outputs)
-                .variant(Prop::bind(move || match props.variant.get() { SolarFarmLayoutVariant::Grid => CardGridVariant::Grid, SolarFarmLayoutVariant::Masonry => CardGridVariant::Masonry }))
-                .on_select(move |i: &u32| cx.emit(SolarFarmLayoutEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::SF_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    card_grid().label(copy::SF_BLOCKS()).titles(props.blocks).meta(props.outputs)
+                        .variant(Prop::bind(move || match props.variant.get() { SolarFarmLayoutVariant::Grid => CardGridVariant::Grid, SolarFarmLayoutVariant::Masonry => CardGridVariant::Masonry }))
+                        .on_select(move |i: &u32| cx.emit(SolarFarmLayoutEvent::Open(*i)))
+                )
+        })
+    })
 }

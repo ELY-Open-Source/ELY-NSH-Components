@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EnergyGraph`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EnergyGraphProps {
     /// The days.
     #[prop(default)]
@@ -43,13 +43,18 @@ pub enum EnergyGraphEvent {
 /// where the energy went, driving, climate and the rest stacked per day, over a day, week or month.
 #[component]
 pub fn EnergyGraph(props: EnergyGraphProps, cx: Scope<EnergyGraphEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::EG_RANGE).items(split(copy::EG_RANGES)).current(props.range).size(Size::Small).on_change(move |i: &u32| cx.emit(EnergyGraphEvent::Range(*i)))
-        )
-        .child(
-            bar_chart().label(copy::EG_LABEL).series(split(copy::EG_SERIES)).values(props.values).categories(props.days).unit(copy::EG_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { EnergyGraphVariant::Stacked => BarChartVariant::Stacked, EnergyGraphVariant::Grouped => BarChartVariant::Grouped }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_nav().label(copy::EG_RANGE()).items(split(copy::EG_RANGES())).current(props.range).size(Size::Small).on_change(move |i: &u32| cx.emit(EnergyGraphEvent::Range(*i)))
+                )
+                .child(
+                    bar_chart().label(copy::EG_LABEL()).series(split(copy::EG_SERIES())).values(props.values).categories(props.days).unit(copy::EG_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { EnergyGraphVariant::Stacked => BarChartVariant::Stacked, EnergyGraphVariant::Grouped => BarChartVariant::Grouped }))
+                )
+        })
+    })
 }

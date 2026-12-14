@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LinkPreviewCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LinkPreviewCardProps {
     /// The address.
     #[prop(default)]
@@ -48,21 +48,26 @@ pub enum LinkPreviewCardEvent {
 /// a link pasted into a post: the page's picture, its site, title and summary folded to two lines, and the address as an outside link.
 #[component]
 pub fn LinkPreviewCard(props: LinkPreviewCardProps, cx: Scope<LinkPreviewCardEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.src).alt(props.title).fallback(copy::LP_NO_IMAGE).ratio(1.91)
-                .variant(Prop::bind(move || match props.variant.get() { LinkPreviewCardVariant::Plate => ImageVariant::Plate, LinkPreviewCardVariant::Bleed => ImageVariant::Bleed }))
-        )
-        .child(
-            caption().text(props.site).variant(CaptionVariant::Figure)
-        )
-        .child(
-            heading().text(props.title).variant(HeadingVariant::Section)
-        )
-        .child(
-            truncate().text(props.summary).lines(2u32).more(copy::LP_MORE).less(copy::LP_LESS)
-        )
-        .child(
-            link().text(props.url).href(props.url).variant(LinkVariant::External).on_press(move || cx.emit(LinkPreviewCardEvent::Open))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    image().src(props.src).alt(props.title).fallback(copy::LP_NO_IMAGE()).ratio(1.91)
+                        .variant(Prop::bind(move || match props.variant.get() { LinkPreviewCardVariant::Plate => ImageVariant::Plate, LinkPreviewCardVariant::Bleed => ImageVariant::Bleed }))
+                )
+                .child(
+                    caption().text(props.site).variant(CaptionVariant::Figure)
+                )
+                .child(
+                    heading().text(props.title).variant(HeadingVariant::Section)
+                )
+                .child(
+                    truncate().text(props.summary).lines(2u32).more(copy::LP_MORE()).less(copy::LP_LESS())
+                )
+                .child(
+                    link().text(props.url).href(props.url).variant(LinkVariant::External).on_press(move || cx.emit(LinkPreviewCardEvent::Open))
+                )
+        })
+    })
 }

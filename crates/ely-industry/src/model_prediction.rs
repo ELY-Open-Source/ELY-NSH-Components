@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ModelPrediction`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ModelPredictionProps {
     /// Each hour.
     #[prop(default)]
@@ -41,14 +41,19 @@ pub enum ModelPredictionVariant {
 /// a model's prediction: the measured value, the forecast and its band over the coming hours, and the model's mean error.
 #[component]
 pub fn ModelPrediction(props: ModelPredictionProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().label(copy::MP_ERROR).value(props.error).decimals(1u32).unit(copy::MP_PERCENT).variant(NumberDisplayVariant::Delta).size(Size::Small)
-        )
-        .child(
-            line_chart().label(copy::MP_TITLE).series(split(copy::MP_SERIES)).ticks(props.ticks).unit(copy::MP_UNIT)
-                .values(Prop::bind(move || { let mut v = vec![props.actual.get(), props.forecast.get()]; v.extend(props.band.get()); v }))
-                .variant(Prop::bind(move || match props.variant.get() { ModelPredictionVariant::Line => LineChartVariant::Line, ModelPredictionVariant::Area => LineChartVariant::Area }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().label(copy::MP_ERROR()).value(props.error).decimals(1u32).unit(copy::MP_PERCENT()).variant(NumberDisplayVariant::Delta).size(Size::Small)
+                )
+                .child(
+                    line_chart().label(copy::MP_TITLE()).series(split(copy::MP_SERIES())).ticks(props.ticks).unit(copy::MP_UNIT())
+                        .values(Prop::bind(move || { let mut v = vec![props.actual.get(), props.forecast.get()]; v.extend(props.band.get()); v }))
+                        .variant(Prop::bind(move || match props.variant.get() { ModelPredictionVariant::Line => LineChartVariant::Line, ModelPredictionVariant::Area => LineChartVariant::Area }))
+                )
+        })
+    })
 }

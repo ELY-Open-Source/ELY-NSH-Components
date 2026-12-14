@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChargerMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChargerMapProps {
     /// Each charger: east, north in km, then power in kW.
     #[prop(default)]
@@ -40,13 +40,18 @@ pub enum ChargerMapEvent {
 /// chargers around the car plotted by where they are, each dot sized by its power, filtered by kind.
 #[component]
 pub fn ChargerMap(props: ChargerMapProps, cx: Scope<ChargerMapEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::CP_FILTER).items(split(copy::CP_KINDS)).value(props.filter).size(Size::Small).on_change(move |i: &u32| cx.emit(ChargerMapEvent::Filter(*i)))
-        )
-        .child(
-            scatter_chart().label(copy::CP_LABEL).series(vec![SharedString::from(copy::CP_SERIES)]).points(props.points).units(split(copy::CP_UNITS))
-                .variant(Prop::bind(move || match props.variant.get() { ChargerMapVariant::Scatter => ScatterChartVariant::Scatter, ChargerMapVariant::Bubble => ScatterChartVariant::Bubble }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::CP_FILTER()).items(split(copy::CP_KINDS())).value(props.filter).size(Size::Small).on_change(move |i: &u32| cx.emit(ChargerMapEvent::Filter(*i)))
+                )
+                .child(
+                    scatter_chart().label(copy::CP_LABEL()).series(vec![SharedString::from(copy::CP_SERIES())]).points(props.points).units(split(copy::CP_UNITS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ChargerMapVariant::Scatter => ScatterChartVariant::Scatter, ChargerMapVariant::Bubble => ScatterChartVariant::Bubble }))
+                )
+        })
+    })
 }

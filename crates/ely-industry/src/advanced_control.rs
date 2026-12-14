@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AdvancedControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AdvancedControlProps {
     /// Each controlled variable.
     #[prop(default)]
@@ -46,15 +46,20 @@ pub enum AdvancedControlEvent {
 /// the advanced controller: off, advisory or closed loop, and each controlled variable's value against its target, one picked to read out.
 #[component]
 pub fn AdvancedControl(props: AdvancedControlProps, cx: Scope<AdvancedControlEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let focus = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::AC_MODE).items(split(copy::AC_MODES)).value(props.mode).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| cx.emit(AdvancedControlEvent::Mode(*i)))
-        )
-        .child(
-            parameter_readout().label(copy::AC_VARIABLES).names(props.names).values(props.values).stored(props.targets).value(Prop::bind(move || focus.get())).labels(split(copy::AC_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { AdvancedControlVariant::Ink => ParameterReadoutVariant::Ink, AdvancedControlVariant::Paper => ParameterReadoutVariant::Paper }))
-                .on_select(move |i: &u32| focus.set(*i))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let focus = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::AC_MODE()).items(split(copy::AC_MODES())).value(props.mode).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| cx.emit(AdvancedControlEvent::Mode(*i)))
+                )
+                .child(
+                    parameter_readout().label(copy::AC_VARIABLES()).names(props.names).values(props.values).stored(props.targets).value(Prop::bind(move || focus.get())).labels(split(copy::AC_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { AdvancedControlVariant::Ink => ParameterReadoutVariant::Ink, AdvancedControlVariant::Paper => ParameterReadoutVariant::Paper }))
+                        .on_select(move |i: &u32| focus.set(*i))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CivicCalendar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CivicCalendarProps {
     /// Each event: date, time, title, place.
     #[prop(default)]
@@ -40,20 +40,25 @@ pub enum CivicCalendarEvent {
 /// the civic calendar: a month to pick a day on, and that day's civic events with their time and place.
 #[component]
 pub fn CivicCalendar(props: CivicCalendarProps, cx: Scope<CivicCalendarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let day = signal(props.day.get_untracked());
-    effect(move || day.set(props.day.get()));
-    let cell = |r: &Vec<SharedString>, k: usize| r.get(k).cloned().unwrap_or_default();
-    let shown = move || props.events.with(|e| e.iter().enumerate().filter(|(_, r)| cell(r, 0) == day.get()).map(|(i, _)| i).collect::<Vec<_>>());
-    stack().variant(StackVariant::Row)
-        .child(
-            calendar().label(copy::CV_MONTH).value(Prop::bind(move || day.get())).controls(split(copy::CV_MONTH_KEYS)).weekdays(split(copy::CV_WEEKDAYS)).months(split(copy::CV_MONTHS))
-                .variant(Prop::bind(move || match props.variant.get() { CivicCalendarVariant::Ruled => CalendarVariant::Ruled, CivicCalendarVariant::Plain => CalendarVariant::Plain }))
-                .on_change(move |v: &String| day.set(SharedString::from(v.clone())))
-        )
-        .child(
-            list().label(copy::CV_DAY).items(Prop::bind(move || shown().into_iter().map(|i| props.events.with(|e| cell(&e[i], 2))).collect::<Vec<_>>()))
-                .descriptions(Prop::bind(move || shown().into_iter().map(|i| props.events.with(|e| SharedString::from(copy::CV_LINE.replace("{time}", &cell(&e[i], 1)).replace("{place}", &cell(&e[i], 3))))).collect::<Vec<_>>())).empty(copy::CV_NONE)
-                .on_select(move |i: &u32| if let Some(n) = shown().get(*i as usize) { cx.emit(CivicCalendarEvent::Open(*n as u32)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let day = signal(props.day.get_untracked());
+            effect(move || day.set(props.day.get()));
+            let cell = |r: &Vec<SharedString>, k: usize| r.get(k).cloned().unwrap_or_default();
+            let shown = move || props.events.with(|e| e.iter().enumerate().filter(|(_, r)| cell(r, 0) == day.get()).map(|(i, _)| i).collect::<Vec<_>>());
+            stack().variant(StackVariant::Row)
+                .child(
+                    calendar().label(copy::CV_MONTH()).value(Prop::bind(move || day.get())).controls(split(copy::CV_MONTH_KEYS())).weekdays(split(copy::CV_WEEKDAYS())).months(split(copy::CV_MONTHS()))
+                        .variant(Prop::bind(move || match props.variant.get() { CivicCalendarVariant::Ruled => CalendarVariant::Ruled, CivicCalendarVariant::Plain => CalendarVariant::Plain }))
+                        .on_change(move |v: &String| day.set(SharedString::from(v.clone())))
+                )
+                .child(
+                    list().label(copy::CV_DAY()).items(Prop::bind(move || shown().into_iter().map(|i| props.events.with(|e| cell(&e[i], 2))).collect::<Vec<_>>()))
+                        .descriptions(Prop::bind(move || shown().into_iter().map(|i| props.events.with(|e| SharedString::from(copy::CV_LINE().replace("{time}", &cell(&e[i], 1)).replace("{place}", &cell(&e[i], 3))))).collect::<Vec<_>>())).empty(copy::CV_NONE())
+                        .on_select(move |i: &u32| if let Some(n) = shown().get(*i as usize) { cx.emit(CivicCalendarEvent::Open(*n as u32)) })
+                )
+        })
+    })
 }

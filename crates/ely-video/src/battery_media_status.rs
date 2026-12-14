@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BatteryMediaStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BatteryMediaStatusProps {
     /// The battery charge, 0 to 1.
     #[prop(default)]
@@ -38,19 +38,24 @@ pub enum BatteryMediaStatusVariant {
 /// power and space: the battery with its charge, the card's fill, and the recording time left.
 #[component]
 pub fn BatteryMediaStatus(props: BatteryMediaStatusProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            battery_gauge().label(copy::BM_BATTERY).value(props.charge).charging(props.charging).labels(split(copy::BM_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { BatteryMediaStatusVariant::Cells => BatteryGaugeVariant::Cells, BatteryMediaStatusVariant::Bar => BatteryGaugeVariant::Bar }))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    progress_bar().label(copy::BM_CARD).value(props.used).format(copy::BM_PERCENT).variant(ProgressBarVariant::Fill).size(Size::Small)
+                    battery_gauge().label(copy::BM_BATTERY()).value(props.charge).charging(props.charging).labels(split(copy::BM_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { BatteryMediaStatusVariant::Cells => BatteryGaugeVariant::Cells, BatteryMediaStatusVariant::Bar => BatteryGaugeVariant::Bar }))
                 )
                 .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::BM_LEFT.replace("{left}", &props.left.get()))))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            progress_bar().label(copy::BM_CARD()).value(props.used).format(copy::BM_PERCENT()).variant(ProgressBarVariant::Fill).size(Size::Small)
+                        )
+                        .child(
+                            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::BM_LEFT().replace("{left}", &props.left.get()))))
+                        )
                 )
-        )
+        })
+    })
 }

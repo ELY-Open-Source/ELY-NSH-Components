@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LeakAlert`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LeakAlertProps {
     /// Where water was found.
     #[prop(default)]
@@ -42,16 +42,21 @@ pub enum LeakAlertEvent {
 /// water found: a warning with where, a key to shut the main valve, and the valve's state.
 #[component]
 pub fn LeakAlert(props: LeakAlertProps, cx: Scope<LeakAlertEvent>) -> impl IntoElement {
-    let valve = signal(props.checked.get_untracked());
-    effect(move || valve.set(props.checked.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            banner().message(Prop::bind(move || SharedString::from(copy::LA_FOUND.replace("{room}", &props.room.get())))).action(copy::LA_SHUT).dismiss(copy::LA_DISMISS)
-                .variant(Prop::bind(move || match props.variant.get() { LeakAlertVariant::Warning => BannerVariant::Warning, LeakAlertVariant::Info => BannerVariant::Info }))
-                .on_action(move || { valve.set(false); cx.emit(LeakAlertEvent::Valve(false)) })
-                .on_dismiss(move || cx.emit(LeakAlertEvent::Dismiss))
-        )
-        .child(
-            power_toggle().label(copy::LA_VALVE).on(copy::LA_OPEN).off(copy::LA_CLOSED).checked(Prop::bind(move || valve.get())).on_change(move |v: &bool| { valve.set(*v); cx.emit(LeakAlertEvent::Valve(*v)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let valve = signal(props.checked.get_untracked());
+            effect(move || valve.set(props.checked.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    banner().message(Prop::bind(move || SharedString::from(copy::LA_FOUND().replace("{room}", &props.room.get())))).action(copy::LA_SHUT()).dismiss(copy::LA_DISMISS())
+                        .variant(Prop::bind(move || match props.variant.get() { LeakAlertVariant::Warning => BannerVariant::Warning, LeakAlertVariant::Info => BannerVariant::Info }))
+                        .on_action(move || { valve.set(false); cx.emit(LeakAlertEvent::Valve(false)) })
+                        .on_dismiss(move || cx.emit(LeakAlertEvent::Dismiss))
+                )
+                .child(
+                    power_toggle().label(copy::LA_VALVE()).on(copy::LA_OPEN()).off(copy::LA_CLOSED()).checked(Prop::bind(move || valve.get())).on_change(move |v: &bool| { valve.set(*v); cx.emit(LeakAlertEvent::Valve(*v)) })
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EncounterTimeline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EncounterTimelineProps {
     /// The encounters.
     #[prop(default)]
@@ -46,19 +46,24 @@ pub enum EncounterTimelineEvent {
 /// a patient's encounters on a rail, oldest first, narrowed to visits, admissions or notes, each opening to its detail, with the current stay marked.
 #[component]
 pub fn EncounterTimeline(props: EncounterTimelineProps, cx: Scope<EncounterTimelineEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let show = signal(0u32);
-    let keep = move || props.kinds.with(|k| (0..props.events.with(|e| e.len())).filter(|i| show.get() == 0 || k.get(*i).copied() == Some(show.get() - 1)).collect::<Vec<_>>());
-    let pick = move |v: Vec<SharedString>| keep().iter().map(|i| v.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::ET_SHOW).items(split(copy::ET_KINDS)).current(Prop::bind(move || show.get())).on_change(move |i: &u32| show.set(*i))
-        )
-        .child(
-            timeline().label(copy::ET_LABEL).now(copy::ET_NOW)
-                .events(Prop::bind(move || pick(props.events.get()))).times(Prop::bind(move || pick(props.times.get()))).details(Prop::bind(move || pick(props.details.get())))
-                .current(Prop::bind(move || keep().len().saturating_sub(1) as u32))
-                .variant(Prop::bind(move || match props.variant.get() { EncounterTimelineVariant::Rail => TimelineVariant::Rail, EncounterTimelineVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(EncounterTimelineEvent::Open(*at as u32)) } })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let show = signal(0u32);
+            let keep = move || props.kinds.with(|k| (0..props.events.with(|e| e.len())).filter(|i| show.get() == 0 || k.get(*i).copied() == Some(show.get() - 1)).collect::<Vec<_>>());
+            let pick = move |v: Vec<SharedString>| keep().iter().map(|i| v.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>();
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_nav().label(copy::ET_SHOW()).items(split(copy::ET_KINDS())).current(Prop::bind(move || show.get())).on_change(move |i: &u32| show.set(*i))
+                )
+                .child(
+                    timeline().label(copy::ET_LABEL()).now(copy::ET_NOW())
+                        .events(Prop::bind(move || pick(props.events.get()))).times(Prop::bind(move || pick(props.times.get()))).details(Prop::bind(move || pick(props.details.get())))
+                        .current(Prop::bind(move || keep().len().saturating_sub(1) as u32))
+                        .variant(Prop::bind(move || match props.variant.get() { EncounterTimelineVariant::Rail => TimelineVariant::Rail, EncounterTimelineVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(EncounterTimelineEvent::Open(*at as u32)) } })
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CommentModeration`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CommentModerationProps {
     /// Each comment's author.
     #[prop(default)]
@@ -49,20 +49,25 @@ pub enum CommentModerationEvent {
 /// comments waiting on a creator: a filter for held, reported or all, the chosen comment's thread with reply and resolve, and approve, hide and ban keys.
 #[component]
 pub fn CommentModeration(props: CommentModerationProps, cx: Scope<CommentModerationEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let filter = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::MO_FILTER).items(split(copy::MO_FILTERS)).value(Prop::bind(move || filter.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
-                .on_change(move |i: &u32| { filter.set(*i); cx.emit(CommentModerationEvent::Filter(*i)) })
-        )
-        .child(
-            comment_thread().label(copy::MO_THREAD).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::MO_THREAD_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { CommentModerationVariant::Thread => CommentThreadVariant::Thread, CommentModerationVariant::Margin => CommentThreadVariant::Margin }))
-                .on_reply(move |v: &String| cx.emit(CommentModerationEvent::Reply(v.clone())))
-        )
-        .child(
-            button_group().label(copy::MO_ACTIONS).items(split(copy::MO_KEYS)).variant(ButtonGroupVariant::Outline).size(Size::Small)
-                .on_press(move |i: &u32| cx.emit(CommentModerationEvent::Act(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let filter = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::MO_FILTER()).items(split(copy::MO_FILTERS())).value(Prop::bind(move || filter.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+                        .on_change(move |i: &u32| { filter.set(*i); cx.emit(CommentModerationEvent::Filter(*i)) })
+                )
+                .child(
+                    comment_thread().label(copy::MO_THREAD()).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::MO_THREAD_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { CommentModerationVariant::Thread => CommentThreadVariant::Thread, CommentModerationVariant::Margin => CommentThreadVariant::Margin }))
+                        .on_reply(move |v: &String| cx.emit(CommentModerationEvent::Reply(v.clone())))
+                )
+                .child(
+                    button_group().label(copy::MO_ACTIONS()).items(split(copy::MO_KEYS())).variant(ButtonGroupVariant::Outline).size(Size::Small)
+                        .on_press(move |i: &u32| cx.emit(CommentModerationEvent::Act(*i)))
+                )
+        })
+    })
 }

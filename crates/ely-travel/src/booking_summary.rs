@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BookingSummary`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BookingSummaryProps {
     /// Each row: item and price.
     #[prop(default)]
@@ -45,16 +45,21 @@ pub enum BookingSummaryEvent {
 /// the whole booking before paying: each item with its parts folded under it and their prices, the total, and a pay key that spins while it pays.
 #[component]
 pub fn BookingSummary(props: BookingSummaryProps, cx: Scope<BookingSummaryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::BS_TITLE).meta(props.total).variant(PanelVariant::Ruled)
-        .child(
-            tree_table().label(copy::BS_ITEMS).columns(split(copy::BS_COLUMNS)).rows(props.rows).depths(props.depths)
-                .variant(Prop::bind(move || match props.variant.get() { BookingSummaryVariant::Table => TreeTableVariant::Table, BookingSummaryVariant::Outline => TreeTableVariant::Outline }))
-        )
-        .child(
-            kpi_strip().label(copy::BS_TOTALS).items(split(copy::BS_TOTAL_ITEMS)).values(Prop::bind(move || vec![props.total.get()])).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            loading_button().label(copy::BS_PAY).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(BookingSummaryEvent::Pay))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::BS_TITLE()).meta(props.total).variant(PanelVariant::Ruled)
+                .child(
+                    tree_table().label(copy::BS_ITEMS()).columns(split(copy::BS_COLUMNS())).rows(props.rows).depths(props.depths)
+                        .variant(Prop::bind(move || match props.variant.get() { BookingSummaryVariant::Table => TreeTableVariant::Table, BookingSummaryVariant::Outline => TreeTableVariant::Outline }))
+                )
+                .child(
+                    kpi_strip().label(copy::BS_TOTALS()).items(split(copy::BS_TOTAL_ITEMS())).values(Prop::bind(move || vec![props.total.get()])).variant(KpiStripVariant::Ink)
+                )
+                .child(
+                    loading_button().label(copy::BS_PAY()).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(BookingSummaryEvent::Pay))
+                )
+        })
+    })
 }

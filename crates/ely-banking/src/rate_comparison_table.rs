@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RateComparisonTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RateComparisonTableProps {
     /// The lenders.
     #[prop(default)]
@@ -43,17 +43,22 @@ pub enum RateComparisonTableEvent {
 /// lenders' rates side by side: each one's APR as a bar, then their rate, fees and terms in columns, the lowest APR marked.
 #[component]
 pub fn RateComparisonTable(props: RateComparisonTableProps, cx: Scope<RateComparisonTableEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let best = move || props.aprs.with(|a| a.iter().enumerate().min_by(|x, y| x.1.total_cmp(y.1)).map(|(i, _)| i as u32).unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            bar_chart().label(copy::RA_CHART).series(split(copy::RA_SERIES)).categories(props.lenders).unit(copy::RA_UNIT).variant(BarChartVariant::Grouped)
-                .values(Prop::bind(move || vec![props.aprs.get()]))
-        )
-        .child(
-            comparison().label(copy::RA_TITLE).products(props.lenders).features(split(copy::RA_FEATURES)).recommended(copy::RA_BEST).pick(Prop::bind(best))
-                .values(Prop::bind(move || { let mut rows = vec![props.aprs.with(|a| a.iter().map(|v| SharedString::from(format!("{v:.2}%"))).collect::<Vec<_>>())]; rows.extend(props.features.get()); rows }))
-                .variant(Prop::bind(move || match props.variant.get() { RateComparisonTableVariant::Table => ComparisonVariant::Table, RateComparisonTableVariant::Columns => ComparisonVariant::Columns }))
-                .on_select(move |i: &u32| cx.emit(RateComparisonTableEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let best = move || props.aprs.with(|a| a.iter().enumerate().min_by(|x, y| x.1.total_cmp(y.1)).map(|(i, _)| i as u32).unwrap_or_default());
+            stack().variant(StackVariant::Column)
+                .child(
+                    bar_chart().label(copy::RA_CHART()).series(split(copy::RA_SERIES())).categories(props.lenders).unit(copy::RA_UNIT()).variant(BarChartVariant::Grouped)
+                        .values(Prop::bind(move || vec![props.aprs.get()]))
+                )
+                .child(
+                    comparison().label(copy::RA_TITLE()).products(props.lenders).features(split(copy::RA_FEATURES())).recommended(copy::RA_BEST()).pick(Prop::bind(best))
+                        .values(Prop::bind(move || { let mut rows = vec![props.aprs.with(|a| a.iter().map(|v| SharedString::from(format!("{v:.2}%"))).collect::<Vec<_>>())]; rows.extend(props.features.get()); rows }))
+                        .variant(Prop::bind(move || match props.variant.get() { RateComparisonTableVariant::Table => ComparisonVariant::Table, RateComparisonTableVariant::Columns => ComparisonVariant::Columns }))
+                        .on_select(move |i: &u32| cx.emit(RateComparisonTableEvent::Select(*i)))
+                )
+        })
+    })
 }

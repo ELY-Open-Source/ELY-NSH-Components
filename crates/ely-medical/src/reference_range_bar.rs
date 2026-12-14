@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReferenceRangeBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReferenceRangeBarProps {
     /// The result.
     #[prop(default)]
@@ -34,15 +34,20 @@ pub struct ReferenceRangeBarProps {
 /// where a result sits against its reference range: the range drawn as a band on a rail, the result as a marker on a rail of the same span, and the value with its unit.
 #[component]
 pub fn ReferenceRangeBar(props: ReferenceRangeBarProps) -> impl IntoElement {
-    let span = move || NumberRange::new(props.min.get(), props.max.get().max(props.min.get() + 0.1), 0.1);
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().label(copy::RB_RESULT).value(props.value).decimals(1).unit(props.unit)
-        )
-        .child(
-            slider().label(copy::RB_RANGE).value(Prop::bind(move || vec![props.low.get(), props.high.get()])).range(Prop::bind(span)).format(copy::RB_FORMAT).thumbs(Prop::bind(move || copy::RB_ENDS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).variant(SliderVariant::Range).size(props.size).disabled(true)
-        )
-        .child(
-            slider().label(copy::RB_HERE).value(Prop::bind(move || vec![props.value.get().clamp(props.min.get(), props.max.get())])).range(Prop::bind(span)).format(copy::RB_FORMAT).variant(SliderVariant::Bar).size(props.size).disabled(true)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let span = move || NumberRange::new(props.min.get(), props.max.get().max(props.min.get() + 0.1), 0.1);
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().label(copy::RB_RESULT()).value(props.value).decimals(1).unit(props.unit)
+                )
+                .child(
+                    slider().label(copy::RB_RANGE()).value(Prop::bind(move || vec![props.low.get(), props.high.get()])).range(Prop::bind(span)).format(copy::RB_FORMAT()).thumbs(Prop::bind(move || ely_base::copy::parts(copy::RB_ENDS()).into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(SliderVariant::Range).size(props.size).disabled(true)
+                )
+                .child(
+                    slider().label(copy::RB_HERE()).value(Prop::bind(move || vec![props.value.get().clamp(props.min.get(), props.max.get())])).range(Prop::bind(span)).format(copy::RB_FORMAT()).variant(SliderVariant::Bar).size(props.size).disabled(true)
+                )
+        })
+    })
 }

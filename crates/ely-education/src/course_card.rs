@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CourseCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CourseCardProps {
     /// The course title.
     #[prop(default)]
@@ -53,17 +53,22 @@ pub enum CourseCardEvent {
 /// one course on a shelf: its cover, title and summary, who teaches it and how long it runs, its level on a tag, how far the learner has got, and a key to enrol or continue.
 #[component]
 pub fn CourseCard(props: CourseCardProps, cx: Scope<CourseCardEvent>) -> impl IntoElement {
-    card().title(props.title).body(props.summary).meta(props.teacher)
-        .action(Prop::bind(move || SharedString::from(if props.progress.get() > 0.0 { copy::CC_RESUME } else { copy::CC_ENROLL })))
-        .variant(Prop::bind(move || match props.variant.get() { CourseCardVariant::Outline => CardVariant::Outline, CourseCardVariant::Ink => CardVariant::Ink }))
-        .on_action(move || cx.emit(if props.progress.get() > 0.0 { CourseCardEvent::Resume } else { CourseCardEvent::Enroll }))
-        .child(
-            image().src(props.src).alt(props.title).fallback(copy::CC_NO_COVER).ratio(1.78).variant(ImageVariant::Plate)
-        )
-        .child(
-            tag().label(props.level).variant(TagVariant::Rail).size(Size::Small)
-        )
-        .child(
-            progress_bar().label(copy::CC_PROGRESS).value(props.progress).format(copy::CC_FORMAT).variant(ProgressBarVariant::Cells).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.title).body(props.summary).meta(props.teacher)
+                .action(Prop::bind(move || SharedString::from(if props.progress.get() > 0.0 { copy::CC_RESUME() } else { copy::CC_ENROLL() })))
+                .variant(Prop::bind(move || match props.variant.get() { CourseCardVariant::Outline => CardVariant::Outline, CourseCardVariant::Ink => CardVariant::Ink }))
+                .on_action(move || cx.emit(if props.progress.get() > 0.0 { CourseCardEvent::Resume } else { CourseCardEvent::Enroll }))
+                .child(
+                    image().src(props.src).alt(props.title).fallback(copy::CC_NO_COVER()).ratio(1.78).variant(ImageVariant::Plate)
+                )
+                .child(
+                    tag().label(props.level).variant(TagVariant::Rail).size(Size::Small)
+                )
+                .child(
+                    progress_bar().label(copy::CC_PROGRESS()).value(props.progress).format(copy::CC_FORMAT()).variant(ProgressBarVariant::Cells).size(Size::Small)
+                )
+        })
+    })
 }

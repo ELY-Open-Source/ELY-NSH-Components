@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StoryViewer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StoryViewerProps {
     /// Shown while true.
     #[prop(default)]
@@ -51,37 +51,42 @@ pub enum StoryViewerEvent {
 /// a story over the whole screen: lamps for each frame across the top, the author and time, the frame, back and next keys, and a reply line.
 #[component]
 pub fn StoryViewer(props: StoryViewerProps, cx: Scope<StoryViewerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0u32);
-    let n = move || props.images.with(|m| m.len() as u32).max(1);
-    let step = move |d: i32| { let v = (at.get_untracked() as i32 + d).clamp(0, n() as i32 - 1) as u32; at.set(v); cx.emit(StoryViewerEvent::Seen(v)) };
-    fullscreen_modal().open(props.open).title(props.author).close(copy::SV_CLOSE)
-        .variant(Prop::bind(move || match props.variant.get() { StoryViewerVariant::Card => FullscreenModalVariant::Card, StoryViewerVariant::Ink => FullscreenModalVariant::Ink }))
-        .on_close(move || cx.emit(StoryViewerEvent::Close))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0u32);
+            let n = move || props.images.with(|m| m.len() as u32).max(1);
+            let step = move |d: i32| { let v = (at.get_untracked() as i32 + d).clamp(0, n() as i32 - 1) as u32; at.set(v); cx.emit(StoryViewerEvent::Seen(v)) };
+            fullscreen_modal().open(props.open).title(props.author).close(copy::SV_CLOSE())
+                .variant(Prop::bind(move || match props.variant.get() { StoryViewerVariant::Card => FullscreenModalVariant::Card, StoryViewerVariant::Ink => FullscreenModalVariant::Ink }))
+                .on_close(move || cx.emit(StoryViewerEvent::Close))
                 .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(move || props.times.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default())))
-                )
-                .child(
-                    led_bar().label(copy::SV_PROGRESS).value(Prop::bind(move || (at.get() + 1) as f32 / n() as f32)).readout(copy::SV_READ).segments(Prop::bind(move || n())).variant(LedBarVariant::Block).size(Size::Small)
-                )
-                .child(
-                    image().alt(props.author).fallback(copy::SV_MISSING).ratio(0.5625).variant(ImageVariant::Bleed)
-                        .src(Prop::bind(move || props.images.with(|m| m.get(at.get() as usize).cloned().unwrap_or_default())))
-                )
-                .child(
-                    stack().variant(StackVariant::Row)
+                    stack().variant(StackVariant::Column)
                         .child(
-                            icon_button().glyph(IconGlyph::Previous).label(copy::SV_BACK).variant(IconButtonVariant::Floating).on_press(move || step(-1))
+                            text().variant(TextVariant::Muted).text(Prop::bind(move || props.times.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default())))
                         )
                         .child(
-                            composer().label(copy::SV_REPLY).placeholder(copy::SV_REPLY_HINT).labels(split(copy::SV_WORDS)).variant(ComposerVariant::Bar)
-                                .on_send(move |v: &String| cx.emit(StoryViewerEvent::Reply(v.clone())))
+                            led_bar().label(copy::SV_PROGRESS()).value(Prop::bind(move || (at.get() + 1) as f32 / n() as f32)).readout(copy::SV_READ()).segments(Prop::bind(move || n())).variant(LedBarVariant::Block).size(Size::Small)
                         )
                         .child(
-                            icon_button().glyph(IconGlyph::Next).label(copy::SV_NEXT).variant(IconButtonVariant::Floating).on_press(move || step(1))
+                            image().alt(props.author).fallback(copy::SV_MISSING()).ratio(0.5625).variant(ImageVariant::Bleed)
+                                .src(Prop::bind(move || props.images.with(|m| m.get(at.get() as usize).cloned().unwrap_or_default())))
+                        )
+                        .child(
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    icon_button().glyph(IconGlyph::Previous).label(copy::SV_BACK()).variant(IconButtonVariant::Floating).on_press(move || step(-1))
+                                )
+                                .child(
+                                    composer().label(copy::SV_REPLY()).placeholder(copy::SV_REPLY_HINT()).labels(split(copy::SV_WORDS())).variant(ComposerVariant::Bar)
+                                        .on_send(move |v: &String| cx.emit(StoryViewerEvent::Reply(v.clone())))
+                                )
+                                .child(
+                                    icon_button().glyph(IconGlyph::Next).label(copy::SV_NEXT()).variant(IconButtonVariant::Floating).on_press(move || step(1))
+                                )
                         )
                 )
-        )
+        })
+    })
 }

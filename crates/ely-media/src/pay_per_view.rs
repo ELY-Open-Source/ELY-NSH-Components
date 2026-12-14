@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PayPerView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PayPerViewProps {
     /// The poster.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum PayPerViewEvent {
 /// buying one show: the poster in a drafting frame, what it is and when it starts, the count to the start, the price and a buy key.
 #[component]
 pub fn PayPerView(props: PayPerViewProps, cx: Scope<PayPerViewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    frame().tag(copy::PV_TAG)
-        .variant(Prop::bind(move || match props.variant.get() { PayPerViewVariant::Bracket => FrameVariant::Bracket, PayPerViewVariant::Ruler => FrameVariant::Ruler }))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            frame().tag(copy::PV_TAG())
+                .variant(Prop::bind(move || match props.variant.get() { PayPerViewVariant::Bracket => FrameVariant::Bracket, PayPerViewVariant::Ruler => FrameVariant::Ruler }))
                 .child(
-                    image().src(props.poster).alt(props.title).fallback(copy::PV_MISSING).ratio(1.78).variant(ImageVariant::Bleed)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            image().src(props.poster).alt(props.title).fallback(copy::PV_MISSING()).ratio(1.78).variant(ImageVariant::Bleed)
+                        )
+                        .child(
+                            heading().text(props.title).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            countdown().label(copy::PV_STARTS()).target(props.starts).units(split(copy::PV_UNITS())).done(copy::PV_LIVE()).variant(CountdownVariant::Segments).size(Size::Small)
+                        )
+                        .child(
+                            button().variant(ButtonVariant::Primary).label(Prop::bind(move || SharedString::from(copy::PV_BUY().replace("{price}", &props.price.get())))).on_press(move || cx.emit(PayPerViewEvent::Buy))
+                        )
                 )
-                .child(
-                    heading().text(props.title).variant(HeadingVariant::Title)
-                )
-                .child(
-                    countdown().label(copy::PV_STARTS).target(props.starts).units(split(copy::PV_UNITS)).done(copy::PV_LIVE).variant(CountdownVariant::Segments).size(Size::Small)
-                )
-                .child(
-                    button().variant(ButtonVariant::Primary).label(Prop::bind(move || SharedString::from(copy::PV_BUY.replace("{price}", &props.price.get())))).on_press(move || cx.emit(PayPerViewEvent::Buy))
-                )
-        )
+        })
+    })
 }

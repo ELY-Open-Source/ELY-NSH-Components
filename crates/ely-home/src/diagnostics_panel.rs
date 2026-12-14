@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DiagnosticsPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DiagnosticsPanelProps {
     /// The last report, as JSON.
     #[prop(default)]
@@ -37,13 +37,18 @@ pub enum DiagnosticsPanelEvent {
 /// a device's diagnostics: keys to ping it or export a report, and the last report as folding JSON.
 #[component]
 pub fn DiagnosticsPanel(props: DiagnosticsPanelProps, cx: Scope<DiagnosticsPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            button_group().label(copy::DX_LABEL).items(split(copy::DX_TOOLS)).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |i: &u32| cx.emit(DiagnosticsPanelEvent::Act(*i)))
-        )
-        .child(
-            json_viewer().label(copy::DX_REPORT).source(props.report).expand(copy::DX_EXPAND).collapse(copy::DX_COLLAPSE).copy(copy::DX_COPY).copied(copy::DX_COPIED)
-                .variant(Prop::bind(move || match props.variant.get() { DiagnosticsPanelVariant::Tree => JsonViewerVariant::Tree, DiagnosticsPanelVariant::Text => JsonViewerVariant::Text }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    button_group().label(copy::DX_LABEL()).items(split(copy::DX_TOOLS())).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |i: &u32| cx.emit(DiagnosticsPanelEvent::Act(*i)))
+                )
+                .child(
+                    json_viewer().label(copy::DX_REPORT()).source(props.report).expand(copy::DX_EXPAND()).collapse(copy::DX_COLLAPSE()).copy(copy::DX_COPY()).copied(copy::DX_COPIED())
+                        .variant(Prop::bind(move || match props.variant.get() { DiagnosticsPanelVariant::Tree => JsonViewerVariant::Tree, DiagnosticsPanelVariant::Text => JsonViewerVariant::Text }))
+                )
+        })
+    })
 }

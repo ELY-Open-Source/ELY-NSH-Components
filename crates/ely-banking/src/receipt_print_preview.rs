@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReceiptPrintPreview`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReceiptPrintPreviewProps {
     /// The shop's name.
     #[prop(default)]
@@ -45,31 +45,36 @@ pub enum ReceiptPrintPreviewEvent {
 /// a till receipt as it will print: the shop's stamp, the items and total in a bracketed frame, a dotted tear line and the barcode, then print.
 #[component]
 pub fn ReceiptPrintPreview(props: ReceiptPrintPreviewProps, cx: Scope<ReceiptPrintPreviewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            frame().tag(copy::PR_TAG)
-                .variant(Prop::bind(move || match props.variant.get() { ReceiptPrintPreviewVariant::Bracket => FrameVariant::Bracket, ReceiptPrintPreviewVariant::Ruler => FrameVariant::Ruler }))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    stack().variant(StackVariant::Column)
+                    frame().tag(copy::PR_TAG())
+                        .variant(Prop::bind(move || match props.variant.get() { ReceiptPrintPreviewVariant::Bracket => FrameVariant::Bracket, ReceiptPrintPreviewVariant::Ruler => FrameVariant::Ruler }))
                         .child(
-                            logo().mark(props.shop).label(props.shop).variant(LogoVariant::Stamp).size(Size::Small)
-                        )
-                        .child(
-                            data_table().label(copy::PR_ITEMS).columns(split(copy::PR_COLUMNS)).rows(props.items).empty(copy::PR_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
-                        )
-                        .child(
-                            divider().label(copy::PR_TEAR).variant(DividerVariant::Dotted)
-                        )
-                        .child(
-                            mono_readout().label(copy::PR_TOTAL).value(props.total).places(12).variant(MonoReadoutVariant::Frame)
-                        )
-                        .child(
-                            barcode().value(props.code).label(copy::PR_CODE).variant(BarcodeVariant::Ink).size(Size::Small)
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    logo().mark(props.shop).label(props.shop).variant(LogoVariant::Stamp).size(Size::Small)
+                                )
+                                .child(
+                                    data_table().label(copy::PR_ITEMS()).columns(split(copy::PR_COLUMNS())).rows(props.items).empty(copy::PR_EMPTY()).variant(DataTableVariant::Ledger).size(Size::Small)
+                                )
+                                .child(
+                                    divider().label(copy::PR_TEAR()).variant(DividerVariant::Dotted)
+                                )
+                                .child(
+                                    mono_readout().label(copy::PR_TOTAL()).value(props.total).places(12).variant(MonoReadoutVariant::Frame)
+                                )
+                                .child(
+                                    barcode().value(props.code).label(copy::PR_CODE()).variant(BarcodeVariant::Ink).size(Size::Small)
+                                )
                         )
                 )
-        )
-        .child(
-            button().label(copy::PR_PRINT).variant(ButtonVariant::Outline).on_press(move || cx.emit(ReceiptPrintPreviewEvent::Print))
-        )
+                .child(
+                    button().label(copy::PR_PRINT()).variant(ButtonVariant::Outline).on_press(move || cx.emit(ReceiptPrintPreviewEvent::Print))
+                )
+        })
+    })
 }

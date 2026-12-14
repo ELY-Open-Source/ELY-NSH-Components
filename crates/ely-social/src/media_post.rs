@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MediaPost`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MediaPostProps {
     /// Who posted it.
     #[prop(default)]
@@ -49,24 +49,29 @@ pub enum MediaPostEvent {
 /// a post of photos: the author line, the photos in a carousel that snaps slide by slide with a counter, and the words under them.
 #[component]
 pub fn MediaPost(props: MediaPostProps, cx: Scope<MediaPostEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.author).variant(AvatarVariant::Round).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.author).variant(AvatarVariant::Round).size(Size::Small)
+                        )
+                        .child(
+                            label().text(props.author).note(props.time)
+                        )
                 )
                 .child(
-                    label().text(props.author).note(props.time)
+                    carousel().label(copy::MP_LABEL()).images(props.images).captions(props.captions).value(at).labels(split(copy::MP_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { MediaPostVariant::Full => CarouselVariant::Full, MediaPostVariant::Peek => CarouselVariant::Peek }))
+                        .on_change(move |i: &u32| { at.set(*i); cx.emit(MediaPostEvent::Page(*i)) })
                 )
-        )
-        .child(
-            carousel().label(copy::MP_LABEL).images(props.images).captions(props.captions).value(at).labels(split(copy::MP_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { MediaPostVariant::Full => CarouselVariant::Full, MediaPostVariant::Peek => CarouselVariant::Peek }))
-                .on_change(move |i: &u32| { at.set(*i); cx.emit(MediaPostEvent::Page(*i)) })
-        )
-        .child(
-            text().text(props.text).variant(TextVariant::Body)
-        )
+                .child(
+                    text().text(props.text).variant(TextVariant::Body)
+                )
+        })
+    })
 }

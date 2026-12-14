@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SignUpCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SignUpCardProps {
     /// The product's name.
     #[prop(default)]
@@ -42,23 +42,28 @@ pub enum SignUpCardEvent {
 /// creating an account: what the trial includes on an ink panel beside the name, email and password with a strength meter, and a way to sign in instead.
 #[component]
 pub fn SignUpCard(props: SignUpCardProps, cx: Scope<SignUpCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            panel().title(props.brand).meta(copy::SU_TRIAL).variant(PanelVariant::Ink)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    list().label(copy::SU_PERKS).items(props.perks).empty(copy::SU_NONE).variant(ListVariant::Index).size(Size::Small)
-                )
-        )
-        .child(
-            stack().variant(StackVariant::Column)
-                .child(
-                    signup_form().title(copy::SU_TITLE).labels(split(copy::SU_FIELDS)).strength(split(copy::SU_STRENGTH)).strength_label(copy::SU_STRENGTH_LABEL).errors(split(copy::SU_ERRORS)).submit(copy::SU_SUBMIT)
-                        .variant(Prop::bind(move || match props.variant.get() { SignUpCardVariant::Card => SignupFormVariant::Card, SignUpCardVariant::Bare => SignupFormVariant::Bare }))
-                        .on_submit(move |e: &SignupFormEvent| { let SignupFormEvent::Submit(name, email, pass) = e; cx.emit(SignUpCardEvent::Submit(name.clone(), email.clone(), pass.clone())) })
+                    panel().title(props.brand).meta(copy::SU_TRIAL()).variant(PanelVariant::Ink)
+                        .child(
+                            list().label(copy::SU_PERKS()).items(props.perks).empty(copy::SU_NONE()).variant(ListVariant::Index).size(Size::Small)
+                        )
                 )
                 .child(
-                    link().text(copy::SU_SIGN_IN).on_press(move || cx.emit(SignUpCardEvent::SignIn))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            signup_form().title(copy::SU_TITLE()).labels(split(copy::SU_FIELDS())).strength(split(copy::SU_STRENGTH())).strength_label(copy::SU_STRENGTH_LABEL()).errors(split(copy::SU_ERRORS())).submit(copy::SU_SUBMIT())
+                                .variant(Prop::bind(move || match props.variant.get() { SignUpCardVariant::Card => SignupFormVariant::Card, SignUpCardVariant::Bare => SignupFormVariant::Bare }))
+                                .on_submit(move |e: &SignupFormEvent| { let SignupFormEvent::Submit(name, email, pass) = e; cx.emit(SignUpCardEvent::Submit(name.clone(), email.clone(), pass.clone())) })
+                        )
+                        .child(
+                            link().text(copy::SU_SIGN_IN()).on_press(move || cx.emit(SignUpCardEvent::SignIn))
+                        )
                 )
-        )
+        })
+    })
 }

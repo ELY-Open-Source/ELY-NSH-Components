@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IncomingCall`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IncomingCallProps {
     /// Who is calling.
     #[prop(default)]
@@ -46,30 +46,35 @@ pub enum IncomingCallEvent {
 /// a call coming in: the caller's avatar set large, their name, voice or video, a ringing mark, and decline, reply-by-message and accept keys.
 #[component]
 pub fn IncomingCall(props: IncomingCallProps, cx: Scope<IncomingCallEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            avatar().name(props.name).src(props.src).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { IncomingCallVariant::Round => AvatarVariant::Round, IncomingCallVariant::Square => AvatarVariant::Square }))
-        )
-        .child(
-            heading().text(props.name).variant(HeadingVariant::Display)
-        )
-        .child(
-            caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(if props.kind.get() == 1 { copy::IC_VIDEO } else { copy::IC_VOICE })))
-        )
-        .child(
-            spinner().label(copy::IC_RINGING).variant(SpinnerVariant::Dots)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon_button().glyph(IconGlyph::Hangup).label(copy::IC_DECLINE).variant(IconButtonVariant::Accent).size(Size::Large).on_press(move || cx.emit(IncomingCallEvent::Decline))
+                    avatar().name(props.name).src(props.src).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { IncomingCallVariant::Round => AvatarVariant::Round, IncomingCallVariant::Square => AvatarVariant::Square }))
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Chat).label(copy::IC_MESSAGE).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(IncomingCallEvent::Message))
+                    heading().text(props.name).variant(HeadingVariant::Display)
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Mic).label(copy::IC_ACCEPT).variant(IconButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(IncomingCallEvent::Accept))
+                    caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(if props.kind.get() == 1 { copy::IC_VIDEO() } else { copy::IC_VOICE() })))
                 )
-        )
+                .child(
+                    spinner().label(copy::IC_RINGING()).variant(SpinnerVariant::Dots)
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon_button().glyph(IconGlyph::Hangup).label(copy::IC_DECLINE()).variant(IconButtonVariant::Accent).size(Size::Large).on_press(move || cx.emit(IncomingCallEvent::Decline))
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Chat).label(copy::IC_MESSAGE()).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(IncomingCallEvent::Message))
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Mic).label(copy::IC_ACCEPT()).variant(IconButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(IncomingCallEvent::Accept))
+                        )
+                )
+        })
+    })
 }

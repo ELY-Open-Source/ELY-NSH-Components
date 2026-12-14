@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StudyPlanCalendar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StudyPlanCalendarProps {
     /// The first day shown, `2026-12-14`.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum StudyPlanCalendarEvent {
 /// a learner's study plan for the week: hours planned against the goal on a lamp bar, the study blocks on the week, and keys to add a block or let the plan fill the week.
 #[component]
 pub fn StudyPlanCalendar(props: StudyPlanCalendarProps, cx: Scope<StudyPlanCalendarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let mins = |t: &str| t.split_once(':').and_then(|(h, m)| Some(h.parse::<f64>().ok()? * 60.0 + m.parse::<f64>().ok()?)).unwrap_or(0.0);
-    let hours = move || props.blocks.with(|b| b.iter().map(|r| (mins(r.get(2).map(|x| x.as_ref()).unwrap_or("")) - mins(r.get(1).map(|x| x.as_ref()).unwrap_or(""))).max(0.0)).sum::<f64>() / 60.0);
-    stack().variant(StackVariant::Column)
-        .child(
-            led_bar().label(copy::SP2_PLANNED).value(Prop::bind(move || (hours() / props.goal.get().max(1.0)).min(1.0) as f32)).segments(14).variant(LedBarVariant::Block)
-                .readout(Prop::bind(move || SharedString::from(copy::SP2_READOUT.replace("{h}", &format!("{:.1}", hours())).replace("{goal}", &format!("{:.0}", props.goal.get())))))
-        )
-        .child(
-            week_view().label(copy::SP2_LABEL).start(props.start).events(props.blocks).weekdays(split(copy::SP2_WEEKDAYS)).now(copy::SP2_NOW)
-                .variant(Prop::bind(move || match props.variant.get() { StudyPlanCalendarVariant::Week => WeekViewVariant::Week, StudyPlanCalendarVariant::Day => WeekViewVariant::Day }))
-                .on_select(move |i: &u32| cx.emit(StudyPlanCalendarEvent::Select(*i)))
-        )
-        .child(
-            button_group().label(copy::SP2_ACTIONS).items(split(copy::SP2_KEYS)).size(Size::Small).on_press(move |i: &u32| cx.emit(StudyPlanCalendarEvent::Action(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let mins = |t: &str| t.split_once(':').and_then(|(h, m)| Some(h.parse::<f64>().ok()? * 60.0 + m.parse::<f64>().ok()?)).unwrap_or(0.0);
+            let hours = move || props.blocks.with(|b| b.iter().map(|r| (mins(r.get(2).map(|x| x.as_ref()).unwrap_or("")) - mins(r.get(1).map(|x| x.as_ref()).unwrap_or(""))).max(0.0)).sum::<f64>() / 60.0);
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_bar().label(copy::SP2_PLANNED()).value(Prop::bind(move || (hours() / props.goal.get().max(1.0)).min(1.0) as f32)).segments(14).variant(LedBarVariant::Block)
+                        .readout(Prop::bind(move || SharedString::from(copy::SP2_READOUT().replace("{h}", &format!("{:.1}", hours())).replace("{goal}", &format!("{:.0}", props.goal.get())))))
+                )
+                .child(
+                    week_view().label(copy::SP2_LABEL()).start(props.start).events(props.blocks).weekdays(split(copy::SP2_WEEKDAYS())).now(copy::SP2_NOW())
+                        .variant(Prop::bind(move || match props.variant.get() { StudyPlanCalendarVariant::Week => WeekViewVariant::Week, StudyPlanCalendarVariant::Day => WeekViewVariant::Day }))
+                        .on_select(move |i: &u32| cx.emit(StudyPlanCalendarEvent::Select(*i)))
+                )
+                .child(
+                    button_group().label(copy::SP2_ACTIONS()).items(split(copy::SP2_KEYS())).size(Size::Small).on_press(move |i: &u32| cx.emit(StudyPlanCalendarEvent::Action(*i)))
+                )
+        })
+    })
 }

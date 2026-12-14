@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InviteRewardCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InviteRewardCardProps {
     /// The invite code.
     #[prop(default)]
@@ -42,25 +42,30 @@ pub enum InviteRewardCardEvent {
 /// a referral: the invite code as a QR and a copy key, friends joined and rewards earned in a strip, sharing one press away.
 #[component]
 pub fn InviteRewardCard(props: InviteRewardCardProps, cx: Scope<InviteRewardCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(copy::IR_TITLE).body(copy::IR_BODY).variant(CardVariant::Rail)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(copy::IR_TITLE()).body(copy::IR_BODY()).variant(CardVariant::Rail)
                 .child(
-                    qr_code().value(props.link).label(copy::IR_QR).caption(props.code)
-                        .variant(Prop::bind(move || match props.variant.get() { InviteRewardCardVariant::Ink => QrCodeVariant::Ink, InviteRewardCardVariant::Accent => QrCodeVariant::Accent }))
-                )
-                .child(
-                    stack().variant(StackVariant::Column)
+                    stack().variant(StackVariant::Row)
                         .child(
-                            copy_button().value(props.code).label(copy::IR_COPY)
+                            qr_code().value(props.link).label(copy::IR_QR()).caption(props.code)
+                                .variant(Prop::bind(move || match props.variant.get() { InviteRewardCardVariant::Ink => QrCodeVariant::Ink, InviteRewardCardVariant::Accent => QrCodeVariant::Accent }))
                         )
                         .child(
-                            button().label(copy::IR_SHARE).variant(ButtonVariant::Primary).on_press(move || cx.emit(InviteRewardCardEvent::Share))
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    copy_button().value(props.code).label(copy::IR_COPY())
+                                )
+                                .child(
+                                    button().label(copy::IR_SHARE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(InviteRewardCardEvent::Share))
+                                )
                         )
                 )
-        )
-        .child(
-            kpi_strip().label(copy::IR_FIGURES).items(split(copy::IR_FIGURE_NAMES)).values(props.figures)
-        )
+                .child(
+                    kpi_strip().label(copy::IR_FIGURES()).items(split(copy::IR_FIGURE_NAMES())).values(props.figures)
+                )
+        })
+    })
 }

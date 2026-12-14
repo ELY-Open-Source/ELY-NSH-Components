@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GachaBanner`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GachaBannerProps {
     /// The featured art.
     #[prop(default)]
@@ -49,32 +49,37 @@ pub enum GachaBannerEvent {
 /// a summoning banner: the featured character's art and name, the boosted rate, when the banner ends, and keys to summon once or ten times with what each costs.
 #[component]
 pub fn GachaBanner(props: GachaBannerProps, cx: Scope<GachaBannerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let key = move |n: u32| SharedString::from(copy::GB_PULL.replace("{n}", &n.to_string()).replace("{cost}", &(props.cost.get() * n).to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.art).alt(props.featured).fallback(copy::GB_NO_ART).ratio(1.78)
-                .variant(Prop::bind(move || match props.variant.get() { GachaBannerVariant::Bleed => ImageVariant::Bleed, GachaBannerVariant::Plate => ImageVariant::Plate }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let key = move |n: u32| SharedString::from(copy::GB_PULL().replace("{n}", &n.to_string()).replace("{cost}", &(props.cost.get() * n).to_string()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.featured).variant(HeadingVariant::Title)
+                    image().src(props.art).alt(props.featured).fallback(copy::GB_NO_ART()).ratio(1.78)
+                        .variant(Prop::bind(move || match props.variant.get() { GachaBannerVariant::Bleed => ImageVariant::Bleed, GachaBannerVariant::Plate => ImageVariant::Plate }))
                 )
                 .child(
-                    tag().label(Prop::bind(move || SharedString::from(copy::GB_RATE.replace("{rate}", &props.rate.get())))).variant(TagVariant::Ink).size(Size::Small)
-                )
-        )
-        .child(
-            countdown().label(copy::GB_ENDS).target(props.ends).units(split(copy::GB_UNITS)).done(copy::GB_OVER).variant(CountdownVariant::Inline).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    button().label(Prop::bind(move || key(1))).variant(ButtonVariant::Outline).on_press(move || cx.emit(GachaBannerEvent::Pull(1)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.featured).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            tag().label(Prop::bind(move || SharedString::from(copy::GB_RATE().replace("{rate}", &props.rate.get())))).variant(TagVariant::Ink).size(Size::Small)
+                        )
                 )
                 .child(
-                    button().label(Prop::bind(move || key(10))).variant(ButtonVariant::Primary).on_press(move || cx.emit(GachaBannerEvent::Pull(10)))
+                    countdown().label(copy::GB_ENDS()).target(props.ends).units(split(copy::GB_UNITS())).done(copy::GB_OVER()).variant(CountdownVariant::Inline).size(Size::Small)
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(Prop::bind(move || key(1))).variant(ButtonVariant::Outline).on_press(move || cx.emit(GachaBannerEvent::Pull(1)))
+                        )
+                        .child(
+                            button().label(Prop::bind(move || key(10))).variant(ButtonVariant::Primary).on_press(move || cx.emit(GachaBannerEvent::Pull(10)))
+                        )
+                )
+        })
+    })
 }

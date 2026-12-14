@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PcsControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PcsControlProps {
     /// Running.
     #[prop(default)]
@@ -52,32 +52,37 @@ pub enum PcsControlEvent {
 /// the power conversion system: a power key, its grid mode, the active and reactive power to hold, and a key to apply them.
 #[component]
 pub fn PcsControl(props: PcsControlProps, cx: Scope<PcsControlEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let p = signal(props.active.get_untracked());
-    effect(move || p.set(props.active.get()));
-    let q = signal(props.reactive.get_untracked());
-    effect(move || q.set(props.reactive.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let p = signal(props.active.get_untracked());
+            effect(move || p.set(props.active.get()));
+            let q = signal(props.reactive.get_untracked());
+            effect(move || q.set(props.reactive.get()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    power_toggle().label(copy::PS_RUN).on(copy::PS_ON).off(copy::PS_OFF).checked(props.running).on_change(move |b: &bool| cx.emit(PcsControlEvent::Run(*b)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            power_toggle().label(copy::PS_RUN()).on(copy::PS_ON()).off(copy::PS_OFF()).checked(props.running).on_change(move |b: &bool| cx.emit(PcsControlEvent::Run(*b)))
+                        )
+                        .child(
+                            mode_selector().label(copy::PS_MODE()).modes(split(copy::PS_MODES())).value(props.mode).labels(split(copy::PS_MODE_WORDS()))
+                                .variant(Prop::bind(move || match props.variant.get() { PcsControlVariant::Bone => ModeSelectorVariant::Bone, PcsControlVariant::Ink => ModeSelectorVariant::Ink }))
+                                .on_change(move |i: &u32| cx.emit(PcsControlEvent::Mode(*i)))
+                        )
                 )
                 .child(
-                    mode_selector().label(copy::PS_MODE).modes(split(copy::PS_MODES)).value(props.mode).labels(split(copy::PS_MODE_WORDS))
-                        .variant(Prop::bind(move || match props.variant.get() { PcsControlVariant::Bone => ModeSelectorVariant::Bone, PcsControlVariant::Ink => ModeSelectorVariant::Ink }))
-                        .on_change(move |i: &u32| cx.emit(PcsControlEvent::Mode(*i)))
+                    number_field().label(copy::PS_ACTIVE()).hint(copy::PS_ACTIVE_HINT()).value(Prop::bind(move || p.get())).range(NumberRange::new(-2500.0, 2500.0, 10.0)).units(vec![SharedString::from(copy::PS_KW())]).variant(NumberFieldVariant::Unit)
+                        .on_change(move |v: &f64| p.set(*v))
                 )
-        )
-        .child(
-            number_field().label(copy::PS_ACTIVE).hint(copy::PS_ACTIVE_HINT).value(Prop::bind(move || p.get())).range(NumberRange::new(-2500.0, 2500.0, 10.0)).units(vec![SharedString::from(copy::PS_KW)]).variant(NumberFieldVariant::Unit)
-                .on_change(move |v: &f64| p.set(*v))
-        )
-        .child(
-            slider().label(copy::PS_REACTIVE).value(Prop::bind(move || vec![q.get()])).range(NumberRange::new(-1000.0, 1000.0, 10.0)).format(copy::PS_KVAR).variant(SliderVariant::Bar)
-                .on_change(move |v: &Vec<f64>| if let Some(&x) = v.first() { q.set(x) })
-        )
-        .child(
-            button().label(copy::PS_APPLY).variant(ButtonVariant::Primary).on_press(move || cx.emit(PcsControlEvent::Apply(p.get_untracked(), q.get_untracked())))
-        )
+                .child(
+                    slider().label(copy::PS_REACTIVE()).value(Prop::bind(move || vec![q.get()])).range(NumberRange::new(-1000.0, 1000.0, 10.0)).format(copy::PS_KVAR()).variant(SliderVariant::Bar)
+                        .on_change(move |v: &Vec<f64>| if let Some(&x) = v.first() { q.set(x) })
+                )
+                .child(
+                    button().label(copy::PS_APPLY()).variant(ButtonVariant::Primary).on_press(move || cx.emit(PcsControlEvent::Apply(p.get_untracked(), q.get_untracked())))
+                )
+        })
+    })
 }

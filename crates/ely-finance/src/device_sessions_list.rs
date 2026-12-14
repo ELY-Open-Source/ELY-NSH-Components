@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeviceSessionsList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeviceSessionsListProps {
     /// Device names, this device first.
     #[prop(default)]
@@ -45,14 +45,19 @@ pub enum DeviceSessionsListEvent {
 /// devices signed in to the account with where and when each was last seen, every other one signed out after a confirm.
 #[component]
 pub fn DeviceSessionsList(props: DeviceSessionsListProps, cx: Scope<DeviceSessionsListEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column).size(props.size)
-        .child(
-            list().label(copy::DV_TITLE).items(props.devices).descriptions(props.details).empty(copy::DV_EMPTY).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { DeviceSessionsListVariant::Rows => ListVariant::Rows, DeviceSessionsListVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| cx.emit(DeviceSessionsListEvent::Select(*i)))
-        )
-        .child(
-            inline_confirm().action(copy::DV_SIGN_OUT).prompt(copy::DV_PROMPT).confirm(copy::DV_YES).cancel(copy::DV_NO).done(copy::DV_DONE).variant(InlineConfirmVariant::Danger).size(props.size)
-                .on_confirm(move || cx.emit(DeviceSessionsListEvent::SignOutOthers))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column).size(props.size)
+                .child(
+                    list().label(copy::DV_TITLE()).items(props.devices).descriptions(props.details).empty(copy::DV_EMPTY()).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { DeviceSessionsListVariant::Rows => ListVariant::Rows, DeviceSessionsListVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| cx.emit(DeviceSessionsListEvent::Select(*i)))
+                )
+                .child(
+                    inline_confirm().action(copy::DV_SIGN_OUT()).prompt(copy::DV_PROMPT()).confirm(copy::DV_YES()).cancel(copy::DV_NO()).done(copy::DV_DONE()).variant(InlineConfirmVariant::Danger).size(props.size)
+                        .on_confirm(move || cx.emit(DeviceSessionsListEvent::SignOutOthers))
+                )
+        })
+    })
 }

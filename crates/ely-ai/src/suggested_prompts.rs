@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SuggestedPrompts`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SuggestedPromptsProps {
     /// Each prompt.
     #[prop(default)]
@@ -42,16 +42,21 @@ pub enum SuggestedPromptsEvent {
 /// prompts to start from: a heading, a card for each prompt with its topic, and a key for other ideas.
 #[component]
 pub fn SuggestedPrompts(props: SuggestedPromptsProps, cx: Scope<SuggestedPromptsEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::SG_TITLE).variant(HeadingVariant::Title)
-        )
-        .child(
-            card_grid().label(copy::SG_TITLE).titles(props.prompts).meta(props.topics)
-                .variant(Prop::bind(move || match props.variant.get() { SuggestedPromptsVariant::Grid => CardGridVariant::Grid, SuggestedPromptsVariant::Masonry => CardGridVariant::Masonry }))
-                .on_select(move |i: &u32| cx.emit(SuggestedPromptsEvent::Pick(*i)))
-        )
-        .child(
-            button().label(copy::SG_MORE).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(SuggestedPromptsEvent::Shuffle))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::SG_TITLE()).variant(HeadingVariant::Title)
+                )
+                .child(
+                    card_grid().label(copy::SG_TITLE()).titles(props.prompts).meta(props.topics)
+                        .variant(Prop::bind(move || match props.variant.get() { SuggestedPromptsVariant::Grid => CardGridVariant::Grid, SuggestedPromptsVariant::Masonry => CardGridVariant::Masonry }))
+                        .on_select(move |i: &u32| cx.emit(SuggestedPromptsEvent::Pick(*i)))
+                )
+                .child(
+                    button().label(copy::SG_MORE()).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(SuggestedPromptsEvent::Shuffle))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`Scoreboard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ScoreboardProps {
     /// The two teams.
     #[prop(default)]
@@ -43,16 +43,21 @@ pub enum ScoreboardEvent {
 /// the match table: both teams' scores up top, then every player's kills, deaths, assists and score, sorted by a column, the player's row picked out.
 #[component]
 pub fn Scoreboard(props: ScoreboardProps, cx: Scope<ScoreboardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let side = move |i: usize| props.teams.with(|t| t.get(i).cloned().unwrap_or_default());
-    let pts = move |i: usize| props.scores.with(|s| s.get(i).copied().unwrap_or(0));
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::SB_TITLE).items(Prop::bind(move || vec![side(0), side(1)])).values(Prop::bind(move || vec![SharedString::from(pts(0).to_string()), SharedString::from(pts(1).to_string())]))
-        )
-        .child(
-            data_table().label(copy::SB_TITLE).columns(split(copy::SB_COLUMNS)).rows(props.rows).empty(copy::SB_EMPTY).sort(copy::SB_SORT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ScoreboardVariant::Striped => DataTableVariant::Striped, ScoreboardVariant::Ledger => DataTableVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(ScoreboardEvent::Pick(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let side = move |i: usize| props.teams.with(|t| t.get(i).cloned().unwrap_or_default());
+            let pts = move |i: usize| props.scores.with(|s| s.get(i).copied().unwrap_or(0));
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::SB_TITLE()).items(Prop::bind(move || vec![side(0), side(1)])).values(Prop::bind(move || vec![SharedString::from(pts(0).to_string()), SharedString::from(pts(1).to_string())]))
+                )
+                .child(
+                    data_table().label(copy::SB_TITLE()).columns(split(copy::SB_COLUMNS())).rows(props.rows).empty(copy::SB_EMPTY()).sort(copy::SB_SORT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ScoreboardVariant::Striped => DataTableVariant::Striped, ScoreboardVariant::Ledger => DataTableVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(ScoreboardEvent::Pick(*i)))
+                )
+        })
+    })
 }

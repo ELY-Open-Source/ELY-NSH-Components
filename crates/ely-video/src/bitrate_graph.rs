@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BitrateGraph`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BitrateGraphProps {
     /// The bitrate each tick, in kbps.
     #[prop(default)]
@@ -35,18 +35,23 @@ pub enum BitrateGraphVariant {
 /// the bitrate over the last minutes as a trace, with the rate now against the target.
 #[component]
 pub fn BitrateGraph(props: BitrateGraphProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    number_display().label(copy::BR_NOW).value(Prop::bind(move || props.rates.with(|r| r.last().copied().unwrap_or(0.0)))).decimals(0).unit(copy::BR_UNIT).variant(NumberDisplayVariant::Plain)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            number_display().label(copy::BR_NOW()).value(Prop::bind(move || props.rates.with(|r| r.last().copied().unwrap_or(0.0)))).decimals(0).unit(copy::BR_UNIT()).variant(NumberDisplayVariant::Plain)
+                        )
+                        .child(
+                            number_display().label(copy::BR_TARGET()).value(props.target).decimals(0).unit(copy::BR_UNIT()).variant(NumberDisplayVariant::Plain).size(Size::Small)
+                        )
                 )
                 .child(
-                    number_display().label(copy::BR_TARGET).value(props.target).decimals(0).unit(copy::BR_UNIT).variant(NumberDisplayVariant::Plain).size(Size::Small)
+                    line_chart().label(copy::BR_CHART()).series(Prop::bind(move || vec![SharedString::from(copy::BR_SERIES())])).values(Prop::bind(move || vec![props.rates.get()])).ticks(props.ticks).unit(copy::BR_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { BitrateGraphVariant::Line => LineChartVariant::Line, BitrateGraphVariant::Area => LineChartVariant::Area }))
                 )
-        )
-        .child(
-            line_chart().label(copy::BR_CHART).series(Prop::bind(move || vec![SharedString::from(copy::BR_SERIES)])).values(Prop::bind(move || vec![props.rates.get()])).ticks(props.ticks).unit(copy::BR_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { BitrateGraphVariant::Line => LineChartVariant::Line, BitrateGraphVariant::Area => LineChartVariant::Area }))
-        )
+        })
+    })
 }

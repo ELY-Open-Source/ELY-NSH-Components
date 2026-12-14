@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CourseSyllabus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CourseSyllabusProps {
     /// The course title.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum CourseSyllabusEvent {
 /// a course's plan, week by week: the totals on a strip, then each week with its lessons and due work nested under it in an outline table.
 #[component]
 pub fn CourseSyllabus(props: CourseSyllabusProps, cx: Scope<CourseSyllabusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.title).variant(HeadingVariant::Section)
-        )
-        .child(
-            kpi_strip().label(copy::SY_TOTALS_LABEL).items(split(copy::SY_TOTALS)).values(props.totals).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            tree_table().label(copy::SY_LABEL).columns(split(copy::SY_COLUMNS)).rows(props.rows).depths(props.depths)
-                .variant(Prop::bind(move || match props.variant.get() { CourseSyllabusVariant::Table => TreeTableVariant::Table, CourseSyllabusVariant::Outline => TreeTableVariant::Outline }))
-                .on_select(move |i: &u32| cx.emit(CourseSyllabusEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.title).variant(HeadingVariant::Section)
+                )
+                .child(
+                    kpi_strip().label(copy::SY_TOTALS_LABEL()).items(split(copy::SY_TOTALS())).values(props.totals).variant(KpiStripVariant::Ink)
+                )
+                .child(
+                    tree_table().label(copy::SY_LABEL()).columns(split(copy::SY_COLUMNS())).rows(props.rows).depths(props.depths)
+                        .variant(Prop::bind(move || match props.variant.get() { CourseSyllabusVariant::Table => TreeTableVariant::Table, CourseSyllabusVariant::Outline => TreeTableVariant::Outline }))
+                        .on_select(move |i: &u32| cx.emit(CourseSyllabusEvent::Select(*i)))
+                )
+        })
+    })
 }

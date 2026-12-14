@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AuditTrailAi`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AuditTrailAiProps {
     /// Each action.
     #[prop(default)]
@@ -48,19 +48,24 @@ pub enum AuditTrailAiEvent {
 /// the audit trail of AI actions: a search, each action on a timeline with when and who, and a key to export it.
 #[component]
 pub fn AuditTrailAi(props: AuditTrailAiProps, cx: Scope<AuditTrailAiEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    search_field().label(copy::AU_SEARCH).placeholder(copy::AU_HINT).clear(copy::AU_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(AuditTrailAiEvent::Search(q.clone())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            search_field().label(copy::AU_SEARCH()).placeholder(copy::AU_HINT()).clear(copy::AU_CLEAR()).size(Size::Small).on_submit(move |q: &String| cx.emit(AuditTrailAiEvent::Search(q.clone())))
+                        )
+                        .child(
+                            button().label(copy::AU_EXPORT()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(AuditTrailAiEvent::Export))
+                        )
                 )
                 .child(
-                    button().label(copy::AU_EXPORT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(AuditTrailAiEvent::Export))
+                    timeline().label(copy::AU_TITLE()).events(props.events).times(props.times).details(props.actors).now(copy::AU_LATEST()).current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1)) as u32))
+                        .variant(Prop::bind(move || match props.variant.get() { AuditTrailAiVariant::Ledger => TimelineVariant::Ledger, AuditTrailAiVariant::Rail => TimelineVariant::Rail }))
+                        .on_select(move |i: &u32| cx.emit(AuditTrailAiEvent::Open(*i)))
                 )
-        )
-        .child(
-            timeline().label(copy::AU_TITLE).events(props.events).times(props.times).details(props.actors).now(copy::AU_LATEST).current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1)) as u32))
-                .variant(Prop::bind(move || match props.variant.get() { AuditTrailAiVariant::Ledger => TimelineVariant::Ledger, AuditTrailAiVariant::Rail => TimelineVariant::Rail }))
-                .on_select(move |i: &u32| cx.emit(AuditTrailAiEvent::Open(*i)))
-        )
+        })
+    })
 }

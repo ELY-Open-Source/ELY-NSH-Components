@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LoginHistory`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LoginHistoryProps {
     /// The device behind each entry.
     #[prop(default)]
@@ -47,14 +47,19 @@ pub enum LoginHistoryEvent {
 /// sign-ins and security changes on a filtered log, earlier entries loaded on request, the account secured if one looks wrong.
 #[component]
 pub fn LoginHistory(props: LoginHistoryProps, cx: Scope<LoginHistoryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            activity_log().label(copy::LH_TITLE).actors(props.devices).actions(props.events).kinds(props.kinds).times(props.times).labels(split(copy::LH_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { LoginHistoryVariant::Ledger => ActivityLogVariant::Ledger, LoginHistoryVariant::Lines => ActivityLogVariant::Lines }))
-                .on_earlier(move || cx.emit(LoginHistoryEvent::Earlier))
-        )
-        .child(
-            button().label(copy::LH_SECURE).variant(ButtonVariant::Outline).on_press(move || cx.emit(LoginHistoryEvent::Secure))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    activity_log().label(copy::LH_TITLE()).actors(props.devices).actions(props.events).kinds(props.kinds).times(props.times).labels(split(copy::LH_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { LoginHistoryVariant::Ledger => ActivityLogVariant::Ledger, LoginHistoryVariant::Lines => ActivityLogVariant::Lines }))
+                        .on_earlier(move || cx.emit(LoginHistoryEvent::Earlier))
+                )
+                .child(
+                    button().label(copy::LH_SECURE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(LoginHistoryEvent::Secure))
+                )
+        })
+    })
 }

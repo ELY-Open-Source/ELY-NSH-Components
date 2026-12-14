@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CitationChips`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CitationChipsProps {
     /// The answer.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum CitationChipsEvent {
 /// an answer with its sources: the text, then a numbered chip for each source that opens a card with its title, site and the quoted passage.
 #[component]
 pub fn CitationChips(props: CitationChipsProps, cx: Scope<CitationChipsEvent>) -> impl IntoElement {
-    let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
-    let chips = dynamic(move || stack().variant(StackVariant::Row).children(props.titles.get().into_iter().enumerate().map(move |(i, t)|
-      hover_card().title(t).subtitle(at(props.domains, i)).body(at(props.snippets, i))
-        .trigger(SharedString::from(copy::CC_MARK.replace("{n}", &(i + 1).to_string()).replace("{site}", &at(props.domains, i))))
-        .variant(match props.variant.get() { CitationChipsVariant::Card => HoverCardVariant::Card, CitationChipsVariant::Compact => HoverCardVariant::Compact })
-        .on_press(move || cx.emit(CitationChipsEvent::Open(i as u32))).into_element()).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            text().text(props.text).variant(TextVariant::Body)
-        )
-        .child(
-            chips
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+            let chips = dynamic(move || stack().variant(StackVariant::Row).children(props.titles.get().into_iter().enumerate().map(move |(i, t)|
+              hover_card().title(t).subtitle(at(props.domains, i)).body(at(props.snippets, i))
+                .trigger(SharedString::from(copy::CC_MARK().replace("{n}", &(i + 1).to_string()).replace("{site}", &at(props.domains, i))))
+                .variant(match props.variant.get() { CitationChipsVariant::Card => HoverCardVariant::Card, CitationChipsVariant::Compact => HoverCardVariant::Compact })
+                .on_press(move || cx.emit(CitationChipsEvent::Open(i as u32))).into_element()).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    text().text(props.text).variant(TextVariant::Body)
+                )
+                .child(
+                    chips
+                )
+        })
+    })
 }

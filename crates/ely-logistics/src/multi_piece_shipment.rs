@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MultiPieceShipment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MultiPieceShipmentProps {
     /// Each piece: number, weight, status.
     #[prop(default)]
@@ -40,15 +40,20 @@ pub enum MultiPieceShipmentEvent {
 /// one shipment in several pieces: how many have arrived on a ring, and each piece in a table of number, weight and status that opens it.
 #[component]
 pub fn MultiPieceShipment(props: MultiPieceShipmentProps, cx: Scope<MultiPieceShipmentEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let total = move || props.rows.with(|r| r.len()).max(1) as f64;
-    stack().variant(StackVariant::Fold)
-        .child(
-            progress_ring().label(copy::MP_ARRIVED).value(Prop::bind(move || props.delivered.get() as f64 / total() * 100.0)).format(copy::MP_FORMAT).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { MultiPieceShipmentVariant::Ticks => ProgressRingVariant::Ticks, MultiPieceShipmentVariant::Segments => ProgressRingVariant::Segments }))
-        )
-        .child(
-            data_table().label(copy::MP_PIECES).columns(split(copy::MP_COLUMNS)).rows(props.rows).empty(copy::MP_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(MultiPieceShipmentEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let total = move || props.rows.with(|r| r.len()).max(1) as f64;
+            stack().variant(StackVariant::Fold)
+                .child(
+                    progress_ring().label(copy::MP_ARRIVED()).value(Prop::bind(move || props.delivered.get() as f64 / total() * 100.0)).format(copy::MP_FORMAT()).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { MultiPieceShipmentVariant::Ticks => ProgressRingVariant::Ticks, MultiPieceShipmentVariant::Segments => ProgressRingVariant::Segments }))
+                )
+                .child(
+                    data_table().label(copy::MP_PIECES()).columns(split(copy::MP_COLUMNS())).rows(props.rows).empty(copy::MP_EMPTY()).variant(DataTableVariant::Ledger).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(MultiPieceShipmentEvent::Open(*i)))
+                )
+        })
+    })
 }

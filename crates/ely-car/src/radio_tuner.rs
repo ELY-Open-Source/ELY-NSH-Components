@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RadioTuner`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RadioTunerProps {
     /// The frequency in MHz, 87.5 to 108.
     #[prop(default)]
@@ -40,19 +40,24 @@ pub enum RadioTunerEvent {
 /// the FM tuner: the frequency in segments, a dial to tune, and keys to seek down or up to the next station.
 #[component]
 pub fn RadioTuner(props: RadioTunerProps, cx: Scope<RadioTunerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let mhz = signal(props.frequency.get_untracked());
-    effect(move || mhz.set(props.frequency.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            segment_display().label(copy::RT_LABEL).value(Prop::bind(move || SharedString::from(format!("{:.1}", mhz.get())))).unit(copy::RT_UNIT).places(5)
-                .variant(Prop::bind(move || match props.variant.get() { RadioTunerVariant::Led => SegmentDisplayVariant::Led, RadioTunerVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            knob().label(copy::RT_TUNE).value(Prop::bind(move || mhz.get())).min(87.5).max(108.0).step(0.1)
-                .on_change(move |v: &f32| { mhz.set(*v); cx.emit(RadioTunerEvent::Tune(*v)) })
-        )
-        .child(
-            button_group().label(copy::RT_SEEK).items(split(copy::RT_WAYS)).size(Size::Small).on_press(move |i: &u32| cx.emit(RadioTunerEvent::Seek(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let mhz = signal(props.frequency.get_untracked());
+            effect(move || mhz.set(props.frequency.get()));
+            stack().variant(StackVariant::Row)
+                .child(
+                    segment_display().label(copy::RT_LABEL()).value(Prop::bind(move || SharedString::from(format!("{:.1}", mhz.get())))).unit(copy::RT_UNIT()).places(5)
+                        .variant(Prop::bind(move || match props.variant.get() { RadioTunerVariant::Led => SegmentDisplayVariant::Led, RadioTunerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                )
+                .child(
+                    knob().label(copy::RT_TUNE()).value(Prop::bind(move || mhz.get())).min(87.5).max(108.0).step(0.1)
+                        .on_change(move |v: &f32| { mhz.set(*v); cx.emit(RadioTunerEvent::Tune(*v)) })
+                )
+                .child(
+                    button_group().label(copy::RT_SEEK()).items(split(copy::RT_WAYS())).size(Size::Small).on_press(move |i: &u32| cx.emit(RadioTunerEvent::Seek(*i)))
+                )
+        })
+    })
 }

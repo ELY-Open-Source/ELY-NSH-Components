@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CorrelationMeter`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CorrelationMeterProps {
     /// The correlation, -1 out of phase to 1 mono.
     #[prop(default)]
@@ -32,20 +32,25 @@ pub enum CorrelationMeterVariant {
 /// how the left and right channels agree: the scope of the stereo image, a needle from out of phase to mono, and a warning while out of phase.
 #[component]
 pub fn CorrelationMeter(props: CorrelationMeterProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let warn = dynamic(move || if props.value.get() < 0.0 { callout().title(copy::CO_WARN).body(copy::CO_WARN_BODY).variant(CalloutVariant::Warning).into_element() } else { text().variant(TextVariant::Muted).text(SharedString::from(copy::CO_OK)).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let warn = dynamic(move || if props.value.get() < 0.0 { callout().title(copy::CO_WARN()).body(copy::CO_WARN_BODY()).variant(CalloutVariant::Warning).into_element() } else { text().variant(TextVariant::Muted).text(SharedString::from(copy::CO_OK())).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    goniometer().label(copy::CO_SCOPE).value(props.value).level(props.level).labels(split(copy::CO_WORDS)).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { CorrelationMeterVariant::Inverse => GoniometerVariant::Inverse, CorrelationMeterVariant::Outline => GoniometerVariant::Outline }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            goniometer().label(copy::CO_SCOPE()).value(props.value).level(props.level).labels(split(copy::CO_WORDS())).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { CorrelationMeterVariant::Inverse => GoniometerVariant::Inverse, CorrelationMeterVariant::Outline => GoniometerVariant::Outline }))
+                        )
+                        .child(
+                            analog_gauge().label(copy::CO_NEEDLE()).value(props.value).min(-1.0).max(1.0).labels(split(copy::CO_SCALE())).variant(AnalogGaugeVariant::Panel).size(Size::Small)
+                        )
                 )
                 .child(
-                    analog_gauge().label(copy::CO_NEEDLE).value(props.value).min(-1.0).max(1.0).labels(split(copy::CO_SCALE)).variant(AnalogGaugeVariant::Panel).size(Size::Small)
+                    warn
                 )
-        )
-        .child(
-            warn
-        )
+        })
+    })
 }

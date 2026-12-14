@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CaseFile`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CaseFileProps {
     /// The case number and title.
     #[prop(default)]
@@ -55,18 +55,23 @@ pub enum CaseFileEvent {
 /// a case file: the case's fields by section in an inspector, and the attached documents to open.
 #[component]
 pub fn CaseFile(props: CaseFileProps, cx: Scope<CaseFileEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.case).variant(HeadingVariant::Title)
-        )
-        .child(
-            inspector().label(copy::KF_DETAILS).sections(split(copy::KF_SECTIONS)).counts(props.counts).fields(props.fields).values(props.values).empty(copy::KF_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { CaseFileVariant::Panel => InspectorVariant::Panel, CaseFileVariant::Flush => InspectorVariant::Flush }))
-                .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(CaseFileEvent::Edit(*i, v.to_string())) })
-        )
-        .child(
-            file_list().label(copy::KF_FILES).files(props.files).sizes(props.sizes).labels(copy::KF_FILE_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Table)
-                .on_open(move |i: &u32| cx.emit(CaseFileEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.case).variant(HeadingVariant::Title)
+                )
+                .child(
+                    inspector().label(copy::KF_DETAILS()).sections(split(copy::KF_SECTIONS())).counts(props.counts).fields(props.fields).values(props.values).empty(copy::KF_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { CaseFileVariant::Panel => InspectorVariant::Panel, CaseFileVariant::Flush => InspectorVariant::Flush }))
+                        .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(CaseFileEvent::Edit(*i, v.to_string())) })
+                )
+                .child(
+                    file_list().label(copy::KF_FILES()).files(props.files).sizes(props.sizes).labels(ely_base::copy::parts_n(copy::KF_FILE_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Table)
+                        .on_open(move |i: &u32| cx.emit(CaseFileEvent::Open(*i)))
+                )
+        })
+    })
 }

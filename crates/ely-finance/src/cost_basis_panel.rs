@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CostBasisPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CostBasisPanelProps {
     /// Average cost per share.
     #[prop(default)]
@@ -46,23 +46,28 @@ pub enum CostBasisPanelEvent {
 /// average cost against the last price on one slider rail, the method picked and the per-share and total basis listed.
 #[component]
 pub fn CostBasisPanel(props: CostBasisPanelProps, cx: Scope<CostBasisPanelEvent>) -> impl IntoElement {
-    let method = signal(0u32);
-    effect(move || method.set(props.value.get()));
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let low = move || props.cost.get().min(props.last.get()) * 0.9;
-    let high = move || props.cost.get().max(props.last.get()) * 1.1;
-    panel().title(copy::CB_TITLE)
-        .variant(Prop::bind(move || match props.variant.get() { CostBasisPanelVariant::Ruled => PanelVariant::Ruled, CostBasisPanelVariant::Inset => PanelVariant::Inset }))
-        .child(
-            radio_group().label(copy::CB_METHOD).items(split(copy::CB_METHODS)).value(Prop::bind(move || method.get())).variant(RadioGroupVariant::List).size(Size::Small)
-                .on_change(move |i: &u32| { method.set(*i); cx.emit(CostBasisPanelEvent::Method(*i)); })
-        )
-        .child(
-            slider().label(copy::CB_RAIL).thumbs(split(copy::CB_THUMBS)).format(copy::CB_FORMAT).variant(SliderVariant::Range).disabled(true)
-                .value(Prop::bind(move || vec![props.cost.get(), props.last.get()])).range(Prop::bind(move || NumberRange::new(low(), high(), 0.01)))
-        )
-        .child(
-            description_list().title(copy::CB_BASIS).terms(split(copy::CB_TERMS)).variant(DescriptionListVariant::Cells)
-                .details(Prop::bind(move || vec![format!("{:.2}", props.cost.get()).into(), format!("{:.2}", props.cost.get() * props.qty.get()).into(), format!("{:.2}", (props.last.get() - props.cost.get()) * props.qty.get()).into()]))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let method = signal(0u32);
+            effect(move || method.set(props.value.get()));
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let low = move || props.cost.get().min(props.last.get()) * 0.9;
+            let high = move || props.cost.get().max(props.last.get()) * 1.1;
+            panel().title(copy::CB_TITLE())
+                .variant(Prop::bind(move || match props.variant.get() { CostBasisPanelVariant::Ruled => PanelVariant::Ruled, CostBasisPanelVariant::Inset => PanelVariant::Inset }))
+                .child(
+                    radio_group().label(copy::CB_METHOD()).items(split(copy::CB_METHODS())).value(Prop::bind(move || method.get())).variant(RadioGroupVariant::List).size(Size::Small)
+                        .on_change(move |i: &u32| { method.set(*i); cx.emit(CostBasisPanelEvent::Method(*i)); })
+                )
+                .child(
+                    slider().label(copy::CB_RAIL()).thumbs(split(copy::CB_THUMBS())).format(copy::CB_FORMAT()).variant(SliderVariant::Range).disabled(true)
+                        .value(Prop::bind(move || vec![props.cost.get(), props.last.get()])).range(Prop::bind(move || NumberRange::new(low(), high(), 0.01)))
+                )
+                .child(
+                    description_list().title(copy::CB_BASIS()).terms(split(copy::CB_TERMS())).variant(DescriptionListVariant::Cells)
+                        .details(Prop::bind(move || vec![format!("{:.2}", props.cost.get()).into(), format!("{:.2}", props.cost.get() * props.qty.get()).into(), format!("{:.2}", (props.last.get() - props.cost.get()) * props.qty.get()).into()]))
+                )
+        })
+    })
 }

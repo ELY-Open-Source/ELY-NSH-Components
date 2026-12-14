@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ConcentrationWarning`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ConcentrationWarningProps {
     /// The heaviest positions.
     #[prop(default)]
@@ -44,16 +44,21 @@ pub enum ConcentrationWarningEvent {
 /// a concentration breach: the warning banner, the heaviest positions as tiles and the cap against the largest weight.
 #[component]
 pub fn ConcentrationWarning(props: ConcentrationWarningProps, cx: Scope<ConcentrationWarningEvent>) -> impl IntoElement {
-    let largest = move || props.weights.with(|w| w.iter().copied().fold(0.0f64, f64::max));
-    stack().variant(StackVariant::Column)
-        .child(
-            banner().message(Prop::bind(move || SharedString::from(copy::CW_MESSAGE.replace("{weight}", &format!("{:.1}", largest())).replace("{cap}", &format!("{:.1}", props.cap.get())))))
-                .action(copy::CW_REVIEW).dismiss(copy::CW_DISMISS).variant(BannerVariant::Warning)
-                .on_action(move || cx.emit(ConcentrationWarningEvent::Review))
-                .on_dismiss(move || cx.emit(ConcentrationWarningEvent::Dismiss))
-        )
-        .child(
-            treemap().label(copy::CW_TITLE).items(props.positions).values(props.weights).unit(copy::CW_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { ConcentrationWarningVariant::Tiles => TreemapVariant::Tiles, ConcentrationWarningVariant::Outline => TreemapVariant::Outline }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let largest = move || props.weights.with(|w| w.iter().copied().fold(0.0f64, f64::max));
+            stack().variant(StackVariant::Column)
+                .child(
+                    banner().message(Prop::bind(move || SharedString::from(copy::CW_MESSAGE().replace("{weight}", &format!("{:.1}", largest())).replace("{cap}", &format!("{:.1}", props.cap.get())))))
+                        .action(copy::CW_REVIEW()).dismiss(copy::CW_DISMISS()).variant(BannerVariant::Warning)
+                        .on_action(move || cx.emit(ConcentrationWarningEvent::Review))
+                        .on_dismiss(move || cx.emit(ConcentrationWarningEvent::Dismiss))
+                )
+                .child(
+                    treemap().label(copy::CW_TITLE()).items(props.positions).values(props.weights).unit(copy::CW_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { ConcentrationWarningVariant::Tiles => TreemapVariant::Tiles, ConcentrationWarningVariant::Outline => TreemapVariant::Outline }))
+                )
+        })
+    })
 }

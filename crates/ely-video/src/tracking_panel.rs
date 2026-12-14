@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrackingPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrackingPanelProps {
     /// How far the track has run, 0 to 100.
     #[prop(default)]
@@ -40,16 +40,21 @@ pub enum TrackingPanelEvent {
 /// the tracker: keys to track back or on, by a frame or to the end, how far it has tracked, and a lamp while it runs.
 #[component]
 pub fn TrackingPanel(props: TrackingPanelProps, cx: Scope<TrackingPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            button_group().label(copy::TK_KEYS_LABEL).items(split(copy::TK_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(TrackingPanelEvent::Track(*k)))
-        )
-        .child(
-            progress_bar().label(copy::TK_PROGRESS).value(props.progress).format(copy::TK_PERCENT)
-                .variant(Prop::bind(move || match props.variant.get() { TrackingPanelVariant::Fill => ProgressBarVariant::Fill, TrackingPanelVariant::Cells => ProgressBarVariant::Cells }))
-        )
-        .child(
-            led_indicator().label(copy::TK_LAMP).lit(props.running).on(copy::TK_TRACKING).off(copy::TK_IDLE).variant(LedIndicatorVariant::Signal).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    button_group().label(copy::TK_KEYS_LABEL()).items(split(copy::TK_KEYS())).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(TrackingPanelEvent::Track(*k)))
+                )
+                .child(
+                    progress_bar().label(copy::TK_PROGRESS()).value(props.progress).format(copy::TK_PERCENT())
+                        .variant(Prop::bind(move || match props.variant.get() { TrackingPanelVariant::Fill => ProgressBarVariant::Fill, TrackingPanelVariant::Cells => ProgressBarVariant::Cells }))
+                )
+                .child(
+                    led_indicator().label(copy::TK_LAMP()).lit(props.running).on(copy::TK_TRACKING()).off(copy::TK_IDLE()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                )
+        })
+    })
 }

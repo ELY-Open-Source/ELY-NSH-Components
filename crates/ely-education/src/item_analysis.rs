@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ItemAnalysis`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ItemAnalysisProps {
     /// Each question: number, difficulty, discrimination, flag.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum ItemAnalysisEvent {
 /// how each test question behaved: each question placed by difficulty and discrimination, a table with both figures and a flag for questions to review, and the question chosen.
 #[component]
 pub fn ItemAnalysis(props: ItemAnalysisProps, cx: Scope<ItemAnalysisEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            scatter_chart().label(copy::IA_CHART).series(split(copy::IA_SERIES)).points(props.points).units(split(copy::IA_UNITS))
-                .variant(Prop::bind(move || match props.variant.get() { ItemAnalysisVariant::Scatter => ScatterChartVariant::Scatter, ItemAnalysisVariant::Bubble => ScatterChartVariant::Bubble }))
-        )
-        .child(
-            data_table().label(copy::IA_LABEL).columns(split(copy::IA_COLUMNS)).rows(props.rows).empty(copy::IA_EMPTY).sort(copy::IA_SORT).variant(DataTableVariant::Outline).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(ItemAnalysisEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    scatter_chart().label(copy::IA_CHART()).series(split(copy::IA_SERIES())).points(props.points).units(split(copy::IA_UNITS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ItemAnalysisVariant::Scatter => ScatterChartVariant::Scatter, ItemAnalysisVariant::Bubble => ScatterChartVariant::Bubble }))
+                )
+                .child(
+                    data_table().label(copy::IA_LABEL()).columns(split(copy::IA_COLUMNS())).rows(props.rows).empty(copy::IA_EMPTY()).sort(copy::IA_SORT()).variant(DataTableVariant::Outline).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(ItemAnalysisEvent::Select(*i)))
+                )
+        })
+    })
 }

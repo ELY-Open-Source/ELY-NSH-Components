@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrafficForecast`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrafficForecastProps {
     /// The hours.
     #[prop(default)]
@@ -49,16 +49,21 @@ pub enum TrafficForecastEvent {
 /// a traffic forecast: how far ahead to look, the counted and forecast volume by hour, and advice on the coming peak.
 #[component]
 pub fn TrafficForecast(props: TrafficForecastProps, cx: Scope<TrafficForecastEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::TC_AHEAD).items(split(copy::TC_HORIZONS)).value(props.horizon).size(Size::Small).on_change(move |i: &u32| cx.emit(TrafficForecastEvent::Horizon(*i)))
-        )
-        .child(
-            line_chart().label(copy::TC_CHART).series(split(copy::TC_SERIES)).values(Prop::bind(move || vec![props.counted.get(), props.forecast.get()])).ticks(props.hours).unit(copy::TC_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { TrafficForecastVariant::Line => LineChartVariant::Line, TrafficForecastVariant::Area => LineChartVariant::Area }))
-        )
-        .child(
-            callout().title(Prop::bind(move || SharedString::from(copy::TC_PEAK.replace("{time}", &props.peak.get())))).body(copy::TC_ADVICE).variant(CalloutVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::TC_AHEAD()).items(split(copy::TC_HORIZONS())).value(props.horizon).size(Size::Small).on_change(move |i: &u32| cx.emit(TrafficForecastEvent::Horizon(*i)))
+                )
+                .child(
+                    line_chart().label(copy::TC_CHART()).series(split(copy::TC_SERIES())).values(Prop::bind(move || vec![props.counted.get(), props.forecast.get()])).ticks(props.hours).unit(copy::TC_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { TrafficForecastVariant::Line => LineChartVariant::Line, TrafficForecastVariant::Area => LineChartVariant::Area }))
+                )
+                .child(
+                    callout().title(Prop::bind(move || SharedString::from(copy::TC_PEAK().replace("{time}", &props.peak.get())))).body(copy::TC_ADVICE()).variant(CalloutVariant::Note)
+                )
+        })
+    })
 }

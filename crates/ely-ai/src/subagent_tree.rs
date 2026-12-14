@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SubagentTree`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SubagentTreeProps {
     /// Each agent, in outline order.
     #[prop(default)]
@@ -49,13 +49,18 @@ pub enum SubagentTreeEvent {
 /// the agents a run spawned as an outline: each agent under the one that started it, with its task, its state and the tokens it used.
 #[component]
 pub fn SubagentTree(props: SubagentTreeProps, cx: Scope<SubagentTreeEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
-    panel().title(copy::SA_TITLE).meta(Prop::bind(move || SharedString::from(props.agents.with(|a| a.len()).to_string()))).variant(PanelVariant::Ruled)
-        .child(
-            tree_table().label(copy::SA_TITLE).columns(split(copy::SA_COLUMNS)).depths(props.depths)
-                .rows(Prop::bind(move || props.agents.with(|a| a.iter().enumerate().map(|(i, n)| vec![n.clone(), at(props.tasks, i), at(props.states, i), at(props.tokens, i)]).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { SubagentTreeVariant::Table => TreeTableVariant::Table, SubagentTreeVariant::Outline => TreeTableVariant::Outline }))
-                .on_select(move |i: &u32| cx.emit(SubagentTreeEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+            panel().title(copy::SA_TITLE()).meta(Prop::bind(move || SharedString::from(props.agents.with(|a| a.len()).to_string()))).variant(PanelVariant::Ruled)
+                .child(
+                    tree_table().label(copy::SA_TITLE()).columns(split(copy::SA_COLUMNS())).depths(props.depths)
+                        .rows(Prop::bind(move || props.agents.with(|a| a.iter().enumerate().map(|(i, n)| vec![n.clone(), at(props.tasks, i), at(props.states, i), at(props.tokens, i)]).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { SubagentTreeVariant::Table => TreeTableVariant::Table, SubagentTreeVariant::Outline => TreeTableVariant::Outline }))
+                        .on_select(move |i: &u32| cx.emit(SubagentTreeEvent::Open(*i)))
+                )
+        })
+    })
 }

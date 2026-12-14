@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CreditUtilizationBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CreditUtilizationBarProps {
     /// The balance owed.
     #[prop(default)]
@@ -38,22 +38,27 @@ pub enum CreditUtilizationBarVariant {
 /// how much of the credit limit is in use as a scanned bar, a lamp past the advised line, used, limit and left in a strip.
 #[component]
 pub fn CreditUtilizationBar(props: CreditUtilizationBarProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let share = move || if props.limit.get() > 0.0 { (props.used.get() / props.limit.get() * 100.0).min(100.0) } else { 0.0 };
-    let money = move |v: f64| SharedString::from(format!("{v:.2} {}", props.currency.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let share = move || if props.limit.get() > 0.0 { (props.used.get() / props.limit.get() * 100.0).min(100.0) } else { 0.0 };
+            let money = move |v: f64| SharedString::from(format!("{v:.2} {}", props.currency.get()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_bar().label(copy::CU_TITLE).format(copy::CU_SHARE).value(Prop::bind(share))
-                        .variant(Prop::bind(move || match props.variant.get() { CreditUtilizationBarVariant::Scan => ProgressBarVariant::Scan, CreditUtilizationBarVariant::Cells => ProgressBarVariant::Cells }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_bar().label(copy::CU_TITLE()).format(copy::CU_SHARE()).value(Prop::bind(share))
+                                .variant(Prop::bind(move || match props.variant.get() { CreditUtilizationBarVariant::Scan => ProgressBarVariant::Scan, CreditUtilizationBarVariant::Cells => ProgressBarVariant::Cells }))
+                        )
+                        .child(
+                            led_indicator().label(copy::CU_HIGH()).lit(Prop::bind(move || share() > props.advised.get())).on(copy::CU_HIGH_ON()).off(copy::CU_HIGH_OFF()).variant(LedIndicatorVariant::Signal)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::CU_HIGH).lit(Prop::bind(move || share() > props.advised.get())).on(copy::CU_HIGH_ON).off(copy::CU_HIGH_OFF).variant(LedIndicatorVariant::Signal)
+                    kpi_strip().label(copy::CU_FIGURES()).items(split(copy::CU_FIGURE_NAMES()))
+                        .values(Prop::bind(move || vec![money(props.used.get()), money(props.limit.get()), money((props.limit.get() - props.used.get()).max(0.0))]))
                 )
-        )
-        .child(
-            kpi_strip().label(copy::CU_FIGURES).items(split(copy::CU_FIGURE_NAMES))
-                .values(Prop::bind(move || vec![money(props.used.get()), money(props.limit.get()), money((props.limit.get() - props.used.get()).max(0.0))]))
-        )
+        })
+    })
 }

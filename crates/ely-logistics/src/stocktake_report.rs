@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StocktakeReport`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StocktakeReportProps {
     /// Locations counted, units adrift and value adrift.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum StocktakeReportEvent {
 /// the result of a full count: counted, variance and value adrift as readings, accuracy on a ring, the biggest variances in a table, and approval held to post.
 #[component]
 pub fn StocktakeReport(props: StocktakeReportProps, cx: Scope<StocktakeReportEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::ST_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Fold)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::ST_TITLE()).variant(PanelVariant::Ruled)
                 .child(
-                    progress_ring().label(copy::ST_ACCURACY).value(props.accuracy).format(copy::ST_FORMAT).size(Size::Large)
-                        .variant(Prop::bind(move || match props.variant.get() { StocktakeReportVariant::Ticks => ProgressRingVariant::Ticks, StocktakeReportVariant::Segments => ProgressRingVariant::Segments }))
+                    stack().variant(StackVariant::Fold)
+                        .child(
+                            progress_ring().label(copy::ST_ACCURACY()).value(props.accuracy).format(copy::ST_FORMAT()).size(Size::Large)
+                                .variant(Prop::bind(move || match props.variant.get() { StocktakeReportVariant::Ticks => ProgressRingVariant::Ticks, StocktakeReportVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            kpi_strip().label(copy::ST_READINGS()).items(split(copy::ST_NAMES())).values(props.values).variant(KpiStripVariant::Strip)
+                        )
                 )
                 .child(
-                    kpi_strip().label(copy::ST_READINGS).items(split(copy::ST_NAMES)).values(props.values).variant(KpiStripVariant::Strip)
+                    data_table().label(copy::ST_VARIANCES()).columns(split(copy::ST_COLUMNS())).rows(props.rows).empty(copy::ST_EMPTY()).variant(DataTableVariant::Striped).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(StocktakeReportEvent::Open(*i)))
                 )
-        )
-        .child(
-            data_table().label(copy::ST_VARIANCES).columns(split(copy::ST_COLUMNS)).rows(props.rows).empty(copy::ST_EMPTY).variant(DataTableVariant::Striped).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(StocktakeReportEvent::Open(*i)))
-        )
-        .child(
-            hold_button().label(copy::ST_APPROVE).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(StocktakeReportEvent::Approve))
-        )
+                .child(
+                    hold_button().label(copy::ST_APPROVE()).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(StocktakeReportEvent::Approve))
+                )
+        })
+    })
 }

@@ -4,7 +4,7 @@ use ely_base::{ButtonVariant, HoldButtonVariant, KbdVariant, Size, StackVariant,
 use nsh_core::prelude::*;
 
 /// The props of [`InteractPrompt`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InteractPromptProps {
     /// The key or keys to press.
     #[prop(default)]

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RegressionAlert`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RegressionAlertProps {
     /// The suite.
     #[prop(default)]
@@ -50,23 +50,28 @@ pub enum RegressionAlertEvent {
 /// a score that fell: the suite and the drop, the score across runs against the baseline, and keys to open the run or mute the alert.
 #[component]
 pub fn RegressionAlert(props: RegressionAlertProps, cx: Scope<RegressionAlertEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            alert().body(props.drop).variant(AlertVariant::Danger).title(Prop::bind(move || SharedString::from(copy::RA_TITLE.replace("{suite}", &props.suite.get()))))
-        )
-        .child(
-            line_chart().label(copy::RA_CHART).series(split(copy::RA_SERIES)).ticks(props.ticks).unit(copy::RA_UNIT)
-                .values(Prop::bind(move || { let b = props.baseline.get(); vec![props.scores.get(), props.scores.with(|s| s.iter().map(|_| b).collect::<Vec<_>>())] }))
-                .variant(Prop::bind(move || match props.variant.get() { RegressionAlertVariant::Line => LineChartVariant::Line, RegressionAlertVariant::Area => LineChartVariant::Area }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::RA_OPEN).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(RegressionAlertEvent::Open))
+                    alert().body(props.drop).variant(AlertVariant::Danger).title(Prop::bind(move || SharedString::from(copy::RA_TITLE().replace("{suite}", &props.suite.get()))))
                 )
                 .child(
-                    button().label(copy::RA_MUTE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RegressionAlertEvent::Mute))
+                    line_chart().label(copy::RA_CHART()).series(split(copy::RA_SERIES())).ticks(props.ticks).unit(copy::RA_UNIT())
+                        .values(Prop::bind(move || { let b = props.baseline.get(); vec![props.scores.get(), props.scores.with(|s| s.iter().map(|_| b).collect::<Vec<_>>())] }))
+                        .variant(Prop::bind(move || match props.variant.get() { RegressionAlertVariant::Line => LineChartVariant::Line, RegressionAlertVariant::Area => LineChartVariant::Area }))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::RA_OPEN()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(RegressionAlertEvent::Open))
+                        )
+                        .child(
+                            button().label(copy::RA_MUTE()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RegressionAlertEvent::Mute))
+                        )
+                )
+        })
+    })
 }

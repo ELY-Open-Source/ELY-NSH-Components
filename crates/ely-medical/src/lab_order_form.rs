@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LabOrderForm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LabOrderFormProps {
     /// The tests and panels.
     #[prop(default)]
@@ -40,20 +40,25 @@ pub enum LabOrderFormEvent {
 /// ordering lab tests: the tests ticked with the tube each needs, how urgent, the clinical question for the lab, and a key to send the order once a test is ticked.
 #[component]
 pub fn LabOrderForm(props: LabOrderFormProps, cx: Scope<LabOrderFormEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let picked = signal(Vec::<String>::new());
-    let priority = signal(0u32);
-    let question = signal(String::new());
-    form().title(copy::LO_TITLE).submit(copy::LO_SEND).invalid(Prop::bind(move || picked.with(|p| p.is_empty()))).message(Prop::bind(move || SharedString::from(if picked.with(|p| p.is_empty()) { copy::LO_PICK_ONE } else { "" })))
-        .on_submit(move || { if picked.with(|p| !p.is_empty()) { cx.emit(LabOrderFormEvent::Order(picked.get(), priority.get(), question.get())) } })
-        .child(
-            checkbox_group().label(copy::LO_TESTS).items(props.tests).hints(props.tubes).on_change(move |v: &Vec<String>| picked.set(v.clone()))
-                .variant(Prop::bind(move || match props.variant.get() { LabOrderFormVariant::List => CheckboxGroupVariant::List, LabOrderFormVariant::Card => CheckboxGroupVariant::Card }))
-        )
-        .child(
-            segmented_control().label(copy::LO_PRIORITY).items(split(copy::LO_PRIORITIES)).value(Prop::bind(move || priority.get())).on_change(move |i: &u32| priority.set(*i))
-        )
-        .child(
-            text_area().label(copy::LO_QUESTION).placeholder(copy::LO_QUESTION_HINT).max(300).on_change(move |v: &String| question.set(v.clone()))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let picked = signal(Vec::<String>::new());
+            let priority = signal(0u32);
+            let question = signal(String::new());
+            form().title(copy::LO_TITLE()).submit(copy::LO_SEND()).invalid(Prop::bind(move || picked.with(|p| p.is_empty()))).message(Prop::bind(move || SharedString::from(if picked.with(|p| p.is_empty()) { copy::LO_PICK_ONE() } else { SharedString::default() })))
+                .on_submit(move || { if picked.with(|p| !p.is_empty()) { cx.emit(LabOrderFormEvent::Order(picked.get(), priority.get(), question.get())) } })
+                .child(
+                    checkbox_group().label(copy::LO_TESTS()).items(props.tests).hints(props.tubes).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+                        .variant(Prop::bind(move || match props.variant.get() { LabOrderFormVariant::List => CheckboxGroupVariant::List, LabOrderFormVariant::Card => CheckboxGroupVariant::Card }))
+                )
+                .child(
+                    segmented_control().label(copy::LO_PRIORITY()).items(split(copy::LO_PRIORITIES())).value(Prop::bind(move || priority.get())).on_change(move |i: &u32| priority.set(*i))
+                )
+                .child(
+                    text_area().label(copy::LO_QUESTION()).placeholder(copy::LO_QUESTION_HINT()).max(300).on_change(move |v: &String| question.set(v.clone()))
+                )
+        })
+    })
 }

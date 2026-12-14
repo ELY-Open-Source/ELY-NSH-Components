@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SpectatorControls`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpectatorControlsProps {
     /// The players to follow.
     #[prop(default)]
@@ -52,21 +52,26 @@ pub enum SpectatorControlsEvent {
 /// watching a match: the player followed, the camera mode, the replay's transport with its rail, and the playback speed.
 #[component]
 pub fn SpectatorControls(props: SpectatorControlsProps, cx: Scope<SpectatorControlsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            dropdown_menu().label(copy::SE_FOLLOW).trigger(copy::SE_FOLLOW).items(props.players).checked(copy::SE_CHECKED).variant(DropdownMenuVariant::Field)
-                .on_change(move |i: &u32| cx.emit(SpectatorControlsEvent::Follow(*i)))
-        )
-        .child(
-            segmented_control().label(copy::SE_CAMERA).items(split(copy::SE_CAMERAS)).size(Size::Small).on_change(move |i: &u32| cx.emit(SpectatorControlsEvent::Camera(*i)))
-        )
-        .child(
-            media_controls().label(copy::SE_REPLAY).at(props.at).duration(props.length).buffered(props.length).labels(split(copy::SE_KEYS))
-                .variant(Prop::bind(move || match props.variant.get() { SpectatorControlsVariant::Bar => MediaControlsVariant::Bar, SpectatorControlsVariant::Float => MediaControlsVariant::Float }))
-                .on_seek(move |v: &f64| cx.emit(SpectatorControlsEvent::Seek(*v)))
-        )
-        .child(
-            playback_speed().label(copy::SE_SPEED).value(props.speed).normal(copy::SE_NORMAL).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    dropdown_menu().label(copy::SE_FOLLOW()).trigger(copy::SE_FOLLOW()).items(props.players).checked(copy::SE_CHECKED()).variant(DropdownMenuVariant::Field)
+                        .on_change(move |i: &u32| cx.emit(SpectatorControlsEvent::Follow(*i)))
+                )
+                .child(
+                    segmented_control().label(copy::SE_CAMERA()).items(split(copy::SE_CAMERAS())).size(Size::Small).on_change(move |i: &u32| cx.emit(SpectatorControlsEvent::Camera(*i)))
+                )
+                .child(
+                    media_controls().label(copy::SE_REPLAY()).at(props.at).duration(props.length).buffered(props.length).labels(split(copy::SE_KEYS()))
+                        .variant(Prop::bind(move || match props.variant.get() { SpectatorControlsVariant::Bar => MediaControlsVariant::Bar, SpectatorControlsVariant::Float => MediaControlsVariant::Float }))
+                        .on_seek(move |v: &f64| cx.emit(SpectatorControlsEvent::Seek(*v)))
+                )
+                .child(
+                    playback_speed().label(copy::SE_SPEED()).value(props.speed).normal(copy::SE_NORMAL()).size(Size::Small)
+                )
+        })
+    })
 }

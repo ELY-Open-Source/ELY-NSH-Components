@@ -8,6 +8,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+import compose
 import contrast
 import manifest as manifests
 import omarchy
@@ -88,7 +89,9 @@ def check_fresh(catalog, found):
         outputs = manifests.outputs()
     except ValueError as error:
         return [f"manifest 无法生成：{error}"]
-    return [f"{manifests.rel(path)} 过期：python tools/manifest.py" for path in manifests.stale(outputs)]
+    stale = [f"{manifests.rel(path)} 过期：python tools/manifest.py" for path in manifests.stale(outputs)]
+    _, copy_failures = compose.validate_copy()
+    return stale + [f"领域文案不可覆盖：{f}" for f in copy_failures]
 
 
 def check_similar(found):

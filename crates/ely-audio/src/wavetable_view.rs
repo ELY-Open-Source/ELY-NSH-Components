@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WavetableView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WavetableViewProps {
     /// The wavetable names.
     #[prop(default)]
@@ -49,25 +49,30 @@ pub enum WavetableViewEvent {
 /// a wavetable: the table picker, the frame count, the wave of the frame in use, and a slider to scan through the frames.
 #[component]
 pub fn WavetableView(props: WavetableViewProps, cx: Scope<WavetableViewEvent>) -> impl IntoElement {
-    let at = signal(props.position.get_untracked());
-    effect(move || at.set(props.position.get()));
-    let count = move || props.frames.with(|f| f.len().max(1));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(props.position.get_untracked());
+            effect(move || at.set(props.position.get()));
+            let count = move || props.frames.with(|f| f.len().max(1));
+            stack().variant(StackVariant::Column)
                 .child(
-                    dropdown_menu().label(copy::WT_TABLE).trigger(copy::WT_PICK).checked(copy::WT_CHECKED).items(props.tables).value(props.table).size(Size::Small).on_change(move |i: &u32| cx.emit(WavetableViewEvent::Table(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dropdown_menu().label(copy::WT_TABLE()).trigger(copy::WT_PICK()).checked(copy::WT_CHECKED()).items(props.tables).value(props.table).size(Size::Small).on_change(move |i: &u32| cx.emit(WavetableViewEvent::Table(*i)))
+                        )
+                        .child(
+                            badge().label(Prop::bind(move || SharedString::from(copy::WT_FRAMES().replace("{n}", &count().to_string())))).variant(BadgeVariant::Outline).size(Size::Small)
+                        )
                 )
                 .child(
-                    badge().label(Prop::bind(move || SharedString::from(copy::WT_FRAMES.replace("{n}", &count().to_string())))).variant(BadgeVariant::Outline).size(Size::Small)
+                    sparkline().label(Prop::bind(move || SharedString::from(copy::WT_FRAME().replace("{n}", &(at.get() + 1).to_string())))).values(Prop::bind(move || props.frames.with(|f| f.get(at.get() as usize).cloned().unwrap_or_default()))).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { WavetableViewVariant::Line => SparklineVariant::Line, WavetableViewVariant::Bars => SparklineVariant::Bars }))
                 )
-        )
-        .child(
-            sparkline().label(Prop::bind(move || SharedString::from(copy::WT_FRAME.replace("{n}", &(at.get() + 1).to_string())))).values(Prop::bind(move || props.frames.with(|f| f.get(at.get() as usize).cloned().unwrap_or_default()))).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { WavetableViewVariant::Line => SparklineVariant::Line, WavetableViewVariant::Bars => SparklineVariant::Bars }))
-        )
-        .child(
-            slider().label(copy::WT_SCAN).format(copy::WT_SCAN_VALUE).value(Prop::bind(move || vec![at.get() as f64 + 1.0])).range(Prop::bind(move || NumberRange::new(1.0, count() as f64, 1.0))).variant(SliderVariant::Steps).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| { let f = v.first().copied().unwrap_or(1.0).max(1.0) as u32 - 1; at.set(f); cx.emit(WavetableViewEvent::Position(f)) })
-        )
+                .child(
+                    slider().label(copy::WT_SCAN()).format(copy::WT_SCAN_VALUE()).value(Prop::bind(move || vec![at.get() as f64 + 1.0])).range(Prop::bind(move || NumberRange::new(1.0, count() as f64, 1.0))).variant(SliderVariant::Steps).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| { let f = v.first().copied().unwrap_or(1.0).max(1.0) as u32 - 1; at.set(f); cx.emit(WavetableViewEvent::Position(f)) })
+                )
+        })
+    })
 }

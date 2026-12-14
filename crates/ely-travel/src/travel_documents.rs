@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TravelDocuments`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TravelDocumentsProps {
     /// The documents.
     #[prop(default)]
@@ -51,17 +51,22 @@ pub enum TravelDocumentsEvent {
 /// the trip's papers: passports, visas and tickets as files with their size and date, a warning when one runs out soon, and a key to add one.
 #[component]
 pub fn TravelDocuments(props: TravelDocumentsProps, cx: Scope<TravelDocumentsEvent>) -> impl IntoElement {
-    let warn = dynamic(move || if props.warning.with(|w| w.is_empty()) { spacer().variant(SpacerVariant::Blank).into_element() } else { alert().title(copy::TO_EXPIRES).body(props.warning).variant(AlertVariant::Warning).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            warn
-        )
-        .child(
-            file_list().label(copy::TO_LABEL).files(props.files).sizes(props.sizes).modified(props.modified).labels(copy::TO_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { TravelDocumentsVariant::Table => FileListVariant::Table, TravelDocumentsVariant::Compact => FileListVariant::Compact }))
-                .on_open(move |i: &u32| cx.emit(TravelDocumentsEvent::Open(*i))).on_remove(move |i: &u32| cx.emit(TravelDocumentsEvent::Remove(*i)))
-        )
-        .child(
-            button().label(copy::TO_ADD).variant(ButtonVariant::Outline).on_press(move || cx.emit(TravelDocumentsEvent::Add))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let warn = dynamic(move || if props.warning.with(|w| w.is_empty()) { spacer().variant(SpacerVariant::Blank).into_element() } else { alert().title(copy::TO_EXPIRES()).body(props.warning).variant(AlertVariant::Warning).into_element() });
+            stack().variant(StackVariant::Column)
+                .child(
+                    warn
+                )
+                .child(
+                    file_list().label(copy::TO_LABEL()).files(props.files).sizes(props.sizes).modified(props.modified).labels(ely_base::copy::parts_n(copy::TO_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { TravelDocumentsVariant::Table => FileListVariant::Table, TravelDocumentsVariant::Compact => FileListVariant::Compact }))
+                        .on_open(move |i: &u32| cx.emit(TravelDocumentsEvent::Open(*i))).on_remove(move |i: &u32| cx.emit(TravelDocumentsEvent::Remove(*i)))
+                )
+                .child(
+                    button().label(copy::TO_ADD()).variant(ButtonVariant::Outline).on_press(move || cx.emit(TravelDocumentsEvent::Add))
+                )
+        })
+    })
 }

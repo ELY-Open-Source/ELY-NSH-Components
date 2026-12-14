@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LaneKeepVisual`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LaneKeepVisualProps {
     /// The lines seen: 0 none, 1 left, 2 right, 3 both.
     #[prop(default)]
@@ -32,24 +32,29 @@ pub enum LaneKeepVisualVariant {
 /// lane keeping: a lamp for each lane line seen, the car's drift from the lane centre as a trace, and what the assist is doing.
 #[component]
 pub fn LaneKeepVisual(props: LaneKeepVisualProps) -> impl IntoElement {
-    frame().tag(copy::LK_TAG).variant(FrameVariant::Bracket)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            frame().tag(copy::LK_TAG()).variant(FrameVariant::Bracket)
                 .child(
-                    stack().variant(StackVariant::Row)
+                    stack().variant(StackVariant::Column)
                         .child(
-                            led_indicator().label(copy::LK_LEFT).lit(Prop::bind(move || props.lanes.get() & 1 == 1)).on(copy::LK_SEEN).off(copy::LK_LOST).variant(LedIndicatorVariant::Signal)
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    led_indicator().label(copy::LK_LEFT()).lit(Prop::bind(move || props.lanes.get() & 1 == 1)).on(copy::LK_SEEN()).off(copy::LK_LOST()).variant(LedIndicatorVariant::Signal)
+                                )
+                                .child(
+                                    sparkline().label(copy::LK_DRIFT()).values(props.drift).unit(copy::LK_UNIT())
+                                        .variant(Prop::bind(move || match props.variant.get() { LaneKeepVisualVariant::Line => SparklineVariant::Line, LaneKeepVisualVariant::Bars => SparklineVariant::Bars }))
+                                )
+                                .child(
+                                    led_indicator().label(copy::LK_RIGHT()).lit(Prop::bind(move || props.lanes.get() & 2 == 2)).on(copy::LK_SEEN()).off(copy::LK_LOST()).variant(LedIndicatorVariant::Signal)
+                                )
                         )
                         .child(
-                            sparkline().label(copy::LK_DRIFT).values(props.drift).unit(copy::LK_UNIT)
-                                .variant(Prop::bind(move || match props.variant.get() { LaneKeepVisualVariant::Line => SparklineVariant::Line, LaneKeepVisualVariant::Bars => SparklineVariant::Bars }))
-                        )
-                        .child(
-                            led_indicator().label(copy::LK_RIGHT).lit(Prop::bind(move || props.lanes.get() & 2 == 2)).on(copy::LK_SEEN).off(copy::LK_LOST).variant(LedIndicatorVariant::Signal)
+                            text().text(Prop::bind(move || SharedString::from(if props.lanes.get() == 3 { copy::LK_HOLDING() } else { copy::LK_WAITING() }))).variant(TextVariant::Muted)
                         )
                 )
-                .child(
-                    text().text(Prop::bind(move || SharedString::from(if props.lanes.get() == 3 { copy::LK_HOLDING } else { copy::LK_WAITING }))).variant(TextVariant::Muted)
-                )
-        )
+        })
+    })
 }

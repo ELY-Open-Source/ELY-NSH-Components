@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReadingView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReadingViewProps {
     /// The reading's title.
     #[prop(default)]
@@ -43,30 +43,35 @@ pub enum ReadingViewEvent {
 /// a reading, one section at a time: its contents down the side, the section's heading and text, a page or card look for the text, and keys to turn the page.
 #[component]
 pub fn ReadingView(props: ReadingViewProps, cx: Scope<ReadingViewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0u32);
-    let look = signal(0u32);
-    let go = move |i: u32| { at.set(i); cx.emit(ReadingViewEvent::Page(i)) };
-    stack().variant(StackVariant::Row)
-        .child(
-            table_of_contents().title(props.title).headings(props.headings).levels(Prop::bind(move || props.headings.with(|h| vec![0u32; h.len()]))).current(Prop::bind(move || at.get())).label(copy::RV_CONTENTS)
-                .variant(Prop::bind(move || match props.variant.get() { ReadingViewVariant::Rail => TableOfContentsVariant::Rail, ReadingViewVariant::Numbered => TableOfContentsVariant::Numbered }))
-                .on_jump(move |i: &u32| go(*i))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0u32);
+            let look = signal(0u32);
+            let go = move |i: u32| { at.set(i); cx.emit(ReadingViewEvent::Page(i)) };
+            stack().variant(StackVariant::Row)
                 .child(
-                    segmented_control().label(copy::RV_LOOK).items(split(copy::RV_LOOKS)).value(Prop::bind(move || look.get())).size(Size::Small).on_change(move |i: &u32| look.set(*i))
+                    table_of_contents().title(props.title).headings(props.headings).levels(Prop::bind(move || props.headings.with(|h| vec![0u32; h.len()]))).current(Prop::bind(move || at.get())).label(copy::RV_CONTENTS())
+                        .variant(Prop::bind(move || match props.variant.get() { ReadingViewVariant::Rail => TableOfContentsVariant::Rail, ReadingViewVariant::Numbered => TableOfContentsVariant::Numbered }))
+                        .on_jump(move |i: &u32| go(*i))
                 )
                 .child(
-                    heading().text(Prop::bind(move || props.headings.with(|h| h.get(at.get() as usize).cloned().unwrap_or_default()))).variant(HeadingVariant::Title)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            segmented_control().label(copy::RV_LOOK()).items(split(copy::RV_LOOKS())).value(Prop::bind(move || look.get())).size(Size::Small).on_change(move |i: &u32| look.set(*i))
+                        )
+                        .child(
+                            heading().text(Prop::bind(move || props.headings.with(|h| h.get(at.get() as usize).cloned().unwrap_or_default()))).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            text().text(Prop::bind(move || props.bodies.with(|b| b.get(at.get() as usize).cloned().unwrap_or_default()))).variant(Prop::bind(move || if look.get() == 0 { TextVariant::Body } else { TextVariant::Card }))
+                        )
+                        .child(
+                            pagination().page(Prop::bind(move || at.get() + 1)).total(Prop::bind(move || props.headings.with(|h| h.len() as u32))).label(copy::RV_PAGES()).previous(copy::RV_PREVIOUS()).next(copy::RV_NEXT()).page_label(copy::RV_PAGE()).ellipsis(copy::RV_ELLIPSIS()).variant(PaginationVariant::Compact)
+                                .on_change(move |p: &u32| go(p.saturating_sub(1)))
+                        )
                 )
-                .child(
-                    text().text(Prop::bind(move || props.bodies.with(|b| b.get(at.get() as usize).cloned().unwrap_or_default()))).variant(Prop::bind(move || if look.get() == 0 { TextVariant::Body } else { TextVariant::Card }))
-                )
-                .child(
-                    pagination().page(Prop::bind(move || at.get() + 1)).total(Prop::bind(move || props.headings.with(|h| h.len() as u32))).label(copy::RV_PAGES).previous(copy::RV_PREVIOUS).next(copy::RV_NEXT).page_label(copy::RV_PAGE).ellipsis(copy::RV_ELLIPSIS).variant(PaginationVariant::Compact)
-                        .on_change(move |p: &u32| go(p.saturating_sub(1)))
-                )
-        )
+        })
+    })
 }

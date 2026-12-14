@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ExposureLimitBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ExposureLimitBarProps {
     /// Limit names.
     #[prop(default)]
@@ -38,16 +38,21 @@ pub enum ExposureLimitBarVariant {
 /// each limit as a cell bar filling toward its cap, the lamp lighting where usage crosses the warning line.
 #[component]
 pub fn ExposureLimitBar(props: ExposureLimitBarProps) -> impl IntoElement {
-    let look = move || match props.variant.get() { ExposureLimitBarVariant::Cells => ProgressBarVariant::Cells, ExposureLimitBarVariant::Scan => ProgressBarVariant::Scan };
-    let rows = dynamic(move || props.limits.get().into_iter().enumerate().map(move |(i, name)| {
-        let used = move || props.usage.with(|u| u.get(i).copied().unwrap_or_default());
-        stack().variant(StackVariant::Row).size(props.size)
-            .child(led_indicator().label(name.clone()).lit(Prop::bind(move || used() >= props.warning.get())).on(copy::EL_WARNING).off(copy::EL_OK).variant(LedIndicatorVariant::Signal).size(props.size))
-            .child(progress_bar().label(name).value(Prop::bind(used)).format(copy::EL_FORMAT).variant(Prop::bind(look)).size(props.size))
-    }).collect::<Vec<_>>());
-    panel().title(copy::EL_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Column).size(props.size)
-                .child(rows)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let look = move || match props.variant.get() { ExposureLimitBarVariant::Cells => ProgressBarVariant::Cells, ExposureLimitBarVariant::Scan => ProgressBarVariant::Scan };
+            let rows = dynamic(move || props.limits.get().into_iter().enumerate().map(move |(i, name)| {
+                let used = move || props.usage.with(|u| u.get(i).copied().unwrap_or_default());
+                stack().variant(StackVariant::Row).size(props.size)
+                    .child(led_indicator().label(name.clone()).lit(Prop::bind(move || used() >= props.warning.get())).on(copy::EL_WARNING()).off(copy::EL_OK()).variant(LedIndicatorVariant::Signal).size(props.size))
+                    .child(progress_bar().label(name).value(Prop::bind(used)).format(copy::EL_FORMAT()).variant(Prop::bind(look)).size(props.size))
+            }).collect::<Vec<_>>());
+            panel().title(copy::EL_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    stack().variant(StackVariant::Column).size(props.size)
+                        .child(rows)
+                )
+        })
+    })
 }

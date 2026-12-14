@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CostExplorer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CostExplorerProps {
     /// The services.
     #[prop(default)]
@@ -49,25 +49,30 @@ pub enum CostExplorerEvent {
 /// where cloud spend goes: a switch between periods, the total against the period before, spend per day stacked by service, and each service's share.
 #[component]
 pub fn CostExplorer(props: CostExplorerProps, cx: Scope<CostExplorerEvent>) -> impl IntoElement {
-    let period = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let total = move || props.costs.with(|c| c.iter().flatten().sum::<f64>());
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::CX_PERIOD).items(split(copy::CX_PERIODS)).value(Prop::bind(move || period.get())).size(Size::Small)
-                .on_change(move |i: &u32| { period.set(*i); cx.emit(CostExplorerEvent::Period(*i)) })
-        )
-        .child(
-            stat_card().label(copy::CX_TOTAL).up(copy::CX_UP).down(copy::CX_DOWN).period(copy::CX_BEFORE).variant(StatCardVariant::Plate)
-                .value(Prop::bind(move || SharedString::from(format!("{}{:.2}", props.currency.get(), total()))))
-                .delta(Prop::bind(move || { let p = props.previous.get(); SharedString::from(if p > 0.0 { format!("{:+.1}%", (total() - p) / p * 100.0) } else { String::new() }) }))
-        )
-        .child(
-            bar_chart().label(copy::CX_DAILY).series(props.services).values(props.costs).categories(props.days).unit(props.currency)
-                .variant(Prop::bind(move || match props.variant.get() { CostExplorerVariant::Stacked => BarChartVariant::Stacked, CostExplorerVariant::Grouped => BarChartVariant::Grouped }))
-        )
-        .child(
-            pie_chart().label(copy::CX_SHARE).slices(props.services).unit(props.currency).total(copy::CX_SUM).variant(PieChartVariant::Donut)
-                .values(Prop::bind(move || props.costs.with(|c| c.iter().map(|s| s.iter().sum::<f64>()).collect::<Vec<_>>())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let period = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let total = move || props.costs.with(|c| c.iter().flatten().sum::<f64>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::CX_PERIOD()).items(split(copy::CX_PERIODS())).value(Prop::bind(move || period.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { period.set(*i); cx.emit(CostExplorerEvent::Period(*i)) })
+                )
+                .child(
+                    stat_card().label(copy::CX_TOTAL()).up(copy::CX_UP()).down(copy::CX_DOWN()).period(copy::CX_BEFORE()).variant(StatCardVariant::Plate)
+                        .value(Prop::bind(move || SharedString::from(format!("{}{:.2}", props.currency.get(), total()))))
+                        .delta(Prop::bind(move || { let p = props.previous.get(); SharedString::from(if p > 0.0 { format!("{:+.1}%", (total() - p) / p * 100.0) } else { String::new() }) }))
+                )
+                .child(
+                    bar_chart().label(copy::CX_DAILY()).series(props.services).values(props.costs).categories(props.days).unit(props.currency)
+                        .variant(Prop::bind(move || match props.variant.get() { CostExplorerVariant::Stacked => BarChartVariant::Stacked, CostExplorerVariant::Grouped => BarChartVariant::Grouped }))
+                )
+                .child(
+                    pie_chart().label(copy::CX_SHARE()).slices(props.services).unit(props.currency).total(copy::CX_SUM()).variant(PieChartVariant::Donut)
+                        .values(Prop::bind(move || props.costs.with(|c| c.iter().map(|s| s.iter().sum::<f64>()).collect::<Vec<_>>())))
+                )
+        })
+    })
 }

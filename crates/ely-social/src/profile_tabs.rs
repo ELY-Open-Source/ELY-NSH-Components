@@ -4,7 +4,7 @@ use ely_base::{DividerVariant, StackVariant, TabVariant, divider, stack, tab};
 use nsh_core::prelude::*;
 
 /// The props of [`ProfileTabs`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProfileTabsProps {
     /// The sections.
     #[prop(default)]

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WaypointList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WaypointListProps {
     /// The stops, in order.
     #[prop(default)]
@@ -42,13 +42,18 @@ pub enum WaypointListEvent {
 /// the stops on the way, in order with the arrival at each, and a key to add one.
 #[component]
 pub fn WaypointList(props: WaypointListProps, cx: Scope<WaypointListEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            list().label(copy::WL_LABEL).items(props.stops).descriptions(props.arrivals).empty(copy::WL_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { WaypointListVariant::Rows => ListVariant::Rows, WaypointListVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| cx.emit(WaypointListEvent::Pick(*i)))
-        )
-        .child(
-            button().label(copy::WL_ADD).size(Size::Small).on_press(move || cx.emit(WaypointListEvent::Add))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    list().label(copy::WL_LABEL()).items(props.stops).descriptions(props.arrivals).empty(copy::WL_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { WaypointListVariant::Rows => ListVariant::Rows, WaypointListVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| cx.emit(WaypointListEvent::Pick(*i)))
+                )
+                .child(
+                    button().label(copy::WL_ADD()).size(Size::Small).on_press(move || cx.emit(WaypointListEvent::Add))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ForecastErrorChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ForecastErrorChartProps {
     /// MAE, MAPE and bias.
     #[prop(default)]
@@ -38,13 +38,18 @@ pub enum ForecastErrorChartVariant {
 /// forecast error: the mean absolute error, its percentage and the bias, and the forecast against the outturn interval by interval.
 #[component]
 pub fn ForecastErrorChart(props: ForecastErrorChartProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::FE_SCORES).items(split(copy::FE_ITEMS)).values(props.scores)
-                .variant(Prop::bind(move || match props.variant.get() { ForecastErrorChartVariant::Ink => KpiStripVariant::Ink, ForecastErrorChartVariant::Strip => KpiStripVariant::Strip }))
-        )
-        .child(
-            line_chart().label(copy::FE_TITLE).series(split(copy::FE_SERIES)).values(Prop::bind(move || vec![props.forecast.get(), props.outturn.get(), props.forecast.with(|f| f.iter().zip(props.outturn.get()).map(|(a, b)| b - a).collect::<Vec<_>>())])).ticks(props.ticks).unit(copy::FE_MW).variant(LineChartVariant::Line)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::FE_SCORES()).items(split(copy::FE_ITEMS())).values(props.scores)
+                        .variant(Prop::bind(move || match props.variant.get() { ForecastErrorChartVariant::Ink => KpiStripVariant::Ink, ForecastErrorChartVariant::Strip => KpiStripVariant::Strip }))
+                )
+                .child(
+                    line_chart().label(copy::FE_TITLE()).series(split(copy::FE_SERIES())).values(Prop::bind(move || vec![props.forecast.get(), props.outturn.get(), props.forecast.with(|f| f.iter().zip(props.outturn.get()).map(|(a, b)| b - a).collect::<Vec<_>>())])).ticks(props.ticks).unit(copy::FE_MW()).variant(LineChartVariant::Line)
+                )
+        })
+    })
 }

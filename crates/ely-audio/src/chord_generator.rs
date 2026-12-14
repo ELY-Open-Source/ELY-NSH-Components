@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChordGenerator`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChordGeneratorProps {
     /// The song keys.
     #[prop(default)]
@@ -52,25 +52,30 @@ pub enum ChordGeneratorEvent {
 /// chords to play with one finger: the song key, a voicing choice, the chord pads, and the notes of the chord played last.
 #[component]
 pub fn ChordGenerator(props: ChordGeneratorProps, cx: Scope<ChordGeneratorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let last = signal(None::<u32>);
-    let played = move || last.get().and_then(|i| props.notes.with(|n| n.get(i as usize).cloned())).unwrap_or_else(|| SharedString::from(copy::CH_NONE));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let last = signal(None::<u32>);
+            let played = move || last.get().and_then(|i| props.notes.with(|n| n.get(i as usize).cloned())).unwrap_or_else(|| SharedString::from(copy::CH_NONE()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    dropdown_menu().label(copy::CH_KEY).trigger(copy::CH_PICK).checked(copy::CH_CHECKED).items(props.keys).value(props.key).size(Size::Small).on_change(move |i: &u32| cx.emit(ChordGeneratorEvent::Key(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dropdown_menu().label(copy::CH_KEY()).trigger(copy::CH_PICK()).checked(copy::CH_CHECKED()).items(props.keys).value(props.key).size(Size::Small).on_change(move |i: &u32| cx.emit(ChordGeneratorEvent::Key(*i)))
+                        )
+                        .child(
+                            segmented_control().label(copy::CH_VOICING()).items(split(copy::CH_VOICINGS())).size(Size::Small).on_change(move |i: &u32| cx.emit(ChordGeneratorEvent::Voicing(*i)))
+                        )
                 )
                 .child(
-                    segmented_control().label(copy::CH_VOICING).items(split(copy::CH_VOICINGS)).size(Size::Small).on_change(move |i: &u32| cx.emit(ChordGeneratorEvent::Voicing(*i)))
+                    chord_pad().label(copy::CH_PADS()).chords(props.chords).value(Prop::bind(move || props.keys.with(|k| k.get(props.key.get() as usize).cloned().unwrap_or_default()))).labels(split(copy::CH_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ChordGeneratorVariant::Rubber => ChordPadVariant::Rubber, ChordGeneratorVariant::Ink => ChordPadVariant::Ink }))
+                        .on_play(move |i: &u32| { last.set(Some(*i)); cx.emit(ChordGeneratorEvent::Play(*i)) })
                 )
-        )
-        .child(
-            chord_pad().label(copy::CH_PADS).chords(props.chords).value(Prop::bind(move || props.keys.with(|k| k.get(props.key.get() as usize).cloned().unwrap_or_default()))).labels(split(copy::CH_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ChordGeneratorVariant::Rubber => ChordPadVariant::Rubber, ChordGeneratorVariant::Ink => ChordPadVariant::Ink }))
-                .on_play(move |i: &u32| { last.set(Some(*i)); cx.emit(ChordGeneratorEvent::Play(*i)) })
-        )
-        .child(
-            text().variant(TextVariant::Body).text(Prop::bind(played))
-        )
+                .child(
+                    text().variant(TextVariant::Body).text(Prop::bind(played))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HealthBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HealthBarProps {
     /// What is left.
     #[prop(default)]
@@ -39,18 +39,23 @@ pub enum HealthBarVariant {
 /// a vital bar: what it measures with the amount left out of the most, the bar filling to it, and a warning once it runs low.
 #[component]
 pub fn HealthBar(props: HealthBarProps) -> impl IntoElement {
-    let name = move || SharedString::from(match props.variant.get() { HealthBarVariant::Health => copy::HB_HEALTH, HealthBarVariant::Mana => copy::HB_MANA, HealthBarVariant::Stamina => copy::HB_STAMINA });
-    let share = move || { let m = props.max.get(); if m <= 0.0 { 0.0 } else { (props.value.get() / m * 100.0).clamp(0.0, 100.0) } };
-    stack().variant(StackVariant::Column)
-        .child(
-            label().text(Prop::bind(name))
-                .note(Prop::bind(move || SharedString::from(copy::HB_READOUT.replace("{value}", &format!("{:.0}", props.value.get())).replace("{max}", &format!("{:.0}", props.max.get())))))
-        )
-        .child(
-            progress_bar().label(Prop::bind(name)).value(Prop::bind(share)).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { HealthBarVariant::Health => ProgressBarVariant::Fill, HealthBarVariant::Mana | HealthBarVariant::Stamina => ProgressBarVariant::Cells }))
-        )
-        .child(
-            caption().text(Prop::bind(move || SharedString::from(if share() < 25.0 { copy::HB_LOW } else { "" }))).variant(CaptionVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let name = move || SharedString::from(match props.variant.get() { HealthBarVariant::Health => copy::HB_HEALTH(), HealthBarVariant::Mana => copy::HB_MANA(), HealthBarVariant::Stamina => copy::HB_STAMINA() });
+            let share = move || { let m = props.max.get(); if m <= 0.0 { 0.0 } else { (props.value.get() / m * 100.0).clamp(0.0, 100.0) } };
+            stack().variant(StackVariant::Column)
+                .child(
+                    label().text(Prop::bind(name))
+                        .note(Prop::bind(move || SharedString::from(copy::HB_READOUT().replace("{value}", &format!("{:.0}", props.value.get())).replace("{max}", &format!("{:.0}", props.max.get())))))
+                )
+                .child(
+                    progress_bar().label(Prop::bind(name)).value(Prop::bind(share)).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { HealthBarVariant::Health => ProgressBarVariant::Fill, HealthBarVariant::Mana | HealthBarVariant::Stamina => ProgressBarVariant::Cells }))
+                )
+                .child(
+                    caption().text(Prop::bind(move || SharedString::from(if share() < 25.0 { copy::HB_LOW() } else { SharedString::default() }))).variant(CaptionVariant::Note)
+                )
+        })
+    })
 }

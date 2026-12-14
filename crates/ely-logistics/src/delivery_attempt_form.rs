@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeliveryAttemptForm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeliveryAttemptFormProps {
     /// Reason rows or cards.
     #[prop(default)]
@@ -34,19 +34,24 @@ pub enum DeliveryAttemptFormEvent {
 /// a delivery that did not happen: why, what happens next, a note for the recipient, recorded with a key.
 #[component]
 pub fn DeliveryAttemptForm(props: DeliveryAttemptFormProps, cx: Scope<DeliveryAttemptFormEvent>) -> impl IntoElement {
-    let reason = signal(0u32);
-    let next = signal(0u32);
-    let note = signal(String::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    form().title(copy::DA_TITLE).submit(copy::DA_RECORD).variant(FormVariant::Bare).on_submit(move || cx.emit(DeliveryAttemptFormEvent::Record(reason.get(), next.get(), note.get())))
-        .child(
-            radio_group().label(copy::DA_REASON).items(split(copy::DA_REASONS)).value(Prop::bind(move || reason.get())).on_change(move |i: &u32| reason.set(*i))
-                .variant(Prop::bind(move || match props.variant.get() { DeliveryAttemptFormVariant::List => RadioGroupVariant::List, DeliveryAttemptFormVariant::Card => RadioGroupVariant::Card }))
-        )
-        .child(
-            segmented_control().label(copy::DA_NEXT).items(split(copy::DA_NEXTS)).value(Prop::bind(move || next.get())).on_change(move |i: &u32| next.set(*i))
-        )
-        .child(
-            text_area().label(copy::DA_NOTE).placeholder(copy::DA_NOTE_HINT).max(200).variant(TextAreaVariant::Grow).on_change(move |v: &String| note.set(v.clone()))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let reason = signal(0u32);
+            let next = signal(0u32);
+            let note = signal(String::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            form().title(copy::DA_TITLE()).submit(copy::DA_RECORD()).variant(FormVariant::Bare).on_submit(move || cx.emit(DeliveryAttemptFormEvent::Record(reason.get(), next.get(), note.get())))
+                .child(
+                    radio_group().label(copy::DA_REASON()).items(split(copy::DA_REASONS())).value(Prop::bind(move || reason.get())).on_change(move |i: &u32| reason.set(*i))
+                        .variant(Prop::bind(move || match props.variant.get() { DeliveryAttemptFormVariant::List => RadioGroupVariant::List, DeliveryAttemptFormVariant::Card => RadioGroupVariant::Card }))
+                )
+                .child(
+                    segmented_control().label(copy::DA_NEXT()).items(split(copy::DA_NEXTS())).value(Prop::bind(move || next.get())).on_change(move |i: &u32| next.set(*i))
+                )
+                .child(
+                    text_area().label(copy::DA_NOTE()).placeholder(copy::DA_NOTE_HINT()).max(200).variant(TextAreaVariant::Grow).on_change(move |v: &String| note.set(v.clone()))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`QueueNumber`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct QueueNumberProps {
     /// The patient's number.
     #[prop(default)]
@@ -41,16 +41,21 @@ pub enum QueueNumberVariant {
 /// a patient's place in the queue: their number large on segments, the number being served now, how many are ahead, and the room to go to.
 #[component]
 pub fn QueueNumber(props: QueueNumberProps) -> impl IntoElement {
-    let ahead = move || SharedString::from(copy::QN_AHEAD.replace("{n}", &props.ahead.get().to_string()));
-    panel().title(copy::QN_TITLE).meta(props.room).variant(PanelVariant::Ink)
-        .child(
-            segment_display().label(copy::QN_MINE).value(props.mine).places(4).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { QueueNumberVariant::Led => SegmentDisplayVariant::Led, QueueNumberVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            mono_readout().label(copy::QN_SERVING).value(props.serving).variant(MonoReadoutVariant::Lcd)
-        )
-        .child(
-            badge().label(Prop::bind(ahead)).announce(Prop::bind(ahead)).variant(Prop::bind(move || if props.ahead.get() == 0 { BadgeVariant::Live } else { BadgeVariant::Ink }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let ahead = move || SharedString::from(copy::QN_AHEAD().replace("{n}", &props.ahead.get().to_string()));
+            panel().title(copy::QN_TITLE()).meta(props.room).variant(PanelVariant::Ink)
+                .child(
+                    segment_display().label(copy::QN_MINE()).value(props.mine).places(4).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { QueueNumberVariant::Led => SegmentDisplayVariant::Led, QueueNumberVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                )
+                .child(
+                    mono_readout().label(copy::QN_SERVING()).value(props.serving).variant(MonoReadoutVariant::Lcd)
+                )
+                .child(
+                    badge().label(Prop::bind(ahead)).announce(Prop::bind(ahead)).variant(Prop::bind(move || if props.ahead.get() == 0 { BadgeVariant::Live } else { BadgeVariant::Ink }))
+                )
+        })
+    })
 }

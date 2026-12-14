@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeviceTile`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeviceTileProps {
     /// The device.
     #[prop(default)]
@@ -46,22 +46,27 @@ pub enum DeviceTileEvent {
 /// one device in a framed tile tagged with its room: its name, an online dot, and a key to switch it.
 #[component]
 pub fn DeviceTile(props: DeviceTileProps, cx: Scope<DeviceTileEvent>) -> impl IntoElement {
-    let on = signal(props.checked.get_untracked());
-    effect(move || on.set(props.checked.get()));
-    frame().tag(props.room)
-        .variant(Prop::bind(move || match props.variant.get() { DeviceTileVariant::Bracket => FrameVariant::Bracket, DeviceTileVariant::Ruler => FrameVariant::Ruler }))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let on = signal(props.checked.get_untracked());
+            effect(move || on.set(props.checked.get()));
+            frame().tag(props.room)
+                .variant(Prop::bind(move || match props.variant.get() { DeviceTileVariant::Bracket => FrameVariant::Bracket, DeviceTileVariant::Ruler => FrameVariant::Ruler }))
                 .child(
-                    text().text(props.name).variant(TextVariant::Body)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            text().text(props.name).variant(TextVariant::Body)
+                        )
+                        .child(
+                            status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::DT_ONLINE() } else { copy::DT_OFFLINE() }))).size(Size::Small)
+                                .variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+                        )
+                        .child(
+                            toggle_button().label(Prop::bind(move || SharedString::from(if on.get() { copy::DT_ON() } else { copy::DT_OFF() }))).pressed(Prop::bind(move || on.get())).size(Size::Small).variant(ToggleButtonVariant::Accent)
+                                .on_change(move |v: &bool| { on.set(*v); cx.emit(DeviceTileEvent::Power(*v)) })
+                        )
                 )
-                .child(
-                    status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::DT_ONLINE } else { copy::DT_OFFLINE }))).size(Size::Small)
-                        .variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
-                )
-                .child(
-                    toggle_button().label(Prop::bind(move || SharedString::from(if on.get() { copy::DT_ON } else { copy::DT_OFF }))).pressed(Prop::bind(move || on.get())).size(Size::Small).variant(ToggleButtonVariant::Accent)
-                        .on_change(move |v: &bool| { on.set(*v); cx.emit(DeviceTileEvent::Power(*v)) })
-                )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OrderFulfillmentQueue`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OrderFulfillmentQueueProps {
     /// Each order card.
     #[prop(default)]
@@ -40,8 +40,13 @@ pub enum OrderFulfillmentQueueEvent {
 /// orders waiting to go out as cards on a board, picked, packed and shipped, moved along a column at a time.
 #[component]
 pub fn OrderFulfillmentQueue(props: OrderFulfillmentQueueProps, cx: Scope<OrderFulfillmentQueueEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    kanban().label(copy::FQ_LABEL).columns(split(copy::FQ_COLUMNS)).cards(props.orders).lanes(props.stages).add("").shift(copy::FQ_SHIFT).empty(copy::FQ_EMPTY)
-        .variant(Prop::bind(move || match props.variant.get() { OrderFulfillmentQueueVariant::Board => KanbanVariant::Board, OrderFulfillmentQueueVariant::Lanes => KanbanVariant::Lanes }))
-        .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(card, col) = e { cx.emit(OrderFulfillmentQueueEvent::Move(*card, *col)) })
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            kanban().label(copy::FQ_LABEL()).columns(split(copy::FQ_COLUMNS())).cards(props.orders).lanes(props.stages).add("").shift(copy::FQ_SHIFT()).empty(copy::FQ_EMPTY())
+                .variant(Prop::bind(move || match props.variant.get() { OrderFulfillmentQueueVariant::Board => KanbanVariant::Board, OrderFulfillmentQueueVariant::Lanes => KanbanVariant::Lanes }))
+                .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(card, col) = e { cx.emit(OrderFulfillmentQueueEvent::Move(*card, *col)) })
+        })
+    })
 }

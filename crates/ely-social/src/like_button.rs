@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LikeButton`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LikeButtonProps {
     /// How many liked it before you.
     #[prop(default)]
@@ -43,16 +43,21 @@ pub enum LikeButtonEvent {
 /// a like key: a chip that lights when pressed, beside a count in digit cells that rolls one on or off.
 #[component]
 pub fn LikeButton(props: LikeButtonProps, cx: Scope<LikeButtonEvent>) -> impl IntoElement {
-    let on = signal(props.pressed.get_untracked());
-    effect(move || on.set(props.pressed.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            toggle_chip().pressed(on).size(props.size)
-                .label(Prop::bind(move || SharedString::from(if on.get() { copy::LB_LIKED } else { copy::LB_LIKE })))
-                .variant(Prop::bind(move || match props.variant.get() { LikeButtonVariant::Accent => ToggleChipVariant::Accent, LikeButtonVariant::Ink => ToggleChipVariant::Ink }))
-                .on_change(move |v: &bool| { on.set(*v); cx.emit(LikeButtonEvent::Change(*v)) })
-        )
-        .child(
-            counter().label(copy::LB_COUNT).value(Prop::bind(move || props.count.get() + u32::from(on.get()))).places(4u32).variant(CounterVariant::Cells).size(props.size)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let on = signal(props.pressed.get_untracked());
+            effect(move || on.set(props.pressed.get()));
+            stack().variant(StackVariant::Row)
+                .child(
+                    toggle_chip().pressed(on).size(props.size)
+                        .label(Prop::bind(move || SharedString::from(if on.get() { copy::LB_LIKED() } else { copy::LB_LIKE() })))
+                        .variant(Prop::bind(move || match props.variant.get() { LikeButtonVariant::Accent => ToggleChipVariant::Accent, LikeButtonVariant::Ink => ToggleChipVariant::Ink }))
+                        .on_change(move |v: &bool| { on.set(*v); cx.emit(LikeButtonEvent::Change(*v)) })
+                )
+                .child(
+                    counter().label(copy::LB_COUNT()).value(Prop::bind(move || props.count.get() + u32::from(on.get()))).places(4u32).variant(CounterVariant::Cells).size(props.size)
+                )
+        })
+    })
 }

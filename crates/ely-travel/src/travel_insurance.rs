@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TravelInsurance`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TravelInsuranceProps {
     /// The insurer and policy.
     #[prop(default)]
@@ -42,14 +42,19 @@ pub enum TravelInsuranceEvent {
 /// the trip's insurance: the policy and dates on an ink card, what is covered up to what in a table, a key to claim, and where to get help.
 #[component]
 pub fn TravelInsurance(props: TravelInsuranceProps, cx: Scope<TravelInsuranceEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.policy).body(props.valid).action(copy::IN_CLAIM).variant(CardVariant::Ink)
-        .on_action(move || cx.emit(TravelInsuranceEvent::Claim))
-        .child(
-            data_table().label(copy::IN_COVER).columns(split(copy::IN_COLUMNS)).rows(props.rows).empty(copy::IN_EMPTY).sort(copy::IN_SORT)
-                .variant(Prop::bind(move || match props.variant.get() { TravelInsuranceVariant::Outline => DataTableVariant::Outline, TravelInsuranceVariant::Striped => DataTableVariant::Striped }))
-        )
-        .child(
-            callout().title(copy::IN_HELP).body(copy::IN_HELP_BODY).variant(CalloutVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.policy).body(props.valid).action(copy::IN_CLAIM()).variant(CardVariant::Ink)
+                .on_action(move || cx.emit(TravelInsuranceEvent::Claim))
+                .child(
+                    data_table().label(copy::IN_COVER()).columns(split(copy::IN_COLUMNS())).rows(props.rows).empty(copy::IN_EMPTY()).sort(copy::IN_SORT())
+                        .variant(Prop::bind(move || match props.variant.get() { TravelInsuranceVariant::Outline => DataTableVariant::Outline, TravelInsuranceVariant::Striped => DataTableVariant::Striped }))
+                )
+                .child(
+                    callout().title(copy::IN_HELP()).body(copy::IN_HELP_BODY()).variant(CalloutVariant::Note)
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FireSystemPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FireSystemPanelProps {
     /// Each detection zone.
     #[prop(default)]
@@ -43,17 +43,22 @@ pub enum FireSystemPanelEvent {
 /// the fire alarm panel: the latest events on its display, each zone lit when in fire, and the panel keys to silence, reset or evacuate.
 #[component]
 pub fn FireSystemPanel(props: FireSystemPanelProps, cx: Scope<FireSystemPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            lcd_readout().label(copy::FS_DISPLAY).lines(props.events).labels(split(copy::FS_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { FireSystemPanelVariant::Backlit => LcdReadoutVariant::Backlit, FireSystemPanelVariant::Reflective => LcdReadoutVariant::Reflective }))
-        )
-        .child(
-            dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.zones.get().into_iter().enumerate().map(move |(i, z)|
-                led_indicator().label(z).lit(props.fire.with(|f| f.contains(&(i as u32)))).on(copy::FS_FIRE).off(copy::FS_NORMAL).variant(LedIndicatorVariant::Accent).size(Size::Small).into_element()).collect::<Vec<_>>()))
-        )
-        .child(
-            button_group().label(copy::FS_KEYS).items(split(copy::FS_KEY_NAMES)).on_press(move |i: &u32| cx.emit(FireSystemPanelEvent::Key(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    lcd_readout().label(copy::FS_DISPLAY()).lines(props.events).labels(split(copy::FS_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { FireSystemPanelVariant::Backlit => LcdReadoutVariant::Backlit, FireSystemPanelVariant::Reflective => LcdReadoutVariant::Reflective }))
+                )
+                .child(
+                    dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.zones.get().into_iter().enumerate().map(move |(i, z)|
+                        led_indicator().label(z).lit(props.fire.with(|f| f.contains(&(i as u32)))).on(copy::FS_FIRE()).off(copy::FS_NORMAL()).variant(LedIndicatorVariant::Accent).size(Size::Small).into_element()).collect::<Vec<_>>()))
+                )
+                .child(
+                    button_group().label(copy::FS_KEYS()).items(split(copy::FS_KEY_NAMES())).on_press(move |i: &u32| cx.emit(FireSystemPanelEvent::Key(*i)))
+                )
+        })
+    })
 }

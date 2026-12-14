@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CompareTray`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CompareTrayProps {
     /// The products picked.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum CompareTrayEvent {
 /// the products picked to compare, docked as removable tags with a compare key that wakes at two and opens them side by side.
 #[component]
 pub fn CompareTray(props: CompareTrayProps, cx: Scope<CompareTrayEvent>) -> impl IntoElement {
-    let open = signal(false);
-    let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.products.get().into_iter().enumerate().map(|(i, name)|
-        tag().label(name).remove(copy::CP_REMOVE).variant(TagVariant::Outline).on_remove(move || cx.emit(CompareTrayEvent::Remove(i as u32))))).into_element());
-    panel().variant(PanelVariant::Inset).title(Prop::bind(move || SharedString::from(copy::CP_TITLE.replace("{n}", &props.products.with(|p| p.len()).to_string()))))
-        .child(tags)
-        .child(
-            button().label(copy::CP_COMPARE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.products.with(|p| p.len() < 2))).on_press(move || open.set(true))
-        )
-        .child(
-            fullscreen_modal().open(Prop::bind(move || open.get())).title(copy::CP_SHEET).close(copy::CP_CLOSE).action(copy::CP_DONE).on_action(move || open.set(false)).on_close(move || open.set(false))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let open = signal(false);
+            let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.products.get().into_iter().enumerate().map(|(i, name)|
+                tag().label(name).remove(copy::CP_REMOVE()).variant(TagVariant::Outline).on_remove(move || cx.emit(CompareTrayEvent::Remove(i as u32))))).into_element());
+            panel().variant(PanelVariant::Inset).title(Prop::bind(move || SharedString::from(copy::CP_TITLE().replace("{n}", &props.products.with(|p| p.len()).to_string()))))
+                .child(tags)
                 .child(
-                    comparison().label(copy::CP_SHEET).products(props.products).features(props.features).values(props.values).recommended(copy::CP_BEST)
-                        .variant(Prop::bind(move || match props.variant.get() { CompareTrayVariant::Table => ComparisonVariant::Table, CompareTrayVariant::Columns => ComparisonVariant::Columns }))
-                        .on_select(move |i: &u32| { open.set(false); cx.emit(CompareTrayEvent::Pick(*i)) })
+                    button().label(copy::CP_COMPARE()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.products.with(|p| p.len() < 2))).on_press(move || open.set(true))
                 )
-        )
+                .child(
+                    fullscreen_modal().open(Prop::bind(move || open.get())).title(copy::CP_SHEET()).close(copy::CP_CLOSE()).action(copy::CP_DONE()).on_action(move || open.set(false)).on_close(move || open.set(false))
+                        .child(
+                            comparison().label(copy::CP_SHEET()).products(props.products).features(props.features).values(props.values).recommended(copy::CP_BEST())
+                                .variant(Prop::bind(move || match props.variant.get() { CompareTrayVariant::Table => ComparisonVariant::Table, CompareTrayVariant::Columns => ComparisonVariant::Columns }))
+                                .on_select(move |i: &u32| { open.set(false); cx.emit(CompareTrayEvent::Pick(*i)) })
+                        )
+                )
+        })
+    })
 }

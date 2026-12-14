@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GearIndicator`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GearIndicatorProps {
     /// The position: 0 park, 1 reverse, 2 neutral, 3 drive.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum GearIndicatorEvent {
 /// the gear selector's position as a column of lit legends, and the gear held in drive.
 #[component]
 pub fn GearIndicator(props: GearIndicatorProps, cx: Scope<GearIndicatorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            mode_selector().label(copy::GI_LABEL).modes(split(copy::GI_GEARS)).value(props.gear).labels(split(copy::GI_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { GearIndicatorVariant::Bone => ModeSelectorVariant::Bone, GearIndicatorVariant::Ink => ModeSelectorVariant::Ink }))
-                .on_change(move |i: &u32| cx.emit(GearIndicatorEvent::Change(*i)))
-        )
-        .child(
-            number_display().label(copy::GI_STEP).value(Prop::bind(move || props.step.get() as f64)).size(Size::Large)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    mode_selector().label(copy::GI_LABEL()).modes(split(copy::GI_GEARS())).value(props.gear).labels(split(copy::GI_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { GearIndicatorVariant::Bone => ModeSelectorVariant::Bone, GearIndicatorVariant::Ink => ModeSelectorVariant::Ink }))
+                        .on_change(move |i: &u32| cx.emit(GearIndicatorEvent::Change(*i)))
+                )
+                .child(
+                    number_display().label(copy::GI_STEP()).value(Prop::bind(move || props.step.get() as f64)).size(Size::Large)
+                )
+        })
+    })
 }

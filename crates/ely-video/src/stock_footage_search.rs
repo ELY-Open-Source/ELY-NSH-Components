@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StockFootageSearch`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StockFootageSearchProps {
     /// Recent searches, newest first.
     #[prop(default)]
@@ -46,15 +46,20 @@ pub enum StockFootageSearchEvent {
 /// searching stock footage: a search with scopes and recent searches, and the results as pictures with their length.
 #[component]
 pub fn StockFootageSearch(props: StockFootageSearchProps, cx: Scope<StockFootageSearchEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            search_bar().placeholder(copy::SF_PLACEHOLDER).scopes(split(copy::SF_SCOPES)).scope_label(copy::SF_SCOPE).submit(copy::SF_SUBMIT).recent_heading(copy::SF_RECENT).recent(props.recent).clear(copy::SF_CLEAR).variant(SearchBarVariant::Inset)
-                .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(s, q) = e; cx.emit(StockFootageSearchEvent::Search(*s, q.clone())) })
-        )
-        .child(
-            image_gallery().label(copy::SF_RESULTS).images(props.results).captions(props.captions).labels(split(copy::SF_KEYS))
-                .variant(Prop::bind(move || match props.variant.get() { StockFootageSearchVariant::Grid => ImageGalleryVariant::Grid, StockFootageSearchVariant::Strip => ImageGalleryVariant::Strip }))
-                .on_open(move |i: &u32| cx.emit(StockFootageSearchEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_bar().placeholder(copy::SF_PLACEHOLDER()).scopes(split(copy::SF_SCOPES())).scope_label(copy::SF_SCOPE()).submit(copy::SF_SUBMIT()).recent_heading(copy::SF_RECENT()).recent(props.recent).clear(copy::SF_CLEAR()).variant(SearchBarVariant::Inset)
+                        .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(s, q) = e; cx.emit(StockFootageSearchEvent::Search(*s, q.clone())) })
+                )
+                .child(
+                    image_gallery().label(copy::SF_RESULTS()).images(props.results).captions(props.captions).labels(split(copy::SF_KEYS()))
+                        .variant(Prop::bind(move || match props.variant.get() { StockFootageSearchVariant::Grid => ImageGalleryVariant::Grid, StockFootageSearchVariant::Strip => ImageGalleryVariant::Strip }))
+                        .on_open(move |i: &u32| cx.emit(StockFootageSearchEvent::Open(*i)))
+                )
+        })
+    })
 }

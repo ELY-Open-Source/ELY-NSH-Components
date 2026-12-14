@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RightsLicensing`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RightsLicensingProps {
     /// The asset.
     #[prop(default)]
@@ -51,20 +51,25 @@ pub enum RightsLicensingEvent {
 /// the rights on a picture or clip: who owns it, the licence, where and until when it may be used, a warning when it runs out soon, and a key to renew.
 #[component]
 pub fn RightsLicensing(props: RightsLicensingProps, cx: Scope<RightsLicensingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let warn = dynamic(move || if props.days.get() <= 30 {
-      callout().title(copy::RL_SOON).body(SharedString::from(copy::RL_DAYS.replace("{n}", &props.days.get().to_string()))).variant(CalloutVariant::Warning).into_element()
-    } else { stack().variant(StackVariant::Row).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            description_list().title(props.asset).terms(split(copy::RL_TERMS))
-                .details(Prop::bind(move || vec![props.owner.get(), props.licence.get(), props.regions.get(), props.expires.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { RightsLicensingVariant::Rows => DescriptionListVariant::Rows, RightsLicensingVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            warn
-        )
-        .child(
-            button().label(copy::RL_RENEW).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(RightsLicensingEvent::Renew))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let warn = dynamic(move || if props.days.get() <= 30 {
+              callout().title(copy::RL_SOON()).body(SharedString::from(copy::RL_DAYS().replace("{n}", &props.days.get().to_string()))).variant(CalloutVariant::Warning).into_element()
+            } else { stack().variant(StackVariant::Row).into_element() });
+            stack().variant(StackVariant::Column)
+                .child(
+                    description_list().title(props.asset).terms(split(copy::RL_TERMS()))
+                        .details(Prop::bind(move || vec![props.owner.get(), props.licence.get(), props.regions.get(), props.expires.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { RightsLicensingVariant::Rows => DescriptionListVariant::Rows, RightsLicensingVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    warn
+                )
+                .child(
+                    button().label(copy::RL_RENEW()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(RightsLicensingEvent::Renew))
+                )
+        })
+    })
 }

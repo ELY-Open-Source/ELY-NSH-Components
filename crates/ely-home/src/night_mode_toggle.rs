@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NightModeToggle`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NightModeToggleProps {
     /// Night mode is on.
     #[prop(default)]
@@ -49,19 +49,24 @@ pub enum NightModeToggleEvent {
 /// night mode: a rocker, and the hours it runs from and to.
 #[component]
 pub fn NightModeToggle(props: NightModeToggleProps, cx: Scope<NightModeToggleEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            rocker_switch().label(copy::NM_LABEL).on(copy::NM_ON).off(copy::NM_OFF).checked(props.checked)
-                .variant(Prop::bind(move || match props.variant.get() { NightModeToggleVariant::Accent => RockerSwitchVariant::Accent, NightModeToggleVariant::Ink => RockerSwitchVariant::Ink }))
-                .on_change(move |v: &bool| cx.emit(NightModeToggleEvent::Change(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    time_picker().label(copy::NM_FROM).value(props.from).size(Size::Small).variant(TimePickerVariant::Box).on_change(move |t: &String| cx.emit(NightModeToggleEvent::From(t.clone())))
+                    rocker_switch().label(copy::NM_LABEL()).on(copy::NM_ON()).off(copy::NM_OFF()).checked(props.checked)
+                        .variant(Prop::bind(move || match props.variant.get() { NightModeToggleVariant::Accent => RockerSwitchVariant::Accent, NightModeToggleVariant::Ink => RockerSwitchVariant::Ink }))
+                        .on_change(move |v: &bool| cx.emit(NightModeToggleEvent::Change(*v)))
                 )
                 .child(
-                    time_picker().label(copy::NM_TO).value(props.to).size(Size::Small).variant(TimePickerVariant::Box).on_change(move |t: &String| cx.emit(NightModeToggleEvent::To(t.clone())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            time_picker().label(copy::NM_FROM()).value(props.from).size(Size::Small).variant(TimePickerVariant::Box).on_change(move |t: &String| cx.emit(NightModeToggleEvent::From(t.clone())))
+                        )
+                        .child(
+                            time_picker().label(copy::NM_TO()).value(props.to).size(Size::Small).variant(TimePickerVariant::Box).on_change(move |t: &String| cx.emit(NightModeToggleEvent::To(t.clone())))
+                        )
                 )
-        )
+        })
+    })
 }

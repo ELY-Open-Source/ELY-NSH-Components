@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MapLayerToggle`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MapLayerToggleProps {
     /// The layers shown.
     #[prop(default)]
@@ -37,8 +37,13 @@ pub enum MapLayerToggleEvent {
 /// which layers show on the map, a chip for each that latches.
 #[component]
 pub fn MapLayerToggle(props: MapLayerToggleProps, cx: Scope<MapLayerToggleEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    chip_select().label(copy::ML_LABEL).items(split(copy::ML_LAYERS)).value(props.value)
-        .variant(Prop::bind(move || match props.variant.get() { MapLayerToggleVariant::Outline => ChipSelectVariant::Outline, MapLayerToggleVariant::Accent => ChipSelectVariant::Accent }))
-        .on_change(move |v: &Vec<String>| cx.emit(MapLayerToggleEvent::Change(v.clone())))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            chip_select().label(copy::ML_LABEL()).items(split(copy::ML_LAYERS())).value(props.value)
+                .variant(Prop::bind(move || match props.variant.get() { MapLayerToggleVariant::Outline => ChipSelectVariant::Outline, MapLayerToggleVariant::Accent => ChipSelectVariant::Accent }))
+                .on_change(move |v: &Vec<String>| cx.emit(MapLayerToggleEvent::Change(v.clone())))
+        })
+    })
 }

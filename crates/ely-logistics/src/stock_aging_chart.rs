@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StockAgingChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StockAgingChartProps {
     /// The warehouses.
     #[prop(default)]
@@ -32,14 +32,19 @@ pub enum StockAgingChartVariant {
 /// how long stock has sat: each warehouse's units split into age bands as bars, with the units past ninety days as a number.
 #[component]
 pub fn StockAgingChart(props: StockAgingChartProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let old = move || props.bands.with(|b| b.last().map(|r| r.iter().sum::<f64>()).unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().label(copy::AG_OLD).value(Prop::bind(old)).decimals(0).unit(copy::AG_UNIT).size(Size::Large)
-        )
-        .child(
-            bar_chart().label(copy::AG_CHART).series(split(copy::AG_BANDS)).values(props.bands).categories(props.warehouses).unit(copy::AG_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { StockAgingChartVariant::Stacked => BarChartVariant::Stacked, StockAgingChartVariant::Grouped => BarChartVariant::Grouped }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let old = move || props.bands.with(|b| b.last().map(|r| r.iter().sum::<f64>()).unwrap_or_default());
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().label(copy::AG_OLD()).value(Prop::bind(old)).decimals(0).unit(copy::AG_UNIT()).size(Size::Large)
+                )
+                .child(
+                    bar_chart().label(copy::AG_CHART()).series(split(copy::AG_BANDS())).values(props.bands).categories(props.warehouses).unit(copy::AG_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { StockAgingChartVariant::Stacked => BarChartVariant::Stacked, StockAgingChartVariant::Grouped => BarChartVariant::Grouped }))
+                )
+        })
+    })
 }

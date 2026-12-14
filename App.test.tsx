@@ -57,3 +57,18 @@ test("the page's domain and subcategory open at launch", async () => {
   await app.press("id:finance/2");
   expect(app.shows("0394 FEEESTIMATOR")).toBe(false);
 });
+
+test("DomainCopy overrides domain copy at runtime and resets cleanly", async () => {
+  const app = await open("./gallery/domain_copy_probe.tsx");
+  await app.waitFor("ALGO ORDER");
+  await app.press("APPLY COPY");
+  await app.waitFor("text:ok:true:Algo order");
+  await app.waitFor("算法委托");
+  expect(app.shows("共 500 股")).toBe(true);
+  expect(app.shows("START ALGO")).toBe(true);
+  await app.press("BAD COPY");
+  await app.waitFor("rejected");
+  expect(app.shows("算法委托")).toBe(true);
+  await app.press("RESET COPY");
+  await app.waitFor("ALGO ORDER");
+});

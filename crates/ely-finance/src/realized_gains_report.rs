@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RealizedGainsReport`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RealizedGainsReportProps {
     /// Tax years.
     #[prop(default)]
@@ -48,25 +48,30 @@ pub enum RealizedGainsReportEvent {
 /// the year's realised gains split short and long term on a stacked bar per month, the totals and the CSV export.
 #[component]
 pub fn RealizedGainsReport(props: RealizedGainsReportProps, cx: Scope<RealizedGainsReportEvent>) -> impl IntoElement {
-    let year = signal(0u32);
-    effect(move || year.set(props.value.get()));
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::RG_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let year = signal(0u32);
+            effect(move || year.set(props.value.get()));
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::RG_TITLE()).variant(PanelVariant::Ruled)
                 .child(
-                    segmented_control().label(copy::RG_YEAR).items(props.years).value(Prop::bind(move || year.get())).size(Size::Small)
-                        .on_change(move |i: &u32| { year.set(*i); cx.emit(RealizedGainsReportEvent::Year(*i)); })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segmented_control().label(copy::RG_YEAR()).items(props.years).value(Prop::bind(move || year.get())).size(Size::Small)
+                                .on_change(move |i: &u32| { year.set(*i); cx.emit(RealizedGainsReportEvent::Year(*i)); })
+                        )
+                        .child(
+                            button().label(copy::RG_EXPORT()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(RealizedGainsReportEvent::Export))
+                        )
                 )
                 .child(
-                    button().label(copy::RG_EXPORT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(RealizedGainsReportEvent::Export))
+                    bar_chart().label(copy::RG_TITLE()).series(split(copy::RG_SERIES())).categories(split(copy::RG_MONTHS())).values(props.months).unit(copy::RG_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { RealizedGainsReportVariant::Stacked => BarChartVariant::Stacked, RealizedGainsReportVariant::Grouped => BarChartVariant::Grouped }))
                 )
-        )
-        .child(
-            bar_chart().label(copy::RG_TITLE).series(split(copy::RG_SERIES)).categories(split(copy::RG_MONTHS)).values(props.months).unit(copy::RG_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { RealizedGainsReportVariant::Stacked => BarChartVariant::Stacked, RealizedGainsReportVariant::Grouped => BarChartVariant::Grouped }))
-        )
-        .child(
-            kpi_strip().label(copy::RG_TOTALS).items(split(copy::RG_TOTAL_NAMES)).values(props.totals)
-        )
+                .child(
+                    kpi_strip().label(copy::RG_TOTALS()).items(split(copy::RG_TOTAL_NAMES())).values(props.totals)
+                )
+        })
+    })
 }

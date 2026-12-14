@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ArtifactList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ArtifactListProps {
     /// The artifacts.
     #[prop(default)]
@@ -51,20 +51,25 @@ pub enum ArtifactListEvent {
 /// what a run produced: the files with size and age, keys to download or delete each, how long they are kept, and a key to download them all.
 #[component]
 pub fn ArtifactList(props: ArtifactListProps, cx: Scope<ArtifactListEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            file_list().label(copy::AF_LABEL).files(props.files).sizes(props.sizes).modified(props.ages).labels(copy::AF_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { ArtifactListVariant::Table => FileListVariant::Table, ArtifactListVariant::Compact => FileListVariant::Compact }))
-                .on_open(move |i: &u32| cx.emit(ArtifactListEvent::Download(*i)))
-                .on_remove(move |i: &u32| cx.emit(ArtifactListEvent::Delete(*i)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::AF_KEPT.replace("{n}", &props.days.get().to_string()))))
+                    file_list().label(copy::AF_LABEL()).files(props.files).sizes(props.sizes).modified(props.ages).labels(ely_base::copy::parts_n(copy::AF_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { ArtifactListVariant::Table => FileListVariant::Table, ArtifactListVariant::Compact => FileListVariant::Compact }))
+                        .on_open(move |i: &u32| cx.emit(ArtifactListEvent::Download(*i)))
+                        .on_remove(move |i: &u32| cx.emit(ArtifactListEvent::Delete(*i)))
                 )
                 .child(
-                    button().label(copy::AF_ALL).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ArtifactListEvent::All))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::AF_KEPT().replace("{n}", &props.days.get().to_string()))))
+                        )
+                        .child(
+                            button().label(copy::AF_ALL()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ArtifactListEvent::All))
+                        )
                 )
-        )
+        })
+    })
 }

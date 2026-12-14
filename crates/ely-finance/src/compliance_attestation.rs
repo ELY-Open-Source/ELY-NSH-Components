@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ComplianceAttestation`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ComplianceAttestationProps {
     /// The policies, one paragraph each.
     #[prop(default)]
@@ -39,16 +39,21 @@ pub enum ComplianceAttestationEvent {
 /// the periodic attestation: each policy acknowledged, required ones gating the signature, the signer signing below.
 #[component]
 pub fn ComplianceAttestation(props: ComplianceAttestationProps, cx: Scope<ComplianceAttestationEvent>) -> impl IntoElement {
-    let strokes = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            consent_form().title(copy::CF_TITLE).terms(props.policies).required(copy::CF_REQUIRED).optional(copy::CF_OPTIONAL).accept(copy::CF_ACCEPT).decline(copy::CF_DECLINE).hint(copy::CF_HINT)
-                .variant(Prop::bind(move || match props.variant.get() { ComplianceAttestationVariant::Sheet => ConsentFormVariant::Sheet, ComplianceAttestationVariant::Ink => ConsentFormVariant::Ink }))
-                .on_accept(move |_: &bool| cx.emit(ComplianceAttestationEvent::Attest(strokes.get())))
-                .on_decline(move || cx.emit(ComplianceAttestationEvent::Decline))
-        )
-        .child(
-            signature_pad().label(copy::CF_SIGN).prompt(copy::CF_PROMPT).clear(copy::CF_CLEAR).undo(copy::CF_UNDO).signed(copy::CF_SIGNED).baseline(copy::CF_BASELINE)
-                .on_change(move |n: &u32| strokes.set(*n))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let strokes = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    consent_form().title(copy::CF_TITLE()).terms(props.policies).required(copy::CF_REQUIRED()).optional(copy::CF_OPTIONAL()).accept(copy::CF_ACCEPT()).decline(copy::CF_DECLINE()).hint(copy::CF_HINT())
+                        .variant(Prop::bind(move || match props.variant.get() { ComplianceAttestationVariant::Sheet => ConsentFormVariant::Sheet, ComplianceAttestationVariant::Ink => ConsentFormVariant::Ink }))
+                        .on_accept(move |_: &bool| cx.emit(ComplianceAttestationEvent::Attest(strokes.get())))
+                        .on_decline(move || cx.emit(ComplianceAttestationEvent::Decline))
+                )
+                .child(
+                    signature_pad().label(copy::CF_SIGN()).prompt(copy::CF_PROMPT()).clear(copy::CF_CLEAR()).undo(copy::CF_UNDO()).signed(copy::CF_SIGNED()).baseline(copy::CF_BASELINE())
+                        .on_change(move |n: &u32| strokes.set(*n))
+                )
+        })
+    })
 }

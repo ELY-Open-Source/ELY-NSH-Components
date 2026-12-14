@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SimilarProducts`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SimilarProductsProps {
     /// Each product's name.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum SimilarProductsEvent {
 /// products like this one as a grid of cards with their prices, and a link to see the whole range.
 #[component]
 pub fn SimilarProducts(props: SimilarProductsProps, cx: Scope<SimilarProductsEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::SP_TITLE).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::SP_TITLE()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            link().text(copy::SP_ALL()).on_press(move || cx.emit(SimilarProductsEvent::All))
+                        )
                 )
                 .child(
-                    link().text(copy::SP_ALL).on_press(move || cx.emit(SimilarProductsEvent::All))
+                    card_grid().label(copy::SP_TITLE()).titles(props.titles).meta(props.prices)
+                        .variant(Prop::bind(move || match props.variant.get() { SimilarProductsVariant::Grid => CardGridVariant::Grid, SimilarProductsVariant::Masonry => CardGridVariant::Masonry }))
+                        .on_select(move |i: &u32| cx.emit(SimilarProductsEvent::Select(*i)))
                 )
-        )
-        .child(
-            card_grid().label(copy::SP_TITLE).titles(props.titles).meta(props.prices)
-                .variant(Prop::bind(move || match props.variant.get() { SimilarProductsVariant::Grid => CardGridVariant::Grid, SimilarProductsVariant::Masonry => CardGridVariant::Masonry }))
-                .on_select(move |i: &u32| cx.emit(SimilarProductsEvent::Select(*i)))
-        )
+        })
+    })
 }

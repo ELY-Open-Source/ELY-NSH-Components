@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AiChatSidebar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AiChatSidebarProps {
     /// Each message's author.
     #[prop(default)]
@@ -49,21 +49,26 @@ pub enum AiChatSidebarEvent {
 /// an AI assistant beside the code: the conversation, chips for the files to share as context, and a box to write and send.
 #[component]
 pub fn AiChatSidebar(props: AiChatSidebarProps, cx: Scope<AiChatSidebarEvent>) -> impl IntoElement {
-    let picked = signal(Vec::<String>::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::AS_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            chat_thread().label(copy::AS_LABEL).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::AS_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { AiChatSidebarVariant::Bubbles => ChatThreadVariant::Bubbles, AiChatSidebarVariant::Log => ChatThreadVariant::Log }))
-        )
-        .child(
-            chip_select().label(copy::AS_CONTEXT).items(props.files).variant(ChipSelectVariant::Outline).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
-        )
-        .child(
-            composer().label(copy::AS_ASK).placeholder(copy::AS_ASK_HINT).max(4000).labels(split(copy::AS_COMPOSER_WORDS)).variant(ComposerVariant::Bar)
-                .on_send(move |m: &String| cx.emit(AiChatSidebarEvent::Send(m.clone(), picked.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let picked = signal(Vec::<String>::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::AS_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    chat_thread().label(copy::AS_LABEL()).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::AS_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { AiChatSidebarVariant::Bubbles => ChatThreadVariant::Bubbles, AiChatSidebarVariant::Log => ChatThreadVariant::Log }))
+                )
+                .child(
+                    chip_select().label(copy::AS_CONTEXT()).items(props.files).variant(ChipSelectVariant::Outline).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+                )
+                .child(
+                    composer().label(copy::AS_ASK()).placeholder(copy::AS_ASK_HINT()).max(4000).labels(split(copy::AS_COMPOSER_WORDS())).variant(ComposerVariant::Bar)
+                        .on_send(move |m: &String| cx.emit(AiChatSidebarEvent::Send(m.clone(), picked.get())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NoiseReduction`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NoiseReductionProps {
     /// The luma strength, 0 to 1.
     #[prop(default)]
@@ -52,26 +52,31 @@ pub enum NoiseReductionEvent {
 /// the denoiser: one ring for luma and its cap for chroma, the frames to look across, motion estimation, and the picture before and after.
 #[component]
 pub fn NoiseReduction(props: NoiseReductionProps, cx: Scope<NoiseReductionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    dual_knob().labels(split(copy::NR_RINGS)).outer(props.luma).inner(props.chroma).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { NoiseReductionVariant::Outline => DualKnobVariant::Outline, NoiseReductionVariant::Inverse => DualKnobVariant::Inverse }))
-                        .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(i, v) = e; cx.emit(NoiseReductionEvent::Change(*i, *v)) })
-                )
-                .child(
-                    stack().variant(StackVariant::Column)
+                    stack().variant(StackVariant::Row)
                         .child(
-                            segmented_control().label(copy::NR_FRAMES).items(split(copy::NR_FRAME_COUNTS)).size(Size::Small).on_change(move |i: &u32| cx.emit(NoiseReductionEvent::Frames(*i)))
+                            dual_knob().labels(split(copy::NR_RINGS())).outer(props.luma).inner(props.chroma).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { NoiseReductionVariant::Outline => DualKnobVariant::Outline, NoiseReductionVariant::Inverse => DualKnobVariant::Inverse }))
+                                .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(i, v) = e; cx.emit(NoiseReductionEvent::Change(*i, *v)) })
                         )
                         .child(
-                            toggle_chip().label(copy::NR_MOTION).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(NoiseReductionEvent::Motion(*v)))
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    segmented_control().label(copy::NR_FRAMES()).items(split(copy::NR_FRAME_COUNTS())).size(Size::Small).on_change(move |i: &u32| cx.emit(NoiseReductionEvent::Frames(*i)))
+                                )
+                                .child(
+                                    toggle_chip().label(copy::NR_MOTION()).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(NoiseReductionEvent::Motion(*v)))
+                                )
                         )
                 )
-        )
-        .child(
-            image_compare().before(props.before).after(props.after).labels(split(copy::NR_SIDES)).value(0.5).ratio(1.78).variant(ImageCompareVariant::Fade)
-        )
+                .child(
+                    image_compare().before(props.before).after(props.after).labels(split(copy::NR_SIDES())).value(0.5).ratio(1.78).variant(ImageCompareVariant::Fade)
+                )
+        })
+    })
 }

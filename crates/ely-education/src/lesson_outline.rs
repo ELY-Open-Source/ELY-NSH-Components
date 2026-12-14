@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LessonOutline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LessonOutlineProps {
     /// The lessons.
     #[prop(default)]
@@ -43,16 +43,21 @@ pub enum LessonOutlineEvent {
 /// the lessons in a module down the side: each with its length, the ones done ticked, the one in progress marked, and a ring with how much of the module is finished.
 #[component]
 pub fn LessonOutline(props: LessonOutlineProps, cx: Scope<LessonOutlineEvent>) -> impl IntoElement {
-    let at = signal(0u32);
-    effect(move || at.set(props.current.get()));
-    let share = move || { let n = props.lessons.with(|l| l.len()).max(1) as f64; (props.current.get() as f64 / n * 100.0).min(100.0) };
-    stack().variant(StackVariant::Row)
-        .child(
-            progress_ring().label(copy::LO_RING).value(Prop::bind(share)).format(copy::LO_FORMAT).variant(ProgressRingVariant::Segments).size(Size::Small)
-        )
-        .child(
-            steps_nav().label(copy::LO_LABEL).steps(props.lessons).descriptions(props.lengths).current(Prop::bind(move || at.get())).step(copy::LO_STEP).done(copy::LO_DONE)
-                .variant(Prop::bind(move || match props.variant.get() { LessonOutlineVariant::Column => StepsNavVariant::Column, LessonOutlineVariant::Row => StepsNavVariant::Row }))
-                .on_change(move |i: &u32| { at.set(*i); cx.emit(LessonOutlineEvent::Jump(*i)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0u32);
+            effect(move || at.set(props.current.get()));
+            let share = move || { let n = props.lessons.with(|l| l.len()).max(1) as f64; (props.current.get() as f64 / n * 100.0).min(100.0) };
+            stack().variant(StackVariant::Row)
+                .child(
+                    progress_ring().label(copy::LO_RING()).value(Prop::bind(share)).format(copy::LO_FORMAT()).variant(ProgressRingVariant::Segments).size(Size::Small)
+                )
+                .child(
+                    steps_nav().label(copy::LO_LABEL()).steps(props.lessons).descriptions(props.lengths).current(Prop::bind(move || at.get())).step(copy::LO_STEP()).done(copy::LO_DONE())
+                        .variant(Prop::bind(move || match props.variant.get() { LessonOutlineVariant::Column => StepsNavVariant::Column, LessonOutlineVariant::Row => StepsNavVariant::Row }))
+                        .on_change(move |i: &u32| { at.set(*i); cx.emit(LessonOutlineEvent::Jump(*i)) })
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ParkingFinder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ParkingFinderProps {
     /// Each car park: name, distance, spaces, price.
     #[prop(default)]
@@ -48,14 +48,19 @@ pub enum ParkingFinderEvent {
 /// car parks near the destination in a table of distance, free spaces and price, filtered by kind.
 #[component]
 pub fn ParkingFinder(props: ParkingFinderProps, cx: Scope<ParkingFinderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::PF_LABEL).variant(PanelVariant::Inset)
-        .child(
-            segmented_nav().label(copy::PF_FILTER).items(split(copy::PF_KINDS)).counts(props.counts).current(props.filter).size(Size::Small).on_change(move |i: &u32| cx.emit(ParkingFinderEvent::Filter(*i)))
-        )
-        .child(
-            data_table().label(copy::PF_LABEL).columns(split(copy::PF_COLUMNS)).rows(props.rows).empty(copy::PF_EMPTY).sort(copy::PF_SORT)
-                .variant(Prop::bind(move || match props.variant.get() { ParkingFinderVariant::Outline => DataTableVariant::Outline, ParkingFinderVariant::Striped => DataTableVariant::Striped, ParkingFinderVariant::Ledger => DataTableVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(ParkingFinderEvent::Pick(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::PF_LABEL()).variant(PanelVariant::Inset)
+                .child(
+                    segmented_nav().label(copy::PF_FILTER()).items(split(copy::PF_KINDS())).counts(props.counts).current(props.filter).size(Size::Small).on_change(move |i: &u32| cx.emit(ParkingFinderEvent::Filter(*i)))
+                )
+                .child(
+                    data_table().label(copy::PF_LABEL()).columns(split(copy::PF_COLUMNS())).rows(props.rows).empty(copy::PF_EMPTY()).sort(copy::PF_SORT())
+                        .variant(Prop::bind(move || match props.variant.get() { ParkingFinderVariant::Outline => DataTableVariant::Outline, ParkingFinderVariant::Striped => DataTableVariant::Striped, ParkingFinderVariant::Ledger => DataTableVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(ParkingFinderEvent::Pick(*i)))
+                )
+        })
+    })
 }

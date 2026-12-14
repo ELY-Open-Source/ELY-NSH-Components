@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CardRewardsPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CardRewardsPanelProps {
     /// The points held.
     #[prop(default)]
@@ -46,21 +46,26 @@ pub enum CardRewardsPanelEvent {
 /// reward points in a segment window, the bar to the next tier, the ways to spend them listed and one redeemed with a key.
 #[component]
 pub fn CardRewardsPanel(props: CardRewardsPanelProps, cx: Scope<CardRewardsPanelEvent>) -> impl IntoElement {
-    let picked = signal(0u32);
-    panel().title(copy::RW_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            segment_display().label(copy::RW_POINTS).unit(copy::RW_UNIT).places(7).value(Prop::bind(move || SharedString::from(props.points.get().to_string())))
-                .variant(Prop::bind(move || match props.variant.get() { CardRewardsPanelVariant::Led => SegmentDisplayVariant::Led, CardRewardsPanelVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            progress_bar().label(copy::RW_TIER).format(copy::RW_TIER_VALUE).variant(ProgressBarVariant::Cells)
-                .value(Prop::bind(move || if props.next.get() > 0 { (props.points.get() as f64 / props.next.get() as f64 * 100.0).min(100.0) } else { 100.0 }))
-        )
-        .child(
-            list().label(copy::RW_OPTIONS).items(props.options).descriptions(props.costs).empty(copy::RW_EMPTY).variant(ListVariant::Index)
-                .on_select(move |i: &u32| picked.set(*i))
-        )
-        .child(
-            button().label(copy::RW_REDEEM).variant(ButtonVariant::Primary).on_press(move || cx.emit(CardRewardsPanelEvent::Redeem(picked.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let picked = signal(0u32);
+            panel().title(copy::RW_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    segment_display().label(copy::RW_POINTS()).unit(copy::RW_UNIT()).places(7).value(Prop::bind(move || SharedString::from(props.points.get().to_string())))
+                        .variant(Prop::bind(move || match props.variant.get() { CardRewardsPanelVariant::Led => SegmentDisplayVariant::Led, CardRewardsPanelVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                )
+                .child(
+                    progress_bar().label(copy::RW_TIER()).format(copy::RW_TIER_VALUE()).variant(ProgressBarVariant::Cells)
+                        .value(Prop::bind(move || if props.next.get() > 0 { (props.points.get() as f64 / props.next.get() as f64 * 100.0).min(100.0) } else { 100.0 }))
+                )
+                .child(
+                    list().label(copy::RW_OPTIONS()).items(props.options).descriptions(props.costs).empty(copy::RW_EMPTY()).variant(ListVariant::Index)
+                        .on_select(move |i: &u32| picked.set(*i))
+                )
+                .child(
+                    button().label(copy::RW_REDEEM()).variant(ButtonVariant::Primary).on_press(move || cx.emit(CardRewardsPanelEvent::Redeem(picked.get())))
+                )
+        })
+    })
 }

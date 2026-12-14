@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VoiceRoom`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VoiceRoomProps {
     /// What the room is about.
     #[prop(default)]
@@ -48,31 +48,36 @@ pub enum VoiceRoomEvent {
 /// a live audio room: its topic, the speakers on stage with their status, the listeners counted, and raise-hand and leave keys.
 #[component]
 pub fn VoiceRoom(props: VoiceRoomProps, cx: Scope<VoiceRoomEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let raised = signal(false);
-    stack().variant(StackVariant::Column)
-        .child(
-            badge().label(copy::VR_LIVE).variant(BadgeVariant::Live).size(Size::Small)
-        )
-        .child(
-            heading().text(props.topic).variant(HeadingVariant::Title)
-        )
-        .child(
-            presence_avatars().label(copy::VR_STAGE).names(props.speakers).statuses(props.statuses).labels(split(copy::VR_WORDS)).max(8u32).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { VoiceRoomVariant::Roster => PresenceAvatarsVariant::Roster, VoiceRoomVariant::Stack => PresenceAvatarsVariant::Stack }))
-        )
-        .child(
-            counter().label(copy::VR_LISTENING).value(props.listeners).places(5u32).variant(CounterVariant::Ink).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let raised = signal(false);
+            stack().variant(StackVariant::Column)
                 .child(
-                    toggle_button().pressed(raised).variant(ToggleButtonVariant::Accent)
-                        .label(Prop::bind(move || SharedString::from(if raised.get() { copy::VR_LOWER } else { copy::VR_RAISE })))
-                        .on_change(move |v: &bool| { raised.set(*v); cx.emit(VoiceRoomEvent::Raise(*v)) })
+                    badge().label(copy::VR_LIVE()).variant(BadgeVariant::Live).size(Size::Small)
                 )
                 .child(
-                    button().label(copy::VR_LEAVE).variant(ButtonVariant::Outline).on_press(move || cx.emit(VoiceRoomEvent::Leave))
+                    heading().text(props.topic).variant(HeadingVariant::Title)
                 )
-        )
+                .child(
+                    presence_avatars().label(copy::VR_STAGE()).names(props.speakers).statuses(props.statuses).labels(split(copy::VR_WORDS())).max(8u32).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { VoiceRoomVariant::Roster => PresenceAvatarsVariant::Roster, VoiceRoomVariant::Stack => PresenceAvatarsVariant::Stack }))
+                )
+                .child(
+                    counter().label(copy::VR_LISTENING()).value(props.listeners).places(5u32).variant(CounterVariant::Ink).size(Size::Small)
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            toggle_button().pressed(raised).variant(ToggleButtonVariant::Accent)
+                                .label(Prop::bind(move || SharedString::from(if raised.get() { copy::VR_LOWER() } else { copy::VR_RAISE() })))
+                                .on_change(move |v: &bool| { raised.set(*v); cx.emit(VoiceRoomEvent::Raise(*v)) })
+                        )
+                        .child(
+                            button().label(copy::VR_LEAVE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(VoiceRoomEvent::Leave))
+                        )
+                )
+        })
+    })
 }

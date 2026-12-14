@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VideoMessage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VideoMessageProps {
     /// The video.
     #[prop(default)]
@@ -45,20 +45,25 @@ pub enum VideoMessageEvent {
 /// a video sent in a chat: its poster frame with the length stamped on it, the caption, and a play key that opens the player.
 #[component]
 pub fn VideoMessage(props: VideoMessageProps, cx: Scope<VideoMessageEvent>) -> impl IntoElement {
-    let open = signal(false);
-    stack().variant(StackVariant::Column)
-        .child(
-            thumbnail().src(props.poster).label(props.caption).duration(props.length).announce(copy::VD_ANNOUNCE)
-                .variant(Prop::bind(move || match props.variant.get() { VideoMessageVariant::Frame => ThumbnailVariant::Frame, VideoMessageVariant::Film => ThumbnailVariant::Film }))
-                .on_press(move || { open.set(true); cx.emit(VideoMessageEvent::Play) })
-        )
-        .child(
-            text().text(props.caption).variant(TextVariant::Body)
-        )
-        .child(
-            dialog().open(open).title(copy::VD_TITLE).on_close(move || open.set(false))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let open = signal(false);
+            stack().variant(StackVariant::Column)
                 .child(
-                    video_player().src(props.src).title(props.caption).poster(props.poster).variant(VideoPlayerVariant::Inline)
+                    thumbnail().src(props.poster).label(props.caption).duration(props.length).announce(copy::VD_ANNOUNCE())
+                        .variant(Prop::bind(move || match props.variant.get() { VideoMessageVariant::Frame => ThumbnailVariant::Frame, VideoMessageVariant::Film => ThumbnailVariant::Film }))
+                        .on_press(move || { open.set(true); cx.emit(VideoMessageEvent::Play) })
                 )
-        )
+                .child(
+                    text().text(props.caption).variant(TextVariant::Body)
+                )
+                .child(
+                    dialog().open(open).title(copy::VD_TITLE()).on_close(move || open.set(false))
+                        .child(
+                            video_player().src(props.src).title(props.caption).poster(props.poster).variant(VideoPlayerVariant::Inline)
+                        )
+                )
+        })
+    })
 }

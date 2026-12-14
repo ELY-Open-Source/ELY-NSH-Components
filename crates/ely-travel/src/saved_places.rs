@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SavedPlaces`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SavedPlacesProps {
     /// The places in the view.
     #[prop(default)]
@@ -51,18 +51,23 @@ pub enum SavedPlacesEvent {
 /// the places the user saved: views for all, home and work, favourites and want to go with their counts, the places in the view, and a key to add one.
 #[component]
 pub fn SavedPlaces(props: SavedPlacesProps, cx: Scope<SavedPlacesEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::SP_TITLE).variant(PanelVariant::Inset)
-        .child(
-            segmented_nav().label(copy::SP_VIEWS).items(split(copy::SP_LISTS)).counts(props.counts).current(props.current).variant(SegmentedNavVariant::Open)
-                .on_change(move |i: &u32| cx.emit(SavedPlacesEvent::View(*i)))
-        )
-        .child(
-            list().label(copy::SP_PLACES).items(props.places).descriptions(props.addresses).empty(copy::SP_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { SavedPlacesVariant::Rows => ListVariant::Rows, SavedPlacesVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| cx.emit(SavedPlacesEvent::Open(*i)))
-        )
-        .child(
-            icon_button().glyph(IconGlyph::Plus).label(copy::SP_ADD).variant(IconButtonVariant::Floating).on_press(move || cx.emit(SavedPlacesEvent::Add))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::SP_TITLE()).variant(PanelVariant::Inset)
+                .child(
+                    segmented_nav().label(copy::SP_VIEWS()).items(split(copy::SP_LISTS())).counts(props.counts).current(props.current).variant(SegmentedNavVariant::Open)
+                        .on_change(move |i: &u32| cx.emit(SavedPlacesEvent::View(*i)))
+                )
+                .child(
+                    list().label(copy::SP_PLACES()).items(props.places).descriptions(props.addresses).empty(copy::SP_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { SavedPlacesVariant::Rows => ListVariant::Rows, SavedPlacesVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| cx.emit(SavedPlacesEvent::Open(*i)))
+                )
+                .child(
+                    icon_button().glyph(IconGlyph::Plus).label(copy::SP_ADD()).variant(IconButtonVariant::Floating).on_press(move || cx.emit(SavedPlacesEvent::Add))
+                )
+        })
+    })
 }

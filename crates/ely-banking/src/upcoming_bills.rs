@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`UpcomingBills`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct UpcomingBillsProps {
     /// Each bill's payee.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum UpcomingBillsEvent {
 /// bills on a rail in due order, the picked one opened with its amount and paid with one key.
 #[component]
 pub fn UpcomingBills(props: UpcomingBillsProps, cx: Scope<UpcomingBillsEvent>) -> impl IntoElement {
-    let picked = signal(0u32);
-    panel().title(copy::UB_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            timeline().label(copy::UB_TITLE).events(props.names).times(props.dues).details(props.amounts).now(copy::UB_NEXT).current(Prop::bind(move || picked.get()))
-                .variant(Prop::bind(move || match props.variant.get() { UpcomingBillsVariant::Rail => TimelineVariant::Rail, UpcomingBillsVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| picked.set(*i))
-        )
-        .child(
-            button().label(copy::UB_PAY).variant(ButtonVariant::Primary)
-                .on_press(move || cx.emit(UpcomingBillsEvent::Pay(picked.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let picked = signal(0u32);
+            panel().title(copy::UB_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    timeline().label(copy::UB_TITLE()).events(props.names).times(props.dues).details(props.amounts).now(copy::UB_NEXT()).current(Prop::bind(move || picked.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { UpcomingBillsVariant::Rail => TimelineVariant::Rail, UpcomingBillsVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| picked.set(*i))
+                )
+                .child(
+                    button().label(copy::UB_PAY()).variant(ButtonVariant::Primary)
+                        .on_press(move || cx.emit(UpcomingBillsEvent::Pay(picked.get())))
+                )
+        })
+    })
 }

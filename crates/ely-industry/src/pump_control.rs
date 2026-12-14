@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PumpControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PumpControlProps {
     /// The pump.
     #[prop(default)]
@@ -49,28 +49,33 @@ pub enum PumpControlEvent {
 /// a pump's faceplate: whether it runs, its run hours, a power switch, and a knob for its speed.
 #[component]
 pub fn PumpControl(props: PumpControlProps, cx: Scope<PumpControlEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            led_indicator().label(copy::PU_STATE()).lit(props.running).on(copy::PU_RUNNING()).off(copy::PU_STOPPED()).variant(LedIndicatorVariant::Signal)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::PU_STATE).lit(props.running).on(copy::PU_RUNNING).off(copy::PU_STOPPED).variant(LedIndicatorVariant::Signal)
-                )
-        )
-        .child(
-            mono_readout().label(copy::PU_HOURS).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.hours.get())))).unit(copy::PU_HOUR_UNIT).places(6u32).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    power_toggle().label(copy::PU_POWER).on(copy::PU_ON).off(copy::PU_OFF).checked(props.running).on_change(move |v: &bool| cx.emit(PumpControlEvent::Run(*v)))
+                    mono_readout().label(copy::PU_HOURS()).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.hours.get())))).unit(copy::PU_HOUR_UNIT()).places(6u32).size(Size::Small)
                 )
                 .child(
-                    knob().label(copy::PU_SPEED).value(props.speed).min(0.0).max(100.0).step(1.0)
-                        .variant(Prop::bind(move || match props.variant.get() { PumpControlVariant::Outline => KnobVariant::Outline, PumpControlVariant::Inverse => KnobVariant::Inverse }))
-                        .on_change(move |v: &f32| cx.emit(PumpControlEvent::Speed(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            power_toggle().label(copy::PU_POWER()).on(copy::PU_ON()).off(copy::PU_OFF()).checked(props.running).on_change(move |v: &bool| cx.emit(PumpControlEvent::Run(*v)))
+                        )
+                        .child(
+                            knob().label(copy::PU_SPEED()).value(props.speed).min(0.0).max(100.0).step(1.0)
+                                .variant(Prop::bind(move || match props.variant.get() { PumpControlVariant::Outline => KnobVariant::Outline, PumpControlVariant::Inverse => KnobVariant::Inverse }))
+                                .on_change(move |v: &f32| cx.emit(PumpControlEvent::Speed(*v)))
+                        )
                 )
-        )
+        })
+    })
 }

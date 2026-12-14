@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RadioChannels`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RadioChannelsProps {
     /// The channels.
     #[prop(default)]
@@ -48,17 +48,22 @@ pub enum RadioChannelsEvent {
 /// the police radio: the channels with who is on each, the signal, and a key held down to talk.
 #[component]
 pub fn RadioChannels(props: RadioChannelsProps, cx: Scope<RadioChannelsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            signal_bars().label(copy::RC_SIGNAL).value(props.signal).total(5).labels(split(copy::RC_BARS)).variant(SignalBarsVariant::Signal).size(Size::Small)
-        )
-        .child(
-            radio_group().label(copy::RC_CHANNELS).items(props.channels).hints(props.users).value(props.value)
-                .variant(Prop::bind(move || match props.variant.get() { RadioChannelsVariant::List => RadioGroupVariant::List, RadioChannelsVariant::Card => RadioGroupVariant::Card }))
-                .on_change(move |i: &u32| cx.emit(RadioChannelsEvent::Change(*i)))
-        )
-        .child(
-            hold_button().label(copy::RC_TALK).variant(HoldButtonVariant::Confirm).size(Size::Large).on_confirm(move || cx.emit(RadioChannelsEvent::Talk))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    signal_bars().label(copy::RC_SIGNAL()).value(props.signal).total(5).labels(split(copy::RC_BARS())).variant(SignalBarsVariant::Signal).size(Size::Small)
+                )
+                .child(
+                    radio_group().label(copy::RC_CHANNELS()).items(props.channels).hints(props.users).value(props.value)
+                        .variant(Prop::bind(move || match props.variant.get() { RadioChannelsVariant::List => RadioGroupVariant::List, RadioChannelsVariant::Card => RadioGroupVariant::Card }))
+                        .on_change(move |i: &u32| cx.emit(RadioChannelsEvent::Change(*i)))
+                )
+                .child(
+                    hold_button().label(copy::RC_TALK()).variant(HoldButtonVariant::Confirm).size(Size::Large).on_confirm(move || cx.emit(RadioChannelsEvent::Talk))
+                )
+        })
+    })
 }

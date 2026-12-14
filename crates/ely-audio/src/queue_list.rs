@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`QueueList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct QueueListProps {
     /// The tracks in order.
     #[prop(default)]
@@ -48,20 +48,25 @@ pub enum QueueListEvent {
 /// what plays next: the queue with each track's length, the track playing marked, how many are left, and a key to clear the queue.
 #[component]
 pub fn QueueList(props: QueueListProps, cx: Scope<QueueListEvent>) -> impl IntoElement {
-    let left = move || SharedString::from(copy::QL_LEFT.replace("{n}", &props.tracks.with(|t| t.len()).saturating_sub(props.current.get() as usize + 1).to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let left = move || SharedString::from(copy::QL_LEFT().replace("{n}", &props.tracks.with(|t| t.len()).saturating_sub(props.current.get() as usize + 1).to_string()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::QL_TITLE).index(Prop::bind(left)).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::QL_TITLE()).index(Prop::bind(left)).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            button().label(copy::QL_CLEAR()).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(QueueListEvent::Clear))
+                        )
                 )
                 .child(
-                    button().label(copy::QL_CLEAR).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(QueueListEvent::Clear))
+                    playlist().label(copy::QL_LIST()).tracks(props.tracks).durations(props.durations).value(props.current).playing(props.playing).count(copy::QL_COUNT()).current_label(copy::QL_NOW())
+                        .variant(Prop::bind(move || match props.variant.get() { QueueListVariant::Ruled => PlaylistVariant::Ruled, QueueListVariant::Blocks => PlaylistVariant::Blocks }))
+                        .on_select(move |i: &u32| cx.emit(QueueListEvent::Select(*i)))
                 )
-        )
-        .child(
-            playlist().label(copy::QL_LIST).tracks(props.tracks).durations(props.durations).value(props.current).playing(props.playing).count(copy::QL_COUNT).current_label(copy::QL_NOW)
-                .variant(Prop::bind(move || match props.variant.get() { QueueListVariant::Ruled => PlaylistVariant::Ruled, QueueListVariant::Blocks => PlaylistVariant::Blocks }))
-                .on_select(move |i: &u32| cx.emit(QueueListEvent::Select(*i)))
-        )
+        })
+    })
 }

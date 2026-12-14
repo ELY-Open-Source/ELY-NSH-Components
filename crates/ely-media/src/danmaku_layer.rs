@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DanmakuLayer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DanmakuLayerProps {
     /// The video.
     #[prop(default)]
@@ -46,31 +46,36 @@ pub enum DanmakuLayerEvent {
 /// comments that run over a video: the frame with the latest comments laid in lanes over it, a switch to hide them, their density, and a line to send one.
 #[component]
 pub fn DanmakuLayer(props: DanmakuLayerProps, cx: Scope<DanmakuLayerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = signal(true);
-    let lanes = signal(vec![3.0f64]);
-    let laid = dynamic(move || { let n = lanes.get().first().copied().unwrap_or(3.0) as usize; let look = match props.variant.get() { DanmakuLayerVariant::Outline => TagVariant::Outline, DanmakuLayerVariant::Ink => TagVariant::Ink };
-      stack().variant(StackVariant::Column).children(if shown.get() { props.comments.with(|c| c.iter().rev().take(n).cloned().collect::<Vec<_>>()) } else { Vec::new() }.into_iter().map(move |c| tag().label(c).variant(look).size(Size::Small))).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            video_frame().src(props.src).title(props.title).timecode("").live("").paused(copy::DK_PAUSED).play(copy::DK_PLAY).pause(copy::DK_PAUSE).variant(VideoFrameVariant::Bare)
-        )
-        .child(
-            laid
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = signal(true);
+            let lanes = signal(vec![3.0f64]);
+            let laid = dynamic(move || { let n = lanes.get().first().copied().unwrap_or(3.0) as usize; let look = match props.variant.get() { DanmakuLayerVariant::Outline => TagVariant::Outline, DanmakuLayerVariant::Ink => TagVariant::Ink };
+              stack().variant(StackVariant::Column).children(if shown.get() { props.comments.with(|c| c.iter().rev().take(n).cloned().collect::<Vec<_>>()) } else { Vec::new() }.into_iter().map(move |c| tag().label(c).variant(look).size(Size::Small))).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    switch().label(copy::DK_SHOW).on(copy::DK_ON).off(copy::DK_OFF).checked(Prop::bind(move || shown.get())).variant(SwitchVariant::Dot).size(Size::Small)
-                        .on_change(move |v: &bool| { shown.set(*v); cx.emit(DanmakuLayerEvent::Show(*v)) })
+                    video_frame().src(props.src).title(props.title).timecode("").live("").paused(copy::DK_PAUSED()).play(copy::DK_PLAY()).pause(copy::DK_PAUSE()).variant(VideoFrameVariant::Bare)
                 )
                 .child(
-                    slider().label(copy::DK_LANES).format(copy::DK_LANES_FORMAT).range(NumberRange::new(1.0, 5.0, 1.0)).value(Prop::bind(move || lanes.get())).variant(SliderVariant::Steps).size(Size::Small)
-                        .on_change(move |v: &Vec<f64>| lanes.set(v.clone()))
+                    laid
                 )
-        )
-        .child(
-            composer().label(copy::DK_SEND_LABEL).placeholder(copy::DK_HINT).labels(split(copy::DK_WORDS)).variant(ComposerVariant::Bar)
-                .on_send(move |v: &String| cx.emit(DanmakuLayerEvent::Send(v.clone())))
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            switch().label(copy::DK_SHOW()).on(copy::DK_ON()).off(copy::DK_OFF()).checked(Prop::bind(move || shown.get())).variant(SwitchVariant::Dot).size(Size::Small)
+                                .on_change(move |v: &bool| { shown.set(*v); cx.emit(DanmakuLayerEvent::Show(*v)) })
+                        )
+                        .child(
+                            slider().label(copy::DK_LANES()).format(copy::DK_LANES_FORMAT()).range(NumberRange::new(1.0, 5.0, 1.0)).value(Prop::bind(move || lanes.get())).variant(SliderVariant::Steps).size(Size::Small)
+                                .on_change(move |v: &Vec<f64>| lanes.set(v.clone()))
+                        )
+                )
+                .child(
+                    composer().label(copy::DK_SEND_LABEL()).placeholder(copy::DK_HINT()).labels(split(copy::DK_WORDS())).variant(ComposerVariant::Bar)
+                        .on_send(move |v: &String| cx.emit(DanmakuLayerEvent::Send(v.clone())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SoilingLoss`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SoilingLossProps {
     /// Energy lost this month.
     #[prop(default)]
@@ -45,16 +45,21 @@ pub enum SoilingLossEvent {
 /// dirt on the panels: the energy lost to soiling this month, the soiling ratio since the last clean, and a key to book a clean.
 #[component]
 pub fn SoilingLoss(props: SoilingLossProps, cx: Scope<SoilingLossEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::SO_LOST).value(props.lost).delta(props.delta).up(copy::SO_UP).down(copy::SO_DOWN).period(copy::SO_PERIOD)
-                .variant(Prop::bind(move || match props.variant.get() { SoilingLossVariant::Plate => StatCardVariant::Plate, SoilingLossVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            line_chart().label(copy::SO_TITLE).series(split(copy::SO_SERIES)).values(Prop::bind(move || vec![props.ratio.get()])).ticks(props.days).unit(copy::SO_PERCENT).variant(LineChartVariant::Line)
-        )
-        .child(
-            button().label(copy::SO_CLEAN).variant(ButtonVariant::Primary).on_press(move || cx.emit(SoilingLossEvent::Clean))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::SO_LOST()).value(props.lost).delta(props.delta).up(copy::SO_UP()).down(copy::SO_DOWN()).period(copy::SO_PERIOD())
+                        .variant(Prop::bind(move || match props.variant.get() { SoilingLossVariant::Plate => StatCardVariant::Plate, SoilingLossVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    line_chart().label(copy::SO_TITLE()).series(split(copy::SO_SERIES())).values(Prop::bind(move || vec![props.ratio.get()])).ticks(props.days).unit(copy::SO_PERCENT()).variant(LineChartVariant::Line)
+                )
+                .child(
+                    button().label(copy::SO_CLEAN()).variant(ButtonVariant::Primary).on_press(move || cx.emit(SoilingLossEvent::Clean))
+                )
+        })
+    })
 }

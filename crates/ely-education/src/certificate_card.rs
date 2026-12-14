@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CertificateCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CertificateCardProps {
     /// The school's name.
     #[prop(default)]
@@ -49,30 +49,35 @@ pub enum CertificateCardEvent {
 /// proof a course was finished: the school's mark, the learner's name and the course, the date and certificate number, a code that checks it online, and keys to download or share it.
 #[component]
 pub fn CertificateCard(props: CertificateCardProps, cx: Scope<CertificateCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    frame().tag(copy::CF_TAG).variant(Prop::bind(move || match props.variant.get() { CertificateCardVariant::Bracket => FrameVariant::Bracket, CertificateCardVariant::Ruler => FrameVariant::Ruler }))
-        .child(
-            stack().variant(StackVariant::Center)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            frame().tag(copy::CF_TAG()).variant(Prop::bind(move || match props.variant.get() { CertificateCardVariant::Bracket => FrameVariant::Bracket, CertificateCardVariant::Ruler => FrameVariant::Ruler }))
                 .child(
-                    logo().mark(props.school).label(props.school).variant(LogoVariant::Stamp).size(Size::Small)
+                    stack().variant(StackVariant::Center)
+                        .child(
+                            logo().mark(props.school).label(props.school).variant(LogoVariant::Stamp).size(Size::Small)
+                        )
+                        .child(
+                            text().text(copy::CF_AWARDED()).variant(TextVariant::Muted)
+                        )
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Display)
+                        )
+                        .child(
+                            text().text(props.course).variant(TextVariant::Body)
+                        )
+                        .child(
+                            description_list().title(copy::CF_DETAILS()).terms(split(copy::CF_TERMS())).details(props.facts).variant(DescriptionListVariant::Cells)
+                        )
+                        .child(
+                            qr_code().value(props.link).label(copy::CF_QR()).caption(props.link).variant(QrCodeVariant::Ink).size(Size::Small)
+                        )
+                        .child(
+                            button_group().label(copy::CF_ACTIONS()).items(split(copy::CF_KEYS())).size(Size::Small).on_press(move |i: &u32| cx.emit(CertificateCardEvent::Action(*i)))
+                        )
                 )
-                .child(
-                    text().text(copy::CF_AWARDED).variant(TextVariant::Muted)
-                )
-                .child(
-                    heading().text(props.name).variant(HeadingVariant::Display)
-                )
-                .child(
-                    text().text(props.course).variant(TextVariant::Body)
-                )
-                .child(
-                    description_list().title(copy::CF_DETAILS).terms(split(copy::CF_TERMS)).details(props.facts).variant(DescriptionListVariant::Cells)
-                )
-                .child(
-                    qr_code().value(props.link).label(copy::CF_QR).caption(props.link).variant(QrCodeVariant::Ink).size(Size::Small)
-                )
-                .child(
-                    button_group().label(copy::CF_ACTIONS).items(split(copy::CF_KEYS)).size(Size::Small).on_press(move |i: &u32| cx.emit(CertificateCardEvent::Action(*i)))
-                )
-        )
+        })
+    })
 }

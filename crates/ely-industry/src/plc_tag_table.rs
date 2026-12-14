@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PlcTagTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PlcTagTableProps {
     /// Each tag: name, address, value, quality.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum PlcTagTableEvent {
 /// PLC tags to read and write: a search over them, and each tag's address, value and quality in a table whose values can be written.
 #[component]
 pub fn PlcTagTable(props: PlcTagTableProps, cx: Scope<PlcTagTableEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            search_field().label(copy::PT_SEARCH).placeholder(copy::PT_HINT).clear(copy::PT_CLEAR).size(Size::Small).on_submit(move |v: &String| cx.emit(PlcTagTableEvent::Search(v.clone())))
-        )
-        .child(
-            editable_table().label(copy::PT_TITLE).columns(split(copy::PT_COLUMNS)).rows(props.rows).edit(copy::PT_EDIT).invalid(copy::PT_INVALID)
-                .variant(Prop::bind(move || match props.variant.get() { PlcTagTableVariant::Grid => EditableTableVariant::Grid, PlcTagTableVariant::Sheet => EditableTableVariant::Sheet }))
-                .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, _, v) = e; cx.emit(PlcTagTableEvent::Write(*r, v.clone())) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_field().label(copy::PT_SEARCH()).placeholder(copy::PT_HINT()).clear(copy::PT_CLEAR()).size(Size::Small).on_submit(move |v: &String| cx.emit(PlcTagTableEvent::Search(v.clone())))
+                )
+                .child(
+                    editable_table().label(copy::PT_TITLE()).columns(split(copy::PT_COLUMNS())).rows(props.rows).edit(copy::PT_EDIT()).invalid(copy::PT_INVALID())
+                        .variant(Prop::bind(move || match props.variant.get() { PlcTagTableVariant::Grid => EditableTableVariant::Grid, PlcTagTableVariant::Sheet => EditableTableVariant::Sheet }))
+                        .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, _, v) = e; cx.emit(PlcTagTableEvent::Write(*r, v.clone())) })
+                )
+        })
+    })
 }

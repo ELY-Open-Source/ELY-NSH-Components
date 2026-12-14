@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OfflineRegion`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OfflineRegionProps {
     /// The regions.
     #[prop(default)]
@@ -49,13 +49,18 @@ pub enum OfflineRegionEvent {
 /// maps kept for use offline: each region's download with its bar and state, a retry or cancel, and how much storage they take.
 #[component]
 pub fn OfflineRegion(props: OfflineRegionProps, cx: Scope<OfflineRegionEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            upload_progress().label(copy::OR_LABEL).files(props.regions).progress(props.progress).states(props.states).labels(copy::OR_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { OfflineRegionVariant::Stack => UploadProgressVariant::Stack, OfflineRegionVariant::Summary => UploadProgressVariant::Summary }))
-                .on_retry(move |i: &u32| cx.emit(OfflineRegionEvent::Retry(*i))).on_cancel(move |i: &u32| cx.emit(OfflineRegionEvent::Cancel(*i)))
-        )
-        .child(
-            progress_bar().label(copy::OR_STORAGE).value(props.used).format(copy::OR_USED).variant(ProgressBarVariant::Cells)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    upload_progress().label(copy::OR_LABEL()).files(props.regions).progress(props.progress).states(props.states).labels(ely_base::copy::parts_n(copy::OR_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { OfflineRegionVariant::Stack => UploadProgressVariant::Stack, OfflineRegionVariant::Summary => UploadProgressVariant::Summary }))
+                        .on_retry(move |i: &u32| cx.emit(OfflineRegionEvent::Retry(*i))).on_cancel(move |i: &u32| cx.emit(OfflineRegionEvent::Cancel(*i)))
+                )
+                .child(
+                    progress_bar().label(copy::OR_STORAGE()).value(props.used).format(copy::OR_USED()).variant(ProgressBarVariant::Cells)
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AssignmentCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AssignmentCardProps {
     /// The assignment.
     #[prop(default)]
@@ -53,20 +53,25 @@ pub enum AssignmentCardEvent {
 /// one piece of homework: its title and course, the brief, points and kind as facts, its state on a tag, the time left to the deadline, and a key to open it.
 #[component]
 pub fn AssignmentCard(props: AssignmentCardProps, cx: Scope<AssignmentCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.title).body(props.brief).meta(props.course).action(copy::AC_OPEN)
-        .variant(Prop::bind(move || match props.variant.get() { AssignmentCardVariant::Outline => CardVariant::Outline, AssignmentCardVariant::Ink => CardVariant::Ink, AssignmentCardVariant::Rail => CardVariant::Rail }))
-        .on_action(move || cx.emit(AssignmentCardEvent::Open))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.title).body(props.brief).meta(props.course).action(copy::AC_OPEN())
+                .variant(Prop::bind(move || match props.variant.get() { AssignmentCardVariant::Outline => CardVariant::Outline, AssignmentCardVariant::Ink => CardVariant::Ink, AssignmentCardVariant::Rail => CardVariant::Rail }))
+                .on_action(move || cx.emit(AssignmentCardEvent::Open))
                 .child(
-                    tag().label(props.state).variant(TagVariant::Ink).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            tag().label(props.state).variant(TagVariant::Ink).size(Size::Small)
+                        )
+                        .child(
+                            countdown().label(copy::AC_DUE()).target(props.due).units(split(copy::AC_UNITS())).done(copy::AC_LATE()).variant(CountdownVariant::Inline).size(Size::Small)
+                        )
                 )
                 .child(
-                    countdown().label(copy::AC_DUE).target(props.due).units(split(copy::AC_UNITS)).done(copy::AC_LATE).variant(CountdownVariant::Inline).size(Size::Small)
+                    description_list().title(copy::AC_FACTS()).terms(split(copy::AC_TERMS())).details(props.facts).variant(DescriptionListVariant::Cells)
                 )
-        )
-        .child(
-            description_list().title(copy::AC_FACTS).terms(split(copy::AC_TERMS)).details(props.facts).variant(DescriptionListVariant::Cells)
-        )
+        })
+    })
 }

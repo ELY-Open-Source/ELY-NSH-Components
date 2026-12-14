@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LobbyScreen`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LobbyScreenProps {
     /// Who is in the lobby.
     #[prop(default)]
@@ -57,26 +57,31 @@ pub enum LobbyScreenEvent {
 /// the lobby before a match: who is in it and how many are ready, the mode and map, a ready key for everyone and a start key for the host.
 #[component]
 pub fn LobbyScreen(props: LobbyScreenProps, cx: Scope<LobbyScreenEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::LB_TITLE).variant(PanelVariant::Ruled)
-        .meta(Prop::bind(move || SharedString::from(copy::LB_READY.replace("{n}", &props.ready.get().to_string()).replace("{total}", &props.players.with(|p| p.len()).to_string()))))
-        .child(
-            avatar_group().names(props.players).label(copy::LB_PLAYERS).max(8u32).overflow(copy::LB_MORE).more(copy::LB_SHOW_ALL)
-                .variant(Prop::bind(move || match props.variant.get() { LobbyScreenVariant::Stack => AvatarGroupVariant::Stack, LobbyScreenVariant::Row => AvatarGroupVariant::Row }))
-        )
-        .child(
-            segmented_control().label(copy::LB_MODE).items(split(copy::LB_MODES)).value(props.mode).on_change(move |i: &u32| cx.emit(LobbyScreenEvent::Mode(*i)))
-        )
-        .child(
-            dropdown_menu().label(copy::LB_MAP).trigger(Prop::bind(move || props.maps.with(|m| m.get(props.map.get() as usize).cloned().unwrap_or_default()))).items(props.maps).value(props.map).checked(copy::LB_CHECKED).variant(DropdownMenuVariant::Field)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::LB_TITLE()).variant(PanelVariant::Ruled)
+                .meta(Prop::bind(move || SharedString::from(copy::LB_READY().replace("{n}", &props.ready.get().to_string()).replace("{total}", &props.players.with(|p| p.len()).to_string()))))
                 .child(
-                    toggle_button().label(copy::LB_READY_KEY).variant(ToggleButtonVariant::Accent).on_change(move |v: &bool| cx.emit(LobbyScreenEvent::Ready(*v)))
+                    avatar_group().names(props.players).label(copy::LB_PLAYERS()).max(8u32).overflow(copy::LB_MORE()).more(copy::LB_SHOW_ALL())
+                        .variant(Prop::bind(move || match props.variant.get() { LobbyScreenVariant::Stack => AvatarGroupVariant::Stack, LobbyScreenVariant::Row => AvatarGroupVariant::Row }))
                 )
                 .child(
-                    button().label(copy::LB_START).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !props.host.get())).on_press(move || cx.emit(LobbyScreenEvent::Start))
+                    segmented_control().label(copy::LB_MODE()).items(split(copy::LB_MODES())).value(props.mode).on_change(move |i: &u32| cx.emit(LobbyScreenEvent::Mode(*i)))
                 )
-        )
+                .child(
+                    dropdown_menu().label(copy::LB_MAP()).trigger(Prop::bind(move || props.maps.with(|m| m.get(props.map.get() as usize).cloned().unwrap_or_default()))).items(props.maps).value(props.map).checked(copy::LB_CHECKED()).variant(DropdownMenuVariant::Field)
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            toggle_button().label(copy::LB_READY_KEY()).variant(ToggleButtonVariant::Accent).on_change(move |v: &bool| cx.emit(LobbyScreenEvent::Ready(*v)))
+                        )
+                        .child(
+                            button().label(copy::LB_START()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !props.host.get())).on_press(move || cx.emit(LobbyScreenEvent::Start))
+                        )
+                )
+        })
+    })
 }

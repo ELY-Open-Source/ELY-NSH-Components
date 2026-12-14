@@ -69,3 +69,45 @@ fn seven_columns_on_a_phone_keep_their_minimum_and_scroll_sideways() {
     let column = 3.0 * ely_base::tokens::size::CONTROL.0;
     assert!(widths.contains(&(7.0 * column)) && widths.contains(&column), "{widths:?}");
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([
+        ("OPEN_ORDERS".into(), "QV0".into()),
+        ("ORDER".into(), "QV1".into()),
+        ("SYMBOL".into(), "QV2".into()),
+        ("SIDE".into(), "QV3".into()),
+        ("BUY".into(), "QV4".into()),
+        ("SELL".into(), "QV5".into()),
+        ("OPEN".into(), "QV6".into()),
+        ("PARTIAL".into(), "QV7".into()),
+    ])
+}
+
+#[component]
+fn OpenPreCopy() -> impl IntoElement {
+    ely_finance::copy::register();
+    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    open_orders_table().orders(orders())
+}
+
+#[component]
+fn OpenLiveCopy() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| {
+        ely_finance::copy::register();
+        ely_base::copy::set("finance", copy_overrides()).unwrap();
+    });
+    open_orders_table().orders(orders())
+}
+
+#[test]
+fn open_orders_table_overrides_copy() {
+    let pre = crate::screen_texts(&crate::start_bare::<OpenPreCopy>(nsh_core::time::Clock::system()));
+    let mut live = crate::start_bare::<OpenLiveCopy>(nsh_core::time::Clock::system());
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre);
+    assert_ne!(after, before);
+    assert!(live.shows("QV1") && live.shows("QV4") && live.shows("STATUS"), "un-overridden key must fall back: {after:?}");
+}

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CohortTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CohortTableProps {
     /// The signup cohorts.
     #[prop(default)]
@@ -49,23 +49,28 @@ pub enum CohortTableEvent {
 /// retention by cohort: the share of each signup cohort still active period by period as shaded cells, measured by users or revenue, with the average after the first period.
 #[component]
 pub fn CohortTable(props: CohortTableProps, cx: Scope<CohortTableEvent>) -> impl IntoElement {
-    let metric = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let grid = move || if metric.get() == 0 { props.users.get() } else { props.revenue.get() };
-    let mean = move || { let g = grid(); let v = g.iter().filter_map(|r| r.get(1).copied()).collect::<Vec<_>>(); if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 } };
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let metric = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let grid = move || if metric.get() == 0 { props.users.get() } else { props.revenue.get() };
+            let mean = move || { let g = grid(); let v = g.iter().filter_map(|r| r.get(1).copied()).collect::<Vec<_>>(); if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 } };
+            stack().variant(StackVariant::Column)
                 .child(
-                    segmented_control().label(copy::CT_METRIC).items(split(copy::CT_METRICS)).value(Prop::bind(move || metric.get())).size(Size::Small).on_change(move |i: &u32| { metric.set(*i); cx.emit(CohortTableEvent::Metric(*i)) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segmented_control().label(copy::CT_METRIC()).items(split(copy::CT_METRICS())).value(Prop::bind(move || metric.get())).size(Size::Small).on_change(move |i: &u32| { metric.set(*i); cx.emit(CohortTableEvent::Metric(*i)) })
+                        )
+                        .child(
+                            kpi_strip().label(copy::CT_SUMMARY()).items(split(copy::CT_ITEMS())).values(Prop::bind(move || vec![SharedString::from(props.cohorts.with(|c| c.len()).to_string()), SharedString::from(format!("{:.1}%", mean()))]))
+                        )
                 )
                 .child(
-                    kpi_strip().label(copy::CT_SUMMARY).items(split(copy::CT_ITEMS)).values(Prop::bind(move || vec![SharedString::from(props.cohorts.with(|c| c.len()).to_string()), SharedString::from(format!("{:.1}%", mean()))]))
+                    heatmap().label(copy::CT_LABEL()).rows(props.cohorts).columns(props.periods).values(Prop::bind(grid)).legend(split(copy::CT_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { CohortTableVariant::Cells => HeatmapVariant::Cells, CohortTableVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(CohortTableEvent::Select(*i)))
                 )
-        )
-        .child(
-            heatmap().label(copy::CT_LABEL).rows(props.cohorts).columns(props.periods).values(Prop::bind(grid)).legend(split(copy::CT_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { CohortTableVariant::Cells => HeatmapVariant::Cells, CohortTableVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(CohortTableEvent::Select(*i)))
-        )
+        })
+    })
 }

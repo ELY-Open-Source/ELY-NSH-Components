@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ContinueLearning`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ContinueLearningProps {
     /// The course.
     #[prop(default)]
@@ -48,24 +48,29 @@ pub enum ContinueLearningEvent {
 /// where the learner left off: the lesson's frame with its length, the course it belongs to, how much of it is watched, and a key that picks up from there.
 #[component]
 pub fn ContinueLearning(props: ContinueLearningProps, cx: Scope<ContinueLearningEvent>) -> impl IntoElement {
-    panel().title(copy::CL_TITLE).meta(props.course)
-        .variant(Prop::bind(move || match props.variant.get() { ContinueLearningVariant::Ruled => PanelVariant::Ruled, ContinueLearningVariant::Ink => PanelVariant::Ink }))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::CL_TITLE()).meta(props.course)
+                .variant(Prop::bind(move || match props.variant.get() { ContinueLearningVariant::Ruled => PanelVariant::Ruled, ContinueLearningVariant::Ink => PanelVariant::Ink }))
                 .child(
-                    thumbnail().src(props.src).label(props.lesson).duration(props.length).announce(copy::CL_THUMB).variant(ThumbnailVariant::Film).on_press(move || cx.emit(ContinueLearningEvent::Resume))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            thumbnail().src(props.src).label(props.lesson).duration(props.length).announce(copy::CL_THUMB()).variant(ThumbnailVariant::Film).on_press(move || cx.emit(ContinueLearningEvent::Resume))
+                        )
+                        .child(
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    text().text(props.lesson).variant(TextVariant::Body)
+                                )
+                                .child(
+                                    progress_bar().label(copy::CL_WATCHED()).value(props.watched).format(copy::CL_FORMAT()).variant(ProgressBarVariant::Fill).size(Size::Small)
+                                )
+                                .child(
+                                    button().label(copy::CL_RESUME()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ContinueLearningEvent::Resume))
+                                )
+                        )
                 )
-                .child(
-                    stack().variant(StackVariant::Column)
-                        .child(
-                            text().text(props.lesson).variant(TextVariant::Body)
-                        )
-                        .child(
-                            progress_bar().label(copy::CL_WATCHED).value(props.watched).format(copy::CL_FORMAT).variant(ProgressBarVariant::Fill).size(Size::Small)
-                        )
-                        .child(
-                            button().label(copy::CL_RESUME).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ContinueLearningEvent::Resume))
-                        )
-                )
-        )
+        })
+    })
 }

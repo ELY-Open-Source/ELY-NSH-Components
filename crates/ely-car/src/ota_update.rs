@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OtaUpdate`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OtaUpdateProps {
     /// The version, size and install time.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum OtaUpdateEvent {
 /// a software update for the car: the version, size and install time, what is new, the download, and a key held to install.
 #[component]
 pub fn OtaUpdate(props: OtaUpdateProps, cx: Scope<OtaUpdateEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::OU_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            description_list().title(copy::OU_RELEASE).terms(split(copy::OU_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            truncate().text(props.notes).lines(3).more(copy::OU_MORE).less(copy::OU_LESS)
-        )
-        .child(
-            progress_bar().label(copy::OU_DOWNLOAD).value(props.downloaded).format(copy::OU_PERCENT)
-                .variant(Prop::bind(move || match props.variant.get() { OtaUpdateVariant::Fill => ProgressBarVariant::Fill, OtaUpdateVariant::Scan => ProgressBarVariant::Scan }))
-        )
-        .child(
-            hold_button().label(copy::OU_INSTALL).variant(HoldButtonVariant::Confirm).disabled(Prop::bind(move || props.downloaded.get() < 100.0)).on_confirm(move || cx.emit(OtaUpdateEvent::Install))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::OU_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    description_list().title(copy::OU_RELEASE()).terms(split(copy::OU_TERMS())).details(props.details).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    truncate().text(props.notes).lines(3).more(copy::OU_MORE()).less(copy::OU_LESS())
+                )
+                .child(
+                    progress_bar().label(copy::OU_DOWNLOAD()).value(props.downloaded).format(copy::OU_PERCENT())
+                        .variant(Prop::bind(move || match props.variant.get() { OtaUpdateVariant::Fill => ProgressBarVariant::Fill, OtaUpdateVariant::Scan => ProgressBarVariant::Scan }))
+                )
+                .child(
+                    hold_button().label(copy::OU_INSTALL()).variant(HoldButtonVariant::Confirm).disabled(Prop::bind(move || props.downloaded.get() < 100.0)).on_confirm(move || cx.emit(OtaUpdateEvent::Install))
+                )
+        })
+    })
 }

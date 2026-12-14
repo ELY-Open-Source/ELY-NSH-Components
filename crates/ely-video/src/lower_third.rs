@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LowerThird`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LowerThirdProps {
     /// The person's name.
     #[prop(default)]
@@ -46,22 +46,27 @@ pub enum LowerThirdEvent {
 /// a lower third: the name and role as they show on screen, how it comes in, and how long it stays.
 #[component]
 pub fn LowerThird(props: LowerThirdProps, cx: Scope<LowerThirdEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            frame().tag(copy::LT_PREVIEW).variant(Prop::bind(move || match props.variant.get() { LowerThirdVariant::Bracket => FrameVariant::Bracket, LowerThirdVariant::Ruler => FrameVariant::Ruler }))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Section)
+                    frame().tag(copy::LT_PREVIEW()).variant(Prop::bind(move || match props.variant.get() { LowerThirdVariant::Bracket => FrameVariant::Bracket, LowerThirdVariant::Ruler => FrameVariant::Ruler }))
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            text().variant(TextVariant::Muted).text(props.role)
+                        )
                 )
                 .child(
-                    text().variant(TextVariant::Muted).text(props.role)
+                    segmented_control().label(copy::LT_ENTRY()).items(split(copy::LT_ENTRIES())).size(Size::Small).on_change(move |i: &u32| cx.emit(LowerThirdEvent::Entry(*i)))
                 )
-        )
-        .child(
-            segmented_control().label(copy::LT_ENTRY).items(split(copy::LT_ENTRIES)).size(Size::Small).on_change(move |i: &u32| cx.emit(LowerThirdEvent::Entry(*i)))
-        )
-        .child(
-            slider().label(copy::LT_HOLD).format(copy::LT_SECONDS).value(Prop::bind(move || vec![props.seconds.get()])).range(NumberRange::new(1.0, 15.0, 0.5)).variant(SliderVariant::Steps).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| cx.emit(LowerThirdEvent::Seconds(v.first().copied().unwrap_or(0.0))))
-        )
+                .child(
+                    slider().label(copy::LT_HOLD()).format(copy::LT_SECONDS()).value(Prop::bind(move || vec![props.seconds.get()])).range(NumberRange::new(1.0, 15.0, 0.5)).variant(SliderVariant::Steps).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| cx.emit(LowerThirdEvent::Seconds(v.first().copied().unwrap_or(0.0))))
+                )
+        })
+    })
 }

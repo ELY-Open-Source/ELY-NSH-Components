@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DividendSchedule`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DividendScheduleProps {
     /// Payer and amount per payment, as the caller writes them.
     #[prop(default)]
@@ -49,14 +49,19 @@ pub enum DividendScheduleEvent {
 /// upcoming dividends on a timeline by pay date, the next one counted down and the year's income totalled.
 #[component]
 pub fn DividendSchedule(props: DividendScheduleProps, cx: Scope<DividendScheduleEvent>) -> impl IntoElement {
-    let units = copy::DS_UNITS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::DS_TITLE).meta(props.total).variant(PanelVariant::Ruled)
-        .child(
-            countdown().label(copy::DS_NEXT).target(props.next).units(units).done(copy::DS_PAID).variant(CountdownVariant::Inline).size(Size::Small)
-        )
-        .child(
-            timeline().label(copy::DS_TITLE).events(props.events).times(props.dates).details(props.details).now(copy::DS_TODAY)
-                .variant(Prop::bind(move || match props.variant.get() { DividendScheduleVariant::Rail => TimelineVariant::Rail, DividendScheduleVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(DividendScheduleEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let units = ely_base::copy::parts(copy::DS_UNITS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            panel().title(copy::DS_TITLE()).meta(props.total).variant(PanelVariant::Ruled)
+                .child(
+                    countdown().label(copy::DS_NEXT()).target(props.next).units(units).done(copy::DS_PAID()).variant(CountdownVariant::Inline).size(Size::Small)
+                )
+                .child(
+                    timeline().label(copy::DS_TITLE()).events(props.events).times(props.dates).details(props.details).now(copy::DS_TODAY())
+                        .variant(Prop::bind(move || match props.variant.get() { DividendScheduleVariant::Rail => TimelineVariant::Rail, DividendScheduleVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(DividendScheduleEvent::Select(*i)))
+                )
+        })
+    })
 }

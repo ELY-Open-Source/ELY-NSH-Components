@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ArchiveBrowser`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ArchiveBrowserProps {
     /// The month shown, as 2026-11.
     #[prop(default)]
@@ -45,17 +45,22 @@ pub enum ArchiveBrowserEvent {
 /// projects put away: the month to look in, the projects archived then with date and size, and a key to restore one.
 #[component]
 pub fn ArchiveBrowser(props: ArchiveBrowserProps, cx: Scope<ArchiveBrowserEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            month_picker().label(copy::AB_MONTH).value(props.month).months(split(copy::AB_MONTHS)).controls(split(copy::AB_CONTROLS))
-                .variant(Prop::bind(move || match props.variant.get() { ArchiveBrowserVariant::Month => MonthPickerVariant::Month, ArchiveBrowserVariant::Year => MonthPickerVariant::Year }))
-                .on_change(move |m: &String| cx.emit(ArchiveBrowserEvent::Month(m.clone())))
-        )
-        .child(
-            data_table().label(copy::AB_TABLE).columns(split(copy::AB_COLUMNS)).rows(props.projects).empty(copy::AB_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small).on_select(move |i: &u32| cx.emit(ArchiveBrowserEvent::Select(*i)))
-        )
-        .child(
-            button().label(copy::AB_RESTORE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ArchiveBrowserEvent::Restore))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    month_picker().label(copy::AB_MONTH()).value(props.month).months(split(copy::AB_MONTHS())).controls(split(copy::AB_CONTROLS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ArchiveBrowserVariant::Month => MonthPickerVariant::Month, ArchiveBrowserVariant::Year => MonthPickerVariant::Year }))
+                        .on_change(move |m: &String| cx.emit(ArchiveBrowserEvent::Month(m.clone())))
+                )
+                .child(
+                    data_table().label(copy::AB_TABLE()).columns(split(copy::AB_COLUMNS())).rows(props.projects).empty(copy::AB_EMPTY()).variant(DataTableVariant::Ledger).size(Size::Small).on_select(move |i: &u32| cx.emit(ArchiveBrowserEvent::Select(*i)))
+                )
+                .child(
+                    button().label(copy::AB_RESTORE()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ArchiveBrowserEvent::Restore))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MerchantLogoRow`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MerchantLogoRowProps {
     /// The merchants.
     #[prop(default)]
@@ -40,15 +40,20 @@ pub enum MerchantLogoRowEvent {
 /// the merchants paid most, each mark over its name in a row that wraps; one opens its spending.
 #[component]
 pub fn MerchantLogoRow(props: MerchantLogoRowProps, cx: Scope<MerchantLogoRowEvent>) -> impl IntoElement {
-    let marks = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(|(i, name)| stack().variant(StackVariant::Center)
-        .child(avatar().name(name.clone()).size(props.size).variant(match props.variant.get() { MerchantLogoRowVariant::Square => AvatarVariant::Square, MerchantLogoRowVariant::Round => AvatarVariant::Round }))
-        .child(button().label(name).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(MerchantLogoRowEvent::Select(i as u32))))
-    )).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::ML_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            marks
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let marks = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(|(i, name)| stack().variant(StackVariant::Center)
+                .child(avatar().name(name.clone()).size(props.size).variant(match props.variant.get() { MerchantLogoRowVariant::Square => AvatarVariant::Square, MerchantLogoRowVariant::Round => AvatarVariant::Round }))
+                .child(button().label(name).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(MerchantLogoRowEvent::Select(i as u32))))
+            )).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::ML_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    marks
+                )
+        })
+    })
 }

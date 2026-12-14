@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HotelCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HotelCardProps {
     /// The photos.
     #[prop(default)]
@@ -48,14 +48,19 @@ pub enum HotelCardEvent {
 /// one hotel: its photos to swipe, the name, area and price a night, its stars, and a key to see the rooms.
 #[component]
 pub fn HotelCard(props: HotelCardProps, cx: Scope<HotelCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.name).body(props.area).meta(props.price).action(copy::HC_VIEW).variant(CardVariant::Outline)
-        .on_action(move || cx.emit(HotelCardEvent::View))
-        .child(
-            carousel().label(copy::HC_PHOTOS).images(props.images).labels(split(copy::HC_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { HotelCardVariant::Full => CarouselVariant::Full, HotelCardVariant::Peek => CarouselVariant::Peek }))
-        )
-        .child(
-            rating().label(copy::HC_STARS).value(props.stars).total(5u32).step(copy::HC_STEP).format(copy::HC_FORMAT).size(Size::Small).variant(RatingVariant::Pads)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.name).body(props.area).meta(props.price).action(copy::HC_VIEW()).variant(CardVariant::Outline)
+                .on_action(move || cx.emit(HotelCardEvent::View))
+                .child(
+                    carousel().label(copy::HC_PHOTOS()).images(props.images).labels(split(copy::HC_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { HotelCardVariant::Full => CarouselVariant::Full, HotelCardVariant::Peek => CarouselVariant::Peek }))
+                )
+                .child(
+                    rating().label(copy::HC_STARS()).value(props.stars).total(5u32).step(copy::HC_STEP()).format(copy::HC_FORMAT()).size(Size::Small).variant(RatingVariant::Pads)
+                )
+        })
+    })
 }

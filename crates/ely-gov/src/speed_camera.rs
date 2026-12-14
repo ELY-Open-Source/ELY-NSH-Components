@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SpeedCamera`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpeedCameraProps {
     /// The camera.
     #[prop(default)]
@@ -44,19 +44,24 @@ pub enum SpeedCameraVariant {
 /// a speed camera: the last speed on a dial against the limit, speeds by hour as boxes, and the latest captures.
 #[component]
 pub fn SpeedCamera(props: SpeedCameraProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.camera).meta(Prop::bind(move || SharedString::from(copy::SC_LIMIT.replace("{n}", &format!("{:.0}", props.limit.get()))))).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.camera).meta(Prop::bind(move || SharedString::from(copy::SC_LIMIT().replace("{n}", &format!("{:.0}", props.limit.get()))))).variant(PanelVariant::Ruled)
                 .child(
-                    analog_gauge().label(copy::SC_DIAL).value(Prop::bind(move || props.speed.get() as f32)).min(0.0).max(Prop::bind(move || (props.limit.get() * 2.0) as f32)).labels(split(copy::SC_DIAL_WORDS)).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { SpeedCameraVariant::Panel => AnalogGaugeVariant::Panel, SpeedCameraVariant::Ink => AnalogGaugeVariant::Ink }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            analog_gauge().label(copy::SC_DIAL()).value(Prop::bind(move || props.speed.get() as f32)).min(0.0).max(Prop::bind(move || (props.limit.get() * 2.0) as f32)).labels(split(copy::SC_DIAL_WORDS())).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { SpeedCameraVariant::Panel => AnalogGaugeVariant::Panel, SpeedCameraVariant::Ink => AnalogGaugeVariant::Ink }))
+                        )
+                        .child(
+                            list().label(copy::SC_CAPTURES()).items(props.captures).empty(copy::SC_NONE()).size(Size::Small)
+                        )
                 )
                 .child(
-                    list().label(copy::SC_CAPTURES).items(props.captures).empty(copy::SC_NONE).size(Size::Small)
+                    box_plot().label(copy::SC_HOURS()).groups(props.hours).values(props.speeds).unit(copy::SC_UNIT()).variant(BoxPlotVariant::Box)
                 )
-        )
-        .child(
-            box_plot().label(copy::SC_HOURS).groups(props.hours).values(props.speeds).unit(copy::SC_UNIT).variant(BoxPlotVariant::Box)
-        )
+        })
+    })
 }

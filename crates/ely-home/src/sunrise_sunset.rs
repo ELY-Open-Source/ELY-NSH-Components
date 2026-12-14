@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SunriseSunset`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SunriseSunsetProps {
     /// The moment: 0 sunrise, 1 sunset.
     #[prop(default)]
@@ -46,16 +46,21 @@ pub enum SunriseSunsetEvent {
 /// run at sunrise or sunset, a number of minutes before or after, with today's times below.
 #[component]
 pub fn SunriseSunset(props: SunriseSunsetProps, cx: Scope<SunriseSunsetEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::SS_LABEL).items(split(copy::SS_MOMENTS)).value(props.sun).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| cx.emit(SunriseSunsetEvent::Sun(*i)))
-        )
-        .child(
-            scrubbable_number().label(copy::SS_OFFSET).hint(copy::SS_HINT).value(props.offset).range(NumberRange::new(-120.0, 120.0, 5.0)).format(copy::SS_MINUTES).on_change(move |v: &f64| cx.emit(SunriseSunsetEvent::Offset(*v)))
-        )
-        .child(
-            description_list().title(copy::SS_TODAY).terms(split(copy::SS_MOMENTS)).details(props.times)
-                .variant(Prop::bind(move || match props.variant.get() { SunriseSunsetVariant::Rows => DescriptionListVariant::Rows, SunriseSunsetVariant::Cells => DescriptionListVariant::Cells }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::SS_LABEL()).items(split(copy::SS_MOMENTS())).value(props.sun).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| cx.emit(SunriseSunsetEvent::Sun(*i)))
+                )
+                .child(
+                    scrubbable_number().label(copy::SS_OFFSET()).hint(copy::SS_HINT()).value(props.offset).range(NumberRange::new(-120.0, 120.0, 5.0)).format(copy::SS_MINUTES()).on_change(move |v: &f64| cx.emit(SunriseSunsetEvent::Offset(*v)))
+                )
+                .child(
+                    description_list().title(copy::SS_TODAY()).terms(split(copy::SS_MOMENTS())).details(props.times)
+                        .variant(Prop::bind(move || match props.variant.get() { SunriseSunsetVariant::Rows => DescriptionListVariant::Rows, SunriseSunsetVariant::Cells => DescriptionListVariant::Cells }))
+                )
+        })
+    })
 }

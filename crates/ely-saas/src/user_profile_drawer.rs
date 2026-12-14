@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`UserProfileDrawer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct UserProfileDrawerProps {
     /// Shown while true.
     #[prop(default)]
@@ -58,28 +58,33 @@ pub enum UserProfileDrawerEvent {
 /// a member's profile in a side drawer: their card with presence, their email, role, join date and last activity, a role menu, and a key to deactivate.
 #[component]
 pub fn UserProfileDrawer(props: UserProfileDrawerProps, cx: Scope<UserProfileDrawerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    drawer().open(props.open).title(copy::UP_TITLE).close(copy::UP_CLOSE).grabber(copy::UP_GRAB)
-        .variant(Prop::bind(move || match props.variant.get() { UserProfileDrawerVariant::Right => DrawerVariant::Right, UserProfileDrawerVariant::Left => DrawerVariant::Left, UserProfileDrawerVariant::Bottom => DrawerVariant::Bottom }))
-        .on_close(move || cx.emit(UserProfileDrawerEvent::Close))
-        .child(
-            avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
-        )
-        .child(
-            heading().text(props.name).variant(HeadingVariant::Section)
-        )
-        .child(
-            status_dot().label(Prop::bind(move || SharedString::from(copy::UP_PRESENCE.split(" | ").nth(props.presence.get() as usize).unwrap_or_default())))
-                .variant(Prop::bind(move || match props.presence.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
-        )
-        .child(
-            description_list().title(copy::UP_DETAILS).terms(split(copy::UP_TERMS)).details(props.facts).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            dropdown_menu().label(copy::UP_ROLE).trigger(copy::UP_CHANGE).items(split(copy::UP_ROLES)).value(props.role).checked(copy::UP_CHECKED).size(Size::Small)
-                .on_change(move |i: &u32| cx.emit(UserProfileDrawerEvent::Role(*i)))
-        )
-        .child(
-            button().label(copy::UP_DEACTIVATE).variant(ButtonVariant::Outline).on_press(move || cx.emit(UserProfileDrawerEvent::Deactivate))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            drawer().open(props.open).title(copy::UP_TITLE()).close(copy::UP_CLOSE()).grabber(copy::UP_GRAB())
+                .variant(Prop::bind(move || match props.variant.get() { UserProfileDrawerVariant::Right => DrawerVariant::Right, UserProfileDrawerVariant::Left => DrawerVariant::Left, UserProfileDrawerVariant::Bottom => DrawerVariant::Bottom }))
+                .on_close(move || cx.emit(UserProfileDrawerEvent::Close))
+                .child(
+                    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+                )
+                .child(
+                    heading().text(props.name).variant(HeadingVariant::Section)
+                )
+                .child(
+                    status_dot().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::UP_PRESENCE()).into_iter().nth(props.presence.get() as usize).unwrap_or_default())))
+                        .variant(Prop::bind(move || match props.presence.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+                )
+                .child(
+                    description_list().title(copy::UP_DETAILS()).terms(split(copy::UP_TERMS())).details(props.facts).variant(DescriptionListVariant::Rows)
+                )
+                .child(
+                    dropdown_menu().label(copy::UP_ROLE()).trigger(copy::UP_CHANGE()).items(split(copy::UP_ROLES())).value(props.role).checked(copy::UP_CHECKED()).size(Size::Small)
+                        .on_change(move |i: &u32| cx.emit(UserProfileDrawerEvent::Role(*i)))
+                )
+                .child(
+                    button().label(copy::UP_DEACTIVATE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(UserProfileDrawerEvent::Deactivate))
+                )
+        })
+    })
 }

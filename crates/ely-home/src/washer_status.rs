@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WasherStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WasherStatusProps {
     /// The program.
     #[prop(default)]
@@ -42,22 +42,27 @@ pub enum WasherStatusEvent {
 /// the washing machine: the program, where the cycle is, the time left, and a key to pause.
 #[component]
 pub fn WasherStatus(props: WasherStatusProps, cx: Scope<WasherStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.program).variant(HeadingVariant::Section)
-        )
-        .child(
-            step_indicator().items(split(copy::WS_STAGES)).value(props.stage).step_label(copy::WS_STEP).complete(copy::WS_COMPLETE).current(copy::WS_CURRENT).upcoming(copy::WS_UPCOMING)
-                .variant(Prop::bind(move || match props.variant.get() { WasherStatusVariant::Stops => StepIndicatorVariant::Stops, WasherStatusVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    mono_readout().label(copy::WS_LEFT).value(props.left).places(5).variant(MonoReadoutVariant::Lcd)
+                    heading().text(props.program).variant(HeadingVariant::Section)
                 )
                 .child(
-                    button().label(copy::WS_PAUSE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(WasherStatusEvent::Pause))
+                    step_indicator().items(split(copy::WS_STAGES())).value(props.stage).step_label(copy::WS_STEP()).complete(copy::WS_COMPLETE()).current(copy::WS_CURRENT()).upcoming(copy::WS_UPCOMING())
+                        .variant(Prop::bind(move || match props.variant.get() { WasherStatusVariant::Stops => StepIndicatorVariant::Stops, WasherStatusVariant::Numbered => StepIndicatorVariant::Numbered }))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::WS_LEFT()).value(props.left).places(5).variant(MonoReadoutVariant::Lcd)
+                        )
+                        .child(
+                            button().label(copy::WS_PAUSE()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(WasherStatusEvent::Pause))
+                        )
+                )
+        })
+    })
 }

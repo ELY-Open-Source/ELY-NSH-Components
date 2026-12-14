@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GasDetection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GasDetectionProps {
     /// The area.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum GasDetectionEvent {
 /// gas detectors in an area: each gas's level as a meter with alarm zones, the readings with units, and a lamp when any is in alarm.
 #[component]
 pub fn GasDetection(props: GasDetectionProps, cx: Scope<GasDetectionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.area).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.area).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            led_indicator().label(copy::GD_ALARM()).lit(Prop::bind(move || props.levels.with(|l| l.iter().any(|v| *v >= 0.5)))).on(copy::GD_ON()).off(copy::GD_OFF()).variant(LedIndicatorVariant::Accent)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::GD_ALARM).lit(Prop::bind(move || props.levels.with(|l| l.iter().any(|v| *v >= 0.5)))).on(copy::GD_ON).off(copy::GD_OFF).variant(LedIndicatorVariant::Accent)
+                    peak_meter().label(copy::GD_TITLE()).channels(props.gases).values(props.levels).labels(split(copy::GD_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { GasDetectionVariant::Zones => PeakMeterVariant::Zones, GasDetectionVariant::Mono => PeakMeterVariant::Mono }))
+                        .on_reset(move || cx.emit(GasDetectionEvent::Reset))
                 )
-        )
-        .child(
-            peak_meter().label(copy::GD_TITLE).channels(props.gases).values(props.levels).labels(split(copy::GD_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { GasDetectionVariant::Zones => PeakMeterVariant::Zones, GasDetectionVariant::Mono => PeakMeterVariant::Mono }))
-                .on_reset(move || cx.emit(GasDetectionEvent::Reset))
-        )
-        .child(
-            kpi_strip().label(copy::GD_READINGS).items(props.gases).values(props.readings)
-        )
+                .child(
+                    kpi_strip().label(copy::GD_READINGS()).items(props.gases).values(props.readings)
+                )
+        })
+    })
 }

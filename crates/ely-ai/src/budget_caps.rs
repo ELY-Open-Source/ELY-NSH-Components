@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BudgetCaps`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BudgetCapsProps {
     /// Each team.
     #[prop(default)]
@@ -47,22 +47,27 @@ pub enum BudgetCapsEvent {
 /// spend caps by team: each team's spend against its cap with a lamp once it passes it, the cap to change, and a key to save the caps.
 #[component]
 pub fn BudgetCaps(props: BudgetCapsProps, cx: Scope<BudgetCapsEvent>) -> impl IntoElement {
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.teams.get().into_iter().enumerate().map(move |(i, t)| {
-      let used = props.used.with(|u| u.get(i).copied().unwrap_or(0.0)); let cap = props.caps.with(|c| c.get(i).copied().unwrap_or(0.0));
-      stack().variant(StackVariant::Row)
-        .child(progress_bar().label(t.clone()).value(if cap <= 0.0 { 0.0 } else { (used / cap * 100.0).clamp(0.0, 100.0) }).format(copy::BU_PERCENT).size(Size::Small)
-          .variant(match props.variant.get() { BudgetCapsVariant::Fill => ProgressBarVariant::Fill, BudgetCapsVariant::Cells => ProgressBarVariant::Cells, BudgetCapsVariant::Scan => ProgressBarVariant::Scan }))
-        .child(led_indicator().label(copy::BU_OVER).lit(used > cap).on(copy::BU_YES).off(copy::BU_NO).variant(LedIndicatorVariant::Accent).size(Size::Small))
-        .child(number_field().label(t).value(cap).range(NumberRange::new(0.0, 100000.0, 100.0)).units(vec![SharedString::from(copy::BU_CURRENCY)]).variant(NumberFieldVariant::Currency).size(Size::Small)
-          .on_change(move |v: &f64| cx.emit(BudgetCapsEvent::Cap(i as u32, *v)))).into_element() }).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::BU_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            rows
-        )
-        .child(
-            button().label(copy::BU_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(BudgetCapsEvent::Save))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.teams.get().into_iter().enumerate().map(move |(i, t)| {
+              let used = props.used.with(|u| u.get(i).copied().unwrap_or(0.0)); let cap = props.caps.with(|c| c.get(i).copied().unwrap_or(0.0));
+              stack().variant(StackVariant::Row)
+                .child(progress_bar().label(t.clone()).value(if cap <= 0.0 { 0.0 } else { (used / cap * 100.0).clamp(0.0, 100.0) }).format(copy::BU_PERCENT()).size(Size::Small)
+                  .variant(match props.variant.get() { BudgetCapsVariant::Fill => ProgressBarVariant::Fill, BudgetCapsVariant::Cells => ProgressBarVariant::Cells, BudgetCapsVariant::Scan => ProgressBarVariant::Scan }))
+                .child(led_indicator().label(copy::BU_OVER()).lit(used > cap).on(copy::BU_YES()).off(copy::BU_NO()).variant(LedIndicatorVariant::Accent).size(Size::Small))
+                .child(number_field().label(t).value(cap).range(NumberRange::new(0.0, 100000.0, 100.0)).units(vec![SharedString::from(copy::BU_CURRENCY())]).variant(NumberFieldVariant::Currency).size(Size::Small)
+                  .on_change(move |v: &f64| cx.emit(BudgetCapsEvent::Cap(i as u32, *v)))).into_element() }).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::BU_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    rows
+                )
+                .child(
+                    button().label(copy::BU_SAVE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(BudgetCapsEvent::Save))
+                )
+        })
+    })
 }

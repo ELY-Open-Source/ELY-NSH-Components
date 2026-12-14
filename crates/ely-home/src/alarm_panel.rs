@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AlarmPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AlarmPanelProps {
     /// The mode: 0 disarmed, 1 home, 2 away, 3 night.
     #[prop(default)]
@@ -43,17 +43,22 @@ pub enum AlarmPanelEvent {
 /// the alarm keypad: a lamp for armed, the mode, and the PIN cells; a full PIN asks to apply the mode.
 #[component]
 pub fn AlarmPanel(props: AlarmPanelProps, cx: Scope<AlarmPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            led_indicator().label(copy::AP_STATE).lit(Prop::bind(move || props.mode.get() > 0)).on(copy::AP_ARMED).off(copy::AP_DISARMED).variant(LedIndicatorVariant::Signal)
-        )
-        .child(
-            mode_selector().label(copy::AP_MODE).modes(split(copy::AP_MODES)).value(props.mode).labels(split(copy::AP_MODE_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { AlarmPanelVariant::Bone => ModeSelectorVariant::Bone, AlarmPanelVariant::Ink => ModeSelectorVariant::Ink }))
-                .on_change(move |i: &u32| cx.emit(AlarmPanelEvent::Mode(*i)))
-        )
-        .child(
-            otp_input().label(copy::AP_PIN).length(4).invalid(props.invalid).variant(OtpInputVariant::Pin).on_complete(move |c: &String| cx.emit(AlarmPanelEvent::Code(c.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_indicator().label(copy::AP_STATE()).lit(Prop::bind(move || props.mode.get() > 0)).on(copy::AP_ARMED()).off(copy::AP_DISARMED()).variant(LedIndicatorVariant::Signal)
+                )
+                .child(
+                    mode_selector().label(copy::AP_MODE()).modes(split(copy::AP_MODES())).value(props.mode).labels(split(copy::AP_MODE_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { AlarmPanelVariant::Bone => ModeSelectorVariant::Bone, AlarmPanelVariant::Ink => ModeSelectorVariant::Ink }))
+                        .on_change(move |i: &u32| cx.emit(AlarmPanelEvent::Mode(*i)))
+                )
+                .child(
+                    otp_input().label(copy::AP_PIN()).length(4).invalid(props.invalid).variant(OtpInputVariant::Pin).on_complete(move |c: &String| cx.emit(AlarmPanelEvent::Code(c.clone())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MeshTopology`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MeshTopologyProps {
     /// The nodes in outline order: name, link quality and hops.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum MeshTopologyEvent {
 /// the mesh network as an outline: the hub, the routers under it, and the devices under each, with link quality and hops.
 #[component]
 pub fn MeshTopology(props: MeshTopologyProps, cx: Scope<MeshTopologyEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::MT_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            tree_table().label(copy::MT_TITLE).columns(split(copy::MT_COLUMNS)).rows(props.rows).depths(props.depths)
-                .variant(Prop::bind(move || match props.variant.get() { MeshTopologyVariant::Table => TreeTableVariant::Table, MeshTopologyVariant::Outline => TreeTableVariant::Outline }))
-                .on_select(move |i: &u32| cx.emit(MeshTopologyEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::MT_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    tree_table().label(copy::MT_TITLE()).columns(split(copy::MT_COLUMNS())).rows(props.rows).depths(props.depths)
+                        .variant(Prop::bind(move || match props.variant.get() { MeshTopologyVariant::Table => TreeTableVariant::Table, MeshTopologyVariant::Outline => TreeTableVariant::Outline }))
+                        .on_select(move |i: &u32| cx.emit(MeshTopologyEvent::Select(*i)))
+                )
+        })
+    })
 }

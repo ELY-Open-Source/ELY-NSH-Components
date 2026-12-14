@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`UnreadDivider`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct UnreadDividerProps {
     /// How many messages are unread.
     #[prop(default)]
@@ -36,15 +36,20 @@ pub enum UnreadDividerEvent {
 /// the line where unread messages begin: a vermilion rule with the count of new messages on it, and a key to mark them read.
 #[component]
 pub fn UnreadDivider(props: UnreadDividerProps, cx: Scope<UnreadDividerEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            divider().label(Prop::bind(move || SharedString::from(copy::UD_NEW.replace("{n}", &props.count.get().to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { UnreadDividerVariant::Heavy => DividerVariant::Heavy, UnreadDividerVariant::Dotted => DividerVariant::Dotted }))
-        )
-        .child(
-            indicator().label(copy::UD_LABEL).count(props.count).max(99u32).announce(copy::UD_ANNOUNCE).variant(IndicatorVariant::Count).size(Size::Small)
-        )
-        .child(
-            button().label(copy::UD_READ).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(UnreadDividerEvent::Read))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    divider().label(Prop::bind(move || SharedString::from(copy::UD_NEW().replace("{n}", &props.count.get().to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { UnreadDividerVariant::Heavy => DividerVariant::Heavy, UnreadDividerVariant::Dotted => DividerVariant::Dotted }))
+                )
+                .child(
+                    indicator().label(copy::UD_LABEL()).count(props.count).max(99u32).announce(copy::UD_ANNOUNCE()).variant(IndicatorVariant::Count).size(Size::Small)
+                )
+                .child(
+                    button().label(copy::UD_READ()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(UnreadDividerEvent::Read))
+                )
+        })
+    })
 }

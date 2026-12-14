@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PopulationHeatmap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PopulationHeatmapProps {
     /// The districts, one row each.
     #[prop(default)]
@@ -49,14 +49,19 @@ pub enum PopulationHeatmapEvent {
 /// where people are through the day: districts by hour in a heat grid, switched between weekday and weekend.
 #[component]
 pub fn PopulationHeatmap(props: PopulationHeatmapProps, cx: Scope<PopulationHeatmapEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::PH_MAP).variant(PanelVariant::Inset)
-        .child(
-            heatmap().label(copy::PH_MAP).rows(props.districts).columns(props.hours).values(props.values).legend(split(copy::PH_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { PopulationHeatmapVariant::Cells => HeatmapVariant::Cells, PopulationHeatmapVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(PopulationHeatmapEvent::Select(*i)))
-        )
-        .child(
-            segmented_control().label(copy::PH_DAY).items(split(copy::PH_DAYS)).value(props.day).size(Size::Small).on_change(move |i: &u32| cx.emit(PopulationHeatmapEvent::Day(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::PH_MAP()).variant(PanelVariant::Inset)
+                .child(
+                    heatmap().label(copy::PH_MAP()).rows(props.districts).columns(props.hours).values(props.values).legend(split(copy::PH_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { PopulationHeatmapVariant::Cells => HeatmapVariant::Cells, PopulationHeatmapVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(PopulationHeatmapEvent::Select(*i)))
+                )
+                .child(
+                    segmented_control().label(copy::PH_DAY()).items(split(copy::PH_DAYS())).value(props.day).size(Size::Small).on_change(move |i: &u32| cx.emit(PopulationHeatmapEvent::Day(*i)))
+                )
+        })
+    })
 }

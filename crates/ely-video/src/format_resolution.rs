@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FormatResolution`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FormatResolutionProps {
     /// The resolutions.
     #[prop(default)]
@@ -49,17 +49,22 @@ pub enum FormatResolutionEvent {
 /// the recording format: the resolution from a menu, the frame rate, and the codec with what each is for.
 #[component]
 pub fn FormatResolution(props: FormatResolutionProps, cx: Scope<FormatResolutionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            dropdown_menu().label(copy::FR_RESOLUTION).trigger(copy::FR_PICK).checked(copy::FR_CHECKED).items(props.resolutions).size(Size::Small).on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Resolution(*i)))
-        )
-        .child(
-            segmented_control().label(copy::FR_RATE).items(split(copy::FR_RATES)).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Rate(*i)))
-        )
-        .child(
-            radio_group().label(copy::FR_CODEC).items(props.codecs).hints(props.uses).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { FormatResolutionVariant::List => RadioGroupVariant::List, FormatResolutionVariant::Card => RadioGroupVariant::Card }))
-                .on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Codec(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    dropdown_menu().label(copy::FR_RESOLUTION()).trigger(copy::FR_PICK()).checked(copy::FR_CHECKED()).items(props.resolutions).size(Size::Small).on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Resolution(*i)))
+                )
+                .child(
+                    segmented_control().label(copy::FR_RATE()).items(split(copy::FR_RATES())).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Rate(*i)))
+                )
+                .child(
+                    radio_group().label(copy::FR_CODEC()).items(props.codecs).hints(props.uses).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { FormatResolutionVariant::List => RadioGroupVariant::List, FormatResolutionVariant::Card => RadioGroupVariant::Card }))
+                        .on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Codec(*i)))
+                )
+        })
+    })
 }

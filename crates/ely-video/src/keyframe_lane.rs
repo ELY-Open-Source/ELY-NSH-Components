@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`KeyframeLane`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct KeyframeLaneProps {
     /// The settings with keyframes.
     #[prop(default)]
@@ -46,19 +46,24 @@ pub enum KeyframeLaneEvent {
 /// keyframes for one setting: the setting to show, its value over the clip as a line, and keys to step between keyframes or add one.
 #[component]
 pub fn KeyframeLane(props: KeyframeLaneProps, cx: Scope<KeyframeLaneEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = signal(0u32);
-    let name = move || props.parameters.with(|p| p.get(shown.get() as usize).cloned().unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            dropdown_menu().label(copy::KL_PARAMETER).trigger(copy::KL_PICK).checked(copy::KL_CHECKED).items(props.parameters).value(Prop::bind(move || shown.get())).size(Size::Small)
-                .on_change(move |i: &u32| { shown.set(*i); cx.emit(KeyframeLaneEvent::Parameter(*i)) })
-        )
-        .child(
-            line_chart().label(Prop::bind(name)).series(Prop::bind(move || vec![name()])).values(Prop::bind(move || vec![props.values.get()])).ticks(props.times).unit(copy::KL_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { KeyframeLaneVariant::Line => LineChartVariant::Line, KeyframeLaneVariant::Area => LineChartVariant::Area }))
-        )
-        .child(
-            button_group().label(copy::KL_KEYS_LABEL).items(split(copy::KL_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(KeyframeLaneEvent::Key(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = signal(0u32);
+            let name = move || props.parameters.with(|p| p.get(shown.get() as usize).cloned().unwrap_or_default());
+            stack().variant(StackVariant::Column)
+                .child(
+                    dropdown_menu().label(copy::KL_PARAMETER()).trigger(copy::KL_PICK()).checked(copy::KL_CHECKED()).items(props.parameters).value(Prop::bind(move || shown.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { shown.set(*i); cx.emit(KeyframeLaneEvent::Parameter(*i)) })
+                )
+                .child(
+                    line_chart().label(Prop::bind(name)).series(Prop::bind(move || vec![name()])).values(Prop::bind(move || vec![props.values.get()])).ticks(props.times).unit(copy::KL_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { KeyframeLaneVariant::Line => LineChartVariant::Line, KeyframeLaneVariant::Area => LineChartVariant::Area }))
+                )
+                .child(
+                    button_group().label(copy::KL_KEYS_LABEL()).items(split(copy::KL_KEYS())).size(Size::Small).on_press(move |k: &u32| cx.emit(KeyframeLaneEvent::Key(*k)))
+                )
+        })
+    })
 }

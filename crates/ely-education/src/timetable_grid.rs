@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TimetableGrid`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TimetableGridProps {
     /// The classes whose timetables can be shown.
     #[prop(default)]
@@ -48,24 +48,29 @@ pub enum TimetableGridEvent {
 /// a week's timetable: the class picked from a menu, periods down and weekdays across with the subject and room in each cell, and the period chosen read out day by day.
 #[component]
 pub fn TimetableGrid(props: TimetableGridProps, cx: Scope<TimetableGridEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let class = signal(0u32);
-    let period = signal(None::<u32>);
-    let grid = move || props.cells.with(|c| c.get(class.get() as usize).cloned().unwrap_or_default());
-    let rows = move || { let g = grid(); props.periods.with(|p| p.iter().enumerate().map(|(i, name)| { let mut row = vec![name.clone()]; row.extend(g.get(i).cloned().unwrap_or_default()); row }).collect::<Vec<_>>()) };
-    stack().variant(StackVariant::Column)
-        .child(
-            select().label(copy::TT_CLASS).items(Prop::bind(move || props.classes.get().into_iter().enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>()))
-                .value(Prop::bind(move || Some(SharedString::from(class.get().to_string())))).placeholder(copy::TT_PICK).size(Size::Small)
-                .on_change(move |v: &String| { if let Ok(i) = v.parse() { class.set(i); period.set(None); cx.emit(TimetableGridEvent::Class(i)) } })
-        )
-        .child(
-            data_table().label(copy::TT_LABEL).columns(split(copy::TT_COLUMNS)).rows(Prop::bind(rows)).empty(copy::TT_EMPTY).sort(copy::TT_SORT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { TimetableGridVariant::Outline => DataTableVariant::Outline, TimetableGridVariant::Striped => DataTableVariant::Striped, TimetableGridVariant::Ledger => DataTableVariant::Ledger }))
-                .on_select(move |i: &u32| { period.set(Some(*i)); cx.emit(TimetableGridEvent::Select(*i)) })
-        )
-        .child(
-            description_list().title(Prop::bind(move || period.get().and_then(|i| props.periods.with(|p| p.get(i as usize).cloned())).unwrap_or_else(|| SharedString::from(copy::TT_CHOOSE))))
-                .terms(split(copy::TT_DAYS)).details(Prop::bind(move || period.get().and_then(|i| grid().get(i as usize).cloned()).unwrap_or_default())).variant(DescriptionListVariant::Cells)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let class = signal(0u32);
+            let period = signal(None::<u32>);
+            let grid = move || props.cells.with(|c| c.get(class.get() as usize).cloned().unwrap_or_default());
+            let rows = move || { let g = grid(); props.periods.with(|p| p.iter().enumerate().map(|(i, name)| { let mut row = vec![name.clone()]; row.extend(g.get(i).cloned().unwrap_or_default()); row }).collect::<Vec<_>>()) };
+            stack().variant(StackVariant::Column)
+                .child(
+                    select().label(copy::TT_CLASS()).items(Prop::bind(move || props.classes.get().into_iter().enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>()))
+                        .value(Prop::bind(move || Some(SharedString::from(class.get().to_string())))).placeholder(copy::TT_PICK()).size(Size::Small)
+                        .on_change(move |v: &String| { if let Ok(i) = v.parse() { class.set(i); period.set(None); cx.emit(TimetableGridEvent::Class(i)) } })
+                )
+                .child(
+                    data_table().label(copy::TT_LABEL()).columns(split(copy::TT_COLUMNS())).rows(Prop::bind(rows)).empty(copy::TT_EMPTY()).sort(copy::TT_SORT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { TimetableGridVariant::Outline => DataTableVariant::Outline, TimetableGridVariant::Striped => DataTableVariant::Striped, TimetableGridVariant::Ledger => DataTableVariant::Ledger }))
+                        .on_select(move |i: &u32| { period.set(Some(*i)); cx.emit(TimetableGridEvent::Select(*i)) })
+                )
+                .child(
+                    description_list().title(Prop::bind(move || period.get().and_then(|i| props.periods.with(|p| p.get(i as usize).cloned())).unwrap_or_else(|| SharedString::from(copy::TT_CHOOSE()))))
+                        .terms(split(copy::TT_DAYS())).details(Prop::bind(move || period.get().and_then(|i| grid().get(i as usize).cloned()).unwrap_or_default())).variant(DescriptionListVariant::Cells)
+                )
+        })
+    })
 }

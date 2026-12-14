@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GeofenceEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GeofenceEditorProps {
     /// The fence's name to start with.
     #[prop(default)]
@@ -37,30 +37,35 @@ pub enum GeofenceEditorEvent {
 /// drawing a geofence: its centre placed on a pad, its radius on a slider, a name, and which crossings raise an alert, saved with a key.
 #[component]
 pub fn GeofenceEditor(props: GeofenceEditorProps, cx: Scope<GeofenceEditorEvent>) -> impl IntoElement {
-    let centre = signal(vec![0.5f32, 0.5]);
-    let radius = signal(500.0f64);
-    let name = signal(String::new());
-    effect(move || name.set(props.name.get().to_string()));
-    let alerts = signal(Vec::<SharedString>::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::GF_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            text_field().label(copy::GF_NAME).value(Prop::bind(move || SharedString::from(name.get()))).placeholder(copy::GF_NAME_HINT).on_change(move |v: &String| name.set(v.clone()))
-        )
-        .child(
-            xy_pad().label(copy::GF_CENTRE).labels(split(copy::GF_PAD)).value(Prop::bind(move || centre.get())).on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; centre.set(vec![*x, *y]) })
-                .variant(Prop::bind(move || match props.variant.get() { GeofenceEditorVariant::Grid => XYPadVariant::Grid, GeofenceEditorVariant::Scope => XYPadVariant::Scope }))
-        )
-        .child(
-            slider().label(copy::GF_RADIUS).value(Prop::bind(move || vec![radius.get()])).range(NumberRange::new(50.0, 5000.0, 50.0)).format(copy::GF_METRES)
-                .on_change(move |v: &Vec<f64>| if let Some(x) = v.first() { radius.set(*x) })
-        )
-        .child(
-            checkbox_group().label(copy::GF_ALERTS).items(split(copy::GF_CROSSINGS)).value(Prop::bind(move || alerts.get())).variant(CheckboxGroupVariant::List)
-                .on_change(move |v: &Vec<String>| alerts.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
-        )
-        .child(
-            button().label(copy::GF_SAVE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || name.with(|n| n.trim().is_empty())))
-                .on_press(move || { let c = centre.get(); cx.emit(GeofenceEditorEvent::Save([vec![name.get(), format!("{:.2}", c[0]), format!("{:.2}", c[1]), format!("{:.0}", radius.get())], alerts.with(|a| a.iter().map(|s| s.to_string()).collect())].concat())) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let centre = signal(vec![0.5f32, 0.5]);
+            let radius = signal(500.0f64);
+            let name = signal(String::new());
+            effect(move || name.set(props.name.get().to_string()));
+            let alerts = signal(Vec::<SharedString>::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::GF_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    text_field().label(copy::GF_NAME()).value(Prop::bind(move || SharedString::from(name.get()))).placeholder(copy::GF_NAME_HINT()).on_change(move |v: &String| name.set(v.clone()))
+                )
+                .child(
+                    xy_pad().label(copy::GF_CENTRE()).labels(split(copy::GF_PAD())).value(Prop::bind(move || centre.get())).on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; centre.set(vec![*x, *y]) })
+                        .variant(Prop::bind(move || match props.variant.get() { GeofenceEditorVariant::Grid => XYPadVariant::Grid, GeofenceEditorVariant::Scope => XYPadVariant::Scope }))
+                )
+                .child(
+                    slider().label(copy::GF_RADIUS()).value(Prop::bind(move || vec![radius.get()])).range(NumberRange::new(50.0, 5000.0, 50.0)).format(copy::GF_METRES())
+                        .on_change(move |v: &Vec<f64>| if let Some(x) = v.first() { radius.set(*x) })
+                )
+                .child(
+                    checkbox_group().label(copy::GF_ALERTS()).items(split(copy::GF_CROSSINGS())).value(Prop::bind(move || alerts.get())).variant(CheckboxGroupVariant::List)
+                        .on_change(move |v: &Vec<String>| alerts.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
+                )
+                .child(
+                    button().label(copy::GF_SAVE()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || name.with(|n| n.trim().is_empty())))
+                        .on_press(move || { let c = centre.get(); cx.emit(GeofenceEditorEvent::Save([vec![name.get(), format!("{:.2}", c[0]), format!("{:.2}", c[1]), format!("{:.0}", radius.get())], alerts.with(|a| a.iter().map(|s| s.to_string()).collect())].concat())) })
+                )
+        })
+    })
 }

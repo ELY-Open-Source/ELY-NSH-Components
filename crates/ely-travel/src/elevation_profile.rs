@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ElevationProfile`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ElevationProfileProps {
     /// The height at each mark, in metres.
     #[prop(default)]
@@ -35,13 +35,18 @@ pub enum ElevationProfileVariant {
 /// the ups and downs of a route: the height along it as a trace, and the climb, descent and highest point in cells beside it.
 #[component]
 pub fn ElevationProfile(props: ElevationProfileProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            line_chart().label(copy::EL_LABEL).series(split(copy::EL_SERIES)).values(Prop::bind(move || vec![props.heights.get()])).ticks(props.ticks).unit(copy::EL_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { ElevationProfileVariant::Area => LineChartVariant::Area, ElevationProfileVariant::Line => LineChartVariant::Line }))
-        )
-        .child(
-            description_list().title(copy::EL_STATS).terms(split(copy::EL_TERMS)).details(props.figures).variant(DescriptionListVariant::Cells)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    line_chart().label(copy::EL_LABEL()).series(split(copy::EL_SERIES())).values(Prop::bind(move || vec![props.heights.get()])).ticks(props.ticks).unit(copy::EL_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { ElevationProfileVariant::Area => LineChartVariant::Area, ElevationProfileVariant::Line => LineChartVariant::Line }))
+                )
+                .child(
+                    description_list().title(copy::EL_STATS()).terms(split(copy::EL_TERMS())).details(props.figures).variant(DescriptionListVariant::Cells)
+                )
+        })
+    })
 }

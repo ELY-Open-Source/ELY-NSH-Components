@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PlayCountBadge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PlayCountBadgeProps {
     /// The plays.
     #[prop(default)]
@@ -35,18 +35,23 @@ pub enum PlayCountBadgeVariant {
 /// how often something was played: a play glyph, the count shortened to K or M in a badge, and a spark of the last weeks.
 #[component]
 pub fn PlayCountBadge(props: PlayCountBadgeProps) -> impl IntoElement {
-    let short = move || { let n = props.plays.get(); if n >= 1_000_000 { format!("{:.1}M", n as f64 / 1e6) } else if n >= 1_000 { format!("{:.1}K", n as f64 / 1e3) } else { n.to_string() } };
-    stack().variant(StackVariant::Row)
-        .child(
-            icon().glyph(IconGlyph::Play).variant(IconVariant::Muted).size(Size::Small)
-        )
-        .child(
-            badge().size(props.size)
-                .label(Prop::bind(move || SharedString::from(short())))
-                .announce(Prop::bind(move || SharedString::from(copy::PB_ANNOUNCE.replace("{n}", &props.plays.get().to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { PlayCountBadgeVariant::Ink => BadgeVariant::Ink, PlayCountBadgeVariant::Outline => BadgeVariant::Outline }))
-        )
-        .child(
-            sparkline().label(copy::PB_TREND).values(props.trend).unit(copy::PB_UNIT).variant(SparklineVariant::Bars).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let short = move || { let n = props.plays.get(); if n >= 1_000_000 { format!("{:.1}M", n as f64 / 1e6) } else if n >= 1_000 { format!("{:.1}K", n as f64 / 1e3) } else { n.to_string() } };
+            stack().variant(StackVariant::Row)
+                .child(
+                    icon().glyph(IconGlyph::Play).variant(IconVariant::Muted).size(Size::Small)
+                )
+                .child(
+                    badge().size(props.size)
+                        .label(Prop::bind(move || SharedString::from(short())))
+                        .announce(Prop::bind(move || SharedString::from(copy::PB_ANNOUNCE().replace("{n}", &props.plays.get().to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { PlayCountBadgeVariant::Ink => BadgeVariant::Ink, PlayCountBadgeVariant::Outline => BadgeVariant::Outline }))
+                )
+                .child(
+                    sparkline().label(copy::PB_TREND()).values(props.trend).unit(copy::PB_UNIT()).variant(SparklineVariant::Bars).size(Size::Small)
+                )
+        })
+    })
 }

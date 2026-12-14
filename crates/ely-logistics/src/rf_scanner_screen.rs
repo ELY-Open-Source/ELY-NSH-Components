@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RfScannerScreen`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RfScannerScreenProps {
     /// The prompt, two lines to a page.
     #[prop(default)]
@@ -49,25 +49,30 @@ pub enum RfScannerScreenEvent {
 /// a handheld scanner's screen: signal and battery up top, the prompt on a lit two-line display, a field the code is scanned into and the function keys below.
 #[component]
 pub fn RfScannerScreen(props: RfScannerScreenProps, cx: Scope<RfScannerScreenEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::RF_TITLE).variant(PanelVariant::Ink)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::RF_TITLE()).variant(PanelVariant::Ink)
                 .child(
-                    signal_bars().label(copy::RF_SIGNAL).value(props.signal).total(4).labels(split(copy::RF_SIGNAL_WORDS)).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            signal_bars().label(copy::RF_SIGNAL()).value(props.signal).total(4).labels(split(copy::RF_SIGNAL_WORDS())).size(Size::Small)
+                        )
+                        .child(
+                            battery_gauge().label(copy::RF_BATTERY()).value(props.battery).charging(props.charging).labels(split(copy::RF_BATTERY_WORDS())).size(Size::Small)
+                        )
                 )
                 .child(
-                    battery_gauge().label(copy::RF_BATTERY).value(props.battery).charging(props.charging).labels(split(copy::RF_BATTERY_WORDS)).size(Size::Small)
+                    lcd_readout().label(copy::RF_SCREEN()).lines(props.lines).labels(split(copy::RF_LIGHT()))
+                        .variant(Prop::bind(move || match props.variant.get() { RfScannerScreenVariant::Backlit => LcdReadoutVariant::Backlit, RfScannerScreenVariant::Reflective => LcdReadoutVariant::Reflective }))
                 )
-        )
-        .child(
-            lcd_readout().label(copy::RF_SCREEN).lines(props.lines).labels(split(copy::RF_LIGHT))
-                .variant(Prop::bind(move || match props.variant.get() { RfScannerScreenVariant::Backlit => LcdReadoutVariant::Backlit, RfScannerScreenVariant::Reflective => LcdReadoutVariant::Reflective }))
-        )
-        .child(
-            text_field().label(copy::RF_SCAN).placeholder(copy::RF_SCAN_HINT).on_submit(move |v: &String| cx.emit(RfScannerScreenEvent::Scan(v.clone())))
-        )
-        .child(
-            button_group().label(copy::RF_KEYS).items(split(copy::RF_KEY_NAMES)).size(Size::Small).on_press(move |i: &u32| cx.emit(RfScannerScreenEvent::Key(*i)))
-        )
+                .child(
+                    text_field().label(copy::RF_SCAN()).placeholder(copy::RF_SCAN_HINT()).on_submit(move |v: &String| cx.emit(RfScannerScreenEvent::Scan(v.clone())))
+                )
+                .child(
+                    button_group().label(copy::RF_KEYS()).items(split(copy::RF_KEY_NAMES())).size(Size::Small).on_press(move |i: &u32| cx.emit(RfScannerScreenEvent::Key(*i)))
+                )
+        })
+    })
 }

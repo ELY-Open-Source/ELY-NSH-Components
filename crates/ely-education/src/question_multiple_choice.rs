@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`QuestionMultipleChoice`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct QuestionMultipleChoiceProps {
     /// Where it sits, `Question 3 of 10`.
     #[prop(default)]
@@ -49,24 +49,29 @@ pub enum QuestionMultipleChoiceEvent {
 /// a question with one right answer: where it sits in the test, the question, the choices, a key that checks the pick, and whether it was right with the reason.
 #[component]
 pub fn QuestionMultipleChoice(props: QuestionMultipleChoiceProps, cx: Scope<QuestionMultipleChoiceEvent>) -> impl IntoElement {
-    let pick = signal(None::<u32>);
-    let checked = signal(false);
-    let right = move || pick.get() == Some(props.answer.get());
-    stack().variant(StackVariant::Column)
-        .child(
-            caption().text(props.question).index(props.progress).variant(CaptionVariant::Figure)
-        )
-        .child(
-            radio_group().label(props.question).items(props.options).value(Prop::bind(move || pick.get().unwrap_or(u32::MAX))).disabled(Prop::bind(move || checked.get()))
-                .variant(Prop::bind(move || match props.variant.get() { QuestionMultipleChoiceVariant::List => RadioGroupVariant::List, QuestionMultipleChoiceVariant::Card => RadioGroupVariant::Card }))
-                .on_change(move |i: &u32| pick.set(Some(*i)))
-        )
-        .child(
-            button().label(copy::MC_CHECK).variant(ButtonVariant::Primary).disabled(Prop::bind(move || pick.get().is_none() || checked.get()))
-                .on_press(move || { checked.set(true); cx.emit(QuestionMultipleChoiceEvent::Answer(pick.get().unwrap_or(0), right())) })
-        )
-        .child(
-            alert().title(Prop::bind(move || SharedString::from(if !checked.get() { "" } else if right() { copy::MC_RIGHT } else { copy::MC_WRONG }))).body(Prop::bind(move || if checked.get() { props.reason.get() } else { SharedString::default() }))
-                .variant(Prop::bind(move || if right() { AlertVariant::Success } else { AlertVariant::Danger }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pick = signal(None::<u32>);
+            let checked = signal(false);
+            let right = move || pick.get() == Some(props.answer.get());
+            stack().variant(StackVariant::Column)
+                .child(
+                    caption().text(props.question).index(props.progress).variant(CaptionVariant::Figure)
+                )
+                .child(
+                    radio_group().label(props.question).items(props.options).value(Prop::bind(move || pick.get().unwrap_or(u32::MAX))).disabled(Prop::bind(move || checked.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { QuestionMultipleChoiceVariant::List => RadioGroupVariant::List, QuestionMultipleChoiceVariant::Card => RadioGroupVariant::Card }))
+                        .on_change(move |i: &u32| pick.set(Some(*i)))
+                )
+                .child(
+                    button().label(copy::MC_CHECK()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || pick.get().is_none() || checked.get()))
+                        .on_press(move || { checked.set(true); cx.emit(QuestionMultipleChoiceEvent::Answer(pick.get().unwrap_or(0), right())) })
+                )
+                .child(
+                    alert().title(Prop::bind(move || SharedString::from(if !checked.get() { SharedString::default() } else if right() { copy::MC_RIGHT() } else { copy::MC_WRONG() }))).body(Prop::bind(move || if checked.get() { props.reason.get() } else { SharedString::default() }))
+                        .variant(Prop::bind(move || if right() { AlertVariant::Success } else { AlertVariant::Danger }))
+                )
+        })
+    })
 }

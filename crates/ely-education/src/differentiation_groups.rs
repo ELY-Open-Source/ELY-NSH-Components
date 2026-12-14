@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DifferentiationGroups`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DifferentiationGroupsProps {
     /// The students.
     #[prop(default)]
@@ -45,17 +45,22 @@ pub enum DifferentiationGroupsEvent {
 /// sorting a class by need: each student placed by mastery and pace on a chart, the support, core and stretch groups as columns to move students between, and a key that regroups them by score.
 #[component]
 pub fn DifferentiationGroups(props: DifferentiationGroupsProps, cx: Scope<DifferentiationGroupsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            scatter_chart().label(copy::DG_CHART).series(split(copy::DG_SERIES)).points(props.points).units(split(copy::DG_UNITS)).variant(ScatterChartVariant::Scatter)
-        )
-        .child(
-            kanban().label(copy::DG_LABEL).columns(split(copy::DG_GROUPS)).cards(props.students).lanes(props.groups).add("").shift(copy::DG_SHIFT).empty(copy::DG_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { DifferentiationGroupsVariant::Board => KanbanVariant::Board, DifferentiationGroupsVariant::Lanes => KanbanVariant::Lanes }))
-                .on_move(move |e: &KanbanEvent| { if let KanbanEvent::Move(s, g) = e { cx.emit(DifferentiationGroupsEvent::Move(*s, *g)) } })
-        )
-        .child(
-            button().label(copy::DG_REGROUP).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DifferentiationGroupsEvent::Regroup))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    scatter_chart().label(copy::DG_CHART()).series(split(copy::DG_SERIES())).points(props.points).units(split(copy::DG_UNITS())).variant(ScatterChartVariant::Scatter)
+                )
+                .child(
+                    kanban().label(copy::DG_LABEL()).columns(split(copy::DG_GROUPS())).cards(props.students).lanes(props.groups).add("").shift(copy::DG_SHIFT()).empty(copy::DG_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { DifferentiationGroupsVariant::Board => KanbanVariant::Board, DifferentiationGroupsVariant::Lanes => KanbanVariant::Lanes }))
+                        .on_move(move |e: &KanbanEvent| { if let KanbanEvent::Move(s, g) = e { cx.emit(DifferentiationGroupsEvent::Move(*s, *g)) } })
+                )
+                .child(
+                    button().label(copy::DG_REGROUP()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DifferentiationGroupsEvent::Regroup))
+                )
+        })
+    })
 }

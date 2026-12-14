@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TransportRoute`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TransportRouteProps {
     /// The bus number.
     #[prop(default)]
@@ -55,23 +55,28 @@ pub enum TransportRouteEvent {
 /// a school bus route: the bus number in lit digits, the time to the student's stop, the stops in order with their times and where the bus is now, and a switch for an alert when it is near.
 #[component]
 pub fn TransportRoute(props: TransportRouteProps, cx: Scope<TransportRouteEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    segment_display().label(copy::TR_BUS).value(props.bus).places(3).variant(SegmentDisplayVariant::Led)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segment_display().label(copy::TR_BUS()).value(props.bus).places(3).variant(SegmentDisplayVariant::Led)
+                        )
+                        .child(
+                            countdown().label(copy::TR_ARRIVES()).target(props.arrives).units(split(copy::TR_UNITS())).done(copy::TR_HERE()).variant(CountdownVariant::Inline).size(Size::Small)
+                        )
                 )
                 .child(
-                    countdown().label(copy::TR_ARRIVES).target(props.arrives).units(split(copy::TR_UNITS)).done(copy::TR_HERE).variant(CountdownVariant::Inline).size(Size::Small)
+                    timeline().label(copy::TR_LABEL()).events(props.stops).times(props.times).details(props.notes).now(copy::TR_NOW()).current(props.current)
+                        .variant(Prop::bind(move || match props.variant.get() { TransportRouteVariant::Rail => TimelineVariant::Rail, TransportRouteVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(TransportRouteEvent::Stop(*i)))
                 )
-        )
-        .child(
-            timeline().label(copy::TR_LABEL).events(props.stops).times(props.times).details(props.notes).now(copy::TR_NOW).current(props.current)
-                .variant(Prop::bind(move || match props.variant.get() { TransportRouteVariant::Rail => TimelineVariant::Rail, TransportRouteVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(TransportRouteEvent::Stop(*i)))
-        )
-        .child(
-            switch().label(copy::TR_ALERT).hint(copy::TR_ALERT_HINT).on(copy::TR_ON).off(copy::TR_OFF).size(Size::Small).on_change(move |v: &bool| cx.emit(TransportRouteEvent::Alert(*v)))
-        )
+                .child(
+                    switch().label(copy::TR_ALERT()).hint(copy::TR_ALERT_HINT()).on(copy::TR_ON()).off(copy::TR_OFF()).size(Size::Small).on_change(move |v: &bool| cx.emit(TransportRouteEvent::Alert(*v)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SleepTimer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SleepTimerProps {
     /// The minutes left; 0 when no timer runs.
     #[prop(default)]
@@ -42,24 +42,29 @@ pub enum SleepTimerEvent {
 /// stopping playback after a while: the times to pick, a ring for the time left, the minutes left, and a key to cancel.
 #[component]
 pub fn SleepTimer(props: SleepTimerProps, cx: Scope<SleepTimerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let share = move || if props.total.get() > 0.0 { props.left.get() / props.total.get() } else { 0.0 };
-    const MINUTES: [u32; 4] = [15, 30, 45, 60];
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::ST_PICK).items(split(copy::ST_TIMES)).size(Size::Small).on_change(move |i: &u32| cx.emit(SleepTimerEvent::Set(MINUTES.get(*i as usize).copied().unwrap_or(0))))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let share = move || if props.total.get() > 0.0 { props.left.get() / props.total.get() } else { 0.0 };
+            const MINUTES: [u32; 4] = [15, 30, 45, 60];
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_ring().label(copy::ST_RING).value(Prop::bind(share)).format(copy::ST_PERCENT).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { SleepTimerVariant::Ticks => ProgressRingVariant::Ticks, SleepTimerVariant::Segments => ProgressRingVariant::Segments }))
+                    segmented_control().label(copy::ST_PICK()).items(split(copy::ST_TIMES())).size(Size::Small).on_change(move |i: &u32| cx.emit(SleepTimerEvent::Set(MINUTES.get(*i as usize).copied().unwrap_or(0))))
                 )
                 .child(
-                    text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(copy::ST_LEFT.replace("{n}", &format!("{:.0}", props.left.get())))))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::ST_RING()).value(Prop::bind(share)).format(copy::ST_PERCENT()).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { SleepTimerVariant::Ticks => ProgressRingVariant::Ticks, SleepTimerVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(copy::ST_LEFT().replace("{n}", &format!("{:.0}", props.left.get())))))
+                        )
                 )
-        )
-        .child(
-            button().label(copy::ST_CANCEL).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(SleepTimerEvent::Cancel))
-        )
+                .child(
+                    button().label(copy::ST_CANCEL()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(SleepTimerEvent::Cancel))
+                )
+        })
+    })
 }

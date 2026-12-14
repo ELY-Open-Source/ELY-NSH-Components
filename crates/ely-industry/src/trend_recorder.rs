@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrendRecorder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrendRecorderProps {
     /// Each tag.
     #[prop(default)]
@@ -46,18 +46,23 @@ pub enum TrendRecorderEvent {
 /// a trend recorder: tags over time as traces, a legend to hide some, and a key to hold the chart.
 #[component]
 pub fn TrendRecorder(props: TrendRecorderProps, cx: Scope<TrendRecorderEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    chart_legend().label(copy::TR_LEGEND).items(props.tags).hidden(copy::TR_HIDDEN).variant(ChartLegendVariant::Row)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            chart_legend().label(copy::TR_LEGEND()).items(props.tags).hidden(copy::TR_HIDDEN()).variant(ChartLegendVariant::Row)
+                        )
+                        .child(
+                            toggle_button().label(copy::TR_HOLD()).size(Size::Small).on_change(move |v: &bool| cx.emit(TrendRecorderEvent::Hold(*v)))
+                        )
                 )
                 .child(
-                    toggle_button().label(copy::TR_HOLD).size(Size::Small).on_change(move |v: &bool| cx.emit(TrendRecorderEvent::Hold(*v)))
+                    line_chart().label(copy::TR_TITLE()).series(props.tags).values(props.values).ticks(props.ticks).unit(props.unit)
+                        .variant(Prop::bind(move || match props.variant.get() { TrendRecorderVariant::Line => LineChartVariant::Line, TrendRecorderVariant::Area => LineChartVariant::Area }))
                 )
-        )
-        .child(
-            line_chart().label(copy::TR_TITLE).series(props.tags).values(props.values).ticks(props.ticks).unit(props.unit)
-                .variant(Prop::bind(move || match props.variant.get() { TrendRecorderVariant::Line => LineChartVariant::Line, TrendRecorderVariant::Area => LineChartVariant::Area }))
-        )
+        })
+    })
 }

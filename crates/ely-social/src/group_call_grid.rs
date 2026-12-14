@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GroupCallGrid`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GroupCallGridProps {
     /// The people in the call.
     #[prop(default)]
@@ -48,18 +48,23 @@ pub enum GroupCallGridEvent {
 /// a group call: the people as tiles with the speaker framed in vermilion, a count of those in the call, and the call keys under them.
 #[component]
 pub fn GroupCallGrid(props: GroupCallGridProps, cx: Scope<GroupCallGridEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(copy::GC_COUNT.replace("{n}", &props.names.with(|n| n.len()).to_string()))))
-        )
-        .child(
-            video_grid().label(copy::GC_LABEL).names(props.names).sources(props.sources).muted(props.muted).speaker(props.speaker).labels(split(copy::GC_WORDS)).max(9u32)
-                .variant(Prop::bind(move || match props.variant.get() { GroupCallGridVariant::Grid => VideoGridVariant::Grid, GroupCallGridVariant::Spotlight => VideoGridVariant::Spotlight }))
-                .on_pin(move |e: &VideoGridEvent| { let VideoGridEvent::Pin(i, _) = e; cx.emit(GroupCallGridEvent::Pin(*i)) })
-        )
-        .child(
-            call_controls().label(copy::GC_KEYS_LABEL).labels(split(copy::GC_KEYS)).variant(CallControlsVariant::Dock)
-                .on_end(move || cx.emit(GroupCallGridEvent::End))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(copy::GC_COUNT().replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+                )
+                .child(
+                    video_grid().label(copy::GC_LABEL()).names(props.names).sources(props.sources).muted(props.muted).speaker(props.speaker).labels(split(copy::GC_WORDS())).max(9u32)
+                        .variant(Prop::bind(move || match props.variant.get() { GroupCallGridVariant::Grid => VideoGridVariant::Grid, GroupCallGridVariant::Spotlight => VideoGridVariant::Spotlight }))
+                        .on_pin(move |e: &VideoGridEvent| { let VideoGridEvent::Pin(i, _) = e; cx.emit(GroupCallGridEvent::Pin(*i)) })
+                )
+                .child(
+                    call_controls().label(copy::GC_KEYS_LABEL()).labels(split(copy::GC_KEYS())).variant(CallControlsVariant::Dock)
+                        .on_end(move || cx.emit(GroupCallGridEvent::End))
+                )
+        })
+    })
 }

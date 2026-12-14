@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeviceGrid`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeviceGridProps {
     /// The device kinds to filter by.
     #[prop(default)]
@@ -49,14 +49,19 @@ pub enum DeviceGridEvent {
 /// all devices as cards, with chips to show only some kinds.
 #[component]
 pub fn DeviceGrid(props: DeviceGridProps, cx: Scope<DeviceGridEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            chip_select().label(copy::DG_KINDS).items(props.kinds).value(props.shown).size(Size::Small).variant(ChipSelectVariant::Outline)
-                .on_change(move |v: &Vec<String>| cx.emit(DeviceGridEvent::Filter(v.clone())))
-        )
-        .child(
-            card_grid().label(copy::DG_LABEL).titles(props.names).meta(props.states)
-                .variant(Prop::bind(move || match props.variant.get() { DeviceGridVariant::Grid => CardGridVariant::Grid, DeviceGridVariant::Masonry => CardGridVariant::Masonry }))
-                .on_select(move |i: &u32| cx.emit(DeviceGridEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    chip_select().label(copy::DG_KINDS()).items(props.kinds).value(props.shown).size(Size::Small).variant(ChipSelectVariant::Outline)
+                        .on_change(move |v: &Vec<String>| cx.emit(DeviceGridEvent::Filter(v.clone())))
+                )
+                .child(
+                    card_grid().label(copy::DG_LABEL()).titles(props.names).meta(props.states)
+                        .variant(Prop::bind(move || match props.variant.get() { DeviceGridVariant::Grid => CardGridVariant::Grid, DeviceGridVariant::Masonry => CardGridVariant::Masonry }))
+                        .on_select(move |i: &u32| cx.emit(DeviceGridEvent::Open(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ValetMode`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ValetModeProps {
     /// Valet mode is on.
     #[prop(default)]
@@ -40,16 +40,21 @@ pub enum ValetModeEvent {
 /// valet mode: what it limits, a four-digit PIN to turn it on or off, and whether it is on.
 #[component]
 pub fn ValetMode(props: ValetModeProps, cx: Scope<ValetModeEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            callout().title(copy::VM_TITLE).body(copy::VM_LIMITS)
-                .variant(Prop::bind(move || match props.variant.get() { ValetModeVariant::Note => CalloutVariant::Note, ValetModeVariant::Warning => CalloutVariant::Warning }))
-        )
-        .child(
-            badge().label(Prop::bind(move || SharedString::from(if props.checked.get() { copy::VM_ON } else { copy::VM_OFF }))).variant(Prop::bind(move || if props.checked.get() { BadgeVariant::Live } else { BadgeVariant::Outline }))
-        )
-        .child(
-            otp_input().label(copy::VM_PIN).length(4).invalid(props.invalid).variant(OtpInputVariant::Pin)
-                .on_complete(move |p: &String| cx.emit(ValetModeEvent::Pin(p.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    callout().title(copy::VM_TITLE()).body(copy::VM_LIMITS())
+                        .variant(Prop::bind(move || match props.variant.get() { ValetModeVariant::Note => CalloutVariant::Note, ValetModeVariant::Warning => CalloutVariant::Warning }))
+                )
+                .child(
+                    badge().label(Prop::bind(move || SharedString::from(if props.checked.get() { copy::VM_ON() } else { copy::VM_OFF() }))).variant(Prop::bind(move || if props.checked.get() { BadgeVariant::Live } else { BadgeVariant::Outline }))
+                )
+                .child(
+                    otp_input().label(copy::VM_PIN()).length(4).invalid(props.invalid).variant(OtpInputVariant::Pin)
+                        .on_complete(move |p: &String| cx.emit(ValetModeEvent::Pin(p.clone())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ContingencyPlan`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ContingencyPlanProps {
     /// The plan.
     #[prop(default)]
@@ -46,22 +46,27 @@ pub enum ContingencyPlanEvent {
 /// a contingency plan: its name and version, the response level to read, that level's actions with who owns each, and a guarded key to activate it.
 #[component]
 pub fn ContingencyPlan(props: ContingencyPlanProps, cx: Scope<ContingencyPlanEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let level = signal(0u32);
-    let at = |v: &Vec<Vec<SharedString>>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.plan).index(props.version).variant(HeadingVariant::Section)
-        )
-        .child(
-            segmented_control().label(copy::CP_LEVEL).items(split(copy::CP_LEVELS)).value(Prop::bind(move || level.get())).on_change(move |i: &u32| level.set(*i))
-        )
-        .child(
-            list().label(copy::CP_ACTIONS).items(Prop::bind(move || props.actions.with(|a| at(a, level.get())))).descriptions(Prop::bind(move || props.owners.with(|o| at(o, level.get())))).empty(copy::CP_NONE).variant(ListVariant::Index)
-        )
-        .child(
-            inline_confirm().action(copy::CP_ACTIVATE).prompt(copy::CP_ASK).confirm(copy::CP_YES).cancel(copy::CP_NO).done(copy::CP_ACTIVE)
-                .variant(Prop::bind(move || match props.variant.get() { ContingencyPlanVariant::Danger => InlineConfirmVariant::Danger, ContingencyPlanVariant::Plain => InlineConfirmVariant::Plain }))
-                .on_confirm(move || cx.emit(ContingencyPlanEvent::Activate(level.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let level = signal(0u32);
+            let at = |v: &Vec<Vec<SharedString>>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.plan).index(props.version).variant(HeadingVariant::Section)
+                )
+                .child(
+                    segmented_control().label(copy::CP_LEVEL()).items(split(copy::CP_LEVELS())).value(Prop::bind(move || level.get())).on_change(move |i: &u32| level.set(*i))
+                )
+                .child(
+                    list().label(copy::CP_ACTIONS()).items(Prop::bind(move || props.actions.with(|a| at(a, level.get())))).descriptions(Prop::bind(move || props.owners.with(|o| at(o, level.get())))).empty(copy::CP_NONE()).variant(ListVariant::Index)
+                )
+                .child(
+                    inline_confirm().action(copy::CP_ACTIVATE()).prompt(copy::CP_ASK()).confirm(copy::CP_YES()).cancel(copy::CP_NO()).done(copy::CP_ACTIVE())
+                        .variant(Prop::bind(move || match props.variant.get() { ContingencyPlanVariant::Danger => InlineConfirmVariant::Danger, ContingencyPlanVariant::Plain => InlineConfirmVariant::Plain }))
+                        .on_confirm(move || cx.emit(ContingencyPlanEvent::Activate(level.get())))
+                )
+        })
+    })
 }

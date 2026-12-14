@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ManualAutoSwitch`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ManualAutoSwitchProps {
     /// The loop or drive tag.
     #[prop(default)]
@@ -43,22 +43,27 @@ pub enum ManualAutoSwitchEvent {
 /// a manual, auto or cascade selector: a stepped knob for the mode, what the chosen mode means, and a lamp when the selector is held.
 #[component]
 pub fn ManualAutoSwitch(props: ManualAutoSwitchProps, cx: Scope<ManualAutoSwitchEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(props.mode.get_untracked());
-    effect(move || at.set(props.mode.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            stepped_knob().label(props.tag).positions(split(copy::MA_MODES)).value(Prop::bind(move || at.get()))
-                .variant(Prop::bind(move || match props.variant.get() { ManualAutoSwitchVariant::Outline => SteppedKnobVariant::Outline, ManualAutoSwitchVariant::Inverse => SteppedKnobVariant::Inverse }))
-                .on_change(move |i: &u32| if !props.locked.get_untracked() { at.set(*i); cx.emit(ManualAutoSwitchEvent::Change(*i)) })
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(props.mode.get_untracked());
+            effect(move || at.set(props.mode.get()));
+            stack().variant(StackVariant::Row)
                 .child(
-                    caption().variant(CaptionVariant::Figure).text(Prop::bind(move || split(copy::MA_MEANINGS).get(at.get() as usize).cloned().unwrap_or_default()))
+                    stepped_knob().label(props.tag).positions(split(copy::MA_MODES())).value(Prop::bind(move || at.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { ManualAutoSwitchVariant::Outline => SteppedKnobVariant::Outline, ManualAutoSwitchVariant::Inverse => SteppedKnobVariant::Inverse }))
+                        .on_change(move |i: &u32| if !props.locked.get_untracked() { at.set(*i); cx.emit(ManualAutoSwitchEvent::Change(*i)) })
                 )
                 .child(
-                    led_indicator().label(copy::MA_HELD).lit(props.locked).on(copy::MA_HELD_ON).off(copy::MA_HELD_OFF).variant(LedIndicatorVariant::Accent).size(Size::Small)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            caption().variant(CaptionVariant::Figure).text(Prop::bind(move || split(copy::MA_MEANINGS()).get(at.get() as usize).cloned().unwrap_or_default()))
+                        )
+                        .child(
+                            led_indicator().label(copy::MA_HELD()).lit(props.locked).on(copy::MA_HELD_ON()).off(copy::MA_HELD_OFF()).variant(LedIndicatorVariant::Accent).size(Size::Small)
+                        )
                 )
-        )
+        })
+    })
 }

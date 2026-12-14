@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DayAheadBids`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DayAheadBidsProps {
     /// Gate closure, in milliseconds since the Unix epoch.
     #[prop(default)]
@@ -45,18 +45,23 @@ pub enum DayAheadBidsEvent {
 /// day-ahead bids: the time left to gate closure, the volume and price bid for each hour in a table to edit, and a key to submit.
 #[component]
 pub fn DayAheadBids(props: DayAheadBidsProps, cx: Scope<DayAheadBidsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let rows = move || props.hours.with(|h| h.iter().enumerate().map(|(i, x)| { let mut r = vec![x.clone()]; r.extend(props.bids.with(|b| b.get(i).cloned().unwrap_or_default())); r }).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            countdown().label(copy::DA_CLOSES).target(props.closes).units(split(copy::DA_UNITS)).done(copy::DA_CLOSED).variant(CountdownVariant::Segments).size(Size::Small)
-        )
-        .child(
-            editable_table().label(copy::DA_TITLE).columns(split(copy::DA_COLUMNS)).rows(Prop::bind(rows)).edit(copy::DA_EDIT).invalid(copy::DA_INVALID)
-                .variant(Prop::bind(move || match props.variant.get() { DayAheadBidsVariant::Grid => EditableTableVariant::Grid, DayAheadBidsVariant::Sheet => EditableTableVariant::Sheet }))
-                .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(DayAheadBidsEvent::Bid(*r, c.saturating_sub(1), v.clone())) })
-        )
-        .child(
-            button().label(copy::DA_SUBMIT).variant(ButtonVariant::Primary).on_press(move || cx.emit(DayAheadBidsEvent::Submit))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let rows = move || props.hours.with(|h| h.iter().enumerate().map(|(i, x)| { let mut r = vec![x.clone()]; r.extend(props.bids.with(|b| b.get(i).cloned().unwrap_or_default())); r }).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    countdown().label(copy::DA_CLOSES()).target(props.closes).units(split(copy::DA_UNITS())).done(copy::DA_CLOSED()).variant(CountdownVariant::Segments).size(Size::Small)
+                )
+                .child(
+                    editable_table().label(copy::DA_TITLE()).columns(split(copy::DA_COLUMNS())).rows(Prop::bind(rows)).edit(copy::DA_EDIT()).invalid(copy::DA_INVALID())
+                        .variant(Prop::bind(move || match props.variant.get() { DayAheadBidsVariant::Grid => EditableTableVariant::Grid, DayAheadBidsVariant::Sheet => EditableTableVariant::Sheet }))
+                        .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(DayAheadBidsEvent::Bid(*r, c.saturating_sub(1), v.clone())) })
+                )
+                .child(
+                    button().label(copy::DA_SUBMIT()).variant(ButtonVariant::Primary).on_press(move || cx.emit(DayAheadBidsEvent::Submit))
+                )
+        })
+    })
 }

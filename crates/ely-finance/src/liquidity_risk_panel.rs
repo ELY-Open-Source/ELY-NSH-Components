@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LiquidityRiskPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LiquidityRiskPanelProps {
     /// Days-to-liquidate bucket labels.
     #[prop(default)]
@@ -32,17 +32,22 @@ pub enum LiquidityRiskPanelVariant {
 /// how fast the book could be sold: value by days to liquidate as a histogram, the share sellable in a day on a ring.
 #[component]
 pub fn LiquidityRiskPanel(props: LiquidityRiskPanelProps) -> impl IntoElement {
-    panel().title(copy::LR_TITLE)
-        .variant(Prop::bind(move || match props.variant.get() { LiquidityRiskPanelVariant::Ruled => PanelVariant::Ruled, LiquidityRiskPanelVariant::Inset => PanelVariant::Inset }))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::LR_TITLE())
+                .variant(Prop::bind(move || match props.variant.get() { LiquidityRiskPanelVariant::Ruled => PanelVariant::Ruled, LiquidityRiskPanelVariant::Inset => PanelVariant::Inset }))
                 .child(
-                    progress_ring().label(copy::LR_ONE_DAY).format(copy::LR_FORMAT).variant(ProgressRingVariant::Segments)
-                        .value(Prop::bind(move || props.values.with(|v| v.first().copied().unwrap_or_default() / 100.0)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::LR_ONE_DAY()).format(copy::LR_FORMAT()).variant(ProgressRingVariant::Segments)
+                                .value(Prop::bind(move || props.values.with(|v| v.first().copied().unwrap_or_default() / 100.0)))
+                        )
+                        .child(
+                            bar_chart().label(copy::LR_TITLE()).series(vec![SharedString::from(copy::LR_SERIES())]).categories(props.buckets).unit(copy::LR_UNIT()).variant(BarChartVariant::Histogram)
+                                .values(Prop::bind(move || props.values.with(|v| v.iter().map(|x| vec![*x]).collect::<Vec<_>>())))
+                        )
                 )
-                .child(
-                    bar_chart().label(copy::LR_TITLE).series(vec![SharedString::from(copy::LR_SERIES)]).categories(props.buckets).unit(copy::LR_UNIT).variant(BarChartVariant::Histogram)
-                        .values(Prop::bind(move || props.values.with(|v| v.iter().map(|x| vec![*x]).collect::<Vec<_>>())))
-                )
-        )
+        })
+    })
 }

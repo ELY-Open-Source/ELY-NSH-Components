@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MemoryViewer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MemoryViewerProps {
     /// Each memory.
     #[prop(default)]
@@ -43,21 +43,26 @@ pub enum MemoryViewerEvent {
 /// what the agent remembers: a search, a switch between all, your and project memories, and each memory with when it was saved.
 #[component]
 pub fn MemoryViewer(props: MemoryViewerProps, cx: Scope<MemoryViewerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let scope = signal(0u32);
-    let query = signal(String::new());
-    let shown = move || { let v = scope.get(); let q = query.get().to_lowercase(); props.memories.with(|m| props.scopes.with(|s| (0..m.len()).filter(|&i| (v == 0 || s.get(i).copied().unwrap_or(0) + 1 == v) && m[i].to_lowercase().contains(&q)).collect::<Vec<usize>>())) };
-    let pick = move |v: Prop<Vec<SharedString>>| v.with(|l| shown().into_iter().map(|i| l.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            search_field().label(copy::MV_SEARCH).placeholder(copy::MV_HINT).clear(copy::MV_CLEAR).size(Size::Small).on_change(move |q: &String| query.set(q.clone()))
-        )
-        .child(
-            segmented_control().label(copy::MV_SCOPE).items(split(copy::MV_SCOPES)).value(Prop::bind(move || scope.get())).size(Size::Small).on_change(move |i: &u32| scope.set(*i))
-        )
-        .child(
-            list().label(copy::MV_TITLE).items(Prop::bind(move || pick(props.memories))).descriptions(Prop::bind(move || pick(props.dates))).empty(copy::MV_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { MemoryViewerVariant::Rows => ListVariant::Rows, MemoryViewerVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| if let Some(&n) = shown().get(*i as usize) { cx.emit(MemoryViewerEvent::Open(n as u32)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let scope = signal(0u32);
+            let query = signal(String::new());
+            let shown = move || { let v = scope.get(); let q = query.get().to_lowercase(); props.memories.with(|m| props.scopes.with(|s| (0..m.len()).filter(|&i| (v == 0 || s.get(i).copied().unwrap_or(0) + 1 == v) && m[i].to_lowercase().contains(&q)).collect::<Vec<usize>>())) };
+            let pick = move |v: Prop<Vec<SharedString>>| v.with(|l| shown().into_iter().map(|i| l.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_field().label(copy::MV_SEARCH()).placeholder(copy::MV_HINT()).clear(copy::MV_CLEAR()).size(Size::Small).on_change(move |q: &String| query.set(q.clone()))
+                )
+                .child(
+                    segmented_control().label(copy::MV_SCOPE()).items(split(copy::MV_SCOPES())).value(Prop::bind(move || scope.get())).size(Size::Small).on_change(move |i: &u32| scope.set(*i))
+                )
+                .child(
+                    list().label(copy::MV_TITLE()).items(Prop::bind(move || pick(props.memories))).descriptions(Prop::bind(move || pick(props.dates))).empty(copy::MV_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { MemoryViewerVariant::Rows => ListVariant::Rows, MemoryViewerVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| if let Some(&n) = shown().get(*i as usize) { cx.emit(MemoryViewerEvent::Open(n as u32)) })
+                )
+        })
+    })
 }

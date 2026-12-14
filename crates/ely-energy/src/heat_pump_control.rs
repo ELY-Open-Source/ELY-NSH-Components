@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HeatPumpControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HeatPumpControlProps {
     /// The temperature to hold.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum HeatPumpControlEvent {
 /// the heat pump: a knob for the temperature, its mode, and the efficiency, outdoor and flow temperatures now.
 #[component]
 pub fn HeatPumpControl(props: HeatPumpControlProps, cx: Scope<HeatPumpControlEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    knob().value(props.setpoint).min(10.0).max(30.0).step(0.5).label(copy::HP_SETPOINT).size(Size::Large)
-                        .variant(Prop::bind(move || match props.variant.get() { HeatPumpControlVariant::Inverse => KnobVariant::Inverse, HeatPumpControlVariant::Outline => KnobVariant::Outline }))
-                        .on_change(move |v: &f32| cx.emit(HeatPumpControlEvent::Setpoint(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            knob().value(props.setpoint).min(10.0).max(30.0).step(0.5).label(copy::HP_SETPOINT()).size(Size::Large)
+                                .variant(Prop::bind(move || match props.variant.get() { HeatPumpControlVariant::Inverse => KnobVariant::Inverse, HeatPumpControlVariant::Outline => KnobVariant::Outline }))
+                                .on_change(move |v: &f32| cx.emit(HeatPumpControlEvent::Setpoint(*v)))
+                        )
+                        .child(
+                            segmented_control().label(copy::HP_MODE()).items(split(copy::HP_MODES())).value(props.mode).on_change(move |i: &u32| cx.emit(HeatPumpControlEvent::Mode(*i)))
+                        )
                 )
                 .child(
-                    segmented_control().label(copy::HP_MODE).items(split(copy::HP_MODES)).value(props.mode).on_change(move |i: &u32| cx.emit(HeatPumpControlEvent::Mode(*i)))
+                    kpi_strip().label(copy::HP_READINGS()).items(split(copy::HP_ITEMS())).values(props.readings).variant(KpiStripVariant::Strip)
                 )
-        )
-        .child(
-            kpi_strip().label(copy::HP_READINGS).items(split(copy::HP_ITEMS)).values(props.readings).variant(KpiStripVariant::Strip)
-        )
+        })
+    })
 }

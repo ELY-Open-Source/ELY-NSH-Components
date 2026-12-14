@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EmergencyContactCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EmergencyContactCardProps {
     /// The contact's name.
     #[prop(default)]
@@ -49,14 +49,19 @@ pub enum EmergencyContactCardEvent {
 /// who to call in an emergency: their photo, name and relation, their phone number, and keys to call, message or change them.
 #[component]
 pub fn EmergencyContactCard(props: EmergencyContactCardProps, cx: Scope<EmergencyContactCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::EC_TITLE).variant(PanelVariant::Inset)
-        .child(
-            user_card().name(props.name).bio(props.relation).src(props.src).stats(split(copy::EC_STATS)).values(Prop::bind(move || vec![props.phone.get()])).labels(split(copy::EC_WORDS)).presence(3)
-                .variant(Prop::bind(move || match props.variant.get() { EmergencyContactCardVariant::Card => UserCardVariant::Card, EmergencyContactCardVariant::Hover => UserCardVariant::Hover }))
-                .on_call(move || cx.emit(EmergencyContactCardEvent::Call)).on_message(move || cx.emit(EmergencyContactCardEvent::Message))
-        )
-        .child(
-            button().label(copy::EC_EDIT).variant(ButtonVariant::Quiet).on_press(move || cx.emit(EmergencyContactCardEvent::Edit))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::EC_TITLE()).variant(PanelVariant::Inset)
+                .child(
+                    user_card().name(props.name).bio(props.relation).src(props.src).stats(split(copy::EC_STATS())).values(Prop::bind(move || vec![props.phone.get()])).labels(split(copy::EC_WORDS())).presence(3)
+                        .variant(Prop::bind(move || match props.variant.get() { EmergencyContactCardVariant::Card => UserCardVariant::Card, EmergencyContactCardVariant::Hover => UserCardVariant::Hover }))
+                        .on_call(move || cx.emit(EmergencyContactCardEvent::Call)).on_message(move || cx.emit(EmergencyContactCardEvent::Message))
+                )
+                .child(
+                    button().label(copy::EC_EDIT()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(EmergencyContactCardEvent::Edit))
+                )
+        })
+    })
 }

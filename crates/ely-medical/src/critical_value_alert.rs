@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CriticalValueAlert`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CriticalValueAlertProps {
     /// The alert is up.
     #[prop(default)]
@@ -40,20 +40,25 @@ pub enum CriticalValueAlertEvent {
 /// a critical lab value that must be acknowledged: the test and value large in a dialog that cannot be waved away, when it was reported, a hold to acknowledge, and a key to call the lab back.
 #[component]
 pub fn CriticalValueAlert(props: CriticalValueAlertProps, cx: Scope<CriticalValueAlertEvent>) -> impl IntoElement {
-    dialog().open(props.open).title(copy::CV_TITLE).variant(DialogVariant::Destructive)
-        .child(
-            number_display().label(props.test).value(props.value).decimals(1).unit(props.unit).size(Size::Large)
-        )
-        .child(
-            mono_readout().label(copy::CV_REPORTED).value(props.reported).variant(MonoReadoutVariant::Frame)
-        )
-        .child(
-            text().text(copy::CV_BODY)
-        )
-        .child(
-            hold_button().label(copy::CV_HOLD).variant(HoldButtonVariant::Emergency).size(props.size).on_confirm(move || cx.emit(CriticalValueAlertEvent::Acknowledge))
-        )
-        .child(
-            button().label(copy::CV_CALL).variant(ButtonVariant::Outline).on_press(move || cx.emit(CriticalValueAlertEvent::Call))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            dialog().open(props.open).title(copy::CV_TITLE()).variant(DialogVariant::Destructive)
+                .child(
+                    number_display().label(props.test).value(props.value).decimals(1).unit(props.unit).size(Size::Large)
+                )
+                .child(
+                    mono_readout().label(copy::CV_REPORTED()).value(props.reported).variant(MonoReadoutVariant::Frame)
+                )
+                .child(
+                    text().text(copy::CV_BODY())
+                )
+                .child(
+                    hold_button().label(copy::CV_HOLD()).variant(HoldButtonVariant::Emergency).size(props.size).on_confirm(move || cx.emit(CriticalValueAlertEvent::Acknowledge))
+                )
+                .child(
+                    button().label(copy::CV_CALL()).variant(ButtonVariant::Outline).on_press(move || cx.emit(CriticalValueAlertEvent::Call))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AppointmentConfirm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AppointmentConfirmProps {
     /// Doctor, time, place, visit kind.
     #[prop(default)]
@@ -39,22 +39,27 @@ pub enum AppointmentConfirmEvent {
 /// the last look before booking: doctor, time, place and reason set out, a reason line to add, a switch for a reminder, and keys to confirm or go back.
 #[component]
 pub fn AppointmentConfirm(props: AppointmentConfirmProps, cx: Scope<AppointmentConfirmEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let reason = signal(String::new());
-    let remind = signal(true);
-    panel().title(copy::AC_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            description_list().title(copy::AC_DETAILS).terms(split(copy::AC_TERMS)).details(props.details)
-                .variant(Prop::bind(move || match props.variant.get() { AppointmentConfirmVariant::Rows => DescriptionListVariant::Rows, AppointmentConfirmVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            text_field().label(copy::AC_REASON).placeholder(copy::AC_REASON_HINT).on_change(move |v: &String| reason.set(v.clone()))
-        )
-        .child(
-            switch().label(copy::AC_REMIND).hint(copy::AC_REMIND_HINT).on(copy::AC_ON).off(copy::AC_OFF).checked(Prop::bind(move || remind.get())).on_change(move |b: &bool| remind.set(*b))
-        )
-        .child(
-            button_group().label(copy::AC_ACTIONS).items(split(copy::AC_KEYS)).variant(ButtonGroupVariant::Primary)
-                .on_press(move |i: &u32| cx.emit(if *i == 0 { AppointmentConfirmEvent::Confirm(reason.get(), remind.get()) } else { AppointmentConfirmEvent::Back }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let reason = signal(String::new());
+            let remind = signal(true);
+            panel().title(copy::AC_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    description_list().title(copy::AC_DETAILS()).terms(split(copy::AC_TERMS())).details(props.details)
+                        .variant(Prop::bind(move || match props.variant.get() { AppointmentConfirmVariant::Rows => DescriptionListVariant::Rows, AppointmentConfirmVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    text_field().label(copy::AC_REASON()).placeholder(copy::AC_REASON_HINT()).on_change(move |v: &String| reason.set(v.clone()))
+                )
+                .child(
+                    switch().label(copy::AC_REMIND()).hint(copy::AC_REMIND_HINT()).on(copy::AC_ON()).off(copy::AC_OFF()).checked(Prop::bind(move || remind.get())).on_change(move |b: &bool| remind.set(*b))
+                )
+                .child(
+                    button_group().label(copy::AC_ACTIONS()).items(split(copy::AC_KEYS())).variant(ButtonGroupVariant::Primary)
+                        .on_press(move |i: &u32| cx.emit(if *i == 0 { AppointmentConfirmEvent::Confirm(reason.get(), remind.get()) } else { AppointmentConfirmEvent::Back }))
+                )
+        })
+    })
 }

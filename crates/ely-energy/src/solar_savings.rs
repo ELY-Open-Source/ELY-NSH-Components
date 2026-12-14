@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SolarSavings`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SolarSavingsProps {
     /// This month, lifetime and carbon avoided.
     #[prop(default)]
@@ -38,16 +38,21 @@ pub enum SolarSavingsVariant {
 /// what the panels save: savings this month, over their life and in carbon, the solar used at home against exported, and savings month by month.
 #[component]
 pub fn SolarSavings(props: SolarSavingsProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::SA_SAVINGS).items(split(copy::SA_ITEMS)).values(props.savings).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            pie_chart().label(copy::SA_USE).slices(split(copy::SA_SLICES)).values(props.uses).unit(copy::SA_KWH).total(copy::SA_TOTAL)
-                .variant(Prop::bind(move || match props.variant.get() { SolarSavingsVariant::Donut => PieChartVariant::Donut, SolarSavingsVariant::Pie => PieChartVariant::Pie }))
-        )
-        .child(
-            bar_chart().label(copy::SA_MONTHLY).series(split(copy::SA_SERIES)).values(Prop::bind(move || vec![props.monthly.get()])).categories(props.months).unit(copy::SA_CURRENCY).variant(BarChartVariant::Grouped)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::SA_SAVINGS()).items(split(copy::SA_ITEMS())).values(props.savings).variant(KpiStripVariant::Ink)
+                )
+                .child(
+                    pie_chart().label(copy::SA_USE()).slices(split(copy::SA_SLICES())).values(props.uses).unit(copy::SA_KWH()).total(copy::SA_TOTAL())
+                        .variant(Prop::bind(move || match props.variant.get() { SolarSavingsVariant::Donut => PieChartVariant::Donut, SolarSavingsVariant::Pie => PieChartVariant::Pie }))
+                )
+                .child(
+                    bar_chart().label(copy::SA_MONTHLY()).series(split(copy::SA_SERIES())).values(Prop::bind(move || vec![props.monthly.get()])).categories(props.months).unit(copy::SA_CURRENCY()).variant(BarChartVariant::Grouped)
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CertificateOfAnalysis`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CertificateOfAnalysisProps {
     /// The product.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum CertificateOfAnalysisEvent {
 /// a certificate of analysis: the product and lot, each test with its specification and result, a code to verify it, and a key to download it.
 #[component]
 pub fn CertificateOfAnalysis(props: CertificateOfAnalysisProps, cx: Scope<CertificateOfAnalysisEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.product).index(Prop::bind(move || SharedString::from(copy::CF_LOT.replace("{lot}", &props.lot.get())))).variant(HeadingVariant::Title)
-        )
-        .child(
-            data_table().label(copy::CF_RESULTS).columns(split(copy::CF_COLUMNS)).rows(props.rows).empty(copy::CF_EMPTY).sort(copy::CF_SORT).size(Size::Small).variant(DataTableVariant::Striped)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    qr_code().value(props.code).label(copy::CF_VERIFY).caption(copy::CF_SCAN).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { CertificateOfAnalysisVariant::Ink => QrCodeVariant::Ink, CertificateOfAnalysisVariant::Accent => QrCodeVariant::Accent }))
+                    heading().text(props.product).index(Prop::bind(move || SharedString::from(copy::CF_LOT().replace("{lot}", &props.lot.get())))).variant(HeadingVariant::Title)
                 )
                 .child(
-                    button().label(copy::CF_DOWNLOAD).variant(ButtonVariant::Outline).on_press(move || cx.emit(CertificateOfAnalysisEvent::Download))
+                    data_table().label(copy::CF_RESULTS()).columns(split(copy::CF_COLUMNS())).rows(props.rows).empty(copy::CF_EMPTY()).sort(copy::CF_SORT()).size(Size::Small).variant(DataTableVariant::Striped)
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            qr_code().value(props.code).label(copy::CF_VERIFY()).caption(copy::CF_SCAN()).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { CertificateOfAnalysisVariant::Ink => QrCodeVariant::Ink, CertificateOfAnalysisVariant::Accent => QrCodeVariant::Accent }))
+                        )
+                        .child(
+                            button().label(copy::CF_DOWNLOAD()).variant(ButtonVariant::Outline).on_press(move || cx.emit(CertificateOfAnalysisEvent::Download))
+                        )
+                )
+        })
+    })
 }

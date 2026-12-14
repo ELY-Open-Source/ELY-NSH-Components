@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MaintenanceSchedule`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MaintenanceScheduleProps {
     /// The services, in order.
     #[prop(default)]
@@ -43,13 +43,18 @@ pub enum MaintenanceScheduleEvent {
 /// the service plan as a path: each service with what it covers and when it falls due, the next one marked.
 #[component]
 pub fn MaintenanceSchedule(props: MaintenanceScheduleProps, cx: Scope<MaintenanceScheduleEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::MN_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            steps_nav().label(copy::MN_TITLE).steps(props.services).descriptions(props.due).current(props.next).step(copy::MN_STEP).done(copy::MN_DONE)
-                .variant(Prop::bind(move || match props.variant.get() { MaintenanceScheduleVariant::Column => StepsNavVariant::Column, MaintenanceScheduleVariant::Row => StepsNavVariant::Row }))
-                .on_change(move |i: &u32| cx.emit(MaintenanceScheduleEvent::Pick(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::MN_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    steps_nav().label(copy::MN_TITLE()).steps(props.services).descriptions(props.due).current(props.next).step(copy::MN_STEP()).done(copy::MN_DONE())
+                        .variant(Prop::bind(move || match props.variant.get() { MaintenanceScheduleVariant::Column => StepsNavVariant::Column, MaintenanceScheduleVariant::Row => StepsNavVariant::Row }))
+                        .on_change(move |i: &u32| cx.emit(MaintenanceScheduleEvent::Pick(*i)))
+                )
+        })
+    })
 }

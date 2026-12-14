@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReverbPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReverbPanelProps {
     /// The room kinds.
     #[prop(default)]
@@ -61,26 +61,31 @@ pub enum ReverbPanelEvent {
 /// a reverb: the kind of room as cards, room size and decay on a double knob, the pre-delay, and the mix.
 #[component]
 pub fn ReverbPanel(props: ReverbPanelProps, cx: Scope<ReverbPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let pre = signal(props.predelay.get_untracked());
-    effect(move || pre.set(props.predelay.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::RV_ROOM).items(props.rooms).value(props.room).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ReverbPanelVariant::Card => RadioGroupVariant::Card, ReverbPanelVariant::List => RadioGroupVariant::List }))
-                .on_change(move |i: &u32| cx.emit(ReverbPanelEvent::Room(*i)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let pre = signal(props.predelay.get_untracked());
+            effect(move || pre.set(props.predelay.get()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    dual_knob().labels(split(copy::RV_RINGS)).outer(props.space).inner(props.decay).size(Size::Small).on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(ReverbPanelEvent::Change(*k, *v)) })
+                    radio_group().label(copy::RV_ROOM()).items(props.rooms).value(props.room).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ReverbPanelVariant::Card => RadioGroupVariant::Card, ReverbPanelVariant::List => RadioGroupVariant::List }))
+                        .on_change(move |i: &u32| cx.emit(ReverbPanelEvent::Room(*i)))
                 )
                 .child(
-                    knob().label(copy::RV_MIX).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(ReverbPanelEvent::Mix(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dual_knob().labels(split(copy::RV_RINGS())).outer(props.space).inner(props.decay).size(Size::Small).on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(ReverbPanelEvent::Change(*k, *v)) })
+                        )
+                        .child(
+                            knob().label(copy::RV_MIX()).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(ReverbPanelEvent::Mix(*v)))
+                        )
                 )
-        )
-        .child(
-            slider().label(copy::RV_PREDELAY).format(copy::RV_MS).value(Prop::bind(move || vec![pre.get()])).range(NumberRange::new(0.0, 250.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| { let x = v.first().copied().unwrap_or(0.0); pre.set(x); cx.emit(ReverbPanelEvent::Predelay(x)) })
-        )
+                .child(
+                    slider().label(copy::RV_PREDELAY()).format(copy::RV_MS()).value(Prop::bind(move || vec![pre.get()])).range(NumberRange::new(0.0, 250.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| { let x = v.first().copied().unwrap_or(0.0); pre.set(x); cx.emit(ReverbPanelEvent::Predelay(x)) })
+                )
+        })
+    })
 }

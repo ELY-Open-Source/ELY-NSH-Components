@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LabelingQueue`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LabelingQueueProps {
     /// The item to label.
     #[prop(default)]
@@ -48,26 +48,31 @@ pub enum LabelingQueueEvent {
 /// labeling one item after another: how many are done of the queue, the item, the labels to pick, and keys to skip or submit.
 #[component]
 pub fn LabelingQueue(props: LabelingQueueProps, cx: Scope<LabelingQueueEvent>) -> impl IntoElement {
-    let picked = signal(Vec::<u32>::new());
-    effect(move || { props.item.with(|_| ()); props.labels.with(|_| ()); picked.set(Vec::new()) });
-    card().title(copy::LQ_DONE).variant(CardVariant::Outline)
-        .child(
-            progress_ring().label(copy::LQ_DONE).format(copy::LQ_PERCENT).variant(ProgressRingVariant::Segments).size(Size::Small)
-                .value(Prop::bind(move || { let t = props.total.get() as f64; if t <= 0.0 { 0.0 } else { props.done.get() as f64 / t * 100.0 } }))
-        )
-        .child(
-            survey_question().question(props.item).options(props.labels).value(Prop::bind(move || picked.get())).on_change(move |v: &Vec<u32>| picked.set(v.clone()))
-                .progress(Prop::bind(move || SharedString::from(copy::LQ_OF.replace("{n}", &(props.done.get() + 1).to_string()).replace("{total}", &props.total.get().to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { LabelingQueueVariant::Single => SurveyQuestionVariant::Single, LabelingQueueVariant::Multi => SurveyQuestionVariant::Multi }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let picked = signal(Vec::<u32>::new());
+            effect(move || { props.item.with(|_| ()); props.labels.with(|_| ()); picked.set(Vec::new()) });
+            card().title(copy::LQ_DONE()).variant(CardVariant::Outline)
                 .child(
-                    button().label(copy::LQ_SKIP).variant(ButtonVariant::Quiet).on_press(move || { picked.set(Vec::new()); cx.emit(LabelingQueueEvent::Skip) })
+                    progress_ring().label(copy::LQ_DONE()).format(copy::LQ_PERCENT()).variant(ProgressRingVariant::Segments).size(Size::Small)
+                        .value(Prop::bind(move || { let t = props.total.get() as f64; if t <= 0.0 { 0.0 } else { props.done.get() as f64 / t * 100.0 } }))
                 )
                 .child(
-                    button().label(copy::LQ_SUBMIT).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.is_empty())))
-                        .on_press(move || { cx.emit(LabelingQueueEvent::Submit(picked.get_untracked())); picked.set(Vec::new()) })
+                    survey_question().question(props.item).options(props.labels).value(Prop::bind(move || picked.get())).on_change(move |v: &Vec<u32>| picked.set(v.clone()))
+                        .progress(Prop::bind(move || SharedString::from(copy::LQ_OF().replace("{n}", &(props.done.get() + 1).to_string()).replace("{total}", &props.total.get().to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { LabelingQueueVariant::Single => SurveyQuestionVariant::Single, LabelingQueueVariant::Multi => SurveyQuestionVariant::Multi }))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::LQ_SKIP()).variant(ButtonVariant::Quiet).on_press(move || { picked.set(Vec::new()); cx.emit(LabelingQueueEvent::Skip) })
+                        )
+                        .child(
+                            button().label(copy::LQ_SUBMIT()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.is_empty())))
+                                .on_press(move || { cx.emit(LabelingQueueEvent::Submit(picked.get_untracked())); picked.set(Vec::new()) })
+                        )
+                )
+        })
+    })
 }

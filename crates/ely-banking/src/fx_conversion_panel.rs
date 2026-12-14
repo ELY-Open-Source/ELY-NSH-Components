@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FxConversionPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FxConversionPanelProps {
     /// The currencies held.
     #[prop(default)]
@@ -43,40 +43,45 @@ pub enum FxConversionPanelEvent {
 /// converting between two currencies: each picked, swapped with one key, the amount converted live at the cross rate.
 #[component]
 pub fn FxConversionPanel(props: FxConversionPanelProps, cx: Scope<FxConversionPanelEvent>) -> impl IntoElement {
-    let from = signal(0u32);
-    let to = signal(1u32);
-    let amount = signal(100.0f64);
-    let items = move || props.currencies.with(|c| c.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
-    let rate = move || props.rates.with(|r| match (r.get(from.get() as usize), r.get(to.get() as usize)) { (Some(a), Some(b)) if *a > 0.0 => b / a, _ => 0.0 });
-    let name = move |i: u32| props.currencies.with(|c| c.get(i as usize).cloned().unwrap_or_default());
-    panel().title(copy::FX_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let from = signal(0u32);
+            let to = signal(1u32);
+            let amount = signal(100.0f64);
+            let items = move || props.currencies.with(|c| c.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+            let rate = move || props.rates.with(|r| match (r.get(from.get() as usize), r.get(to.get() as usize)) { (Some(a), Some(b)) if *a > 0.0 => b / a, _ => 0.0 });
+            let name = move |i: u32| props.currencies.with(|c| c.get(i as usize).cloned().unwrap_or_default());
+            panel().title(copy::FX_TITLE()).variant(PanelVariant::Ruled)
                 .child(
-                    select().label(copy::FX_FROM).items(Prop::bind(items)).value(Prop::bind(move || Some(SharedString::from(from.get().to_string())))).size(props.size)
-                        .on_change(move |v: &String| if let Ok(i) = v.parse() { from.set(i) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            select().label(copy::FX_FROM()).items(Prop::bind(items)).value(Prop::bind(move || Some(SharedString::from(from.get().to_string())))).size(props.size)
+                                .on_change(move |v: &String| if let Ok(i) = v.parse() { from.set(i) })
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Turn).label(copy::FX_SWAP()).variant(IconButtonVariant::Outline).size(props.size)
+                                .on_press(move || { let f = from.get(); from.set(to.get()); to.set(f); })
+                        )
+                        .child(
+                            select().label(copy::FX_TO()).items(Prop::bind(items)).value(Prop::bind(move || Some(SharedString::from(to.get().to_string())))).size(props.size)
+                                .on_change(move |v: &String| if let Ok(i) = v.parse() { to.set(i) })
+                        )
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Turn).label(copy::FX_SWAP).variant(IconButtonVariant::Outline).size(props.size)
-                        .on_press(move || { let f = from.get(); from.set(to.get()); to.set(f); })
+                    number_field().label(copy::FX_AMOUNT()).value(Prop::bind(move || amount.get())).range(NumberRange::new(0.0, 1e9, 0.01)).variant(NumberFieldVariant::Currency).size(props.size)
+                        .on_change(move |v: &f64| amount.set(*v))
                 )
                 .child(
-                    select().label(copy::FX_TO).items(Prop::bind(items)).value(Prop::bind(move || Some(SharedString::from(to.get().to_string())))).size(props.size)
-                        .on_change(move |v: &String| if let Ok(i) = v.parse() { to.set(i) })
+                    number_display().label(copy::FX_GET()).decimals(2).value(Prop::bind(move || amount.get() * rate())).unit(Prop::bind(move || name(to.get())))
                 )
-        )
-        .child(
-            number_field().label(copy::FX_AMOUNT).value(Prop::bind(move || amount.get())).range(NumberRange::new(0.0, 1e9, 0.01)).variant(NumberFieldVariant::Currency).size(props.size)
-                .on_change(move |v: &f64| amount.set(*v))
-        )
-        .child(
-            number_display().label(copy::FX_GET).decimals(2).value(Prop::bind(move || amount.get() * rate())).unit(Prop::bind(move || name(to.get())))
-        )
-        .child(
-            mono_readout().label(copy::FX_RATE).places(10).value(Prop::bind(move || SharedString::from(format!("{:.4}", rate()))))
-                .variant(Prop::bind(move || match props.variant.get() { FxConversionPanelVariant::Lcd => MonoReadoutVariant::Lcd, FxConversionPanelVariant::Frame => MonoReadoutVariant::Frame }))
-        )
-        .child(
-            button().label(copy::FX_CONVERT).variant(ButtonVariant::Primary).size(props.size).on_press(move || cx.emit(FxConversionPanelEvent::Convert(from.get(), to.get(), amount.get())))
-        )
+                .child(
+                    mono_readout().label(copy::FX_RATE()).places(10).value(Prop::bind(move || SharedString::from(format!("{:.4}", rate()))))
+                        .variant(Prop::bind(move || match props.variant.get() { FxConversionPanelVariant::Lcd => MonoReadoutVariant::Lcd, FxConversionPanelVariant::Frame => MonoReadoutVariant::Frame }))
+                )
+                .child(
+                    button().label(copy::FX_CONVERT()).variant(ButtonVariant::Primary).size(props.size).on_press(move || cx.emit(FxConversionPanelEvent::Convert(from.get(), to.get(), amount.get())))
+                )
+        })
+    })
 }

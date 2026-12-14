@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RouteProgressBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RouteProgressBarProps {
     /// Stops done.
     #[prop(default)]
@@ -35,16 +35,21 @@ pub enum RouteProgressBarVariant {
 /// how far through the route: one lamp per stop lit as each is done, stops done and left, and the time back at the depot.
 #[component]
 pub fn RouteProgressBar(props: RouteProgressBarProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            led_bar().label(copy::RB_LABEL).segments(Prop::bind(move || props.total.get().clamp(1, 40)))
-                .value(Prop::bind(move || props.done.get() as f32 / props.total.get().max(1) as f32))
-                .readout(Prop::bind(move || SharedString::from(copy::RB_READOUT.replace("{done}", &props.done.get().to_string()).replace("{total}", &props.total.get().to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { RouteProgressBarVariant::Block => LedBarVariant::Block, RouteProgressBarVariant::Dot => LedBarVariant::Dot }))
-        )
-        .child(
-            kpi_strip().label(copy::RB_READINGS).items(split(copy::RB_NAMES)).variant(KpiStripVariant::Strip)
-                .values(Prop::bind(move || vec![SharedString::from(props.done.get().to_string()), SharedString::from(props.total.get().saturating_sub(props.done.get()).to_string()), props.back.get()]))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_bar().label(copy::RB_LABEL()).segments(Prop::bind(move || props.total.get().clamp(1, 40)))
+                        .value(Prop::bind(move || props.done.get() as f32 / props.total.get().max(1) as f32))
+                        .readout(Prop::bind(move || SharedString::from(copy::RB_READOUT().replace("{done}", &props.done.get().to_string()).replace("{total}", &props.total.get().to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { RouteProgressBarVariant::Block => LedBarVariant::Block, RouteProgressBarVariant::Dot => LedBarVariant::Dot }))
+                )
+                .child(
+                    kpi_strip().label(copy::RB_READINGS()).items(split(copy::RB_NAMES())).variant(KpiStripVariant::Strip)
+                        .values(Prop::bind(move || vec![SharedString::from(props.done.get().to_string()), SharedString::from(props.total.get().saturating_sub(props.done.get()).to_string()), props.back.get()]))
+                )
+        })
+    })
 }

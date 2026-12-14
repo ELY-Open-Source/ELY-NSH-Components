@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeliveryEstimate`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeliveryEstimateProps {
     /// The postcode to start with.
     #[prop(default)]
@@ -46,28 +46,33 @@ pub enum DeliveryEstimateEvent {
 /// a postcode field that, once checked, lists each delivery method beside the window it arrives in.
 #[component]
 pub fn DeliveryEstimate(props: DeliveryEstimateProps, cx: Scope<DeliveryEstimateEvent>) -> impl IntoElement {
-    let code = signal(SharedString::default());
-    effect(move || code.set(props.code.get()));
-    let checked = signal(false);
-    let check = move || { checked.set(true); cx.emit(DeliveryEstimateEvent::Check(code.get().to_string())) };
-    let result = dynamic(move || if checked.get() {
-        description_list().title(SharedString::from(copy::DE_TO.replace("{code}", &code.get()))).terms(props.methods.get()).details(props.windows.get())
-            .variant(match props.variant.get() { DeliveryEstimateVariant::Rows => DescriptionListVariant::Rows, DeliveryEstimateVariant::Cells => DescriptionListVariant::Cells }).into_element()
-    } else {
-        text().text(copy::DE_HINT).variant(TextVariant::Muted).into_element()
-    });
-    panel().title(copy::DE_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let code = signal(SharedString::default());
+            effect(move || code.set(props.code.get()));
+            let checked = signal(false);
+            let check = move || { checked.set(true); cx.emit(DeliveryEstimateEvent::Check(code.get().to_string())) };
+            let result = dynamic(move || if checked.get() {
+                description_list().title(SharedString::from(copy::DE_TO().replace("{code}", &code.get()))).terms(props.methods.get()).details(props.windows.get())
+                    .variant(match props.variant.get() { DeliveryEstimateVariant::Rows => DescriptionListVariant::Rows, DeliveryEstimateVariant::Cells => DescriptionListVariant::Cells }).into_element()
+            } else {
+                text().text(copy::DE_HINT()).variant(TextVariant::Muted).into_element()
+            });
+            panel().title(copy::DE_TITLE()).variant(PanelVariant::Ruled)
                 .child(
-                    text_field().label(copy::DE_CODE).value(Prop::bind(move || code.get())).placeholder(copy::DE_PLACEHOLDER).size(props.size)
-                        .on_change(move |v: &String| { code.set(v.clone().into()); checked.set(false) }).on_submit(move |_: &String| check())
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            text_field().label(copy::DE_CODE()).value(Prop::bind(move || code.get())).placeholder(copy::DE_PLACEHOLDER()).size(props.size)
+                                .on_change(move |v: &String| { code.set(v.clone().into()); checked.set(false) }).on_submit(move |_: &String| check())
+                        )
+                        .child(
+                            button().label(copy::DE_CHECK()).variant(ButtonVariant::Outline).size(props.size).on_press(move || check())
+                        )
                 )
                 .child(
-                    button().label(copy::DE_CHECK).variant(ButtonVariant::Outline).size(props.size).on_press(move || check())
+                    result
                 )
-        )
-        .child(
-            result
-        )
+        })
+    })
 }

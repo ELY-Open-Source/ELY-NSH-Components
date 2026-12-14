@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WidgetGrid`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WidgetGridProps {
     /// The widgets.
     #[prop(default)]
@@ -48,19 +48,24 @@ pub enum WidgetGridEvent {
 /// a dashboard's widgets in a grid, each a panel with its figure and trace; an edit key turns on remove keys on every panel.
 #[component]
 pub fn WidgetGrid(props: WidgetGridProps, cx: Scope<WidgetGridEvent>) -> impl IntoElement {
-    let editing = signal(false);
-    let gone = signal(Vec::<u32>::new());
-    let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(2).children(props.titles.get().into_iter().enumerate().filter(|(i, _)| !gone.get().contains(&(*i as u32))).map(|(i, title)| panel().title(title.clone())
-        .meta(props.readings.with(|r| r.get(i).cloned().unwrap_or_default()))
-        .variant(match props.variant.get() { WidgetGridVariant::Ruled => PanelVariant::Ruled, WidgetGridVariant::Ink => PanelVariant::Ink, WidgetGridVariant::Inset => PanelVariant::Inset })
-        .child(sparkline().label(title.clone()).values(props.values.with(|v| v.get(i).cloned().unwrap_or_default())).size(Size::Small))
-        .children(editing.get().then(|| icon_button().glyph(IconGlyph::Close).label(SharedString::from(copy::WG_REMOVE.replace("{name}", &title))).variant(IconButtonVariant::Quiet).size(Size::Small)
-            .on_press(move || { gone.update(|g| g.push(i as u32)); cx.emit(WidgetGridEvent::Remove(i as u32)) }))))).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            toggle_button().label(copy::WG_EDIT).pressed(Prop::bind(move || editing.get())).size(Size::Small).on_change(move |v: &bool| { editing.set(*v); cx.emit(WidgetGridEvent::Edit(*v)) })
-        )
-        .child(
-            grid
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let editing = signal(false);
+            let gone = signal(Vec::<u32>::new());
+            let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(2).children(props.titles.get().into_iter().enumerate().filter(|(i, _)| !gone.get().contains(&(*i as u32))).map(|(i, title)| panel().title(title.clone())
+                .meta(props.readings.with(|r| r.get(i).cloned().unwrap_or_default()))
+                .variant(match props.variant.get() { WidgetGridVariant::Ruled => PanelVariant::Ruled, WidgetGridVariant::Ink => PanelVariant::Ink, WidgetGridVariant::Inset => PanelVariant::Inset })
+                .child(sparkline().label(title.clone()).values(props.values.with(|v| v.get(i).cloned().unwrap_or_default())).size(Size::Small))
+                .children(editing.get().then(|| icon_button().glyph(IconGlyph::Close).label(SharedString::from(copy::WG_REMOVE().replace("{name}", &title))).variant(IconButtonVariant::Quiet).size(Size::Small)
+                    .on_press(move || { gone.update(|g| g.push(i as u32)); cx.emit(WidgetGridEvent::Remove(i as u32)) }))))).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    toggle_button().label(copy::WG_EDIT()).pressed(Prop::bind(move || editing.get())).size(Size::Small).on_change(move |v: &bool| { editing.set(*v); cx.emit(WidgetGridEvent::Edit(*v)) })
+                )
+                .child(
+                    grid
+                )
+        })
+    })
 }

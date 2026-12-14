@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeploymentTimeline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeploymentTimelineProps {
     /// The environments.
     #[prop(default)]
@@ -52,26 +52,31 @@ pub enum DeploymentTimelineEvent {
 /// what went where and when: a switch between environments, that environment's deploys on a rail with the live one tagged, and the chosen deploy's version, author and duration.
 #[component]
 pub fn DeploymentTimeline(props: DeploymentTimelineProps, cx: Scope<DeploymentTimelineEvent>) -> impl IntoElement {
-    let env = signal(0u32);
-    let at = signal(None::<usize>);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let keep = move || props.targets.with(|t| t.iter().enumerate().filter(|(_, x)| **x == env.get()).map(|(i, _)| i).collect::<Vec<_>>());
-    let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
-    let chosen = move || at.get().or_else(|| keep().last().copied());
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::DT_ENV).items(props.environments).value(Prop::bind(move || env.get())).size(Size::Small).on_change(move |i: &u32| { at.set(None); env.set(*i) })
-        )
-        .child(
-            timeline().label(copy::DT_LABEL).now(copy::DT_LIVE).details(Vec::<SharedString>::new())
-                .events(Prop::bind(move || props.versions.with(|v| keep().into_iter().map(|i| pick(v, i)).collect::<Vec<_>>())))
-                .times(Prop::bind(move || props.times.with(|t| keep().into_iter().map(|i| pick(t, i)).collect::<Vec<_>>())))
-                .current(Prop::bind(move || keep().len().saturating_sub(1) as u32))
-                .variant(Prop::bind(move || match props.variant.get() { DeploymentTimelineVariant::Rail => TimelineVariant::Rail, DeploymentTimelineVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { at.set(Some(*x)); cx.emit(DeploymentTimelineEvent::Select(*x as u32)) } })
-        )
-        .child(
-            description_list().title(copy::DT_CHOSEN).terms(split(copy::DT_TERMS)).variant(DescriptionListVariant::Cells)
-                .details(Prop::bind(move || chosen().map(|i| vec![props.versions.with(|v| pick(v, i)), props.authors.with(|a| pick(a, i)), SharedString::from(copy::DT_MINUTES.replace("{n}", &format!("{:.1}", props.minutes.with(|m| m.get(i).copied().unwrap_or(0.0)))))]).unwrap_or_default()))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let env = signal(0u32);
+            let at = signal(None::<usize>);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let keep = move || props.targets.with(|t| t.iter().enumerate().filter(|(_, x)| **x == env.get()).map(|(i, _)| i).collect::<Vec<_>>());
+            let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+            let chosen = move || at.get().or_else(|| keep().last().copied());
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::DT_ENV()).items(props.environments).value(Prop::bind(move || env.get())).size(Size::Small).on_change(move |i: &u32| { at.set(None); env.set(*i) })
+                )
+                .child(
+                    timeline().label(copy::DT_LABEL()).now(copy::DT_LIVE()).details(Vec::<SharedString>::new())
+                        .events(Prop::bind(move || props.versions.with(|v| keep().into_iter().map(|i| pick(v, i)).collect::<Vec<_>>())))
+                        .times(Prop::bind(move || props.times.with(|t| keep().into_iter().map(|i| pick(t, i)).collect::<Vec<_>>())))
+                        .current(Prop::bind(move || keep().len().saturating_sub(1) as u32))
+                        .variant(Prop::bind(move || match props.variant.get() { DeploymentTimelineVariant::Rail => TimelineVariant::Rail, DeploymentTimelineVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { at.set(Some(*x)); cx.emit(DeploymentTimelineEvent::Select(*x as u32)) } })
+                )
+                .child(
+                    description_list().title(copy::DT_CHOSEN()).terms(split(copy::DT_TERMS())).variant(DescriptionListVariant::Cells)
+                        .details(Prop::bind(move || chosen().map(|i| vec![props.versions.with(|v| pick(v, i)), props.authors.with(|a| pick(a, i)), SharedString::from(copy::DT_MINUTES().replace("{n}", &format!("{:.1}", props.minutes.with(|m| m.get(i).copied().unwrap_or(0.0)))))]).unwrap_or_default()))
+                )
+        })
+    })
 }

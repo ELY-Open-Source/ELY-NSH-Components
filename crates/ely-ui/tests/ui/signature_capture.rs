@@ -16,3 +16,36 @@ fn signature_capture_answers_its_checks() {
     let (app, _) = start::<Probe>();
     assert!(app.screen().matches("text:Sign inside the frame to confirm delivery.").unwrap(), "missing {}; on screen: {:?}", "text:Sign inside the frame to confirm delivery.", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("SG_BASELINE".into(), "QV0S0".into()), ("SG_CLEAR".into(), "QV1S0".into()), ("SG_KEEP".into(), "QV2S0".into()), ("SG_NAME".into(), "QV3S0".into()), ("SG_NAME_HINT".into(), "QV4S0".into()), ("SG_PAD".into(), "QV5S0".into()), ("SG_PROMPT".into(), "QV6S0".into()), ("SG_SIGNED".into(), "QV7S0".into()), ("SG_TITLE".into(), "QV8S0".into()), ("SG_UNDO".into(), "QV9S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_logistics::copy::register();
+    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(signature_capture().recipient("A. BERG")))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(signature_capture().recipient("A. BERG")))
+}
+
+#[test]
+fn signature_capture_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

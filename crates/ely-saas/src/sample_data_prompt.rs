@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SampleDataPrompt`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SampleDataPromptProps {
     /// The sample sets.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum SampleDataPromptEvent {
 /// an empty account offered sample data: a plate saying why, the sample sets to choose with what each holds, and keys to load one or start blank.
 #[component]
 pub fn SampleDataPrompt(props: SampleDataPromptProps, cx: Scope<SampleDataPromptEvent>) -> impl IntoElement {
-    let pick = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            empty_state().title(copy::SD_TITLE).body(copy::SD_BODY)
-                .variant(Prop::bind(move || match props.variant.get() { SampleDataPromptVariant::Plate => EmptyStateVariant::Plate, SampleDataPromptVariant::Inline => EmptyStateVariant::Inline }))
-        )
-        .child(
-            radio_group().label(copy::SD_SETS).items(props.sets).hints(props.hints).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| pick.set(*i))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pick = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    loading_button().label(copy::SD_LOAD).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(SampleDataPromptEvent::Load(pick.get())))
+                    empty_state().title(copy::SD_TITLE()).body(copy::SD_BODY())
+                        .variant(Prop::bind(move || match props.variant.get() { SampleDataPromptVariant::Plate => EmptyStateVariant::Plate, SampleDataPromptVariant::Inline => EmptyStateVariant::Inline }))
                 )
                 .child(
-                    button().label(copy::SD_BLANK).variant(ButtonVariant::Quiet).on_press(move || cx.emit(SampleDataPromptEvent::Blank))
+                    radio_group().label(copy::SD_SETS()).items(props.sets).hints(props.hints).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| pick.set(*i))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            loading_button().label(copy::SD_LOAD()).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(SampleDataPromptEvent::Load(pick.get())))
+                        )
+                        .child(
+                            button().label(copy::SD_BLANK()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(SampleDataPromptEvent::Blank))
+                        )
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SocialBenefits`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SocialBenefitsProps {
     /// The benefits.
     #[prop(default)]
@@ -46,13 +46,18 @@ pub enum SocialBenefitsEvent {
 /// the benefits a household can claim: the benefits side by side by amount, who qualifies and how to apply, the best fit marked, and a note on documents.
 #[component]
 pub fn SocialBenefits(props: SocialBenefitsProps, cx: Scope<SocialBenefitsEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            comparison().label(copy::SB_TITLE).products(props.benefits).features(props.features).values(props.values).recommended(copy::SB_BEST).pick(props.pick)
-                .variant(Prop::bind(move || match props.variant.get() { SocialBenefitsVariant::Table => ComparisonVariant::Table, SocialBenefitsVariant::Columns => ComparisonVariant::Columns }))
-                .on_select(move |i: &u32| cx.emit(SocialBenefitsEvent::Select(*i)))
-        )
-        .child(
-            callout().title(copy::SB_NOTE).body(copy::SB_NOTE_BODY).variant(CalloutVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    comparison().label(copy::SB_TITLE()).products(props.benefits).features(props.features).values(props.values).recommended(copy::SB_BEST()).pick(props.pick)
+                        .variant(Prop::bind(move || match props.variant.get() { SocialBenefitsVariant::Table => ComparisonVariant::Table, SocialBenefitsVariant::Columns => ComparisonVariant::Columns }))
+                        .on_select(move |i: &u32| cx.emit(SocialBenefitsEvent::Select(*i)))
+                )
+                .child(
+                    callout().title(copy::SB_NOTE()).body(copy::SB_NOTE_BODY()).variant(CalloutVariant::Note)
+                )
+        })
+    })
 }

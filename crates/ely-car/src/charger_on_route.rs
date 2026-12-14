@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChargerOnRoute`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChargerOnRouteProps {
     /// The chargers, in route order.
     #[prop(default)]
@@ -46,10 +46,15 @@ pub enum ChargerOnRouteEvent {
 /// the chargers along the route on a rail, each with when the car reaches it and its power and free bays.
 #[component]
 pub fn ChargerOnRoute(props: ChargerOnRouteProps, cx: Scope<ChargerOnRouteEvent>) -> impl IntoElement {
-    panel().title(copy::CO_TITLE).meta(Prop::bind(move || SharedString::from(copy::CO_COUNT.replace("{n}", &props.names.with(|n| n.len()).to_string())))).variant(PanelVariant::Ruled)
-        .child(
-            timeline().label(copy::CO_TITLE).events(props.names).times(props.reach).details(props.details).now(copy::CO_NEXT).current(props.next)
-                .variant(Prop::bind(move || match props.variant.get() { ChargerOnRouteVariant::Rail => TimelineVariant::Rail, ChargerOnRouteVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(ChargerOnRouteEvent::Pick(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::CO_TITLE()).meta(Prop::bind(move || SharedString::from(copy::CO_COUNT().replace("{n}", &props.names.with(|n| n.len()).to_string())))).variant(PanelVariant::Ruled)
+                .child(
+                    timeline().label(copy::CO_TITLE()).events(props.names).times(props.reach).details(props.details).now(copy::CO_NEXT()).current(props.next)
+                        .variant(Prop::bind(move || match props.variant.get() { ChargerOnRouteVariant::Rail => TimelineVariant::Rail, ChargerOnRouteVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(ChargerOnRouteEvent::Pick(*i)))
+                )
+        })
+    })
 }

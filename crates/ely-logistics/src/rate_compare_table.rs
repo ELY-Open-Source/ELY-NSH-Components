@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RateCompareTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RateCompareTableProps {
     /// The carriers compared.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum RateCompareTableEvent {
 /// carriers' rates side by side: price, transit days and cover per carrier in columns, the best value tagged; the carrier pressed is named under the table and booked with a key.
 #[component]
 pub fn RateCompareTable(props: RateCompareTableProps, cx: Scope<RateCompareTableEvent>) -> impl IntoElement {
-    let pick = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            comparison().label(copy::RC_LABEL).products(props.carriers).features(props.features).values(props.values).recommended(props.best).pick(Prop::bind(move || pick.get()))
-                .variant(Prop::bind(move || match props.variant.get() { RateCompareTableVariant::Table => ComparisonVariant::Table, RateCompareTableVariant::Columns => ComparisonVariant::Columns }))
-                .on_select(move |i: &u32| pick.set(*i))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pick = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    mono_readout().label(copy::RC_PICKED).value(Prop::bind(move || props.carriers.with(|c| c.get(pick.get() as usize).cloned().unwrap_or_default()))).variant(MonoReadoutVariant::Frame)
+                    comparison().label(copy::RC_LABEL()).products(props.carriers).features(props.features).values(props.values).recommended(props.best).pick(Prop::bind(move || pick.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { RateCompareTableVariant::Table => ComparisonVariant::Table, RateCompareTableVariant::Columns => ComparisonVariant::Columns }))
+                        .on_select(move |i: &u32| pick.set(*i))
                 )
                 .child(
-                    button().label(copy::RC_BOOK).variant(ButtonVariant::Primary).on_press(move || cx.emit(RateCompareTableEvent::Book(pick.get())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::RC_PICKED()).value(Prop::bind(move || props.carriers.with(|c| c.get(pick.get() as usize).cloned().unwrap_or_default()))).variant(MonoReadoutVariant::Frame)
+                        )
+                        .child(
+                            button().label(copy::RC_BOOK()).variant(ButtonVariant::Primary).on_press(move || cx.emit(RateCompareTableEvent::Book(pick.get())))
+                        )
                 )
-        )
+        })
+    })
 }

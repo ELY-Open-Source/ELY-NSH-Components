@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LocationMessage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LocationMessageProps {
     /// The map tile.
     #[prop(default)]
@@ -45,31 +45,36 @@ pub enum LocationMessageEvent {
 /// a place sent in a chat: a map tile under crop marks, the place's name and address, and keys to open directions or copy it.
 #[component]
 pub fn LocationMessage(props: LocationMessageProps, cx: Scope<LocationMessageEvent>) -> impl IntoElement {
-    let shown = dynamic(move || if props.live.with(|l| l.is_empty()) { spacer().into_element() } else { badge().label(SharedString::from(copy::LM_LIVE.replace("{time}", &props.live.get()))).variant(BadgeVariant::Live).size(Size::Small).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            aspect_ratio().ratio(1.6).label(copy::LM_MAP)
-                .variant(Prop::bind(move || match props.variant.get() { LocationMessageVariant::Frame => AspectRatioVariant::Frame, LocationMessageVariant::Plain => AspectRatioVariant::Plain }))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let shown = dynamic(move || if props.live.with(|l| l.is_empty()) { spacer().into_element() } else { badge().label(SharedString::from(copy::LM_LIVE().replace("{time}", &props.live.get()))).variant(BadgeVariant::Live).size(Size::Small).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    image().src(props.src).alt(copy::LM_ALT).fallback(copy::LM_NO_MAP).ratio(1.6).variant(ImageVariant::Bleed)
-                )
-        )
-        .child(
-            heading().text(props.place).variant(HeadingVariant::Section)
-        )
-        .child(
-            text().text(props.address).variant(TextVariant::Muted)
-        )
-        .child(
-            shown
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    button().label(copy::LM_DIRECTIONS).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(LocationMessageEvent::Directions))
+                    aspect_ratio().ratio(1.6).label(copy::LM_MAP())
+                        .variant(Prop::bind(move || match props.variant.get() { LocationMessageVariant::Frame => AspectRatioVariant::Frame, LocationMessageVariant::Plain => AspectRatioVariant::Plain }))
+                        .child(
+                            image().src(props.src).alt(copy::LM_ALT()).fallback(copy::LM_NO_MAP()).ratio(1.6).variant(ImageVariant::Bleed)
+                        )
                 )
                 .child(
-                    copy_button().value(props.address).label(copy::LM_COPY).variant(CopyButtonVariant::Quiet).size(Size::Small)
+                    heading().text(props.place).variant(HeadingVariant::Section)
                 )
-        )
+                .child(
+                    text().text(props.address).variant(TextVariant::Muted)
+                )
+                .child(
+                    shown
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::LM_DIRECTIONS()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(LocationMessageEvent::Directions))
+                        )
+                        .child(
+                            copy_button().value(props.address).label(copy::LM_COPY()).variant(CopyButtonVariant::Quiet).size(Size::Small)
+                        )
+                )
+        })
+    })
 }

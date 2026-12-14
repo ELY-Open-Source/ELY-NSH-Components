@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ItineraryTimeline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ItineraryTimelineProps {
     /// Each plan: date, from, to, title and detail.
     #[prop(default)]
@@ -39,14 +39,19 @@ pub enum ItineraryTimelineEvent {
 /// the trip day by day: each day's plans under its date plate, today tagged, and a key to add a plan.
 #[component]
 pub fn ItineraryTimeline(props: ItineraryTimelineProps, cx: Scope<ItineraryTimelineEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            agenda_view().label(copy::IT_LABEL).events(props.events).weekdays(split(copy::IT_WEEKDAYS)).months(split(copy::IT_MONTHS)).today(copy::IT_TODAY).empty(copy::IT_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { ItineraryTimelineVariant::Ruled => AgendaViewVariant::Ruled, ItineraryTimelineVariant::Compact => AgendaViewVariant::Compact }))
-                .on_select(move |i: &u32| cx.emit(ItineraryTimelineEvent::Select(*i)))
-        )
-        .child(
-            button().label(copy::IT_ADD).variant(ButtonVariant::Outline).on_press(move || cx.emit(ItineraryTimelineEvent::Add))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    agenda_view().label(copy::IT_LABEL()).events(props.events).weekdays(split(copy::IT_WEEKDAYS())).months(split(copy::IT_MONTHS())).today(copy::IT_TODAY()).empty(copy::IT_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { ItineraryTimelineVariant::Ruled => AgendaViewVariant::Ruled, ItineraryTimelineVariant::Compact => AgendaViewVariant::Compact }))
+                        .on_select(move |i: &u32| cx.emit(ItineraryTimelineEvent::Select(*i)))
+                )
+                .child(
+                    button().label(copy::IT_ADD()).variant(ButtonVariant::Outline).on_press(move || cx.emit(ItineraryTimelineEvent::Add))
+                )
+        })
+    })
 }

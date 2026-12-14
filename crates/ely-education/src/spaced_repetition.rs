@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SpacedRepetition`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpacedRepetitionProps {
     /// New, learning and due today.
     #[prop(default)]
@@ -42,16 +42,21 @@ pub enum SpacedRepetitionEvent {
 /// today's review queue: new, learning and due counts on a strip, the reviews done each day of recent weeks as a heat grid, and a key that starts the session.
 #[component]
 pub fn SpacedRepetition(props: SpacedRepetitionProps, cx: Scope<SpacedRepetitionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::SR_TODAY).items(split(copy::SR_COUNTS)).values(props.counts).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            heatmap().label(copy::SR_HISTORY).rows(props.weeks).columns(split(copy::SR_DAYS)).values(props.reviews).legend(split(copy::SR_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { SpacedRepetitionVariant::Cells => HeatmapVariant::Cells, SpacedRepetitionVariant::Dots => HeatmapVariant::Dots }))
-        )
-        .child(
-            button().label(copy::SR_START).variant(ButtonVariant::Primary).on_press(move || cx.emit(SpacedRepetitionEvent::Start))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::SR_TODAY()).items(split(copy::SR_COUNTS())).values(props.counts).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    heatmap().label(copy::SR_HISTORY()).rows(props.weeks).columns(split(copy::SR_DAYS())).values(props.reviews).legend(split(copy::SR_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { SpacedRepetitionVariant::Cells => HeatmapVariant::Cells, SpacedRepetitionVariant::Dots => HeatmapVariant::Dots }))
+                )
+                .child(
+                    button().label(copy::SR_START()).variant(ButtonVariant::Primary).on_press(move || cx.emit(SpacedRepetitionEvent::Start))
+                )
+        })
+    })
 }

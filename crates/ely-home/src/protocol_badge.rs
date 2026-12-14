@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProtocolBadge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProtocolBadgeProps {
     /// The protocol: 0 Zigbee, 1 Z-Wave, 2 Thread, 3 Matter, 4 Wi-Fi, 5 Bluetooth.
     #[prop(default)]
@@ -29,13 +29,18 @@ pub enum ProtocolBadgeVariant {
 /// the protocol a device speaks as a tag, with its radio band beside it.
 #[component]
 pub fn ProtocolBadge(props: ProtocolBadgeProps) -> impl IntoElement {
-    let pick = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
-    stack().variant(StackVariant::Row)
-        .child(
-            badge().label(Prop::bind(move || pick(copy::PR_NAMES, props.protocol.get()))).announce(Prop::bind(move || pick(copy::PR_NAMES, props.protocol.get()))).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ProtocolBadgeVariant::Ink => BadgeVariant::Ink, ProtocolBadgeVariant::Outline => BadgeVariant::Outline }))
-        )
-        .child(
-            code().text(Prop::bind(move || pick(copy::PR_BANDS, props.protocol.get()))).variant(CodeVariant::Muted)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pick = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            stack().variant(StackVariant::Row)
+                .child(
+                    badge().label(Prop::bind(move || pick(copy::PR_NAMES(), props.protocol.get()))).announce(Prop::bind(move || pick(copy::PR_NAMES(), props.protocol.get()))).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ProtocolBadgeVariant::Ink => BadgeVariant::Ink, ProtocolBadgeVariant::Outline => BadgeVariant::Outline }))
+                )
+                .child(
+                    code().text(Prop::bind(move || pick(copy::PR_BANDS(), props.protocol.get()))).variant(CodeVariant::Muted)
+                )
+        })
+    })
 }

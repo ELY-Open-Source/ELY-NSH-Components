@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SlotPicker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SlotPickerProps {
     /// The day shown first, `2026-12-09`.
     #[prop(default)]
@@ -43,24 +43,29 @@ pub enum SlotPickerEvent {
 /// picking an appointment time: a day on the calendar, that day's open times as rows, the pick read back as day and time, and a key to hold it.
 #[component]
 pub fn SlotPicker(props: SlotPickerProps, cx: Scope<SlotPickerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let date = signal(String::new());
-    effect(move || date.set(props.day.get().to_string()));
-    let time = signal(String::new());
-    stack().variant(StackVariant::Column)
-        .child(
-            calendar().label(copy::SL_CALENDAR).value(Prop::bind(move || SharedString::from(date.get()))).controls(split(copy::SL_MONTH_KEYS)).weekdays(split(copy::SL_WEEKDAYS)).months(split(copy::SL_MONTHS))
-                .variant(Prop::bind(move || match props.variant.get() { SlotPickerVariant::Ruled => CalendarVariant::Ruled, SlotPickerVariant::Plain => CalendarVariant::Plain }))
-                .on_change(move |d: &String| { date.set(d.clone()); time.set(String::new()); cx.emit(SlotPickerEvent::Day(d.clone())) })
-        )
-        .child(
-            list().label(copy::SL_TIMES).items(props.slots).empty(copy::SL_NONE).variant(ListVariant::Index)
-                .on_select(move |i: &u32| time.set(props.slots.with(|s| s.get(*i as usize).map(|x| x.to_string()).unwrap_or_default())))
-        )
-        .child(
-            mono_readout().label(copy::SL_PICKED).value(Prop::bind(move || SharedString::from(format!("{} {}", date.get(), time.get())))).variant(MonoReadoutVariant::Frame)
-        )
-        .child(
-            button().label(copy::SL_HOLD).variant(ButtonVariant::Primary).disabled(Prop::bind(move || time.with(|t| t.is_empty()))).on_press(move || cx.emit(SlotPickerEvent::Hold(date.get(), time.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let date = signal(String::new());
+            effect(move || date.set(props.day.get().to_string()));
+            let time = signal(String::new());
+            stack().variant(StackVariant::Column)
+                .child(
+                    calendar().label(copy::SL_CALENDAR()).value(Prop::bind(move || SharedString::from(date.get()))).controls(split(copy::SL_MONTH_KEYS())).weekdays(split(copy::SL_WEEKDAYS())).months(split(copy::SL_MONTHS()))
+                        .variant(Prop::bind(move || match props.variant.get() { SlotPickerVariant::Ruled => CalendarVariant::Ruled, SlotPickerVariant::Plain => CalendarVariant::Plain }))
+                        .on_change(move |d: &String| { date.set(d.clone()); time.set(String::new()); cx.emit(SlotPickerEvent::Day(d.clone())) })
+                )
+                .child(
+                    list().label(copy::SL_TIMES()).items(props.slots).empty(copy::SL_NONE()).variant(ListVariant::Index)
+                        .on_select(move |i: &u32| time.set(props.slots.with(|s| s.get(*i as usize).map(|x| x.to_string()).unwrap_or_default())))
+                )
+                .child(
+                    mono_readout().label(copy::SL_PICKED()).value(Prop::bind(move || SharedString::from(format!("{} {}", date.get(), time.get())))).variant(MonoReadoutVariant::Frame)
+                )
+                .child(
+                    button().label(copy::SL_HOLD()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || time.with(|t| t.is_empty()))).on_press(move || cx.emit(SlotPickerEvent::Hold(date.get(), time.get())))
+                )
+        })
+    })
 }

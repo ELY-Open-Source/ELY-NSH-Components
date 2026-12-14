@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VisionInspection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VisionInspectionProps {
     /// The golden image.
     #[prop(default)]
@@ -38,22 +38,27 @@ pub enum VisionInspectionVariant {
 /// a vision check: the golden image against the captured one to wipe between, the match score against the threshold, and a pass or fail lamp.
 #[component]
 pub fn VisionInspection(props: VisionInspectionProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            image_compare().before(props.golden).after(props.captured).labels(split(copy::VI_SIDES)).value(0.5).ratio(1.5)
-                .variant(Prop::bind(move || match props.variant.get() { VisionInspectionVariant::Wipe => ImageCompareVariant::Wipe, VisionInspectionVariant::Fade => ImageCompareVariant::Fade }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    mono_readout().label(copy::VI_SCORE).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.score.get())))).places(5u32)
+                    image_compare().before(props.golden).after(props.captured).labels(split(copy::VI_SIDES())).value(0.5).ratio(1.5)
+                        .variant(Prop::bind(move || match props.variant.get() { VisionInspectionVariant::Wipe => ImageCompareVariant::Wipe, VisionInspectionVariant::Fade => ImageCompareVariant::Fade }))
                 )
                 .child(
-                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::VI_THRESHOLD.replace("{n}", &format!("{:.0}", props.threshold.get())))))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::VI_SCORE()).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.score.get())))).places(5u32)
+                        )
+                        .child(
+                            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::VI_THRESHOLD().replace("{n}", &format!("{:.0}", props.threshold.get())))))
+                        )
+                        .child(
+                            led_indicator().label(copy::VI_RESULT()).lit(Prop::bind(move || props.score.get() >= props.threshold.get())).on(copy::VI_PASS()).off(copy::VI_FAIL()).variant(LedIndicatorVariant::Signal)
+                        )
                 )
-                .child(
-                    led_indicator().label(copy::VI_RESULT).lit(Prop::bind(move || props.score.get() >= props.threshold.get())).on(copy::VI_PASS).off(copy::VI_FAIL).variant(LedIndicatorVariant::Signal)
-                )
-        )
+        })
+    })
 }

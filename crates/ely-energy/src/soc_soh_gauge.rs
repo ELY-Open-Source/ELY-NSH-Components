@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SocSohGauge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SocSohGaugeProps {
     /// The state of charge, in percent.
     #[prop(default)]
@@ -32,13 +32,18 @@ pub enum SocSohGaugeVariant {
 /// charge and health: the state of charge on a dial and the state of health on a bar of lamps.
 #[component]
 pub fn SocSohGauge(props: SocSohGaugeProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            gauge_chart().label(copy::SG_SOC).value(props.soc).max(100.0).unit(copy::SG_PERCENT).marks(split(copy::SG_MARKS))
-                .variant(Prop::bind(move || match props.variant.get() { SocSohGaugeVariant::Arc => GaugeChartVariant::Arc, SocSohGaugeVariant::Meter => GaugeChartVariant::Meter }))
-        )
-        .child(
-            led_bar().label(copy::SG_SOH).value(props.soh).readout(copy::SG_READOUT).segments(10).variant(LedBarVariant::Block)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    gauge_chart().label(copy::SG_SOC()).value(props.soc).max(100.0).unit(copy::SG_PERCENT()).marks(split(copy::SG_MARKS()))
+                        .variant(Prop::bind(move || match props.variant.get() { SocSohGaugeVariant::Arc => GaugeChartVariant::Arc, SocSohGaugeVariant::Meter => GaugeChartVariant::Meter }))
+                )
+                .child(
+                    led_bar().label(copy::SG_SOH()).value(props.soh).readout(copy::SG_READOUT()).segments(10).variant(LedBarVariant::Block)
+                )
+        })
+    })
 }

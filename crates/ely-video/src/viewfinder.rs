@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`Viewfinder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ViewfinderProps {
     /// The camera feed.
     #[prop(default)]
@@ -48,15 +48,20 @@ pub enum ViewfinderEvent {
 /// the camera's viewfinder: the live picture with shutter, switch and flash keys, and the settings in a bar under it.
 #[component]
 pub fn Viewfinder(props: ViewfinderProps, cx: Scope<ViewfinderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            camera_capture().label(copy::VF_LABEL).src(props.src).labels(split(copy::VF_WORDS)).value(props.flash)
-                .variant(Prop::bind(move || match props.variant.get() { ViewfinderVariant::Photo => CameraCaptureVariant::Photo, ViewfinderVariant::Scan => CameraCaptureVariant::Scan }))
-                .on_capture(move || cx.emit(ViewfinderEvent::Capture))
-                .on_focus(move |e: &CameraCaptureEvent| if let CameraCaptureEvent::Focus(x, y) = e { cx.emit(ViewfinderEvent::Focus(*x, *y)) })
-        )
-        .child(
-            status_bar().label(copy::VF_SETTINGS).items(split(copy::VF_NAMES)).values(props.settings).variant(StatusBarVariant::Ink).on_select(move |i: &u32| cx.emit(ViewfinderEvent::Setting(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    camera_capture().label(copy::VF_LABEL()).src(props.src).labels(split(copy::VF_WORDS())).value(props.flash)
+                        .variant(Prop::bind(move || match props.variant.get() { ViewfinderVariant::Photo => CameraCaptureVariant::Photo, ViewfinderVariant::Scan => CameraCaptureVariant::Scan }))
+                        .on_capture(move || cx.emit(ViewfinderEvent::Capture))
+                        .on_focus(move |e: &CameraCaptureEvent| if let CameraCaptureEvent::Focus(x, y) = e { cx.emit(ViewfinderEvent::Focus(*x, *y)) })
+                )
+                .child(
+                    status_bar().label(copy::VF_SETTINGS()).items(split(copy::VF_NAMES())).values(props.settings).variant(StatusBarVariant::Ink).on_select(move |i: &u32| cx.emit(ViewfinderEvent::Setting(*i)))
+                )
+        })
+    })
 }

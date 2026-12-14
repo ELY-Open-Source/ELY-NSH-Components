@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SlateClapper`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SlateClapperProps {
     /// The production, roll, scene and director, as shown.
     #[prop(default)]
@@ -43,20 +43,25 @@ pub enum SlateClapperEvent {
 /// the slate: production, roll, scene and take in cells, the timecode, and a key to clap that moves on to the next take.
 #[component]
 pub fn SlateClapper(props: SlateClapperProps, cx: Scope<SlateClapperEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let take = signal(props.take.get_untracked());
-    effect(move || take.set(props.take.get()));
-    let code = move || { let f = props.frames.get() as u64; SharedString::from(format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24)) };
-    let facts = move || { let mut f = props.facts.get(); f.push(SharedString::from(take.get().to_string())); f };
-    stack().variant(StackVariant::Column)
-        .child(
-            description_list().title(copy::SL_TITLE).terms(split(copy::SL_TERMS)).details(Prop::bind(facts)).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            segment_display().label(copy::SL_TIMECODE).value(Prop::bind(code)).places(11)
-                .variant(Prop::bind(move || match props.variant.get() { SlateClapperVariant::Led => SegmentDisplayVariant::Led, SlateClapperVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            button().label(copy::SL_CLAP).variant(ButtonVariant::Accent).on_press(move || { cx.emit(SlateClapperEvent::Clap(take.get())); take.update(|t| *t += 1) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let take = signal(props.take.get_untracked());
+            effect(move || take.set(props.take.get()));
+            let code = move || { let f = props.frames.get() as u64; SharedString::from(format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24)) };
+            let facts = move || { let mut f = props.facts.get(); f.push(SharedString::from(take.get().to_string())); f };
+            stack().variant(StackVariant::Column)
+                .child(
+                    description_list().title(copy::SL_TITLE()).terms(split(copy::SL_TERMS())).details(Prop::bind(facts)).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    segment_display().label(copy::SL_TIMECODE()).value(Prop::bind(code)).places(11)
+                        .variant(Prop::bind(move || match props.variant.get() { SlateClapperVariant::Led => SegmentDisplayVariant::Led, SlateClapperVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                )
+                .child(
+                    button().label(copy::SL_CLAP()).variant(ButtonVariant::Accent).on_press(move || { cx.emit(SlateClapperEvent::Clap(take.get())); take.update(|t| *t += 1) })
+                )
+        })
+    })
 }

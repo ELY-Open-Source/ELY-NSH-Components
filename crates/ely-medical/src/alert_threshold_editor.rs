@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AlertThresholdEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AlertThresholdEditorProps {
     /// The readings.
     #[prop(default)]
@@ -49,28 +49,33 @@ pub enum AlertThresholdEditorEvent {
 /// alert limits for monitored readings: a reading picked, its low and high limits dragged on a range slider, whether to notify the care team, and a key to save.
 #[component]
 pub fn AlertThresholdEditor(props: AlertThresholdEditorProps, cx: Scope<AlertThresholdEditorEvent>) -> impl IntoElement {
-    let at = signal(0u32);
-    let band = signal(vec![0.0f64, 0.0]);
-    let notify = signal(true);
-    effect(move || { let i = at.get() as usize; band.set(vec![props.lows.with(|l| l.get(i).copied().unwrap_or(0.0)), props.highs.with(|h| h.get(i).copied().unwrap_or(0.0))]) });
-    let scale = move || props.bounds.with(|b| b.get(at.get() as usize).cloned().unwrap_or_default());
-    let unit = move || props.units.with(|u| u.get(at.get() as usize).cloned().unwrap_or_default());
-    panel().title(copy::AT_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            segmented_control().label(copy::AT_METRIC).items(props.metrics).value(Prop::bind(move || at.get())).on_change(move |i: &u32| at.set(*i))
-                .variant(Prop::bind(move || match props.variant.get() { AlertThresholdEditorVariant::Outline => SegmentedControlVariant::Outline, AlertThresholdEditorVariant::Solid => SegmentedControlVariant::Solid }))
-        )
-        .child(
-            slider().label(copy::AT_LIMITS).value(Prop::bind(move || band.get())).thumbs(vec![SharedString::from(copy::AT_LOW), SharedString::from(copy::AT_HIGH)]).variant(SliderVariant::Range)
-                .range(Prop::bind(move || { let s = scale(); NumberRange::new(s.first().copied().unwrap_or(0.0), s.get(1).copied().unwrap_or(100.0), s.get(2).copied().unwrap_or(1.0)) }))
-                .format(Prop::bind(move || SharedString::from(copy::AT_FORMAT.replace("{unit}", &unit()))))
-                .on_change(move |v: &Vec<f64>| band.set(v.clone()))
-        )
-        .child(
-            switch().label(copy::AT_NOTIFY).hint(copy::AT_NOTIFY_HINT).on(copy::AT_ON).off(copy::AT_OFF).checked(Prop::bind(move || notify.get())).on_change(move |b: &bool| notify.set(*b))
-        )
-        .child(
-            button().label(copy::AT_SAVE).variant(ButtonVariant::Primary)
-                .on_press(move || { let b = band.get(); cx.emit(AlertThresholdEditorEvent::Save(at.get(), b.first().copied().unwrap_or(0.0), b.get(1).copied().unwrap_or(0.0), notify.get())) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0u32);
+            let band = signal(vec![0.0f64, 0.0]);
+            let notify = signal(true);
+            effect(move || { let i = at.get() as usize; band.set(vec![props.lows.with(|l| l.get(i).copied().unwrap_or(0.0)), props.highs.with(|h| h.get(i).copied().unwrap_or(0.0))]) });
+            let scale = move || props.bounds.with(|b| b.get(at.get() as usize).cloned().unwrap_or_default());
+            let unit = move || props.units.with(|u| u.get(at.get() as usize).cloned().unwrap_or_default());
+            panel().title(copy::AT_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    segmented_control().label(copy::AT_METRIC()).items(props.metrics).value(Prop::bind(move || at.get())).on_change(move |i: &u32| at.set(*i))
+                        .variant(Prop::bind(move || match props.variant.get() { AlertThresholdEditorVariant::Outline => SegmentedControlVariant::Outline, AlertThresholdEditorVariant::Solid => SegmentedControlVariant::Solid }))
+                )
+                .child(
+                    slider().label(copy::AT_LIMITS()).value(Prop::bind(move || band.get())).thumbs(vec![SharedString::from(copy::AT_LOW()), SharedString::from(copy::AT_HIGH())]).variant(SliderVariant::Range)
+                        .range(Prop::bind(move || { let s = scale(); NumberRange::new(s.first().copied().unwrap_or(0.0), s.get(1).copied().unwrap_or(100.0), s.get(2).copied().unwrap_or(1.0)) }))
+                        .format(Prop::bind(move || SharedString::from(copy::AT_FORMAT().replace("{unit}", &unit()))))
+                        .on_change(move |v: &Vec<f64>| band.set(v.clone()))
+                )
+                .child(
+                    switch().label(copy::AT_NOTIFY()).hint(copy::AT_NOTIFY_HINT()).on(copy::AT_ON()).off(copy::AT_OFF()).checked(Prop::bind(move || notify.get())).on_change(move |b: &bool| notify.set(*b))
+                )
+                .child(
+                    button().label(copy::AT_SAVE()).variant(ButtonVariant::Primary)
+                        .on_press(move || { let b = band.get(); cx.emit(AlertThresholdEditorEvent::Save(at.get(), b.first().copied().unwrap_or(0.0), b.get(1).copied().unwrap_or(0.0), notify.get())) })
+                )
+        })
+    })
 }

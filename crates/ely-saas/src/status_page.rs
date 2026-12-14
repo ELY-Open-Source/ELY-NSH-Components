@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StatusPage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StatusPageProps {
     /// The service's parts.
     #[prop(default)]
@@ -52,25 +52,30 @@ pub enum StatusPageEvent {
 /// the service's health in public: one line for the whole, each part with its status lamp, a grid of uptime per day, and the past incidents in order.
 #[component]
 pub fn StatusPage(props: StatusPageProps, cx: Scope<StatusPageEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let worst = move || props.states.with(|s| s.iter().copied().max().unwrap_or(0));
-    let parts = dynamic(move || stack().variant(StackVariant::Column).children(props.parts.get().into_iter().enumerate().map(|(i, p)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0));
-        stack().variant(StackVariant::Row).child(status_dot().label(SharedString::from(copy::SP_STATES.split(" | ").nth(s as usize).unwrap_or_default())).size(Size::Small)
-            .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline })).child(text().text(p)) })).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            callout().title(Prop::bind(move || SharedString::from(copy::SP_OVERALL.split(" | ").nth(worst().min(2) as usize).unwrap_or_default()))).body(copy::SP_BODY)
-                .variant(Prop::bind(move || if worst() == 0 { CalloutVariant::Note } else { CalloutVariant::Warning }))
-        )
-        .child(
-            parts
-        )
-        .child(
-            heatmap().label(copy::SP_UPTIME).rows(props.parts).columns(props.days).values(props.uptime).legend(split(copy::SP_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { StatusPageVariant::Cells => HeatmapVariant::Cells, StatusPageVariant::Dots => HeatmapVariant::Dots }))
-        )
-        .child(
-            timeline().label(copy::SP_HISTORY).events(props.incidents).times(props.times).now(copy::SP_NOW).current(u32::MAX).variant(TimelineVariant::Ledger)
-                .on_select(move |i: &u32| cx.emit(StatusPageEvent::Incident(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let worst = move || props.states.with(|s| s.iter().copied().max().unwrap_or(0));
+            let parts = dynamic(move || stack().variant(StackVariant::Column).children(props.parts.get().into_iter().enumerate().map(|(i, p)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0));
+                stack().variant(StackVariant::Row).child(status_dot().label(SharedString::from(ely_base::copy::parts(copy::SP_STATES()).into_iter().nth(s as usize).unwrap_or_default())).size(Size::Small)
+                    .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline })).child(text().text(p)) })).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    callout().title(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::SP_OVERALL()).into_iter().nth(worst().min(2) as usize).unwrap_or_default()))).body(copy::SP_BODY())
+                        .variant(Prop::bind(move || if worst() == 0 { CalloutVariant::Note } else { CalloutVariant::Warning }))
+                )
+                .child(
+                    parts
+                )
+                .child(
+                    heatmap().label(copy::SP_UPTIME()).rows(props.parts).columns(props.days).values(props.uptime).legend(split(copy::SP_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { StatusPageVariant::Cells => HeatmapVariant::Cells, StatusPageVariant::Dots => HeatmapVariant::Dots }))
+                )
+                .child(
+                    timeline().label(copy::SP_HISTORY()).events(props.incidents).times(props.times).now(copy::SP_NOW()).current(u32::MAX).variant(TimelineVariant::Ledger)
+                        .on_select(move |i: &u32| cx.emit(StatusPageEvent::Incident(*i)))
+                )
+        })
+    })
 }

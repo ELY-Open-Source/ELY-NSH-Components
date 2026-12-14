@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DialogueTreeEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DialogueTreeEditorProps {
     /// The conversation edited.
     #[prop(default)]
@@ -45,25 +45,30 @@ pub enum DialogueTreeEditorEvent {
 /// writing branching dialogue: lines, choices, conditions and ends as nodes on a board, patched from one to the next, with the node count and a check for dead ends.
 #[component]
 pub fn DialogueTreeEditor(props: DialogueTreeEditorProps, cx: Scope<DialogueTreeEditorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.conversation).variant(HeadingVariant::Section)
-                        .index(Prop::bind(move || SharedString::from(copy::DT_NODES.replace("{n}", &props.nodes.get().to_string()))))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.conversation).variant(HeadingVariant::Section)
+                                .index(Prop::bind(move || SharedString::from(copy::DT_NODES().replace("{n}", &props.nodes.get().to_string()))))
+                        )
+                        .child(
+                            button().label(copy::DT_CHECK()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DialogueTreeEditorEvent::Check))
+                        )
                 )
                 .child(
-                    button().label(copy::DT_CHECK).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DialogueTreeEditorEvent::Check))
+                    caption().variant(CaptionVariant::Note)
+                        .text(Prop::bind(move || SharedString::from(if props.dead.get() == 0 { copy::DT_CLEAN().to_string() } else { copy::DT_DEAD().replace("{n}", &props.dead.get().to_string()) })))
                 )
-        )
-        .child(
-            caption().variant(CaptionVariant::Note)
-                .text(Prop::bind(move || SharedString::from(if props.dead.get() == 0 { copy::DT_CLEAN.to_string() } else { copy::DT_DEAD.replace("{n}", &props.dead.get().to_string()) })))
-        )
-        .child(
-            node_editor().label(copy::DT_BOARD).nodes(split(copy::DT_KINDS)).ports(split(copy::DT_PORTS)).labels(split(copy::DT_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { DialogueTreeEditorVariant::Board => NodeEditorVariant::Board, DialogueTreeEditorVariant::Blueprint => NodeEditorVariant::Blueprint }))
-                .on_connect(move |e: &NodeEditorEvent| if let NodeEditorEvent::Connect(a, _, b, _) = e { cx.emit(DialogueTreeEditorEvent::Connect(*a, *b)) })
-        )
+                .child(
+                    node_editor().label(copy::DT_BOARD()).nodes(split(copy::DT_KINDS())).ports(split(copy::DT_PORTS())).labels(split(copy::DT_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { DialogueTreeEditorVariant::Board => NodeEditorVariant::Board, DialogueTreeEditorVariant::Blueprint => NodeEditorVariant::Blueprint }))
+                        .on_connect(move |e: &NodeEditorEvent| if let NodeEditorEvent::Connect(a, _, b, _) = e { cx.emit(DialogueTreeEditorEvent::Connect(*a, *b)) })
+                )
+        })
+    })
 }

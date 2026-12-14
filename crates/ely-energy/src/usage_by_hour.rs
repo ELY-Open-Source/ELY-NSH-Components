@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`UsageByHour`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct UsageByHourProps {
     /// The hours.
     #[prop(default)]
@@ -43,13 +43,18 @@ pub enum UsageByHourEvent {
 /// electricity by the hour: the range to show, and use each hour split into peak, shoulder and off-peak.
 #[component]
 pub fn UsageByHour(props: UsageByHourProps, cx: Scope<UsageByHourEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::UH_RANGE).items(split(copy::UH_RANGES)).value(props.range).size(Size::Small).on_change(move |i: &u32| cx.emit(UsageByHourEvent::Range(*i)))
-        )
-        .child(
-            bar_chart().label(copy::UH_TITLE).series(split(copy::UH_SERIES)).values(props.usage).categories(props.hours).unit(copy::UH_KWH)
-                .variant(Prop::bind(move || match props.variant.get() { UsageByHourVariant::Stacked => BarChartVariant::Stacked, UsageByHourVariant::Grouped => BarChartVariant::Grouped }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::UH_RANGE()).items(split(copy::UH_RANGES())).value(props.range).size(Size::Small).on_change(move |i: &u32| cx.emit(UsageByHourEvent::Range(*i)))
+                )
+                .child(
+                    bar_chart().label(copy::UH_TITLE()).series(split(copy::UH_SERIES())).values(props.usage).categories(props.hours).unit(copy::UH_KWH())
+                        .variant(Prop::bind(move || match props.variant.get() { UsageByHourVariant::Stacked => BarChartVariant::Stacked, UsageByHourVariant::Grouped => BarChartVariant::Grouped }))
+                )
+        })
+    })
 }

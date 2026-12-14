@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ExpressCheckoutButtons`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ExpressCheckoutButtonsProps {
     /// The wallets on offer.
     #[prop(default)]
@@ -40,16 +40,21 @@ pub enum ExpressCheckoutButtonsEvent {
 /// one-tap wallets lined up as a key group above a rule that offers the card form instead.
 #[component]
 pub fn ExpressCheckoutButtons(props: ExpressCheckoutButtonsProps, cx: Scope<ExpressCheckoutButtonsEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            text().text(copy::EX_TITLE).variant(TextVariant::Muted)
-        )
-        .child(
-            button_group().label(copy::EX_TITLE).items(props.wallets).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { ExpressCheckoutButtonsVariant::Outline => ButtonGroupVariant::Outline, ExpressCheckoutButtonsVariant::Primary => ButtonGroupVariant::Primary }))
-                .on_press(move |i: &u32| cx.emit(ExpressCheckoutButtonsEvent::Pay(*i)))
-        )
-        .child(
-            divider().label(copy::EX_OR).variant(DividerVariant::Rule)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    text().text(copy::EX_TITLE()).variant(TextVariant::Muted)
+                )
+                .child(
+                    button_group().label(copy::EX_TITLE()).items(props.wallets).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { ExpressCheckoutButtonsVariant::Outline => ButtonGroupVariant::Outline, ExpressCheckoutButtonsVariant::Primary => ButtonGroupVariant::Primary }))
+                        .on_press(move |i: &u32| cx.emit(ExpressCheckoutButtonsEvent::Pay(*i)))
+                )
+                .child(
+                    divider().label(copy::EX_OR()).variant(DividerVariant::Rule)
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CardControlsList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CardControlsListProps {
     /// The controls switched on, by index.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum CardControlsListEvent {
 /// where a card works: online, contactless, cash machines, abroad and magnetic stripe, each switched on its own line.
 #[component]
 pub fn CardControlsList(props: CardControlsListProps, cx: Scope<CardControlsListEvent>) -> impl IntoElement {
-    let hints = copy::CC_HINTS.split(" | ").collect::<Vec<_>>();
-    let switches = dynamic(move || stack().variant(StackVariant::Column).children(copy::CC_NAMES.split(" | ").enumerate().map(|(i, name)| switch().label(name)
-        .hint(hints.get(i).copied().unwrap_or_default()).on(copy::CC_ON).off(copy::CC_OFF).size(props.size).variant(SwitchVariant::Fill)
-        .checked(props.on.with(|o| o.contains(&(i as u32))))
-        .on_change(move |v: &bool| cx.emit(CardControlsListEvent::Change(i as u32, *v))))).into_element());
-    field_set().legend(copy::CC_TITLE).note(copy::CC_NOTE)
-        .variant(Prop::bind(move || match props.variant.get() { CardControlsListVariant::Frame => FieldSetVariant::Frame, CardControlsListVariant::Rail => FieldSetVariant::Rail }))
-        .child(
-            switches
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let hints = ely_base::copy::parts(copy::CC_HINTS()).into_iter().collect::<Vec<_>>();
+            let switches = dynamic(move || stack().variant(StackVariant::Column).children(ely_base::copy::parts(copy::CC_NAMES()).into_iter().enumerate().map(|(i, name)| switch().label(name)
+                .hint(hints.get(i).cloned().unwrap_or_default()).on(copy::CC_ON()).off(copy::CC_OFF()).size(props.size).variant(SwitchVariant::Fill)
+                .checked(props.on.with(|o| o.contains(&(i as u32))))
+                .on_change(move |v: &bool| cx.emit(CardControlsListEvent::Change(i as u32, *v))))).into_element());
+            field_set().legend(copy::CC_TITLE()).note(copy::CC_NOTE())
+                .variant(Prop::bind(move || match props.variant.get() { CardControlsListVariant::Frame => FieldSetVariant::Frame, CardControlsListVariant::Rail => FieldSetVariant::Rail }))
+                .child(
+                    switches
+                )
+        })
+    })
 }

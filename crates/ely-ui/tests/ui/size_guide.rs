@@ -21,3 +21,36 @@ fn size_guide_answers_its_checks() {
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:37.8").unwrap(), "missing {}; on screen: {:?}", "text:37.8", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("SG_EMPTY".into(), "QV0S0".into()), ("SG_NOTE".into(), "QV1S0".into()), ("SG_OPEN".into(), "QV2S0".into()), ("SG_SIZE".into(), "QV3S0".into()), ("SG_TITLE".into(), "QV4S0".into()), ("SG_UNIT".into(), "QV5S0".into()), ("SG_UNITS".into(), "QV6S0 | QV6S1".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_commerce::copy::register();
+    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(size_guide().sizes(vec!["S".into(), "M".into()]).measures(vec!["CHEST".into()]).values(vec![vec![90.0], vec![96.0]])))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(size_guide().sizes(vec!["S".into(), "M".into()]).measures(vec!["CHEST".into()]).values(vec![vec![90.0], vec![96.0]])))
+}
+
+#[test]
+fn size_guide_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

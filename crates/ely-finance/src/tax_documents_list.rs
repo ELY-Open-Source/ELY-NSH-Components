@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TaxDocumentsList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TaxDocumentsListProps {
     /// Tax years.
     #[prop(default)]
@@ -52,22 +52,27 @@ pub enum TaxDocumentsListEvent {
 /// tax forms for the year picked, how many are ready on a badge and a note while corrected forms may still come.
 #[component]
 pub fn TaxDocumentsList(props: TaxDocumentsListProps, cx: Scope<TaxDocumentsListEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    segmented_control().label(copy::TD_YEAR).items(props.years).value(props.value).size(Size::Small).on_change(move |i: &u32| cx.emit(TaxDocumentsListEvent::Year(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segmented_control().label(copy::TD_YEAR()).items(props.years).value(props.value).size(Size::Small).on_change(move |i: &u32| cx.emit(TaxDocumentsListEvent::Year(*i)))
+                        )
+                        .child(
+                            badge().label(Prop::bind(move || SharedString::from(copy::TD_READY().replace("{n}", &props.forms.with(Vec::len).to_string())))).variant(BadgeVariant::Outline)
+                        )
                 )
                 .child(
-                    badge().label(Prop::bind(move || SharedString::from(copy::TD_READY.replace("{n}", &props.forms.with(Vec::len).to_string())))).variant(BadgeVariant::Outline)
+                    callout().title(copy::TD_NOTE_TITLE()).body(copy::TD_NOTE()).variant(CalloutVariant::Note)
                 )
-        )
-        .child(
-            callout().title(copy::TD_NOTE_TITLE).body(copy::TD_NOTE).variant(CalloutVariant::Note)
-        )
-        .child(
-            file_list().label(copy::TD_TITLE).files(props.forms).sizes(props.sizes).modified(props.dates).labels(copy::TD_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { TaxDocumentsListVariant::Compact => FileListVariant::Compact, TaxDocumentsListVariant::Table => FileListVariant::Table }))
-                .on_open(move |i: &u32| cx.emit(TaxDocumentsListEvent::Open(*i)))
-        )
+                .child(
+                    file_list().label(copy::TD_TITLE()).files(props.forms).sizes(props.sizes).modified(props.dates).labels(ely_base::copy::parts_n(copy::TD_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { TaxDocumentsListVariant::Compact => FileListVariant::Compact, TaxDocumentsListVariant::Table => FileListVariant::Table }))
+                        .on_open(move |i: &u32| cx.emit(TaxDocumentsListEvent::Open(*i)))
+                )
+        })
+    })
 }

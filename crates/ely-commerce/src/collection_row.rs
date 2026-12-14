@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CollectionRow`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CollectionRowProps {
     /// The collection's name.
     #[prop(default)]
@@ -48,24 +48,29 @@ pub enum CollectionRowEvent {
 /// a themed collection as a row of product cards that scrolls sideways, its name and a view-all link above.
 #[component]
 pub fn CollectionRow(props: CollectionRowProps, cx: Scope<CollectionRowEvent>) -> impl IntoElement {
-    let row = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(|(i, name)| {
-        card().title(name).meta(props.prices.with(|p| p.get(i).cloned().unwrap_or_default())).action(copy::CR_VIEW)
-            .variant(match props.variant.get() { CollectionRowVariant::Outline => CardVariant::Outline, CollectionRowVariant::Rail => CardVariant::Rail })
-            .on_action(move || cx.emit(CollectionRowEvent::Open(i as u32)))
-            .child(image().src(props.photos.with(|p| p.get(i).cloned().unwrap_or_default())).ratio(1.0).fallback(copy::CR_NO_PHOTO).variant(ImageVariant::Plate))
-    })).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let row = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(|(i, name)| {
+                card().title(name).meta(props.prices.with(|p| p.get(i).cloned().unwrap_or_default())).action(copy::CR_VIEW())
+                    .variant(match props.variant.get() { CollectionRowVariant::Outline => CardVariant::Outline, CollectionRowVariant::Rail => CardVariant::Rail })
+                    .on_action(move || cx.emit(CollectionRowEvent::Open(i as u32)))
+                    .child(image().src(props.photos.with(|p| p.get(i).cloned().unwrap_or_default())).ratio(1.0).fallback(copy::CR_NO_PHOTO()).variant(ImageVariant::Plate))
+            })).into_element());
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.title).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.title).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            link().text(copy::CR_ALL()).on_press(move || cx.emit(CollectionRowEvent::All))
+                        )
                 )
                 .child(
-                    link().text(copy::CR_ALL).on_press(move || cx.emit(CollectionRowEvent::All))
+                    scroll_area().label(props.title).variant(ScrollAreaVariant::Rail)
+                        .child(row)
                 )
-        )
-        .child(
-            scroll_area().label(props.title).variant(ScrollAreaVariant::Rail)
-                .child(row)
-        )
+        })
+    })
 }

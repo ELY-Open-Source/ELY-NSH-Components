@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FileDiffApproval`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FileDiffApprovalProps {
     /// The file changed.
     #[prop(default)]
@@ -44,22 +44,27 @@ pub enum FileDiffApprovalEvent {
 /// a file change to approve: the file, its lines before and after split or unified with the lines added and removed, and keys to reject or approve.
 #[component]
 pub fn FileDiffApproval(props: FileDiffApprovalProps, cx: Scope<FileDiffApprovalEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.file).index(copy::FD_PENDING).variant(HeadingVariant::Section)
-        )
-        .child(
-            diff_viewer().label(copy::FD_TITLE).titles(split(copy::FD_SIDES)).before(props.before).after(props.after).counts(split(copy::FD_COUNTS)).modes(split(copy::FD_MODES))
-                .variant(Prop::bind(move || match props.variant.get() { FileDiffApprovalVariant::Split => DiffViewerVariant::Split, FileDiffApprovalVariant::Unified => DiffViewerVariant::Unified }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::FD_REJECT).variant(ButtonVariant::Outline).on_press(move || cx.emit(FileDiffApprovalEvent::Reject))
+                    heading().text(props.file).index(copy::FD_PENDING()).variant(HeadingVariant::Section)
                 )
                 .child(
-                    button().label(copy::FD_APPROVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(FileDiffApprovalEvent::Approve))
+                    diff_viewer().label(copy::FD_TITLE()).titles(split(copy::FD_SIDES())).before(props.before).after(props.after).counts(split(copy::FD_COUNTS())).modes(split(copy::FD_MODES()))
+                        .variant(Prop::bind(move || match props.variant.get() { FileDiffApprovalVariant::Split => DiffViewerVariant::Split, FileDiffApprovalVariant::Unified => DiffViewerVariant::Unified }))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::FD_REJECT()).variant(ButtonVariant::Outline).on_press(move || cx.emit(FileDiffApprovalEvent::Reject))
+                        )
+                        .child(
+                            button().label(copy::FD_APPROVE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(FileDiffApprovalEvent::Approve))
+                        )
+                )
+        })
+    })
 }

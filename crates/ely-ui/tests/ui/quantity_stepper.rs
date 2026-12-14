@@ -16,3 +16,36 @@ fn quantity_stepper_answers_its_checks() {
     let (app, _) = start::<Probe>();
     assert!(app.screen().matches("label:Quantity").unwrap(), "missing {}; on screen: {:?}", "label:Quantity", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("QS_AT_LIMIT".into(), "QV0S0".into()), ("QS_LABEL".into(), "QV1S0".into()), ("QS_LIMIT".into(), "QV2S0".into()), ("QS_NOTE".into(), "QV3S0 {max}".into()), ("QS_UNDER".into(), "QV4S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_commerce::copy::register();
+    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(quantity_stepper().value(1).max(3)))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(quantity_stepper().value(1).max(3)))
+}
+
+#[test]
+fn quantity_stepper_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

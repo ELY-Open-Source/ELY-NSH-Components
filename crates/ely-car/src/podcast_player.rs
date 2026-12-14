@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PodcastPlayer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PodcastPlayerProps {
     /// The episode file or stream.
     #[prop(default)]
@@ -52,14 +52,19 @@ pub enum PodcastPlayerEvent {
 /// an episode on a deck with its waveform and transport, and the speed to play it at.
 #[component]
 pub fn PodcastPlayer(props: PodcastPlayerProps, cx: Scope<PodcastPlayerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            audio_player().src(props.src).title(props.title).source(props.show).peaks(props.peaks).labels(split(copy::PD_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { PodcastPlayerVariant::Deck => AudioPlayerVariant::Deck, PodcastPlayerVariant::Strip => AudioPlayerVariant::Strip }))
-                .on_play(move |p: &bool| cx.emit(PodcastPlayerEvent::Play(*p)))
-        )
-        .child(
-            playback_speed().label(copy::PD_SPEED).value(props.speed).normal(copy::PD_NORMAL).size(Size::Small).on_change(move |v: &f64| cx.emit(PodcastPlayerEvent::Speed(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    audio_player().src(props.src).title(props.title).source(props.show).peaks(props.peaks).labels(split(copy::PD_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { PodcastPlayerVariant::Deck => AudioPlayerVariant::Deck, PodcastPlayerVariant::Strip => AudioPlayerVariant::Strip }))
+                        .on_play(move |p: &bool| cx.emit(PodcastPlayerEvent::Play(*p)))
+                )
+                .child(
+                    playback_speed().label(copy::PD_SPEED()).value(props.speed).normal(copy::PD_NORMAL()).size(Size::Small).on_change(move |v: &f64| cx.emit(PodcastPlayerEvent::Speed(*v)))
+                )
+        })
+    })
 }

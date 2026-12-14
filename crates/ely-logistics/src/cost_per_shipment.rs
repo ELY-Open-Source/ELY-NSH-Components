@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CostPerShipment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CostPerShipmentProps {
     /// The months.
     #[prop(default)]
@@ -41,13 +41,18 @@ pub enum CostPerShipmentVariant {
 /// what a shipment costs: the average now and its change, and each month's cost split into linehaul, fuel, handling and accessorials as stacked bars.
 #[component]
 pub fn CostPerShipment(props: CostPerShipmentProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::CP_AVERAGE).value(props.average).delta(props.change).up(copy::CP_UP).down(copy::CP_DOWN).period(copy::CP_PERIOD).variant(StatCardVariant::Plate)
-        )
-        .child(
-            bar_chart().label(copy::CP_CHART).series(split(copy::CP_PARTS)).values(props.parts).categories(props.months).unit(props.currency)
-                .variant(Prop::bind(move || match props.variant.get() { CostPerShipmentVariant::Stacked => BarChartVariant::Stacked, CostPerShipmentVariant::Grouped => BarChartVariant::Grouped }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::CP_AVERAGE()).value(props.average).delta(props.change).up(copy::CP_UP()).down(copy::CP_DOWN()).period(copy::CP_PERIOD()).variant(StatCardVariant::Plate)
+                )
+                .child(
+                    bar_chart().label(copy::CP_CHART()).series(split(copy::CP_PARTS())).values(props.parts).categories(props.months).unit(props.currency)
+                        .variant(Prop::bind(move || match props.variant.get() { CostPerShipmentVariant::Stacked => BarChartVariant::Stacked, CostPerShipmentVariant::Grouped => BarChartVariant::Grouped }))
+                )
+        })
+    })
 }

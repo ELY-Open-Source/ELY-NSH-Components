@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CharacterSheet`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CharacterSheetProps {
     /// The character.
     #[prop(default)]
@@ -44,23 +44,28 @@ pub enum CharacterSheetVariant {
 /// a character at a glance: portrait, name, class and level, the six attributes on a radar, and the stats they lead to.
 #[component]
 pub fn CharacterSheet(props: CharacterSheetProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.name).src(props.portrait).variant(AvatarVariant::Square).size(Size::Large)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.name).src(props.portrait).variant(AvatarVariant::Square).size(Size::Large)
+                        )
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Title)
+                                .index(Prop::bind(move || SharedString::from(copy::CS_CLASS().replace("{class}", &props.job.get()).replace("{n}", &props.level.get().to_string()))))
+                        )
                 )
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Title)
-                        .index(Prop::bind(move || SharedString::from(copy::CS_CLASS.replace("{class}", &props.job.get()).replace("{n}", &props.level.get().to_string()))))
+                    radar_chart().label(copy::CS_ATTRIBUTES()).axes(split(copy::CS_AXES())).series(Prop::bind(move || vec![props.name.get()])).values(Prop::bind(move || vec![props.attributes.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { CharacterSheetVariant::Filled => RadarChartVariant::Filled, CharacterSheetVariant::Outline => RadarChartVariant::Outline }))
                 )
-        )
-        .child(
-            radar_chart().label(copy::CS_ATTRIBUTES).axes(split(copy::CS_AXES)).series(Prop::bind(move || vec![props.name.get()])).values(Prop::bind(move || vec![props.attributes.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { CharacterSheetVariant::Filled => RadarChartVariant::Filled, CharacterSheetVariant::Outline => RadarChartVariant::Outline }))
-        )
-        .child(
-            description_list().title(copy::CS_STATS).terms(split(copy::CS_STAT_NAMES)).details(props.stats).variant(DescriptionListVariant::Cells)
-        )
+                .child(
+                    description_list().title(copy::CS_STATS()).terms(split(copy::CS_STAT_NAMES())).details(props.stats).variant(DescriptionListVariant::Cells)
+                )
+        })
+    })
 }

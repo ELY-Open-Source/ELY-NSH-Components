@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LoanOfferCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LoanOfferCardProps {
     /// The yearly rate, as the caller writes it.
     #[prop(default)]
@@ -44,23 +44,28 @@ pub enum LoanOfferCardEvent {
 /// a loan offer: the rate in a segment window, a pre-approved stamp, amount, term and monthly payment listed, taken with the card's key.
 #[component]
 pub fn LoanOfferCard(props: LoanOfferCardProps, cx: Scope<LoanOfferCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.lender).meta(copy::LO_OFFER).action(copy::LO_ACCEPT)
-        .variant(Prop::bind(move || match props.variant.get() { LoanOfferCardVariant::Outline => CardVariant::Outline, LoanOfferCardVariant::Ink => CardVariant::Ink }))
-        .on_action(move || cx.emit(LoanOfferCardEvent::Accept))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.lender).meta(copy::LO_OFFER()).action(copy::LO_ACCEPT())
+                .variant(Prop::bind(move || match props.variant.get() { LoanOfferCardVariant::Outline => CardVariant::Outline, LoanOfferCardVariant::Ink => CardVariant::Ink }))
+                .on_action(move || cx.emit(LoanOfferCardEvent::Accept))
                 .child(
-                    segment_display().label(copy::LO_APR).value(props.apr).unit(copy::LO_APR_UNIT).places(5).variant(SegmentDisplayVariant::Lcd)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segment_display().label(copy::LO_APR()).value(props.apr).unit(copy::LO_APR_UNIT()).places(5).variant(SegmentDisplayVariant::Lcd)
+                        )
+                        .child(
+                            badge().label(copy::LO_STAMP()).variant(BadgeVariant::Accent)
+                        )
                 )
                 .child(
-                    badge().label(copy::LO_STAMP).variant(BadgeVariant::Accent)
+                    description_list().title(copy::LO_TERMS()).terms(split(copy::LO_TERM_NAMES())).details(props.terms).variant(DescriptionListVariant::Cells)
                 )
-        )
-        .child(
-            description_list().title(copy::LO_TERMS).terms(split(copy::LO_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            link().text(copy::LO_DETAILS).variant(LinkVariant::Inline).on_press(move || cx.emit(LoanOfferCardEvent::Details))
-        )
+                .child(
+                    link().text(copy::LO_DETAILS()).variant(LinkVariant::Inline).on_press(move || cx.emit(LoanOfferCardEvent::Details))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HomeOverview`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HomeOverviewProps {
     /// The home's name.
     #[prop(default)]
@@ -46,16 +46,21 @@ pub enum HomeOverviewEvent {
 /// the home at a glance: its name, the readings that matter, and a card for each room to open.
 #[component]
 pub fn HomeOverview(props: HomeOverviewProps, cx: Scope<HomeOverviewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.name).variant(HeadingVariant::Title)
-        )
-        .child(
-            kpi_strip().label(copy::HV_READINGS).items(split(copy::HV_ITEMS)).values(props.values)
-                .variant(Prop::bind(move || match props.variant.get() { HomeOverviewVariant::Strip => KpiStripVariant::Strip, HomeOverviewVariant::Ink => KpiStripVariant::Ink }))
-        )
-        .child(
-            card_grid().label(copy::HV_ROOMS).titles(props.rooms).meta(props.details).variant(CardGridVariant::Grid).on_select(move |i: &u32| cx.emit(HomeOverviewEvent::Room(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.name).variant(HeadingVariant::Title)
+                )
+                .child(
+                    kpi_strip().label(copy::HV_READINGS()).items(split(copy::HV_ITEMS())).values(props.values)
+                        .variant(Prop::bind(move || match props.variant.get() { HomeOverviewVariant::Strip => KpiStripVariant::Strip, HomeOverviewVariant::Ink => KpiStripVariant::Ink }))
+                )
+                .child(
+                    card_grid().label(copy::HV_ROOMS()).titles(props.rooms).meta(props.details).variant(CardGridVariant::Grid).on_select(move |i: &u32| cx.emit(HomeOverviewEvent::Room(*i)))
+                )
+        })
+    })
 }

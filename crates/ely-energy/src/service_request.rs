@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ServiceRequest`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ServiceRequestProps {
     /// Open and closed requests.
     #[prop(default)]
@@ -48,17 +48,22 @@ pub enum ServiceRequestEvent {
 /// service requests: open and closed requests with counts, where the chosen request stands, and a key to start a new one.
 #[component]
 pub fn ServiceRequest(props: ServiceRequestProps, cx: Scope<ServiceRequestEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::SR_VIEWS).items(split(copy::SR_TABS)).counts(props.counts).current(0).variant(SegmentedNavVariant::Open)
-                .on_change(move |i: &u32| cx.emit(ServiceRequestEvent::View(*i)))
-        )
-        .child(
-            timeline().label(copy::SR_PROGRESS).events(props.steps).times(props.times).now(copy::SR_NOW).current(props.current)
-                .variant(Prop::bind(move || match props.variant.get() { ServiceRequestVariant::Rail => TimelineVariant::Rail, ServiceRequestVariant::Ledger => TimelineVariant::Ledger }))
-        )
-        .child(
-            button().label(copy::SR_NEW).variant(ButtonVariant::Primary).on_press(move || cx.emit(ServiceRequestEvent::New))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_nav().label(copy::SR_VIEWS()).items(split(copy::SR_TABS())).counts(props.counts).current(0).variant(SegmentedNavVariant::Open)
+                        .on_change(move |i: &u32| cx.emit(ServiceRequestEvent::View(*i)))
+                )
+                .child(
+                    timeline().label(copy::SR_PROGRESS()).events(props.steps).times(props.times).now(copy::SR_NOW()).current(props.current)
+                        .variant(Prop::bind(move || match props.variant.get() { ServiceRequestVariant::Rail => TimelineVariant::Rail, ServiceRequestVariant::Ledger => TimelineVariant::Ledger }))
+                )
+                .child(
+                    button().label(copy::SR_NEW()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ServiceRequestEvent::New))
+                )
+        })
+    })
 }

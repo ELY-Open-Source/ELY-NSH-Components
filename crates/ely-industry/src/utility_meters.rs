@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`UtilityMeters`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct UtilityMetersProps {
     /// Each meter: meter, last, new, use.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum UtilityMetersEvent {
 /// the monthly utility meter readings: each meter with its last and new reading to type in, the use between them, and the month's total.
 #[component]
 pub fn UtilityMeters(props: UtilityMetersProps, cx: Scope<UtilityMetersEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            editable_table().label(copy::UM_TITLE).columns(split(copy::UM_COLUMNS)).rows(props.rows).edit(copy::UM_EDIT).invalid(copy::UM_INVALID)
-                .variant(Prop::bind(move || match props.variant.get() { UtilityMetersVariant::Grid => EditableTableVariant::Grid, UtilityMetersVariant::Sheet => EditableTableVariant::Sheet }))
-                .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(UtilityMetersEvent::Reading(*r, *c, v.clone())) })
-        )
-        .child(
-            caption().text(Prop::bind(move || SharedString::from(copy::UM_TOTAL.replace("{total}", &props.total.get())))).variant(CaptionVariant::Figure)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    editable_table().label(copy::UM_TITLE()).columns(split(copy::UM_COLUMNS())).rows(props.rows).edit(copy::UM_EDIT()).invalid(copy::UM_INVALID())
+                        .variant(Prop::bind(move || match props.variant.get() { UtilityMetersVariant::Grid => EditableTableVariant::Grid, UtilityMetersVariant::Sheet => EditableTableVariant::Sheet }))
+                        .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(UtilityMetersEvent::Reading(*r, *c, v.clone())) })
+                )
+                .child(
+                    caption().text(Prop::bind(move || SharedString::from(copy::UM_TOTAL().replace("{total}", &props.total.get())))).variant(CaptionVariant::Figure)
+                )
+        })
+    })
 }

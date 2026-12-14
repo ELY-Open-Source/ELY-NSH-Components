@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TransitPass`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TransitPassProps {
     /// What the QR code holds.
     #[prop(default)]
@@ -35,19 +35,24 @@ pub enum TransitPassVariant {
 /// the pass to scan at the gate: a QR code with the holder under it, the time it stays valid, and a line to turn the screen up.
 #[component]
 pub fn TransitPass(props: TransitPassProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    frame().tag(copy::TP_TAG).variant(FrameVariant::Bracket)
-        .child(
-            stack().variant(StackVariant::Center)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            frame().tag(copy::TP_TAG()).variant(FrameVariant::Bracket)
                 .child(
-                    qr_code().value(props.code).label(copy::TP_LABEL).caption(props.holder).size(Size::Large)
-                        .variant(Prop::bind(move || match props.variant.get() { TransitPassVariant::Ink => QrCodeVariant::Ink, TransitPassVariant::Accent => QrCodeVariant::Accent }))
+                    stack().variant(StackVariant::Center)
+                        .child(
+                            qr_code().value(props.code).label(copy::TP_LABEL()).caption(props.holder).size(Size::Large)
+                                .variant(Prop::bind(move || match props.variant.get() { TransitPassVariant::Ink => QrCodeVariant::Ink, TransitPassVariant::Accent => QrCodeVariant::Accent }))
+                        )
+                        .child(
+                            countdown().label(copy::TP_VALID()).target(props.until).units(split(copy::TP_UNITS())).done(copy::TP_EXPIRED()).variant(CountdownVariant::Segments)
+                        )
+                        .child(
+                            text().text(copy::TP_BRIGHT()).variant(TextVariant::Muted)
+                        )
                 )
-                .child(
-                    countdown().label(copy::TP_VALID).target(props.until).units(split(copy::TP_UNITS)).done(copy::TP_EXPIRED).variant(CountdownVariant::Segments)
-                )
-                .child(
-                    text().text(copy::TP_BRIGHT).variant(TextVariant::Muted)
-                )
-        )
+        })
+    })
 }

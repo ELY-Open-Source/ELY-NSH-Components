@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProfileVisitors`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProfileVisitorsProps {
     /// Visits this week.
     #[prop(default)]
@@ -49,13 +49,18 @@ pub enum ProfileVisitorsEvent {
 /// who has looked at a profile: this week's visits with their change and trace, then the recent visitors with when they came.
 #[component]
 pub fn ProfileVisitors(props: ProfileVisitorsProps, cx: Scope<ProfileVisitorsEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::PV_VISITS).value(props.visits).delta(props.delta).up(copy::PV_UP).down(copy::PV_DOWN).period(copy::PV_PERIOD).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { ProfileVisitorsVariant::Plate => StatCardVariant::Plate, ProfileVisitorsVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            list().label(copy::PV_RECENT).items(props.names).descriptions(props.times).empty(copy::PV_EMPTY).variant(ListVariant::Rows)
-                .on_select(move |i: &u32| cx.emit(ProfileVisitorsEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::PV_VISITS()).value(props.visits).delta(props.delta).up(copy::PV_UP()).down(copy::PV_DOWN()).period(copy::PV_PERIOD()).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { ProfileVisitorsVariant::Plate => StatCardVariant::Plate, ProfileVisitorsVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    list().label(copy::PV_RECENT()).items(props.names).descriptions(props.times).empty(copy::PV_EMPTY()).variant(ListVariant::Rows)
+                        .on_select(move |i: &u32| cx.emit(ProfileVisitorsEvent::Select(*i)))
+                )
+        })
+    })
 }

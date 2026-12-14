@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CohortCompare`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CohortCompareProps {
     /// The cohorts.
     #[prop(default)]
@@ -43,29 +43,34 @@ pub enum CohortCompareEvent {
 /// two groups of learners side by side: menus for the two cohorts, their scores across skills overlaid on a radar, and the gap on each skill as figures.
 #[component]
 pub fn CohortCompare(props: CohortCompareProps, cx: Scope<CohortCompareEvent>) -> impl IntoElement {
-    let a = signal(0u32);
-    let b = signal(1u32);
-    let menu = move || props.cohorts.get().into_iter().enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>();
-    let row = move |i: u32| props.scores.with(|s| s.get(i as usize).cloned().unwrap_or_default());
-    let gaps = move || { let (x, y) = (row(a.get()), row(b.get())); x.iter().zip(&y).map(|(p, q)| SharedString::from(format!("{:+.0}", p - q))).collect::<Vec<_>>() };
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let a = signal(0u32);
+            let b = signal(1u32);
+            let menu = move || props.cohorts.get().into_iter().enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>();
+            let row = move |i: u32| props.scores.with(|s| s.get(i as usize).cloned().unwrap_or_default());
+            let gaps = move || { let (x, y) = (row(a.get()), row(b.get())); x.iter().zip(&y).map(|(p, q)| SharedString::from(format!("{:+.0}", p - q))).collect::<Vec<_>>() };
+            stack().variant(StackVariant::Column)
                 .child(
-                    select().label(copy::CC2_FIRST).items(Prop::bind(menu)).value(Prop::bind(move || Some(SharedString::from(a.get().to_string())))).placeholder(copy::CC2_PICK).size(Size::Small)
-                        .on_change(move |v: &String| { if let Ok(i) = v.parse() { a.set(i); cx.emit(CohortCompareEvent::Pick(i, b.get())) } })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            select().label(copy::CC2_FIRST()).items(Prop::bind(menu)).value(Prop::bind(move || Some(SharedString::from(a.get().to_string())))).placeholder(copy::CC2_PICK()).size(Size::Small)
+                                .on_change(move |v: &String| { if let Ok(i) = v.parse() { a.set(i); cx.emit(CohortCompareEvent::Pick(i, b.get())) } })
+                        )
+                        .child(
+                            select().label(copy::CC2_SECOND()).items(Prop::bind(menu)).value(Prop::bind(move || Some(SharedString::from(b.get().to_string())))).placeholder(copy::CC2_PICK()).size(Size::Small)
+                                .on_change(move |v: &String| { if let Ok(i) = v.parse() { b.set(i); cx.emit(CohortCompareEvent::Pick(a.get(), i)) } })
+                        )
                 )
                 .child(
-                    select().label(copy::CC2_SECOND).items(Prop::bind(menu)).value(Prop::bind(move || Some(SharedString::from(b.get().to_string())))).placeholder(copy::CC2_PICK).size(Size::Small)
-                        .on_change(move |v: &String| { if let Ok(i) = v.parse() { b.set(i); cx.emit(CohortCompareEvent::Pick(a.get(), i)) } })
+                    radar_chart().label(copy::CC2_LABEL()).axes(props.skills).values(Prop::bind(move || vec![row(a.get()), row(b.get())]))
+                        .series(Prop::bind(move || props.cohorts.with(|c| vec![c.get(a.get() as usize).cloned().unwrap_or_default(), c.get(b.get() as usize).cloned().unwrap_or_default()])))
+                        .variant(Prop::bind(move || match props.variant.get() { CohortCompareVariant::Filled => RadarChartVariant::Filled, CohortCompareVariant::Outline => RadarChartVariant::Outline }))
                 )
-        )
-        .child(
-            radar_chart().label(copy::CC2_LABEL).axes(props.skills).values(Prop::bind(move || vec![row(a.get()), row(b.get())]))
-                .series(Prop::bind(move || props.cohorts.with(|c| vec![c.get(a.get() as usize).cloned().unwrap_or_default(), c.get(b.get() as usize).cloned().unwrap_or_default()])))
-                .variant(Prop::bind(move || match props.variant.get() { CohortCompareVariant::Filled => RadarChartVariant::Filled, CohortCompareVariant::Outline => RadarChartVariant::Outline }))
-        )
-        .child(
-            kpi_strip().label(copy::CC2_GAPS).items(props.skills).values(Prop::bind(gaps)).variant(KpiStripVariant::Strip)
-        )
+                .child(
+                    kpi_strip().label(copy::CC2_GAPS()).items(props.skills).values(Prop::bind(gaps)).variant(KpiStripVariant::Strip)
+                )
+        })
+    })
 }

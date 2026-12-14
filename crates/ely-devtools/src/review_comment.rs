@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReviewComment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReviewCommentProps {
     /// The file the thread is on.
     #[prop(default)]
@@ -54,16 +54,21 @@ pub enum ReviewCommentEvent {
 /// a review thread pinned to code: the commented lines with the range marked, then the thread under them with reply and resolve.
 #[component]
 pub fn ReviewComment(props: ReviewCommentProps, cx: Scope<ReviewCommentEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let range = move || props.marked.with(|m| SharedString::from(copy::RC_LINES.replace("{from}", &m.iter().min().copied().unwrap_or(1).to_string()).replace("{to}", &m.iter().max().copied().unwrap_or(1).to_string())));
-    panel().title(copy::RC_TITLE).meta(Prop::bind(range)).variant(PanelVariant::Ruled)
-        .child(
-            code_block().code(props.code).title(props.path).copy(copy::RC_COPY).marked(props.marked).variant(CodeBlockVariant::Bare)
-        )
-        .child(
-            comment_thread().label(copy::RC_THREAD).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::RC_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { ReviewCommentVariant::Thread => CommentThreadVariant::Thread, ReviewCommentVariant::Margin => CommentThreadVariant::Margin }))
-                .on_reply(move |t: &String| cx.emit(ReviewCommentEvent::Reply(t.clone())))
-                .on_resolve(move || cx.emit(ReviewCommentEvent::Resolve))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let range = move || props.marked.with(|m| SharedString::from(copy::RC_LINES().replace("{from}", &m.iter().min().copied().unwrap_or(1).to_string()).replace("{to}", &m.iter().max().copied().unwrap_or(1).to_string())));
+            panel().title(copy::RC_TITLE()).meta(Prop::bind(range)).variant(PanelVariant::Ruled)
+                .child(
+                    code_block().code(props.code).title(props.path).copy(copy::RC_COPY()).marked(props.marked).variant(CodeBlockVariant::Bare)
+                )
+                .child(
+                    comment_thread().label(copy::RC_THREAD()).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::RC_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ReviewCommentVariant::Thread => CommentThreadVariant::Thread, ReviewCommentVariant::Margin => CommentThreadVariant::Margin }))
+                        .on_reply(move |t: &String| cx.emit(ReviewCommentEvent::Reply(t.clone())))
+                        .on_resolve(move || cx.emit(ReviewCommentEvent::Resolve))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EarningsCalendar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EarningsCalendarProps {
     /// Each report: its date (`2026-04-22`), from and to (`HH:MM`), company and timing.
     #[prop(default)]
@@ -40,17 +40,22 @@ pub enum EarningsCalendarEvent {
 /// upcoming earnings on an agenda by day, before or after the bell on each, a chip keeping only the watchlist's.
 #[component]
 pub fn EarningsCalendar(props: EarningsCalendarProps, cx: Scope<EarningsCalendarEvent>) -> impl IntoElement {
-    let mine = signal(false);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = move || props.reports.with(|r| (0..r.len()).filter(|i| !mine.get() || props.watched.with(|w| w.contains(&(*i as u32)))).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            toggle_chip().label(copy::EA_MINE).pressed(Prop::bind(move || mine.get())).size(Size::Small).on_change(move |on: &bool| mine.set(*on))
-        )
-        .child(
-            agenda_view().label(copy::EA_TITLE).weekdays(split(copy::EA_WEEKDAYS)).months(split(copy::EA_MONTHS)).today(copy::EA_TODAY).empty(copy::EA_EMPTY)
-                .events(Prop::bind(move || { let at = shown(); props.reports.with(|r| at.iter().map(|i| r[*i].clone()).collect::<Vec<_>>()) }))
-                .variant(Prop::bind(move || match props.variant.get() { EarningsCalendarVariant::Ruled => AgendaViewVariant::Ruled, EarningsCalendarVariant::Compact => AgendaViewVariant::Compact }))
-                .on_select(move |i: &u32| if let Some(at) = shown().get(*i as usize) { cx.emit(EarningsCalendarEvent::Select(*at as u32)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let mine = signal(false);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = move || props.reports.with(|r| (0..r.len()).filter(|i| !mine.get() || props.watched.with(|w| w.contains(&(*i as u32)))).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    toggle_chip().label(copy::EA_MINE()).pressed(Prop::bind(move || mine.get())).size(Size::Small).on_change(move |on: &bool| mine.set(*on))
+                )
+                .child(
+                    agenda_view().label(copy::EA_TITLE()).weekdays(split(copy::EA_WEEKDAYS())).months(split(copy::EA_MONTHS())).today(copy::EA_TODAY()).empty(copy::EA_EMPTY())
+                        .events(Prop::bind(move || { let at = shown(); props.reports.with(|r| at.iter().map(|i| r[*i].clone()).collect::<Vec<_>>()) }))
+                        .variant(Prop::bind(move || match props.variant.get() { EarningsCalendarVariant::Ruled => AgendaViewVariant::Ruled, EarningsCalendarVariant::Compact => AgendaViewVariant::Compact }))
+                        .on_select(move |i: &u32| if let Some(at) = shown().get(*i as usize) { cx.emit(EarningsCalendarEvent::Select(*at as u32)) })
+                )
+        })
+    })
 }

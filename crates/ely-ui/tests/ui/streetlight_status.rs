@@ -20,3 +20,36 @@ fn streetlight_status_answers_its_checks() {
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:said:repair 0").unwrap(), "missing {}; on screen: {:?}", "text:said:repair 0", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("SS_COLUMNS".into(), "QV0S0 | QV0S1 | QV0S2 | QV0S3".into()), ("SS_FAULTS".into(), "QV1S0".into()), ("SS_NONE".into(), "QV2S0".into()), ("SS_REPAIR".into(), "QV3S0".into()), ("SS_SLICES".into(), "QV4S0 | QV4S1 | QV4S2".into()), ("SS_SORT".into(), "QV5S0 {column}".into()), ("SS_STATES".into(), "QV6S0".into()), ("SS_TOTAL".into(), "QV7S0".into()), ("SS_UNIT".into(), "QV8S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_gov::copy::register();
+    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(streetlight_status().counts(vec![4210.0, 380.0, 27.0]).faults(vec![vec!["L-1187".into(), "Elm Rd".into(), "Lamp out".into()]]).on_repair(move |i: &u32| said.set(format!("repair {i}").into())))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(streetlight_status().counts(vec![4210.0, 380.0, 27.0]).faults(vec![vec!["L-1187".into(), "Elm Rd".into(), "Lamp out".into()]]).on_repair(move |i: &u32| said.set(format!("repair {i}").into())))))
+}
+
+#[test]
+fn streetlight_status_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ImageMessage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ImageMessageProps {
     /// The photo.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum ImageMessageEvent {
 /// a photo sent in a chat: the picture at its ratio with its caption, the time and delivery under it, and a press that opens it full screen.
 #[component]
 pub fn ImageMessage(props: ImageMessageProps, cx: Scope<ImageMessageEvent>) -> impl IntoElement {
-    let open = signal(false);
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.src).alt(copy::IM_ALT).caption(props.caption).fallback(copy::IM_MISSING).ratio(props.ratio)
-                .variant(Prop::bind(move || match props.variant.get() { ImageMessageVariant::Frame => ImageVariant::Frame, ImageMessageVariant::Bleed => ImageVariant::Bleed }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let open = signal(false);
+            stack().variant(StackVariant::Column)
                 .child(
-                    caption().text(props.time).variant(CaptionVariant::Note)
+                    image().src(props.src).alt(copy::IM_ALT()).caption(props.caption).fallback(copy::IM_MISSING()).ratio(props.ratio)
+                        .variant(Prop::bind(move || match props.variant.get() { ImageMessageVariant::Frame => ImageVariant::Frame, ImageMessageVariant::Bleed => ImageVariant::Bleed }))
                 )
                 .child(
-                    button().label(copy::IM_VIEW).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { open.set(true); cx.emit(ImageMessageEvent::Open) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            caption().text(props.time).variant(CaptionVariant::Note)
+                        )
+                        .child(
+                            button().label(copy::IM_VIEW()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { open.set(true); cx.emit(ImageMessageEvent::Open) })
+                        )
                 )
-        )
-        .child(
-            lightbox().open(open).images(Prop::bind(move || vec![props.src.get()])).captions(Prop::bind(move || vec![props.caption.get()])).controls(vec![SharedString::from(copy::IM_CLOSE)]).counter(copy::IM_COUNT).on_close(move || open.set(false))
-        )
+                .child(
+                    lightbox().open(open).images(Prop::bind(move || vec![props.src.get()])).captions(Prop::bind(move || vec![props.caption.get()])).controls(vec![SharedString::from(copy::IM_CLOSE())]).counter(copy::IM_COUNT()).on_close(move || open.set(false))
+                )
+        })
+    })
 }

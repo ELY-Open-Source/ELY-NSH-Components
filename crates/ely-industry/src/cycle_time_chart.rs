@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CycleTimeChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CycleTimeChartProps {
     /// Each station.
     #[prop(default)]
@@ -35,19 +35,24 @@ pub enum CycleTimeChartVariant {
 /// cycle times by station: each station's spread of cycle times as a box, the takt time on a readout, and how many stations run over it.
 #[component]
 pub fn CycleTimeChart(props: CycleTimeChartProps) -> impl IntoElement {
-    let over = move || props.samples.with(|s| s.iter().filter(|v| !v.is_empty() && v.iter().sum::<f64>() / v.len() as f64 > props.takt.get()).count());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let over = move || props.samples.with(|s| s.iter().filter(|v| !v.is_empty() && v.iter().sum::<f64>() / v.len() as f64 > props.takt.get()).count());
+            stack().variant(StackVariant::Column)
                 .child(
-                    mono_readout().label(copy::CT_TAKT).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.takt.get())))).unit(copy::CT_SECONDS).places(5u32).variant(MonoReadoutVariant::Frame)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::CT_TAKT()).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.takt.get())))).unit(copy::CT_SECONDS()).places(5u32).variant(MonoReadoutVariant::Frame)
+                        )
+                        .child(
+                            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::CT_OVER().replace("{n}", &over().to_string()))))
+                        )
                 )
                 .child(
-                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::CT_OVER.replace("{n}", &over().to_string()))))
+                    box_plot().label(copy::CT_TITLE()).groups(props.stations).values(props.samples).unit(copy::CT_SECONDS())
+                        .variant(Prop::bind(move || match props.variant.get() { CycleTimeChartVariant::Box => BoxPlotVariant::Box, CycleTimeChartVariant::Points => BoxPlotVariant::Points }))
                 )
-        )
-        .child(
-            box_plot().label(copy::CT_TITLE).groups(props.stations).values(props.samples).unit(copy::CT_SECONDS)
-                .variant(Prop::bind(move || match props.variant.get() { CycleTimeChartVariant::Box => BoxPlotVariant::Box, CycleTimeChartVariant::Points => BoxPlotVariant::Points }))
-        )
+        })
+    })
 }

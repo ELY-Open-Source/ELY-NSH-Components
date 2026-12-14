@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PaymentSuccessAnimation`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PaymentSuccessAnimationProps {
     /// The amount with its currency, as the caller writes it.
     #[prop(default)]
@@ -45,21 +45,26 @@ pub enum PaymentSuccessAnimationEvent {
 /// a payment gone through: a ring that sweeps full as it appears, the amount large, who was paid and when, then done.
 #[component]
 pub fn PaymentSuccessAnimation(props: PaymentSuccessAnimationProps, cx: Scope<PaymentSuccessAnimationEvent>) -> impl IntoElement {
-    let swept = signal(0.0f64);
-    effect(move || swept.set(100.0));
-    stack().variant(StackVariant::Center)
-        .child(
-            progress_ring().label(copy::OK_RING).format(copy::OK_MARK).value(Prop::bind(move || swept.get())).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { PaymentSuccessAnimationVariant::Ticks => ProgressRingVariant::Ticks, PaymentSuccessAnimationVariant::Segments => ProgressRingVariant::Segments }))
-        )
-        .child(
-            heading().text(props.amount).index(copy::OK_TITLE).variant(HeadingVariant::Display)
-        )
-        .child(
-            text().variant(TextVariant::Muted)
-                .text(Prop::bind(move || SharedString::from(copy::OK_TO.replace("{payee}", &props.payee.get()).replace("{time}", &props.time.get()))))
-        )
-        .child(
-            button().label(copy::OK_DONE).variant(ButtonVariant::Primary).on_press(move || cx.emit(PaymentSuccessAnimationEvent::Done))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let swept = signal(0.0f64);
+            effect(move || swept.set(100.0));
+            stack().variant(StackVariant::Center)
+                .child(
+                    progress_ring().label(copy::OK_RING()).format(copy::OK_MARK()).value(Prop::bind(move || swept.get())).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { PaymentSuccessAnimationVariant::Ticks => ProgressRingVariant::Ticks, PaymentSuccessAnimationVariant::Segments => ProgressRingVariant::Segments }))
+                )
+                .child(
+                    heading().text(props.amount).index(copy::OK_TITLE()).variant(HeadingVariant::Display)
+                )
+                .child(
+                    text().variant(TextVariant::Muted)
+                        .text(Prop::bind(move || SharedString::from(copy::OK_TO().replace("{payee}", &props.payee.get()).replace("{time}", &props.time.get()))))
+                )
+                .child(
+                    button().label(copy::OK_DONE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(PaymentSuccessAnimationEvent::Done))
+                )
+        })
+    })
 }

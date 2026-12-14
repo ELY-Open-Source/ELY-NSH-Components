@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PatrolMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PatrolMapProps {
     /// The units.
     #[prop(default)]
@@ -43,21 +43,26 @@ pub enum PatrolMapEvent {
 /// the patrol map: the units plotted by what they are doing, a legend for the states, and each unit with its beat.
 #[component]
 pub fn PatrolMap(props: PatrolMapProps, cx: Scope<PatrolMapEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let marks = move || props.points.with(|p| p.iter().map(|r| { let mut r = r.clone(); r.resize(3, 0.0); r.push(1.0); r }).collect::<Vec<_>>());
-    stack().variant(StackVariant::Row)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let marks = move || props.points.with(|p| p.iter().map(|r| { let mut r = r.clone(); r.resize(3, 0.0); r.push(1.0); r }).collect::<Vec<_>>());
+            stack().variant(StackVariant::Row)
                 .child(
-                    scatter_chart().label(copy::PM_MAP).series(split(copy::PM_STATES)).points(Prop::bind(marks)).units(split(copy::PM_UNITS))
-                        .variant(Prop::bind(move || match props.variant.get() { PatrolMapVariant::Scatter => ScatterChartVariant::Scatter, PatrolMapVariant::Bubble => ScatterChartVariant::Bubble }))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            scatter_chart().label(copy::PM_MAP()).series(split(copy::PM_STATES())).points(Prop::bind(marks)).units(split(copy::PM_UNITS()))
+                                .variant(Prop::bind(move || match props.variant.get() { PatrolMapVariant::Scatter => ScatterChartVariant::Scatter, PatrolMapVariant::Bubble => ScatterChartVariant::Bubble }))
+                        )
+                        .child(
+                            chart_legend().label(copy::PM_LEGEND()).items(split(copy::PM_STATES())).hidden(copy::PM_HIDDEN()).variant(ChartLegendVariant::Column)
+                        )
                 )
                 .child(
-                    chart_legend().label(copy::PM_LEGEND).items(split(copy::PM_STATES)).hidden(copy::PM_HIDDEN).variant(ChartLegendVariant::Column)
+                    list().label(copy::PM_LIST()).items(props.units).descriptions(props.beats).empty(copy::PM_NONE()).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(PatrolMapEvent::Select(*i)))
                 )
-        )
-        .child(
-            list().label(copy::PM_LIST).items(props.units).descriptions(props.beats).empty(copy::PM_NONE).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(PatrolMapEvent::Select(*i)))
-        )
+        })
+    })
 }

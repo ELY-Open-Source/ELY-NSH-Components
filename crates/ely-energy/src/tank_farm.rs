@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TankFarm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TankFarmProps {
     /// Each tank.
     #[prop(default)]
@@ -35,16 +35,21 @@ pub enum TankFarmVariant {
 /// the tank farm: each tank's fill in a ring with its product beneath.
 #[component]
 pub fn TankFarm(props: TankFarmProps) -> impl IntoElement {
-    let rings = dynamic(move || stack().variant(StackVariant::Grid).columns(3).children(props.tanks.get().into_iter().enumerate().map(move |(i, t)|
-      stack().variant(StackVariant::Column)
-        .child(progress_ring().label(t).value(props.fill.with(|f| f.get(i).copied().unwrap_or(0.0))).format(copy::TF_FORMAT)
-          .variant(match props.variant.get() { TankFarmVariant::Ticks => ProgressRingVariant::Ticks, TankFarmVariant::Segments => ProgressRingVariant::Segments }))
-        .child(text().text(props.products.with(|p| p.get(i).cloned().unwrap_or_default())).variant(TextVariant::Muted)).into_element()).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::TF_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            rings
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rings = dynamic(move || stack().variant(StackVariant::Grid).columns(3).children(props.tanks.get().into_iter().enumerate().map(move |(i, t)|
+              stack().variant(StackVariant::Column)
+                .child(progress_ring().label(t).value(props.fill.with(|f| f.get(i).copied().unwrap_or(0.0))).format(copy::TF_FORMAT())
+                  .variant(match props.variant.get() { TankFarmVariant::Ticks => ProgressRingVariant::Ticks, TankFarmVariant::Segments => ProgressRingVariant::Segments }))
+                .child(text().text(props.products.with(|p| p.get(i).cloned().unwrap_or_default())).variant(TextVariant::Muted)).into_element()).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::TF_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    rings
+                )
+        })
+    })
 }

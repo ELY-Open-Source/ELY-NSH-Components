@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DestinationSheet`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DestinationSheetProps {
     /// The sheet is up.
     #[prop(default)]
@@ -48,14 +48,19 @@ pub enum DestinationSheetEvent {
 /// where to go: a sheet that rises with a search box and the recent places under it.
 #[component]
 pub fn DestinationSheet(props: DestinationSheetProps, cx: Scope<DestinationSheetEvent>) -> impl IntoElement {
-    drawer().open(props.open).title(copy::DT_TITLE).close(copy::DT_CLOSE).grabber(copy::DT_GRABBER)
-        .variant(Prop::bind(move || match props.variant.get() { DestinationSheetVariant::Bottom => DrawerVariant::Bottom, DestinationSheetVariant::Side => DrawerVariant::Right }))
-        .on_close(move || cx.emit(DestinationSheetEvent::Close))
-        .child(
-            search_field().label(copy::DT_SEARCH).placeholder(copy::DT_PLACEHOLDER).clear(copy::DT_CLEAR).on_submit(move |q: &String| cx.emit(DestinationSheetEvent::Search(q.clone())))
-        )
-        .child(
-            list().label(copy::DT_RECENT).items(props.places).descriptions(props.addresses).empty(copy::DT_EMPTY).variant(ListVariant::Rows)
-                .on_select(move |i: &u32| cx.emit(DestinationSheetEvent::Pick(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            drawer().open(props.open).title(copy::DT_TITLE()).close(copy::DT_CLOSE()).grabber(copy::DT_GRABBER())
+                .variant(Prop::bind(move || match props.variant.get() { DestinationSheetVariant::Bottom => DrawerVariant::Bottom, DestinationSheetVariant::Side => DrawerVariant::Right }))
+                .on_close(move || cx.emit(DestinationSheetEvent::Close))
+                .child(
+                    search_field().label(copy::DT_SEARCH()).placeholder(copy::DT_PLACEHOLDER()).clear(copy::DT_CLEAR()).on_submit(move |q: &String| cx.emit(DestinationSheetEvent::Search(q.clone())))
+                )
+                .child(
+                    list().label(copy::DT_RECENT()).items(props.places).descriptions(props.addresses).empty(copy::DT_EMPTY()).variant(ListVariant::Rows)
+                        .on_select(move |i: &u32| cx.emit(DestinationSheetEvent::Pick(*i)))
+                )
+        })
+    })
 }

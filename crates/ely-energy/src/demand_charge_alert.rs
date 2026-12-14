@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DemandChargeAlert`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DemandChargeAlertProps {
     /// When it was raised.
     #[prop(default)]
@@ -44,14 +44,19 @@ pub enum DemandChargeAlertEvent {
 /// a demand charge warning: a notice with keys to shed load or dismiss, and demand now on a dial against the peak that sets the charge.
 #[component]
 pub fn DemandChargeAlert(props: DemandChargeAlertProps, cx: Scope<DemandChargeAlertEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            notification().title(copy::DC_TITLE).body(copy::DC_BODY).time(props.time).actions(split(copy::DC_ACTIONS)).dismiss(copy::DC_DISMISS).unread(copy::DC_UNREAD).lit(true)
-                .variant(Prop::bind(move || match props.variant.get() { DemandChargeAlertVariant::Card => NotificationVariant::Card, DemandChargeAlertVariant::Row => NotificationVariant::Row }))
-                .on_action(move |_: &u32| cx.emit(DemandChargeAlertEvent::Shed)).on_dismiss(move || cx.emit(DemandChargeAlertEvent::Dismiss))
-        )
-        .child(
-            gauge_chart().label(copy::DC_DEMAND).value(props.demand).max(Prop::bind(move || props.peak.get() * 1.25)).unit(copy::DC_KW).marks(split(copy::DC_MARKS)).variant(GaugeChartVariant::Meter)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    notification().title(copy::DC_TITLE()).body(copy::DC_BODY()).time(props.time).actions(split(copy::DC_ACTIONS())).dismiss(copy::DC_DISMISS()).unread(copy::DC_UNREAD()).lit(true)
+                        .variant(Prop::bind(move || match props.variant.get() { DemandChargeAlertVariant::Card => NotificationVariant::Card, DemandChargeAlertVariant::Row => NotificationVariant::Row }))
+                        .on_action(move |_: &u32| cx.emit(DemandChargeAlertEvent::Shed)).on_dismiss(move || cx.emit(DemandChargeAlertEvent::Dismiss))
+                )
+                .child(
+                    gauge_chart().label(copy::DC_DEMAND()).value(props.demand).max(Prop::bind(move || props.peak.get() * 1.25)).unit(copy::DC_KW()).marks(split(copy::DC_MARKS())).variant(GaugeChartVariant::Meter)
+                )
+        })
+    })
 }

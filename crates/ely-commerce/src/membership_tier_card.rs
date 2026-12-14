@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MembershipTierCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MembershipTierCardProps {
     /// The tiers, lowest first.
     #[prop(default)]
@@ -38,15 +38,20 @@ pub enum MembershipTierCardVariant {
 /// the member's tier among the tiers as stops, a ring of how near the next one is, and the perks the current tier holds.
 #[component]
 pub fn MembershipTierCard(props: MembershipTierCardProps) -> impl IntoElement {
-    panel().title(Prop::bind(move || props.tiers.with(|t| t.get(props.value.get() as usize).cloned().unwrap_or_default())))
-        .variant(Prop::bind(move || match props.variant.get() { MembershipTierCardVariant::Ruled => PanelVariant::Ruled, MembershipTierCardVariant::Ink => PanelVariant::Ink }))
-        .child(
-            step_indicator().items(props.tiers).value(props.value).step_label(copy::MT_STEP).complete(copy::MT_PASSED).current(copy::MT_HERE).upcoming(copy::MT_AHEAD).variant(StepIndicatorVariant::Numbered)
-        )
-        .child(
-            progress_ring().label(copy::MT_NEXT).value(props.progress).format(copy::MT_FORMAT).variant(ProgressRingVariant::Segments)
-        )
-        .child(
-            list().label(copy::MT_PERKS).items(props.perks).empty(copy::MT_NO_PERKS).variant(ListVariant::Rows)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(Prop::bind(move || props.tiers.with(|t| t.get(props.value.get() as usize).cloned().unwrap_or_default())))
+                .variant(Prop::bind(move || match props.variant.get() { MembershipTierCardVariant::Ruled => PanelVariant::Ruled, MembershipTierCardVariant::Ink => PanelVariant::Ink }))
+                .child(
+                    step_indicator().items(props.tiers).value(props.value).step_label(copy::MT_STEP()).complete(copy::MT_PASSED()).current(copy::MT_HERE()).upcoming(copy::MT_AHEAD()).variant(StepIndicatorVariant::Numbered)
+                )
+                .child(
+                    progress_ring().label(copy::MT_NEXT()).value(props.progress).format(copy::MT_FORMAT()).variant(ProgressRingVariant::Segments)
+                )
+                .child(
+                    list().label(copy::MT_PERKS()).items(props.perks).empty(copy::MT_NO_PERKS()).variant(ListVariant::Rows)
+                )
+        })
+    })
 }

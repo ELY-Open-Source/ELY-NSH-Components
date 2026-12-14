@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PmuWaveform`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PmuWaveformProps {
     /// One period of the waveform, -1 to 1.
     #[prop(default)]
@@ -35,12 +35,17 @@ pub enum PmuWaveformVariant {
 /// a phasor measurement unit: the waveform it samples on a scope, and its magnitude, angle, frequency and rate of change in a backlit window.
 #[component]
 pub fn PmuWaveform(props: PmuWaveformProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            oscilloscope().samples(props.samples).rate(props.rate).label(copy::PW_TITLE)
-                .variant(Prop::bind(move || match props.variant.get() { PmuWaveformVariant::Inverse => OscilloscopeVariant::Inverse, PmuWaveformVariant::Outline => OscilloscopeVariant::Outline }))
-        )
-        .child(
-            lcd_readout().label(copy::PW_READOUT).lines(props.readings).labels(vec![SharedString::from(copy::PW_BACKLIGHT)]).variant(LcdReadoutVariant::Backlit)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    oscilloscope().samples(props.samples).rate(props.rate).label(copy::PW_TITLE())
+                        .variant(Prop::bind(move || match props.variant.get() { PmuWaveformVariant::Inverse => OscilloscopeVariant::Inverse, PmuWaveformVariant::Outline => OscilloscopeVariant::Outline }))
+                )
+                .child(
+                    lcd_readout().label(copy::PW_READOUT()).lines(props.readings).labels(vec![SharedString::from(copy::PW_BACKLIGHT())]).variant(LcdReadoutVariant::Backlit)
+                )
+        })
+    })
 }

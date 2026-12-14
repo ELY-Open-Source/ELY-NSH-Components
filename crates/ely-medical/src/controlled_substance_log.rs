@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ControlledSubstanceLog`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ControlledSubstanceLogProps {
     /// The medicine and strength.
     #[prop(default)]
@@ -51,19 +51,24 @@ pub enum ControlledSubstanceLogEvent {
 /// the register for a controlled medicine: the running balance large, each entry with who, what, kind and when, filtered by kind, and a key to record a count.
 #[component]
 pub fn ControlledSubstanceLog(props: ControlledSubstanceLogProps, cx: Scope<ControlledSubstanceLogEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.drug).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.drug).variant(PanelVariant::Ruled)
                 .child(
-                    number_display().label(copy::CS_BALANCE).value(props.balance).unit(copy::CS_UNITS).size(Size::Large)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            number_display().label(copy::CS_BALANCE()).value(props.balance).unit(copy::CS_UNITS()).size(Size::Large)
+                        )
+                        .child(
+                            button().label(copy::CS_COUNT()).variant(ButtonVariant::Outline).on_press(move || cx.emit(ControlledSubstanceLogEvent::Count))
+                        )
                 )
                 .child(
-                    button().label(copy::CS_COUNT).variant(ButtonVariant::Outline).on_press(move || cx.emit(ControlledSubstanceLogEvent::Count))
+                    activity_log().label(copy::CS_LOG()).actors(props.actors).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::CS_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ControlledSubstanceLogVariant::Ledger => ActivityLogVariant::Ledger, ControlledSubstanceLogVariant::Lines => ActivityLogVariant::Lines }))
                 )
-        )
-        .child(
-            activity_log().label(copy::CS_LOG).actors(props.actors).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::CS_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { ControlledSubstanceLogVariant::Ledger => ActivityLogVariant::Ledger, ControlledSubstanceLogVariant::Lines => ActivityLogVariant::Lines }))
-        )
+        })
+    })
 }

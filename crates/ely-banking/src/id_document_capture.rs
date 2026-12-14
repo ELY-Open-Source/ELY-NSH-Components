@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IdDocumentCapture`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IdDocumentCaptureProps {
     /// The camera feed; empty shows the plate.
     #[prop(default)]
@@ -43,28 +43,33 @@ pub enum IdDocumentCaptureEvent {
 /// photographing an ID: the kind picked, the front then the back framed for scanning, both shown side by side once taken.
 #[component]
 pub fn IdDocumentCapture(props: IdDocumentCaptureProps, cx: Scope<IdDocumentCaptureEvent>) -> impl IntoElement {
-    let kind = signal(0u32);
-    let side = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::ID_KIND).items(split(copy::ID_KINDS)).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
-        )
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::ID_SIDES.split(" | ").nth(side.get().min(1) as usize).unwrap_or_default())))
-        )
-        .child(
-            camera_capture().label(copy::ID_VIEWFINDER).src(props.src).labels(split(copy::ID_CAMERA))
-                .variant(Prop::bind(move || match props.variant.get() { IdDocumentCaptureVariant::Scan => CameraCaptureVariant::Scan, IdDocumentCaptureVariant::Photo => CameraCaptureVariant::Photo }))
-                .on_capture(move || { cx.emit(IdDocumentCaptureEvent::Capture(kind.get(), side.get().min(1))); side.set(side.get() + 1) })
-        )
-        .child(
-            stack().variant(StackVariant::Grid).columns(2)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let kind = signal(0u32);
+            let side = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    image().src(props.front).alt(copy::ID_FRONT).caption(copy::ID_FRONT).fallback(copy::ID_NONE).ratio(1.586).variant(ImageVariant::Frame)
+                    segmented_control().label(copy::ID_KIND()).items(split(copy::ID_KINDS())).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
                 )
                 .child(
-                    image().src(props.back).alt(copy::ID_BACK).caption(copy::ID_BACK).fallback(copy::ID_NONE).ratio(1.586).variant(ImageVariant::Frame)
+                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::ID_SIDES()).into_iter().nth(side.get().min(1) as usize).unwrap_or_default())))
                 )
-        )
+                .child(
+                    camera_capture().label(copy::ID_VIEWFINDER()).src(props.src).labels(split(copy::ID_CAMERA()))
+                        .variant(Prop::bind(move || match props.variant.get() { IdDocumentCaptureVariant::Scan => CameraCaptureVariant::Scan, IdDocumentCaptureVariant::Photo => CameraCaptureVariant::Photo }))
+                        .on_capture(move || { cx.emit(IdDocumentCaptureEvent::Capture(kind.get(), side.get().min(1))); side.set(side.get() + 1) })
+                )
+                .child(
+                    stack().variant(StackVariant::Grid).columns(2)
+                        .child(
+                            image().src(props.front).alt(copy::ID_FRONT()).caption(copy::ID_FRONT()).fallback(copy::ID_NONE()).ratio(1.586).variant(ImageVariant::Frame)
+                        )
+                        .child(
+                            image().src(props.back).alt(copy::ID_BACK()).caption(copy::ID_BACK()).fallback(copy::ID_NONE()).ratio(1.586).variant(ImageVariant::Frame)
+                        )
+                )
+        })
+    })
 }

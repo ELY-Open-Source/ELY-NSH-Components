@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PinnedMessage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PinnedMessageProps {
     /// Each pinned message's author.
     #[prop(default)]
@@ -43,28 +43,33 @@ pub enum PinnedMessageEvent {
 /// the pinned messages at the top of a chat: a pin, which of them is shown, its author and line, a press that steps to the next, and an unpin key.
 #[component]
 pub fn PinnedMessage(props: PinnedMessageProps, cx: Scope<PinnedMessageEvent>) -> impl IntoElement {
-    let at = signal(0u32);
-    let n = move || props.messages.with(|m| m.len() as u32).max(1);
-    stack().variant(StackVariant::Row)
-        .child(
-            icon().glyph(IconGlyph::Pin).variant(IconVariant::Accent).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0u32);
+            let n = move || props.messages.with(|m| m.len() as u32).max(1);
+            stack().variant(StackVariant::Row)
                 .child(
-                    label().text(Prop::bind(move || props.authors.with(|a| a.get(at.get() as usize).cloned().unwrap_or_default())))
-                        .note(Prop::bind(move || SharedString::from(copy::PM_OF.replace("{i}", &(at.get() + 1).to_string()).replace("{n}", &n().to_string()))))
+                    icon().glyph(IconGlyph::Pin).variant(IconVariant::Accent).size(Size::Small)
                 )
                 .child(
-                    button().variant(ButtonVariant::Link).size(Size::Small)
-                        .label(Prop::bind(move || props.messages.with(|m| m.get(at.get() as usize).map(|s| SharedString::from(s.chars().take(60).collect::<String>())).unwrap_or_default())))
-                        .on_press(move || { cx.emit(PinnedMessageEvent::Jump(at.get_untracked())); at.update(|a| *a = (*a + 1) % n()) })
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            label().text(Prop::bind(move || props.authors.with(|a| a.get(at.get() as usize).cloned().unwrap_or_default())))
+                                .note(Prop::bind(move || SharedString::from(copy::PM_OF().replace("{i}", &(at.get() + 1).to_string()).replace("{n}", &n().to_string()))))
+                        )
+                        .child(
+                            button().variant(ButtonVariant::Link).size(Size::Small)
+                                .label(Prop::bind(move || props.messages.with(|m| m.get(at.get() as usize).map(|s| SharedString::from(s.chars().take(60).collect::<String>())).unwrap_or_default())))
+                                .on_press(move || { cx.emit(PinnedMessageEvent::Jump(at.get_untracked())); at.update(|a| *a = (*a + 1) % n()) })
+                        )
                 )
-        )
-        .child(
-            divider().variant(Prop::bind(move || match props.variant.get() { PinnedMessageVariant::Rule => DividerVariant::Rule, PinnedMessageVariant::Rail => DividerVariant::Vertical }))
-        )
-        .child(
-            icon_button().glyph(IconGlyph::Close).label(copy::PM_UNPIN).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PinnedMessageEvent::Unpin(at.get_untracked())))
-        )
+                .child(
+                    divider().variant(Prop::bind(move || match props.variant.get() { PinnedMessageVariant::Rule => DividerVariant::Rule, PinnedMessageVariant::Rail => DividerVariant::Vertical }))
+                )
+                .child(
+                    icon_button().glyph(IconGlyph::Close).label(copy::PM_UNPIN()).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PinnedMessageEvent::Unpin(at.get_untracked())))
+                )
+        })
+    })
 }

@@ -18,3 +18,36 @@ fn pothole_report_answers_its_checks() {
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:Enter location").unwrap(), "missing {}; on screen: {:?}", "text:Enter location", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("PZ_DROP_WORDS".into(), "QV0S0 | QV0S1 | QV0S2 | QV0S3 | QV0S4 {n} | QV0S5".into()), ("PZ_NEED_PLACE".into(), "QV1S0".into()), ("PZ_NOTE".into(), "QV2S0".into()), ("PZ_NOTE_HINT".into(), "QV3S0".into()), ("PZ_PHOTOS".into(), "QV4S0 {n}".into()), ("PZ_PLACE".into(), "QV5S0".into()), ("PZ_PLACE_HINT".into(), "QV6S0".into()), ("PZ_SEND".into(), "QV7S0".into()), ("PZ_SIZE".into(), "QV8S0".into()), ("PZ_SIZES".into(), "QV9S0 | QV9S1 | QV9S2".into()), ("PZ_TITLE".into(), "QV10S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_gov::copy::register();
+    ely_base::copy::set("gov", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(pothole_report())))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_gov::copy::register(); ely_base::copy::set("gov", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(pothole_report())))
+}
+
+#[test]
+fn pothole_report_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SeatPosition`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SeatPositionProps {
     /// Forward and back, then up and down, each 0 to 1.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum SeatPositionEvent {
 /// the driver's seat: a pad for forward and back, up and down, the backrest angle, and memory keys.
 #[component]
 pub fn SeatPosition(props: SeatPositionProps, cx: Scope<SeatPositionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            xy_pad().label(copy::SE_LABEL).labels(split(copy::SE_AXES)).value(props.position)
-                .variant(Prop::bind(move || match props.variant.get() { SeatPositionVariant::Grid => XYPadVariant::Grid, SeatPositionVariant::Scope => XYPadVariant::Scope }))
-                .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(SeatPositionEvent::Move(*x, *y)) })
-        )
-        .child(
-            knob().label(copy::SE_RECLINE).value(props.recline).min(90.0).max(130.0).step(1.0).size(Size::Small).on_change(move |v: &f32| cx.emit(SeatPositionEvent::Recline(*v)))
-        )
-        .child(
-            button_group().label(copy::SE_MEMORY).items(split(copy::SE_SLOTS)).size(Size::Small).on_press(move |i: &u32| cx.emit(SeatPositionEvent::Memory(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    xy_pad().label(copy::SE_LABEL()).labels(split(copy::SE_AXES())).value(props.position)
+                        .variant(Prop::bind(move || match props.variant.get() { SeatPositionVariant::Grid => XYPadVariant::Grid, SeatPositionVariant::Scope => XYPadVariant::Scope }))
+                        .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(SeatPositionEvent::Move(*x, *y)) })
+                )
+                .child(
+                    knob().label(copy::SE_RECLINE()).value(props.recline).min(90.0).max(130.0).step(1.0).size(Size::Small).on_change(move |v: &f32| cx.emit(SeatPositionEvent::Recline(*v)))
+                )
+                .child(
+                    button_group().label(copy::SE_MEMORY()).items(split(copy::SE_SLOTS())).size(Size::Small).on_press(move |i: &u32| cx.emit(SeatPositionEvent::Memory(*i)))
+                )
+        })
+    })
 }

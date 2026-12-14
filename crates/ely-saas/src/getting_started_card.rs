@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GettingStartedCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GettingStartedCardProps {
     /// The steps.
     #[prop(default)]
@@ -45,10 +45,15 @@ pub enum GettingStartedCardEvent {
 /// a card of first steps on a dashboard: the steps with what each does, the finished ones checked, and a key to put the card away.
 #[component]
 pub fn GettingStartedCard(props: GettingStartedCardProps, cx: Scope<GettingStartedCardEvent>) -> impl IntoElement {
-    card().title(copy::GS_TITLE).body(copy::GS_BODY).action(copy::GS_DISMISS).variant(CardVariant::Rail).on_action(move || cx.emit(GettingStartedCardEvent::Dismiss))
-        .child(
-            steps_nav().label(copy::GS_LABEL).steps(props.steps).descriptions(props.descriptions).current(props.current).step(copy::GS_STEP).done(copy::GS_DONE)
-                .variant(Prop::bind(move || match props.variant.get() { GettingStartedCardVariant::Column => StepsNavVariant::Column, GettingStartedCardVariant::Row => StepsNavVariant::Row }))
-                .on_change(move |i: &u32| cx.emit(GettingStartedCardEvent::Go(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(copy::GS_TITLE()).body(copy::GS_BODY()).action(copy::GS_DISMISS()).variant(CardVariant::Rail).on_action(move || cx.emit(GettingStartedCardEvent::Dismiss))
+                .child(
+                    steps_nav().label(copy::GS_LABEL()).steps(props.steps).descriptions(props.descriptions).current(props.current).step(copy::GS_STEP()).done(copy::GS_DONE())
+                        .variant(Prop::bind(move || match props.variant.get() { GettingStartedCardVariant::Column => StepsNavVariant::Column, GettingStartedCardVariant::Row => StepsNavVariant::Row }))
+                        .on_change(move |i: &u32| cx.emit(GettingStartedCardEvent::Go(*i)))
+                )
+        })
+    })
 }

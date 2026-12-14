@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NearbyStops`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NearbyStopsProps {
     /// The stops, nearest first.
     #[prop(default)]
@@ -46,18 +46,23 @@ pub enum NearbyStopsEvent {
 /// stops near the user: keys to show bus, tram or rail, and the stops with their distance and lines.
 #[component]
 pub fn NearbyStops(props: NearbyStopsProps, cx: Scope<NearbyStopsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::NS_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            segmented_control().label(copy::NS_MODE).items(split(copy::NS_MODES)).value(props.mode).variant(SegmentedControlVariant::Solid).size(Size::Small)
-                .on_change(move |i: &u32| cx.emit(NearbyStopsEvent::Mode(*i)))
-        )
-        .child(
-            list().label(copy::NS_STOPS).items(props.stops).descriptions(props.details).empty(copy::NS_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { NearbyStopsVariant::Rows => ListVariant::Rows, NearbyStopsVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| cx.emit(NearbyStopsEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::NS_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    segmented_control().label(copy::NS_MODE()).items(split(copy::NS_MODES())).value(props.mode).variant(SegmentedControlVariant::Solid).size(Size::Small)
+                        .on_change(move |i: &u32| cx.emit(NearbyStopsEvent::Mode(*i)))
+                )
+                .child(
+                    list().label(copy::NS_STOPS()).items(props.stops).descriptions(props.details).empty(copy::NS_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { NearbyStopsVariant::Rows => ListVariant::Rows, NearbyStopsVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| cx.emit(NearbyStopsEvent::Select(*i)))
+                )
+        })
+    })
 }

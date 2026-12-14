@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeviceSyncStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeviceSyncStatusProps {
     /// The paired devices.
     #[prop(default)]
@@ -49,30 +49,35 @@ pub enum DeviceSyncStatusEvent {
 /// paired health devices: one picked, its battery, signal, sync lamp and last sync shown, and a key to sync it now.
 #[component]
 pub fn DeviceSyncStatus(props: DeviceSyncStatusProps, cx: Scope<DeviceSyncStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0u32);
-    let pick = move |v: Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::DY_DEVICES).items(props.devices).current(Prop::bind(move || at.get())).on_change(move |i: &u32| at.set(*i))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0u32);
+            let pick = move |v: Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
+            stack().variant(StackVariant::Column)
                 .child(
-                    battery_gauge().label(copy::DY_BATTERY).value(Prop::bind(move || props.battery.with(|b| b.get(at.get() as usize).copied().unwrap_or(0.0)) as f32)).labels(split(copy::DY_BATTERY_WORDS))
-                        .variant(Prop::bind(move || match props.variant.get() { DeviceSyncStatusVariant::Cells => BatteryGaugeVariant::Cells, DeviceSyncStatusVariant::Bar => BatteryGaugeVariant::Bar }))
+                    segmented_nav().label(copy::DY_DEVICES()).items(props.devices).current(Prop::bind(move || at.get())).on_change(move |i: &u32| at.set(*i))
                 )
                 .child(
-                    signal_bars().label(copy::DY_SIGNAL).value(Prop::bind(move || props.signal.with(|s| s.get(at.get() as usize).copied().unwrap_or(0)))).total(4).labels(split(copy::DY_SIGNAL_WORDS))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            battery_gauge().label(copy::DY_BATTERY()).value(Prop::bind(move || props.battery.with(|b| b.get(at.get() as usize).copied().unwrap_or(0.0)) as f32)).labels(split(copy::DY_BATTERY_WORDS()))
+                                .variant(Prop::bind(move || match props.variant.get() { DeviceSyncStatusVariant::Cells => BatteryGaugeVariant::Cells, DeviceSyncStatusVariant::Bar => BatteryGaugeVariant::Bar }))
+                        )
+                        .child(
+                            signal_bars().label(copy::DY_SIGNAL()).value(Prop::bind(move || props.signal.with(|s| s.get(at.get() as usize).copied().unwrap_or(0)))).total(4).labels(split(copy::DY_SIGNAL_WORDS()))
+                        )
+                        .child(
+                            status_dot().label(Prop::bind(move || SharedString::from(if props.running.get() { copy::DY_SYNCING() } else { copy::DY_IDLE() }))).variant(Prop::bind(move || if props.running.get() { StatusDotVariant::Busy } else { StatusDotVariant::Online }))
+                        )
                 )
                 .child(
-                    status_dot().label(Prop::bind(move || SharedString::from(if props.running.get() { copy::DY_SYNCING } else { copy::DY_IDLE }))).variant(Prop::bind(move || if props.running.get() { StatusDotVariant::Busy } else { StatusDotVariant::Online }))
+                    mono_readout().label(copy::DY_LAST()).value(Prop::bind(move || pick(props.last.get()))).variant(MonoReadoutVariant::Frame)
                 )
-        )
-        .child(
-            mono_readout().label(copy::DY_LAST).value(Prop::bind(move || pick(props.last.get()))).variant(MonoReadoutVariant::Frame)
-        )
-        .child(
-            loading_button().label(copy::DY_SYNC).loading(props.running).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(DeviceSyncStatusEvent::Sync(at.get())))
-        )
+                .child(
+                    loading_button().label(copy::DY_SYNC()).loading(props.running).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(DeviceSyncStatusEvent::Sync(at.get())))
+                )
+        })
+    })
 }

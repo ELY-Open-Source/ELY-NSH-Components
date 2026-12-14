@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TankLevel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TankLevelProps {
     /// The tank.
     #[prop(default)]
@@ -44,23 +44,28 @@ pub enum TankLevelVariant {
 /// a tank's level: its name with the volume held of the capacity, the fill as a column of segments, and the high and low alarms lit when crossed.
 #[component]
 pub fn TankLevel(props: TankLevelProps) -> impl IntoElement {
-    let share = move || { let c = props.capacity.get(); if c <= 0.0 { 0.0 } else { (props.level.get() / c).clamp(0.0, 1.0) } };
-    stack().variant(StackVariant::Column)
-        .child(
-            label().text(props.name)
-                .note(Prop::bind(move || SharedString::from(copy::TL_HELD.replace("{n}", &format!("{:.1}", props.level.get())).replace("{max}", &format!("{:.0}", props.capacity.get())).replace("{unit}", &props.unit.get()))))
-        )
-        .child(
-            led_bar().label(props.name).value(Prop::bind(move || share() as f32)).readout(copy::TL_READOUT).segments(20u32).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { TankLevelVariant::Block => LedBarVariant::Block, TankLevelVariant::Dot => LedBarVariant::Dot }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let share = move || { let c = props.capacity.get(); if c <= 0.0 { 0.0 } else { (props.level.get() / c).clamp(0.0, 1.0) } };
+            stack().variant(StackVariant::Column)
                 .child(
-                    led_indicator().label(copy::TL_HIGH).lit(Prop::bind(move || share() >= props.high.get())).on(copy::TL_ALARM).off(copy::TL_CLEAR).variant(LedIndicatorVariant::Accent)
+                    label().text(props.name)
+                        .note(Prop::bind(move || SharedString::from(copy::TL_HELD().replace("{n}", &format!("{:.1}", props.level.get())).replace("{max}", &format!("{:.0}", props.capacity.get())).replace("{unit}", &props.unit.get()))))
                 )
                 .child(
-                    led_indicator().label(copy::TL_LOW).lit(Prop::bind(move || share() <= props.low.get())).on(copy::TL_ALARM).off(copy::TL_CLEAR).variant(LedIndicatorVariant::Accent)
+                    led_bar().label(props.name).value(Prop::bind(move || share() as f32)).readout(copy::TL_READOUT()).segments(20u32).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { TankLevelVariant::Block => LedBarVariant::Block, TankLevelVariant::Dot => LedBarVariant::Dot }))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(copy::TL_HIGH()).lit(Prop::bind(move || share() >= props.high.get())).on(copy::TL_ALARM()).off(copy::TL_CLEAR()).variant(LedIndicatorVariant::Accent)
+                        )
+                        .child(
+                            led_indicator().label(copy::TL_LOW()).lit(Prop::bind(move || share() <= props.low.get())).on(copy::TL_ALARM()).off(copy::TL_CLEAR()).variant(LedIndicatorVariant::Accent)
+                        )
+                )
+        })
+    })
 }

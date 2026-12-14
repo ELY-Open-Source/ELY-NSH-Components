@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BaggageOptions`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BaggageOptionsProps {
     /// The bags to add.
     #[prop(default)]
@@ -46,22 +46,27 @@ pub enum BaggageOptionsEvent {
 /// bags to add: each bag as a card with its size and price, the size limits as plates, and a note on the weigh-in.
 #[component]
 pub fn BaggageOptions(props: BaggageOptionsProps, cx: Scope<BaggageOptionsEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            checkbox_group().label(copy::BO_LABEL).items(props.bags).hints(props.sizes).meta(props.prices).value(props.value)
-                .variant(Prop::bind(move || match props.variant.get() { BaggageOptionsVariant::Cards => CheckboxGroupVariant::Card, BaggageOptionsVariant::List => CheckboxGroupVariant::List }))
-                .on_change(move |v: &Vec<String>| cx.emit(BaggageOptionsEvent::Change(v.clone())))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    silkscreen_label().text(copy::BO_CABIN_SIZE).variant(SilkscreenLabelVariant::Bracket)
+                    checkbox_group().label(copy::BO_LABEL()).items(props.bags).hints(props.sizes).meta(props.prices).value(props.value)
+                        .variant(Prop::bind(move || match props.variant.get() { BaggageOptionsVariant::Cards => CheckboxGroupVariant::Card, BaggageOptionsVariant::List => CheckboxGroupVariant::List }))
+                        .on_change(move |v: &Vec<String>| cx.emit(BaggageOptionsEvent::Change(v.clone())))
                 )
                 .child(
-                    silkscreen_label().text(copy::BO_HOLD_SIZE).variant(SilkscreenLabelVariant::Arrow)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            silkscreen_label().text(copy::BO_CABIN_SIZE()).variant(SilkscreenLabelVariant::Bracket)
+                        )
+                        .child(
+                            silkscreen_label().text(copy::BO_HOLD_SIZE()).variant(SilkscreenLabelVariant::Arrow)
+                        )
                 )
-        )
-        .child(
-            callout().title(copy::BO_NOTE).body(copy::BO_NOTE_BODY).variant(CalloutVariant::Note)
-        )
+                .child(
+                    callout().title(copy::BO_NOTE()).body(copy::BO_NOTE_BODY()).variant(CalloutVariant::Note)
+                )
+        })
+    })
 }

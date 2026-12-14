@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SavingsGoalCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SavingsGoalCardProps {
     /// The goal's name.
     #[prop(default)]
@@ -48,15 +48,20 @@ pub enum SavingsGoalCardEvent {
 /// a savings goal: a ring of how far along, saved over target in a window, the date it is due, money added with the card's key.
 #[component]
 pub fn SavingsGoalCard(props: SavingsGoalCardProps, cx: Scope<SavingsGoalCardEvent>) -> impl IntoElement {
-    card().title(props.goal).meta(props.due).action(copy::SG_ADD).variant(CardVariant::Outline)
-        .on_action(move || cx.emit(SavingsGoalCardEvent::Add))
-        .child(
-            progress_ring().label(copy::SG_PROGRESS).format(copy::SG_PERCENT).size(props.size)
-                .value(Prop::bind(move || if props.target.get() > 0.0 { (props.saved.get() / props.target.get() * 100.0).min(100.0) } else { 0.0 }))
-                .variant(Prop::bind(move || match props.variant.get() { SavingsGoalCardVariant::Ticks => ProgressRingVariant::Ticks, SavingsGoalCardVariant::Segments => ProgressRingVariant::Segments }))
-        )
-        .child(
-            mono_readout().label(copy::SG_SAVED).variant(MonoReadoutVariant::Frame).places(14)
-                .value(Prop::bind(move || SharedString::from(format!("{:.0}/{:.0}", props.saved.get(), props.target.get()))))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.goal).meta(props.due).action(copy::SG_ADD()).variant(CardVariant::Outline)
+                .on_action(move || cx.emit(SavingsGoalCardEvent::Add))
+                .child(
+                    progress_ring().label(copy::SG_PROGRESS()).format(copy::SG_PERCENT()).size(props.size)
+                        .value(Prop::bind(move || if props.target.get() > 0.0 { (props.saved.get() / props.target.get() * 100.0).min(100.0) } else { 0.0 }))
+                        .variant(Prop::bind(move || match props.variant.get() { SavingsGoalCardVariant::Ticks => ProgressRingVariant::Ticks, SavingsGoalCardVariant::Segments => ProgressRingVariant::Segments }))
+                )
+                .child(
+                    mono_readout().label(copy::SG_SAVED()).variant(MonoReadoutVariant::Frame).places(14)
+                        .value(Prop::bind(move || SharedString::from(format!("{:.0}/{:.0}", props.saved.get(), props.target.get()))))
+                )
+        })
+    })
 }

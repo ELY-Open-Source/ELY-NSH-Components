@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CampaignLanding`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CampaignLandingProps {
     /// The headline.
     #[prop(default)]
@@ -51,25 +51,30 @@ pub enum CampaignLandingEvent {
 /// the top of a campaign page: a bled photo, the campaign's headline and line, the time left, its offers as a strip of readings and the key to shop it.
 #[component]
 pub fn CampaignLanding(props: CampaignLandingProps, cx: Scope<CampaignLandingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.src).alt(props.title).ratio(2.0).fallback(copy::CL_NO_PHOTO).variant(ImageVariant::Bleed)
-        )
-        .child(
-            heading().text(props.title).variant(HeadingVariant::Display)
-        )
-        .child(
-            text().text(props.body).variant(TextVariant::Body)
-        )
-        .child(
-            countdown().label(copy::CL_ENDS).target(props.ends).units(split(copy::CL_UNITS)).done(copy::CL_OVER).variant(CountdownVariant::Segments)
-        )
-        .child(
-            kpi_strip().label(copy::CL_OFFERS).items(props.offers).values(props.values)
-                .variant(Prop::bind(move || match props.variant.get() { CampaignLandingVariant::Strip => KpiStripVariant::Strip, CampaignLandingVariant::Ink => KpiStripVariant::Ink }))
-        )
-        .child(
-            button().label(copy::CL_SHOP).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(CampaignLandingEvent::Shop))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    image().src(props.src).alt(props.title).ratio(2.0).fallback(copy::CL_NO_PHOTO()).variant(ImageVariant::Bleed)
+                )
+                .child(
+                    heading().text(props.title).variant(HeadingVariant::Display)
+                )
+                .child(
+                    text().text(props.body).variant(TextVariant::Body)
+                )
+                .child(
+                    countdown().label(copy::CL_ENDS()).target(props.ends).units(split(copy::CL_UNITS())).done(copy::CL_OVER()).variant(CountdownVariant::Segments)
+                )
+                .child(
+                    kpi_strip().label(copy::CL_OFFERS()).items(props.offers).values(props.values)
+                        .variant(Prop::bind(move || match props.variant.get() { CampaignLandingVariant::Strip => KpiStripVariant::Strip, CampaignLandingVariant::Ink => KpiStripVariant::Ink }))
+                )
+                .child(
+                    button().label(copy::CL_SHOP()).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(CampaignLandingEvent::Shop))
+                )
+        })
+    })
 }

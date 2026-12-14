@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AttendanceRoll`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AttendanceRollProps {
     /// The session date.
     #[prop(default)]
@@ -46,29 +46,34 @@ pub enum AttendanceRollEvent {
 /// taking the register: the date, present, absent and total counts, every student with their number to tick, keys to mark all present, and a key that submits the roll.
 #[component]
 pub fn AttendanceRoll(props: AttendanceRollProps, cx: Scope<AttendanceRollEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let here = signal(Vec::<String>::new());
-    effect(move || here.set(props.present.with(|p| p.iter().map(|s| s.to_string()).collect())));
-    let counts = move || { let n = props.names.with(|n| n.len()); let h = here.with(|h| h.len()); vec![h.to_string().into(), (n.saturating_sub(h)).to_string().into(), n.to_string().into()] };
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.date).index(copy::AR_INDEX).variant(HeadingVariant::Section)
-        )
-        .child(
-            kpi_strip().label(copy::AR_TOTALS).items(split(copy::AR_COUNTS)).values(Prop::bind(counts)).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            checkbox_group().label(copy::AR_LABEL).items(props.names).hints(props.numbers).value(Prop::bind(move || here.with(|h| h.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { AttendanceRollVariant::List => CheckboxGroupVariant::List, AttendanceRollVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| here.set(v.clone()))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let here = signal(Vec::<String>::new());
+            effect(move || here.set(props.present.with(|p| p.iter().map(|s| s.to_string()).collect())));
+            let counts = move || { let n = props.names.with(|n| n.len()); let h = here.with(|h| h.len()); vec![h.to_string().into(), (n.saturating_sub(h)).to_string().into(), n.to_string().into()] };
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::AR_ALL).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || here.set(props.names.with(|n| n.iter().map(|s| s.to_string()).collect())))
+                    heading().text(props.date).index(copy::AR_INDEX()).variant(HeadingVariant::Section)
                 )
                 .child(
-                    button().label(copy::AR_SUBMIT).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(AttendanceRollEvent::Submit(here.get())))
+                    kpi_strip().label(copy::AR_TOTALS()).items(split(copy::AR_COUNTS())).values(Prop::bind(counts)).variant(KpiStripVariant::Strip)
                 )
-        )
+                .child(
+                    checkbox_group().label(copy::AR_LABEL()).items(props.names).hints(props.numbers).value(Prop::bind(move || here.with(|h| h.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { AttendanceRollVariant::List => CheckboxGroupVariant::List, AttendanceRollVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| here.set(v.clone()))
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::AR_ALL()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || here.set(props.names.with(|n| n.iter().map(|s| s.to_string()).collect())))
+                        )
+                        .child(
+                            button().label(copy::AR_SUBMIT()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(AttendanceRollEvent::Submit(here.get())))
+                        )
+                )
+        })
+    })
 }

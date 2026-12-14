@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PushNotificationComposer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PushNotificationComposerProps {
     /// The app the alert comes from.
     #[prop(default)]
@@ -46,43 +46,48 @@ pub enum PushNotificationComposerEvent {
 /// writing a push alert: the title and text within their limits, who gets it, when it goes, a preview as it lands on a phone, and a send key.
 #[component]
 pub fn PushNotificationComposer(props: PushNotificationComposerProps, cx: Scope<PushNotificationComposerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let title = signal(SharedString::default());
-    let words = signal(SharedString::default());
-    let audience = signal(0u32);
-    let when = signal(SharedString::default());
-    stack().variant(StackVariant::Column)
-        .child(
-            text_field().label(copy::PN_TITLE).placeholder(copy::PN_TITLE_HINT).value(Prop::bind(move || title.get())).size(Size::Small)
-                .hint(Prop::bind(move || SharedString::from(copy::PN_LENGTH.replace("{n}", &title.get().chars().count().to_string()))))
-                .on_change(move |v: &String| title.set(v.clone().into()))
-        )
-        .child(
-            text_area().label(copy::PN_TEXT).placeholder(copy::PN_TEXT_HINT).value(Prop::bind(move || words.get())).max(120u32).variant(TextAreaVariant::Fixed)
-                .on_change(move |v: &String| words.set(v.clone().into()))
-        )
-        .child(
-            radio_group().label(copy::PN_AUDIENCE).items(props.audiences).value(Prop::bind(move || audience.get())).variant(RadioGroupVariant::List).size(Size::Small)
-                .meta(Prop::bind(move || props.reach.with(|r| r.iter().map(|n| SharedString::from(copy::PN_REACH.replace("{n}", &n.to_string()))).collect::<Vec<_>>())))
-                .on_change(move |i: &u32| audience.set(*i))
-        )
-        .child(
-            date_picker().label(copy::PN_WHEN).value(Prop::bind(move || when.get())).keys(split(copy::PN_KEYS)).weekdays(split(copy::PN_WEEKDAYS)).months(split(copy::PN_MONTHS)).variant(DatePickerVariant::Time).size(Size::Small)
-                .on_change(move |v: &String| when.set(v.clone().into()))
-        )
-        .child(
-            notification().title(Prop::bind(move || title.get())).body(Prop::bind(move || words.get())).time(props.app).actions(Vec::<SharedString>::new()).dismiss("").unread(copy::PN_UNREAD).lit(true)
-                .variant(Prop::bind(move || match props.variant.get() { PushNotificationComposerVariant::Card => NotificationVariant::Card, PushNotificationComposerVariant::Row => NotificationVariant::Row }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let title = signal(SharedString::default());
+            let words = signal(SharedString::default());
+            let audience = signal(0u32);
+            let when = signal(SharedString::default());
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::PN_SCHEDULE).variant(ButtonVariant::Outline).disabled(Prop::bind(move || when.get().is_empty()))
-                        .on_press(move || cx.emit(PushNotificationComposerEvent::Schedule(when.get_untracked().to_string())))
+                    text_field().label(copy::PN_TITLE()).placeholder(copy::PN_TITLE_HINT()).value(Prop::bind(move || title.get())).size(Size::Small)
+                        .hint(Prop::bind(move || SharedString::from(copy::PN_LENGTH().replace("{n}", &title.get().chars().count().to_string()))))
+                        .on_change(move |v: &String| title.set(v.clone().into()))
                 )
                 .child(
-                    button().label(copy::PN_SEND).variant(ButtonVariant::Primary).disabled(Prop::bind(move || title.get().is_empty()))
-                        .on_press(move || cx.emit(PushNotificationComposerEvent::Send(title.get_untracked().to_string(), audience.get_untracked())))
+                    text_area().label(copy::PN_TEXT()).placeholder(copy::PN_TEXT_HINT()).value(Prop::bind(move || words.get())).max(120u32).variant(TextAreaVariant::Fixed)
+                        .on_change(move |v: &String| words.set(v.clone().into()))
                 )
-        )
+                .child(
+                    radio_group().label(copy::PN_AUDIENCE()).items(props.audiences).value(Prop::bind(move || audience.get())).variant(RadioGroupVariant::List).size(Size::Small)
+                        .meta(Prop::bind(move || props.reach.with(|r| r.iter().map(|n| SharedString::from(copy::PN_REACH().replace("{n}", &n.to_string()))).collect::<Vec<_>>())))
+                        .on_change(move |i: &u32| audience.set(*i))
+                )
+                .child(
+                    date_picker().label(copy::PN_WHEN()).value(Prop::bind(move || when.get())).keys(split(copy::PN_KEYS())).weekdays(split(copy::PN_WEEKDAYS())).months(split(copy::PN_MONTHS())).variant(DatePickerVariant::Time).size(Size::Small)
+                        .on_change(move |v: &String| when.set(v.clone().into()))
+                )
+                .child(
+                    notification().title(Prop::bind(move || title.get())).body(Prop::bind(move || words.get())).time(props.app).actions(Vec::<SharedString>::new()).dismiss("").unread(copy::PN_UNREAD()).lit(true)
+                        .variant(Prop::bind(move || match props.variant.get() { PushNotificationComposerVariant::Card => NotificationVariant::Card, PushNotificationComposerVariant::Row => NotificationVariant::Row }))
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::PN_SCHEDULE()).variant(ButtonVariant::Outline).disabled(Prop::bind(move || when.get().is_empty()))
+                                .on_press(move || cx.emit(PushNotificationComposerEvent::Schedule(when.get_untracked().to_string())))
+                        )
+                        .child(
+                            button().label(copy::PN_SEND()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || title.get().is_empty()))
+                                .on_press(move || cx.emit(PushNotificationComposerEvent::Send(title.get_untracked().to_string(), audience.get_untracked())))
+                        )
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CarbonOffset`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CarbonOffsetProps {
     /// The trip's carbon, in tonnes.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum CarbonOffsetEvent {
 /// offsetting the trip's carbon: its tonnes on a gauge, the projects to fund as cards with their price, and a key to pay that spins while it pays.
 #[component]
 pub fn CarbonOffset(props: CarbonOffsetProps, cx: Scope<CarbonOffsetEvent>) -> impl IntoElement {
-    let pick = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            gauge_chart().label(copy::CF_LABEL).value(props.tonnes).max(5.0).unit(copy::CF_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { CarbonOffsetVariant::Arc => GaugeChartVariant::Arc, CarbonOffsetVariant::Meter => GaugeChartVariant::Meter }))
-        )
-        .child(
-            radio_group().label(copy::CF_PROJECTS).items(props.projects).meta(props.prices).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::Card)
-                .on_change(move |i: &u32| pick.set(*i))
-        )
-        .child(
-            loading_button().label(copy::CF_OFFSET).loading(props.loading).variant(LoadingButtonVariant::Accent).on_press(move || cx.emit(CarbonOffsetEvent::Offset(pick.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pick = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    gauge_chart().label(copy::CF_LABEL()).value(props.tonnes).max(5.0).unit(copy::CF_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { CarbonOffsetVariant::Arc => GaugeChartVariant::Arc, CarbonOffsetVariant::Meter => GaugeChartVariant::Meter }))
+                )
+                .child(
+                    radio_group().label(copy::CF_PROJECTS()).items(props.projects).meta(props.prices).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::Card)
+                        .on_change(move |i: &u32| pick.set(*i))
+                )
+                .child(
+                    loading_button().label(copy::CF_OFFSET()).loading(props.loading).variant(LoadingButtonVariant::Accent).on_press(move || cx.emit(CarbonOffsetEvent::Offset(pick.get_untracked())))
+                )
+        })
+    })
 }

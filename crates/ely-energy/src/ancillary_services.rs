@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AncillaryServices`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AncillaryServicesProps {
     /// Revenue this month.
     #[prop(default)]
@@ -46,13 +46,18 @@ pub enum AncillaryServicesEvent {
 /// grid services: revenue from services this month, and each service to enrol in with its capacity and price.
 #[component]
 pub fn AncillaryServices(props: AncillaryServicesProps, cx: Scope<AncillaryServicesEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::AN_REVENUE).value(props.revenue).up(copy::AN_UP).down(copy::AN_DOWN).period(copy::AN_PERIOD).variant(StatCardVariant::Plate)
-        )
-        .child(
-            checkbox_group().label(copy::AN_SERVICES).items(props.services).hints(props.offers).value(props.enrolled)
-                .variant(Prop::bind(move || match props.variant.get() { AncillaryServicesVariant::List => CheckboxGroupVariant::List, AncillaryServicesVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| cx.emit(AncillaryServicesEvent::Enrol(v.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::AN_REVENUE()).value(props.revenue).up(copy::AN_UP()).down(copy::AN_DOWN()).period(copy::AN_PERIOD()).variant(StatCardVariant::Plate)
+                )
+                .child(
+                    checkbox_group().label(copy::AN_SERVICES()).items(props.services).hints(props.offers).value(props.enrolled)
+                        .variant(Prop::bind(move || match props.variant.get() { AncillaryServicesVariant::List => CheckboxGroupVariant::List, AncillaryServicesVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| cx.emit(AncillaryServicesEvent::Enrol(v.clone())))
+                )
+        })
+    })
 }

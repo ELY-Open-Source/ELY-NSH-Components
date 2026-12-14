@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FireSpreadModel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FireSpreadModelProps {
     /// Wind, direction, humidity and temperature.
     #[prop(default)]
@@ -49,17 +49,22 @@ pub enum FireSpreadModelEvent {
 /// a wildfire spread forecast: the weather driving it, the chance of fire reaching each sector by hour in a grid, and the burned area over the hours.
 #[component]
 pub fn FireSpreadModel(props: FireSpreadModelProps, cx: Scope<FireSpreadModelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::FS_WEATHER).items(split(copy::FS_TERMS)).values(props.conditions).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            heatmap().label(copy::FS_GRID).rows(props.sectors).columns(props.hours).values(props.chance).legend(split(copy::FS_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { FireSpreadModelVariant::Cells => HeatmapVariant::Cells, FireSpreadModelVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(FireSpreadModelEvent::Select(*i)))
-        )
-        .child(
-            line_chart().label(copy::FS_AREA).series(split(copy::FS_SERIES)).values(Prop::bind(move || vec![props.burned.get()])).ticks(props.hours).unit(copy::FS_UNIT).variant(LineChartVariant::Area)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::FS_WEATHER()).items(split(copy::FS_TERMS())).values(props.conditions).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    heatmap().label(copy::FS_GRID()).rows(props.sectors).columns(props.hours).values(props.chance).legend(split(copy::FS_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { FireSpreadModelVariant::Cells => HeatmapVariant::Cells, FireSpreadModelVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(FireSpreadModelEvent::Select(*i)))
+                )
+                .child(
+                    line_chart().label(copy::FS_AREA()).series(split(copy::FS_SERIES())).values(Prop::bind(move || vec![props.burned.get()])).ticks(props.hours).unit(copy::FS_UNIT()).variant(LineChartVariant::Area)
+                )
+        })
+    })
 }

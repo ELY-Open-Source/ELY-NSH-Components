@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StorefrontThemeEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StorefrontThemeEditorProps {
     /// The accent colour, any CSS form.
     #[prop(default)]
@@ -40,32 +40,37 @@ pub enum StorefrontThemeEditorEvent {
 /// dressing the storefront: the accent colour, the type and the layout picked on one side, a sample card taking them on the other, published with a key.
 #[component]
 pub fn StorefrontThemeEditor(props: StorefrontThemeEditorProps, cx: Scope<StorefrontThemeEditorEvent>) -> impl IntoElement {
-    let color = signal(String::new());
-    effect(move || color.set(props.color.get().to_string()));
-    let font = signal(0u32);
-    let layout = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let nth = move |v: Vec<SharedString>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
-    stack().variant(StackVariant::Fold)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let color = signal(String::new());
+            effect(move || color.set(props.color.get().to_string()));
+            let font = signal(0u32);
+            let layout = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let nth = move |v: Vec<SharedString>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
+            stack().variant(StackVariant::Fold)
                 .child(
-                    color_picker().label(copy::TE_COLOR).value(props.color).labels(split(copy::TE_COLOR_WORDS)).on_change(move |c: &String| color.set(c.clone()))
-                        .variant(Prop::bind(move || match props.variant.get() { StorefrontThemeEditorVariant::Panel => ColorPickerVariant::Panel, StorefrontThemeEditorVariant::Compact => ColorPickerVariant::Compact }))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            color_picker().label(copy::TE_COLOR()).value(props.color).labels(split(copy::TE_COLOR_WORDS())).on_change(move |c: &String| color.set(c.clone()))
+                                .variant(Prop::bind(move || match props.variant.get() { StorefrontThemeEditorVariant::Panel => ColorPickerVariant::Panel, StorefrontThemeEditorVariant::Compact => ColorPickerVariant::Compact }))
+                        )
+                        .child(
+                            dropdown_menu().label(copy::TE_FONT()).trigger(copy::TE_FONT_TRIGGER()).items(props.fonts).value(Prop::bind(move || font.get())).checked(copy::TE_CHECKED()).on_change(move |i: &u32| font.set(*i))
+                        )
+                        .child(
+                            segmented_control().label(copy::TE_LAYOUT()).items(split(copy::TE_LAYOUTS())).value(Prop::bind(move || layout.get())).on_change(move |i: &u32| layout.set(*i))
+                        )
+                        .child(
+                            button().label(copy::TE_PUBLISH()).variant(ButtonVariant::Primary)
+                                .on_press(move || cx.emit(StorefrontThemeEditorEvent::Publish(vec![color.get(), nth(props.fonts.get(), font.get()).to_string(), nth(split(copy::TE_LAYOUTS()), layout.get()).to_string()])))
+                        )
                 )
                 .child(
-                    dropdown_menu().label(copy::TE_FONT).trigger(copy::TE_FONT_TRIGGER).items(props.fonts).value(Prop::bind(move || font.get())).checked(copy::TE_CHECKED).on_change(move |i: &u32| font.set(*i))
+                    card().title(copy::TE_PREVIEW()).variant(CardVariant::Rail)
+                        .body(Prop::bind(move || SharedString::from(copy::TE_SAMPLE().replace("{color}", &color.get()).replace("{font}", &nth(props.fonts.get(), font.get())).replace("{layout}", &nth(split(copy::TE_LAYOUTS()), layout.get())))))
                 )
-                .child(
-                    segmented_control().label(copy::TE_LAYOUT).items(split(copy::TE_LAYOUTS)).value(Prop::bind(move || layout.get())).on_change(move |i: &u32| layout.set(*i))
-                )
-                .child(
-                    button().label(copy::TE_PUBLISH).variant(ButtonVariant::Primary)
-                        .on_press(move || cx.emit(StorefrontThemeEditorEvent::Publish(vec![color.get(), nth(props.fonts.get(), font.get()).to_string(), nth(split(copy::TE_LAYOUTS), layout.get()).to_string()])))
-                )
-        )
-        .child(
-            card().title(copy::TE_PREVIEW).variant(CardVariant::Rail)
-                .body(Prop::bind(move || SharedString::from(copy::TE_SAMPLE.replace("{color}", &color.get()).replace("{font}", &nth(props.fonts.get(), font.get())).replace("{layout}", &nth(split(copy::TE_LAYOUTS), layout.get())))))
-        )
+        })
+    })
 }

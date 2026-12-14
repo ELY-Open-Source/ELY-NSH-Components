@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeviceSharing`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeviceSharingProps {
     /// The people who can use it.
     #[prop(default)]
@@ -48,16 +48,21 @@ pub enum DeviceSharingEvent {
 /// who else can use a device, and a share sheet to give someone a link with view or control access.
 #[component]
 pub fn DeviceSharing(props: DeviceSharingProps, cx: Scope<DeviceSharingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            avatar_group().names(props.names).label(copy::DH_PEOPLE).max(4).overflow(copy::DH_OVERFLOW).more(copy::DH_MORE).variant(AvatarGroupVariant::Row).size(Size::Small)
-        )
-        .child(
-            share_sheet().title(copy::DH_TITLE).open(props.open).targets(split(copy::DH_TARGETS)).link(props.link).labels(split(copy::DH_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { DeviceSharingVariant::Sheet => ShareSheetVariant::Sheet, DeviceSharingVariant::Inline => ShareSheetVariant::Inline }))
-                .on_share(move |i: &u32| cx.emit(DeviceSharingEvent::Share(*i)))
-                .on_access(move |i: &u32| cx.emit(DeviceSharingEvent::Access(*i)))
-                .on_close(move || cx.emit(DeviceSharingEvent::Close))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    avatar_group().names(props.names).label(copy::DH_PEOPLE()).max(4).overflow(copy::DH_OVERFLOW()).more(copy::DH_MORE()).variant(AvatarGroupVariant::Row).size(Size::Small)
+                )
+                .child(
+                    share_sheet().title(copy::DH_TITLE()).open(props.open).targets(split(copy::DH_TARGETS())).link(props.link).labels(split(copy::DH_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { DeviceSharingVariant::Sheet => ShareSheetVariant::Sheet, DeviceSharingVariant::Inline => ShareSheetVariant::Inline }))
+                        .on_share(move |i: &u32| cx.emit(DeviceSharingEvent::Share(*i)))
+                        .on_access(move |i: &u32| cx.emit(DeviceSharingEvent::Access(*i)))
+                        .on_close(move || cx.emit(DeviceSharingEvent::Close))
+                )
+        })
+    })
 }

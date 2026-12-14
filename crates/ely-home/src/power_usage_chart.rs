@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PowerUsageChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PowerUsageChartProps {
     /// This period and the last, one value per tick, in kW.
     #[prop(default)]
@@ -43,13 +43,18 @@ pub enum PowerUsageChartEvent {
 /// the home's power over a day, week or month, this period against the last.
 #[component]
 pub fn PowerUsageChart(props: PowerUsageChartProps, cx: Scope<PowerUsageChartEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::PU_RANGE).items(split(copy::PU_RANGES)).value(props.range).size(Size::Small).variant(SegmentedControlVariant::Outline).on_change(move |i: &u32| cx.emit(PowerUsageChartEvent::Range(*i)))
-        )
-        .child(
-            line_chart().label(copy::PU_LABEL).series(split(copy::PU_SERIES)).values(props.values).ticks(props.ticks).unit(copy::PU_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { PowerUsageChartVariant::Line => LineChartVariant::Line, PowerUsageChartVariant::Area => LineChartVariant::Area }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::PU_RANGE()).items(split(copy::PU_RANGES())).value(props.range).size(Size::Small).variant(SegmentedControlVariant::Outline).on_change(move |i: &u32| cx.emit(PowerUsageChartEvent::Range(*i)))
+                )
+                .child(
+                    line_chart().label(copy::PU_LABEL()).series(split(copy::PU_SERIES())).values(props.values).ticks(props.ticks).unit(copy::PU_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { PowerUsageChartVariant::Line => LineChartVariant::Line, PowerUsageChartVariant::Area => LineChartVariant::Area }))
+                )
+        })
+    })
 }

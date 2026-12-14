@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BadgeRibbon`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BadgeRibbonProps {
     /// The photo.
     #[prop(default)]
@@ -38,14 +38,19 @@ pub enum BadgeRibbonVariant {
 /// a product photo framed with its ribbon set into the edge and its marks, new, sale or a cut, as badges in a row under it.
 #[component]
 pub fn BadgeRibbon(props: BadgeRibbonProps) -> impl IntoElement {
-    let marks = dynamic(move || stack().variant(StackVariant::Row).children(props.badges.get().into_iter().enumerate().map(|(i, b)|
-        badge().label(b).variant(if i == 0 { BadgeVariant::Accent } else { BadgeVariant::Ink }).size(Size::Small))).into_element());
-    frame().tag(props.ribbon)
-        .variant(Prop::bind(move || match props.variant.get() { BadgeRibbonVariant::Bracket => FrameVariant::Bracket, BadgeRibbonVariant::Ruler => FrameVariant::Ruler }))
-        .child(
-            image().src(props.src).alt(props.alt).ratio(1.0).fallback(copy::BR_NO_PHOTO).variant(ImageVariant::Plate)
-        )
-        .child(
-            marks
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let marks = dynamic(move || stack().variant(StackVariant::Row).children(props.badges.get().into_iter().enumerate().map(|(i, b)|
+                badge().label(b).variant(if i == 0 { BadgeVariant::Accent } else { BadgeVariant::Ink }).size(Size::Small))).into_element());
+            frame().tag(props.ribbon)
+                .variant(Prop::bind(move || match props.variant.get() { BadgeRibbonVariant::Bracket => FrameVariant::Bracket, BadgeRibbonVariant::Ruler => FrameVariant::Ruler }))
+                .child(
+                    image().src(props.src).alt(props.alt).ratio(1.0).fallback(copy::BR_NO_PHOTO()).variant(ImageVariant::Plate)
+                )
+                .child(
+                    marks
+                )
+        })
+    })
 }

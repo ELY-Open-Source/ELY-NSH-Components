@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ShotList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ShotListProps {
     /// The shots.
     #[prop(default)]
@@ -43,16 +43,21 @@ pub enum ShotListEvent {
 /// the day's shots to tick off, each with its size and lens, and how many are done.
 #[component]
 pub fn ShotList(props: ShotListProps, cx: Scope<ShotListEvent>) -> impl IntoElement {
-    let done = signal(props.done.get_untracked());
-    effect(move || done.set(props.done.get()));
-    let share = move || props.shots.with(|s| if s.is_empty() { 0.0 } else { done.with(|d| d.len()) as f32 / s.len() as f32 });
-    stack().variant(StackVariant::Column)
-        .child(
-            led_bar().label(copy::SX_PROGRESS).value(Prop::bind(share)).readout(copy::SX_PERCENT).segments(Prop::bind(move || props.shots.with(|s| (s.len() as u32).clamp(4, 32)))).variant(LedBarVariant::Block).size(Size::Small)
-        )
-        .child(
-            checkbox_group().label(copy::SX_LIST).items(props.shots).hints(props.specs).value(Prop::bind(move || done.get())).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ShotListVariant::List => CheckboxGroupVariant::List, ShotListVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| { done.set(v.iter().map(|s| SharedString::from(s.clone())).collect()); cx.emit(ShotListEvent::Change(v.clone())) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let done = signal(props.done.get_untracked());
+            effect(move || done.set(props.done.get()));
+            let share = move || props.shots.with(|s| if s.is_empty() { 0.0 } else { done.with(|d| d.len()) as f32 / s.len() as f32 });
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_bar().label(copy::SX_PROGRESS()).value(Prop::bind(share)).readout(copy::SX_PERCENT()).segments(Prop::bind(move || props.shots.with(|s| (s.len() as u32).clamp(4, 32)))).variant(LedBarVariant::Block).size(Size::Small)
+                )
+                .child(
+                    checkbox_group().label(copy::SX_LIST()).items(props.shots).hints(props.specs).value(Prop::bind(move || done.get())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ShotListVariant::List => CheckboxGroupVariant::List, ShotListVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| { done.set(v.iter().map(|s| SharedString::from(s.clone())).collect()); cx.emit(ShotListEvent::Change(v.clone())) })
+                )
+        })
+    })
 }

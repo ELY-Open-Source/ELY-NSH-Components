@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TextTitleEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TextTitleEditorProps {
     /// The title words.
     #[prop(default)]
@@ -52,23 +52,28 @@ pub enum TextTitleEditorEvent {
 /// a title's text and type: the words, the font and size, and the alignment.
 #[component]
 pub fn TextTitleEditor(props: TextTitleEditorProps, cx: Scope<TextTitleEditorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            text_area().label(copy::TT_TEXT).value(props.text).placeholder(copy::TT_PLACEHOLDER).max(120).variant(TextAreaVariant::Grow).on_change(move |t: &String| cx.emit(TextTitleEditorEvent::Text(t.clone())))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    dropdown_menu().label(copy::TT_FONT).trigger(copy::TT_PICK).checked(copy::TT_CHECKED).items(props.fonts).size(Size::Small).on_change(move |i: &u32| cx.emit(TextTitleEditorEvent::Font(*i)))
+                    text_area().label(copy::TT_TEXT()).value(props.text).placeholder(copy::TT_PLACEHOLDER()).max(120).variant(TextAreaVariant::Grow).on_change(move |t: &String| cx.emit(TextTitleEditorEvent::Text(t.clone())))
                 )
                 .child(
-                    number_field().label(copy::TT_SIZE).value(props.points).range(NumberRange::new(6.0, 400.0, 1.0)).units(split(copy::TT_UNITS)).variant(NumberFieldVariant::Stepper).size(Size::Small).on_change(move |v: &f64| cx.emit(TextTitleEditorEvent::Size(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dropdown_menu().label(copy::TT_FONT()).trigger(copy::TT_PICK()).checked(copy::TT_CHECKED()).items(props.fonts).size(Size::Small).on_change(move |i: &u32| cx.emit(TextTitleEditorEvent::Font(*i)))
+                        )
+                        .child(
+                            number_field().label(copy::TT_SIZE()).value(props.points).range(NumberRange::new(6.0, 400.0, 1.0)).units(split(copy::TT_UNITS())).variant(NumberFieldVariant::Stepper).size(Size::Small).on_change(move |v: &f64| cx.emit(TextTitleEditorEvent::Size(*v)))
+                        )
                 )
-        )
-        .child(
-            segmented_control().label(copy::TT_ALIGN).items(split(copy::TT_ALIGNS)).value(1).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { TextTitleEditorVariant::Outline => SegmentedControlVariant::Outline, TextTitleEditorVariant::Solid => SegmentedControlVariant::Solid }))
-                .on_change(move |i: &u32| cx.emit(TextTitleEditorEvent::Align(*i)))
-        )
+                .child(
+                    segmented_control().label(copy::TT_ALIGN()).items(split(copy::TT_ALIGNS())).value(1).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { TextTitleEditorVariant::Outline => SegmentedControlVariant::Outline, TextTitleEditorVariant::Solid => SegmentedControlVariant::Solid }))
+                        .on_change(move |i: &u32| cx.emit(TextTitleEditorEvent::Align(*i)))
+                )
+        })
+    })
 }

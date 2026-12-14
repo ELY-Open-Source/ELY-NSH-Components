@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ScooterCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ScooterCardProps {
     /// The scooter's number.
     #[prop(default)]
@@ -47,17 +47,22 @@ pub enum ScooterCardEvent {
 /// one scooter: its number, the battery in cells, the range and price, a key to ring it and a key to unlock it.
 #[component]
 pub fn ScooterCard(props: ScooterCardProps, cx: Scope<ScooterCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.id).body(props.range).meta(props.price).action(copy::SC_UNLOCK).variant(CardVariant::Outline)
-        .on_action(move || cx.emit(ScooterCardEvent::Unlock))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.id).body(props.range).meta(props.price).action(copy::SC_UNLOCK()).variant(CardVariant::Outline)
+                .on_action(move || cx.emit(ScooterCardEvent::Unlock))
                 .child(
-                    battery_gauge().label(copy::SC_BATTERY).value(props.charge).labels(split(copy::SC_WORDS))
-                        .variant(Prop::bind(move || match props.variant.get() { ScooterCardVariant::Cells => BatteryGaugeVariant::Cells, ScooterCardVariant::Bar => BatteryGaugeVariant::Bar }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            battery_gauge().label(copy::SC_BATTERY()).value(props.charge).labels(split(copy::SC_WORDS()))
+                                .variant(Prop::bind(move || match props.variant.get() { ScooterCardVariant::Cells => BatteryGaugeVariant::Cells, ScooterCardVariant::Bar => BatteryGaugeVariant::Bar }))
+                        )
+                        .child(
+                            button().label(copy::SC_RING()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ScooterCardEvent::Ring))
+                        )
                 )
-                .child(
-                    button().label(copy::SC_RING).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ScooterCardEvent::Ring))
-                )
-        )
+        })
+    })
 }

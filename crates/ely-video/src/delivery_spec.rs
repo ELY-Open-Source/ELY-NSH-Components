@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeliverySpec`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeliverySpecProps {
     /// Who it is delivered to.
     #[prop(default)]
@@ -35,16 +35,21 @@ pub enum DeliverySpecVariant {
 /// what the master must be: the outlet, the container, codec, picture, sound and loudness, and a note on what gets turned back.
 #[component]
 pub fn DeliverySpec(props: DeliverySpecProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.outlet).index(copy::DS_INDEX).variant(HeadingVariant::Section)
-        )
-        .child(
-            description_list().title(copy::DS_TITLE).terms(split(copy::DS_TERMS)).details(props.specs)
-                .variant(Prop::bind(move || match props.variant.get() { DeliverySpecVariant::Rows => DescriptionListVariant::Rows, DeliverySpecVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            callout().title(copy::DS_NOTE).body(props.note).variant(CalloutVariant::Warning)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.outlet).index(copy::DS_INDEX()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    description_list().title(copy::DS_TITLE()).terms(split(copy::DS_TERMS())).details(props.specs)
+                        .variant(Prop::bind(move || match props.variant.get() { DeliverySpecVariant::Rows => DescriptionListVariant::Rows, DeliverySpecVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    callout().title(copy::DS_NOTE()).body(props.note).variant(CalloutVariant::Warning)
+                )
+        })
+    })
 }

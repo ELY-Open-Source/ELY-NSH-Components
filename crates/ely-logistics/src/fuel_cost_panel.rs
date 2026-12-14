@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FuelCostPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FuelCostPanelProps {
     /// The vehicles.
     #[prop(default)]
@@ -49,24 +49,29 @@ pub enum FuelCostPanelEvent {
 /// what fuel costs the fleet: the total for the period picked on a segment, cost per kilometre with its trend, and each vehicle's spend as bars.
 #[component]
 pub fn FuelCostPanel(props: FuelCostPanelProps, cx: Scope<FuelCostPanelEvent>) -> impl IntoElement {
-    let period = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let now = move || props.spend.with(|s| s.get(period.get() as usize).cloned().unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::FC_PERIOD).items(split(copy::FC_PERIODS)).value(Prop::bind(move || period.get())).on_change(move |i: &u32| { period.set(*i); cx.emit(FuelCostPanelEvent::Period(*i)) })
-        )
-        .child(
-            stack().variant(StackVariant::Fold)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let period = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let now = move || props.spend.with(|s| s.get(period.get() as usize).cloned().unwrap_or_default());
+            stack().variant(StackVariant::Column)
                 .child(
-                    number_display().label(copy::FC_TOTAL).value(Prop::bind(move || now().iter().sum::<f64>())).decimals(2).unit(props.currency).size(Size::Large)
+                    segmented_control().label(copy::FC_PERIOD()).items(split(copy::FC_PERIODS())).value(Prop::bind(move || period.get())).on_change(move |i: &u32| { period.set(*i); cx.emit(FuelCostPanelEvent::Period(*i)) })
                 )
                 .child(
-                    stat_card().label(copy::FC_PER_KM).value(Prop::bind(move || props.per_km.with(|p| p.get(period.get() as usize).cloned().unwrap_or_default()))).up(copy::FC_UP).down(copy::FC_DOWN).trend(props.trend)
-                        .variant(Prop::bind(move || match props.variant.get() { FuelCostPanelVariant::Plate => StatCardVariant::Plate, FuelCostPanelVariant::Ink => StatCardVariant::Ink }))
+                    stack().variant(StackVariant::Fold)
+                        .child(
+                            number_display().label(copy::FC_TOTAL()).value(Prop::bind(move || now().iter().sum::<f64>())).decimals(2).unit(props.currency).size(Size::Large)
+                        )
+                        .child(
+                            stat_card().label(copy::FC_PER_KM()).value(Prop::bind(move || props.per_km.with(|p| p.get(period.get() as usize).cloned().unwrap_or_default()))).up(copy::FC_UP()).down(copy::FC_DOWN()).trend(props.trend)
+                                .variant(Prop::bind(move || match props.variant.get() { FuelCostPanelVariant::Plate => StatCardVariant::Plate, FuelCostPanelVariant::Ink => StatCardVariant::Ink }))
+                        )
                 )
-        )
-        .child(
-            bar_chart().label(copy::FC_CHART).series(split(copy::FC_SERIES)).categories(props.vehicles).values(Prop::bind(move || vec![now()])).unit(props.currency).variant(BarChartVariant::Grouped)
-        )
+                .child(
+                    bar_chart().label(copy::FC_CHART()).series(split(copy::FC_SERIES())).categories(props.vehicles).values(Prop::bind(move || vec![now()])).unit(props.currency).variant(BarChartVariant::Grouped)
+                )
+        })
+    })
 }

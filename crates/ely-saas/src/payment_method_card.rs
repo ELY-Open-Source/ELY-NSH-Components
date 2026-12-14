@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PaymentMethodCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PaymentMethodCardProps {
     /// The card's brand.
     #[prop(default)]
@@ -45,39 +45,44 @@ pub enum PaymentMethodCardEvent {
 /// the card on file: its brand, last four digits and expiry tagged default, a key to replace it with a new card form, and a key to remove it.
 #[component]
 pub fn PaymentMethodCard(props: PaymentMethodCardProps, cx: Scope<PaymentMethodCardEvent>) -> impl IntoElement {
-    let editing = signal(false);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let form = dynamic(move || if editing.get() {
-        payment_card_form().title(copy::PY_NEW).labels(split(copy::PY_FIELDS)).errors(split(copy::PY_ERRORS)).submit(copy::PY_SAVE)
-            .variant(match props.variant.get() { PaymentMethodCardVariant::Card => PaymentCardFormVariant::Card, PaymentMethodCardVariant::Fields => PaymentCardFormVariant::Fields })
-            .on_submit(move |e: &PaymentCardFormEvent| { let PaymentCardFormEvent::Submit(n, x, c, h) = e; editing.set(false); cx.emit(PaymentMethodCardEvent::Replace(n.clone(), x.clone(), c.clone(), h.clone())) }).into_element()
-    } else { stack().variant(StackVariant::Column).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let editing = signal(false);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let form = dynamic(move || if editing.get() {
+                payment_card_form().title(copy::PY_NEW()).labels(split(copy::PY_FIELDS())).errors(split(copy::PY_ERRORS())).submit(copy::PY_SAVE())
+                    .variant(match props.variant.get() { PaymentMethodCardVariant::Card => PaymentCardFormVariant::Card, PaymentMethodCardVariant::Fields => PaymentCardFormVariant::Fields })
+                    .on_submit(move |e: &PaymentCardFormEvent| { let PaymentCardFormEvent::Submit(n, x, c, h) = e; editing.set(false); cx.emit(PaymentMethodCardEvent::Replace(n.clone(), x.clone(), c.clone(), h.clone())) }).into_element()
+            } else { stack().variant(StackVariant::Column).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    silkscreen_label().text(props.brand).variant(SilkscreenLabelVariant::Boxed)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            silkscreen_label().text(props.brand).variant(SilkscreenLabelVariant::Boxed)
+                        )
+                        .child(
+                            mono_readout().label(copy::PY_NUMBER()).value(Prop::bind(move || SharedString::from(format!("•••• {}", props.last4.get())))).variant(MonoReadoutVariant::Frame).size(Size::Small)
+                        )
+                        .child(
+                            badge().label(copy::PY_DEFAULT()).variant(BadgeVariant::Outline).size(Size::Small)
+                        )
                 )
                 .child(
-                    mono_readout().label(copy::PY_NUMBER).value(Prop::bind(move || SharedString::from(format!("•••• {}", props.last4.get())))).variant(MonoReadoutVariant::Frame).size(Size::Small)
+                    text().text(Prop::bind(move || SharedString::from(copy::PY_EXPIRES().replace("{date}", &props.expiry.get())))).variant(TextVariant::Muted)
                 )
                 .child(
-                    badge().label(copy::PY_DEFAULT).variant(BadgeVariant::Outline).size(Size::Small)
-                )
-        )
-        .child(
-            text().text(Prop::bind(move || SharedString::from(copy::PY_EXPIRES.replace("{date}", &props.expiry.get())))).variant(TextVariant::Muted)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    button().label(copy::PY_REPLACE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || editing.set(!editing.get()))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::PY_REPLACE()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || editing.set(!editing.get()))
+                        )
+                        .child(
+                            button().label(copy::PY_REMOVE()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PaymentMethodCardEvent::Remove))
+                        )
                 )
                 .child(
-                    button().label(copy::PY_REMOVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PaymentMethodCardEvent::Remove))
+                    form
                 )
-        )
-        .child(
-            form
-        )
+        })
+    })
 }

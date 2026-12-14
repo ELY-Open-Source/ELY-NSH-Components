@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VersionCompare`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VersionCompareProps {
     /// The versions.
     #[prop(default)]
@@ -43,22 +43,27 @@ pub enum VersionCompareEvent {
 /// two versions side by side: the versions to set left and right, and a divider to wipe between their frames.
 #[component]
 pub fn VersionCompare(props: VersionCompareProps, cx: Scope<VersionCompareEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let left = signal(0u32);
-    let right = signal(1u32);
-    let pick = move |i: u32| props.frames.with(|f| f.get(i as usize).cloned().unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let left = signal(0u32);
+            let right = signal(1u32);
+            let pick = move |i: u32| props.frames.with(|f| f.get(i as usize).cloned().unwrap_or_default());
+            stack().variant(StackVariant::Column)
                 .child(
-                    dropdown_menu().label(copy::VC_LEFT).trigger(copy::VC_PICK).checked(copy::VC_CHECKED).items(props.versions).value(Prop::bind(move || left.get())).size(Size::Small).on_change(move |i: &u32| { left.set(*i); cx.emit(VersionCompareEvent::Left(*i)) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dropdown_menu().label(copy::VC_LEFT()).trigger(copy::VC_PICK()).checked(copy::VC_CHECKED()).items(props.versions).value(Prop::bind(move || left.get())).size(Size::Small).on_change(move |i: &u32| { left.set(*i); cx.emit(VersionCompareEvent::Left(*i)) })
+                        )
+                        .child(
+                            dropdown_menu().label(copy::VC_RIGHT()).trigger(copy::VC_PICK()).checked(copy::VC_CHECKED()).items(props.versions).value(Prop::bind(move || right.get())).size(Size::Small).on_change(move |i: &u32| { right.set(*i); cx.emit(VersionCompareEvent::Right(*i)) })
+                        )
                 )
                 .child(
-                    dropdown_menu().label(copy::VC_RIGHT).trigger(copy::VC_PICK).checked(copy::VC_CHECKED).items(props.versions).value(Prop::bind(move || right.get())).size(Size::Small).on_change(move |i: &u32| { right.set(*i); cx.emit(VersionCompareEvent::Right(*i)) })
+                    image_compare().before(Prop::bind(move || pick(left.get()))).after(Prop::bind(move || pick(right.get()))).labels(split(copy::VC_SIDES())).value(0.5).ratio(1.78)
+                        .variant(Prop::bind(move || match props.variant.get() { VersionCompareVariant::Wipe => ImageCompareVariant::Wipe, VersionCompareVariant::Fade => ImageCompareVariant::Fade }))
                 )
-        )
-        .child(
-            image_compare().before(Prop::bind(move || pick(left.get()))).after(Prop::bind(move || pick(right.get()))).labels(split(copy::VC_SIDES)).value(0.5).ratio(1.78)
-                .variant(Prop::bind(move || match props.variant.get() { VersionCompareVariant::Wipe => ImageCompareVariant::Wipe, VersionCompareVariant::Fade => ImageCompareVariant::Fade }))
-        )
+        })
+    })
 }

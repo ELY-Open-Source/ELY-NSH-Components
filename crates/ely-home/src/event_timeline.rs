@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EventTimeline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EventTimelineProps {
     /// The day shown.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum EventTimelineEvent {
 /// the day's security events on a line, oldest first, under the day and a count of events.
 #[component]
 pub fn EventTimeline(props: EventTimelineProps, cx: Scope<EventTimelineEvent>) -> impl IntoElement {
-    let count = move || SharedString::from(copy::ET_COUNT.replace("{n}", &props.events.with(|e| e.len()).to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let count = move || SharedString::from(copy::ET_COUNT().replace("{n}", &props.events.with(|e| e.len()).to_string()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.day).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.day).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            badge().label(Prop::bind(count)).announce(Prop::bind(count)).variant(BadgeVariant::Outline).size(Size::Small)
+                        )
                 )
                 .child(
-                    badge().label(Prop::bind(count)).announce(Prop::bind(count)).variant(BadgeVariant::Outline).size(Size::Small)
+                    timeline().label(copy::ET_LABEL()).events(props.events).times(props.times).details(props.details).now(copy::ET_NOW()).current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1)) as u32))
+                        .variant(Prop::bind(move || match props.variant.get() { EventTimelineVariant::Rail => TimelineVariant::Rail, EventTimelineVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(EventTimelineEvent::Select(*i)))
                 )
-        )
-        .child(
-            timeline().label(copy::ET_LABEL).events(props.events).times(props.times).details(props.details).now(copy::ET_NOW).current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1)) as u32))
-                .variant(Prop::bind(move || match props.variant.get() { EventTimelineVariant::Rail => TimelineVariant::Rail, EventTimelineVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(EventTimelineEvent::Select(*i)))
-        )
+        })
+    })
 }

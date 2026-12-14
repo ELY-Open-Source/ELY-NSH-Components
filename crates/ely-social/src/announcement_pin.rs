@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AnnouncementPin`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AnnouncementPinProps {
     /// The announcement.
     #[prop(default)]
@@ -44,20 +44,25 @@ pub enum AnnouncementPinEvent {
 /// an announcement pinned over a group: who pinned it and when, the notice on its banner, a key to read it in full and one to dismiss it.
 #[component]
 pub fn AnnouncementPin(props: AnnouncementPinProps, cx: Scope<AnnouncementPinEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon().glyph(IconGlyph::Pin).variant(IconVariant::Accent).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon().glyph(IconGlyph::Pin).variant(IconVariant::Accent).size(Size::Small)
+                        )
+                        .child(
+                            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::AP_BY().replace("{name}", &props.author.get()).replace("{time}", &props.time.get()))))
+                        )
                 )
                 .child(
-                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::AP_BY.replace("{name}", &props.author.get()).replace("{time}", &props.time.get()))))
+                    banner().message(props.message).action(copy::AP_READ()).dismiss(copy::AP_DISMISS())
+                        .variant(Prop::bind(move || match props.variant.get() { AnnouncementPinVariant::Info => BannerVariant::Info, AnnouncementPinVariant::Warning => BannerVariant::Warning }))
+                        .on_action(move || cx.emit(AnnouncementPinEvent::Open))
+                        .on_dismiss(move || cx.emit(AnnouncementPinEvent::Dismiss))
                 )
-        )
-        .child(
-            banner().message(props.message).action(copy::AP_READ).dismiss(copy::AP_DISMISS)
-                .variant(Prop::bind(move || match props.variant.get() { AnnouncementPinVariant::Info => BannerVariant::Info, AnnouncementPinVariant::Warning => BannerVariant::Warning }))
-                .on_action(move || cx.emit(AnnouncementPinEvent::Open))
-                .on_dismiss(move || cx.emit(AnnouncementPinEvent::Dismiss))
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OrderPlacedConfirmation`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OrderPlacedConfirmationProps {
     /// The order number.
     #[prop(default)]
@@ -44,33 +44,38 @@ pub enum OrderPlacedConfirmationEvent {
 /// the order is in: a check, the order number in a window with a copy key, when it arrives and where the receipt went, then track or keep shopping.
 #[component]
 pub fn OrderPlacedConfirmation(props: OrderPlacedConfirmationProps, cx: Scope<OrderPlacedConfirmationEvent>) -> impl IntoElement {
-    panel().title(copy::OP_TITLE)
-        .variant(Prop::bind(move || match props.variant.get() { OrderPlacedConfirmationVariant::Ruled => PanelVariant::Ruled, OrderPlacedConfirmationVariant::Ink => PanelVariant::Ink }))
-        .child(
-            icon().glyph(IconGlyph::Check).label(Some(SharedString::from(copy::OP_DONE))).variant(IconVariant::Accent).size(Size::Large)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::OP_TITLE())
+                .variant(Prop::bind(move || match props.variant.get() { OrderPlacedConfirmationVariant::Ruled => PanelVariant::Ruled, OrderPlacedConfirmationVariant::Ink => PanelVariant::Ink }))
                 .child(
-                    mono_readout().label(copy::OP_NUMBER).value(props.order).variant(MonoReadoutVariant::Frame)
+                    icon().glyph(IconGlyph::Check).label(Some(SharedString::from(copy::OP_DONE()))).variant(IconVariant::Accent).size(Size::Large)
                 )
                 .child(
-                    copy_button().value(props.order).label(copy::OP_COPY).variant(CopyButtonVariant::Quiet)
-                )
-        )
-        .child(
-            text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(copy::OP_ARRIVES.replace("{when}", &props.arrives.get()))))
-        )
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::OP_RECEIPT.replace("{email}", &props.email.get()))))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    button().label(copy::OP_TRACK).variant(ButtonVariant::Primary).on_press(move || cx.emit(OrderPlacedConfirmationEvent::Track))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::OP_NUMBER()).value(props.order).variant(MonoReadoutVariant::Frame)
+                        )
+                        .child(
+                            copy_button().value(props.order).label(copy::OP_COPY()).variant(CopyButtonVariant::Quiet)
+                        )
                 )
                 .child(
-                    button().label(copy::OP_CONTINUE).variant(ButtonVariant::Outline).on_press(move || cx.emit(OrderPlacedConfirmationEvent::Continue))
+                    text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(copy::OP_ARRIVES().replace("{when}", &props.arrives.get()))))
                 )
-        )
+                .child(
+                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::OP_RECEIPT().replace("{email}", &props.email.get()))))
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::OP_TRACK()).variant(ButtonVariant::Primary).on_press(move || cx.emit(OrderPlacedConfirmationEvent::Track))
+                        )
+                        .child(
+                            button().label(copy::OP_CONTINUE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(OrderPlacedConfirmationEvent::Continue))
+                        )
+                )
+        })
+    })
 }

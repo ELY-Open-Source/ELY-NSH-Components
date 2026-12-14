@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HospitalCapacity`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HospitalCapacityProps {
     /// The hospitals.
     #[prop(default)]
@@ -46,18 +46,23 @@ pub enum HospitalCapacityEvent {
 /// hospital capacity: beds and intensive care in use at each hospital in bars, and each hospital's emergency wait.
 #[component]
 pub fn HospitalCapacity(props: HospitalCapacityProps, cx: Scope<HospitalCapacityEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let full = move || props.icu.with(|v| v.iter().filter(|x| **x >= 95.0).count() as u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            bar_chart().label(copy::HC_USE).series(split(copy::HC_SERIES)).values(Prop::bind(move || vec![props.beds.get(), props.icu.get()])).categories(props.hospitals).unit(copy::HC_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { HospitalCapacityVariant::Grouped => BarChartVariant::Grouped, HospitalCapacityVariant::Stacked => BarChartVariant::Stacked }))
-        )
-        .child(
-            indicator().label(copy::HC_FULL).count(Prop::bind(full)).max(99).announce(copy::HC_FULL_SAY).variant(IndicatorVariant::Count)
-        )
-        .child(
-            list().label(copy::HC_WAITS).items(props.hospitals).descriptions(props.waits).empty(copy::HC_NONE).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(HospitalCapacityEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let full = move || props.icu.with(|v| v.iter().filter(|x| **x >= 95.0).count() as u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    bar_chart().label(copy::HC_USE()).series(split(copy::HC_SERIES())).values(Prop::bind(move || vec![props.beds.get(), props.icu.get()])).categories(props.hospitals).unit(copy::HC_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { HospitalCapacityVariant::Grouped => BarChartVariant::Grouped, HospitalCapacityVariant::Stacked => BarChartVariant::Stacked }))
+                )
+                .child(
+                    indicator().label(copy::HC_FULL()).count(Prop::bind(full)).max(99).announce(copy::HC_FULL_SAY()).variant(IndicatorVariant::Count)
+                )
+                .child(
+                    list().label(copy::HC_WAITS()).items(props.hospitals).descriptions(props.waits).empty(copy::HC_NONE()).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(HospitalCapacityEvent::Select(*i)))
+                )
+        })
+    })
 }

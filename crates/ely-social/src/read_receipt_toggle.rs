@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReadReceiptToggle`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReadReceiptToggleProps {
     /// Read receipts are sent.
     #[prop(default)]
@@ -37,22 +37,27 @@ pub enum ReadReceiptToggleEvent {
 /// whether others see that you have read their messages: a switch over a sample of two messages showing the ticks it gives, and what you give up.
 #[component]
 pub fn ReadReceiptToggle(props: ReadReceiptToggleProps, cx: Scope<ReadReceiptToggleEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let on = signal(props.checked.get_untracked());
-    effect(move || on.set(props.checked.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            switch().label(copy::RT_LABEL).on(copy::RT_ON).off(copy::RT_OFF).checked(on)
-                .variant(Prop::bind(move || match props.variant.get() { ReadReceiptToggleVariant::Fill => SwitchVariant::Fill, ReadReceiptToggleVariant::Dot => SwitchVariant::Dot }))
-                .on_change(move |v: &bool| { on.set(*v); cx.emit(ReadReceiptToggleEvent::Change(*v)) })
-        )
-        .child(
-            message_bubble().text(copy::RT_SAMPLE_IN).author(copy::RT_SAMPLE_WHO).variant(MessageBubbleVariant::Incoming).size(Size::Small)
-        )
-        .child(
-            message_bubble().text(copy::RT_SAMPLE_OUT).statuses(split(copy::RT_STATUSES)).status(Prop::bind(move || if on.get() { 3 } else { 2 })).variant(MessageBubbleVariant::Outgoing).size(Size::Small)
-        )
-        .child(
-            caption().text(copy::RT_NOTE).variant(CaptionVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let on = signal(props.checked.get_untracked());
+            effect(move || on.set(props.checked.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    switch().label(copy::RT_LABEL()).on(copy::RT_ON()).off(copy::RT_OFF()).checked(on)
+                        .variant(Prop::bind(move || match props.variant.get() { ReadReceiptToggleVariant::Fill => SwitchVariant::Fill, ReadReceiptToggleVariant::Dot => SwitchVariant::Dot }))
+                        .on_change(move |v: &bool| { on.set(*v); cx.emit(ReadReceiptToggleEvent::Change(*v)) })
+                )
+                .child(
+                    message_bubble().text(copy::RT_SAMPLE_IN()).author(copy::RT_SAMPLE_WHO()).variant(MessageBubbleVariant::Incoming).size(Size::Small)
+                )
+                .child(
+                    message_bubble().text(copy::RT_SAMPLE_OUT()).statuses(split(copy::RT_STATUSES())).status(Prop::bind(move || if on.get() { 3 } else { 2 })).variant(MessageBubbleVariant::Outgoing).size(Size::Small)
+                )
+                .child(
+                    caption().text(copy::RT_NOTE()).variant(CaptionVariant::Note)
+                )
+        })
+    })
 }

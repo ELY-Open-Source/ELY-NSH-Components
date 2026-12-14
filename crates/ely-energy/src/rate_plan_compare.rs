@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RatePlanCompare`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RatePlanCompareProps {
     /// The plans.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum RatePlanCompareEvent {
 /// rate plans side by side: each plan's rates and fees, the one that would cost least marked, and a plan to switch to.
 #[component]
 pub fn RatePlanCompare(props: RatePlanCompareProps, cx: Scope<RatePlanCompareEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::RP_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            comparison().label(copy::RP_PLANS).products(props.plans).features(split(copy::RP_FEATURES)).values(props.values).recommended(copy::RP_BEST).pick(props.best)
-                .variant(Prop::bind(move || match props.variant.get() { RatePlanCompareVariant::Table => ComparisonVariant::Table, RatePlanCompareVariant::Columns => ComparisonVariant::Columns }))
-                .on_select(move |i: &u32| cx.emit(RatePlanCompareEvent::Switch(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::RP_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    comparison().label(copy::RP_PLANS()).products(props.plans).features(split(copy::RP_FEATURES())).values(props.values).recommended(copy::RP_BEST()).pick(props.best)
+                        .variant(Prop::bind(move || match props.variant.get() { RatePlanCompareVariant::Table => ComparisonVariant::Table, RatePlanCompareVariant::Columns => ComparisonVariant::Columns }))
+                        .on_select(move |i: &u32| cx.emit(RatePlanCompareEvent::Switch(*i)))
+                )
+        })
+    })
 }

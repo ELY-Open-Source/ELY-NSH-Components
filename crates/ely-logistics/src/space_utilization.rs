@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SpaceUtilization`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpaceUtilizationProps {
     /// The uses: storage, staging, offices and so on.
     #[prop(default)]
@@ -35,12 +35,17 @@ pub enum SpaceUtilizationVariant {
 /// where the building's space goes: each use as a tile sized by its square metres, and the share of storage space filled on a ring.
 #[component]
 pub fn SpaceUtilization(props: SpaceUtilizationProps) -> impl IntoElement {
-    stack().variant(StackVariant::Fold)
-        .child(
-            treemap().label(copy::SU_MAP).items(props.uses).values(props.areas).unit(copy::SU_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { SpaceUtilizationVariant::Tiles => TreemapVariant::Tiles, SpaceUtilizationVariant::Outline => TreemapVariant::Outline }))
-        )
-        .child(
-            progress_ring().label(copy::SU_FILLED).value(props.filled).format(copy::SU_FORMAT).size(Size::Large).variant(ProgressRingVariant::Segments)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Fold)
+                .child(
+                    treemap().label(copy::SU_MAP()).items(props.uses).values(props.areas).unit(copy::SU_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { SpaceUtilizationVariant::Tiles => TreemapVariant::Tiles, SpaceUtilizationVariant::Outline => TreemapVariant::Outline }))
+                )
+                .child(
+                    progress_ring().label(copy::SU_FILLED()).value(props.filled).format(copy::SU_FORMAT()).size(Size::Large).variant(ProgressRingVariant::Segments)
+                )
+        })
+    })
 }

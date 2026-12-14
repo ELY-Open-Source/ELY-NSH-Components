@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PhotoJournal`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PhotoJournalProps {
     /// The photos.
     #[prop(default)]
@@ -40,19 +40,24 @@ pub enum PhotoJournalEvent {
 /// the trip's photos: a numbered grid of them with their captions, each opening full screen to step through.
 #[component]
 pub fn PhotoJournal(props: PhotoJournalProps, cx: Scope<PhotoJournalEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = signal(None::<u32>);
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::PJ_TITLE).index(Prop::bind(move || SharedString::from(props.images.with(|i| i.len()).to_string()))).variant(HeadingVariant::Section)
-        )
-        .child(
-            image_gallery().label(copy::PJ_PHOTOS).images(props.images).captions(props.captions).labels(split(copy::PJ_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { PhotoJournalVariant::Grid => ImageGalleryVariant::Grid, PhotoJournalVariant::Strip => ImageGalleryVariant::Strip }))
-                .on_open(move |i: &u32| { shown.set(Some(*i)); cx.emit(PhotoJournalEvent::Open(*i)) })
-        )
-        .child(
-            lightbox().open(Prop::bind(move || shown.get().is_some())).images(props.images).captions(props.captions).current(Prop::bind(move || shown.get().unwrap_or(0))).controls(split(copy::PJ_CONTROLS)).counter(copy::PJ_COUNTER).variant(LightboxVariant::Ink)
-                .on_close(move || shown.set(None))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = signal(None::<u32>);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::PJ_TITLE()).index(Prop::bind(move || SharedString::from(props.images.with(|i| i.len()).to_string()))).variant(HeadingVariant::Section)
+                )
+                .child(
+                    image_gallery().label(copy::PJ_PHOTOS()).images(props.images).captions(props.captions).labels(split(copy::PJ_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { PhotoJournalVariant::Grid => ImageGalleryVariant::Grid, PhotoJournalVariant::Strip => ImageGalleryVariant::Strip }))
+                        .on_open(move |i: &u32| { shown.set(Some(*i)); cx.emit(PhotoJournalEvent::Open(*i)) })
+                )
+                .child(
+                    lightbox().open(Prop::bind(move || shown.get().is_some())).images(props.images).captions(props.captions).current(Prop::bind(move || shown.get().unwrap_or(0))).controls(split(copy::PJ_CONTROLS())).counter(copy::PJ_COUNTER()).variant(LightboxVariant::Ink)
+                        .on_close(move || shown.set(None))
+                )
+        })
+    })
 }

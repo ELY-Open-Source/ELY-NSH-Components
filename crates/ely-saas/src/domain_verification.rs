@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DomainVerification`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DomainVerificationProps {
     /// The domain.
     #[prop(default)]
@@ -42,29 +42,34 @@ pub enum DomainVerificationEvent {
 /// proving a company owns its email domain: the domain, the TXT record to add at its DNS host with a copy key, the check's state, and a key to check now.
 #[component]
 pub fn DomainVerification(props: DomainVerificationProps, cx: Scope<DomainVerificationEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.domain).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.domain).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            badge().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::DV_STATES()).into_iter().nth(props.state.get() as usize).unwrap_or_default())))
+                                .variant(Prop::bind(move || match props.state.get() { 2 => BadgeVariant::Accent, 3 => BadgeVariant::Live, _ => BadgeVariant::Outline })).size(Size::Small)
+                        )
                 )
                 .child(
-                    badge().label(Prop::bind(move || SharedString::from(copy::DV_STATES.split(" | ").nth(props.state.get() as usize).unwrap_or_default())))
-                        .variant(Prop::bind(move || match props.state.get() { 2 => BadgeVariant::Accent, 3 => BadgeVariant::Live, _ => BadgeVariant::Outline })).size(Size::Small)
+                    description_list().title(copy::DV_RECORD()).terms(split(copy::DV_TERMS())).details(Prop::bind(move || vec![SharedString::from("TXT"), SharedString::from("@"), props.record.get()])).variant(DescriptionListVariant::Cells)
                 )
-        )
-        .child(
-            description_list().title(copy::DV_RECORD).terms(split(copy::DV_TERMS)).details(Prop::bind(move || vec![SharedString::from("TXT"), SharedString::from("@"), props.record.get()])).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            code_block().code(props.record).title(copy::DV_VALUE).copy(copy::DV_COPY)
-                .variant(Prop::bind(move || match props.variant.get() { DomainVerificationVariant::Panel => CodeBlockVariant::Panel, DomainVerificationVariant::Bare => CodeBlockVariant::Bare }))
-        )
-        .child(
-            text().text(copy::DV_WAIT).variant(TextVariant::Muted)
-        )
-        .child(
-            loading_button().label(copy::DV_CHECK).loading(Prop::bind(move || props.state.get() == 1)).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(DomainVerificationEvent::Check))
-        )
+                .child(
+                    code_block().code(props.record).title(copy::DV_VALUE()).copy(copy::DV_COPY())
+                        .variant(Prop::bind(move || match props.variant.get() { DomainVerificationVariant::Panel => CodeBlockVariant::Panel, DomainVerificationVariant::Bare => CodeBlockVariant::Bare }))
+                )
+                .child(
+                    text().text(copy::DV_WAIT()).variant(TextVariant::Muted)
+                )
+                .child(
+                    loading_button().label(copy::DV_CHECK()).loading(Prop::bind(move || props.state.get() == 1)).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(DomainVerificationEvent::Check))
+                )
+        })
+    })
 }

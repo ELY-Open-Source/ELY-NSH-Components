@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SpeakerControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpeakerControlProps {
     /// What plays.
     #[prop(default)]
@@ -58,20 +58,25 @@ pub enum SpeakerControlEvent {
 /// a speaker: what plays with its transport and rail, and the volume.
 #[component]
 pub fn SpeakerControl(props: SpeakerControlProps, cx: Scope<SpeakerControlEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.title).variant(HeadingVariant::Section)
-        )
-        .child(
-            media_controls().label(copy::SC_LABEL).playing(props.playing).at(props.at).duration(props.duration).buffered(props.duration).labels(split(copy::SC_WORDS)).variant(MediaControlsVariant::Bar)
-                .on_play(move |v: &bool| cx.emit(SpeakerControlEvent::Play(*v)))
-                .on_seek(move |s: &f64| cx.emit(SpeakerControlEvent::Seek(*s)))
-        )
-        .child(
-            volume_control().label(copy::SC_VOLUME).value(props.volume).mute(copy::SC_MUTE).unmute(copy::SC_UNMUTE)
-                .variant(Prop::bind(move || match props.variant.get() { SpeakerControlVariant::Bar => VolumeControlVariant::Bar, SpeakerControlVariant::Meter => VolumeControlVariant::Meter }))
-                .on_change(move |v: &f64| cx.emit(SpeakerControlEvent::Volume(*v)))
-                .on_mute(move |v: &bool| cx.emit(SpeakerControlEvent::Mute(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.title).variant(HeadingVariant::Section)
+                )
+                .child(
+                    media_controls().label(copy::SC_LABEL()).playing(props.playing).at(props.at).duration(props.duration).buffered(props.duration).labels(split(copy::SC_WORDS())).variant(MediaControlsVariant::Bar)
+                        .on_play(move |v: &bool| cx.emit(SpeakerControlEvent::Play(*v)))
+                        .on_seek(move |s: &f64| cx.emit(SpeakerControlEvent::Seek(*s)))
+                )
+                .child(
+                    volume_control().label(copy::SC_VOLUME()).value(props.volume).mute(copy::SC_MUTE()).unmute(copy::SC_UNMUTE())
+                        .variant(Prop::bind(move || match props.variant.get() { SpeakerControlVariant::Bar => VolumeControlVariant::Bar, SpeakerControlVariant::Meter => VolumeControlVariant::Meter }))
+                        .on_change(move |v: &f64| cx.emit(SpeakerControlEvent::Volume(*v)))
+                        .on_mute(move |v: &bool| cx.emit(SpeakerControlEvent::Mute(*v)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StringCurrent`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StringCurrentProps {
     /// Each string.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum StringCurrentEvent {
 /// string currents in a combiner box: each string's current against what it should carry, and the strings running low.
 #[component]
 pub fn StringCurrent(props: StringCurrentProps, cx: Scope<StringCurrentEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let low = move || props.strings.with(|s| s.iter().enumerate().filter(|(i, _)| { let a = props.current.with(|c| c.get(*i).copied().unwrap_or(0.0)); let e = props.expected.with(|x| x.get(*i).copied().unwrap_or(0.0)); a < e * 0.8 }).map(|(i, n)| (i, n.clone())).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            bar_chart().label(copy::ST_TITLE).series(split(copy::ST_SERIES)).values(Prop::bind(move || vec![props.current.get(), props.expected.get()])).categories(props.strings).unit(copy::ST_AMPS).variant(BarChartVariant::Grouped)
-        )
-        .child(
-            list().label(copy::ST_LOW).items(Prop::bind(move || low().into_iter().map(|(_, n)| n).collect::<Vec<_>>())).empty(copy::ST_NONE)
-                .variant(Prop::bind(move || match props.variant.get() { StringCurrentVariant::Rows => ListVariant::Rows, StringCurrentVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| if let Some((n, _)) = low().get(*i as usize) { cx.emit(StringCurrentEvent::Open(*n as u32)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let low = move || props.strings.with(|s| s.iter().enumerate().filter(|(i, _)| { let a = props.current.with(|c| c.get(*i).copied().unwrap_or(0.0)); let e = props.expected.with(|x| x.get(*i).copied().unwrap_or(0.0)); a < e * 0.8 }).map(|(i, n)| (i, n.clone())).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    bar_chart().label(copy::ST_TITLE()).series(split(copy::ST_SERIES())).values(Prop::bind(move || vec![props.current.get(), props.expected.get()])).categories(props.strings).unit(copy::ST_AMPS()).variant(BarChartVariant::Grouped)
+                )
+                .child(
+                    list().label(copy::ST_LOW()).items(Prop::bind(move || low().into_iter().map(|(_, n)| n).collect::<Vec<_>>())).empty(copy::ST_NONE())
+                        .variant(Prop::bind(move || match props.variant.get() { StringCurrentVariant::Rows => ListVariant::Rows, StringCurrentVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| if let Some((n, _)) = low().get(*i as usize) { cx.emit(StringCurrentEvent::Open(*n as u32)) })
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PerformanceAttribution`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PerformanceAttributionProps {
     /// Sector names.
     #[prop(default)]
@@ -43,11 +43,16 @@ pub enum PerformanceAttributionEvent {
 /// excess return taken apart: allocation, selection and interaction per sector as a pivot shaded by contribution.
 #[component]
 pub fn PerformanceAttribution(props: PerformanceAttributionProps, cx: Scope<PerformanceAttributionEvent>) -> impl IntoElement {
-    panel().title(copy::PA_TITLE).meta(props.total).variant(PanelVariant::Ruled)
-        .child(
-            pivot_table().label(copy::PA_TITLE).row_field(copy::PA_SECTOR).column_field(copy::PA_EFFECT).rows(props.sectors).values(props.effects).total(copy::PA_TOTAL)
-                .columns(copy::PA_EFFECTS.split(" | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { PerformanceAttributionVariant::Heat => PivotTableVariant::Heat, PerformanceAttributionVariant::Plain => PivotTableVariant::Plain }))
-                .on_select(move |i: &u32| cx.emit(PerformanceAttributionEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::PA_TITLE()).meta(props.total).variant(PanelVariant::Ruled)
+                .child(
+                    pivot_table().label(copy::PA_TITLE()).row_field(copy::PA_SECTOR()).column_field(copy::PA_EFFECT()).rows(props.sectors).values(props.effects).total(copy::PA_TOTAL())
+                        .columns(ely_base::copy::parts(copy::PA_EFFECTS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { PerformanceAttributionVariant::Heat => PivotTableVariant::Heat, PerformanceAttributionVariant::Plain => PivotTableVariant::Plain }))
+                        .on_select(move |i: &u32| cx.emit(PerformanceAttributionEvent::Select(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AccountOverviewHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AccountOverviewHeaderProps {
     /// The account holder.
     #[prop(default)]
@@ -45,24 +45,29 @@ pub enum AccountOverviewHeaderEvent {
 /// the account holder with tier and account number, equity, cash, buying power and the day's P&L in a strip, settings one press away.
 #[component]
 pub fn AccountOverviewHeader(props: AccountOverviewHeaderProps, cx: Scope<AccountOverviewHeaderEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.holder).variant(AvatarVariant::Square)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.holder).variant(AvatarVariant::Square)
+                        )
+                        .child(
+                            heading().text(props.holder).index(props.account).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            badge().label(props.tier).variant(BadgeVariant::Accent)
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Settings).label(copy::AH_SETTINGS()).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(AccountOverviewHeaderEvent::Settings))
+                        )
                 )
                 .child(
-                    heading().text(props.holder).index(props.account).variant(HeadingVariant::Title)
+                    kpi_strip().label(copy::AH_FIGURES()).items(ely_base::copy::parts(copy::AH_FIGURE_NAMES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).values(props.figures)
+                        .variant(Prop::bind(move || match props.variant.get() { AccountOverviewHeaderVariant::Strip => KpiStripVariant::Strip, AccountOverviewHeaderVariant::Ink => KpiStripVariant::Ink }))
                 )
-                .child(
-                    badge().label(props.tier).variant(BadgeVariant::Accent)
-                )
-                .child(
-                    icon_button().glyph(IconGlyph::Settings).label(copy::AH_SETTINGS).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(AccountOverviewHeaderEvent::Settings))
-                )
-        )
-        .child(
-            kpi_strip().label(copy::AH_FIGURES).items(copy::AH_FIGURE_NAMES.split(" | ").map(SharedString::from).collect::<Vec<_>>()).values(props.figures)
-                .variant(Prop::bind(move || match props.variant.get() { AccountOverviewHeaderVariant::Strip => KpiStripVariant::Strip, AccountOverviewHeaderVariant::Ink => KpiStripVariant::Ink }))
-        )
+        })
+    })
 }

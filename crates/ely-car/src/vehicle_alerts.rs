@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VehicleAlerts`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VehicleAlertsProps {
     /// Each alert: title, detail, time.
     #[prop(default)]
@@ -38,8 +38,13 @@ pub enum VehicleAlertsEvent {
 /// the car's alerts behind a lamp key counting the unread ones, a list of each with its detail and time, to mark read or clear.
 #[component]
 pub fn VehicleAlerts(props: VehicleAlertsProps, cx: Scope<VehicleAlertsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    notification_center().label(copy::VA_LABEL).open(copy::VA_OPEN).title(copy::VA_TITLE).actions(split(copy::VA_ACTIONS)).empty(copy::VA_EMPTY).items(props.items)
-        .variant(Prop::bind(move || match props.variant.get() { VehicleAlertsVariant::Panel => NotificationCenterVariant::Panel, VehicleAlertsVariant::Inline => NotificationCenterVariant::Inline }))
-        .on_mark_all(move || cx.emit(VehicleAlertsEvent::MarkAll)).on_clear(move || cx.emit(VehicleAlertsEvent::Clear))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            notification_center().label(copy::VA_LABEL()).open(copy::VA_OPEN()).title(copy::VA_TITLE()).actions(split(copy::VA_ACTIONS())).empty(copy::VA_EMPTY()).items(props.items)
+                .variant(Prop::bind(move || match props.variant.get() { VehicleAlertsVariant::Panel => NotificationCenterVariant::Panel, VehicleAlertsVariant::Inline => NotificationCenterVariant::Inline }))
+                .on_mark_all(move || cx.emit(VehicleAlertsEvent::MarkAll)).on_clear(move || cx.emit(VehicleAlertsEvent::Clear))
+        })
+    })
 }

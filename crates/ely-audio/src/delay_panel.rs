@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DelayPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DelayPanelProps {
     /// The note lengths.
     #[prop(default)]
@@ -58,29 +58,34 @@ pub enum DelayPanelEvent {
 /// an echo: the note length synced to the song or a tapped tempo, the feedback, ping-pong between sides, and the mix.
 #[component]
 pub fn DelayPanel(props: DelayPanelProps, cx: Scope<DelayPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::DL_NOTE).items(props.notes).value(props.note).size(Size::Small).on_change(move |i: &u32| cx.emit(DelayPanelEvent::Note(*i)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    tempo_tap().label(copy::DL_TAP).value(props.tempo).labels(split(copy::DL_TAP_WORDS)).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { DelayPanelVariant::Rubber => TempoTapVariant::Rubber, DelayPanelVariant::Ink => TempoTapVariant::Ink }))
-                        .on_change(move |v: &f32| cx.emit(DelayPanelEvent::Tempo(*v)))
+                    segmented_control().label(copy::DL_NOTE()).items(props.notes).value(props.note).size(Size::Small).on_change(move |i: &u32| cx.emit(DelayPanelEvent::Note(*i)))
                 )
                 .child(
-                    stack().variant(StackVariant::Column)
+                    stack().variant(StackVariant::Row)
                         .child(
-                            knob().label(copy::DL_FEEDBACK).value(props.feedback).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(DelayPanelEvent::Change(0, *v)))
+                            tempo_tap().label(copy::DL_TAP()).value(props.tempo).labels(split(copy::DL_TAP_WORDS())).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { DelayPanelVariant::Rubber => TempoTapVariant::Rubber, DelayPanelVariant::Ink => TempoTapVariant::Ink }))
+                                .on_change(move |v: &f32| cx.emit(DelayPanelEvent::Tempo(*v)))
                         )
                         .child(
-                            knob().label(copy::DL_MIX).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(DelayPanelEvent::Change(1, *v)))
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    knob().label(copy::DL_FEEDBACK()).value(props.feedback).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(DelayPanelEvent::Change(0, *v)))
+                                )
+                                .child(
+                                    knob().label(copy::DL_MIX()).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(DelayPanelEvent::Change(1, *v)))
+                                )
                         )
                 )
-        )
-        .child(
-            toggle_button().label(copy::DL_PINGPONG).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(DelayPanelEvent::PingPong(*v)))
-        )
+                .child(
+                    toggle_button().label(copy::DL_PINGPONG()).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(DelayPanelEvent::PingPong(*v)))
+                )
+        })
+    })
 }

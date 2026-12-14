@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ScimProvisioning`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ScimProvisioningProps {
     /// The SCIM base URL.
     #[prop(default)]
@@ -45,28 +45,33 @@ pub enum ScimProvisioningEvent {
 /// automatic user sync from an identity provider: a switch to turn it on, the endpoint and token to paste into the provider, and the latest sync lines.
 #[component]
 pub fn ScimProvisioning(props: ScimProvisioningProps, cx: Scope<ScimProvisioningEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            switch().label(copy::SC_ENABLE).hint(copy::SC_HINT).on(copy::SC_ON).off(copy::SC_OFF).on_change(move |v: &bool| cx.emit(ScimProvisioningEvent::Enable(*v)))
-        )
-        .child(
-            code_block().code(props.endpoint).title(copy::SC_ENDPOINT).copy(copy::SC_COPY)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    password_field().label(copy::SC_TOKEN).value(props.token).reveal(copy::SC_REVEAL).size(Size::Small)
+                    switch().label(copy::SC_ENABLE()).hint(copy::SC_HINT()).on(copy::SC_ON()).off(copy::SC_OFF()).on_change(move |v: &bool| cx.emit(ScimProvisioningEvent::Enable(*v)))
                 )
                 .child(
-                    copy_button().value(props.token).label(copy::SC_COPY_TOKEN).size(Size::Small)
+                    code_block().code(props.endpoint).title(copy::SC_ENDPOINT()).copy(copy::SC_COPY())
                 )
                 .child(
-                    inline_confirm().action(copy::SC_ROTATE).prompt(copy::SC_ROTATE_SURE).confirm(copy::SC_YES).cancel(copy::SC_NO).done(copy::SC_ROTATED).size(Size::Small).on_confirm(move || cx.emit(ScimProvisioningEvent::Rotate))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            password_field().label(copy::SC_TOKEN()).value(props.token).reveal(copy::SC_REVEAL()).size(Size::Small)
+                        )
+                        .child(
+                            copy_button().value(props.token).label(copy::SC_COPY_TOKEN()).size(Size::Small)
+                        )
+                        .child(
+                            inline_confirm().action(copy::SC_ROTATE()).prompt(copy::SC_ROTATE_SURE()).confirm(copy::SC_YES()).cancel(copy::SC_NO()).done(copy::SC_ROTATED()).size(Size::Small).on_confirm(move || cx.emit(ScimProvisioningEvent::Rotate))
+                        )
                 )
-        )
-        .child(
-            log_viewer().label(copy::SC_LOG).lines(props.lines).placeholder(copy::SC_FILTER).levels(split(copy::SC_LEVELS)).follow(copy::SC_FOLLOW).paused(copy::SC_PAUSED)
-                .variant(Prop::bind(move || match props.variant.get() { ScimProvisioningVariant::Console => LogViewerVariant::Console, ScimProvisioningVariant::Bare => LogViewerVariant::Bare }))
-        )
+                .child(
+                    log_viewer().label(copy::SC_LOG()).lines(props.lines).placeholder(copy::SC_FILTER()).levels(split(copy::SC_LEVELS())).follow(copy::SC_FOLLOW()).paused(copy::SC_PAUSED())
+                        .variant(Prop::bind(move || match props.variant.get() { ScimProvisioningVariant::Console => LogViewerVariant::Console, ScimProvisioningVariant::Bare => LogViewerVariant::Bare }))
+                )
+        })
+    })
 }

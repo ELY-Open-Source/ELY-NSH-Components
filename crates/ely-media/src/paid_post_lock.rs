@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PaidPostLock`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PaidPostLockProps {
     /// The post.
     #[prop(default)]
@@ -42,21 +42,26 @@ pub enum PaidPostLockEvent {
 /// a post behind a paywall: its first lines, then hatched placeholder lines where the rest would be, the price and an unlock key.
 #[component]
 pub fn PaidPostLock(props: PaidPostLockProps, cx: Scope<PaidPostLockEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.title).variant(HeadingVariant::Title)
-        )
-        .child(
-            text().text(props.teaser).variant(TextVariant::Body)
-        )
-        .child(
-            skeleton().label(copy::PL_HIDDEN).lines(4u32)
-                .variant(Prop::bind(move || match props.variant.get() { PaidPostLockVariant::Lines => SkeletonVariant::Lines, PaidPostLockVariant::Card => SkeletonVariant::Card }))
-        )
-        .child(
-            callout().title(copy::PL_LOCKED).body(Prop::bind(move || SharedString::from(copy::PL_PRICE.replace("{price}", &props.price.get())))).variant(CalloutVariant::Note)
-        )
-        .child(
-            button().label(copy::PL_UNLOCK).variant(ButtonVariant::Accent).on_press(move || cx.emit(PaidPostLockEvent::Unlock))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.title).variant(HeadingVariant::Title)
+                )
+                .child(
+                    text().text(props.teaser).variant(TextVariant::Body)
+                )
+                .child(
+                    skeleton().label(copy::PL_HIDDEN()).lines(4u32)
+                        .variant(Prop::bind(move || match props.variant.get() { PaidPostLockVariant::Lines => SkeletonVariant::Lines, PaidPostLockVariant::Card => SkeletonVariant::Card }))
+                )
+                .child(
+                    callout().title(copy::PL_LOCKED()).body(Prop::bind(move || SharedString::from(copy::PL_PRICE().replace("{price}", &props.price.get())))).variant(CalloutVariant::Note)
+                )
+                .child(
+                    button().label(copy::PL_UNLOCK()).variant(ButtonVariant::Accent).on_press(move || cx.emit(PaidPostLockEvent::Unlock))
+                )
+        })
+    })
 }

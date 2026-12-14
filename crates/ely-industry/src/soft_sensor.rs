@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SoftSensor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SoftSensorProps {
     /// What it infers.
     #[prop(default)]
@@ -41,16 +41,21 @@ pub enum SoftSensorVariant {
 /// a soft sensor: its inferred value now, its past estimates plotted against the lab's results, and when the last lab sample came.
 #[component]
 pub fn SoftSensor(props: SoftSensorProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            mono_readout().label(props.name).value(props.value).unit(props.unit).places(6u32)
-                .variant(Prop::bind(move || match props.variant.get() { SoftSensorVariant::Lcd => MonoReadoutVariant::Lcd, SoftSensorVariant::Frame => MonoReadoutVariant::Frame }))
-        )
-        .child(
-            scatter_chart().label(copy::SN_FIT).series(split(copy::SN_SERIES)).points(props.points).units(split(copy::SN_AXES))
-        )
-        .child(
-            caption().index(copy::SN_LAB).text(props.sampled).variant(CaptionVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    mono_readout().label(props.name).value(props.value).unit(props.unit).places(6u32)
+                        .variant(Prop::bind(move || match props.variant.get() { SoftSensorVariant::Lcd => MonoReadoutVariant::Lcd, SoftSensorVariant::Frame => MonoReadoutVariant::Frame }))
+                )
+                .child(
+                    scatter_chart().label(copy::SN_FIT()).series(split(copy::SN_SERIES())).points(props.points).units(split(copy::SN_AXES()))
+                )
+                .child(
+                    caption().index(copy::SN_LAB()).text(props.sampled).variant(CaptionVariant::Note)
+                )
+        })
+    })
 }

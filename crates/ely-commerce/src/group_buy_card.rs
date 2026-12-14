@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GroupBuyCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GroupBuyCardProps {
     /// Who has joined.
     #[prop(default)]
@@ -50,35 +50,40 @@ pub enum GroupBuyCardEvent {
 /// a group deal: the group price against the solo price, who has joined as avatars, how many more are needed, time left, and keys to join or invite.
 #[component]
 pub fn GroupBuyCard(props: GroupBuyCardProps, cx: Scope<GroupBuyCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let short = move || props.needed.get().saturating_sub(props.names.with(|n| n.len() as u32));
-    card().title(copy::GB_TITLE).variant(CardVariant::Outline)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let short = move || props.needed.get().saturating_sub(props.names.with(|n| n.len() as u32));
+            card().title(copy::GB_TITLE()).variant(CardVariant::Outline)
                 .child(
-                    heading().text(props.price).variant(HeadingVariant::Title)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.price).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::GB_SOLO().replace("{price}", &props.solo.get()))))
+                        )
                 )
                 .child(
-                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::GB_SOLO.replace("{price}", &props.solo.get()))))
-                )
-        )
-        .child(
-            avatar_group().names(props.names).label(copy::GB_JOINED).max(5).overflow(copy::GB_OVERFLOW).more(copy::GB_MORE)
-                .variant(Prop::bind(move || match props.variant.get() { GroupBuyCardVariant::Stack => AvatarGroupVariant::Stack, GroupBuyCardVariant::Row => AvatarGroupVariant::Row }))
-        )
-        .child(
-            text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(if short() == 0 { copy::GB_FULL.to_owned() } else { copy::GB_NEED.replace("{n}", &short().to_string()) })))
-        )
-        .child(
-            countdown().label(copy::GB_CLOSES).target(props.ends).units(split(copy::GB_UNITS)).done(copy::GB_CLOSED).variant(CountdownVariant::Inline).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    button().label(copy::GB_JOIN).variant(ButtonVariant::Primary).on_press(move || cx.emit(GroupBuyCardEvent::Join))
+                    avatar_group().names(props.names).label(copy::GB_JOINED()).max(5).overflow(copy::GB_OVERFLOW()).more(copy::GB_MORE())
+                        .variant(Prop::bind(move || match props.variant.get() { GroupBuyCardVariant::Stack => AvatarGroupVariant::Stack, GroupBuyCardVariant::Row => AvatarGroupVariant::Row }))
                 )
                 .child(
-                    button().label(copy::GB_INVITE).variant(ButtonVariant::Outline).on_press(move || cx.emit(GroupBuyCardEvent::Invite))
+                    text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(if short() == 0 { copy::GB_FULL().to_string() } else { copy::GB_NEED().replace("{n}", &short().to_string()) })))
                 )
-        )
+                .child(
+                    countdown().label(copy::GB_CLOSES()).target(props.ends).units(split(copy::GB_UNITS())).done(copy::GB_CLOSED()).variant(CountdownVariant::Inline).size(Size::Small)
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::GB_JOIN()).variant(ButtonVariant::Primary).on_press(move || cx.emit(GroupBuyCardEvent::Join))
+                        )
+                        .child(
+                            button().label(copy::GB_INVITE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(GroupBuyCardEvent::Invite))
+                        )
+                )
+        })
+    })
 }

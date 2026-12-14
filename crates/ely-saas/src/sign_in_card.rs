@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SignInCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SignInCardProps {
     /// The product's mark.
     #[prop(default)]
@@ -47,24 +47,29 @@ pub enum SignInCardEvent {
 /// signing in to a product: its mark, the id and password with keep-signed-in and a forgotten-password link, and a way to create an account instead.
 #[component]
 pub fn SignInCard(props: SignInCardProps, cx: Scope<SignInCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Center)
-        .child(
-            logo().mark(props.brand).label(props.brand).variant(LogoVariant::Mark).size(Size::Small)
-        )
-        .child(
-            login_form().title(copy::SI_TITLE).labels(split(copy::SI_FIELDS)).submit(copy::SI_SUBMIT).error(props.error).loading(props.loading)
-                .variant(Prop::bind(move || match props.variant.get() { SignInCardVariant::Card => LoginFormVariant::Card, SignInCardVariant::Bare => LoginFormVariant::Bare }))
-                .on_submit(move |e: &LoginFormEvent| if let LoginFormEvent::Submit(id, pass, keep) = e { cx.emit(SignInCardEvent::Submit(id.clone(), pass.clone(), *keep)) })
-                .on_forgot(move || cx.emit(SignInCardEvent::Forgot))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Center)
                 .child(
-                    text().text(copy::SI_NEW).variant(TextVariant::Muted)
+                    logo().mark(props.brand).label(props.brand).variant(LogoVariant::Mark).size(Size::Small)
                 )
                 .child(
-                    link().text(copy::SI_JOIN).on_press(move || cx.emit(SignInCardEvent::Join))
+                    login_form().title(copy::SI_TITLE()).labels(split(copy::SI_FIELDS())).submit(copy::SI_SUBMIT()).error(props.error).loading(props.loading)
+                        .variant(Prop::bind(move || match props.variant.get() { SignInCardVariant::Card => LoginFormVariant::Card, SignInCardVariant::Bare => LoginFormVariant::Bare }))
+                        .on_submit(move |e: &LoginFormEvent| if let LoginFormEvent::Submit(id, pass, keep) = e { cx.emit(SignInCardEvent::Submit(id.clone(), pass.clone(), *keep)) })
+                        .on_forgot(move || cx.emit(SignInCardEvent::Forgot))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            text().text(copy::SI_NEW()).variant(TextVariant::Muted)
+                        )
+                        .child(
+                            link().text(copy::SI_JOIN()).on_press(move || cx.emit(SignInCardEvent::Join))
+                        )
+                )
+        })
+    })
 }

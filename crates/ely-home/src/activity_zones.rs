@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ActivityZones`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ActivityZonesProps {
     /// The camera's picture.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum ActivityZonesEvent {
 /// the zone a camera watches for motion, framed on its picture, and how keen it is.
 #[component]
 pub fn ActivityZones(props: ActivityZonesProps, cx: Scope<ActivityZonesEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            image_cropper().src(props.src).label(copy::AZ_SHAPE).aspects(split(copy::AZ_ASPECTS)).labels(split(copy::AZ_WORDS)).value(props.zone)
-                .variant(Prop::bind(move || match props.variant.get() { ActivityZonesVariant::Thirds => ImageCropperVariant::Thirds, ActivityZonesVariant::Plain => ImageCropperVariant::Plain }))
-                .on_change(move |v: &Vec<f64>| cx.emit(ActivityZonesEvent::Change(v.clone())))
-        )
-        .child(
-            segmented_control().label(copy::AZ_SENSITIVITY).items(split(copy::AZ_LEVELS)).value(1).size(Size::Small).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| cx.emit(ActivityZonesEvent::Sensitivity(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    image_cropper().src(props.src).label(copy::AZ_SHAPE()).aspects(split(copy::AZ_ASPECTS())).labels(split(copy::AZ_WORDS())).value(props.zone)
+                        .variant(Prop::bind(move || match props.variant.get() { ActivityZonesVariant::Thirds => ImageCropperVariant::Thirds, ActivityZonesVariant::Plain => ImageCropperVariant::Plain }))
+                        .on_change(move |v: &Vec<f64>| cx.emit(ActivityZonesEvent::Change(v.clone())))
+                )
+                .child(
+                    segmented_control().label(copy::AZ_SENSITIVITY()).items(split(copy::AZ_LEVELS())).value(1).size(Size::Small).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| cx.emit(ActivityZonesEvent::Sensitivity(*i)))
+                )
+        })
+    })
 }

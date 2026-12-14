@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CasualtyCount`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CasualtyCountProps {
     /// Dead, injured, missing and rescued.
     #[prop(default)]
@@ -38,27 +38,32 @@ pub enum CasualtyCountVariant {
 /// the casualty count: dead, injured, missing and rescued in counters, the time of the last update, and the count by area in bars.
 #[component]
 pub fn CasualtyCount(props: CasualtyCountProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
-    let look = move || match props.variant.get() { CasualtyCountVariant::Cells => CounterVariant::Cells, CasualtyCountVariant::Ink => CounterVariant::Ink };
-    let n = move |i: usize| props.counts.with(|c| c.get(i).copied().unwrap_or(0));
-    panel().title(copy::CY_TITLE).meta(Prop::bind(move || SharedString::from(copy::CY_UPDATED.replace("{time}", &props.updated.get())))).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let nth = |s: SharedString, i: u32| ely_base::copy::part(s, i as usize);
+            let look = move || match props.variant.get() { CasualtyCountVariant::Cells => CounterVariant::Cells, CasualtyCountVariant::Ink => CounterVariant::Ink };
+            let n = move |i: usize| props.counts.with(|c| c.get(i).copied().unwrap_or(0));
+            panel().title(copy::CY_TITLE()).meta(Prop::bind(move || SharedString::from(copy::CY_UPDATED().replace("{time}", &props.updated.get())))).variant(PanelVariant::Ruled)
                 .child(
-                    counter().label(nth(copy::CY_KINDS, 0)).value(Prop::bind(move || n(0))).places(4).variant(Prop::bind(look))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            counter().label(nth(copy::CY_KINDS(), 0)).value(Prop::bind(move || n(0))).places(4).variant(Prop::bind(look))
+                        )
+                        .child(
+                            counter().label(nth(copy::CY_KINDS(), 1)).value(Prop::bind(move || n(1))).places(4).variant(Prop::bind(look))
+                        )
+                        .child(
+                            counter().label(nth(copy::CY_KINDS(), 2)).value(Prop::bind(move || n(2))).places(4).variant(Prop::bind(look))
+                        )
+                        .child(
+                            counter().label(nth(copy::CY_KINDS(), 3)).value(Prop::bind(move || n(3))).places(4).variant(Prop::bind(look))
+                        )
                 )
                 .child(
-                    counter().label(nth(copy::CY_KINDS, 1)).value(Prop::bind(move || n(1))).places(4).variant(Prop::bind(look))
+                    bar_chart().label(copy::CY_AREAS()).series(split(copy::CY_KINDS())).values(props.by_area).categories(props.areas).variant(BarChartVariant::Stacked)
                 )
-                .child(
-                    counter().label(nth(copy::CY_KINDS, 2)).value(Prop::bind(move || n(2))).places(4).variant(Prop::bind(look))
-                )
-                .child(
-                    counter().label(nth(copy::CY_KINDS, 3)).value(Prop::bind(move || n(3))).places(4).variant(Prop::bind(look))
-                )
-        )
-        .child(
-            bar_chart().label(copy::CY_AREAS).series(split(copy::CY_KINDS)).values(props.by_area).categories(props.areas).variant(BarChartVariant::Stacked)
-        )
+        })
+    })
 }

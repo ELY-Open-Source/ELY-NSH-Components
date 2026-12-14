@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RemoteClimate`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RemoteClimateProps {
     /// Climate is on.
     #[prop(default)]
@@ -49,21 +49,26 @@ pub enum RemoteClimateEvent {
 /// cooling or warming the car before getting in: a power key, the temperature to step, and extras to add.
 #[component]
 pub fn RemoteClimate(props: RemoteClimateProps, cx: Scope<RemoteClimateEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    power_toggle().label(copy::RC_LABEL).on(copy::RC_ON).off(copy::RC_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(RemoteClimateEvent::Change(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            power_toggle().label(copy::RC_LABEL()).on(copy::RC_ON()).off(copy::RC_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(RemoteClimateEvent::Change(*v)))
+                        )
+                        .child(
+                            number_field().label(copy::RC_TARGET()).value(props.celsius).range(NumberRange::new(16.0, 28.0, 0.5)).units(split(copy::RC_UNIT())).variant(NumberFieldVariant::Spin)
+                                .on_change(move |v: &f64| cx.emit(RemoteClimateEvent::Temp(*v)))
+                        )
                 )
                 .child(
-                    number_field().label(copy::RC_TARGET).value(props.celsius).range(NumberRange::new(16.0, 28.0, 0.5)).units(split(copy::RC_UNIT)).variant(NumberFieldVariant::Spin)
-                        .on_change(move |v: &f64| cx.emit(RemoteClimateEvent::Temp(*v)))
+                    chip_select().label(copy::RC_EXTRAS()).items(split(copy::RC_ITEMS())).value(props.extras)
+                        .variant(Prop::bind(move || match props.variant.get() { RemoteClimateVariant::Outline => ChipSelectVariant::Outline, RemoteClimateVariant::Accent => ChipSelectVariant::Accent }))
+                        .on_change(move |v: &Vec<String>| cx.emit(RemoteClimateEvent::Extras(v.clone())))
                 )
-        )
-        .child(
-            chip_select().label(copy::RC_EXTRAS).items(split(copy::RC_ITEMS)).value(props.extras)
-                .variant(Prop::bind(move || match props.variant.get() { RemoteClimateVariant::Outline => ChipSelectVariant::Outline, RemoteClimateVariant::Accent => ChipSelectVariant::Accent }))
-                .on_change(move |v: &Vec<String>| cx.emit(RemoteClimateEvent::Extras(v.clone())))
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`KpiTicker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct KpiTickerProps {
     /// The readings as ticker lines: capitals, digits and `. - : / % +`.
     #[prop(default)]
@@ -40,15 +40,20 @@ pub enum KpiTickerEvent {
 /// a scrolling ticker of city readings on a dot matrix: one reading at a time with its change, and lamps for which reading is up.
 #[component]
 pub fn KpiTicker(props: KpiTickerProps, cx: Scope<KpiTickerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            dot_matrix_display().label(copy::KT_TICKER).messages(props.lines).value(props.value).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { KpiTickerVariant::Ink => DotMatrixDisplayVariant::Ink, KpiTickerVariant::Paper => DotMatrixDisplayVariant::Paper }))
-                .on_change(move |i: &u32| cx.emit(KpiTickerEvent::Change(*i)))
-        )
-        .child(
-            page_indicator_leds().label(copy::KT_PAGES).total(Prop::bind(move || props.lines.with(|l| l.len() as u32))).value(props.value).labels(split(copy::KT_LED_WORDS)).size(Size::Small)
-                .on_change(move |i: &u32| cx.emit(KpiTickerEvent::Change(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    dot_matrix_display().label(copy::KT_TICKER()).messages(props.lines).value(props.value).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { KpiTickerVariant::Ink => DotMatrixDisplayVariant::Ink, KpiTickerVariant::Paper => DotMatrixDisplayVariant::Paper }))
+                        .on_change(move |i: &u32| cx.emit(KpiTickerEvent::Change(*i)))
+                )
+                .child(
+                    page_indicator_leds().label(copy::KT_PAGES()).total(Prop::bind(move || props.lines.with(|l| l.len() as u32))).value(props.value).labels(split(copy::KT_LED_WORDS())).size(Size::Small)
+                        .on_change(move |i: &u32| cx.emit(KpiTickerEvent::Change(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BlockConfirm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BlockConfirmProps {
     /// Shown while true.
     #[prop(default)]
@@ -42,27 +42,32 @@ pub enum BlockConfirmEvent {
 /// the question before blocking: what blocking does, a box to report them too, and cancel and block keys.
 #[component]
 pub fn BlockConfirm(props: BlockConfirmProps, cx: Scope<BlockConfirmEvent>) -> impl IntoElement {
-    let report = signal(false);
-    dialog().open(props.open).size(Size::Small)
-        .title(Prop::bind(move || SharedString::from(copy::BK_TITLE.replace("{name}", &props.name.get()))))
-        .variant(Prop::bind(move || match props.variant.get() { BlockConfirmVariant::Destructive => DialogVariant::Destructive, BlockConfirmVariant::Outline => DialogVariant::Outline }))
-        .on_close(move || cx.emit(BlockConfirmEvent::Cancel))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let report = signal(false);
+            dialog().open(props.open).size(Size::Small)
+                .title(Prop::bind(move || SharedString::from(copy::BK_TITLE().replace("{name}", &props.name.get()))))
+                .variant(Prop::bind(move || match props.variant.get() { BlockConfirmVariant::Destructive => DialogVariant::Destructive, BlockConfirmVariant::Outline => DialogVariant::Outline }))
+                .on_close(move || cx.emit(BlockConfirmEvent::Cancel))
                 .child(
-                    text().text(copy::BK_BODY).variant(TextVariant::Body)
-                )
-                .child(
-                    checkbox().label(copy::BK_REPORT).checked(report).on_change(move |v: &bool| report.set(*v))
-                )
-                .child(
-                    stack().variant(StackVariant::Row)
+                    stack().variant(StackVariant::Column)
                         .child(
-                            button().label(copy::BK_CANCEL).variant(ButtonVariant::Quiet).on_press(move || cx.emit(BlockConfirmEvent::Cancel))
+                            text().text(copy::BK_BODY()).variant(TextVariant::Body)
                         )
                         .child(
-                            button().label(copy::BK_BLOCK).variant(ButtonVariant::Accent).on_press(move || cx.emit(BlockConfirmEvent::Block(report.get_untracked())))
+                            checkbox().label(copy::BK_REPORT()).checked(report).on_change(move |v: &bool| report.set(*v))
+                        )
+                        .child(
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    button().label(copy::BK_CANCEL()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(BlockConfirmEvent::Cancel))
+                                )
+                                .child(
+                                    button().label(copy::BK_BLOCK()).variant(ButtonVariant::Accent).on_press(move || cx.emit(BlockConfirmEvent::Block(report.get_untracked())))
+                                )
                         )
                 )
-        )
+        })
+    })
 }

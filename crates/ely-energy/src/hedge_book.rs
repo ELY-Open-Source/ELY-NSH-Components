@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HedgeBook`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HedgeBookProps {
     /// The share hedged, in percent.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum HedgeBookEvent {
 /// the hedge book: the share of exposure hedged in a ring, and each hedge with its instrument, tenor, volume and price, to open.
 #[component]
 pub fn HedgeBook(props: HedgeBookProps, cx: Scope<HedgeBookEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            progress_ring().label(copy::HB_RATIO).value(props.ratio).format(copy::HB_FORMAT).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { HedgeBookVariant::Segments => ProgressRingVariant::Segments, HedgeBookVariant::Ticks => ProgressRingVariant::Ticks }))
-        )
-        .child(
-            data_table().label(copy::HB_TITLE).columns(split(copy::HB_COLUMNS)).rows(props.hedges).empty(copy::HB_EMPTY).sort(copy::HB_SORT).variant(DataTableVariant::Outline)
-                .on_select(move |i: &u32| cx.emit(HedgeBookEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    progress_ring().label(copy::HB_RATIO()).value(props.ratio).format(copy::HB_FORMAT()).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { HedgeBookVariant::Segments => ProgressRingVariant::Segments, HedgeBookVariant::Ticks => ProgressRingVariant::Ticks }))
+                )
+                .child(
+                    data_table().label(copy::HB_TITLE()).columns(split(copy::HB_COLUMNS())).rows(props.hedges).empty(copy::HB_EMPTY()).sort(copy::HB_SORT()).variant(DataTableVariant::Outline)
+                        .on_select(move |i: &u32| cx.emit(HedgeBookEvent::Open(*i)))
+                )
+        })
+    })
 }

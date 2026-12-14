@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ParameterSliders`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ParameterSlidersProps {
     /// The temperature, 0 to 2.
     #[prop(default)]
@@ -48,22 +48,27 @@ pub enum ParameterSlidersEvent {
 /// the sampling settings: temperature, top p, the most tokens and the repeat penalty each on a slider, and a key to put them back.
 #[component]
 pub fn ParameterSliders(props: ParameterSlidersProps, cx: Scope<ParameterSlidersEvent>) -> impl IntoElement {
-    let look = move || match props.variant.get() { ParameterSlidersVariant::Bar => SliderVariant::Bar, ParameterSlidersVariant::Steps => SliderVariant::Steps };
-    let send = move |k: u32, v: &Vec<f64>| if let Some(&x) = v.first() { cx.emit(ParameterSlidersEvent::Change(k, x)) };
-    stack().variant(StackVariant::Column)
-        .child(
-            slider().label(copy::PS_TEMPERATURE).value(Prop::bind(move || vec![props.temperature.get()])).range(NumberRange::new(0.0, 2.0, 0.05)).format(copy::PS_DECIMAL).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(0, v))
-        )
-        .child(
-            slider().label(copy::PS_TOP).value(Prop::bind(move || vec![props.top.get()])).range(NumberRange::new(0.0, 1.0, 0.05)).format(copy::PS_DECIMAL).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(1, v))
-        )
-        .child(
-            slider().label(copy::PS_TOKENS).value(Prop::bind(move || vec![props.tokens.get()])).range(NumberRange::new(256.0, 8192.0, 256.0)).format(copy::PS_WHOLE).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(2, v))
-        )
-        .child(
-            slider().label(copy::PS_PENALTY).value(Prop::bind(move || vec![props.penalty.get()])).range(NumberRange::new(-2.0, 2.0, 0.1)).format(copy::PS_DECIMAL).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(3, v))
-        )
-        .child(
-            button().label(copy::PS_RESET).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ParameterSlidersEvent::Reset))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let look = move || match props.variant.get() { ParameterSlidersVariant::Bar => SliderVariant::Bar, ParameterSlidersVariant::Steps => SliderVariant::Steps };
+            let send = move |k: u32, v: &Vec<f64>| if let Some(&x) = v.first() { cx.emit(ParameterSlidersEvent::Change(k, x)) };
+            stack().variant(StackVariant::Column)
+                .child(
+                    slider().label(copy::PS_TEMPERATURE()).value(Prop::bind(move || vec![props.temperature.get()])).range(NumberRange::new(0.0, 2.0, 0.05)).format(copy::PS_DECIMAL()).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(0, v))
+                )
+                .child(
+                    slider().label(copy::PS_TOP()).value(Prop::bind(move || vec![props.top.get()])).range(NumberRange::new(0.0, 1.0, 0.05)).format(copy::PS_DECIMAL()).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(1, v))
+                )
+                .child(
+                    slider().label(copy::PS_TOKENS()).value(Prop::bind(move || vec![props.tokens.get()])).range(NumberRange::new(256.0, 8192.0, 256.0)).format(copy::PS_WHOLE()).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(2, v))
+                )
+                .child(
+                    slider().label(copy::PS_PENALTY()).value(Prop::bind(move || vec![props.penalty.get()])).range(NumberRange::new(-2.0, 2.0, 0.1)).format(copy::PS_DECIMAL()).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(3, v))
+                )
+                .child(
+                    button().label(copy::PS_RESET()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ParameterSlidersEvent::Reset))
+                )
+        })
+    })
 }

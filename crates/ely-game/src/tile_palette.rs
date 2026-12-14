@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TilePalette`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TilePaletteProps {
     /// The sixteen tiles of a set.
     #[prop(default)]
@@ -40,16 +40,21 @@ pub enum TilePaletteEvent {
 /// the tiles to paint with: sixteen tiles of the chosen tileset on pads, the tilesets as banks, and the tile in hand named.
 #[component]
 pub fn TilePalette(props: TilePaletteProps, cx: Scope<TilePaletteEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let hand = signal(u32::MAX);
-    stack().variant(StackVariant::Column)
-        .child(
-            label().text(copy::TP_TITLE)
-                .note(Prop::bind(move || SharedString::from(match props.tiles.with(|t| t.get(hand.get() as usize).cloned()) { Some(t) => copy::TP_HAND.replace("{tile}", &t), None => copy::TP_NONE.to_string() })))
-        )
-        .child(
-            pad_grid().label(copy::TP_TITLE).pads(props.tiles).banks(props.sets).labels(split(copy::TP_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { TilePaletteVariant::Rubber => PadGridVariant::Rubber, TilePaletteVariant::Ink => PadGridVariant::Ink }))
-                .on_hit(move |e: &PadGridEvent| if let PadGridEvent::Hit(i, _) = e { hand.set(*i); cx.emit(TilePaletteEvent::Pick(*i, 0)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let hand = signal(u32::MAX);
+            stack().variant(StackVariant::Column)
+                .child(
+                    label().text(copy::TP_TITLE())
+                        .note(Prop::bind(move || SharedString::from(match props.tiles.with(|t| t.get(hand.get() as usize).cloned()) { Some(t) => copy::TP_HAND().replace("{tile}", &t), None => copy::TP_NONE().to_string() })))
+                )
+                .child(
+                    pad_grid().label(copy::TP_TITLE()).pads(props.tiles).banks(props.sets).labels(split(copy::TP_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { TilePaletteVariant::Rubber => PadGridVariant::Rubber, TilePaletteVariant::Ink => PadGridVariant::Ink }))
+                        .on_hit(move |e: &PadGridEvent| if let PadGridEvent::Hit(i, _) = e { hand.set(*i); cx.emit(TilePaletteEvent::Pick(*i, 0)) })
+                )
+        })
+    })
 }

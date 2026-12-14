@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ContainerTracker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ContainerTrackerProps {
     /// The container number.
     #[prop(default)]
@@ -52,13 +52,18 @@ pub enum ContainerTrackerEvent {
 /// a sea container: its number on a lit readout, the vessel, the ports of its voyage on a rail with the leg it is on, and the seal number.
 #[component]
 pub fn ContainerTracker(props: ContainerTrackerProps, cx: Scope<ContainerTrackerEvent>) -> impl IntoElement {
-    panel().title(props.vessel).meta(Prop::bind(move || SharedString::from(copy::CT_SEAL.replace("{seal}", &props.seal.get())))).variant(PanelVariant::Ink)
-        .child(
-            dot_matrix_display().label(copy::CT_NUMBER).messages(Prop::bind(move || vec![props.number.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { ContainerTrackerVariant::Led => DotMatrixDisplayVariant::Ink, ContainerTrackerVariant::Lcd => DotMatrixDisplayVariant::Paper }))
-        )
-        .child(
-            timeline().label(copy::CT_VOYAGE).events(props.ports).times(props.times).now(copy::CT_NOW).current(props.leg).variant(TimelineVariant::Rail)
-                .on_select(move |i: &u32| cx.emit(ContainerTrackerEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(props.vessel).meta(Prop::bind(move || SharedString::from(copy::CT_SEAL().replace("{seal}", &props.seal.get())))).variant(PanelVariant::Ink)
+                .child(
+                    dot_matrix_display().label(copy::CT_NUMBER()).messages(Prop::bind(move || vec![props.number.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { ContainerTrackerVariant::Led => DotMatrixDisplayVariant::Ink, ContainerTrackerVariant::Lcd => DotMatrixDisplayVariant::Paper }))
+                )
+                .child(
+                    timeline().label(copy::CT_VOYAGE()).events(props.ports).times(props.times).now(copy::CT_NOW()).current(props.leg).variant(TimelineVariant::Rail)
+                        .on_select(move |i: &u32| cx.emit(ContainerTrackerEvent::Select(*i)))
+                )
+        })
+    })
 }

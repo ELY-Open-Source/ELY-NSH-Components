@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LiveClassroom`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LiveClassroomProps {
     /// The class.
     #[prop(default)]
@@ -54,32 +54,37 @@ pub enum LiveClassroomEvent {
 /// a class in session: the teacher and students as video tiles, who is here on a roster, a key to raise a hand, and the call keys to mute, share or leave.
 #[component]
 pub fn LiveClassroom(props: LiveClassroomProps, cx: Scope<LiveClassroomEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let raised = signal(false);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let raised = signal(false);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.title).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.title).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            toggle_button().label(copy::LC_HAND()).pressed(Prop::bind(move || raised.get())).variant(ToggleButtonVariant::Accent).size(Size::Small)
+                                .on_change(move |v: &bool| { raised.set(*v); cx.emit(LiveClassroomEvent::Hand(*v)) })
+                        )
                 )
                 .child(
-                    toggle_button().label(copy::LC_HAND).pressed(Prop::bind(move || raised.get())).variant(ToggleButtonVariant::Accent).size(Size::Small)
-                        .on_change(move |v: &bool| { raised.set(*v); cx.emit(LiveClassroomEvent::Hand(*v)) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            video_grid().label(copy::LC_LABEL()).names(props.names).sources(props.sources).speaker(props.speaker).labels(split(copy::LC_TILES())).max(6)
+                                .variant(Prop::bind(move || match props.variant.get() { LiveClassroomVariant::Spotlight => VideoGridVariant::Spotlight, LiveClassroomVariant::Grid => VideoGridVariant::Grid }))
+                        )
+                        .child(
+                            presence_avatars().label(copy::LC_ROSTER()).names(props.names).statuses(props.statuses).labels(split(copy::LC_STATUSES())).max(8).variant(PresenceAvatarsVariant::Roster).size(Size::Small)
+                        )
                 )
-        )
-        .child(
-            stack().variant(StackVariant::Row)
                 .child(
-                    video_grid().label(copy::LC_LABEL).names(props.names).sources(props.sources).speaker(props.speaker).labels(split(copy::LC_TILES)).max(6)
-                        .variant(Prop::bind(move || match props.variant.get() { LiveClassroomVariant::Spotlight => VideoGridVariant::Spotlight, LiveClassroomVariant::Grid => VideoGridVariant::Grid }))
+                    call_controls().label(copy::LC_CONTROLS()).labels(split(copy::LC_KEYS())).variant(CallControlsVariant::Floating)
+                        .on_mute(move |b: &bool| cx.emit(LiveClassroomEvent::Mute(*b)))
+                        .on_end(move || cx.emit(LiveClassroomEvent::Leave))
                 )
-                .child(
-                    presence_avatars().label(copy::LC_ROSTER).names(props.names).statuses(props.statuses).labels(split(copy::LC_STATUSES)).max(8).variant(PresenceAvatarsVariant::Roster).size(Size::Small)
-                )
-        )
-        .child(
-            call_controls().label(copy::LC_CONTROLS).labels(split(copy::LC_KEYS)).variant(CallControlsVariant::Floating)
-                .on_mute(move |b: &bool| cx.emit(LiveClassroomEvent::Mute(*b)))
-                .on_end(move || cx.emit(LiveClassroomEvent::Leave))
-        )
+        })
+    })
 }

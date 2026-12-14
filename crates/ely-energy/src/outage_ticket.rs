@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OutageTicket`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OutageTicketProps {
     /// The ticket number.
     #[prop(default)]
@@ -43,22 +43,27 @@ pub enum OutageTicketEvent {
 /// an outage ticket: its number, where the job stands from reported to restored, its details, and a key to move it on.
 #[component]
 pub fn OutageTicket(props: OutageTicketProps, cx: Scope<OutageTicketEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let stage = signal(props.stage.get_untracked());
-    effect(move || stage.set(props.stage.get()));
-    let last = split(copy::OT_STAGES).len().saturating_sub(1) as u32;
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::OT_TITLE).index(props.id).variant(HeadingVariant::Title)
-        )
-        .child(
-            step_indicator().items(split(copy::OT_STAGES)).value(Prop::bind(move || stage.get())).step_label(copy::OT_STEP).complete(copy::OT_COMPLETE).current(copy::OT_CURRENT).upcoming(copy::OT_UPCOMING)
-                .variant(Prop::bind(move || match props.variant.get() { OutageTicketVariant::Stops => StepIndicatorVariant::Stops, OutageTicketVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            description_list().title(copy::OT_DETAILS).terms(split(copy::OT_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            button().label(copy::OT_ADVANCE).variant(ButtonVariant::Primary).on_press(move || { let n = (stage.get_untracked() + 1).min(last); stage.set(n); cx.emit(OutageTicketEvent::Stage(n)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let stage = signal(props.stage.get_untracked());
+            effect(move || stage.set(props.stage.get()));
+            let last = split(copy::OT_STAGES()).len().saturating_sub(1) as u32;
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::OT_TITLE()).index(props.id).variant(HeadingVariant::Title)
+                )
+                .child(
+                    step_indicator().items(split(copy::OT_STAGES())).value(Prop::bind(move || stage.get())).step_label(copy::OT_STEP()).complete(copy::OT_COMPLETE()).current(copy::OT_CURRENT()).upcoming(copy::OT_UPCOMING())
+                        .variant(Prop::bind(move || match props.variant.get() { OutageTicketVariant::Stops => StepIndicatorVariant::Stops, OutageTicketVariant::Numbered => StepIndicatorVariant::Numbered }))
+                )
+                .child(
+                    description_list().title(copy::OT_DETAILS()).terms(split(copy::OT_TERMS())).details(props.details).variant(DescriptionListVariant::Rows)
+                )
+                .child(
+                    button().label(copy::OT_ADVANCE()).variant(ButtonVariant::Primary).on_press(move || { let n = (stage.get_untracked() + 1).min(last); stage.set(n); cx.emit(OutageTicketEvent::Stage(n)) })
+                )
+        })
+    })
 }

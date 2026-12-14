@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BatteryStorage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BatteryStorageProps {
     /// The charge, 0 to 1.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum BatteryStorageEvent {
 /// the home battery: its charge, the power in or out now, and the mode it runs in.
 #[component]
 pub fn BatteryStorage(props: BatteryStorageProps, cx: Scope<BatteryStorageEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    battery_gauge().label(copy::BS_LABEL).value(props.charge).charging(props.charging).labels(split(copy::BS_WORDS)).size(Size::Large)
-                        .variant(Prop::bind(move || match props.variant.get() { BatteryStorageVariant::Cells => BatteryGaugeVariant::Cells, BatteryStorageVariant::Bar => BatteryGaugeVariant::Bar }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            battery_gauge().label(copy::BS_LABEL()).value(props.charge).charging(props.charging).labels(split(copy::BS_WORDS())).size(Size::Large)
+                                .variant(Prop::bind(move || match props.variant.get() { BatteryStorageVariant::Cells => BatteryGaugeVariant::Cells, BatteryStorageVariant::Bar => BatteryGaugeVariant::Bar }))
+                        )
+                        .child(
+                            number_display().label(copy::BS_POWER()).value(props.power).decimals(1).unit(copy::BS_UNIT()).variant(NumberDisplayVariant::Delta)
+                        )
                 )
                 .child(
-                    number_display().label(copy::BS_POWER).value(props.power).decimals(1).unit(copy::BS_UNIT).variant(NumberDisplayVariant::Delta)
+                    radio_group().label(copy::BS_MODE()).items(split(copy::BS_MODES())).hints(split(copy::BS_HINTS())).value(props.mode).size(Size::Small).variant(RadioGroupVariant::List)
+                        .on_change(move |i: &u32| cx.emit(BatteryStorageEvent::Mode(*i)))
                 )
-        )
-        .child(
-            radio_group().label(copy::BS_MODE).items(split(copy::BS_MODES)).hints(split(copy::BS_HINTS)).value(props.mode).size(Size::Small).variant(RadioGroupVariant::List)
-                .on_change(move |i: &u32| cx.emit(BatteryStorageEvent::Mode(*i)))
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CostEstimate`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CostEstimateProps {
     /// The estimate for the month, as shown.
     #[prop(default)]
@@ -38,13 +38,18 @@ pub enum CostEstimateVariant {
 /// this month's energy bill so far and where it is heading, against last month, split by fuel.
 #[component]
 pub fn CostEstimate(props: CostEstimateProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::CE_LABEL).value(props.value).delta(props.delta).up(copy::CE_UP).down(copy::CE_DOWN).period(copy::CE_PERIOD).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { CostEstimateVariant::Plate => StatCardVariant::Plate, CostEstimateVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            description_list().title(copy::CE_SPLIT).terms(split(copy::CE_TERMS)).details(props.parts).variant(DescriptionListVariant::Rows)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::CE_LABEL()).value(props.value).delta(props.delta).up(copy::CE_UP()).down(copy::CE_DOWN()).period(copy::CE_PERIOD()).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { CostEstimateVariant::Plate => StatCardVariant::Plate, CostEstimateVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    description_list().title(copy::CE_SPLIT()).terms(split(copy::CE_TERMS())).details(props.parts).variant(DescriptionListVariant::Rows)
+                )
+        })
+    })
 }

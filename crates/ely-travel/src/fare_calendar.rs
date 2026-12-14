@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FareCalendar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FareCalendarProps {
     /// The day picked, `2026-12-09`.
     #[prop(default)]
@@ -43,17 +43,22 @@ pub enum FareCalendarEvent {
 /// when it is cheapest to fly: a month to pick the day on, the fare each day as bars under it, and the lowest fare named.
 #[component]
 pub fn FareCalendar(props: FareCalendarProps, cx: Scope<FareCalendarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            calendar().label(copy::FL_LABEL).value(props.date).controls(split(copy::FL_CONTROLS)).weekdays(split(copy::FL_WEEKDAYS)).months(split(copy::FL_MONTHS))
-                .variant(Prop::bind(move || match props.variant.get() { FareCalendarVariant::Ruled => CalendarVariant::Ruled, FareCalendarVariant::Plain => CalendarVariant::Plain }))
-                .on_change(move |d: &String| cx.emit(FareCalendarEvent::Pick(d.clone())))
-        )
-        .child(
-            sparkline().label(copy::FL_TREND).values(props.fares).unit(copy::FL_UNIT).variant(SparklineVariant::Bars)
-        )
-        .child(
-            text().text(Prop::bind(move || SharedString::from(copy::FL_LOWEST.replace("{fare}", &props.lowest.get())))).variant(TextVariant::Body)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    calendar().label(copy::FL_LABEL()).value(props.date).controls(split(copy::FL_CONTROLS())).weekdays(split(copy::FL_WEEKDAYS())).months(split(copy::FL_MONTHS()))
+                        .variant(Prop::bind(move || match props.variant.get() { FareCalendarVariant::Ruled => CalendarVariant::Ruled, FareCalendarVariant::Plain => CalendarVariant::Plain }))
+                        .on_change(move |d: &String| cx.emit(FareCalendarEvent::Pick(d.clone())))
+                )
+                .child(
+                    sparkline().label(copy::FL_TREND()).values(props.fares).unit(copy::FL_UNIT()).variant(SparklineVariant::Bars)
+                )
+                .child(
+                    text().text(Prop::bind(move || SharedString::from(copy::FL_LOWEST().replace("{fare}", &props.lowest.get())))).variant(TextVariant::Body)
+                )
+        })
+    })
 }

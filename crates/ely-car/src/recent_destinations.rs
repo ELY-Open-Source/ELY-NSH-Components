@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RecentDestinations`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RecentDestinationsProps {
     /// The places, newest first.
     #[prop(default)]
@@ -48,22 +48,27 @@ pub enum RecentDestinationsEvent {
 /// places driven to lately, each a row that slides to pin, share or delete it.
 #[component]
 pub fn RecentDestinations(props: RecentDestinationsProps, cx: Scope<RecentDestinationsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::RX_LABEL).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::RX_LABEL()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            button().label(copy::RX_CLEAR()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RecentDestinationsEvent::Clear))
+                        )
                 )
                 .child(
-                    button().label(copy::RX_CLEAR).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RecentDestinationsEvent::Clear))
+                    swipe_actions().label(copy::RX_LABEL()).titles(props.places).details(props.addresses).labels(split(copy::RX_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { RecentDestinationsVariant::Solid => SwipeActionsVariant::Solid, RecentDestinationsVariant::Plates => SwipeActionsVariant::Plates }))
+                        .on_pin(move |i: &u32| cx.emit(RecentDestinationsEvent::Pin(*i)))
+                        .on_export(move |i: &u32| cx.emit(RecentDestinationsEvent::Share(*i)))
+                        .on_delete(move |i: &u32| cx.emit(RecentDestinationsEvent::Delete(*i)))
                 )
-        )
-        .child(
-            swipe_actions().label(copy::RX_LABEL).titles(props.places).details(props.addresses).labels(split(copy::RX_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { RecentDestinationsVariant::Solid => SwipeActionsVariant::Solid, RecentDestinationsVariant::Plates => SwipeActionsVariant::Plates }))
-                .on_pin(move |i: &u32| cx.emit(RecentDestinationsEvent::Pin(*i)))
-                .on_export(move |i: &u32| cx.emit(RecentDestinationsEvent::Share(*i)))
-                .on_delete(move |i: &u32| cx.emit(RecentDestinationsEvent::Delete(*i)))
-        )
+        })
+    })
 }

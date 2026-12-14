@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MigrationList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MigrationListProps {
     /// Each migration's version, oldest first.
     #[prop(default)]
@@ -46,23 +46,28 @@ pub enum MigrationListEvent {
 /// the schema's migrations: how many are pending, keys to run them or roll back the last, and every migration with its version, name, when it ran and its state.
 #[component]
 pub fn MigrationList(props: MigrationListProps, cx: Scope<MigrationListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let pending = move || props.applied.with(|a| props.versions.with(|v| (0..v.len()).filter(|i| a.get(*i).is_none_or(|x| x.is_empty())).count()));
-    let rows = move || props.versions.with(|v| props.names.with(|n| props.applied.with(|a| (0..v.len()).map(|i| { let at = a.get(i).cloned().unwrap_or_default();
-        vec![v[i].clone(), n.get(i).cloned().unwrap_or_default(), at.clone(), SharedString::from(copy::MG_STATES.split(" | ").nth(at.is_empty() as usize).unwrap_or_default())] }).collect::<Vec<_>>())));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let pending = move || props.applied.with(|a| props.versions.with(|v| (0..v.len()).filter(|i| a.get(*i).is_none_or(|x| x.is_empty())).count()));
+            let rows = move || props.versions.with(|v| props.names.with(|n| props.applied.with(|a| (0..v.len()).map(|i| { let at = a.get(i).cloned().unwrap_or_default();
+                vec![v[i].clone(), n.get(i).cloned().unwrap_or_default(), at.clone(), SharedString::from(ely_base::copy::parts(copy::MG_STATES()).into_iter().nth(at.is_empty() as usize).unwrap_or_default())] }).collect::<Vec<_>>())));
+            stack().variant(StackVariant::Column)
                 .child(
-                    badge().label(Prop::bind(move || SharedString::from(copy::MG_PENDING.replace("{n}", &pending().to_string())))).variant(BadgeVariant::Accent).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            badge().label(Prop::bind(move || SharedString::from(copy::MG_PENDING().replace("{n}", &pending().to_string())))).variant(BadgeVariant::Accent).size(Size::Small)
+                        )
+                        .child(
+                            button_group().label(copy::MG_ACTIONS()).items(split(copy::MG_KEYS())).size(Size::Small)
+                                .on_press(move |i: &u32| if *i == 0 { cx.emit(MigrationListEvent::Run) } else { cx.emit(MigrationListEvent::Rollback) })
+                        )
                 )
                 .child(
-                    button_group().label(copy::MG_ACTIONS).items(split(copy::MG_KEYS)).size(Size::Small)
-                        .on_press(move |i: &u32| if *i == 0 { cx.emit(MigrationListEvent::Run) } else { cx.emit(MigrationListEvent::Rollback) })
+                    data_table().label(copy::MG_LABEL()).columns(split(copy::MG_COLUMNS())).rows(Prop::bind(rows)).empty(copy::MG_EMPTY()).sort(copy::MG_SORT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { MigrationListVariant::Outline => DataTableVariant::Outline, MigrationListVariant::Striped => DataTableVariant::Striped, MigrationListVariant::Ledger => DataTableVariant::Ledger }))
                 )
-        )
-        .child(
-            data_table().label(copy::MG_LABEL).columns(split(copy::MG_COLUMNS)).rows(Prop::bind(rows)).empty(copy::MG_EMPTY).sort(copy::MG_SORT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { MigrationListVariant::Outline => DataTableVariant::Outline, MigrationListVariant::Striped => DataTableVariant::Striped, MigrationListVariant::Ledger => DataTableVariant::Ledger }))
-        )
+        })
+    })
 }

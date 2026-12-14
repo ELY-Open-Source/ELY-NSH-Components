@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HomeSwitcher`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HomeSwitcherProps {
     /// The homes.
     #[prop(default)]
@@ -45,13 +45,18 @@ pub enum HomeSwitcherEvent {
 /// the homes on one account, each with its address, to switch between, and a key to add a home.
 #[component]
 pub fn HomeSwitcher(props: HomeSwitcherProps, cx: Scope<HomeSwitcherEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            app_switcher().label(copy::HS_LABEL).apps(props.homes).descriptions(props.addresses).current(props.current).open(copy::HS_OPEN)
-                .variant(Prop::bind(move || match props.variant.get() { HomeSwitcherVariant::Grid => AppSwitcherVariant::Grid, HomeSwitcherVariant::Strip => AppSwitcherVariant::Strip }))
-                .on_switch(move |i: &u32| cx.emit(HomeSwitcherEvent::Switch(*i)))
-        )
-        .child(
-            button().label(copy::HS_ADD).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(HomeSwitcherEvent::Add))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    app_switcher().label(copy::HS_LABEL()).apps(props.homes).descriptions(props.addresses).current(props.current).open(copy::HS_OPEN())
+                        .variant(Prop::bind(move || match props.variant.get() { HomeSwitcherVariant::Grid => AppSwitcherVariant::Grid, HomeSwitcherVariant::Strip => AppSwitcherVariant::Strip }))
+                        .on_switch(move |i: &u32| cx.emit(HomeSwitcherEvent::Switch(*i)))
+                )
+                .child(
+                    button().label(copy::HS_ADD()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(HomeSwitcherEvent::Add))
+                )
+        })
+    })
 }

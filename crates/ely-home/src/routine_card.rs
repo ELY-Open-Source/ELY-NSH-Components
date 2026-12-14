@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RoutineCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RoutineCardProps {
     /// The routine.
     #[prop(default)]
@@ -51,16 +51,21 @@ pub enum RoutineCardEvent {
 /// one routine on a card: its name, what it does, when it runs next, its trigger tag, a chip to turn it on, and a key to run it now.
 #[component]
 pub fn RoutineCard(props: RoutineCardProps, cx: Scope<RoutineCardEvent>) -> impl IntoElement {
-    card().title(props.name).body(props.summary).meta(props.next).action(copy::RN_RUN)
-        .variant(Prop::bind(move || match props.variant.get() { RoutineCardVariant::Outline => CardVariant::Outline, RoutineCardVariant::Rail => CardVariant::Rail }))
-        .on_action(move || cx.emit(RoutineCardEvent::Run))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.name).body(props.summary).meta(props.next).action(copy::RN_RUN())
+                .variant(Prop::bind(move || match props.variant.get() { RoutineCardVariant::Outline => CardVariant::Outline, RoutineCardVariant::Rail => CardVariant::Rail }))
+                .on_action(move || cx.emit(RoutineCardEvent::Run))
                 .child(
-                    tag().label(props.trigger).variant(TagVariant::Outline).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            tag().label(props.trigger).variant(TagVariant::Outline).size(Size::Small)
+                        )
+                        .child(
+                            toggle_chip().label(copy::RN_ON()).pressed(props.pressed).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(RoutineCardEvent::Enable(*v)))
+                        )
                 )
-                .child(
-                    toggle_chip().label(copy::RN_ON).pressed(props.pressed).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(RoutineCardEvent::Enable(*v)))
-                )
-        )
+        })
+    })
 }

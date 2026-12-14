@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`UtilityBillCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct UtilityBillCardProps {
     /// The utility provider.
     #[prop(default)]
@@ -51,15 +51,20 @@ pub enum UtilityBillCardEvent {
 /// a utility bill: the provider and due date on a card, use over recent months as bars, autopay switched on the card, paid with its key.
 #[component]
 pub fn UtilityBillCard(props: UtilityBillCardProps, cx: Scope<UtilityBillCardEvent>) -> impl IntoElement {
-    card().title(props.provider).body(props.due).action(copy::UT_PAY)
-        .variant(Prop::bind(move || match props.variant.get() { UtilityBillCardVariant::Outline => CardVariant::Outline, UtilityBillCardVariant::Ink => CardVariant::Ink }))
-        .on_action(move || cx.emit(UtilityBillCardEvent::Pay))
-        .child(
-            bar_chart().label(copy::UT_USAGE).series(vec![SharedString::from(copy::UT_USAGE)]).categories(props.months).unit(props.unit).variant(BarChartVariant::Grouped)
-                .values(Prop::bind(move || vec![props.usage.get()]))
-        )
-        .child(
-            switch().label(copy::UT_AUTOPAY).hint(copy::UT_AUTOPAY_HINT).on(copy::UT_ON).off(copy::UT_OFF).variant(SwitchVariant::Dot).size(Size::Small)
-                .on_change(move |v: &bool| cx.emit(UtilityBillCardEvent::AutoPay(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.provider).body(props.due).action(copy::UT_PAY())
+                .variant(Prop::bind(move || match props.variant.get() { UtilityBillCardVariant::Outline => CardVariant::Outline, UtilityBillCardVariant::Ink => CardVariant::Ink }))
+                .on_action(move || cx.emit(UtilityBillCardEvent::Pay))
+                .child(
+                    bar_chart().label(copy::UT_USAGE()).series(vec![SharedString::from(copy::UT_USAGE())]).categories(props.months).unit(props.unit).variant(BarChartVariant::Grouped)
+                        .values(Prop::bind(move || vec![props.usage.get()]))
+                )
+                .child(
+                    switch().label(copy::UT_AUTOPAY()).hint(copy::UT_AUTOPAY_HINT()).on(copy::UT_ON()).off(copy::UT_OFF()).variant(SwitchVariant::Dot).size(Size::Small)
+                        .on_change(move |v: &bool| cx.emit(UtilityBillCardEvent::AutoPay(*v)))
+                )
+        })
+    })
 }

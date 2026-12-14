@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StudentSpotlight`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StudentSpotlightProps {
     /// The student.
     #[prop(default)]
@@ -54,21 +54,26 @@ pub enum StudentSpotlightEvent {
 /// one student's good work shown to the class: the student with their figures, the piece of work, a line from it quoted, and the class's reactions.
 #[component]
 pub fn StudentSpotlight(props: StudentSpotlightProps, cx: Scope<StudentSpotlightEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            user_card().name(props.name).bio(props.note).stats(split(copy::SP_STATS)).values(props.values).labels(split(copy::SP_WORDS)).presence(0)
-                .variant(Prop::bind(move || match props.variant.get() { StudentSpotlightVariant::Card => UserCardVariant::Card, StudentSpotlightVariant::Hover => UserCardVariant::Hover }))
-                .on_message(move || cx.emit(StudentSpotlightEvent::Message))
-        )
-        .child(
-            image().src(props.work).alt(props.quote).caption(copy::SP_WORK).fallback(copy::SP_NO_WORK).ratio(1.5).variant(ImageVariant::Frame)
-        )
-        .child(
-            blockquote().text(props.quote).cite(props.name).variant(BlockquoteVariant::Mark)
-        )
-        .child(
-            reaction_bar().label(copy::SP_REACTIONS).emojis(split(copy::SP_EMOJIS)).counts(props.counts).labels(split(copy::SP_REACT_WORDS)).variant(ReactionBarVariant::Pills).size(Size::Small)
-                .on_toggle(move |e: &ReactionBarEvent| { if let ReactionBarEvent::Toggle(i, on) = e { cx.emit(StudentSpotlightEvent::React(*i, *on)) } })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    user_card().name(props.name).bio(props.note).stats(split(copy::SP_STATS())).values(props.values).labels(split(copy::SP_WORDS())).presence(0)
+                        .variant(Prop::bind(move || match props.variant.get() { StudentSpotlightVariant::Card => UserCardVariant::Card, StudentSpotlightVariant::Hover => UserCardVariant::Hover }))
+                        .on_message(move || cx.emit(StudentSpotlightEvent::Message))
+                )
+                .child(
+                    image().src(props.work).alt(props.quote).caption(copy::SP_WORK()).fallback(copy::SP_NO_WORK()).ratio(1.5).variant(ImageVariant::Frame)
+                )
+                .child(
+                    blockquote().text(props.quote).cite(props.name).variant(BlockquoteVariant::Mark)
+                )
+                .child(
+                    reaction_bar().label(copy::SP_REACTIONS()).emojis(split(copy::SP_EMOJIS())).counts(props.counts).labels(split(copy::SP_REACT_WORDS())).variant(ReactionBarVariant::Pills).size(Size::Small)
+                        .on_toggle(move |e: &ReactionBarEvent| { if let ReactionBarEvent::Toggle(i, on) = e { cx.emit(StudentSpotlightEvent::React(*i, *on)) } })
+                )
+        })
+    })
 }

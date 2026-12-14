@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReceivingDock`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReceivingDockProps {
     /// The dock doors.
     #[prop(default)]
@@ -43,22 +43,27 @@ pub enum ReceivingDockEvent {
 /// the receiving dock: a lamp per door lit while a truck is at it, and the trucks due as a table; one picked is sent to a free door.
 #[component]
 pub fn ReceivingDock(props: ReceivingDockProps, cx: Scope<ReceivingDockEvent>) -> impl IntoElement {
-    let picked = signal(None::<u32>);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let lamps = dynamic(move || stack().variant(StackVariant::Fold).children(props.doors.get().into_iter().enumerate().map(|(i, door)|
-        led_indicator().label(door).lit(props.busy.with(|b| b.contains(&(i as u32)))).on(copy::RD_TAKEN).off(copy::RD_FREE).size(Size::Small)
-            .variant(match props.variant.get() { ReceivingDockVariant::Signal => LedIndicatorVariant::Signal, ReceivingDockVariant::Accent => LedIndicatorVariant::Accent })
-    )).into_element());
-    panel().title(copy::RD_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            lamps
-        )
-        .child(
-            data_table().label(copy::RD_DUE).columns(split(copy::RD_COLUMNS)).rows(props.rows).empty(copy::RD_EMPTY).variant(DataTableVariant::Outline).size(Size::Small)
-                .on_select(move |i: &u32| picked.set(Some(*i)))
-        )
-        .child(
-            button().label(copy::RD_ASSIGN).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.get().is_none()))
-                .on_press(move || if let Some(i) = picked.get() { cx.emit(ReceivingDockEvent::Assign(i)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let picked = signal(None::<u32>);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let lamps = dynamic(move || stack().variant(StackVariant::Fold).children(props.doors.get().into_iter().enumerate().map(|(i, door)|
+                led_indicator().label(door).lit(props.busy.with(|b| b.contains(&(i as u32)))).on(copy::RD_TAKEN()).off(copy::RD_FREE()).size(Size::Small)
+                    .variant(match props.variant.get() { ReceivingDockVariant::Signal => LedIndicatorVariant::Signal, ReceivingDockVariant::Accent => LedIndicatorVariant::Accent })
+            )).into_element());
+            panel().title(copy::RD_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    lamps
+                )
+                .child(
+                    data_table().label(copy::RD_DUE()).columns(split(copy::RD_COLUMNS())).rows(props.rows).empty(copy::RD_EMPTY()).variant(DataTableVariant::Outline).size(Size::Small)
+                        .on_select(move |i: &u32| picked.set(Some(*i)))
+                )
+                .child(
+                    button().label(copy::RD_ASSIGN()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.get().is_none()))
+                        .on_press(move || if let Some(i) = picked.get() { cx.emit(ReceivingDockEvent::Assign(i)) })
+                )
+        })
+    })
 }

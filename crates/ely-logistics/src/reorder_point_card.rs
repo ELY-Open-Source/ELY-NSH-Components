@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReorderPointCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReorderPointCardProps {
     /// The SKU.
     #[prop(default)]
@@ -51,23 +51,28 @@ pub enum ReorderPointCardEvent {
 /// when to reorder a SKU: stock on hand with its trend, a gauge with the reorder point marked against the maximum, the planning figures, and a reorder key that lights below the point.
 #[component]
 pub fn ReorderPointCard(props: ReorderPointCardProps, cx: Scope<ReorderPointCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let low = move || props.stock.get() <= props.point.get();
-    card().title(props.sku).meta(Prop::bind(move || SharedString::from(copy::RP_POINT.replace("{n}", &format!("{:.0}", props.point.get()))))).variant(CardVariant::Outline)
-        .child(
-            stack().variant(StackVariant::Fold)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let low = move || props.stock.get() <= props.point.get();
+            card().title(props.sku).meta(Prop::bind(move || SharedString::from(copy::RP_POINT().replace("{n}", &format!("{:.0}", props.point.get()))))).variant(CardVariant::Outline)
                 .child(
-                    stat_card().label(copy::RP_ON_HAND).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.stock.get())))).up(copy::RP_UP).down(copy::RP_DOWN).trend(props.trend).variant(StatCardVariant::Plate)
+                    stack().variant(StackVariant::Fold)
+                        .child(
+                            stat_card().label(copy::RP_ON_HAND()).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.stock.get())))).up(copy::RP_UP()).down(copy::RP_DOWN()).trend(props.trend).variant(StatCardVariant::Plate)
+                        )
+                        .child(
+                            gauge_chart().label(copy::RP_GAUGE()).value(props.stock).max(props.most).unit(copy::RP_UNIT()).marks(split(copy::RP_MARKS()))
+                                .variant(Prop::bind(move || match props.variant.get() { ReorderPointCardVariant::Arc => GaugeChartVariant::Arc, ReorderPointCardVariant::Meter => GaugeChartVariant::Meter }))
+                        )
                 )
                 .child(
-                    gauge_chart().label(copy::RP_GAUGE).value(props.stock).max(props.most).unit(copy::RP_UNIT).marks(split(copy::RP_MARKS))
-                        .variant(Prop::bind(move || match props.variant.get() { ReorderPointCardVariant::Arc => GaugeChartVariant::Arc, ReorderPointCardVariant::Meter => GaugeChartVariant::Meter }))
+                    description_list().title(copy::RP_PLAN()).terms(split(copy::RP_TERMS())).details(props.details).variant(DescriptionListVariant::Cells)
                 )
-        )
-        .child(
-            description_list().title(copy::RP_PLAN).terms(split(copy::RP_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            button().label(copy::RP_REORDER).variant(Prop::bind(move || if low() { ButtonVariant::Primary } else { ButtonVariant::Outline })).on_press(move || cx.emit(ReorderPointCardEvent::Reorder))
-        )
+                .child(
+                    button().label(copy::RP_REORDER()).variant(Prop::bind(move || if low() { ButtonVariant::Primary } else { ButtonVariant::Outline })).on_press(move || cx.emit(ReorderPointCardEvent::Reorder))
+                )
+        })
+    })
 }

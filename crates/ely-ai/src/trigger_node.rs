@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TriggerNode`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TriggerNodeProps {
     /// Manual, schedule, webhook or event.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum TriggerNodeEvent {
 /// what starts a workflow: the trigger kind, a switch to listen for it, and when it next fires.
 #[component]
 pub fn TriggerNode(props: TriggerNodeProps, cx: Scope<TriggerNodeEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::TG_TITLE).variant(PanelVariant::Ink)
-        .child(
-            segmented_control().label(copy::TG_KIND).items(split(copy::TG_KINDS)).value(props.kind).size(Size::Small).on_change(move |i: &u32| cx.emit(TriggerNodeEvent::Kind(*i)))
-        )
-        .child(
-            switch().label(copy::TG_LISTEN).hint(copy::TG_LISTEN_HINT).on(copy::TG_ON).off(copy::TG_OFF).checked(props.live)
-                .variant(Prop::bind(move || match props.variant.get() { TriggerNodeVariant::Fill => SwitchVariant::Fill, TriggerNodeVariant::Dot => SwitchVariant::Dot }))
-                .on_change(move |on: &bool| cx.emit(TriggerNodeEvent::Live(*on)))
-        )
-        .child(
-            caption().index(copy::TG_NEXT).text(props.next).variant(CaptionVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::TG_TITLE()).variant(PanelVariant::Ink)
+                .child(
+                    segmented_control().label(copy::TG_KIND()).items(split(copy::TG_KINDS())).value(props.kind).size(Size::Small).on_change(move |i: &u32| cx.emit(TriggerNodeEvent::Kind(*i)))
+                )
+                .child(
+                    switch().label(copy::TG_LISTEN()).hint(copy::TG_LISTEN_HINT()).on(copy::TG_ON()).off(copy::TG_OFF()).checked(props.live)
+                        .variant(Prop::bind(move || match props.variant.get() { TriggerNodeVariant::Fill => SwitchVariant::Fill, TriggerNodeVariant::Dot => SwitchVariant::Dot }))
+                        .on_change(move |on: &bool| cx.emit(TriggerNodeEvent::Live(*on)))
+                )
+                .child(
+                    caption().index(copy::TG_NEXT()).text(props.next).variant(CaptionVariant::Note)
+                )
+        })
+    })
 }

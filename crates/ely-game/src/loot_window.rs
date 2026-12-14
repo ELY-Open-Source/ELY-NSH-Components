@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LootWindow`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LootWindowProps {
     /// What dropped them.
     #[prop(default)]
@@ -45,21 +45,26 @@ pub enum LootWindowEvent {
 /// what a fallen foe or chest dropped: the items with their rarity to tick, a key to take the ticked ones and one to take everything.
 #[component]
 pub fn LootWindow(props: LootWindowProps, cx: Scope<LootWindowEvent>) -> impl IntoElement {
-    let ticked = signal(Vec::<String>::new());
-    panel().title(props.source).variant(PanelVariant::Ruled)
-        .meta(Prop::bind(move || SharedString::from(copy::LW_COUNT.replace("{n}", &props.items.with(|i| i.len()).to_string()))))
-        .child(
-            checkbox_group().label(copy::LW_TITLE).items(props.items).meta(props.tiers).value(Prop::bind(move || ticked.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
-                .variant(Prop::bind(move || match props.variant.get() { LootWindowVariant::List => CheckboxGroupVariant::List, LootWindowVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| ticked.set(v.clone()))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let ticked = signal(Vec::<String>::new());
+            panel().title(props.source).variant(PanelVariant::Ruled)
+                .meta(Prop::bind(move || SharedString::from(copy::LW_COUNT().replace("{n}", &props.items.with(|i| i.len()).to_string()))))
                 .child(
-                    button().label(copy::LW_TAKE).variant(ButtonVariant::Outline).disabled(Prop::bind(move || ticked.with(|t| t.is_empty()))).on_press(move || cx.emit(LootWindowEvent::Take(ticked.get_untracked())))
+                    checkbox_group().label(copy::LW_TITLE()).items(props.items).meta(props.tiers).value(Prop::bind(move || ticked.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
+                        .variant(Prop::bind(move || match props.variant.get() { LootWindowVariant::List => CheckboxGroupVariant::List, LootWindowVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| ticked.set(v.clone()))
                 )
                 .child(
-                    button().label(copy::LW_TAKE_ALL).variant(ButtonVariant::Primary).on_press(move || cx.emit(LootWindowEvent::TakeAll))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::LW_TAKE()).variant(ButtonVariant::Outline).disabled(Prop::bind(move || ticked.with(|t| t.is_empty()))).on_press(move || cx.emit(LootWindowEvent::Take(ticked.get_untracked())))
+                        )
+                        .child(
+                            button().label(copy::LW_TAKE_ALL()).variant(ButtonVariant::Primary).on_press(move || cx.emit(LootWindowEvent::TakeAll))
+                        )
                 )
-        )
+        })
+    })
 }

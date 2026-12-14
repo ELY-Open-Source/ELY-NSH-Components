@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DepositHold`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DepositHoldProps {
     /// The amount held, as shown.
     #[prop(default)]
@@ -35,16 +35,21 @@ pub enum DepositHoldVariant {
 /// the deposit held on the card: the amount and card on a stat plate, where the hold stands as stops, and why it is held.
 #[component]
 pub fn DepositHold(props: DepositHoldProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::DH_HELD).value(props.amount).period(props.card).variant(StatCardVariant::Plate)
-        )
-        .child(
-            step_indicator().items(split(copy::DH_STAGES)).value(props.stage).step_label(copy::DH_STEP).complete(copy::DH_DONE).current(copy::DH_NOW).upcoming(copy::DH_NEXT)
-                .variant(Prop::bind(move || match props.variant.get() { DepositHoldVariant::Stops => StepIndicatorVariant::Stops, DepositHoldVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            text().text(copy::DH_WHY).variant(TextVariant::Muted)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::DH_HELD()).value(props.amount).period(props.card).variant(StatCardVariant::Plate)
+                )
+                .child(
+                    step_indicator().items(split(copy::DH_STAGES())).value(props.stage).step_label(copy::DH_STEP()).complete(copy::DH_DONE()).current(copy::DH_NOW()).upcoming(copy::DH_NEXT())
+                        .variant(Prop::bind(move || match props.variant.get() { DepositHoldVariant::Stops => StepIndicatorVariant::Stops, DepositHoldVariant::Numbered => StepIndicatorVariant::Numbered }))
+                )
+                .child(
+                    text().text(copy::DH_WHY()).variant(TextVariant::Muted)
+                )
+        })
+    })
 }

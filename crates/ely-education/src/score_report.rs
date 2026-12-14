@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ScoreReport`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ScoreReportProps {
     /// The score.
     #[prop(default)]
@@ -48,22 +48,27 @@ pub enum ScoreReportEvent {
 /// a test's result: the score on a gauge, the marks, time taken and rank as figures, the score by topic on a radar, and a key to go over the answers.
 #[component]
 pub fn ScoreReport(props: ScoreReportProps, cx: Scope<ScoreReportEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    gauge_chart().label(copy::SC_SCORE).value(props.score).max(props.max).unit(copy::SC_UNIT).marks(split(copy::SC_MARKS))
-                        .variant(Prop::bind(move || match props.variant.get() { ScoreReportVariant::Arc => GaugeChartVariant::Arc, ScoreReportVariant::Meter => GaugeChartVariant::Meter }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            gauge_chart().label(copy::SC_SCORE()).value(props.score).max(props.max).unit(copy::SC_UNIT()).marks(split(copy::SC_MARKS()))
+                                .variant(Prop::bind(move || match props.variant.get() { ScoreReportVariant::Arc => GaugeChartVariant::Arc, ScoreReportVariant::Meter => GaugeChartVariant::Meter }))
+                        )
+                        .child(
+                            kpi_strip().label(copy::SC_FIGURES()).items(split(copy::SC_ITEMS())).values(props.values).variant(KpiStripVariant::Strip)
+                        )
                 )
                 .child(
-                    kpi_strip().label(copy::SC_FIGURES).items(split(copy::SC_ITEMS)).values(props.values).variant(KpiStripVariant::Strip)
+                    radar_chart().label(copy::SC_TOPICS()).axes(props.topics).series(vec![SharedString::from(copy::SC_SERIES())]).values(Prop::bind(move || vec![props.marks.get()])).variant(RadarChartVariant::Filled)
                 )
-        )
-        .child(
-            radar_chart().label(copy::SC_TOPICS).axes(props.topics).series(vec![SharedString::from(copy::SC_SERIES)]).values(Prop::bind(move || vec![props.marks.get()])).variant(RadarChartVariant::Filled)
-        )
-        .child(
-            button().label(copy::SC_REVIEW).variant(ButtonVariant::Primary).on_press(move || cx.emit(ScoreReportEvent::Review))
-        )
+                .child(
+                    button().label(copy::SC_REVIEW()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ScoreReportEvent::Review))
+                )
+        })
+    })
 }

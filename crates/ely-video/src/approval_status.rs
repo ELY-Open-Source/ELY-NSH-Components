@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ApprovalStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ApprovalStatusProps {
     /// The current stage.
     #[prop(default)]
@@ -37,13 +37,18 @@ pub enum ApprovalStatusEvent {
 /// where the cut stands: the approval stages with the current one, and keys to approve or ask for changes.
 #[component]
 pub fn ApprovalStatus(props: ApprovalStatusProps, cx: Scope<ApprovalStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            step_indicator().items(split(copy::AS_STAGES)).value(props.stage).step_label(copy::AS_STEP).complete(copy::AS_COMPLETE).current(copy::AS_CURRENT).upcoming(copy::AS_UPCOMING)
-                .variant(Prop::bind(move || match props.variant.get() { ApprovalStatusVariant::Stops => StepIndicatorVariant::Stops, ApprovalStatusVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            button_group().label(copy::AS_DECIDE).items(split(copy::AS_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(ApprovalStatusEvent::Decide(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    step_indicator().items(split(copy::AS_STAGES())).value(props.stage).step_label(copy::AS_STEP()).complete(copy::AS_COMPLETE()).current(copy::AS_CURRENT()).upcoming(copy::AS_UPCOMING())
+                        .variant(Prop::bind(move || match props.variant.get() { ApprovalStatusVariant::Stops => StepIndicatorVariant::Stops, ApprovalStatusVariant::Numbered => StepIndicatorVariant::Numbered }))
+                )
+                .child(
+                    button_group().label(copy::AS_DECIDE()).items(split(copy::AS_KEYS())).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(ApprovalStatusEvent::Decide(*k)))
+                )
+        })
+    })
 }

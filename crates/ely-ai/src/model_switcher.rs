@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ModelSwitcher`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ModelSwitcherProps {
     /// Each model.
     #[prop(default)]
@@ -49,16 +49,21 @@ pub enum ModelSwitcherEvent {
 /// the model picker: a menu of models, and for the one picked its context window, speed and price.
 #[component]
 pub fn ModelSwitcher(props: ModelSwitcherProps, cx: Scope<ModelSwitcherEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = move |v: Prop<Vec<SharedString>>| v.with(|l| l.get(props.value.get() as usize).cloned().unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            dropdown_menu().label(copy::MS_LABEL).trigger(Prop::bind(move || at(props.models))).items(props.models).value(props.value).checked(copy::MS_CHECKED)
-                .variant(Prop::bind(move || match props.variant.get() { ModelSwitcherVariant::Field => DropdownMenuVariant::Field, ModelSwitcherVariant::Quiet => DropdownMenuVariant::Quiet }))
-                .on_change(move |i: &u32| cx.emit(ModelSwitcherEvent::Change(*i)))
-        )
-        .child(
-            description_list().title(copy::MS_SPECS).terms(split(copy::MS_TERMS)).variant(DescriptionListVariant::Cells)
-                .details(Prop::bind(move || vec![at(props.contexts), at(props.speeds), at(props.prices)]))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = move |v: Prop<Vec<SharedString>>| v.with(|l| l.get(props.value.get() as usize).cloned().unwrap_or_default());
+            stack().variant(StackVariant::Column)
+                .child(
+                    dropdown_menu().label(copy::MS_LABEL()).trigger(Prop::bind(move || at(props.models))).items(props.models).value(props.value).checked(copy::MS_CHECKED())
+                        .variant(Prop::bind(move || match props.variant.get() { ModelSwitcherVariant::Field => DropdownMenuVariant::Field, ModelSwitcherVariant::Quiet => DropdownMenuVariant::Quiet }))
+                        .on_change(move |i: &u32| cx.emit(ModelSwitcherEvent::Change(*i)))
+                )
+                .child(
+                    description_list().title(copy::MS_SPECS()).terms(split(copy::MS_TERMS())).variant(DescriptionListVariant::Cells)
+                        .details(Prop::bind(move || vec![at(props.contexts), at(props.speeds), at(props.prices)]))
+                )
+        })
+    })
 }

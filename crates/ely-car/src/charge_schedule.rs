@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChargeSchedule`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChargeScheduleProps {
     /// The schedule is on.
     #[prop(default)]
@@ -55,22 +55,27 @@ pub enum ChargeScheduleEvent {
 /// scheduled charging: a switch, the time to start and the time to be ready, and the days it runs.
 #[component]
 pub fn ChargeSchedule(props: ChargeScheduleProps, cx: Scope<ChargeScheduleEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let look = move || match props.variant.get() { ChargeScheduleVariant::Box => TimePickerVariant::Box, ChargeScheduleVariant::Period => TimePickerVariant::Period };
-    stack().variant(StackVariant::Column)
-        .child(
-            switch().label(copy::CH_LABEL).on(copy::CH_ON).off(copy::CH_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(ChargeScheduleEvent::Change(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let look = move || match props.variant.get() { ChargeScheduleVariant::Box => TimePickerVariant::Box, ChargeScheduleVariant::Period => TimePickerVariant::Period };
+            stack().variant(StackVariant::Column)
                 .child(
-                    time_picker().label(copy::CH_START).value(props.start).variant(Prop::bind(look)).on_change(move |t: &String| cx.emit(ChargeScheduleEvent::Start(t.clone())))
+                    switch().label(copy::CH_LABEL()).on(copy::CH_ON()).off(copy::CH_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(ChargeScheduleEvent::Change(*v)))
                 )
                 .child(
-                    time_picker().label(copy::CH_READY).value(props.ready).variant(Prop::bind(look)).on_change(move |t: &String| cx.emit(ChargeScheduleEvent::Ready(t.clone())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            time_picker().label(copy::CH_START()).value(props.start).variant(Prop::bind(look)).on_change(move |t: &String| cx.emit(ChargeScheduleEvent::Start(t.clone())))
+                        )
+                        .child(
+                            time_picker().label(copy::CH_READY()).value(props.ready).variant(Prop::bind(look)).on_change(move |t: &String| cx.emit(ChargeScheduleEvent::Ready(t.clone())))
+                        )
                 )
-        )
-        .child(
-            chip_select().label(copy::CH_DAYS).items(split(copy::CH_WEEKDAYS)).value(props.days).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(ChargeScheduleEvent::Days(v.clone())))
-        )
+                .child(
+                    chip_select().label(copy::CH_DAYS()).items(split(copy::CH_WEEKDAYS())).value(props.days).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(ChargeScheduleEvent::Days(v.clone())))
+                )
+        })
+    })
 }

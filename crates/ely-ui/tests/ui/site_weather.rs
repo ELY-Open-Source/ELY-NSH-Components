@@ -17,3 +17,36 @@ fn site_weather_answers_its_checks() {
     assert!(app.screen().matches("text:-2 °C").unwrap(), "missing {}; on screen: {:?}", "text:-2 °C", app.screen().texts());
     assert!(app.screen().matches("label:/High-wind cutout Above cutout/i").unwrap(), "missing {}; on screen: {:?}", "label:/High-wind cutout Above cutout/i", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("WX_ABOVE".into(), "QV0S0".into()), ("WX_BELOW".into(), "QV1S0".into()), ("WX_CUTOUT".into(), "QV2S0".into()), ("WX_MS".into(), "QV3S0".into()), ("WX_NOW".into(), "QV4S0".into()), ("WX_TERMS".into(), "QV5S0 | QV5S1 | QV5S2 | QV5S3 | QV5S4".into()), ("WX_WIND".into(), "QV6S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_energy::copy::register();
+    ely_base::copy::set("energy", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(site_weather().now(vec!["-2 °C".into()]).gust(27.0))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_energy::copy::register(); ely_base::copy::set("energy", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(site_weather().now(vec!["-2 °C".into()]).gust(27.0))))
+}
+
+#[test]
+fn site_weather_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

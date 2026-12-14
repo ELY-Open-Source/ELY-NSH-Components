@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CounterpartyRiskCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CounterpartyRiskCardProps {
     /// The counterparty.
     #[prop(default)]
@@ -38,18 +38,23 @@ pub enum CounterpartyRiskCardVariant {
 /// a counterparty: its credit on a gauge, exposure against limit and collateral listed, its CDS spread over a month.
 #[component]
 pub fn CounterpartyRiskCard(props: CounterpartyRiskCardProps) -> impl IntoElement {
-    card().title(props.name).meta(copy::CR_TITLE)
-        .variant(Prop::bind(move || match props.variant.get() { CounterpartyRiskCardVariant::Outline => CardVariant::Outline, CounterpartyRiskCardVariant::Ink => CardVariant::Ink }))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.name).meta(copy::CR_TITLE())
+                .variant(Prop::bind(move || match props.variant.get() { CounterpartyRiskCardVariant::Outline => CardVariant::Outline, CounterpartyRiskCardVariant::Ink => CardVariant::Ink }))
                 .child(
-                    gauge_chart().label(copy::CR_SCORE).value(props.score).max(100.0).unit(copy::CR_UNIT).marks(copy::CR_MARKS.split(" | ").map(SharedString::from).collect::<Vec<_>>()).variant(GaugeChartVariant::Arc).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            gauge_chart().label(copy::CR_SCORE()).value(props.score).max(100.0).unit(copy::CR_UNIT()).marks(ely_base::copy::parts(copy::CR_MARKS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(GaugeChartVariant::Arc).size(Size::Small)
+                        )
+                        .child(
+                            description_list().title(copy::CR_TERMS()).terms(ely_base::copy::parts(copy::CR_TERM_NAMES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).details(props.terms).variant(DescriptionListVariant::Rows)
+                        )
                 )
                 .child(
-                    description_list().title(copy::CR_TERMS).terms(copy::CR_TERM_NAMES.split(" | ").map(SharedString::from).collect::<Vec<_>>()).details(props.terms).variant(DescriptionListVariant::Rows)
+                    sparkline().label(copy::CR_SPREAD()).values(props.spread).unit(copy::CR_BP())
                 )
-        )
-        .child(
-            sparkline().label(copy::CR_SPREAD).values(props.spread).unit(copy::CR_BP)
-        )
+        })
+    })
 }

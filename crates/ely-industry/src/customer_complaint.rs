@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CustomerComplaint`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CustomerComplaintProps {
     /// The customer.
     #[prop(default)]
@@ -47,11 +47,16 @@ pub enum CustomerComplaintEvent {
 /// a customer complaint: who raised it about which product, what they reported, where its handling stands, and a key to respond.
 #[component]
 pub fn CustomerComplaint(props: CustomerComplaintProps, cx: Scope<CustomerComplaintEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.customer).body(props.text).meta(props.product).action(copy::CC_RESPOND)
-        .variant(Prop::bind(move || match props.variant.get() { CustomerComplaintVariant::Outline => CardVariant::Outline, CustomerComplaintVariant::Ink => CardVariant::Ink, CustomerComplaintVariant::Rail => CardVariant::Rail }))
-        .on_action(move || cx.emit(CustomerComplaintEvent::Respond))
-        .child(
-            step_indicator().items(split(copy::CC_STAGES)).value(props.stage).step_label(copy::CC_STEP).complete(copy::CC_COMPLETE).current(copy::CC_CURRENT).upcoming(copy::CC_UPCOMING).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.customer).body(props.text).meta(props.product).action(copy::CC_RESPOND())
+                .variant(Prop::bind(move || match props.variant.get() { CustomerComplaintVariant::Outline => CardVariant::Outline, CustomerComplaintVariant::Ink => CardVariant::Ink, CustomerComplaintVariant::Rail => CardVariant::Rail }))
+                .on_action(move || cx.emit(CustomerComplaintEvent::Respond))
+                .child(
+                    step_indicator().items(split(copy::CC_STAGES())).value(props.stage).step_label(copy::CC_STEP()).complete(copy::CC_COMPLETE()).current(copy::CC_CURRENT()).upcoming(copy::CC_UPCOMING()).size(Size::Small)
+                )
+        })
+    })
 }

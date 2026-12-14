@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TransitRouteCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TransitRouteCardProps {
     /// Leave and arrive, as shown.
     #[prop(default)]
@@ -48,14 +48,19 @@ pub enum TransitRouteCardEvent {
 /// one way to get there by transit: the leave and arrive times, the lines to ride as tags in order, the walk, the fare, and a key to take it.
 #[component]
 pub fn TransitRouteCard(props: TransitRouteCardProps, cx: Scope<TransitRouteCardEvent>) -> impl IntoElement {
-    let legs = dynamic(move || stack().variant(StackVariant::Row).children(props.lines.get().into_iter().map(|l| tag().label(l).variant(TagVariant::Ink).size(Size::Small).into_element()).collect::<Vec<_>>()));
-    card().title(props.times).body(props.duration).meta(props.fare).action(copy::TR_GO)
-        .variant(Prop::bind(move || match props.variant.get() { TransitRouteCardVariant::Outline => CardVariant::Outline, TransitRouteCardVariant::Ink => CardVariant::Ink }))
-        .on_action(move || cx.emit(TransitRouteCardEvent::Go))
-        .child(
-            legs
-        )
-        .child(
-            caption().text(Prop::bind(move || SharedString::from(copy::TR_WALK.replace("{walk}", &props.walk.get())))).variant(CaptionVariant::Figure)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let legs = dynamic(move || stack().variant(StackVariant::Row).children(props.lines.get().into_iter().map(|l| tag().label(l).variant(TagVariant::Ink).size(Size::Small).into_element()).collect::<Vec<_>>()));
+            card().title(props.times).body(props.duration).meta(props.fare).action(copy::TR_GO())
+                .variant(Prop::bind(move || match props.variant.get() { TransitRouteCardVariant::Outline => CardVariant::Outline, TransitRouteCardVariant::Ink => CardVariant::Ink }))
+                .on_action(move || cx.emit(TransitRouteCardEvent::Go))
+                .child(
+                    legs
+                )
+                .child(
+                    caption().text(Prop::bind(move || SharedString::from(copy::TR_WALK().replace("{walk}", &props.walk.get())))).variant(CaptionVariant::Figure)
+                )
+        })
+    })
 }

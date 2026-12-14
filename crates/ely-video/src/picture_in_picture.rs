@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PictureInPicture`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PictureInPictureProps {
     /// The inset's video.
     #[prop(default)]
@@ -48,23 +48,28 @@ pub enum PictureInPictureEvent {
 /// a second picture over the first: the inset, the corner it sits in, its size, and a key to close it.
 #[component]
 pub fn PictureInPicture(props: PictureInPictureProps, cx: Scope<PictureInPictureEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    video_frame().src(props.src).title(props.name).timecode(copy::PP_TIMECODE).live(copy::PP_LIVE).paused(copy::PP_PAUSED).play(copy::PP_PLAY).pause(copy::PP_PAUSE)
-                        .variant(Prop::bind(move || match props.variant.get() { PictureInPictureVariant::Monitor => VideoFrameVariant::Monitor, PictureInPictureVariant::Bare => VideoFrameVariant::Bare }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            video_frame().src(props.src).title(props.name).timecode(copy::PP_TIMECODE()).live(copy::PP_LIVE()).paused(copy::PP_PAUSED()).play(copy::PP_PLAY()).pause(copy::PP_PAUSE())
+                                .variant(Prop::bind(move || match props.variant.get() { PictureInPictureVariant::Monitor => VideoFrameVariant::Monitor, PictureInPictureVariant::Bare => VideoFrameVariant::Bare }))
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Close).label(copy::PP_CLOSE()).variant(IconButtonVariant::Close).size(Size::Small).on_press(move || cx.emit(PictureInPictureEvent::Close))
+                        )
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Close).label(copy::PP_CLOSE).variant(IconButtonVariant::Close).size(Size::Small).on_press(move || cx.emit(PictureInPictureEvent::Close))
+                    segmented_control().label(copy::PP_CORNER()).items(split(copy::PP_CORNERS())).value(3).size(Size::Small).on_change(move |i: &u32| cx.emit(PictureInPictureEvent::Corner(*i)))
                 )
-        )
-        .child(
-            segmented_control().label(copy::PP_CORNER).items(split(copy::PP_CORNERS)).value(3).size(Size::Small).on_change(move |i: &u32| cx.emit(PictureInPictureEvent::Corner(*i)))
-        )
-        .child(
-            slider().label(copy::PP_SIZE).format(copy::PP_PERCENT).value(Prop::bind(move || vec![props.share.get()])).range(NumberRange::new(10.0, 50.0, 5.0)).variant(SliderVariant::Steps).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| cx.emit(PictureInPictureEvent::Share(v.first().copied().unwrap_or(0.0))))
-        )
+                .child(
+                    slider().label(copy::PP_SIZE()).format(copy::PP_PERCENT()).value(Prop::bind(move || vec![props.share.get()])).range(NumberRange::new(10.0, 50.0, 5.0)).variant(SliderVariant::Steps).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| cx.emit(PictureInPictureEvent::Share(v.first().copied().unwrap_or(0.0))))
+                )
+        })
+    })
 }

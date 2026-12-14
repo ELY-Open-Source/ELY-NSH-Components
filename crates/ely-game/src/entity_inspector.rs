@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EntityInspector`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EntityInspectorProps {
     /// The selected object.
     #[prop(default)]
@@ -46,14 +46,19 @@ pub enum EntityInspectorEvent {
 /// the selected object's components in folding sections, transform, renderer, collider and script, each field edited in place.
 #[component]
 pub fn EntityInspector(props: EntityInspectorProps, cx: Scope<EntityInspectorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            label().text(props.entity).note(copy::EI_SELECTED)
-        )
-        .child(
-            inspector().label(copy::EI_TITLE).sections(split(copy::EI_SECTIONS)).counts(props.counts).fields(props.fields).values(props.values).empty(copy::EI_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { EntityInspectorVariant::Panel => InspectorVariant::Panel, EntityInspectorVariant::Flush => InspectorVariant::Flush }))
-                .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(EntityInspectorEvent::Change(*i, v.to_string())) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    label().text(props.entity).note(copy::EI_SELECTED())
+                )
+                .child(
+                    inspector().label(copy::EI_TITLE()).sections(split(copy::EI_SECTIONS())).counts(props.counts).fields(props.fields).values(props.values).empty(copy::EI_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { EntityInspectorVariant::Panel => InspectorVariant::Panel, EntityInspectorVariant::Flush => InspectorVariant::Flush }))
+                        .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(EntityInspectorEvent::Change(*i, v.to_string())) })
+                )
+        })
+    })
 }

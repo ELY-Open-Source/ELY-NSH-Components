@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReferenceTrack`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReferenceTrackProps {
     /// The reference songs.
     #[prop(default)]
@@ -54,29 +54,34 @@ pub enum ReferenceTrackEvent {
 /// a finished song to compare the mix against: the reference picker, A/B keys for the mix and the reference, the reference's waveform, and the loudness gap with a key to match it.
 #[component]
 pub fn ReferenceTrack(props: ReferenceTrackProps, cx: Scope<ReferenceTrackEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let gap = move || SharedString::from(copy::RT_GAP.replace("{n}", &format!("{:+.1}", props.gap.get())));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let gap = move || SharedString::from(copy::RT_GAP().replace("{n}", &format!("{:+.1}", props.gap.get())));
+            stack().variant(StackVariant::Column)
                 .child(
-                    dropdown_menu().label(copy::RT_REFERENCE).trigger(copy::RT_PICK).checked(copy::RT_CHECKED).items(props.references).value(props.chosen).size(Size::Small).on_change(move |i: &u32| cx.emit(ReferenceTrackEvent::Source(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dropdown_menu().label(copy::RT_REFERENCE()).trigger(copy::RT_PICK()).checked(copy::RT_CHECKED()).items(props.references).value(props.chosen).size(Size::Small).on_change(move |i: &u32| cx.emit(ReferenceTrackEvent::Source(*i)))
+                        )
+                        .child(
+                            segmented_control().label(copy::RT_LISTEN()).items(split(copy::RT_SIDES())).size(Size::Small).on_change(move |i: &u32| cx.emit(ReferenceTrackEvent::Listen(*i)))
+                        )
                 )
                 .child(
-                    segmented_control().label(copy::RT_LISTEN).items(split(copy::RT_SIDES)).size(Size::Small).on_change(move |i: &u32| cx.emit(ReferenceTrackEvent::Listen(*i)))
-                )
-        )
-        .child(
-            waveform().label(Prop::bind(move || props.references.with(|r| r.get(props.chosen.get() as usize).cloned().unwrap_or_default()))).peaks(props.peaks).duration(props.duration).labels(split(copy::RT_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ReferenceTrackVariant::Paper => WaveformVariant::Paper, ReferenceTrackVariant::Ink => WaveformVariant::Ink }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    text().variant(TextVariant::Body).text(Prop::bind(gap))
+                    waveform().label(Prop::bind(move || props.references.with(|r| r.get(props.chosen.get() as usize).cloned().unwrap_or_default()))).peaks(props.peaks).duration(props.duration).labels(split(copy::RT_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ReferenceTrackVariant::Paper => WaveformVariant::Paper, ReferenceTrackVariant::Ink => WaveformVariant::Ink }))
                 )
                 .child(
-                    button().label(copy::RT_MATCH).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ReferenceTrackEvent::Match))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            text().variant(TextVariant::Body).text(Prop::bind(gap))
+                        )
+                        .child(
+                            button().label(copy::RT_MATCH()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ReferenceTrackEvent::Match))
+                        )
                 )
-        )
+        })
+    })
 }

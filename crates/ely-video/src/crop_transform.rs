@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CropTransform`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CropTransformProps {
     /// The picture.
     #[prop(default)]
@@ -49,15 +49,20 @@ pub enum CropTransformEvent {
 /// the crop and scale of a clip: a frame to drag over the picture with aspect choices, and the scale to drag.
 #[component]
 pub fn CropTransform(props: CropTransformProps, cx: Scope<CropTransformEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            image_cropper().src(props.src).label(copy::CT_ASPECT).aspects(split(copy::CT_ASPECTS)).labels(split(copy::CT_WORDS)).value(props.crop)
-                .variant(Prop::bind(move || match props.variant.get() { CropTransformVariant::Thirds => ImageCropperVariant::Thirds, CropTransformVariant::Plain => ImageCropperVariant::Plain }))
-                .on_change(move |v: &Vec<f64>| cx.emit(CropTransformEvent::Crop(v.clone())))
-                .on_rotate(move |t: &u32| cx.emit(CropTransformEvent::Rotate(*t)))
-        )
-        .child(
-            scrubbable_number().label(copy::CT_SCALE).format(copy::CT_PERCENT).value(props.scale).range(NumberRange::new(10.0, 400.0, 1.0)).size(Size::Small).on_change(move |v: &f64| cx.emit(CropTransformEvent::Scale(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    image_cropper().src(props.src).label(copy::CT_ASPECT()).aspects(split(copy::CT_ASPECTS())).labels(split(copy::CT_WORDS())).value(props.crop)
+                        .variant(Prop::bind(move || match props.variant.get() { CropTransformVariant::Thirds => ImageCropperVariant::Thirds, CropTransformVariant::Plain => ImageCropperVariant::Plain }))
+                        .on_change(move |v: &Vec<f64>| cx.emit(CropTransformEvent::Crop(v.clone())))
+                        .on_rotate(move |t: &u32| cx.emit(CropTransformEvent::Rotate(*t)))
+                )
+                .child(
+                    scrubbable_number().label(copy::CT_SCALE()).format(copy::CT_PERCENT()).value(props.scale).range(NumberRange::new(10.0, 400.0, 1.0)).size(Size::Small).on_change(move |v: &f64| cx.emit(CropTransformEvent::Scale(*v)))
+                )
+        })
+    })
 }

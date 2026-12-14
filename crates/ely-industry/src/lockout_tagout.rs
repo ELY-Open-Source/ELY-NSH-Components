@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LockoutTagout`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LockoutTagoutProps {
     /// The equipment.
     #[prop(default)]
@@ -48,25 +48,30 @@ pub enum LockoutTagoutEvent {
 /// lockout and tagout: the equipment, each isolation point to lock, the people with a lock on, and a key held to apply the locks.
 #[component]
 pub fn LockoutTagout(props: LockoutTagoutProps, cx: Scope<LockoutTagoutEvent>) -> impl IntoElement {
-    let isolated = signal(Vec::<String>::new());
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.name).variant(HeadingVariant::Section)
-                .index(Prop::bind(move || SharedString::from(if props.locked.get() { copy::LT_LOCKED } else { copy::LT_LIVE })))
-        )
-        .child(
-            checkbox_group().label(copy::LT_POINTS).items(props.points).value(Prop::bind(move || isolated.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).disabled(props.locked)
-                .variant(Prop::bind(move || match props.variant.get() { LockoutTagoutVariant::List => CheckboxGroupVariant::List, LockoutTagoutVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| isolated.set(v.clone()))
-        )
-        .child(
-            avatar_group().label(copy::LT_OWNERS).names(props.owners).max(6u32).overflow(copy::LT_MORE).more(copy::LT_MORE_LABEL).size(Size::Small)
-        )
-        .child(
-            dynamic(move || if props.locked.get() {
-                button().label(copy::LT_RELEASE).variant(ButtonVariant::Outline).on_press(move || cx.emit(LockoutTagoutEvent::Release)).into_element()
-                } else {
-                hold_button().label(copy::LT_APPLY).variant(HoldButtonVariant::Confirm).disabled(Prop::bind(move || isolated.with(|i| i.len()) < props.points.with(|p| p.len()))).on_confirm(move || cx.emit(LockoutTagoutEvent::Lock(isolated.get_untracked()))).into_element()
-                })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let isolated = signal(Vec::<String>::new());
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.name).variant(HeadingVariant::Section)
+                        .index(Prop::bind(move || SharedString::from(if props.locked.get() { copy::LT_LOCKED() } else { copy::LT_LIVE() })))
+                )
+                .child(
+                    checkbox_group().label(copy::LT_POINTS()).items(props.points).value(Prop::bind(move || isolated.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).disabled(props.locked)
+                        .variant(Prop::bind(move || match props.variant.get() { LockoutTagoutVariant::List => CheckboxGroupVariant::List, LockoutTagoutVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| isolated.set(v.clone()))
+                )
+                .child(
+                    avatar_group().label(copy::LT_OWNERS()).names(props.owners).max(6u32).overflow(copy::LT_MORE()).more(copy::LT_MORE_LABEL()).size(Size::Small)
+                )
+                .child(
+                    dynamic(move || if props.locked.get() {
+                        button().label(copy::LT_RELEASE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(LockoutTagoutEvent::Release)).into_element()
+                        } else {
+                        hold_button().label(copy::LT_APPLY()).variant(HoldButtonVariant::Confirm).disabled(Prop::bind(move || isolated.with(|i| i.len()) < props.points.with(|p| p.len()))).on_confirm(move || cx.emit(LockoutTagoutEvent::Lock(isolated.get_untracked()))).into_element()
+                        })
+                )
+        })
+    })
 }

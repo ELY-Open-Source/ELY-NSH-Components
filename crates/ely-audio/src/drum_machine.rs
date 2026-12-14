@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DrumMachine`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DrumMachineProps {
     /// The drum names, top to bottom.
     #[prop(default)]
@@ -52,27 +52,32 @@ pub enum DrumMachineEvent {
 /// a step drum machine: play and stop, the tempo, the pattern slots, and a row of sixteen steps per drum with an accent row.
 #[component]
 pub fn DrumMachine(props: DrumMachineProps, cx: Scope<DrumMachineEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let running = signal(false);
-    let look = move || props.variant.get() == DrumMachineVariant::Ink;
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let running = signal(false);
+            let look = move || props.variant.get() == DrumMachineVariant::Ink;
+            stack().variant(StackVariant::Column)
                 .child(
-                    toggle_button().label(copy::DM_PLAY).pressed(Prop::bind(move || running.get())).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| { running.set(*v); cx.emit(DrumMachineEvent::Play(*v)) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            toggle_button().label(copy::DM_PLAY()).pressed(Prop::bind(move || running.get())).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| { running.set(*v); cx.emit(DrumMachineEvent::Play(*v)) })
+                        )
+                        .child(
+                            bpm_display().label(copy::DM_TEMPO()).value(props.tempo).labels(split(copy::DM_TEMPO_WORDS())).variant(BpmDisplayVariant::Led).size(Size::Small)
+                        )
                 )
                 .child(
-                    bpm_display().label(copy::DM_TEMPO).value(props.tempo).labels(split(copy::DM_TEMPO_WORDS)).variant(BpmDisplayVariant::Led).size(Size::Small)
+                    pattern_grid().label(copy::DM_PATTERNS()).patterns(props.patterns).labels(split(copy::DM_PATTERN_WORDS())).tempo(props.tempo).size(Size::Small)
+                        .variant(Prop::bind(move || if look() { PatternGridVariant::Ink } else { PatternGridVariant::Paper }))
+                        .on_queue(move |i: &u32| cx.emit(DrumMachineEvent::Pattern(*i)))
                 )
-        )
-        .child(
-            pattern_grid().label(copy::DM_PATTERNS).patterns(props.patterns).labels(split(copy::DM_PATTERN_WORDS)).tempo(props.tempo).size(Size::Small)
-                .variant(Prop::bind(move || if look() { PatternGridVariant::Ink } else { PatternGridVariant::Paper }))
-                .on_queue(move |i: &u32| cx.emit(DrumMachineEvent::Pattern(*i)))
-        )
-        .child(
-            step_sequencer().label(copy::DM_STEPS).tracks(props.drums).values(props.steps).labels(split(copy::DM_STEP_WORDS)).playing(Prop::bind(move || running.get())).tempo(props.tempo).size(Size::Small)
-                .variant(Prop::bind(move || if look() { StepSequencerVariant::Ink } else { StepSequencerVariant::Paper }))
-                .on_toggle(move |e: &StepSequencerEvent| { let StepSequencerEvent::Toggle(d, s, on) = e; cx.emit(DrumMachineEvent::Toggle(*d, *s, *on)) })
-        )
+                .child(
+                    step_sequencer().label(copy::DM_STEPS()).tracks(props.drums).values(props.steps).labels(split(copy::DM_STEP_WORDS())).playing(Prop::bind(move || running.get())).tempo(props.tempo).size(Size::Small)
+                        .variant(Prop::bind(move || if look() { StepSequencerVariant::Ink } else { StepSequencerVariant::Paper }))
+                        .on_toggle(move |e: &StepSequencerEvent| { let StepSequencerEvent::Toggle(d, s, on) = e; cx.emit(DrumMachineEvent::Toggle(*d, *s, *on)) })
+                )
+        })
+    })
 }

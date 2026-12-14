@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VersionStack`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VersionStackProps {
     /// The versions.
     #[prop(default)]
@@ -48,13 +48,18 @@ pub enum VersionStackEvent {
 /// the versions of a cut, oldest first, with when each was uploaded and what changed, and a key to upload the next.
 #[component]
 pub fn VersionStack(props: VersionStackProps, cx: Scope<VersionStackEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            timeline().label(copy::VE_LABEL).events(props.versions).times(props.times).details(props.notes).now(copy::VE_NOW).current(props.current)
-                .variant(Prop::bind(move || match props.variant.get() { VersionStackVariant::Rail => TimelineVariant::Rail, VersionStackVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(VersionStackEvent::Select(*i)))
-        )
-        .child(
-            button().label(copy::VE_UPLOAD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VersionStackEvent::Upload))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    timeline().label(copy::VE_LABEL()).events(props.versions).times(props.times).details(props.notes).now(copy::VE_NOW()).current(props.current)
+                        .variant(Prop::bind(move || match props.variant.get() { VersionStackVariant::Rail => TimelineVariant::Rail, VersionStackVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(VersionStackEvent::Select(*i)))
+                )
+                .child(
+                    button().label(copy::VE_UPLOAD()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VersionStackEvent::Upload))
+                )
+        })
+    })
 }

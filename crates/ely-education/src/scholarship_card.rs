@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ScholarshipCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ScholarshipCardProps {
     /// The scholarship.
     #[prop(default)]
@@ -51,17 +51,22 @@ pub enum ScholarshipCardEvent {
 /// one scholarship to apply for: its name and sponsor, the award in large figures, who can apply, the time left to the deadline, and a key to apply.
 #[component]
 pub fn ScholarshipCard(props: ScholarshipCardProps, cx: Scope<ScholarshipCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.name).meta(props.sponsor).action(copy::SH_APPLY)
-        .variant(Prop::bind(move || match props.variant.get() { ScholarshipCardVariant::Outline => CardVariant::Outline, ScholarshipCardVariant::Ink => CardVariant::Ink }))
-        .on_action(move || cx.emit(ScholarshipCardEvent::Apply))
-        .child(
-            number_display().label(copy::SH_AWARD).value(props.amount).decimals(0).unit(props.currency).size(Size::Large)
-        )
-        .child(
-            list().label(copy::SH_RULES).items(props.rules).empty(copy::SH_OPEN).variant(ListVariant::Index).size(Size::Small)
-        )
-        .child(
-            countdown().label(copy::SH_CLOSES).target(props.deadline).units(split(copy::SH_UNITS)).done(copy::SH_CLOSED).variant(CountdownVariant::Inline).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.name).meta(props.sponsor).action(copy::SH_APPLY())
+                .variant(Prop::bind(move || match props.variant.get() { ScholarshipCardVariant::Outline => CardVariant::Outline, ScholarshipCardVariant::Ink => CardVariant::Ink }))
+                .on_action(move || cx.emit(ScholarshipCardEvent::Apply))
+                .child(
+                    number_display().label(copy::SH_AWARD()).value(props.amount).decimals(0).unit(props.currency).size(Size::Large)
+                )
+                .child(
+                    list().label(copy::SH_RULES()).items(props.rules).empty(copy::SH_OPEN()).variant(ListVariant::Index).size(Size::Small)
+                )
+                .child(
+                    countdown().label(copy::SH_CLOSES()).target(props.deadline).units(split(copy::SH_UNITS())).done(copy::SH_CLOSED()).variant(CountdownVariant::Inline).size(Size::Small)
+                )
+        })
+    })
 }

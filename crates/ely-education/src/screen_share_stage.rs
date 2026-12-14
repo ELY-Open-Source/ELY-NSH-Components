@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ScreenShareStage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ScreenShareStageProps {
     /// The shared screen's stream.
     #[prop(default)]
@@ -50,26 +50,31 @@ pub enum ScreenShareStageEvent {
 /// what the presenter is sharing: the shared screen live, who is presenting, how many are watching, and keys to ask for control or stop the share.
 #[component]
 pub fn ScreenShareStage(props: ScreenShareStageProps, cx: Scope<ScreenShareStageEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.presenter).variant(AvatarVariant::Square).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.presenter).variant(AvatarVariant::Square).size(Size::Small)
+                        )
+                        .child(
+                            text().text(Prop::bind(move || SharedString::from(copy::SS_PRESENTING().replace("{name}", &props.presenter.get())))).variant(TextVariant::Body)
+                        )
+                        .child(
+                            avatar_group().names(props.viewers).label(copy::SS_VIEWERS()).max(5).overflow(copy::SS_OVERFLOW()).more(copy::SS_MORE()).variant(AvatarGroupVariant::Row).size(Size::Small)
+                        )
                 )
                 .child(
-                    text().text(Prop::bind(move || SharedString::from(copy::SS_PRESENTING.replace("{name}", &props.presenter.get())))).variant(TextVariant::Body)
+                    video_frame().src(props.src).title(props.title).timecode(copy::SS_TIMECODE()).live(copy::SS_LIVE()).paused(copy::SS_PAUSED()).play(copy::SS_PLAY()).pause(copy::SS_PAUSE())
+                        .variant(Prop::bind(move || match props.variant.get() { ScreenShareStageVariant::Monitor => VideoFrameVariant::Monitor, ScreenShareStageVariant::Bare => VideoFrameVariant::Bare }))
                 )
                 .child(
-                    avatar_group().names(props.viewers).label(copy::SS_VIEWERS).max(5).overflow(copy::SS_OVERFLOW).more(copy::SS_MORE).variant(AvatarGroupVariant::Row).size(Size::Small)
+                    button().label(Prop::bind(move || SharedString::from(if props.live.get() { copy::SS_STOP() } else { copy::SS_REQUEST() })))
+                        .variant(Prop::bind(move || if props.live.get() { ButtonVariant::Accent } else { ButtonVariant::Outline }))
+                        .on_press(move || cx.emit(if props.live.get() { ScreenShareStageEvent::Stop } else { ScreenShareStageEvent::Request }))
                 )
-        )
-        .child(
-            video_frame().src(props.src).title(props.title).timecode(copy::SS_TIMECODE).live(copy::SS_LIVE).paused(copy::SS_PAUSED).play(copy::SS_PLAY).pause(copy::SS_PAUSE)
-                .variant(Prop::bind(move || match props.variant.get() { ScreenShareStageVariant::Monitor => VideoFrameVariant::Monitor, ScreenShareStageVariant::Bare => VideoFrameVariant::Bare }))
-        )
-        .child(
-            button().label(Prop::bind(move || SharedString::from(if props.live.get() { copy::SS_STOP } else { copy::SS_REQUEST })))
-                .variant(Prop::bind(move || if props.live.get() { ButtonVariant::Accent } else { ButtonVariant::Outline }))
-                .on_press(move || cx.emit(if props.live.get() { ScreenShareStageEvent::Stop } else { ScreenShareStageEvent::Request }))
-        )
+        })
+    })
 }

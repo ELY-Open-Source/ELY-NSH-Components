@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AudienceRetention`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AudienceRetentionProps {
     /// Points along the video.
     #[prop(default)]
@@ -46,21 +46,26 @@ pub enum AudienceRetentionEvent {
 /// how long viewers stay: the share still watching across the video as a trace against the channel's usual, with the average view length.
 #[component]
 pub fn AudienceRetention(props: AudienceRetentionProps, cx: Scope<AudienceRetentionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::AR_TITLE).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::AR_TITLE()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            badge().variant(BadgeVariant::Outline).size(Size::Small).label(Prop::bind(move || SharedString::from(copy::AR_AVERAGE().replace("{time}", &props.average.get()))))
+                        )
                 )
                 .child(
-                    badge().variant(BadgeVariant::Outline).size(Size::Small).label(Prop::bind(move || SharedString::from(copy::AR_AVERAGE.replace("{time}", &props.average.get()))))
+                    line_chart().label(copy::AR_TITLE()).series(split(copy::AR_SERIES())).ticks(props.ticks).unit(copy::AR_UNIT())
+                        .values(Prop::bind(move || vec![props.retention.get(), props.usual.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { AudienceRetentionVariant::Line => LineChartVariant::Line, AudienceRetentionVariant::Area => LineChartVariant::Area }))
+                        .on_hover(move |i: &Option<u32>| if let Some(i) = i { cx.emit(AudienceRetentionEvent::Hover(*i)) })
                 )
-        )
-        .child(
-            line_chart().label(copy::AR_TITLE).series(split(copy::AR_SERIES)).ticks(props.ticks).unit(copy::AR_UNIT)
-                .values(Prop::bind(move || vec![props.retention.get(), props.usual.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { AudienceRetentionVariant::Line => LineChartVariant::Line, AudienceRetentionVariant::Area => LineChartVariant::Area }))
-                .on_hover(move |i: &Option<u32>| if let Some(i) = i { cx.emit(AudienceRetentionEvent::Hover(*i)) })
-        )
+        })
+    })
 }

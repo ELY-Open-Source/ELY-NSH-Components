@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FlangerPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FlangerPanelProps {
     /// One period of the sweep, -1 to 1.
     #[prop(default)]
@@ -52,20 +52,25 @@ pub enum FlangerPanelEvent {
 /// a flanger: the sweep on a moving scope, delay and feedback on a double knob, and flipping the feedback negative.
 #[component]
 pub fn FlangerPanel(props: FlangerPanelProps, cx: Scope<FlangerPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            oscilloscope().label(copy::FL_SWEEP).samples(props.samples).rate(props.rate).variant(OscilloscopeVariant::Inverse).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    dual_knob().labels(split(copy::FL_RINGS)).outer(props.delay).inner(props.feedback).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { FlangerPanelVariant::Outline => DualKnobVariant::Outline, FlangerPanelVariant::Inverse => DualKnobVariant::Inverse }))
-                        .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(FlangerPanelEvent::Change(*k, *v)) })
+                    oscilloscope().label(copy::FL_SWEEP()).samples(props.samples).rate(props.rate).variant(OscilloscopeVariant::Inverse).size(Size::Small)
                 )
                 .child(
-                    switch().label(copy::FL_NEGATIVE).hint(copy::FL_NEGATIVE_HINT).on(copy::FL_ON).off(copy::FL_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(FlangerPanelEvent::Negative(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dual_knob().labels(split(copy::FL_RINGS())).outer(props.delay).inner(props.feedback).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { FlangerPanelVariant::Outline => DualKnobVariant::Outline, FlangerPanelVariant::Inverse => DualKnobVariant::Inverse }))
+                                .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(FlangerPanelEvent::Change(*k, *v)) })
+                        )
+                        .child(
+                            switch().label(copy::FL_NEGATIVE()).hint(copy::FL_NEGATIVE_HINT()).on(copy::FL_ON()).off(copy::FL_OFF()).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(FlangerPanelEvent::Negative(*v)))
+                        )
                 )
-        )
+        })
+    })
 }

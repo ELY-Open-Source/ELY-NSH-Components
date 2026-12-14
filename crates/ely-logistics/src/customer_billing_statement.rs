@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CustomerBillingStatement`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CustomerBillingStatementProps {
     /// The customer.
     #[prop(default)]
@@ -48,19 +48,24 @@ pub enum CustomerBillingStatementEvent {
 /// a customer's statement for the month: account, period and due date, every charge line, the total due big, and a key to download it.
 #[component]
 pub fn CustomerBillingStatement(props: CustomerBillingStatementProps, cx: Scope<CustomerBillingStatementEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.customer).meta(copy::BS_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            description_list().title(copy::BS_ACCOUNT).terms(split(copy::BS_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            data_table().label(copy::BS_LINES).columns(split(copy::BS_COLUMNS)).rows(props.rows).empty(copy::BS_EMPTY).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { CustomerBillingStatementVariant::Ledger => DataTableVariant::Ledger, CustomerBillingStatementVariant::Striped => DataTableVariant::Striped }))
-        )
-        .child(
-            number_display().label(copy::BS_DUE).value(props.total).decimals(2).unit(props.currency).size(Size::Large)
-        )
-        .child(
-            button().label(copy::BS_DOWNLOAD).variant(ButtonVariant::Outline).on_press(move || cx.emit(CustomerBillingStatementEvent::Download))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.customer).meta(copy::BS_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    description_list().title(copy::BS_ACCOUNT()).terms(split(copy::BS_TERMS())).details(props.details).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    data_table().label(copy::BS_LINES()).columns(split(copy::BS_COLUMNS())).rows(props.rows).empty(copy::BS_EMPTY()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { CustomerBillingStatementVariant::Ledger => DataTableVariant::Ledger, CustomerBillingStatementVariant::Striped => DataTableVariant::Striped }))
+                )
+                .child(
+                    number_display().label(copy::BS_DUE()).value(props.total).decimals(2).unit(props.currency).size(Size::Large)
+                )
+                .child(
+                    button().label(copy::BS_DOWNLOAD()).variant(ButtonVariant::Outline).on_press(move || cx.emit(CustomerBillingStatementEvent::Download))
+                )
+        })
+    })
 }

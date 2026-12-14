@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RearEntertainment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RearEntertainmentProps {
     /// Each show's picture.
     #[prop(default)]
@@ -46,22 +46,27 @@ pub enum RearEntertainmentEvent {
 /// the rear screens: shows to swipe through, the rear volume, and a key to play the one shown in the back.
 #[component]
 pub fn RearEntertainment(props: RearEntertainmentProps, cx: Scope<RearEntertainmentEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = signal(0_u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            carousel().label(copy::RE_LABEL).images(props.images).captions(props.titles).value(Prop::bind(move || shown.get())).labels(split(copy::RE_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { RearEntertainmentVariant::Full => CarouselVariant::Full, RearEntertainmentVariant::Peek => CarouselVariant::Peek }))
-                .on_change(move |i: &u32| shown.set(*i))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = signal(0_u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    volume_control().label(copy::RE_VOLUME).value(props.volume).mute(copy::RE_MUTE).unmute(copy::RE_UNMUTE).size(Size::Small)
-                        .on_change(move |v: &f64| cx.emit(RearEntertainmentEvent::Volume(*v)))
+                    carousel().label(copy::RE_LABEL()).images(props.images).captions(props.titles).value(Prop::bind(move || shown.get())).labels(split(copy::RE_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { RearEntertainmentVariant::Full => CarouselVariant::Full, RearEntertainmentVariant::Peek => CarouselVariant::Peek }))
+                        .on_change(move |i: &u32| shown.set(*i))
                 )
                 .child(
-                    button().label(copy::RE_PLAY).variant(ButtonVariant::Primary).on_press(move || cx.emit(RearEntertainmentEvent::Play(shown.get())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            volume_control().label(copy::RE_VOLUME()).value(props.volume).mute(copy::RE_MUTE()).unmute(copy::RE_UNMUTE()).size(Size::Small)
+                                .on_change(move |v: &f64| cx.emit(RearEntertainmentEvent::Volume(*v)))
+                        )
+                        .child(
+                            button().label(copy::RE_PLAY()).variant(ButtonVariant::Primary).on_press(move || cx.emit(RearEntertainmentEvent::Play(shown.get())))
+                        )
                 )
-        )
+        })
+    })
 }

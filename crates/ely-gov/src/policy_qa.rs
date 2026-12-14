@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PolicyQa`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PolicyQaProps {
     /// Who wrote each message.
     #[prop(default)]
@@ -49,18 +49,23 @@ pub enum PolicyQaEvent {
 /// asking about a policy: the questions and answers so far, suggested questions to ask in one press, and a box to ask another.
 #[component]
 pub fn PolicyQa(props: PolicyQaProps, cx: Scope<PolicyQaEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            chat_thread().label(copy::PQ_THREAD).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::PQ_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { PolicyQaVariant::Bubbles => ChatThreadVariant::Bubbles, PolicyQaVariant::Log => ChatThreadVariant::Log }))
-        )
-        .child(
-            button_group().label(copy::PQ_TRY).items(props.suggestions).variant(ButtonGroupVariant::Outline).size(Size::Small)
-                .on_press(move |i: &u32| if let Some(q) = props.suggestions.with(|s| s.get(*i as usize).cloned()) { cx.emit(PolicyQaEvent::Ask(q.to_string())) })
-        )
-        .child(
-            composer().label(copy::PQ_ASK).placeholder(copy::PQ_HINT).max(300).labels(split(copy::PQ_KEYS)).variant(ComposerVariant::Bar)
-                .on_send(move |v: &String| cx.emit(PolicyQaEvent::Ask(v.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    chat_thread().label(copy::PQ_THREAD()).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::PQ_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { PolicyQaVariant::Bubbles => ChatThreadVariant::Bubbles, PolicyQaVariant::Log => ChatThreadVariant::Log }))
+                )
+                .child(
+                    button_group().label(copy::PQ_TRY()).items(props.suggestions).variant(ButtonGroupVariant::Outline).size(Size::Small)
+                        .on_press(move |i: &u32| if let Some(q) = props.suggestions.with(|s| s.get(*i as usize).cloned()) { cx.emit(PolicyQaEvent::Ask(q.to_string())) })
+                )
+                .child(
+                    composer().label(copy::PQ_ASK()).placeholder(copy::PQ_HINT()).max(300).labels(split(copy::PQ_KEYS())).variant(ComposerVariant::Bar)
+                        .on_send(move |v: &String| cx.emit(PolicyQaEvent::Ask(v.clone())))
+                )
+        })
+    })
 }

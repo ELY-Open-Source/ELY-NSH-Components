@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FocusPeaking`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FocusPeakingProps {
     /// Peaking shows.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum FocusPeakingEvent {
 /// focus peaking: a switch to show it, the color of the edges, and how keen it is.
 #[component]
 pub fn FocusPeaking(props: FocusPeakingProps, cx: Scope<FocusPeakingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            switch().label(copy::FP_SHOW).hint(copy::FP_HINT).on(copy::FP_ON).off(copy::FP_OFF).checked(props.checked).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { FocusPeakingVariant::Fill => SwitchVariant::Fill, FocusPeakingVariant::Dot => SwitchVariant::Dot }))
-                .on_change(move |v: &bool| cx.emit(FocusPeakingEvent::Show(*v)))
-        )
-        .child(
-            color_swatch_picker().label(copy::FP_COLOR).names(split(copy::FP_SWATCHES)).value(props.color).variant(ColorSwatchPickerVariant::Strip).size(Size::Small).on_change(move |i: &u32| cx.emit(FocusPeakingEvent::Color(*i)))
-        )
-        .child(
-            segmented_control().label(copy::FP_LEVEL).items(split(copy::FP_LEVELS)).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(FocusPeakingEvent::Level(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    switch().label(copy::FP_SHOW()).hint(copy::FP_HINT()).on(copy::FP_ON()).off(copy::FP_OFF()).checked(props.checked).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { FocusPeakingVariant::Fill => SwitchVariant::Fill, FocusPeakingVariant::Dot => SwitchVariant::Dot }))
+                        .on_change(move |v: &bool| cx.emit(FocusPeakingEvent::Show(*v)))
+                )
+                .child(
+                    color_swatch_picker().label(copy::FP_COLOR()).names(split(copy::FP_SWATCHES())).value(props.color).variant(ColorSwatchPickerVariant::Strip).size(Size::Small).on_change(move |i: &u32| cx.emit(FocusPeakingEvent::Color(*i)))
+                )
+                .child(
+                    segmented_control().label(copy::FP_LEVEL()).items(split(copy::FP_LEVELS())).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(FocusPeakingEvent::Level(*i)))
+                )
+        })
+    })
 }

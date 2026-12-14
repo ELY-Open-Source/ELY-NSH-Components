@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FinancialStatements`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FinancialStatementsProps {
     /// Period labels, newest first.
     #[prop(default)]
@@ -46,23 +46,28 @@ pub enum FinancialStatementsEvent {
 /// income, balance sheet and cash flow by period: statement on folder tabs, annual or quarterly on a switch, line items in a ledger.
 #[component]
 pub fn FinancialStatements(props: FinancialStatementsProps, cx: Scope<FinancialStatementsEvent>) -> impl IntoElement {
-    let statement = signal(0u32);
-    effect(move || statement.set(props.value.get()));
-    let basis = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            tabs().label(copy::FS_TITLE).tabs(split(copy::FS_STATEMENTS)).panels(split(copy::FS_PANELS)).current(Prop::bind(move || statement.get())).variant(TabsVariant::Folder)
-                .on_change(move |i: &u32| { statement.set(*i); cx.emit(FinancialStatementsEvent::Statement(*i)); })
-        )
-        .child(
-            segmented_control().label(copy::FS_BASIS).items(split(copy::FS_BASES)).value(Prop::bind(move || basis.get())).size(Size::Small)
-                .on_change(move |i: &u32| { basis.set(*i); cx.emit(FinancialStatementsEvent::Basis(*i)); })
-        )
-        .child(
-            data_table().label(copy::FS_TITLE).empty(copy::FS_EMPTY)
-                .columns(Prop::bind(move || std::iter::once(SharedString::from(copy::FS_ITEM)).chain(props.periods.get()).collect::<Vec<_>>()))
-                .rows(Prop::bind(move || props.statements.with(|s| s.get(statement.get() as usize).cloned().unwrap_or_default())))
-                .variant(Prop::bind(move || match props.variant.get() { FinancialStatementsVariant::Ledger => DataTableVariant::Ledger, FinancialStatementsVariant::Striped => DataTableVariant::Striped }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let statement = signal(0u32);
+            effect(move || statement.set(props.value.get()));
+            let basis = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    tabs().label(copy::FS_TITLE()).tabs(split(copy::FS_STATEMENTS())).panels(split(copy::FS_PANELS())).current(Prop::bind(move || statement.get())).variant(TabsVariant::Folder)
+                        .on_change(move |i: &u32| { statement.set(*i); cx.emit(FinancialStatementsEvent::Statement(*i)); })
+                )
+                .child(
+                    segmented_control().label(copy::FS_BASIS()).items(split(copy::FS_BASES())).value(Prop::bind(move || basis.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { basis.set(*i); cx.emit(FinancialStatementsEvent::Basis(*i)); })
+                )
+                .child(
+                    data_table().label(copy::FS_TITLE()).empty(copy::FS_EMPTY())
+                        .columns(Prop::bind(move || std::iter::once(SharedString::from(copy::FS_ITEM())).chain(props.periods.get()).collect::<Vec<_>>()))
+                        .rows(Prop::bind(move || props.statements.with(|s| s.get(statement.get() as usize).cloned().unwrap_or_default())))
+                        .variant(Prop::bind(move || match props.variant.get() { FinancialStatementsVariant::Ledger => DataTableVariant::Ledger, FinancialStatementsVariant::Striped => DataTableVariant::Striped }))
+                )
+        })
+    })
 }

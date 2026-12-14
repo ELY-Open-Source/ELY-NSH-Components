@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GraphicEq`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GraphicEqProps {
     /// The band names, low to high.
     #[prop(default)]
@@ -48,22 +48,27 @@ pub enum GraphicEqEvent {
 /// a graphic equalizer: a fader per fixed band, a preset to load, and a key to flatten every band.
 #[component]
 pub fn GraphicEq(props: GraphicEqProps, cx: Scope<GraphicEqEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let gains = signal(props.gains.get_untracked());
-    effect(move || gains.set(props.gains.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let gains = signal(props.gains.get_untracked());
+            effect(move || gains.set(props.gains.get()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    dropdown_menu().label(copy::GE_PRESET).trigger(copy::GE_PICK).checked(copy::GE_CHECKED).items(props.presets).size(Size::Small).on_change(move |i: &u32| cx.emit(GraphicEqEvent::Preset(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dropdown_menu().label(copy::GE_PRESET()).trigger(copy::GE_PICK()).checked(copy::GE_CHECKED()).items(props.presets).size(Size::Small).on_change(move |i: &u32| cx.emit(GraphicEqEvent::Preset(*i)))
+                        )
+                        .child(
+                            button().label(copy::GE_FLAT()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { gains.update(|g| g.iter_mut().for_each(|x| *x = 0.5)); cx.emit(GraphicEqEvent::Flat) })
+                        )
                 )
                 .child(
-                    button().label(copy::GE_FLAT).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { gains.update(|g| g.iter_mut().for_each(|x| *x = 0.5)); cx.emit(GraphicEqEvent::Flat) })
+                    fader_bank().label(copy::GE_BANK()).channels(props.bands).labels(split(copy::GE_WORDS())).values(Prop::bind(move || gains.get())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { GraphicEqVariant::Strips => FaderBankVariant::Strips, GraphicEqVariant::Flush => FaderBankVariant::Flush }))
+                        .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(b, v) = e; gains.update(|g| if let Some(x) = g.get_mut(*b as usize) { *x = *v }); cx.emit(GraphicEqEvent::Change(*b, *v)) })
                 )
-        )
-        .child(
-            fader_bank().label(copy::GE_BANK).channels(props.bands).labels(split(copy::GE_WORDS)).values(Prop::bind(move || gains.get())).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { GraphicEqVariant::Strips => FaderBankVariant::Strips, GraphicEqVariant::Flush => FaderBankVariant::Flush }))
-                .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(b, v) = e; gains.update(|g| if let Some(x) = g.get_mut(*b as usize) { *x = *v }); cx.emit(GraphicEqEvent::Change(*b, *v)) })
-        )
+        })
+    })
 }

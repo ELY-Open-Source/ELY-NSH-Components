@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CommunityReports`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CommunityReportsProps {
     /// Each report's subject.
     #[prop(default)]
@@ -49,11 +49,16 @@ pub enum CommunityReportsEvent {
 /// tip-offs from the public: a search over them, each report with its latest line, time and unread count, pinned and muted ones marked.
 #[component]
 pub fn CommunityReports(props: CommunityReportsProps, cx: Scope<CommunityReportsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::CQ_TITLE).meta(Prop::bind(move || SharedString::from(copy::CQ_UNREAD.replace("{n}", &props.unread.with(|u| u.iter().sum::<u32>()).to_string())))).variant(PanelVariant::Inset)
-        .child(
-            conversation_list().label(copy::CQ_LIST).names(props.titles).previews(props.previews).times(props.times).unread(props.unread).marks(props.marks).labels(split(copy::CQ_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { CommunityReportsVariant::Rows => ConversationListVariant::Rows, CommunityReportsVariant::Dense => ConversationListVariant::Dense }))
-                .on_select(move |i: &u32| cx.emit(CommunityReportsEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::CQ_TITLE()).meta(Prop::bind(move || SharedString::from(copy::CQ_UNREAD().replace("{n}", &props.unread.with(|u| u.iter().sum::<u32>()).to_string())))).variant(PanelVariant::Inset)
+                .child(
+                    conversation_list().label(copy::CQ_LIST()).names(props.titles).previews(props.previews).times(props.times).unread(props.unread).marks(props.marks).labels(split(copy::CQ_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { CommunityReportsVariant::Rows => ConversationListVariant::Rows, CommunityReportsVariant::Dense => ConversationListVariant::Dense }))
+                        .on_select(move |i: &u32| cx.emit(CommunityReportsEvent::Open(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ActiveSpeakerHighlight`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ActiveSpeakerHighlightProps {
     /// Who it is.
     #[prop(default)]
@@ -38,20 +38,25 @@ pub enum ActiveSpeakerHighlightVariant {
 /// the tile of whoever speaks: a frame tagged speaking that closes round their avatar, their name, and their voice level on a lamp bar.
 #[component]
 pub fn ActiveSpeakerHighlight(props: ActiveSpeakerHighlightProps) -> impl IntoElement {
-    frame()
-        .tag(Prop::bind(move || SharedString::from(if props.live.get() { copy::AS_SPEAKING } else { copy::AS_QUIET })))
-        .variant(Prop::bind(move || match props.variant.get() { ActiveSpeakerHighlightVariant::Bracket => FrameVariant::Bracket, ActiveSpeakerHighlightVariant::Ruler => FrameVariant::Ruler }))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            frame()
+                .tag(Prop::bind(move || SharedString::from(if props.live.get() { copy::AS_SPEAKING() } else { copy::AS_QUIET() })))
+                .variant(Prop::bind(move || match props.variant.get() { ActiveSpeakerHighlightVariant::Bracket => FrameVariant::Bracket, ActiveSpeakerHighlightVariant::Ruler => FrameVariant::Ruler }))
                 .child(
-                    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+                        )
+                        .child(
+                            label().text(props.name)
+                        )
+                        .child(
+                            led_bar().label(copy::AS_LEVEL()).readout(copy::AS_READ()).segments(10u32).variant(LedBarVariant::Block).size(Size::Small)
+                                .value(Prop::bind(move || if props.live.get() { props.level.get() } else { 0.0 }))
+                        )
                 )
-                .child(
-                    label().text(props.name)
-                )
-                .child(
-                    led_bar().label(copy::AS_LEVEL).readout(copy::AS_READ).segments(10u32).variant(LedBarVariant::Block).size(Size::Small)
-                        .value(Prop::bind(move || if props.live.get() { props.level.get() } else { 0.0 }))
-                )
-        )
+        })
+    })
 }

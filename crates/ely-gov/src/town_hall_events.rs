@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TownHallEvents`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TownHallEventsProps {
     /// The meetings.
     #[prop(default)]
@@ -46,15 +46,20 @@ pub enum TownHallEventsEvent {
 /// town hall meetings: the meetings on a timeline with date and place, and a key to say you are going to the chosen one.
 #[component]
 pub fn TownHallEvents(props: TownHallEventsProps, cx: Scope<TownHallEventsEvent>) -> impl IntoElement {
-    let at = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            timeline().label(copy::TH_MEETINGS).events(props.meetings).times(props.dates).details(props.places).now(copy::TH_NOW).current(Prop::bind(move || at.get()))
-                .variant(Prop::bind(move || match props.variant.get() { TownHallEventsVariant::Rail => TimelineVariant::Rail, TownHallEventsVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| at.set(*i))
-        )
-        .child(
-            toggle_button().label(copy::TH_GOING).pressed(Prop::bind(move || props.going.with(|g| g.contains(&at.get())))).variant(ToggleButtonVariant::Accent)
-                .on_change(move |b: &bool| cx.emit(TownHallEventsEvent::Going(at.get(), *b)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    timeline().label(copy::TH_MEETINGS()).events(props.meetings).times(props.dates).details(props.places).now(copy::TH_NOW()).current(Prop::bind(move || at.get()))
+                        .variant(Prop::bind(move || match props.variant.get() { TownHallEventsVariant::Rail => TimelineVariant::Rail, TownHallEventsVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| at.set(*i))
+                )
+                .child(
+                    toggle_button().label(copy::TH_GOING()).pressed(Prop::bind(move || props.going.with(|g| g.contains(&at.get())))).variant(ToggleButtonVariant::Accent)
+                        .on_change(move |b: &bool| cx.emit(TownHallEventsEvent::Going(at.get(), *b)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WishlistGame`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WishlistGameProps {
     /// The wished items.
     #[prop(default)]
@@ -52,26 +52,31 @@ pub enum WishlistGameEvent {
 /// the wishlist: each wished item with its price and a tag when on sale, a switch to hear about sales, and keys to buy or remove.
 #[component]
 pub fn WishlistGame(props: WishlistGameProps, cx: Scope<WishlistGameEvent>) -> impl IntoElement {
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.items.get().into_iter().enumerate().map(move |(i, n)| { let k = i as u32;
-      let on_sale = props.sale.with(|s| s.contains(&k));
-      stack().variant(StackVariant::Row)
-        .child(label().text(n).note(props.prices.with(|p| p.get(i).cloned().unwrap_or_default())))
-        .child(dynamic(move || on_sale.then(|| tag().label(copy::WG_SALE).variant(TagVariant::Ink).size(Size::Small))))
-        .child(button().label(copy::WG_BUY).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WishlistGameEvent::Buy(k))))
-        .child(icon_button().glyph(IconGlyph::Trash).label(copy::WG_REMOVE).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(WishlistGameEvent::Remove(k))))
-        .into_element()
-    }).collect::<Vec<_>>()).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::WG_TITLE).variant(HeadingVariant::Section)
-                .index(Prop::bind(move || SharedString::from(copy::WG_COUNT.replace("{n}", &props.items.with(|i| i.len()).to_string()))))
-        )
-        .child(
-            switch().label(copy::WG_ALERTS).hint(copy::WG_ALERTS_HINT).checked(props.alerts).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { WishlistGameVariant::Fill => SwitchVariant::Fill, WishlistGameVariant::Dot => SwitchVariant::Dot }))
-                .on_change(move |v: &bool| cx.emit(WishlistGameEvent::Alerts(*v)))
-        )
-        .child(
-            rows
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.items.get().into_iter().enumerate().map(move |(i, n)| { let k = i as u32;
+              let on_sale = props.sale.with(|s| s.contains(&k));
+              stack().variant(StackVariant::Row)
+                .child(label().text(n).note(props.prices.with(|p| p.get(i).cloned().unwrap_or_default())))
+                .child(dynamic(move || on_sale.then(|| tag().label(copy::WG_SALE()).variant(TagVariant::Ink).size(Size::Small))))
+                .child(button().label(copy::WG_BUY()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WishlistGameEvent::Buy(k))))
+                .child(icon_button().glyph(IconGlyph::Trash).label(copy::WG_REMOVE()).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(WishlistGameEvent::Remove(k))))
+                .into_element()
+            }).collect::<Vec<_>>()).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::WG_TITLE()).variant(HeadingVariant::Section)
+                        .index(Prop::bind(move || SharedString::from(copy::WG_COUNT().replace("{n}", &props.items.with(|i| i.len()).to_string()))))
+                )
+                .child(
+                    switch().label(copy::WG_ALERTS()).hint(copy::WG_ALERTS_HINT()).checked(props.alerts).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { WishlistGameVariant::Fill => SwitchVariant::Fill, WishlistGameVariant::Dot => SwitchVariant::Dot }))
+                        .on_change(move |v: &bool| cx.emit(WishlistGameEvent::Alerts(*v)))
+                )
+                .child(
+                    rows
+                )
+        })
+    })
 }

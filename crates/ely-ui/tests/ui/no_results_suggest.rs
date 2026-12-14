@@ -18,3 +18,36 @@ fn no_results_suggest_answers_its_checks() {
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:said:meant").unwrap(), "missing {}; on screen: {:?}", "text:said:meant", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("NR_BODY".into(), "QV0S0".into()), ("NR_MEANT".into(), "QV1S0".into()), ("NR_POPULAR".into(), "QV2S0".into()), ("NR_TITLE".into(), "QV3S0 {query}".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_commerce::copy::register();
+    ely_base::copy::set("commerce", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(no_results_suggest().query("lmap").spelling("lamp").popular(vec!["LIGHTING".into()]).on_spelling(move || said.set("meant".into()))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_commerce::copy::register(); ely_base::copy::set("commerce", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(no_results_suggest().query("lmap").spelling("lamp").popular(vec!["LIGHTING".into()]).on_spelling(move || said.set("meant".into()))))
+}
+
+#[test]
+fn no_results_suggest_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

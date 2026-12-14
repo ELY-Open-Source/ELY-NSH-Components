@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EvidenceLog`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EvidenceLogProps {
     /// Each item: tag, item, found, held by.
     #[prop(default)]
@@ -37,22 +37,27 @@ pub enum EvidenceLogEvent {
 /// the evidence log: every item with its tag, where it was found and who holds it, the chosen item's tag as a barcode, and a key to hand it on.
 #[component]
 pub fn EvidenceLog(props: EvidenceLogProps, cx: Scope<EvidenceLogEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0u32);
-    let tag = move || props.rows.with(|r| r.get(at.get() as usize).and_then(|x| x.first().cloned()).unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            data_table().label(copy::EV_TABLE).columns(split(copy::EV_COLUMNS)).rows(props.rows).empty(copy::EV_NONE).sort(copy::EV_SORT).variant(DataTableVariant::Ledger)
-                .on_select(move |i: &u32| at.set(*i))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0u32);
+            let tag = move || props.rows.with(|r| r.get(at.get() as usize).and_then(|x| x.first().cloned()).unwrap_or_default());
+            stack().variant(StackVariant::Column)
                 .child(
-                    barcode().value(Prop::bind(tag)).label(copy::EV_CODE).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { EvidenceLogVariant::Ink => BarcodeVariant::Ink, EvidenceLogVariant::Plate => BarcodeVariant::Plate }))
+                    data_table().label(copy::EV_TABLE()).columns(split(copy::EV_COLUMNS())).rows(props.rows).empty(copy::EV_NONE()).sort(copy::EV_SORT()).variant(DataTableVariant::Ledger)
+                        .on_select(move |i: &u32| at.set(*i))
                 )
                 .child(
-                    button().label(copy::EV_TRANSFER).variant(ButtonVariant::Outline).on_press(move || cx.emit(EvidenceLogEvent::Transfer(at.get())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            barcode().value(Prop::bind(tag)).label(copy::EV_CODE()).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { EvidenceLogVariant::Ink => BarcodeVariant::Ink, EvidenceLogVariant::Plate => BarcodeVariant::Plate }))
+                        )
+                        .child(
+                            button().label(copy::EV_TRANSFER()).variant(ButtonVariant::Outline).on_press(move || cx.emit(EvidenceLogEvent::Transfer(at.get())))
+                        )
                 )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TripCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TripCardProps {
     /// A picture of the place.
     #[prop(default)]
@@ -48,20 +48,25 @@ pub enum TripCardEvent {
 /// one trip at a glance: a picture of the place, its name and dates, the time until it starts, and who is going.
 #[component]
 pub fn TripCard(props: TripCardProps, cx: Scope<TripCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.place).body(props.dates).action(copy::TI_OPEN).variant(CardVariant::Outline)
-        .on_action(move || cx.emit(TripCardEvent::Open))
-        .child(
-            image().src(props.src).alt(props.place).fallback(copy::TI_NO_PICTURE).ratio(2.0)
-                .variant(Prop::bind(move || match props.variant.get() { TripCardVariant::Frame => ImageVariant::Frame, TripCardVariant::Bleed => ImageVariant::Bleed }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.place).body(props.dates).action(copy::TI_OPEN()).variant(CardVariant::Outline)
+                .on_action(move || cx.emit(TripCardEvent::Open))
                 .child(
-                    countdown().label(copy::TI_IN).target(props.starts).units(split(copy::TI_UNITS)).done(copy::TI_NOW).variant(CountdownVariant::Inline)
+                    image().src(props.src).alt(props.place).fallback(copy::TI_NO_PICTURE()).ratio(2.0)
+                        .variant(Prop::bind(move || match props.variant.get() { TripCardVariant::Frame => ImageVariant::Frame, TripCardVariant::Bleed => ImageVariant::Bleed }))
                 )
                 .child(
-                    avatar_group().names(props.people).label(copy::TI_GOING).max(3u32).overflow(copy::TI_MORE).more(copy::TI_ALL).variant(AvatarGroupVariant::Stack)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            countdown().label(copy::TI_IN()).target(props.starts).units(split(copy::TI_UNITS())).done(copy::TI_NOW()).variant(CountdownVariant::Inline)
+                        )
+                        .child(
+                            avatar_group().names(props.people).label(copy::TI_GOING()).max(3u32).overflow(copy::TI_MORE()).more(copy::TI_ALL()).variant(AvatarGroupVariant::Stack)
+                        )
                 )
-        )
+        })
+    })
 }

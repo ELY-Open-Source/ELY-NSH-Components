@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MatchmakingStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MatchmakingStatusProps {
     /// Seconds searched.
     #[prop(default)]
@@ -47,23 +47,28 @@ pub enum MatchmakingStatusEvent {
 /// searching for a match: a turning mark, the time searched, the usual wait, the mode and region, and a key to stop searching.
 #[component]
 pub fn MatchmakingStatus(props: MatchmakingStatusProps, cx: Scope<MatchmakingStatusEvent>) -> impl IntoElement {
-    card().title(copy::MS_TITLE).variant(CardVariant::Outline)
-        .meta(Prop::bind(move || SharedString::from(copy::MS_WHERE.replace("{mode}", &props.mode.get()).replace("{region}", &props.region.get()))))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(copy::MS_TITLE()).variant(CardVariant::Outline)
+                .meta(Prop::bind(move || SharedString::from(copy::MS_WHERE().replace("{mode}", &props.mode.get()).replace("{region}", &props.region.get()))))
                 .child(
-                    spinner().label(copy::MS_SEARCHING).size(Size::Large)
-                        .variant(Prop::bind(move || match props.variant.get() { MatchmakingStatusVariant::Blocks => SpinnerVariant::Blocks, MatchmakingStatusVariant::Bars => SpinnerVariant::Bars, MatchmakingStatusVariant::Dots => SpinnerVariant::Dots }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            spinner().label(copy::MS_SEARCHING()).size(Size::Large)
+                                .variant(Prop::bind(move || match props.variant.get() { MatchmakingStatusVariant::Blocks => SpinnerVariant::Blocks, MatchmakingStatusVariant::Bars => SpinnerVariant::Bars, MatchmakingStatusVariant::Dots => SpinnerVariant::Dots }))
+                        )
+                        .child(
+                            segment_display().label(copy::MS_ELAPSED()).places(5u32).variant(SegmentDisplayVariant::Lcd)
+                                .value(Prop::bind(move || { let s = props.searched.get(); SharedString::from(format!("{}:{:02}", s / 60, s % 60)) }))
+                        )
                 )
                 .child(
-                    segment_display().label(copy::MS_ELAPSED).places(5u32).variant(SegmentDisplayVariant::Lcd)
-                        .value(Prop::bind(move || { let s = props.searched.get(); SharedString::from(format!("{}:{:02}", s / 60, s % 60)) }))
+                    caption().text(Prop::bind(move || SharedString::from(copy::MS_USUAL().replace("{time}", &props.usual.get())))).variant(CaptionVariant::Note)
                 )
-        )
-        .child(
-            caption().text(Prop::bind(move || SharedString::from(copy::MS_USUAL.replace("{time}", &props.usual.get())))).variant(CaptionVariant::Note)
-        )
-        .child(
-            button().label(copy::MS_CANCEL).variant(ButtonVariant::Outline).on_press(move || cx.emit(MatchmakingStatusEvent::Cancel))
-        )
+                .child(
+                    button().label(copy::MS_CANCEL()).variant(ButtonVariant::Outline).on_press(move || cx.emit(MatchmakingStatusEvent::Cancel))
+                )
+        })
+    })
 }

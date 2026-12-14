@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DrumKitPads`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DrumKitPadsProps {
     /// The kit names.
     #[prop(default)]
@@ -46,21 +46,26 @@ pub enum DrumKitPadsEvent {
 /// a drum kit to play by hand: the kit picker, the last hit's velocity, and a pad per drum, four to a row.
 #[component]
 pub fn DrumKitPads(props: DrumKitPadsProps, cx: Scope<DrumKitPadsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let last = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let last = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    dropdown_menu().label(copy::DK_KIT).trigger(copy::DK_PICK).checked(copy::DK_CHECKED).items(props.kits).value(props.kit).size(Size::Small).on_change(move |i: &u32| cx.emit(DrumKitPadsEvent::Kit(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dropdown_menu().label(copy::DK_KIT()).trigger(copy::DK_PICK()).checked(copy::DK_CHECKED()).items(props.kits).value(props.kit).size(Size::Small).on_change(move |i: &u32| cx.emit(DrumKitPadsEvent::Kit(*i)))
+                        )
+                        .child(
+                            signal_bars().label(copy::DK_VELOCITY()).value(Prop::bind(move || (last.get() * 5 / 127).min(5))).total(5).labels(split(copy::DK_BARS())).size(Size::Small)
+                        )
                 )
                 .child(
-                    signal_bars().label(copy::DK_VELOCITY).value(Prop::bind(move || (last.get() * 5 / 127).min(5))).total(5).labels(split(copy::DK_BARS)).size(Size::Small)
+                    drum_pad().pads(props.pads).labels(split(copy::DK_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { DrumKitPadsVariant::Rubber => DrumPadVariant::Rubber, DrumKitPadsVariant::Ink => DrumPadVariant::Ink }))
+                        .on_hit(move |e: &DrumPadEvent| { let DrumPadEvent::Hit(p, v) = e; last.set(*v); cx.emit(DrumKitPadsEvent::Hit(*p, *v)) })
                 )
-        )
-        .child(
-            drum_pad().pads(props.pads).labels(split(copy::DK_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { DrumKitPadsVariant::Rubber => DrumPadVariant::Rubber, DrumKitPadsVariant::Ink => DrumPadVariant::Ink }))
-                .on_hit(move |e: &DrumPadEvent| { let DrumPadEvent::Hit(p, v) = e; last.set(*v); cx.emit(DrumKitPadsEvent::Hit(*p, *v)) })
-        )
+        })
+    })
 }

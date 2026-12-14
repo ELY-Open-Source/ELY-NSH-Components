@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PrefabBrowser`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PrefabBrowserProps {
     /// The folders down to the one shown.
     #[prop(default)]
@@ -49,13 +49,18 @@ pub enum PrefabBrowserEvent {
 /// the prefabs on disk: the folder's path, its folders and prefabs as a list or grid, and a search to narrow them.
 #[component]
 pub fn PrefabBrowser(props: PrefabBrowserProps, cx: Scope<PrefabBrowserEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            search_field().label(copy::PB_SEARCH).placeholder(copy::PB_HINT).clear(copy::PB_CLEAR).size(Size::Small).on_submit(move |v: &String| cx.emit(PrefabBrowserEvent::Search(v.clone())))
-        )
-        .child(
-            file_browser().label(copy::PB_TITLE).path(props.path).folders(props.folders).rows(props.rows).labels(copy::PB_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { PrefabBrowserVariant::List => FileBrowserVariant::List, PrefabBrowserVariant::Grid => FileBrowserVariant::Grid }))
-                .on_open(move |i: &u32| cx.emit(PrefabBrowserEvent::Open(*i))).on_enter(move |i: &u32| cx.emit(PrefabBrowserEvent::Enter(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_field().label(copy::PB_SEARCH()).placeholder(copy::PB_HINT()).clear(copy::PB_CLEAR()).size(Size::Small).on_submit(move |v: &String| cx.emit(PrefabBrowserEvent::Search(v.clone())))
+                )
+                .child(
+                    file_browser().label(copy::PB_TITLE()).path(props.path).folders(props.folders).rows(props.rows).labels(ely_base::copy::parts_n(copy::PB_WORDS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { PrefabBrowserVariant::List => FileBrowserVariant::List, PrefabBrowserVariant::Grid => FileBrowserVariant::Grid }))
+                        .on_open(move |i: &u32| cx.emit(PrefabBrowserEvent::Open(*i))).on_enter(move |i: &u32| cx.emit(PrefabBrowserEvent::Enter(*i)))
+                )
+        })
+    })
 }

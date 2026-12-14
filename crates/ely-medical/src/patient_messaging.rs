@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PatientMessaging`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PatientMessagingProps {
     /// The care team or clinician.
     #[prop(default)]
@@ -52,26 +52,31 @@ pub enum PatientMessagingEvent {
 /// messages with a care team: who is answering and whether they are in, the usual reply time, the thread, and a field to write and send.
 #[component]
 pub fn PatientMessaging(props: PatientMessagingProps, cx: Scope<PatientMessagingEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.team).variant(AvatarVariant::Square).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.team).variant(AvatarVariant::Square).size(Size::Small)
+                        )
+                        .child(
+                            status_dot().label(Prop::bind(move || split(copy::PM_STATUSES())[props.status.get().min(3) as usize].clone()))
+                                .variant(Prop::bind(move || match props.status.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+                        )
+                        .child(
+                            text().text(copy::PM_REPLY_TIME()).variant(TextVariant::Muted)
+                        )
                 )
                 .child(
-                    status_dot().label(Prop::bind(move || split(copy::PM_STATUSES)[props.status.get().min(3) as usize].clone()))
-                        .variant(Prop::bind(move || match props.status.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+                    chat_thread().label(copy::PM_THREAD()).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::PM_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { PatientMessagingVariant::Bubbles => ChatThreadVariant::Bubbles, PatientMessagingVariant::Log => ChatThreadVariant::Log }))
                 )
                 .child(
-                    text().text(copy::PM_REPLY_TIME).variant(TextVariant::Muted)
+                    composer().label(copy::PM_WRITE()).placeholder(copy::PM_PLACEHOLDER()).max(1000).labels(split(copy::PM_KEYS())).on_send(move |t: &String| cx.emit(PatientMessagingEvent::Send(t.clone())))
                 )
-        )
-        .child(
-            chat_thread().label(copy::PM_THREAD).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::PM_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { PatientMessagingVariant::Bubbles => ChatThreadVariant::Bubbles, PatientMessagingVariant::Log => ChatThreadVariant::Log }))
-        )
-        .child(
-            composer().label(copy::PM_WRITE).placeholder(copy::PM_PLACEHOLDER).max(1000).labels(split(copy::PM_KEYS)).on_send(move |t: &String| cx.emit(PatientMessagingEvent::Send(t.clone())))
-        )
+        })
+    })
 }

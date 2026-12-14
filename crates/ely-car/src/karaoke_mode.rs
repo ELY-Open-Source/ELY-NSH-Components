@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`KaraokeMode`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct KaraokeModeProps {
     /// The lyric lines.
     #[prop(default)]
@@ -49,19 +49,24 @@ pub enum KaraokeModeEvent {
 /// karaoke: the lyric at the playhead, the microphone levels, and the echo to dial in.
 #[component]
 pub fn KaraokeMode(props: KaraokeModeProps, cx: Scope<KaraokeModeEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            subtitle_track().label(copy::KM_LABEL).off(copy::KM_OFF).tracks(split(copy::KM_TRACK)).cues(props.lyrics).times(props.times).at(props.at).value(1)
-                .variant(Prop::bind(move || match props.variant.get() { KaraokeModeVariant::Overlay => SubtitleTrackVariant::Overlay, KaraokeModeVariant::Transcript => SubtitleTrackVariant::Transcript }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    peak_meter().label(copy::KM_MICS).channels(split(copy::KM_CHANNELS)).values(props.mics).labels(split(copy::KM_WORDS)).size(Size::Small)
+                    subtitle_track().label(copy::KM_LABEL()).off(copy::KM_OFF()).tracks(split(copy::KM_TRACK())).cues(props.lyrics).times(props.times).at(props.at).value(1)
+                        .variant(Prop::bind(move || match props.variant.get() { KaraokeModeVariant::Overlay => SubtitleTrackVariant::Overlay, KaraokeModeVariant::Transcript => SubtitleTrackVariant::Transcript }))
                 )
                 .child(
-                    knob().label(copy::KM_ECHO).value(props.echo).min(0.0).max(1.0).step(0.05).on_change(move |v: &f32| cx.emit(KaraokeModeEvent::Echo(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            peak_meter().label(copy::KM_MICS()).channels(split(copy::KM_CHANNELS())).values(props.mics).labels(split(copy::KM_WORDS())).size(Size::Small)
+                        )
+                        .child(
+                            knob().label(copy::KM_ECHO()).value(props.echo).min(0.0).max(1.0).step(0.05).on_change(move |v: &f32| cx.emit(KaraokeModeEvent::Echo(*v)))
+                        )
                 )
-        )
+        })
+    })
 }

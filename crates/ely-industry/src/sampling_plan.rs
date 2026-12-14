@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SamplingPlan`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SamplingPlanProps {
     /// The lot size.
     #[prop(default)]
@@ -55,21 +55,26 @@ pub enum SamplingPlanEvent {
 /// an acceptance sampling plan: the lot size, the inspection level and AQL to choose, and the sample size with the accept and reject numbers they give.
 #[component]
 pub fn SamplingPlan(props: SamplingPlanProps, cx: Scope<SamplingPlanEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::SA_TITLE).index(Prop::bind(move || SharedString::from(copy::SA_LOT.replace("{n}", &props.lot.get().to_string())))).variant(HeadingVariant::Section)
-        )
-        .child(
-            segmented_control().label(copy::SA_LEVEL).items(split(copy::SA_LEVELS)).value(props.level).size(Size::Small).on_change(move |i: &u32| cx.emit(SamplingPlanEvent::Level(*i)))
-        )
-        .child(
-            dropdown_menu().label(copy::SA_AQL).trigger(copy::SA_AQL).items(split(copy::SA_AQLS)).value(props.aql).checked(copy::SA_CHECKED).variant(DropdownMenuVariant::Field)
-                .on_change(move |i: &u32| cx.emit(SamplingPlanEvent::Aql(*i)))
-        )
-        .child(
-            kpi_strip().label(copy::SA_PLAN).items(split(copy::SA_TERMS))
-                .values(Prop::bind(move || vec![SharedString::from(props.sample.get().to_string()), SharedString::from(props.accept.get().to_string()), SharedString::from(props.reject.get().to_string())]))
-                .variant(Prop::bind(move || match props.variant.get() { SamplingPlanVariant::Strip => KpiStripVariant::Strip, SamplingPlanVariant::Ink => KpiStripVariant::Ink }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::SA_TITLE()).index(Prop::bind(move || SharedString::from(copy::SA_LOT().replace("{n}", &props.lot.get().to_string())))).variant(HeadingVariant::Section)
+                )
+                .child(
+                    segmented_control().label(copy::SA_LEVEL()).items(split(copy::SA_LEVELS())).value(props.level).size(Size::Small).on_change(move |i: &u32| cx.emit(SamplingPlanEvent::Level(*i)))
+                )
+                .child(
+                    dropdown_menu().label(copy::SA_AQL()).trigger(copy::SA_AQL()).items(split(copy::SA_AQLS())).value(props.aql).checked(copy::SA_CHECKED()).variant(DropdownMenuVariant::Field)
+                        .on_change(move |i: &u32| cx.emit(SamplingPlanEvent::Aql(*i)))
+                )
+                .child(
+                    kpi_strip().label(copy::SA_PLAN()).items(split(copy::SA_TERMS()))
+                        .values(Prop::bind(move || vec![SharedString::from(props.sample.get().to_string()), SharedString::from(props.accept.get().to_string()), SharedString::from(props.reject.get().to_string())]))
+                        .variant(Prop::bind(move || match props.variant.get() { SamplingPlanVariant::Strip => KpiStripVariant::Strip, SamplingPlanVariant::Ink => KpiStripVariant::Ink }))
+                )
+        })
+    })
 }

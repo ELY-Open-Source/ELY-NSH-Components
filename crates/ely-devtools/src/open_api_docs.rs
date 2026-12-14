@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OpenApiDocs`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OpenApiDocsProps {
     /// The tags.
     #[prop(default)]
@@ -49,25 +49,30 @@ pub enum OpenApiDocsEvent {
 /// reference docs for an API: the endpoints grouped by tag in a side bar, and the chosen endpoint's method and path, summary and an example response.
 #[component]
 pub fn OpenApiDocs(props: OpenApiDocsProps, cx: Scope<OpenApiDocsEvent>) -> impl IntoElement {
-    let at = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let pick = move |v: &Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
-    stack().variant(StackVariant::Row)
-        .child(
-            side_bar().label(copy::OD_LABEL).sections(props.tags).items(props.endpoints).members(props.members).current(Prop::bind(move || at.get())).toggle(split(copy::OD_TOGGLE)).footer(copy::OD_FOOTER)
-                .variant(Prop::bind(move || match props.variant.get() { OpenApiDocsVariant::Panel => SideBarVariant::Panel, OpenApiDocsVariant::Ink => SideBarVariant::Ink }))
-                .on_navigate(move |i: &u32| { at.set(*i); cx.emit(OpenApiDocsEvent::Select(*i)) })
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let pick = move |v: &Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
+            stack().variant(StackVariant::Row)
                 .child(
-                    heading().text(Prop::bind(move || props.endpoints.with(pick))).variant(HeadingVariant::Title)
+                    side_bar().label(copy::OD_LABEL()).sections(props.tags).items(props.endpoints).members(props.members).current(Prop::bind(move || at.get())).toggle(split(copy::OD_TOGGLE())).footer(copy::OD_FOOTER())
+                        .variant(Prop::bind(move || match props.variant.get() { OpenApiDocsVariant::Panel => SideBarVariant::Panel, OpenApiDocsVariant::Ink => SideBarVariant::Ink }))
+                        .on_navigate(move |i: &u32| { at.set(*i); cx.emit(OpenApiDocsEvent::Select(*i)) })
                 )
                 .child(
-                    text().text(Prop::bind(move || props.summaries.with(pick)))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            heading().text(Prop::bind(move || props.endpoints.with(pick))).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            text().text(Prop::bind(move || props.summaries.with(pick)))
+                        )
+                        .child(
+                            code_block().title(copy::OD_EXAMPLE()).copy(copy::OD_COPY()).code(Prop::bind(move || props.examples.with(pick))).variant(CodeBlockVariant::Panel)
+                        )
                 )
-                .child(
-                    code_block().title(copy::OD_EXAMPLE).copy(copy::OD_COPY).code(Prop::bind(move || props.examples.with(pick))).variant(CodeBlockVariant::Panel)
-                )
-        )
+        })
+    })
 }

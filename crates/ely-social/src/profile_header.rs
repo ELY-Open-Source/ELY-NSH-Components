@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProfileHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProfileHeaderProps {
     /// The person's name.
     #[prop(default)]
@@ -50,34 +50,39 @@ pub enum ProfileHeaderEvent {
 /// the top of a profile: the cover picture, the avatar set large, the name and handle, a verified stamp, and follow and message keys.
 #[component]
 pub fn ProfileHeader(props: ProfileHeaderProps, cx: Scope<ProfileHeaderEvent>) -> impl IntoElement {
-    let stamp = dynamic(move || if props.verified.get() { badge().label(copy::PH_VERIFIED).announce(copy::PH_VERIFIED_SAY).variant(BadgeVariant::Accent).size(Size::Small).into_element() } else { caption().text(copy::PH_UNVERIFIED).variant(CaptionVariant::Note).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.cover).alt(copy::PH_COVER).fallback(copy::PH_NO_COVER).ratio(3.0)
-                .variant(Prop::bind(move || match props.variant.get() { ProfileHeaderVariant::Bleed => ImageVariant::Bleed, ProfileHeaderVariant::Plate => ImageVariant::Plate }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let stamp = dynamic(move || if props.verified.get() { badge().label(copy::PH_VERIFIED()).announce(copy::PH_VERIFIED_SAY()).variant(BadgeVariant::Accent).size(Size::Small).into_element() } else { caption().text(copy::PH_UNVERIFIED()).variant(CaptionVariant::Note).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+                    image().src(props.cover).alt(copy::PH_COVER()).fallback(copy::PH_NO_COVER()).ratio(3.0)
+                        .variant(Prop::bind(move || match props.variant.get() { ProfileHeaderVariant::Bleed => ImageVariant::Bleed, ProfileHeaderVariant::Plate => ImageVariant::Plate }))
                 )
                 .child(
-                    stack().variant(StackVariant::Column)
+                    stack().variant(StackVariant::Row)
                         .child(
-                            heading().text(props.name).variant(HeadingVariant::Title)
+                            avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
                         )
                         .child(
-                            caption().text(props.handle).variant(CaptionVariant::Note)
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    heading().text(props.name).variant(HeadingVariant::Title)
+                                )
+                                .child(
+                                    caption().text(props.handle).variant(CaptionVariant::Note)
+                                )
+                                .child(
+                                    stamp
+                                )
                         )
                         .child(
-                            stamp
+                            button().label(copy::PH_FOLLOW()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ProfileHeaderEvent::Follow))
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Chat).label(copy::PH_MESSAGE()).variant(IconButtonVariant::Outline).on_press(move || cx.emit(ProfileHeaderEvent::Message))
                         )
                 )
-                .child(
-                    button().label(copy::PH_FOLLOW).variant(ButtonVariant::Primary).on_press(move || cx.emit(ProfileHeaderEvent::Follow))
-                )
-                .child(
-                    icon_button().glyph(IconGlyph::Chat).label(copy::PH_MESSAGE).variant(IconButtonVariant::Outline).on_press(move || cx.emit(ProfileHeaderEvent::Message))
-                )
-        )
+        })
+    })
 }

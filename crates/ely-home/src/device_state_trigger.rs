@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeviceStateTrigger`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeviceStateTriggerProps {
     /// The devices.
     #[prop(default)]
@@ -49,20 +49,25 @@ pub enum DeviceStateTriggerEvent {
 /// run when a device changes: the device found by name, the state it turns to, and how long it must stay so.
 #[component]
 pub fn DeviceStateTrigger(props: DeviceStateTriggerProps, cx: Scope<DeviceStateTriggerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let items = move || props.devices.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            combobox().label(copy::DV_DEVICE).items(Prop::bind(items)).placeholder(copy::DV_PLACEHOLDER).empty(copy::DV_EMPTY).size(Size::Small)
-                .on_change(move |v: &String| cx.emit(DeviceStateTriggerEvent::Device(v.clone())))
-        )
-        .child(
-            radio_group().label(copy::DV_STATE).items(split(copy::DV_STATES)).value(props.state).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { DeviceStateTriggerVariant::List => RadioGroupVariant::List, DeviceStateTriggerVariant::Card => RadioGroupVariant::Card }))
-                .on_change(move |i: &u32| cx.emit(DeviceStateTriggerEvent::State(*i)))
-        )
-        .child(
-            number_field().label(copy::DV_FOR).hint(copy::DV_HINT).value(props.minutes).range(NumberRange::new(0.0, 240.0, 1.0)).units(split(copy::DV_UNITS)).variant(NumberFieldVariant::Unit).size(Size::Small)
-                .on_change(move |v: &f64| cx.emit(DeviceStateTriggerEvent::Minutes(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let items = move || props.devices.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    combobox().label(copy::DV_DEVICE()).items(Prop::bind(items)).placeholder(copy::DV_PLACEHOLDER()).empty(copy::DV_EMPTY()).size(Size::Small)
+                        .on_change(move |v: &String| cx.emit(DeviceStateTriggerEvent::Device(v.clone())))
+                )
+                .child(
+                    radio_group().label(copy::DV_STATE()).items(split(copy::DV_STATES())).value(props.state).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { DeviceStateTriggerVariant::List => RadioGroupVariant::List, DeviceStateTriggerVariant::Card => RadioGroupVariant::Card }))
+                        .on_change(move |i: &u32| cx.emit(DeviceStateTriggerEvent::State(*i)))
+                )
+                .child(
+                    number_field().label(copy::DV_FOR()).hint(copy::DV_HINT()).value(props.minutes).range(NumberRange::new(0.0, 240.0, 1.0)).units(split(copy::DV_UNITS())).variant(NumberFieldVariant::Unit).size(Size::Small)
+                        .on_change(move |v: &f64| cx.emit(DeviceStateTriggerEvent::Minutes(*v)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CreditReportSummary`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CreditReportSummaryProps {
     /// Open accounts, utilisation, late payments and hard inquiries, as the caller writes them.
     #[prop(default)]
@@ -43,17 +43,22 @@ pub enum CreditReportSummaryEvent {
 /// a credit report at a glance: accounts, utilisation, late payments and inquiries in a strip, the score's factors on a radar, the accounts in a table.
 #[component]
 pub fn CreditReportSummary(props: CreditReportSummaryProps, cx: Scope<CreditReportSummaryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::CR_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            kpi_strip().label(copy::CR_FIGURES).items(split(copy::CR_FIGURE_NAMES)).values(props.figures).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            radar_chart().label(copy::CR_FACTORS).axes(split(copy::CR_AXES)).series(split(copy::CR_SERIES)).values(Prop::bind(move || vec![props.factors.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { CreditReportSummaryVariant::Filled => RadarChartVariant::Filled, CreditReportSummaryVariant::Outline => RadarChartVariant::Outline }))
-        )
-        .child(
-            data_table().label(copy::CR_ACCOUNTS).columns(split(copy::CR_COLUMNS)).rows(props.accounts).empty(copy::CR_EMPTY).variant(DataTableVariant::Outline).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(CreditReportSummaryEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::CR_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    kpi_strip().label(copy::CR_FIGURES()).items(split(copy::CR_FIGURE_NAMES())).values(props.figures).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    radar_chart().label(copy::CR_FACTORS()).axes(split(copy::CR_AXES())).series(split(copy::CR_SERIES())).values(Prop::bind(move || vec![props.factors.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { CreditReportSummaryVariant::Filled => RadarChartVariant::Filled, CreditReportSummaryVariant::Outline => RadarChartVariant::Outline }))
+                )
+                .child(
+                    data_table().label(copy::CR_ACCOUNTS()).columns(split(copy::CR_COLUMNS())).rows(props.accounts).empty(copy::CR_EMPTY()).variant(DataTableVariant::Outline).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(CreditReportSummaryEvent::Select(*i)))
+                )
+        })
+    })
 }

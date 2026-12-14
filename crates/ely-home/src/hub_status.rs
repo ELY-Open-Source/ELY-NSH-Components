@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HubStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HubStatusProps {
     /// The hub is online.
     #[prop(default)]
@@ -39,16 +39,21 @@ pub enum HubStatusEvent {
 /// the hub: a lamp while it is online, its uptime, devices, CPU and memory, and a key held to restart it.
 #[component]
 pub fn HubStatus(props: HubStatusProps, cx: Scope<HubStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            led_indicator().label(copy::HB_LABEL).lit(props.connected).on(copy::HB_ONLINE).off(copy::HB_OFFLINE).variant(LedIndicatorVariant::Signal)
-        )
-        .child(
-            status_bar().label(copy::HB_LABEL).items(split(copy::HB_ITEMS)).values(props.values)
-                .variant(Prop::bind(move || match props.variant.get() { HubStatusVariant::Bar => StatusBarVariant::Bar, HubStatusVariant::Ink => StatusBarVariant::Ink }))
-        )
-        .child(
-            hold_button().label(copy::HB_RESTART).variant(HoldButtonVariant::Erase).size(Size::Small).on_confirm(move || cx.emit(HubStatusEvent::Restart))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_indicator().label(copy::HB_LABEL()).lit(props.connected).on(copy::HB_ONLINE()).off(copy::HB_OFFLINE()).variant(LedIndicatorVariant::Signal)
+                )
+                .child(
+                    status_bar().label(copy::HB_LABEL()).items(split(copy::HB_ITEMS())).values(props.values)
+                        .variant(Prop::bind(move || match props.variant.get() { HubStatusVariant::Bar => StatusBarVariant::Bar, HubStatusVariant::Ink => StatusBarVariant::Ink }))
+                )
+                .child(
+                    hold_button().label(copy::HB_RESTART()).variant(HoldButtonVariant::Erase).size(Size::Small).on_confirm(move || cx.emit(HubStatusEvent::Restart))
+                )
+        })
+    })
 }

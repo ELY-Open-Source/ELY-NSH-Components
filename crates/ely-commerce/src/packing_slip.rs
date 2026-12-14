@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PackingSlip`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PackingSlipProps {
     /// The shop's name.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum PackingSlipEvent {
 /// the slip that goes in the box: the shop's stamp, the order's facts, the lines to pack as a table, the order number as bars, and a print key.
 #[component]
 pub fn PackingSlip(props: PackingSlipProps, cx: Scope<PackingSlipEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::PS_TITLE).meta(props.order).variant(PanelVariant::Inset)
-        .child(
-            logo().mark(props.store).label(props.store).variant(LogoVariant::Stamp).size(Size::Small)
-        )
-        .child(
-            description_list().title(copy::PS_ORDER).terms(split(copy::PS_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            data_table().label(copy::PS_LINES).columns(split(copy::PS_COLUMNS)).rows(props.rows).empty(copy::PS_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
-        )
-        .child(
-            barcode().value(props.order).label(copy::PS_BARS)
-                .variant(Prop::bind(move || match props.variant.get() { PackingSlipVariant::Ink => BarcodeVariant::Ink, PackingSlipVariant::Plate => BarcodeVariant::Plate }))
-        )
-        .child(
-            button().label(copy::PS_PRINT).variant(ButtonVariant::Outline).on_press(move || cx.emit(PackingSlipEvent::Print))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::PS_TITLE()).meta(props.order).variant(PanelVariant::Inset)
+                .child(
+                    logo().mark(props.store).label(props.store).variant(LogoVariant::Stamp).size(Size::Small)
+                )
+                .child(
+                    description_list().title(copy::PS_ORDER()).terms(split(copy::PS_TERMS())).details(props.details).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    data_table().label(copy::PS_LINES()).columns(split(copy::PS_COLUMNS())).rows(props.rows).empty(copy::PS_EMPTY()).variant(DataTableVariant::Ledger).size(Size::Small)
+                )
+                .child(
+                    barcode().value(props.order).label(copy::PS_BARS())
+                        .variant(Prop::bind(move || match props.variant.get() { PackingSlipVariant::Ink => BarcodeVariant::Ink, PackingSlipVariant::Plate => BarcodeVariant::Plate }))
+                )
+                .child(
+                    button().label(copy::PS_PRINT()).variant(ButtonVariant::Outline).on_press(move || cx.emit(PackingSlipEvent::Print))
+                )
+        })
+    })
 }

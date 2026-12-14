@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ArticleBody`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ArticleBodyProps {
     /// Each part's heading.
     #[prop(default)]
@@ -43,19 +43,24 @@ pub enum ArticleBodyEvent {
 /// the story itself: its contents in a ruled column marking the part in view, and each part's heading and paragraphs.
 #[component]
 pub fn ArticleBody(props: ArticleBodyProps, cx: Scope<ArticleBodyEvent>) -> impl IntoElement {
-    let at = signal(props.current.get_untracked());
-    effect(move || at.set(props.current.get()));
-    let parts = dynamic(move || stack().variant(StackVariant::Column).children(props.headings.get().into_iter().enumerate().map(move |(i, h)|
-        stack().variant(StackVariant::Column)
-          .child(heading().text(h).index(SharedString::from(format!("{:02}", i + 1))).variant(HeadingVariant::Section))
-          .child(text().text(props.paragraphs.with(|p| p.get(i).cloned().unwrap_or_default())).variant(TextVariant::Body)))).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            table_of_contents().title(copy::AB_CONTENTS).headings(props.headings).levels(Prop::bind(move || vec![0u32; props.headings.with(|h| h.len())])).current(Prop::bind(move || at.get())).label(copy::AB_HERE)
-                .variant(Prop::bind(move || match props.variant.get() { ArticleBodyVariant::Rail => TableOfContentsVariant::Rail, ArticleBodyVariant::Numbered => TableOfContentsVariant::Numbered }))
-                .on_jump(move |i: &u32| { at.set(*i); cx.emit(ArticleBodyEvent::Jump(*i)) })
-        )
-        .child(
-            parts
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(props.current.get_untracked());
+            effect(move || at.set(props.current.get()));
+            let parts = dynamic(move || stack().variant(StackVariant::Column).children(props.headings.get().into_iter().enumerate().map(move |(i, h)|
+                stack().variant(StackVariant::Column)
+                  .child(heading().text(h).index(SharedString::from(format!("{:02}", i + 1))).variant(HeadingVariant::Section))
+                  .child(text().text(props.paragraphs.with(|p| p.get(i).cloned().unwrap_or_default())).variant(TextVariant::Body)))).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    table_of_contents().title(copy::AB_CONTENTS()).headings(props.headings).levels(Prop::bind(move || vec![0u32; props.headings.with(|h| h.len())])).current(Prop::bind(move || at.get())).label(copy::AB_HERE())
+                        .variant(Prop::bind(move || match props.variant.get() { ArticleBodyVariant::Rail => TableOfContentsVariant::Rail, ArticleBodyVariant::Numbered => TableOfContentsVariant::Numbered }))
+                        .on_jump(move |i: &u32| { at.set(*i); cx.emit(ArticleBodyEvent::Jump(*i)) })
+                )
+                .child(
+                    parts
+                )
+        })
+    })
 }

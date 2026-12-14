@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BuildStatusBadge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BuildStatusBadgeProps {
     /// The workflow's name.
     #[prop(default)]
@@ -42,17 +42,22 @@ pub enum BuildStatusBadgeEvent {
 /// a build's state in a line: a lamp with the state word, the workflow and run number as a stamp, and a link to the run.
 #[component]
 pub fn BuildStatusBadge(props: BuildStatusBadgeProps, cx: Scope<BuildStatusBadgeEvent>) -> impl IntoElement {
-    let word = move || SharedString::from(copy::BB_STATES.split(" | ").nth(props.state.get().min(3) as usize).unwrap_or_default());
-    stack().variant(StackVariant::Row)
-        .child(
-            status_dot().label(Prop::bind(word)).size(Size::Small)
-                .variant(Prop::bind(move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
-        )
-        .child(
-            badge().size(Size::Small).label(Prop::bind(move || SharedString::from(copy::BB_RUN.replace("{name}", &props.workflow.get()).replace("{n}", &props.run.get().to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { BuildStatusBadgeVariant::Outline => BadgeVariant::Outline, BuildStatusBadgeVariant::Ink => BadgeVariant::Ink }))
-        )
-        .child(
-            link().text(copy::BB_OPEN).href("").variant(LinkVariant::Inline).on_press(move || cx.emit(BuildStatusBadgeEvent::Open))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let word = move || SharedString::from(ely_base::copy::parts(copy::BB_STATES()).into_iter().nth(props.state.get().min(3) as usize).unwrap_or_default());
+            stack().variant(StackVariant::Row)
+                .child(
+                    status_dot().label(Prop::bind(word)).size(Size::Small)
+                        .variant(Prop::bind(move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+                )
+                .child(
+                    badge().size(Size::Small).label(Prop::bind(move || SharedString::from(copy::BB_RUN().replace("{name}", &props.workflow.get()).replace("{n}", &props.run.get().to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { BuildStatusBadgeVariant::Outline => BadgeVariant::Outline, BuildStatusBadgeVariant::Ink => BadgeVariant::Ink }))
+                )
+                .child(
+                    link().text(copy::BB_OPEN()).href("").variant(LinkVariant::Inline).on_press(move || cx.emit(BuildStatusBadgeEvent::Open))
+                )
+        })
+    })
 }

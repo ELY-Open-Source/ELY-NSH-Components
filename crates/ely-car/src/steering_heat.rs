@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SteeringHeat`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SteeringHeatProps {
     /// The heat is on.
     #[prop(default)]
@@ -43,20 +43,25 @@ pub enum SteeringHeatEvent {
 /// the heated wheel: a rocker to switch it, the level, and lamps that show the warmth.
 #[component]
 pub fn SteeringHeat(props: SteeringHeatProps, cx: Scope<SteeringHeatEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            rocker_switch().label(copy::SW_LABEL).on(copy::SW_ON).off(copy::SW_OFF).checked(props.checked)
-                .variant(Prop::bind(move || match props.variant.get() { SteeringHeatVariant::Accent => RockerSwitchVariant::Accent, SteeringHeatVariant::Ink => RockerSwitchVariant::Ink }))
-                .on_change(move |v: &bool| cx.emit(SteeringHeatEvent::Change(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    segmented_control().label(copy::SW_LEVEL).items(split(copy::SW_LEVELS)).value(props.level).size(Size::Small).on_change(move |i: &u32| cx.emit(SteeringHeatEvent::Level(*i)))
+                    rocker_switch().label(copy::SW_LABEL()).on(copy::SW_ON()).off(copy::SW_OFF()).checked(props.checked)
+                        .variant(Prop::bind(move || match props.variant.get() { SteeringHeatVariant::Accent => RockerSwitchVariant::Accent, SteeringHeatVariant::Ink => RockerSwitchVariant::Ink }))
+                        .on_change(move |v: &bool| cx.emit(SteeringHeatEvent::Change(*v)))
                 )
                 .child(
-                    led_bar().label(copy::SW_WARMTH).value(Prop::bind(move || if props.checked.get() { (props.level.get() + 1) as f32 / 2.0 } else { 0.0 })).readout(copy::SW_PERCENT).segments(6).variant(LedBarVariant::Dot).size(Size::Small)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            segmented_control().label(copy::SW_LEVEL()).items(split(copy::SW_LEVELS())).value(props.level).size(Size::Small).on_change(move |i: &u32| cx.emit(SteeringHeatEvent::Level(*i)))
+                        )
+                        .child(
+                            led_bar().label(copy::SW_WARMTH()).value(Prop::bind(move || if props.checked.get() { (props.level.get() + 1) as f32 / 2.0 } else { 0.0 })).readout(copy::SW_PERCENT()).segments(6).variant(LedBarVariant::Dot).size(Size::Small)
+                        )
                 )
-        )
+        })
+    })
 }

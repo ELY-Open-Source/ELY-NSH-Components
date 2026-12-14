@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SpanDetail`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpanDetailProps {
     /// The span's name.
     #[prop(default)]
@@ -41,26 +41,31 @@ pub enum SpanDetailVariant {
 /// one span: its name with an ok or error badge and a key to copy its ID, its service, operation, start and duration, and its attributes as a JSON tree.
 #[component]
 pub fn SpanDetail(props: SpanDetailProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            badge().size(Size::Small).label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::SP_STATUS()).into_iter().nth(props.status.get().min(1) as usize).unwrap_or_default())))
+                                .variant(Prop::bind(move || if props.status.get() == 0 { BadgeVariant::Outline } else { BadgeVariant::Live }))
+                        )
+                        .child(
+                            copy_button().value(props.id).label(copy::SP_COPY_ID()).variant(CopyButtonVariant::Quiet).size(Size::Small)
+                        )
                 )
                 .child(
-                    badge().size(Size::Small).label(Prop::bind(move || SharedString::from(copy::SP_STATUS.split(" | ").nth(props.status.get().min(1) as usize).unwrap_or_default())))
-                        .variant(Prop::bind(move || if props.status.get() == 0 { BadgeVariant::Outline } else { BadgeVariant::Live }))
+                    description_list().title(copy::SP_ABOUT()).terms(split(copy::SP_TERMS())).details(props.facts).variant(DescriptionListVariant::Cells)
                 )
                 .child(
-                    copy_button().value(props.id).label(copy::SP_COPY_ID).variant(CopyButtonVariant::Quiet).size(Size::Small)
+                    json_viewer().label(copy::SP_ATTRS()).source(props.attributes).expand(copy::SP_EXPAND()).collapse(copy::SP_COLLAPSE()).copy(copy::SP_COPY()).copied(copy::SP_COPIED())
+                        .variant(Prop::bind(move || match props.variant.get() { SpanDetailVariant::Tree => JsonViewerVariant::Tree, SpanDetailVariant::Text => JsonViewerVariant::Text }))
                 )
-        )
-        .child(
-            description_list().title(copy::SP_ABOUT).terms(split(copy::SP_TERMS)).details(props.facts).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            json_viewer().label(copy::SP_ATTRS).source(props.attributes).expand(copy::SP_EXPAND).collapse(copy::SP_COLLAPSE).copy(copy::SP_COPY).copied(copy::SP_COPIED)
-                .variant(Prop::bind(move || match props.variant.get() { SpanDetailVariant::Tree => JsonViewerVariant::Tree, SpanDetailVariant::Text => JsonViewerVariant::Text }))
-        )
+        })
+    })
 }

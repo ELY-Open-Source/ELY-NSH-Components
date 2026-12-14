@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReferralCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReferralCardProps {
     /// The specialty referred to.
     #[prop(default)]
@@ -48,17 +48,22 @@ pub enum ReferralCardEvent {
 /// a referral to a specialist: the specialty and clinic, why, until when it is valid, how far it has got from referred to seen, and a key to book.
 #[component]
 pub fn ReferralCard(props: ReferralCardProps, cx: Scope<ReferralCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let valid = move || SharedString::from(copy::RF_VALID.replace("{date}", &props.expires.get()));
-    card().title(props.specialty).body(props.reason).meta(Prop::bind(valid)).variant(CardVariant::Rail)
-        .child(
-            text().text(props.clinic).variant(TextVariant::Muted)
-        )
-        .child(
-            step_indicator().items(split(copy::RF_STAGES)).value(props.stage).step_label(copy::RF_STEP).complete(copy::RF_DONE).current(copy::RF_NOW).upcoming(copy::RF_NEXT)
-                .variant(Prop::bind(move || match props.variant.get() { ReferralCardVariant::Stops => StepIndicatorVariant::Stops, ReferralCardVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            button().label(copy::RF_BOOK).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.stage.get() > 0)).on_press(move || cx.emit(ReferralCardEvent::Book))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let valid = move || SharedString::from(copy::RF_VALID().replace("{date}", &props.expires.get()));
+            card().title(props.specialty).body(props.reason).meta(Prop::bind(valid)).variant(CardVariant::Rail)
+                .child(
+                    text().text(props.clinic).variant(TextVariant::Muted)
+                )
+                .child(
+                    step_indicator().items(split(copy::RF_STAGES())).value(props.stage).step_label(copy::RF_STEP()).complete(copy::RF_DONE()).current(copy::RF_NOW()).upcoming(copy::RF_NEXT())
+                        .variant(Prop::bind(move || match props.variant.get() { ReferralCardVariant::Stops => StepIndicatorVariant::Stops, ReferralCardVariant::Numbered => StepIndicatorVariant::Numbered }))
+                )
+                .child(
+                    button().label(copy::RF_BOOK()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.stage.get() > 0)).on_press(move || cx.emit(ReferralCardEvent::Book))
+                )
+        })
+    })
 }

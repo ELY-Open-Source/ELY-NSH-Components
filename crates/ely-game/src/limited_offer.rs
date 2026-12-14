@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LimitedOffer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LimitedOfferProps {
     /// The offer.
     #[prop(default)]
@@ -48,22 +48,27 @@ pub enum LimitedOfferEvent {
 /// an offer for a short time: what it is, the time left on segments, how much of the stock is gone, the limit per player, and a buy key.
 #[component]
 pub fn LimitedOffer(props: LimitedOfferProps, cx: Scope<LimitedOfferEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            callout().title(props.title).body(props.detail)
-                .variant(Prop::bind(move || match props.variant.get() { LimitedOfferVariant::Note => CalloutVariant::Note, LimitedOfferVariant::Warning => CalloutVariant::Warning }))
-        )
-        .child(
-            countdown().label(copy::LF_LEFT).target(props.ends).units(split(copy::LF_UNITS)).done(copy::LF_OVER).variant(CountdownVariant::Segments)
-        )
-        .child(
-            progress_bar().label(copy::LF_STOCK).value(props.gone).format(copy::LF_GONE).variant(ProgressBarVariant::Cells).size(Size::Small)
-        )
-        .child(
-            caption().text(copy::LF_LIMIT).variant(CaptionVariant::Note)
-        )
-        .child(
-            button().label(Prop::bind(move || SharedString::from(copy::LF_BUY.replace("{price}", &props.price.get())))).variant(ButtonVariant::Accent).on_press(move || cx.emit(LimitedOfferEvent::Buy))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    callout().title(props.title).body(props.detail)
+                        .variant(Prop::bind(move || match props.variant.get() { LimitedOfferVariant::Note => CalloutVariant::Note, LimitedOfferVariant::Warning => CalloutVariant::Warning }))
+                )
+                .child(
+                    countdown().label(copy::LF_LEFT()).target(props.ends).units(split(copy::LF_UNITS())).done(copy::LF_OVER()).variant(CountdownVariant::Segments)
+                )
+                .child(
+                    progress_bar().label(copy::LF_STOCK()).value(props.gone).format(copy::LF_GONE()).variant(ProgressBarVariant::Cells).size(Size::Small)
+                )
+                .child(
+                    caption().text(copy::LF_LIMIT()).variant(CaptionVariant::Note)
+                )
+                .child(
+                    button().label(Prop::bind(move || SharedString::from(copy::LF_BUY().replace("{price}", &props.price.get())))).variant(ButtonVariant::Accent).on_press(move || cx.emit(LimitedOfferEvent::Buy))
+                )
+        })
+    })
 }

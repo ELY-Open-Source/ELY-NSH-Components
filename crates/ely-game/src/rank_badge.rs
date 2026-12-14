@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RankBadge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RankBadgeProps {
     /// The tier: 0 iron to 6 master.
     #[prop(default)]
@@ -35,16 +35,21 @@ pub enum RankBadgeVariant {
 /// a competitive rank as a stamp: the tier's mark, the tier and division, and the division's steps lit.
 #[component]
 pub fn RankBadge(props: RankBadgeProps) -> impl IntoElement {
-    let name = move || SharedString::from(copy::RB_TIERS.split(" | ").nth(props.tier.get() as usize).unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            logo().mark(Prop::bind(name)).label(Prop::bind(move || SharedString::from(copy::RB_SAYS.replace("{tier}", &name()).replace("{n}", &props.division.get().to_string())))).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { RankBadgeVariant::Stamp => LogoVariant::Stamp, RankBadgeVariant::Mark => LogoVariant::Mark }))
-        )
-        .child(
-            silkscreen_label().text(Prop::bind(move || SharedString::from(copy::RB_DIVISION.replace("{n}", &props.division.get().to_string())))).variant(SilkscreenLabelVariant::Boxed).size(Size::Small)
-        )
-        .child(
-            rating().label(copy::RB_STEPS).total(4u32).value(Prop::bind(move || 5 - props.division.get().clamp(1, 4))).step(copy::RB_STEP).disabled(true).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let name = move || SharedString::from(ely_base::copy::parts(copy::RB_TIERS()).into_iter().nth(props.tier.get() as usize).unwrap_or_default());
+            stack().variant(StackVariant::Column)
+                .child(
+                    logo().mark(Prop::bind(name)).label(Prop::bind(move || SharedString::from(copy::RB_SAYS().replace("{tier}", &name()).replace("{n}", &props.division.get().to_string())))).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { RankBadgeVariant::Stamp => LogoVariant::Stamp, RankBadgeVariant::Mark => LogoVariant::Mark }))
+                )
+                .child(
+                    silkscreen_label().text(Prop::bind(move || SharedString::from(copy::RB_DIVISION().replace("{n}", &props.division.get().to_string())))).variant(SilkscreenLabelVariant::Boxed).size(Size::Small)
+                )
+                .child(
+                    rating().label(copy::RB_STEPS()).total(4u32).value(Prop::bind(move || 5 - props.division.get().clamp(1, 4))).step(copy::RB_STEP()).disabled(true).size(Size::Small)
+                )
+        })
+    })
 }

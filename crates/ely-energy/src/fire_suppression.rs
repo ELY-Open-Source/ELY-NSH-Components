@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FireSuppression`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FireSuppressionProps {
     /// Each detector.
     #[prop(default)]
@@ -45,21 +45,26 @@ pub enum FireSuppressionEvent {
 /// fire suppression: a lamp for each detector, a rocker to arm the system, and a held key to discharge the agent.
 #[component]
 pub fn FireSuppression(props: FireSuppressionProps, cx: Scope<FireSuppressionEvent>) -> impl IntoElement {
-    let lamps = dynamic(move || stack().variant(StackVariant::Grid).columns(2).children(props.detectors.get().into_iter().enumerate().map(move |(i, d)|
-      led_indicator().label(d).lit(props.tripped.with(|t| t.contains(&(i as u32)))).on(copy::FS_TRIPPED).off(copy::FS_CLEAR).variant(LedIndicatorVariant::Accent).into_element()).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::FS_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            lamps
-        )
-        .child(
-            rocker_switch().label(copy::FS_ARM).on(copy::FS_ARMED).off(copy::FS_SAFE).checked(props.checked)
-                .variant(Prop::bind(move || match props.variant.get() { FireSuppressionVariant::Accent => RockerSwitchVariant::Accent, FireSuppressionVariant::Ink => RockerSwitchVariant::Ink }))
-                .on_change(move |b: &bool| cx.emit(FireSuppressionEvent::Arm(*b)))
-        )
-        .child(
-            hold_button().label(copy::FS_DISCHARGE).variant(HoldButtonVariant::Emergency).on_confirm(move || cx.emit(FireSuppressionEvent::Discharge))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let lamps = dynamic(move || stack().variant(StackVariant::Grid).columns(2).children(props.detectors.get().into_iter().enumerate().map(move |(i, d)|
+              led_indicator().label(d).lit(props.tripped.with(|t| t.contains(&(i as u32)))).on(copy::FS_TRIPPED()).off(copy::FS_CLEAR()).variant(LedIndicatorVariant::Accent).into_element()).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::FS_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    lamps
+                )
+                .child(
+                    rocker_switch().label(copy::FS_ARM()).on(copy::FS_ARMED()).off(copy::FS_SAFE()).checked(props.checked)
+                        .variant(Prop::bind(move || match props.variant.get() { FireSuppressionVariant::Accent => RockerSwitchVariant::Accent, FireSuppressionVariant::Ink => RockerSwitchVariant::Ink }))
+                        .on_change(move |b: &bool| cx.emit(FireSuppressionEvent::Arm(*b)))
+                )
+                .child(
+                    hold_button().label(copy::FS_DISCHARGE()).variant(HoldButtonVariant::Emergency).on_confirm(move || cx.emit(FireSuppressionEvent::Discharge))
+                )
+        })
+    })
 }

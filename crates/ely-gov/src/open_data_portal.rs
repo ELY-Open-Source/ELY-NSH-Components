@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OpenDataPortal`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OpenDataPortalProps {
     /// Datasets, downloads this month and last update.
     #[prop(default)]
@@ -46,14 +46,19 @@ pub enum OpenDataPortalEvent {
 /// the open data portal: the portal's headline figures, and a search across datasets by category with each dataset's format and update.
 #[component]
 pub fn OpenDataPortal(props: OpenDataPortalProps, cx: Scope<OpenDataPortalEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::OP_FIGURES).items(split(copy::OP_TERMS)).values(props.figures).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            spotlight().label(copy::OP_SEARCH).placeholder(copy::OP_HINT).categories(props.categories).results(props.datasets).details(props.details).hint(copy::OP_KEYS).empty(copy::OP_NONE)
-                .variant(Prop::bind(move || match props.variant.get() { OpenDataPortalVariant::Preview => SpotlightVariant::Preview, OpenDataPortalVariant::List => SpotlightVariant::List }))
-                .on_open(move |e: &SpotlightEvent| if let SpotlightEvent::Open(c, d) = e { cx.emit(OpenDataPortalEvent::Open(*c, *d)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::OP_FIGURES()).items(split(copy::OP_TERMS())).values(props.figures).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    spotlight().label(copy::OP_SEARCH()).placeholder(copy::OP_HINT()).categories(props.categories).results(props.datasets).details(props.details).hint(copy::OP_KEYS()).empty(copy::OP_NONE())
+                        .variant(Prop::bind(move || match props.variant.get() { OpenDataPortalVariant::Preview => SpotlightVariant::Preview, OpenDataPortalVariant::List => SpotlightVariant::List }))
+                        .on_open(move |e: &SpotlightEvent| if let SpotlightEvent::Open(c, d) = e { cx.emit(OpenDataPortalEvent::Open(*c, *d)) })
+                )
+        })
+    })
 }

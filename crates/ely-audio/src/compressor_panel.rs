@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CompressorPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CompressorPanelProps {
     /// The transfer curve as x, y pairs, 0 to 1.
     #[prop(default)]
@@ -52,28 +52,33 @@ pub enum CompressorPanelEvent {
 /// a compressor: the in to out curve with its knee, threshold and ratio knobs, attack and release on a double knob, and the gain it takes off.
 #[component]
 pub fn CompressorPanel(props: CompressorPanelProps, cx: Scope<CompressorPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let time = move |i: usize| props.times.with(|t| t.get(i).copied().unwrap_or(0.0));
-    stack().variant(StackVariant::Column)
-        .child(
-            curve_editor().label(copy::CP_CURVE).points(props.points).presets(split(copy::CP_PRESETS)).labels(split(copy::CP_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { CompressorPanelVariant::Grid => CurveEditorVariant::Grid, CompressorPanelVariant::Dots => CurveEditorVariant::Dots }))
-                .on_change(move |p: &Vec<f64>| cx.emit(CompressorPanelEvent::Curve(p.clone())))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let time = move |i: usize| props.times.with(|t| t.get(i).copied().unwrap_or(0.0));
+            stack().variant(StackVariant::Column)
                 .child(
-                    knob().label(copy::CP_THRESHOLD).value(props.threshold).min(-60.0).max(0.0).step(0.5).size(Size::Small).on_change(move |v: &f32| cx.emit(CompressorPanelEvent::Change(0, *v)))
+                    curve_editor().label(copy::CP_CURVE()).points(props.points).presets(split(copy::CP_PRESETS())).labels(split(copy::CP_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { CompressorPanelVariant::Grid => CurveEditorVariant::Grid, CompressorPanelVariant::Dots => CurveEditorVariant::Dots }))
+                        .on_change(move |p: &Vec<f64>| cx.emit(CompressorPanelEvent::Curve(p.clone())))
                 )
                 .child(
-                    knob().label(copy::CP_RATIO).value(props.ratio).min(1.0).max(20.0).step(0.1).size(Size::Small).on_change(move |v: &f32| cx.emit(CompressorPanelEvent::Change(1, *v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            knob().label(copy::CP_THRESHOLD()).value(props.threshold).min(-60.0).max(0.0).step(0.5).size(Size::Small).on_change(move |v: &f32| cx.emit(CompressorPanelEvent::Change(0, *v)))
+                        )
+                        .child(
+                            knob().label(copy::CP_RATIO()).value(props.ratio).min(1.0).max(20.0).step(0.1).size(Size::Small).on_change(move |v: &f32| cx.emit(CompressorPanelEvent::Change(1, *v)))
+                        )
+                        .child(
+                            dual_knob().labels(split(copy::CP_TIMES())).outer(Prop::bind(move || time(0))).inner(Prop::bind(move || time(1))).size(Size::Small)
+                                .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(CompressorPanelEvent::Change(2 + *k, *v)) })
+                        )
                 )
                 .child(
-                    dual_knob().labels(split(copy::CP_TIMES)).outer(Prop::bind(move || time(0))).inner(Prop::bind(move || time(1))).size(Size::Small)
-                        .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(CompressorPanelEvent::Change(2 + *k, *v)) })
+                    led_bar().label(copy::CP_GR()).value(props.reduction).readout(copy::CP_GR_READOUT()).segments(12).variant(LedBarVariant::Block).size(Size::Small)
                 )
-        )
-        .child(
-            led_bar().label(copy::CP_GR).value(props.reduction).readout(copy::CP_GR_READOUT).segments(12).variant(LedBarVariant::Block).size(Size::Small)
-        )
+        })
+    })
 }

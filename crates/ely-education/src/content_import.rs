@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ContentImport`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ContentImportProps {
     /// The files being uploaded.
     #[prop(default)]
@@ -54,25 +54,30 @@ pub enum ContentImportEvent {
 /// bringing in course material from elsewhere: where it comes from, a drop area for packages, each file's upload progress, any problems found in it, and a key that imports it.
 #[component]
 pub fn ContentImport(props: ContentImportProps, cx: Scope<ContentImportEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::CI_SOURCE).items(split(copy::CI_SOURCES)).hints(split(copy::CI_SOURCE_HINTS)).value(0).variant(RadioGroupVariant::Card).size(Size::Small)
-                .on_change(move |i: &u32| cx.emit(ContentImportEvent::Source(*i)))
-        )
-        .child(
-            dropzone().label(copy::CI_DROP).labels(split(copy::CI_DROP_WORDS)).accept(split(copy::CI_ACCEPT))
-                .variant(Prop::bind(move || match props.variant.get() { ContentImportVariant::Plate => DropzoneVariant::Plate, ContentImportVariant::Strip => DropzoneVariant::Strip }))
-                .on_drop(move |f: &Vec<SharedString>| cx.emit(ContentImportEvent::Drop(f.clone())))
-        )
-        .child(
-            upload_progress().label(copy::CI_UPLOADS).files(props.files).progress(props.progress).states(props.states).labels(copy::CI_UPLOAD_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
-                .on_retry(move |i: &u32| cx.emit(ContentImportEvent::Retry(*i)))
-        )
-        .child(
-            validation_summary().heading(copy::CI_PROBLEMS).items(props.problems).label(copy::CI_PROBLEMS_LABEL).jump(copy::CI_JUMP).variant(ValidationSummaryVariant::Box)
-        )
-        .child(
-            button().label(copy::CI_IMPORT).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.states.with(|s| s.is_empty() || s.iter().any(|x| *x != 1)))).on_press(move || cx.emit(ContentImportEvent::Import))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    radio_group().label(copy::CI_SOURCE()).items(split(copy::CI_SOURCES())).hints(split(copy::CI_SOURCE_HINTS())).value(0).variant(RadioGroupVariant::Card).size(Size::Small)
+                        .on_change(move |i: &u32| cx.emit(ContentImportEvent::Source(*i)))
+                )
+                .child(
+                    dropzone().label(copy::CI_DROP()).labels(split(copy::CI_DROP_WORDS())).accept(split(copy::CI_ACCEPT()))
+                        .variant(Prop::bind(move || match props.variant.get() { ContentImportVariant::Plate => DropzoneVariant::Plate, ContentImportVariant::Strip => DropzoneVariant::Strip }))
+                        .on_drop(move |f: &Vec<SharedString>| cx.emit(ContentImportEvent::Drop(f.clone())))
+                )
+                .child(
+                    upload_progress().label(copy::CI_UPLOADS()).files(props.files).progress(props.progress).states(props.states).labels(ely_base::copy::parts_n(copy::CI_UPLOAD_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
+                        .on_retry(move |i: &u32| cx.emit(ContentImportEvent::Retry(*i)))
+                )
+                .child(
+                    validation_summary().heading(copy::CI_PROBLEMS()).items(props.problems).label(copy::CI_PROBLEMS_LABEL()).jump(copy::CI_JUMP()).variant(ValidationSummaryVariant::Box)
+                )
+                .child(
+                    button().label(copy::CI_IMPORT()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.states.with(|s| s.is_empty() || s.iter().any(|x| *x != 1)))).on_press(move || cx.emit(ContentImportEvent::Import))
+                )
+        })
+    })
 }

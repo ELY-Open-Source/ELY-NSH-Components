@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CapaTracker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CapaTrackerProps {
     /// Each action: number, problem, owner, due.
     #[prop(default)]
@@ -46,18 +46,23 @@ pub enum CapaTrackerEvent {
 /// corrective and preventive actions: open, overdue and closed as tabs with counts, and each action's number, problem, owner and due date in a table.
 #[component]
 pub fn CapaTracker(props: CapaTrackerProps, cx: Scope<CapaTrackerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::CA_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            segmented_nav().label(copy::CA_VIEWS).items(split(copy::CA_VIEW_NAMES)).counts(props.counts).current(props.view)
-                .variant(Prop::bind(move || match props.variant.get() { CapaTrackerVariant::Strip => SegmentedNavVariant::Strip, CapaTrackerVariant::Open => SegmentedNavVariant::Open }))
-                .on_change(move |i: &u32| cx.emit(CapaTrackerEvent::View(*i)))
-        )
-        .child(
-            data_table().label(copy::CA_TITLE).columns(split(copy::CA_COLUMNS)).rows(props.rows).empty(copy::CA_EMPTY).sort(copy::CA_SORT).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(CapaTrackerEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::CA_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    segmented_nav().label(copy::CA_VIEWS()).items(split(copy::CA_VIEW_NAMES())).counts(props.counts).current(props.view)
+                        .variant(Prop::bind(move || match props.variant.get() { CapaTrackerVariant::Strip => SegmentedNavVariant::Strip, CapaTrackerVariant::Open => SegmentedNavVariant::Open }))
+                        .on_change(move |i: &u32| cx.emit(CapaTrackerEvent::View(*i)))
+                )
+                .child(
+                    data_table().label(copy::CA_TITLE()).columns(split(copy::CA_COLUMNS())).rows(props.rows).empty(copy::CA_EMPTY()).sort(copy::CA_SORT()).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(CapaTrackerEvent::Open(*i)))
+                )
+        })
+    })
 }

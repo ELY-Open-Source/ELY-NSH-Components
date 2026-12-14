@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StoreDashboard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StoreDashboardProps {
     /// Today's revenue, orders, visitors and conversion.
     #[prop(default)]
@@ -46,19 +46,24 @@ pub enum StoreDashboardEvent {
 /// the shop at a glance: today's readings as a strip, sales over the week as a trace, and what needs seeing to as notices that open.
 #[component]
 pub fn StoreDashboard(props: StoreDashboardProps, cx: Scope<StoreDashboardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::DB_TITLE).variant(HeadingVariant::Title)
-        )
-        .child(
-            kpi_strip().label(copy::DB_TODAY).items(split(copy::DB_READINGS)).values(props.values)
-                .variant(Prop::bind(move || match props.variant.get() { StoreDashboardVariant::Strip => KpiStripVariant::Strip, StoreDashboardVariant::Ink => KpiStripVariant::Ink }))
-        )
-        .child(
-            line_chart().label(copy::DB_SALES).series(split(copy::DB_SERIES)).values(Prop::bind(move || vec![props.sales.get()])).ticks(props.days).unit(copy::DB_UNIT).variant(LineChartVariant::Area)
-        )
-        .child(
-            list().label(copy::DB_ALERTS).items(props.alerts).empty(copy::DB_CLEAR).variant(ListVariant::Rows).on_select(move |i: &u32| cx.emit(StoreDashboardEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::DB_TITLE()).variant(HeadingVariant::Title)
+                )
+                .child(
+                    kpi_strip().label(copy::DB_TODAY()).items(split(copy::DB_READINGS())).values(props.values)
+                        .variant(Prop::bind(move || match props.variant.get() { StoreDashboardVariant::Strip => KpiStripVariant::Strip, StoreDashboardVariant::Ink => KpiStripVariant::Ink }))
+                )
+                .child(
+                    line_chart().label(copy::DB_SALES()).series(split(copy::DB_SERIES())).values(Prop::bind(move || vec![props.sales.get()])).ticks(props.days).unit(copy::DB_UNIT()).variant(LineChartVariant::Area)
+                )
+                .child(
+                    list().label(copy::DB_ALERTS()).items(props.alerts).empty(copy::DB_CLEAR()).variant(ListVariant::Rows).on_select(move |i: &u32| cx.emit(StoreDashboardEvent::Open(*i)))
+                )
+        })
+    })
 }

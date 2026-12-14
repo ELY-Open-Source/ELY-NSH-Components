@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PlaylistHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PlaylistHeaderProps {
     /// The cover picture.
     #[prop(default)]
@@ -46,25 +46,30 @@ pub enum PlaylistHeaderEvent {
 /// the top of a playlist: the cover, the name, who made it and what it is for, its track count, length and saves, and keys to play or shuffle.
 #[component]
 pub fn PlaylistHeader(props: PlaylistHeaderProps, cx: Scope<PlaylistHeaderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            image().src(props.cover).alt(props.name).fallback(copy::PL_NO_COVER).ratio(1.0)
-                .variant(Prop::bind(move || match props.variant.get() { PlaylistHeaderVariant::Frame => ImageVariant::Frame, PlaylistHeaderVariant::Plate => ImageVariant::Plate }))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Title)
+                    image().src(props.cover).alt(props.name).fallback(copy::PL_NO_COVER()).ratio(1.0)
+                        .variant(Prop::bind(move || match props.variant.get() { PlaylistHeaderVariant::Frame => ImageVariant::Frame, PlaylistHeaderVariant::Plate => ImageVariant::Plate }))
                 )
                 .child(
-                    text().variant(TextVariant::Body).text(props.about)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            text().variant(TextVariant::Body).text(props.about)
+                        )
+                        .child(
+                            kpi_strip().label(copy::PL_FACTS()).items(split(copy::PL_TERMS())).values(props.facts).variant(KpiStripVariant::Strip)
+                        )
+                        .child(
+                            button_group().label(copy::PL_KEYS_LABEL()).items(split(copy::PL_KEYS())).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(PlaylistHeaderEvent::Action(*k)))
+                        )
                 )
-                .child(
-                    kpi_strip().label(copy::PL_FACTS).items(split(copy::PL_TERMS)).values(props.facts).variant(KpiStripVariant::Strip)
-                )
-                .child(
-                    button_group().label(copy::PL_KEYS_LABEL).items(split(copy::PL_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(PlaylistHeaderEvent::Action(*k)))
-                )
-        )
+        })
+    })
 }

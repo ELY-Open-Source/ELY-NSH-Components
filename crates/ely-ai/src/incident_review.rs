@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IncidentReview`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IncidentReviewProps {
     /// The incident.
     #[prop(default)]
@@ -55,18 +55,23 @@ pub enum IncidentReviewEvent {
 /// reviewing an AI incident: the incident and its severity, what happened when, the follow-up actions to tick, and the lessons written down.
 #[component]
 pub fn IncidentReview(props: IncidentReviewProps, cx: Scope<IncidentReviewEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.title).index(props.severity).variant(HeadingVariant::Title)
-        )
-        .child(
-            timeline().label(copy::IR_TIMELINE).events(props.events).times(props.times).now(copy::IR_RESOLVED).current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1)) as u32))
-                .variant(Prop::bind(move || match props.variant.get() { IncidentReviewVariant::Rail => TimelineVariant::Rail, IncidentReviewVariant::Ledger => TimelineVariant::Ledger }))
-        )
-        .child(
-            checkbox_group().label(copy::IR_ACTIONS).items(props.actions).value(props.done).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(IncidentReviewEvent::Change(v.clone())))
-        )
-        .child(
-            text_area().label(copy::IR_LESSONS).placeholder(copy::IR_HINT).max(2000u32).variant(TextAreaVariant::Grow).on_change(move |v: &String| cx.emit(IncidentReviewEvent::Lessons(v.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.title).index(props.severity).variant(HeadingVariant::Title)
+                )
+                .child(
+                    timeline().label(copy::IR_TIMELINE()).events(props.events).times(props.times).now(copy::IR_RESOLVED()).current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1)) as u32))
+                        .variant(Prop::bind(move || match props.variant.get() { IncidentReviewVariant::Rail => TimelineVariant::Rail, IncidentReviewVariant::Ledger => TimelineVariant::Ledger }))
+                )
+                .child(
+                    checkbox_group().label(copy::IR_ACTIONS()).items(props.actions).value(props.done).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(IncidentReviewEvent::Change(v.clone())))
+                )
+                .child(
+                    text_area().label(copy::IR_LESSONS()).placeholder(copy::IR_HINT()).max(2000u32).variant(TextAreaVariant::Grow).on_change(move |v: &String| cx.emit(IncidentReviewEvent::Lessons(v.clone())))
+                )
+        })
+    })
 }

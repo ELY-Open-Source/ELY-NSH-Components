@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StoreFront`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StoreFrontProps {
     /// The featured offers' pictures.
     #[prop(default)]
@@ -52,27 +52,32 @@ pub enum StoreFrontEvent {
 /// the in-game store: featured offers swiping across the top, the categories with how many items each holds, the items in the chosen one with their prices, and the coin held.
 #[component]
 pub fn StoreFront(props: StoreFrontProps, cx: Scope<StoreFrontEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let cat = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let cat = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::SF_TITLE).variant(HeadingVariant::Title)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::SF_TITLE()).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            number_display().label(copy::SF_COIN()).value(props.coin).decimals(0u32).variant(NumberDisplayVariant::Plain)
+                        )
                 )
                 .child(
-                    number_display().label(copy::SF_COIN).value(props.coin).decimals(0u32).variant(NumberDisplayVariant::Plain)
+                    carousel().label(copy::SF_FEATURED()).images(props.banners).captions(props.headlines).labels(split(copy::SF_KEYS())).variant(CarouselVariant::Peek)
                 )
-        )
-        .child(
-            carousel().label(copy::SF_FEATURED).images(props.banners).captions(props.headlines).labels(split(copy::SF_KEYS)).variant(CarouselVariant::Peek)
-        )
-        .child(
-            segmented_nav().label(copy::SF_CATEGORIES).items(split(copy::SF_CATEGORY_NAMES)).current(Prop::bind(move || cat.get())).on_change(move |i: &u32| { cat.set(*i); cx.emit(StoreFrontEvent::Category(*i)) })
-        )
-        .child(
-            card_grid().label(copy::SF_ITEMS).titles(props.items).meta(props.prices)
-                .variant(Prop::bind(move || match props.variant.get() { StoreFrontVariant::Grid => CardGridVariant::Grid, StoreFrontVariant::Masonry => CardGridVariant::Masonry }))
-                .on_select(move |i: &u32| cx.emit(StoreFrontEvent::Open(*i)))
-        )
+                .child(
+                    segmented_nav().label(copy::SF_CATEGORIES()).items(split(copy::SF_CATEGORY_NAMES())).current(Prop::bind(move || cat.get())).on_change(move |i: &u32| { cat.set(*i); cx.emit(StoreFrontEvent::Category(*i)) })
+                )
+                .child(
+                    card_grid().label(copy::SF_ITEMS()).titles(props.items).meta(props.prices)
+                        .variant(Prop::bind(move || match props.variant.get() { StoreFrontVariant::Grid => CardGridVariant::Grid, StoreFrontVariant::Masonry => CardGridVariant::Masonry }))
+                        .on_select(move |i: &u32| cx.emit(StoreFrontEvent::Open(*i)))
+                )
+        })
+    })
 }

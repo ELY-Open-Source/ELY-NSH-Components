@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CrewLocations`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CrewLocationsProps {
     /// Each crew.
     #[prop(default)]
@@ -49,16 +49,21 @@ pub enum CrewLocationsEvent {
 /// field crews: who is out and their status, and where each is, the job and the time to arrive, a crew to send.
 #[component]
 pub fn CrewLocations(props: CrewLocationsProps, cx: Scope<CrewLocationsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
-    let rows = move || props.crews.with(|c| c.iter().enumerate().map(|(i, n)| vec![n.clone(), props.places.with(|p| cell(p, i)), props.jobs.with(|j| cell(j, i)), props.etas.with(|e| cell(e, i))]).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            presence_avatars().label(copy::CR_TITLE).names(props.crews).statuses(props.statuses).labels(split(copy::CR_WORDS)).max(6)
-                .variant(Prop::bind(move || match props.variant.get() { CrewLocationsVariant::Stack => PresenceAvatarsVariant::Stack, CrewLocationsVariant::Roster => PresenceAvatarsVariant::Roster }))
-        )
-        .child(
-            data_table().label(copy::CR_TABLE).columns(split(copy::CR_COLUMNS)).rows(Prop::bind(rows)).empty(copy::CR_EMPTY).sort(copy::CR_SORT).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(CrewLocationsEvent::Send(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+            let rows = move || props.crews.with(|c| c.iter().enumerate().map(|(i, n)| vec![n.clone(), props.places.with(|p| cell(p, i)), props.jobs.with(|j| cell(j, i)), props.etas.with(|e| cell(e, i))]).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    presence_avatars().label(copy::CR_TITLE()).names(props.crews).statuses(props.statuses).labels(split(copy::CR_WORDS())).max(6)
+                        .variant(Prop::bind(move || match props.variant.get() { CrewLocationsVariant::Stack => PresenceAvatarsVariant::Stack, CrewLocationsVariant::Roster => PresenceAvatarsVariant::Roster }))
+                )
+                .child(
+                    data_table().label(copy::CR_TABLE()).columns(split(copy::CR_COLUMNS())).rows(Prop::bind(rows)).empty(copy::CR_EMPTY()).sort(copy::CR_SORT()).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(CrewLocationsEvent::Send(*i)))
+                )
+        })
+    })
 }

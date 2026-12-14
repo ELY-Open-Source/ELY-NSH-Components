@@ -16,3 +16,36 @@ fn stress_test_table_answers_its_checks() {
     let (app, _) = start::<Probe>();
     assert!(app.screen().matches("text:-50% EQ").unwrap(), "missing {}; on screen: {:?}", "text:-50% EQ", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("ST_COLUMNS".into(), "QV0S0 | QV0S1 | QV0S2 | QV0S3".into()), ("ST_IMPACT".into(), "QV1S0".into()), ("ST_SERIES".into(), "QV2S0".into()), ("ST_TITLE".into(), "QV3S0".into()), ("ST_UNIT".into(), "QV4S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_finance::copy::register();
+    ely_base::copy::set("finance", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(stress_test_table().scenarios(vec!["2008".into()]).impacts(vec![-18.0]).rows(vec![vec!["2008".into(), "-50% EQ".into(), "-18%".into(), "XLF".into()]])))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_finance::copy::register(); ely_base::copy::set("finance", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(stress_test_table().scenarios(vec!["2008".into()]).impacts(vec![-18.0]).rows(vec![vec!["2008".into(), "-50% EQ".into(), "-18%".into(), "XLF".into()]])))
+}
+
+#[test]
+fn stress_test_table_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

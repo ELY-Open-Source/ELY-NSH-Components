@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ComplianceReport`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ComplianceReportProps {
     /// Each control: control, framework, status, evidence.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum ComplianceReportEvent {
 /// an AI compliance report: the share of controls passed on a ring, the controls passed, failed and in review, each control with its framework, status and evidence, and a key to export.
 #[component]
 pub fn ComplianceReport(props: ComplianceReportProps, cx: Scope<ComplianceReportEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_ring().label(copy::CM_PASSED).value(props.score).format(copy::CM_PERCENT)
-                        .variant(Prop::bind(move || match props.variant.get() { ComplianceReportVariant::Ticks => ProgressRingVariant::Ticks, ComplianceReportVariant::Segments => ProgressRingVariant::Segments }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::CM_PASSED()).value(props.score).format(copy::CM_PERCENT())
+                                .variant(Prop::bind(move || match props.variant.get() { ComplianceReportVariant::Ticks => ProgressRingVariant::Ticks, ComplianceReportVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            kpi_strip().label(copy::CM_TOTALS()).items(split(copy::CM_TERMS())).values(props.figures).variant(KpiStripVariant::Ink)
+                        )
                 )
                 .child(
-                    kpi_strip().label(copy::CM_TOTALS).items(split(copy::CM_TERMS)).values(props.figures).variant(KpiStripVariant::Ink)
+                    data_table().label(copy::CM_TITLE()).columns(split(copy::CM_COLUMNS())).rows(props.rows).empty(copy::CM_EMPTY()).sort(copy::CM_SORT()).variant(DataTableVariant::Outline).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(ComplianceReportEvent::Open(*i)))
                 )
-        )
-        .child(
-            data_table().label(copy::CM_TITLE).columns(split(copy::CM_COLUMNS)).rows(props.rows).empty(copy::CM_EMPTY).sort(copy::CM_SORT).variant(DataTableVariant::Outline).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(ComplianceReportEvent::Open(*i)))
-        )
-        .child(
-            button().label(copy::CM_EXPORT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ComplianceReportEvent::Export))
-        )
+                .child(
+                    button().label(copy::CM_EXPORT()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ComplianceReportEvent::Export))
+                )
+        })
+    })
 }

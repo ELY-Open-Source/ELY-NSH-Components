@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MetricTileRow`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MetricTileRowProps {
     /// What each figure is.
     #[prop(default)]
@@ -46,19 +46,24 @@ pub enum MetricTileRowEvent {
 /// a dashboard's headline figures in a row of tiles with their changes and traces, over a strip that picks the period they cover.
 #[component]
 pub fn MetricTileRow(props: MetricTileRowProps, cx: Scope<MetricTileRowEvent>) -> impl IntoElement {
-    let period = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let tiles = dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.labels.get().into_iter().enumerate().map(|(i, label)| stat_card().label(label)
-        .value(props.values.with(|v| v.get(i).cloned().unwrap_or_default())).delta(props.deltas.with(|d| d.get(i).cloned().unwrap_or_default()))
-        .trend(props.trends.with(|t| t.get(i).cloned().unwrap_or_default())).up(copy::MR_UP).down(copy::MR_DOWN)
-        .period(copy::MR_PERIODS.split(" | ").nth(period.get() as usize).unwrap_or_default())
-        .variant(match props.variant.get() { MetricTileRowVariant::Plate => StatCardVariant::Plate, MetricTileRowVariant::Ink => StatCardVariant::Ink }))).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::MR_PERIOD).items(split(copy::MR_PERIODS)).value(Prop::bind(move || period.get())).size(Size::Small)
-                .on_change(move |i: &u32| { period.set(*i); cx.emit(MetricTileRowEvent::Period(*i)) })
-        )
-        .child(
-            tiles
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let period = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let tiles = dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.labels.get().into_iter().enumerate().map(|(i, label)| stat_card().label(label)
+                .value(props.values.with(|v| v.get(i).cloned().unwrap_or_default())).delta(props.deltas.with(|d| d.get(i).cloned().unwrap_or_default()))
+                .trend(props.trends.with(|t| t.get(i).cloned().unwrap_or_default())).up(copy::MR_UP()).down(copy::MR_DOWN())
+                .period(ely_base::copy::parts(copy::MR_PERIODS()).into_iter().nth(period.get() as usize).unwrap_or_default())
+                .variant(match props.variant.get() { MetricTileRowVariant::Plate => StatCardVariant::Plate, MetricTileRowVariant::Ink => StatCardVariant::Ink }))).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::MR_PERIOD()).items(split(copy::MR_PERIODS())).value(Prop::bind(move || period.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { period.set(*i); cx.emit(MetricTileRowEvent::Period(*i)) })
+                )
+                .child(
+                    tiles
+                )
+        })
+    })
 }

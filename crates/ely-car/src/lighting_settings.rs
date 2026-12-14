@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LightingSettings`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LightingSettingsProps {
     /// The headlamp position: 0 off, 1 side lights, 2 auto, 3 on.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum LightingSettingsEvent {
 /// the lights: the headlamp switch on a click knob, and the extras to turn on.
 #[component]
 pub fn LightingSettings(props: LightingSettingsProps, cx: Scope<LightingSettingsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            stepped_knob().label(copy::LI_HEADLAMPS).positions(split(copy::LI_MODES)).value(props.mode).on_change(move |i: &u32| cx.emit(LightingSettingsEvent::Mode(*i)))
-        )
-        .child(
-            checkbox_group().label(copy::LI_EXTRAS).items(split(copy::LI_ITEMS)).hints(split(copy::LI_HINTS)).value(props.extras)
-                .variant(Prop::bind(move || match props.variant.get() { LightingSettingsVariant::List => CheckboxGroupVariant::List, LightingSettingsVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| cx.emit(LightingSettingsEvent::Extras(v.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    stepped_knob().label(copy::LI_HEADLAMPS()).positions(split(copy::LI_MODES())).value(props.mode).on_change(move |i: &u32| cx.emit(LightingSettingsEvent::Mode(*i)))
+                )
+                .child(
+                    checkbox_group().label(copy::LI_EXTRAS()).items(split(copy::LI_ITEMS())).hints(split(copy::LI_HINTS())).value(props.extras)
+                        .variant(Prop::bind(move || match props.variant.get() { LightingSettingsVariant::List => CheckboxGroupVariant::List, LightingSettingsVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| cx.emit(LightingSettingsEvent::Extras(v.clone())))
+                )
+        })
+    })
 }

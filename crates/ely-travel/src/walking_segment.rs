@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WalkingSegment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WalkingSegmentProps {
     /// Time, distance and climb, as shown.
     #[prop(default)]
@@ -35,19 +35,24 @@ pub enum WalkingSegmentVariant {
 /// a walk between rides: its time, distance and climb, the climb as a small trace, and the turns in order.
 #[component]
 pub fn WalkingSegment(props: WalkingSegmentProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    kpi_strip().label(copy::WS_FIGURES).items(split(copy::WS_ITEMS)).values(props.figures).variant(KpiStripVariant::Ink)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            kpi_strip().label(copy::WS_FIGURES()).items(split(copy::WS_ITEMS())).values(props.figures).variant(KpiStripVariant::Ink)
+                        )
+                        .child(
+                            sparkline().label(copy::WS_CLIMB()).values(props.climb).unit(copy::WS_UNIT())
+                                .variant(Prop::bind(move || match props.variant.get() { WalkingSegmentVariant::Line => SparklineVariant::Line, WalkingSegmentVariant::Bars => SparklineVariant::Bars }))
+                        )
                 )
                 .child(
-                    sparkline().label(copy::WS_CLIMB).values(props.climb).unit(copy::WS_UNIT)
-                        .variant(Prop::bind(move || match props.variant.get() { WalkingSegmentVariant::Line => SparklineVariant::Line, WalkingSegmentVariant::Bars => SparklineVariant::Bars }))
+                    list().label(copy::WS_TURNS()).items(props.turns).empty(copy::WS_EMPTY()).variant(ListVariant::Index)
                 )
-        )
-        .child(
-            list().label(copy::WS_TURNS).items(props.turns).empty(copy::WS_EMPTY).variant(ListVariant::Index)
-        )
+        })
+    })
 }

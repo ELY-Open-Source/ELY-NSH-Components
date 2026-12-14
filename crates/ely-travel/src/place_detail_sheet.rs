@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PlaceDetailSheet`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PlaceDetailSheetProps {
     /// The sheet is up.
     #[prop(default)]
@@ -45,14 +45,19 @@ pub enum PlaceDetailSheetEvent {
 /// a place in full: a sheet that rises with the name, keys to go, call, save or share, and tabs for the overview, reviews and details.
 #[component]
 pub fn PlaceDetailSheet(props: PlaceDetailSheetProps, cx: Scope<PlaceDetailSheetEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    drawer().open(props.open).title(props.name).close(copy::PD_CLOSE).grabber(copy::PD_GRABBER)
-        .variant(Prop::bind(move || match props.variant.get() { PlaceDetailSheetVariant::Bottom => DrawerVariant::Bottom, PlaceDetailSheetVariant::Side => DrawerVariant::Right }))
-        .on_close(move || cx.emit(PlaceDetailSheetEvent::Close))
-        .child(
-            button_group().label(copy::PD_ACTIONS).items(split(copy::PD_KEYS)).variant(ButtonGroupVariant::Primary).on_press(move |i: &u32| cx.emit(PlaceDetailSheetEvent::Action(*i)))
-        )
-        .child(
-            tabs().label(copy::PD_TABS_LABEL).tabs(split(copy::PD_TABS)).panels(props.sections).variant(TabsVariant::Underline)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            drawer().open(props.open).title(props.name).close(copy::PD_CLOSE()).grabber(copy::PD_GRABBER())
+                .variant(Prop::bind(move || match props.variant.get() { PlaceDetailSheetVariant::Bottom => DrawerVariant::Bottom, PlaceDetailSheetVariant::Side => DrawerVariant::Right }))
+                .on_close(move || cx.emit(PlaceDetailSheetEvent::Close))
+                .child(
+                    button_group().label(copy::PD_ACTIONS()).items(split(copy::PD_KEYS())).variant(ButtonGroupVariant::Primary).on_press(move |i: &u32| cx.emit(PlaceDetailSheetEvent::Action(*i)))
+                )
+                .child(
+                    tabs().label(copy::PD_TABS_LABEL()).tabs(split(copy::PD_TABS())).panels(props.sections).variant(TabsVariant::Underline)
+                )
+        })
+    })
 }

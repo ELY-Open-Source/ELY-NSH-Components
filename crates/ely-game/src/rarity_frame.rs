@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RarityFrame`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RarityFrameProps {
     /// The picture.
     #[prop(default)]
@@ -35,19 +35,24 @@ pub enum RarityFrameVariant {
 /// an item's picture inside a drafting frame tagged with its rarity, the rarest ones marked with a vermilion badge.
 #[component]
 pub fn RarityFrame(props: RarityFrameProps) -> impl IntoElement {
-    let tier = move || SharedString::from(copy::RF_TIERS.split(" | ").nth(props.rarity.get() as usize).unwrap_or_default());
-    frame().tag(Prop::bind(tier))
-        .variant(Prop::bind(move || match props.variant.get() { RarityFrameVariant::Bracket => FrameVariant::Bracket, RarityFrameVariant::Ruler => FrameVariant::Ruler }))
-        .child(
-            image().src(props.src).alt(props.name).fallback(copy::RF_NO_ICON).ratio(1.0).variant(ImageVariant::Bleed)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let tier = move || SharedString::from(ely_base::copy::parts(copy::RF_TIERS()).into_iter().nth(props.rarity.get() as usize).unwrap_or_default());
+            frame().tag(Prop::bind(tier))
+                .variant(Prop::bind(move || match props.variant.get() { RarityFrameVariant::Bracket => FrameVariant::Bracket, RarityFrameVariant::Ruler => FrameVariant::Ruler }))
                 .child(
-                    caption().text(props.name).variant(CaptionVariant::Figure)
+                    image().src(props.src).alt(props.name).fallback(copy::RF_NO_ICON()).ratio(1.0).variant(ImageVariant::Bleed)
                 )
                 .child(
-                    badge().label(Prop::bind(tier)).size(Size::Small).variant(Prop::bind(move || if props.rarity.get() >= 3 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            caption().text(props.name).variant(CaptionVariant::Figure)
+                        )
+                        .child(
+                            badge().label(Prop::bind(tier)).size(Size::Small).variant(Prop::bind(move || if props.rarity.get() >= 3 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+                        )
                 )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SurroundView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SurroundViewProps {
     /// The feed of the view shown.
     #[prop(default)]
@@ -43,30 +43,35 @@ pub enum SurroundViewEvent {
 /// the cameras round the car: the view chosen from above, front, rear or the sides, and lamps for each side where something is close.
 #[component]
 pub fn SurroundView(props: SurroundViewProps, cx: Scope<SurroundViewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let sides = copy::SV_SIDES.split(" | ").collect::<Vec<_>>();
-    let lamp = move |i: u32| led_indicator().label(sides[i as usize]).lit(Prop::bind(move || props.near.with(|n| n.contains(&i)))).on(copy::SV_CLOSE).off(copy::SV_CLEAR).variant(LedIndicatorVariant::Accent).size(Size::Small);
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::SV_LABEL).items(split(copy::SV_VIEWS)).value(props.view).size(Size::Small).on_change(move |i: &u32| cx.emit(SurroundViewEvent::View(*i)))
-        )
-        .child(
-            video_frame().src(props.src).title(Prop::bind(move || SharedString::from(copy::SV_VIEWS.split(" | ").nth(props.view.get() as usize).unwrap_or_default()))).live(copy::SV_LIVE).paused(copy::SV_PAUSED).play(copy::SV_PLAY).pause(copy::SV_PAUSE)
-                .variant(Prop::bind(move || match props.variant.get() { SurroundViewVariant::Monitor => VideoFrameVariant::Monitor, SurroundViewVariant::Bare => VideoFrameVariant::Bare }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let sides = ely_base::copy::parts(copy::SV_SIDES()).into_iter().collect::<Vec<_>>();
+            let lamp = move |i: u32| led_indicator().label(sides[i as usize].clone()).lit(Prop::bind(move || props.near.with(|n| n.contains(&i)))).on(copy::SV_CLOSE()).off(copy::SV_CLEAR()).variant(LedIndicatorVariant::Accent).size(Size::Small);
+            stack().variant(StackVariant::Column)
                 .child(
-                    lamp(0)
+                    segmented_control().label(copy::SV_LABEL()).items(split(copy::SV_VIEWS())).value(props.view).size(Size::Small).on_change(move |i: &u32| cx.emit(SurroundViewEvent::View(*i)))
                 )
                 .child(
-                    lamp(1)
+                    video_frame().src(props.src).title(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::SV_VIEWS()).into_iter().nth(props.view.get() as usize).unwrap_or_default()))).live(copy::SV_LIVE()).paused(copy::SV_PAUSED()).play(copy::SV_PLAY()).pause(copy::SV_PAUSE())
+                        .variant(Prop::bind(move || match props.variant.get() { SurroundViewVariant::Monitor => VideoFrameVariant::Monitor, SurroundViewVariant::Bare => VideoFrameVariant::Bare }))
                 )
                 .child(
-                    lamp(2)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            lamp(0)
+                        )
+                        .child(
+                            lamp(1)
+                        )
+                        .child(
+                            lamp(2)
+                        )
+                        .child(
+                            lamp(3)
+                        )
                 )
-                .child(
-                    lamp(3)
-                )
-        )
+        })
+    })
 }

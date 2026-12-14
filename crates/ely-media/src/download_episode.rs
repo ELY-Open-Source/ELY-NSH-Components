@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DownloadEpisode`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DownloadEpisodeProps {
     /// The episode.
     #[prop(default)]
@@ -57,17 +57,22 @@ pub enum DownloadEpisodeEvent {
 /// keeping an episode offline: a download key with the file size, then the transfer with its speed and time left, then a saved stamp and a remove key.
 #[component]
 pub fn DownloadEpisode(props: DownloadEpisodeProps, cx: Scope<DownloadEpisodeEvent>) -> impl IntoElement {
-    let pane = dynamic(move || match props.state.get() {
-      0 => button().label(SharedString::from(copy::DE_DOWNLOAD.replace("{size}", &props.weight.get()))).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DownloadEpisodeEvent::Download)).into_element(),
-      2 => stack().variant(StackVariant::Row)
-        .child(badge().label(copy::DE_SAVED).announce(copy::DE_SAVED).variant(BadgeVariant::Ink).size(Size::Small))
-        .child(button().label(copy::DE_REMOVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(DownloadEpisodeEvent::Remove))).into_element(),
-      s => upload_progress().label(copy::DE_LABEL).files(vec![props.name.get()]).progress(vec![props.progress.get()]).states(vec![if s == 3 { 3 } else { 1 }]).rates(vec![props.rate.get()]).etas(vec![props.eta.get()]).labels(copy::DE_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>())
-        .variant(match props.variant.get() { DownloadEpisodeVariant::Stack => UploadProgressVariant::Stack, DownloadEpisodeVariant::Summary => UploadProgressVariant::Summary })
-        .on_retry(move |_: &u32| cx.emit(DownloadEpisodeEvent::Retry)).on_cancel(move |_: &u32| cx.emit(DownloadEpisodeEvent::Cancel)).into_element(),
-    });
-    stack().variant(StackVariant::Column)
-        .child(
-            pane
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pane = dynamic(move || match props.state.get() {
+              0 => button().label(SharedString::from(copy::DE_DOWNLOAD().replace("{size}", &props.weight.get()))).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DownloadEpisodeEvent::Download)).into_element(),
+              2 => stack().variant(StackVariant::Row)
+                .child(badge().label(copy::DE_SAVED()).announce(copy::DE_SAVED()).variant(BadgeVariant::Ink).size(Size::Small))
+                .child(button().label(copy::DE_REMOVE()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(DownloadEpisodeEvent::Remove))).into_element(),
+              s => upload_progress().label(copy::DE_LABEL()).files(vec![props.name.get()]).progress(vec![props.progress.get()]).states(vec![if s == 3 { 3 } else { 1 }]).rates(vec![props.rate.get()]).etas(vec![props.eta.get()]).labels(ely_base::copy::parts_n(copy::DE_WORDS(), 10).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                .variant(match props.variant.get() { DownloadEpisodeVariant::Stack => UploadProgressVariant::Stack, DownloadEpisodeVariant::Summary => UploadProgressVariant::Summary })
+                .on_retry(move |_: &u32| cx.emit(DownloadEpisodeEvent::Retry)).on_cancel(move |_: &u32| cx.emit(DownloadEpisodeEvent::Cancel)).into_element(),
+            });
+            stack().variant(StackVariant::Column)
+                .child(
+                    pane
+                )
+        })
+    })
 }

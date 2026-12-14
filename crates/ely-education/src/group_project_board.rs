@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GroupProjectBoard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GroupProjectBoardProps {
     /// The project.
     #[prop(default)]
@@ -49,27 +49,32 @@ pub enum GroupProjectBoardEvent {
 /// a group's project tasks: the team, how much is done, and the tasks in to do, doing and done columns that move as work goes on, with a key under each column to add one.
 #[component]
 pub fn GroupProjectBoard(props: GroupProjectBoardProps, cx: Scope<GroupProjectBoardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let lanes = signal(Vec::<u32>::new());
-    effect(move || lanes.set(props.lanes.get()));
-    let share = move || lanes.with(|l| if l.is_empty() { 0.0 } else { l.iter().filter(|x| **x == 2).count() as f64 / l.len() as f64 * 100.0 });
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let lanes = signal(Vec::<u32>::new());
+            effect(move || lanes.set(props.lanes.get()));
+            let share = move || lanes.with(|l| if l.is_empty() { 0.0 } else { l.iter().filter(|x| **x == 2).count() as f64 / l.len() as f64 * 100.0 });
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.project).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.project).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            avatar_group().names(props.members).label(copy::GP_TEAM()).max(5).overflow(copy::GP_OVERFLOW()).more(copy::GP_MORE()).variant(AvatarGroupVariant::Stack).size(Size::Small)
+                        )
                 )
                 .child(
-                    avatar_group().names(props.members).label(copy::GP_TEAM).max(5).overflow(copy::GP_OVERFLOW).more(copy::GP_MORE).variant(AvatarGroupVariant::Stack).size(Size::Small)
+                    progress_bar().label(copy::GP_DONE()).value(Prop::bind(share)).format(copy::GP_FORMAT()).variant(ProgressBarVariant::Cells)
                 )
-        )
-        .child(
-            progress_bar().label(copy::GP_DONE).value(Prop::bind(share)).format(copy::GP_FORMAT).variant(ProgressBarVariant::Cells)
-        )
-        .child(
-            kanban().label(copy::GP_LABEL).columns(split(copy::GP_COLUMNS)).cards(props.tasks).lanes(props.lanes).add(copy::GP_ADD).shift(copy::GP_SHIFT).empty(copy::GP_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { GroupProjectBoardVariant::Board => KanbanVariant::Board, GroupProjectBoardVariant::Lanes => KanbanVariant::Lanes }))
-                .on_move(move |e: &KanbanEvent| { if let KanbanEvent::Move(t, c) = e { lanes.update(|l| { if let Some(x) = l.get_mut(*t as usize) { *x = *c } }); cx.emit(GroupProjectBoardEvent::Move(*t, *c)) } })
-                .on_add(move |c: &u32| cx.emit(GroupProjectBoardEvent::Add(*c)))
-        )
+                .child(
+                    kanban().label(copy::GP_LABEL()).columns(split(copy::GP_COLUMNS())).cards(props.tasks).lanes(props.lanes).add(copy::GP_ADD()).shift(copy::GP_SHIFT()).empty(copy::GP_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { GroupProjectBoardVariant::Board => KanbanVariant::Board, GroupProjectBoardVariant::Lanes => KanbanVariant::Lanes }))
+                        .on_move(move |e: &KanbanEvent| { if let KanbanEvent::Move(t, c) = e { lanes.update(|l| { if let Some(x) = l.get_mut(*t as usize) { *x = *c } }); cx.emit(GroupProjectBoardEvent::Move(*t, *c)) } })
+                        .on_add(move |c: &u32| cx.emit(GroupProjectBoardEvent::Add(*c)))
+                )
+        })
+    })
 }

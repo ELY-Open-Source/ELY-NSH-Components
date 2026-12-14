@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TempoTrack`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TempoTrackProps {
     /// The tempo at each bar.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum TempoTrackEvent {
 /// the song's tempo over time: the tempo now with a tap key, and a line of the tempo bar by bar.
 #[component]
 pub fn TempoTrack(props: TempoTrackProps, cx: Scope<TempoTrackEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let ticks = move || props.tempos.with(|t| (1..=t.len()).map(|i| SharedString::from(i.to_string())).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            bpm_display().label(copy::TT_TEMPO).value(props.tempo).labels(split(copy::TT_WORDS)).connected(props.connected).variant(BpmDisplayVariant::Lcd).size(Size::Small)
-                .on_change(move |v: &f32| cx.emit(TempoTrackEvent::Change(*v)))
-        )
-        .child(
-            line_chart().label(copy::TT_CHART).series(vec![SharedString::from(copy::TT_SERIES)]).values(Prop::bind(move || vec![props.tempos.get()])).ticks(Prop::bind(ticks)).unit(copy::TT_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { TempoTrackVariant::Line => LineChartVariant::Line, TempoTrackVariant::Area => LineChartVariant::Area }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let ticks = move || props.tempos.with(|t| (1..=t.len()).map(|i| SharedString::from(i.to_string())).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    bpm_display().label(copy::TT_TEMPO()).value(props.tempo).labels(split(copy::TT_WORDS())).connected(props.connected).variant(BpmDisplayVariant::Lcd).size(Size::Small)
+                        .on_change(move |v: &f32| cx.emit(TempoTrackEvent::Change(*v)))
+                )
+                .child(
+                    line_chart().label(copy::TT_CHART()).series(vec![SharedString::from(copy::TT_SERIES())]).values(Prop::bind(move || vec![props.tempos.get()])).ticks(Prop::bind(ticks)).unit(copy::TT_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { TempoTrackVariant::Line => LineChartVariant::Line, TempoTrackVariant::Area => LineChartVariant::Area }))
+                )
+        })
+    })
 }

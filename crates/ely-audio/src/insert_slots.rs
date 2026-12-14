@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InsertSlots`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InsertSlotsProps {
     /// The effect in each slot; empty is a free slot.
     #[prop(default)]
@@ -46,21 +46,26 @@ pub enum InsertSlotsEvent {
 /// the effects inserted on a channel, in order: per slot a bypass key, the effect name or an empty slot to fill, and a key to remove it.
 #[component]
 pub fn InsertSlots(props: InsertSlotsProps, cx: Scope<InsertSlotsEvent>) -> impl IntoElement {
-    let off = signal(props.bypassed.get_untracked());
-    effect(move || off.set(props.bypassed.get()));
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.slots.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32; let empty = s.is_empty();
-        stack().variant(StackVariant::Row)
-            .child(power_toggle().label(SharedString::from(copy::IS_BYPASS.replace("{n}", &(i + 1).to_string()))).on(copy::IS_ACTIVE).off(copy::IS_BYPASSED).checked(!off.with(|b| b.contains(&i))).size(Size::Small).disabled(empty)
-                .on_change(move |v: &bool| { off.update(|b| if *v { b.retain(|x| *x != i) } else { b.push(i) }); cx.emit(InsertSlotsEvent::Bypass(i, !*v)) }))
-            .child(button().label(if empty { SharedString::from(copy::IS_EMPTY) } else { s }).size(Size::Small).variant(match props.variant.get() { InsertSlotsVariant::Outline => ButtonVariant::Outline, InsertSlotsVariant::Quiet => ButtonVariant::Quiet })
-                .on_press(move || cx.emit(InsertSlotsEvent::Open(i))))
-            .child(icon_button().glyph(IconGlyph::Close).label(SharedString::from(copy::IS_REMOVE.replace("{n}", &(i + 1).to_string()))).variant(IconButtonVariant::Quiet).size(Size::Small).disabled(empty)
-                .on_press(move || cx.emit(InsertSlotsEvent::Remove(i)))) })).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::IS_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            rows
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let off = signal(props.bypassed.get_untracked());
+            effect(move || off.set(props.bypassed.get()));
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.slots.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32; let empty = s.is_empty();
+                stack().variant(StackVariant::Row)
+                    .child(power_toggle().label(SharedString::from(copy::IS_BYPASS().replace("{n}", &(i + 1).to_string()))).on(copy::IS_ACTIVE()).off(copy::IS_BYPASSED()).checked(!off.with(|b| b.contains(&i))).size(Size::Small).disabled(empty)
+                        .on_change(move |v: &bool| { off.update(|b| if *v { b.retain(|x| *x != i) } else { b.push(i) }); cx.emit(InsertSlotsEvent::Bypass(i, !*v)) }))
+                    .child(button().label(if empty { SharedString::from(copy::IS_EMPTY()) } else { s }).size(Size::Small).variant(match props.variant.get() { InsertSlotsVariant::Outline => ButtonVariant::Outline, InsertSlotsVariant::Quiet => ButtonVariant::Quiet })
+                        .on_press(move || cx.emit(InsertSlotsEvent::Open(i))))
+                    .child(icon_button().glyph(IconGlyph::Close).label(SharedString::from(copy::IS_REMOVE().replace("{n}", &(i + 1).to_string()))).variant(IconButtonVariant::Quiet).size(Size::Small).disabled(empty)
+                        .on_press(move || cx.emit(InsertSlotsEvent::Remove(i)))) })).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::IS_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    rows
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RoundTimer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RoundTimerProps {
     /// Seconds left.
     #[prop(default)]
@@ -35,17 +35,22 @@ pub enum RoundTimerVariant {
 /// the round's clock on a segment readout, the round of the best of, and a warning in the last ten seconds.
 #[component]
 pub fn RoundTimer(props: RoundTimerProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            caption().variant(CaptionVariant::Figure)
-                .text(Prop::bind(move || SharedString::from(copy::RT_ROUND.replace("{n}", &props.round.get().to_string()).replace("{total}", &props.rounds.get().to_string()))))
-        )
-        .child(
-            segment_display().label(copy::RT_LABEL).places(5u32).size(Size::Large)
-                .value(Prop::bind(move || { let s = props.seconds.get(); SharedString::from(format!("{}:{:02}", s / 60, s % 60)) }))
-                .variant(Prop::bind(move || match props.variant.get() { RoundTimerVariant::Led => SegmentDisplayVariant::Led, RoundTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            caption().text(Prop::bind(move || SharedString::from(if props.seconds.get() <= 10 { copy::RT_HURRY } else { "" }))).variant(CaptionVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    caption().variant(CaptionVariant::Figure)
+                        .text(Prop::bind(move || SharedString::from(copy::RT_ROUND().replace("{n}", &props.round.get().to_string()).replace("{total}", &props.rounds.get().to_string()))))
+                )
+                .child(
+                    segment_display().label(copy::RT_LABEL()).places(5u32).size(Size::Large)
+                        .value(Prop::bind(move || { let s = props.seconds.get(); SharedString::from(format!("{}:{:02}", s / 60, s % 60)) }))
+                        .variant(Prop::bind(move || match props.variant.get() { RoundTimerVariant::Led => SegmentDisplayVariant::Led, RoundTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                )
+                .child(
+                    caption().text(Prop::bind(move || SharedString::from(if props.seconds.get() <= 10 { copy::RT_HURRY() } else { SharedString::default() }))).variant(CaptionVariant::Note)
+                )
+        })
+    })
 }

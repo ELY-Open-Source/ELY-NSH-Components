@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ServiceAlert`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ServiceAlertProps {
     /// What is wrong.
     #[prop(default)]
@@ -47,21 +47,26 @@ pub enum ServiceAlertEvent {
 /// a notice about service: what is wrong and since when, the lines it hits as tags, and keys to see detours or dismiss it.
 #[component]
 pub fn ServiceAlert(props: ServiceAlertProps, cx: Scope<ServiceAlertEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let hit = dynamic(move || stack().variant(StackVariant::Row).children(props.lines.get().into_iter().map(|l| tag().label(l).variant(TagVariant::Outline).into_element()).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            alert().title(props.title).body(props.body).action(copy::SA_DETOURS).dismiss(copy::SA_DISMISS)
-                .variant(Prop::bind(move || match props.variant.get() { ServiceAlertVariant::Warning => AlertVariant::Warning, ServiceAlertVariant::Danger => AlertVariant::Danger }))
-                .on_action(move || cx.emit(ServiceAlertEvent::Detours)).on_dismiss(move || cx.emit(ServiceAlertEvent::Dismiss))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let hit = dynamic(move || stack().variant(StackVariant::Row).children(props.lines.get().into_iter().map(|l| tag().label(l).variant(TagVariant::Outline).into_element()).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    hit
+                    alert().title(props.title).body(props.body).action(copy::SA_DETOURS()).dismiss(copy::SA_DISMISS())
+                        .variant(Prop::bind(move || match props.variant.get() { ServiceAlertVariant::Warning => AlertVariant::Warning, ServiceAlertVariant::Danger => AlertVariant::Danger }))
+                        .on_action(move || cx.emit(ServiceAlertEvent::Detours)).on_dismiss(move || cx.emit(ServiceAlertEvent::Dismiss))
                 )
                 .child(
-                    relative_time().time(props.since).label(copy::SA_SINCE).units(split(copy::SA_UNITS)).variant(RelativeTimeVariant::Stamp)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            hit
+                        )
+                        .child(
+                            relative_time().time(props.since).label(copy::SA_SINCE()).units(split(copy::SA_UNITS())).variant(RelativeTimeVariant::Stamp)
+                        )
                 )
-        )
+        })
+    })
 }

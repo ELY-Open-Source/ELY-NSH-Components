@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReservoirMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReservoirMapProps {
     /// The property shown.
     #[prop(default)]
@@ -49,14 +49,19 @@ pub enum ReservoirMapEvent {
 /// the reservoir in plan: the property to show, its value across the grid, and a cell to open.
 #[component]
 pub fn ReservoirMap(props: ReservoirMapProps, cx: Scope<ReservoirMapEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::RV_PROPERTY).items(split(copy::RV_PROPERTIES)).value(props.property).size(Size::Small).on_change(move |i: &u32| cx.emit(ReservoirMapEvent::Property(*i)))
-        )
-        .child(
-            heatmap().label(copy::RV_TITLE).rows(props.rows).columns(props.columns).values(props.values).legend(split(copy::RV_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { ReservoirMapVariant::Cells => HeatmapVariant::Cells, ReservoirMapVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(ReservoirMapEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::RV_PROPERTY()).items(split(copy::RV_PROPERTIES())).value(props.property).size(Size::Small).on_change(move |i: &u32| cx.emit(ReservoirMapEvent::Property(*i)))
+                )
+                .child(
+                    heatmap().label(copy::RV_TITLE()).rows(props.rows).columns(props.columns).values(props.values).legend(split(copy::RV_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { ReservoirMapVariant::Cells => HeatmapVariant::Cells, ReservoirMapVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(ReservoirMapEvent::Open(*i)))
+                )
+        })
+    })
 }

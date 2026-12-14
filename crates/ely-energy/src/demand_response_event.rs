@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DemandResponseEvent`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DemandResponseEventProps {
     /// The event.
     #[prop(default)]
@@ -52,17 +52,22 @@ pub enum DemandResponseEventEvent {
 /// a demand response event: its window, the load shed so far against the target, the shed at each site, and a switch to take part.
 #[component]
 pub fn DemandResponseEvent(props: DemandResponseEventProps, cx: Scope<DemandResponseEventEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let share = move || { let t = props.target.get(); if t <= 0.0 { 0.0 } else { (props.shed.with(|s| s.iter().sum::<f64>()) / t * 100.0).clamp(0.0, 100.0) } };
-    card().title(props.title).body(props.window).meta(copy::DR_META)
-        .variant(Prop::bind(move || match props.variant.get() { DemandResponseEventVariant::Outline => CardVariant::Outline, DemandResponseEventVariant::Ink => CardVariant::Ink }))
-        .child(
-            progress_bar().label(copy::DR_PROGRESS).value(Prop::bind(share)).format(copy::DR_PERCENT).variant(ProgressBarVariant::Fill)
-        )
-        .child(
-            bar_chart().label(copy::DR_SITES).series(split(copy::DR_SERIES)).values(Prop::bind(move || vec![props.shed.get()])).categories(props.sites).unit(copy::DR_KW).variant(BarChartVariant::Grouped)
-        )
-        .child(
-            switch().label(copy::DR_JOIN).on(copy::DR_IN).off(copy::DR_OUT).checked(props.checked).on_change(move |b: &bool| cx.emit(DemandResponseEventEvent::Join(*b)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let share = move || { let t = props.target.get(); if t <= 0.0 { 0.0 } else { (props.shed.with(|s| s.iter().sum::<f64>()) / t * 100.0).clamp(0.0, 100.0) } };
+            card().title(props.title).body(props.window).meta(copy::DR_META())
+                .variant(Prop::bind(move || match props.variant.get() { DemandResponseEventVariant::Outline => CardVariant::Outline, DemandResponseEventVariant::Ink => CardVariant::Ink }))
+                .child(
+                    progress_bar().label(copy::DR_PROGRESS()).value(Prop::bind(share)).format(copy::DR_PERCENT()).variant(ProgressBarVariant::Fill)
+                )
+                .child(
+                    bar_chart().label(copy::DR_SITES()).series(split(copy::DR_SERIES())).values(Prop::bind(move || vec![props.shed.get()])).categories(props.sites).unit(copy::DR_KW()).variant(BarChartVariant::Grouped)
+                )
+                .child(
+                    switch().label(copy::DR_JOIN()).on(copy::DR_IN()).off(copy::DR_OUT()).checked(props.checked).on_change(move |b: &bool| cx.emit(DemandResponseEventEvent::Join(*b)))
+                )
+        })
+    })
 }

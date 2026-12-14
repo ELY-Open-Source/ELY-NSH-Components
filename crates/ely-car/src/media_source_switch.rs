@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MediaSourceSwitch`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MediaSourceSwitchProps {
     /// The source playing.
     #[prop(default)]
@@ -37,8 +37,13 @@ pub enum MediaSourceSwitchEvent {
 /// where the sound comes from: radio, phone, USB or streaming, each a coded tile, the one playing marked.
 #[component]
 pub fn MediaSourceSwitch(props: MediaSourceSwitchProps, cx: Scope<MediaSourceSwitchEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    app_switcher().label(copy::MS_LABEL).apps(split(copy::MS_SOURCES)).descriptions(split(copy::MS_HINTS)).current(props.current).open(copy::MS_OPEN)
-        .variant(Prop::bind(move || match props.variant.get() { MediaSourceSwitchVariant::Grid => AppSwitcherVariant::Grid, MediaSourceSwitchVariant::Strip => AppSwitcherVariant::Strip }))
-        .on_switch(move |i: &u32| cx.emit(MediaSourceSwitchEvent::Switch(*i)))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            app_switcher().label(copy::MS_LABEL()).apps(split(copy::MS_SOURCES())).descriptions(split(copy::MS_HINTS())).current(props.current).open(copy::MS_OPEN())
+                .variant(Prop::bind(move || match props.variant.get() { MediaSourceSwitchVariant::Grid => AppSwitcherVariant::Grid, MediaSourceSwitchVariant::Strip => AppSwitcherVariant::Strip }))
+                .on_switch(move |i: &u32| cx.emit(MediaSourceSwitchEvent::Switch(*i)))
+        })
+    })
 }

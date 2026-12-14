@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RoleEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RoleEditorProps {
     /// The role's name.
     #[prop(default)]
@@ -46,24 +46,29 @@ pub enum RoleEditorEvent {
 /// one role's definition: its name edited in place, what it is for, and the permissions it grants ticked by area, saved with a key.
 #[component]
 pub fn RoleEditor(props: RoleEditorProps, cx: Scope<RoleEditorEvent>) -> impl IntoElement {
-    let name = signal(None::<String>);
-    let purpose = signal(String::new());
-    let ticked = signal(None::<Vec<u32>>);
-    let granted = move || ticked.get().unwrap_or_else(|| props.granted.get());
-    stack().variant(StackVariant::Column)
-        .child(
-            inline_edit().value(props.name).label(copy::RE_NAME).placeholder(copy::RE_NAME_HINT).variant(InlineEditVariant::Title).on_commit(move |v: &String| name.set(Some(v.clone())))
-        )
-        .child(
-            text_area().label(copy::RE_PURPOSE).placeholder(copy::RE_PURPOSE_HINT).max(160).on_change(move |v: &String| purpose.set(v.clone()))
-        )
-        .child(
-            checkbox_group().label(copy::RE_GRANTS).items(props.permissions).hints(props.areas).size(Size::Small)
-                .value(Prop::bind(move || props.permissions.with(|p| granted().into_iter().filter_map(|i| p.get(i as usize).cloned()).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { RoleEditorVariant::List => CheckboxGroupVariant::List, RoleEditorVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| ticked.set(Some(props.permissions.with(|p| p.iter().enumerate().filter(|(_, x)| v.iter().any(|s| s.as_str() == x.as_ref())).map(|(i, _)| i as u32).collect()))))
-        )
-        .child(
-            button().label(copy::RE_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(RoleEditorEvent::Save(name.get().unwrap_or_else(|| props.name.get().to_string()), purpose.get(), granted())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let name = signal(None::<String>);
+            let purpose = signal(String::new());
+            let ticked = signal(None::<Vec<u32>>);
+            let granted = move || ticked.get().unwrap_or_else(|| props.granted.get());
+            stack().variant(StackVariant::Column)
+                .child(
+                    inline_edit().value(props.name).label(copy::RE_NAME()).placeholder(copy::RE_NAME_HINT()).variant(InlineEditVariant::Title).on_commit(move |v: &String| name.set(Some(v.clone())))
+                )
+                .child(
+                    text_area().label(copy::RE_PURPOSE()).placeholder(copy::RE_PURPOSE_HINT()).max(160).on_change(move |v: &String| purpose.set(v.clone()))
+                )
+                .child(
+                    checkbox_group().label(copy::RE_GRANTS()).items(props.permissions).hints(props.areas).size(Size::Small)
+                        .value(Prop::bind(move || props.permissions.with(|p| granted().into_iter().filter_map(|i| p.get(i as usize).cloned()).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { RoleEditorVariant::List => CheckboxGroupVariant::List, RoleEditorVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| ticked.set(Some(props.permissions.with(|p| p.iter().enumerate().filter(|(_, x)| v.iter().any(|s| s.as_str() == x.as_ref())).map(|(i, _)| i as u32).collect()))))
+                )
+                .child(
+                    button().label(copy::RE_SAVE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(RoleEditorEvent::Save(name.get().unwrap_or_else(|| props.name.get().to_string()), purpose.get(), granted())))
+                )
+        })
+    })
 }

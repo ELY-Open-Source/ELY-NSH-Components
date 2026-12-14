@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LfoSection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LfoSectionProps {
     /// The shapes: sine, triangle, saw, square, sample and hold.
     #[prop(default)]
@@ -61,22 +61,27 @@ pub enum LfoSectionEvent {
 /// a low-frequency oscillator: its shape on a small screen with rate, depth and sync, the setting it moves, and retrigger on each note.
 #[component]
 pub fn LfoSection(props: LfoSectionProps, cx: Scope<LfoSectionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            lfo_shape().label(copy::LF_SHAPE).shapes(props.shapes).value(props.shape).values(props.values).labels(split(copy::LF_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { LfoSectionVariant::Inverse => LfoShapeVariant::Inverse, LfoSectionVariant::Outline => LfoShapeVariant::Outline }))
-                .on_shape(move |i: &u32| cx.emit(LfoSectionEvent::Shape(*i)))
-                .on_rate(move |v: &f32| cx.emit(LfoSectionEvent::Rate(*v)))
-                .on_depth(move |v: &f32| cx.emit(LfoSectionEvent::Depth(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    endless_encoder().label(copy::LF_TARGET).items(props.targets).value(props.target).readout(copy::LF_TARGET_READOUT).size(Size::Small).on_change(move |i: &u32| cx.emit(LfoSectionEvent::Target(*i)))
+                    lfo_shape().label(copy::LF_SHAPE()).shapes(props.shapes).value(props.shape).values(props.values).labels(split(copy::LF_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { LfoSectionVariant::Inverse => LfoShapeVariant::Inverse, LfoSectionVariant::Outline => LfoShapeVariant::Outline }))
+                        .on_shape(move |i: &u32| cx.emit(LfoSectionEvent::Shape(*i)))
+                        .on_rate(move |v: &f32| cx.emit(LfoSectionEvent::Rate(*v)))
+                        .on_depth(move |v: &f32| cx.emit(LfoSectionEvent::Depth(*v)))
                 )
                 .child(
-                    toggle_button().label(copy::LF_RETRIGGER).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(LfoSectionEvent::Retrigger(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            endless_encoder().label(copy::LF_TARGET()).items(props.targets).value(props.target).readout(copy::LF_TARGET_READOUT()).size(Size::Small).on_change(move |i: &u32| cx.emit(LfoSectionEvent::Target(*i)))
+                        )
+                        .child(
+                            toggle_button().label(copy::LF_RETRIGGER()).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(LfoSectionEvent::Retrigger(*v)))
+                        )
                 )
-        )
+        })
+    })
 }

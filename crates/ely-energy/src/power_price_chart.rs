@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PowerPriceChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PowerPriceChartProps {
     /// The average, low and high.
     #[prop(default)]
@@ -35,13 +35,18 @@ pub enum PowerPriceChartVariant {
 /// power prices: the average, low and high, and each day's open, high, low and close as candles.
 #[component]
 pub fn PowerPriceChart(props: PowerPriceChartProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::PP_SUMMARY).items(split(copy::PP_ITEMS)).values(props.summary).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            candlestick_chart().label(copy::PP_TITLE).values(props.values).ticks(props.days).unit(copy::PP_UNIT).legend(split(copy::PP_LEGEND))
-                .variant(Prop::bind(move || match props.variant.get() { PowerPriceChartVariant::Candle => CandlestickChartVariant::Candle, PowerPriceChartVariant::Ohlc => CandlestickChartVariant::Ohlc }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::PP_SUMMARY()).items(split(copy::PP_ITEMS())).values(props.summary).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    candlestick_chart().label(copy::PP_TITLE()).values(props.values).ticks(props.days).unit(copy::PP_UNIT()).legend(split(copy::PP_LEGEND()))
+                        .variant(Prop::bind(move || match props.variant.get() { PowerPriceChartVariant::Candle => CandlestickChartVariant::Candle, PowerPriceChartVariant::Ohlc => CandlestickChartVariant::Ohlc }))
+                )
+        })
+    })
 }

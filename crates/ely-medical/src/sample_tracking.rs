@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SampleTracking`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SampleTrackingProps {
     /// The accession number.
     #[prop(default)]
@@ -41,13 +41,18 @@ pub enum SampleTrackingVariant {
 /// where a sample is: its accession, the stage from collected to resulted, and each scan on a rail with time and place.
 #[component]
 pub fn SampleTracking(props: SampleTrackingProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.accession).variant(PanelVariant::Ruled)
-        .child(
-            step_indicator().items(split(copy::ST_STAGES)).value(props.stage).step_label(copy::ST_STEP).complete(copy::ST_DONE).current(copy::ST_NOW).upcoming(copy::ST_NEXT)
-                .variant(Prop::bind(move || match props.variant.get() { SampleTrackingVariant::Stops => StepIndicatorVariant::Stops, SampleTrackingVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            timeline().label(copy::ST_SCANS).events(props.scans).times(props.times).details(props.places).now(copy::ST_LATEST).current(Prop::bind(move || props.scans.with(|s| s.len().saturating_sub(1) as u32))).variant(TimelineVariant::Ledger)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.accession).variant(PanelVariant::Ruled)
+                .child(
+                    step_indicator().items(split(copy::ST_STAGES())).value(props.stage).step_label(copy::ST_STEP()).complete(copy::ST_DONE()).current(copy::ST_NOW()).upcoming(copy::ST_NEXT())
+                        .variant(Prop::bind(move || match props.variant.get() { SampleTrackingVariant::Stops => StepIndicatorVariant::Stops, SampleTrackingVariant::Numbered => StepIndicatorVariant::Numbered }))
+                )
+                .child(
+                    timeline().label(copy::ST_SCANS()).events(props.scans).times(props.times).details(props.places).now(copy::ST_LATEST()).current(Prop::bind(move || props.scans.with(|s| s.len().saturating_sub(1) as u32))).variant(TimelineVariant::Ledger)
+                )
+        })
+    })
 }

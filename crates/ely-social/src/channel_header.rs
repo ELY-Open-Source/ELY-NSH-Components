@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChannelHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChannelHeaderProps {
     /// The channel's name.
     #[prop(default)]
@@ -43,26 +43,31 @@ pub enum ChannelHeaderEvent {
 /// the top of a channel: its hash name, the topic folded to one line beside a rule, the member count, and threads, pins, members and search keys.
 #[component]
 pub fn ChannelHeader(props: ChannelHeaderProps, cx: Scope<ChannelHeaderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            heading().text(Prop::bind(move || SharedString::from(format!("# {}", props.name.get())))).variant(HeadingVariant::Section)
-        )
-        .child(
-            divider().variant(DividerVariant::Vertical)
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    truncate().text(props.topic).lines(1u32).more(copy::CR_MORE).less(copy::CR_LESS)
+                    heading().text(Prop::bind(move || SharedString::from(format!("# {}", props.name.get())))).variant(HeadingVariant::Section)
                 )
                 .child(
-                    caption().text(Prop::bind(move || SharedString::from(copy::CR_MEMBERS.replace("{n}", &props.members.get().to_string())))).variant(CaptionVariant::Note)
+                    divider().variant(DividerVariant::Vertical)
                 )
-        )
-        .child(
-            toolbar().label(copy::CR_TOOLS_LABEL).tools(split(copy::CR_TOOLS)).glyphs(vec![IconGlyph::Chat, IconGlyph::Pin, IconGlyph::Grid, IconGlyph::Search]).groups(split(copy::CR_GROUPS)).members(vec![0, 0, 1, 1]).more(copy::CR_MORE_TOOLS).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ChannelHeaderVariant::Bar => ToolbarVariant::Bar, ChannelHeaderVariant::Keys => ToolbarVariant::Keys }))
-                .on_use(move |i: &u32| cx.emit(ChannelHeaderEvent::Tool(*i)))
-        )
+                .child(
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            truncate().text(props.topic).lines(1u32).more(copy::CR_MORE()).less(copy::CR_LESS())
+                        )
+                        .child(
+                            caption().text(Prop::bind(move || SharedString::from(copy::CR_MEMBERS().replace("{n}", &props.members.get().to_string())))).variant(CaptionVariant::Note)
+                        )
+                )
+                .child(
+                    toolbar().label(copy::CR_TOOLS_LABEL()).tools(split(copy::CR_TOOLS())).glyphs(vec![IconGlyph::Chat, IconGlyph::Pin, IconGlyph::Grid, IconGlyph::Search]).groups(split(copy::CR_GROUPS())).members(vec![0, 0, 1, 1]).more(copy::CR_MORE_TOOLS()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ChannelHeaderVariant::Bar => ToolbarVariant::Bar, ChannelHeaderVariant::Keys => ToolbarVariant::Keys }))
+                        .on_use(move |i: &u32| cx.emit(ChannelHeaderEvent::Tool(*i)))
+                )
+        })
+    })
 }

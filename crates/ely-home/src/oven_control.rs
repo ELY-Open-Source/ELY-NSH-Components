@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OvenControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OvenControlProps {
     /// The mode: 0 bake, 1 fan, 2 grill, 3 defrost.
     #[prop(default)]
@@ -49,20 +49,25 @@ pub enum OvenControlEvent {
 /// the oven: the heating mode, a dial for the temperature, and the timer.
 #[component]
 pub fn OvenControl(props: OvenControlProps, cx: Scope<OvenControlEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            mode_selector().label(copy::OV_MODE).modes(split(copy::OV_MODES)).value(props.mode).labels(split(copy::OV_MODE_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { OvenControlVariant::Bone => ModeSelectorVariant::Bone, OvenControlVariant::Ink => ModeSelectorVariant::Ink }))
-                .on_change(move |i: &u32| cx.emit(OvenControlEvent::Mode(*i)))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    knob().label(copy::OV_TEMP).value(props.target).min(50.0).max(250.0).step(5.0).on_change(move |v: &f32| cx.emit(OvenControlEvent::Target(*v)))
+                    mode_selector().label(copy::OV_MODE()).modes(split(copy::OV_MODES())).value(props.mode).labels(split(copy::OV_MODE_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { OvenControlVariant::Bone => ModeSelectorVariant::Bone, OvenControlVariant::Ink => ModeSelectorVariant::Ink }))
+                        .on_change(move |i: &u32| cx.emit(OvenControlEvent::Mode(*i)))
                 )
                 .child(
-                    time_picker().label(copy::OV_TIMER).value(props.timer).min("00:00").max("05:00").size(Size::Small).on_change(move |t: &String| cx.emit(OvenControlEvent::Timer(t.clone())))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            knob().label(copy::OV_TEMP()).value(props.target).min(50.0).max(250.0).step(5.0).on_change(move |v: &f32| cx.emit(OvenControlEvent::Target(*v)))
+                        )
+                        .child(
+                            time_picker().label(copy::OV_TIMER()).value(props.timer).min("00:00").max("05:00").size(Size::Small).on_change(move |t: &String| cx.emit(OvenControlEvent::Timer(t.clone())))
+                        )
                 )
-        )
+        })
+    })
 }

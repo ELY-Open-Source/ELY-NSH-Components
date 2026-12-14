@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LutBrowser`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LutBrowserProps {
     /// The LUT names.
     #[prop(default)]
@@ -52,22 +52,27 @@ pub enum LutBrowserEvent {
 /// the looks to load: a search, the LUTs with their source, the picture before and after, and the strength.
 #[component]
 pub fn LutBrowser(props: LutBrowserProps, cx: Scope<LutBrowserEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let query = signal(SharedString::default());
-    let shown = move || { let q = query.get().to_lowercase(); props.luts.with(|l| l.iter().filter(|n| n.to_lowercase().contains(&q)).cloned().collect::<Vec<_>>()) };
-    stack().variant(StackVariant::Column)
-        .child(
-            search_field().label(copy::LB_SEARCH).placeholder(copy::LB_PLACEHOLDER).clear(copy::LB_CLEAR).size(Size::Small).on_change(move |q: &String| { query.set(q.clone().into()); cx.emit(LutBrowserEvent::Search(q.clone())) })
-        )
-        .child(
-            list().label(copy::LB_LIST).items(Prop::bind(shown)).descriptions(props.sources).empty(copy::LB_EMPTY).size(Size::Small).on_select(move |i: &u32| cx.emit(LutBrowserEvent::Apply(*i)))
-        )
-        .child(
-            image_compare().before(props.before).after(props.after).labels(split(copy::LB_SIDES)).value(0.5).ratio(1.78)
-                .variant(Prop::bind(move || match props.variant.get() { LutBrowserVariant::Wipe => ImageCompareVariant::Wipe, LutBrowserVariant::Fade => ImageCompareVariant::Fade }))
-        )
-        .child(
-            slider().label(copy::LB_STRENGTH).format(copy::LB_PERCENT).value(vec![100.0]).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| cx.emit(LutBrowserEvent::Strength(v.first().copied().unwrap_or(100.0) / 100.0)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let query = signal(SharedString::default());
+            let shown = move || { let q = query.get().to_lowercase(); props.luts.with(|l| l.iter().filter(|n| n.to_lowercase().contains(&q)).cloned().collect::<Vec<_>>()) };
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_field().label(copy::LB_SEARCH()).placeholder(copy::LB_PLACEHOLDER()).clear(copy::LB_CLEAR()).size(Size::Small).on_change(move |q: &String| { query.set(q.clone().into()); cx.emit(LutBrowserEvent::Search(q.clone())) })
+                )
+                .child(
+                    list().label(copy::LB_LIST()).items(Prop::bind(shown)).descriptions(props.sources).empty(copy::LB_EMPTY()).size(Size::Small).on_select(move |i: &u32| cx.emit(LutBrowserEvent::Apply(*i)))
+                )
+                .child(
+                    image_compare().before(props.before).after(props.after).labels(split(copy::LB_SIDES())).value(0.5).ratio(1.78)
+                        .variant(Prop::bind(move || match props.variant.get() { LutBrowserVariant::Wipe => ImageCompareVariant::Wipe, LutBrowserVariant::Fade => ImageCompareVariant::Fade }))
+                )
+                .child(
+                    slider().label(copy::LB_STRENGTH()).format(copy::LB_PERCENT()).value(vec![100.0]).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| cx.emit(LutBrowserEvent::Strength(v.first().copied().unwrap_or(100.0) / 100.0)))
+                )
+        })
+    })
 }

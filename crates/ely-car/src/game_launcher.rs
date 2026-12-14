@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GameLauncher`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GameLauncherProps {
     /// The games.
     #[prop(default)]
@@ -43,19 +43,24 @@ pub enum GameLauncherEvent {
 /// games to play while parked, a card each with its players, and whether a controller is linked.
 #[component]
 pub fn GameLauncher(props: GameLauncherProps, cx: Scope<GameLauncherEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::GL_TITLE).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::GL_TITLE()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::GL_PAD() } else { copy::GL_NO_PAD() }))).variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Idle })).size(Size::Small)
+                        )
                 )
                 .child(
-                    status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::GL_PAD } else { copy::GL_NO_PAD }))).variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Idle })).size(Size::Small)
+                    card_grid().label(copy::GL_TITLE()).titles(props.games).meta(props.players)
+                        .variant(Prop::bind(move || match props.variant.get() { GameLauncherVariant::Grid => CardGridVariant::Grid, GameLauncherVariant::Masonry => CardGridVariant::Masonry }))
+                        .on_select(move |i: &u32| cx.emit(GameLauncherEvent::Launch(*i)))
                 )
-        )
-        .child(
-            card_grid().label(copy::GL_TITLE).titles(props.games).meta(props.players)
-                .variant(Prop::bind(move || match props.variant.get() { GameLauncherVariant::Grid => CardGridVariant::Grid, GameLauncherVariant::Masonry => CardGridVariant::Masonry }))
-                .on_select(move |i: &u32| cx.emit(GameLauncherEvent::Launch(*i)))
-        )
+        })
+    })
 }

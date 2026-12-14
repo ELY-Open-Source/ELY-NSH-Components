@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LotBatchTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LotBatchTableProps {
     /// Each row: SKU or lot, quantity, made, expires.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum LotBatchTableEvent {
 /// stock by lot: each SKU's lots folded under it with quantity, made and expiry dates; lots on hold counted on a badge.
 #[component]
 pub fn LotBatchTable(props: LotBatchTableProps, cx: Scope<LotBatchTableEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let hold = move || SharedString::from(copy::LB_HELD.replace("{n}", &props.held.get().to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            badge().label(Prop::bind(hold)).announce(Prop::bind(hold)).variant(Prop::bind(move || if props.held.get() > 0 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
-        )
-        .child(
-            tree_table().label(copy::LB_LABEL).columns(split(copy::LB_COLUMNS)).rows(props.rows).depths(props.depths)
-                .variant(Prop::bind(move || match props.variant.get() { LotBatchTableVariant::Table => TreeTableVariant::Table, LotBatchTableVariant::Outline => TreeTableVariant::Outline }))
-                .on_select(move |i: &u32| cx.emit(LotBatchTableEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let hold = move || SharedString::from(copy::LB_HELD().replace("{n}", &props.held.get().to_string()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    badge().label(Prop::bind(hold)).announce(Prop::bind(hold)).variant(Prop::bind(move || if props.held.get() > 0 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+                )
+                .child(
+                    tree_table().label(copy::LB_LABEL()).columns(split(copy::LB_COLUMNS())).rows(props.rows).depths(props.depths)
+                        .variant(Prop::bind(move || match props.variant.get() { LotBatchTableVariant::Table => TreeTableVariant::Table, LotBatchTableVariant::Outline => TreeTableVariant::Outline }))
+                        .on_select(move |i: &u32| cx.emit(LotBatchTableEvent::Open(*i)))
+                )
+        })
+    })
 }

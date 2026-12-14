@@ -82,22 +82,22 @@ pub enum OpenOrdersTableEvent {
 /// The cells of `order`, in column order.
 fn cells(order: &Order) -> Vec<SharedString> {
     let side = match order.side {
-        OrderSide::Buy => copy::BUY,
-        OrderSide::Sell => copy::SELL,
+        OrderSide::Buy => copy::BUY(),
+        OrderSide::Sell => copy::SELL(),
     };
     let status = match order.status {
-        OrderStatus::Open => copy::OPEN,
-        OrderStatus::Partial => copy::PARTIAL,
-        OrderStatus::Filled => copy::FILLED,
-        OrderStatus::Cancelled => copy::CANCELLED,
+        OrderStatus::Open => copy::OPEN(),
+        OrderStatus::Partial => copy::PARTIAL(),
+        OrderStatus::Filled => copy::FILLED(),
+        OrderStatus::Cancelled => copy::CANCELLED(),
     };
     vec![
         order.id.clone(),
         order.symbol.clone(),
-        side.into(),
+        side,
         order.qty.to_string().into(),
         format!("{:.2}", order.price).into(),
-        status.into(),
+        status,
         order.time.clone(),
     ]
 }
@@ -105,13 +105,15 @@ fn cells(order: &Order) -> Vec<SharedString> {
 /// Orders by id, symbol, side, quantity, price, status and time; any column sorts, a press selects.
 #[component]
 pub fn OpenOrdersTable(props: OpenOrdersTableProps, cx: Scope<OpenOrdersTableEvent>) -> impl IntoElement {
-    let columns = [copy::ORDER, copy::SYMBOL, copy::SIDE, copy::QTY, copy::PRICE, copy::STATUS, copy::TIME];
     data_table()
-        .columns(columns.into_iter().map(SharedString::from).collect::<Vec<_>>())
-        .rows(Prop::bind(move || props.orders.with(|orders| orders.iter().map(cells).collect())))
+        .columns(Prop::bind(|| vec![copy::ORDER(), copy::SYMBOL(), copy::SIDE(), copy::QTY(), copy::PRICE(), copy::STATUS(), copy::TIME()]))
+        .rows(Prop::bind(move || {
+            copy::track();
+            props.orders.with(|orders| orders.iter().map(cells).collect())
+        }))
         .label(Prop::bind(move || match props.variant.get() {
-            OpenOrdersTableVariant::Open => copy::OPEN_ORDERS.into(),
-            OpenOrdersTableVariant::History => copy::ORDER_HISTORY.into(),
+            OpenOrdersTableVariant::Open => copy::OPEN_ORDERS(),
+            OpenOrdersTableVariant::History => copy::ORDER_HISTORY(),
         }))
         .variant(Prop::bind(move || match props.variant.get() {
             OpenOrdersTableVariant::Open => DataTableVariant::Outline,

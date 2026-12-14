@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ShareLinkDialog`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ShareLinkDialogProps {
     /// The review link.
     #[prop(default)]
@@ -54,19 +54,24 @@ pub enum ShareLinkDialogEvent {
 /// sharing a review link: where to send it and who may do what, a switch to allow downloads, and a password.
 #[component]
 pub fn ShareLinkDialog(props: ShareLinkDialogProps, cx: Scope<ShareLinkDialogEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            share_sheet().title(copy::SK_TITLE).open(props.open).targets(split(copy::SK_TARGETS)).link(props.link).labels(split(copy::SK_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { ShareLinkDialogVariant::Inline => ShareSheetVariant::Inline, ShareLinkDialogVariant::Sheet => ShareSheetVariant::Sheet }))
-                .on_share(move |i: &u32| cx.emit(ShareLinkDialogEvent::Share(*i)))
-                .on_access(move |i: &u32| cx.emit(ShareLinkDialogEvent::Access(*i)))
-                .on_close(move || cx.emit(ShareLinkDialogEvent::Close))
-        )
-        .child(
-            switch().label(copy::SK_DOWNLOADS).hint(copy::SK_DOWNLOADS_HINT).on(copy::SK_ON).off(copy::SK_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(ShareLinkDialogEvent::Downloads(*v)))
-        )
-        .child(
-            password_field().label(copy::SK_PASSWORD).hint(copy::SK_PASSWORD_HINT).reveal(copy::SK_REVEAL).variant(PasswordFieldVariant::New).size(Size::Small).on_submit(move |p: &String| cx.emit(ShareLinkDialogEvent::Password(p.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    share_sheet().title(copy::SK_TITLE()).open(props.open).targets(split(copy::SK_TARGETS())).link(props.link).labels(split(copy::SK_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ShareLinkDialogVariant::Inline => ShareSheetVariant::Inline, ShareLinkDialogVariant::Sheet => ShareSheetVariant::Sheet }))
+                        .on_share(move |i: &u32| cx.emit(ShareLinkDialogEvent::Share(*i)))
+                        .on_access(move |i: &u32| cx.emit(ShareLinkDialogEvent::Access(*i)))
+                        .on_close(move || cx.emit(ShareLinkDialogEvent::Close))
+                )
+                .child(
+                    switch().label(copy::SK_DOWNLOADS()).hint(copy::SK_DOWNLOADS_HINT()).on(copy::SK_ON()).off(copy::SK_OFF()).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(ShareLinkDialogEvent::Downloads(*v)))
+                )
+                .child(
+                    password_field().label(copy::SK_PASSWORD()).hint(copy::SK_PASSWORD_HINT()).reveal(copy::SK_REVEAL()).variant(PasswordFieldVariant::New).size(Size::Small).on_submit(move |p: &String| cx.emit(ShareLinkDialogEvent::Password(p.clone())))
+                )
+        })
+    })
 }

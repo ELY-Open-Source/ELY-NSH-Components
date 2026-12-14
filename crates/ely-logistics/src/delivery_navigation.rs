@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DeliveryNavigation`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DeliveryNavigationProps {
     /// The turns ahead, next first.
     #[prop(default)]
@@ -47,17 +47,22 @@ pub enum DeliveryNavigationEvent {
 /// turn-by-turn to the next stop: the next turn scrolling on a dot display, the distance to it, the stop's address and window, and keys to call or mark arrival.
 #[component]
 pub fn DeliveryNavigation(props: DeliveryNavigationProps, cx: Scope<DeliveryNavigationEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.stop).meta(props.window).variant(PanelVariant::Ink)
-        .child(
-            dot_matrix_display().label(copy::DN_TURN).messages(props.turns).value(0)
-                .variant(Prop::bind(move || match props.variant.get() { DeliveryNavigationVariant::Ink => DotMatrixDisplayVariant::Ink, DeliveryNavigationVariant::Paper => DotMatrixDisplayVariant::Paper }))
-        )
-        .child(
-            segment_display().label(copy::DN_DISTANCE).value(props.distance).unit(copy::DN_METRES).places(4).variant(SegmentDisplayVariant::Led)
-        )
-        .child(
-            button_group().label(copy::DN_ACTIONS).items(split(copy::DN_ACTION_NAMES)).variant(ButtonGroupVariant::Primary)
-                .on_press(move |i: &u32| cx.emit(if *i == 0 { DeliveryNavigationEvent::Call } else { DeliveryNavigationEvent::Arrived }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.stop).meta(props.window).variant(PanelVariant::Ink)
+                .child(
+                    dot_matrix_display().label(copy::DN_TURN()).messages(props.turns).value(0)
+                        .variant(Prop::bind(move || match props.variant.get() { DeliveryNavigationVariant::Ink => DotMatrixDisplayVariant::Ink, DeliveryNavigationVariant::Paper => DotMatrixDisplayVariant::Paper }))
+                )
+                .child(
+                    segment_display().label(copy::DN_DISTANCE()).value(props.distance).unit(copy::DN_METRES()).places(4).variant(SegmentDisplayVariant::Led)
+                )
+                .child(
+                    button_group().label(copy::DN_ACTIONS()).items(split(copy::DN_ACTION_NAMES())).variant(ButtonGroupVariant::Primary)
+                        .on_press(move |i: &u32| cx.emit(if *i == 0 { DeliveryNavigationEvent::Call } else { DeliveryNavigationEvent::Arrived }))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GridSingleLine`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GridSingleLineProps {
     /// The buses.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum GridSingleLineEvent {
 /// the single-line diagram: the buses patched on a board, a link drawn between two of them, and each bus with its voltage.
 #[component]
 pub fn GridSingleLine(props: GridSingleLineProps, cx: Scope<GridSingleLineEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            node_editor().label(copy::GL_TITLE).nodes(props.buses).ports(split(copy::GL_PORTS)).labels(split(copy::GL_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { GridSingleLineVariant::Board => NodeEditorVariant::Board, GridSingleLineVariant::Blueprint => NodeEditorVariant::Blueprint }))
-                .on_connect(move |e: &NodeEditorEvent| if let NodeEditorEvent::Connect(a, _, b, _) = e { cx.emit(GridSingleLineEvent::Link(*a, *b)) })
-        )
-        .child(
-            description_list().title(copy::GL_BUSES).terms(props.buses).details(props.voltages).variant(DescriptionListVariant::Rows)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    node_editor().label(copy::GL_TITLE()).nodes(props.buses).ports(split(copy::GL_PORTS())).labels(split(copy::GL_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { GridSingleLineVariant::Board => NodeEditorVariant::Board, GridSingleLineVariant::Blueprint => NodeEditorVariant::Blueprint }))
+                        .on_connect(move |e: &NodeEditorEvent| if let NodeEditorEvent::Connect(a, _, b, _) = e { cx.emit(GridSingleLineEvent::Link(*a, *b)) })
+                )
+                .child(
+                    description_list().title(copy::GL_BUSES()).terms(props.buses).details(props.voltages).variant(DescriptionListVariant::Rows)
+                )
+        })
+    })
 }

@@ -8,7 +8,7 @@ use crate::copy;
 const LAMPS: [StatusDotVariant; 6] = [StatusDotVariant::Online, StatusDotVariant::Busy, StatusDotVariant::Online, StatusDotVariant::Idle, StatusDotVariant::Offline, StatusDotVariant::Busy];
 
 /// The props of [`FlightStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FlightStatusProps {
     /// The flight number and route.
     #[prop(default)]
@@ -43,18 +43,23 @@ pub enum FlightStatusVariant {
 /// where a flight stands: its number with a lamp and state word, and its milestones on a rail with the latest marked.
 #[component]
 pub fn FlightStatus(props: FlightStatusProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.flight).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.flight).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            status_dot().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::FT_STATES()).into_iter().nth(props.status.get().min(5) as usize).unwrap_or_default()))).variant(Prop::bind(move || LAMPS[props.status.get().min(5) as usize])).size(Size::Large)
+                        )
                 )
                 .child(
-                    status_dot().label(Prop::bind(move || SharedString::from(copy::FT_STATES.split(" | ").nth(props.status.get().min(5) as usize).unwrap_or_default()))).variant(Prop::bind(move || LAMPS[props.status.get().min(5) as usize])).size(Size::Large)
+                    timeline().label(copy::FT_LABEL()).events(props.events).times(props.times).now(copy::FT_NOW()).current(props.current)
+                        .variant(Prop::bind(move || match props.variant.get() { FlightStatusVariant::Rail => TimelineVariant::Rail, FlightStatusVariant::Ledger => TimelineVariant::Ledger }))
                 )
-        )
-        .child(
-            timeline().label(copy::FT_LABEL).events(props.events).times(props.times).now(copy::FT_NOW).current(props.current)
-                .variant(Prop::bind(move || match props.variant.get() { FlightStatusVariant::Rail => TimelineVariant::Rail, FlightStatusVariant::Ledger => TimelineVariant::Ledger }))
-        )
+        })
+    })
 }

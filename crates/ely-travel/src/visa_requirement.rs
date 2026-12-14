@@ -8,7 +8,7 @@ use crate::copy;
 const LOOKS: [AlertVariant; 3] = [AlertVariant::Success, AlertVariant::Info, AlertVariant::Warning];
 
 /// The props of [`VisaRequirement`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VisaRequirementProps {
     /// 0 not needed, 1 apply online, 2 visa needed.
     #[prop(default)]
@@ -41,16 +41,21 @@ pub enum VisaRequirementEvent {
 /// whether a visa is needed: the answer on a banner coloured by it, how long one may stay, the cost and the wait, and a link to the official source.
 #[component]
 pub fn VisaRequirement(props: VisaRequirementProps, cx: Scope<VisaRequirementEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            alert().title(Prop::bind(move || SharedString::from(copy::VI_RESULTS.split(" | ").nth(props.result.get().min(2) as usize).unwrap_or_default()))).body(copy::VI_BODY).variant(Prop::bind(move || LOOKS[props.result.get().min(2) as usize]))
-        )
-        .child(
-            description_list().title(copy::VI_TITLE).terms(split(copy::VI_TERMS)).details(props.details)
-                .variant(Prop::bind(move || match props.variant.get() { VisaRequirementVariant::Rows => DescriptionListVariant::Rows, VisaRequirementVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            link().text(copy::VI_SOURCE).variant(LinkVariant::External).on_press(move || cx.emit(VisaRequirementEvent::Source))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    alert().title(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::VI_RESULTS()).into_iter().nth(props.result.get().min(2) as usize).unwrap_or_default()))).body(copy::VI_BODY()).variant(Prop::bind(move || LOOKS[props.result.get().min(2) as usize]))
+                )
+                .child(
+                    description_list().title(copy::VI_TITLE()).terms(split(copy::VI_TERMS())).details(props.details)
+                        .variant(Prop::bind(move || match props.variant.get() { VisaRequirementVariant::Rows => DescriptionListVariant::Rows, VisaRequirementVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    link().text(copy::VI_SOURCE()).variant(LinkVariant::External).on_press(move || cx.emit(VisaRequirementEvent::Source))
+                )
+        })
+    })
 }

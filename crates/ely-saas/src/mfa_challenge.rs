@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MfaChallenge`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MfaChallengeProps {
     /// The ways to get a code; the last takes an eight-character recovery code.
     #[prop(default)]
@@ -48,29 +48,34 @@ pub enum MfaChallengeEvent {
 /// the second step of signing in: the method picked, its code typed into cells, a timer before another code can be sent, and a tick to trust this device.
 #[component]
 pub fn MfaChallenge(props: MfaChallengeProps, cx: Scope<MfaChallengeEvent>) -> impl IntoElement {
-    let method = signal(0u32);
-    let trust = signal(false);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let recovery = move || props.methods.with(|m| m.len() > 1 && method.get() as usize == m.len() - 1);
-    stack().variant(StackVariant::Center)
-        .child(
-            heading().text(copy::MC_TITLE).variant(HeadingVariant::Title)
-        )
-        .child(
-            segmented_control().label(copy::MC_METHOD).items(props.methods).value(Prop::bind(move || method.get())).size(Size::Small).on_change(move |i: &u32| method.set(*i))
-        )
-        .child(
-            otp_input().label(Prop::bind(move || SharedString::from(if recovery() { copy::MC_RECOVERY } else { copy::MC_CODE }))).length(Prop::bind(move || if recovery() { 8 } else { 6 })).invalid(props.invalid).size(props.size)
-                .variant(Prop::bind(move || if recovery() { OtpInputVariant::Letters } else { match props.variant.get() { MfaChallengeVariant::Code => OtpInputVariant::Code, MfaChallengeVariant::Pin => OtpInputVariant::Pin } }))
-                .on_complete(move |v: &String| cx.emit(MfaChallengeEvent::Verify(method.get(), v.clone(), trust.get())))
-        )
-        .child(
-            checkbox().label(copy::MC_TRUST).size(Size::Small).on_change(move |v: &bool| trust.set(*v))
-        )
-        .child(
-            countdown().label(copy::MC_WAIT).target(props.resend).units(split(copy::MC_UNITS)).done(copy::MC_READY).variant(CountdownVariant::Inline).size(Size::Small)
-        )
-        .child(
-            button().label(copy::MC_RESEND).variant(ButtonVariant::Link).on_press(move || cx.emit(MfaChallengeEvent::Resend))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let method = signal(0u32);
+            let trust = signal(false);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let recovery = move || props.methods.with(|m| m.len() > 1 && method.get() as usize == m.len() - 1);
+            stack().variant(StackVariant::Center)
+                .child(
+                    heading().text(copy::MC_TITLE()).variant(HeadingVariant::Title)
+                )
+                .child(
+                    segmented_control().label(copy::MC_METHOD()).items(props.methods).value(Prop::bind(move || method.get())).size(Size::Small).on_change(move |i: &u32| method.set(*i))
+                )
+                .child(
+                    otp_input().label(Prop::bind(move || SharedString::from(if recovery() { copy::MC_RECOVERY() } else { copy::MC_CODE() }))).length(Prop::bind(move || if recovery() { 8 } else { 6 })).invalid(props.invalid).size(props.size)
+                        .variant(Prop::bind(move || if recovery() { OtpInputVariant::Letters } else { match props.variant.get() { MfaChallengeVariant::Code => OtpInputVariant::Code, MfaChallengeVariant::Pin => OtpInputVariant::Pin } }))
+                        .on_complete(move |v: &String| cx.emit(MfaChallengeEvent::Verify(method.get(), v.clone(), trust.get())))
+                )
+                .child(
+                    checkbox().label(copy::MC_TRUST()).size(Size::Small).on_change(move |v: &bool| trust.set(*v))
+                )
+                .child(
+                    countdown().label(copy::MC_WAIT()).target(props.resend).units(split(copy::MC_UNITS())).done(copy::MC_READY()).variant(CountdownVariant::Inline).size(Size::Small)
+                )
+                .child(
+                    button().label(copy::MC_RESEND()).variant(ButtonVariant::Link).on_press(move || cx.emit(MfaChallengeEvent::Resend))
+                )
+        })
+    })
 }

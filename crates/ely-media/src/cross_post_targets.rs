@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CrossPostTargets`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CrossPostTargetsProps {
     /// The networks.
     #[prop(default)]
@@ -48,18 +48,23 @@ pub enum CrossPostTargetsEvent {
 /// posting to more places at once: each network as a card with its account and limits, the chosen ones ticked, and the count to post to.
 #[component]
 pub fn CrossPostTargets(props: CrossPostTargetsProps, cx: Scope<CrossPostTargetsEvent>) -> impl IntoElement {
-    let on = signal(props.chosen.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<String>>());
-    effect(move || on.set(props.chosen.get().into_iter().map(|s| s.to_string()).collect::<Vec<String>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            checkbox_group().label(copy::XP_LABEL).items(props.networks).hints(props.accounts).meta(props.limits).size(Size::Small)
-                .value(Prop::bind(move || on.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
-                .variant(Prop::bind(move || match props.variant.get() { CrossPostTargetsVariant::Card => CheckboxGroupVariant::Card, CrossPostTargetsVariant::List => CheckboxGroupVariant::List }))
-                .on_change(move |v: &Vec<String>| { on.set(v.clone()); cx.emit(CrossPostTargetsEvent::Change(v.clone())) })
-        )
-        .child(
-            button().variant(ButtonVariant::Primary).size(Size::Small)
-                .label(Prop::bind(move || SharedString::from(copy::XP_POST.replace("{n}", &on.with(|o| o.len()).to_string()))))
-                .on_press(move || cx.emit(CrossPostTargetsEvent::Post))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let on = signal(props.chosen.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<String>>());
+            effect(move || on.set(props.chosen.get().into_iter().map(|s| s.to_string()).collect::<Vec<String>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    checkbox_group().label(copy::XP_LABEL()).items(props.networks).hints(props.accounts).meta(props.limits).size(Size::Small)
+                        .value(Prop::bind(move || on.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
+                        .variant(Prop::bind(move || match props.variant.get() { CrossPostTargetsVariant::Card => CheckboxGroupVariant::Card, CrossPostTargetsVariant::List => CheckboxGroupVariant::List }))
+                        .on_change(move |v: &Vec<String>| { on.set(v.clone()); cx.emit(CrossPostTargetsEvent::Change(v.clone())) })
+                )
+                .child(
+                    button().variant(ButtonVariant::Primary).size(Size::Small)
+                        .label(Prop::bind(move || SharedString::from(copy::XP_POST().replace("{n}", &on.with(|o| o.len()).to_string()))))
+                        .on_press(move || cx.emit(CrossPostTargetsEvent::Post))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChannelSyncStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChannelSyncStatusProps {
     /// The channels.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum ChannelSyncStatusEvent {
 /// each sales channel with a lamp for its sync state, when it last synced, and a key to sync it now; a failed one names its error.
 #[component]
 pub fn ChannelSyncStatus(props: ChannelSyncStatusProps, cx: Scope<ChannelSyncStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.channels.get().into_iter().enumerate().map(|(i, name)| {
-        let state = props.states.with(|s| s.get(i).copied().unwrap_or_default());
-        let error = props.errors.with(|e| e.get(i).cloned().unwrap_or_default());
-        stack().variant(StackVariant::Column)
-            .child(stack().variant(StackVariant::Row)
-                .child(status_dot().label(SharedString::from(copy::CY_STATE.replace("{name}", &name).replace("{state}", &split(copy::CY_STATES).get(state as usize).cloned().unwrap_or_default()))).size(Size::Small)
-                    .variant([StatusDotVariant::Online, StatusDotVariant::Busy, StatusDotVariant::Offline, StatusDotVariant::Idle][state.min(3) as usize]))
-                .child(text().text(name).variant(TextVariant::Body))
-                .child(relative_time().time(props.times.with(|t| t.get(i).copied().unwrap_or_default())).label(copy::CY_LAST).units(split(copy::CY_UNITS))
-                    .variant(match props.variant.get() { ChannelSyncStatusVariant::Inline => RelativeTimeVariant::Inline, ChannelSyncStatusVariant::Stamp => RelativeTimeVariant::Stamp }))
-                .child(loading_button().label(copy::CY_SYNC).loading(state == 1).variant(LoadingButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ChannelSyncStatusEvent::Sync(i as u32)))))
-            .child(if error.is_empty() { stack().into_element() } else { text().text(error).variant(TextVariant::Muted).into_element() })
-    })).into_element());
-    panel().title(copy::CY_TITLE).variant(PanelVariant::Ruled)
-        .child(rows)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.channels.get().into_iter().enumerate().map(|(i, name)| {
+                let state = props.states.with(|s| s.get(i).copied().unwrap_or_default());
+                let error = props.errors.with(|e| e.get(i).cloned().unwrap_or_default());
+                stack().variant(StackVariant::Column)
+                    .child(stack().variant(StackVariant::Row)
+                        .child(status_dot().label(SharedString::from(copy::CY_STATE().replace("{name}", &name).replace("{state}", &split(copy::CY_STATES()).get(state as usize).cloned().unwrap_or_default()))).size(Size::Small)
+                            .variant([StatusDotVariant::Online, StatusDotVariant::Busy, StatusDotVariant::Offline, StatusDotVariant::Idle][state.min(3) as usize]))
+                        .child(text().text(name).variant(TextVariant::Body))
+                        .child(relative_time().time(props.times.with(|t| t.get(i).copied().unwrap_or_default())).label(copy::CY_LAST()).units(split(copy::CY_UNITS()))
+                            .variant(match props.variant.get() { ChannelSyncStatusVariant::Inline => RelativeTimeVariant::Inline, ChannelSyncStatusVariant::Stamp => RelativeTimeVariant::Stamp }))
+                        .child(loading_button().label(copy::CY_SYNC()).loading(state == 1).variant(LoadingButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ChannelSyncStatusEvent::Sync(i as u32)))))
+                    .child(if error.is_empty() { stack().into_element() } else { text().text(error).variant(TextVariant::Muted).into_element() })
+            })).into_element());
+            panel().title(copy::CY_TITLE()).variant(PanelVariant::Ruled)
+                .child(rows)
+        })
+    })
 }

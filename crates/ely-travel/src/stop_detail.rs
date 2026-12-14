@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StopDetail`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StopDetailProps {
     /// The stop's name.
     #[prop(default)]
@@ -48,18 +48,23 @@ pub enum StopDetailEvent {
 /// one stop: its name and code, the next departures on a rail with the first marked due, and a key to save the stop.
 #[component]
 pub fn StopDetail(props: StopDetailProps, cx: Scope<StopDetailEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.name).index(props.code).variant(HeadingVariant::Title)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.name).index(props.code).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Plus).label(copy::SD_SAVE()).variant(IconButtonVariant::Outline).on_press(move || cx.emit(StopDetailEvent::Save))
+                        )
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Plus).label(copy::SD_SAVE).variant(IconButtonVariant::Outline).on_press(move || cx.emit(StopDetailEvent::Save))
+                    timeline().label(copy::SD_NEXT()).events(props.destinations).times(props.times).details(props.lines).now(copy::SD_DUE()).current(0u32)
+                        .variant(Prop::bind(move || match props.variant.get() { StopDetailVariant::Rail => TimelineVariant::Rail, StopDetailVariant::Ledger => TimelineVariant::Ledger }))
                 )
-        )
-        .child(
-            timeline().label(copy::SD_NEXT).events(props.destinations).times(props.times).details(props.lines).now(copy::SD_DUE).current(0u32)
-                .variant(Prop::bind(move || match props.variant.get() { StopDetailVariant::Rail => TimelineVariant::Rail, StopDetailVariant::Ledger => TimelineVariant::Ledger }))
-        )
+        })
+    })
 }

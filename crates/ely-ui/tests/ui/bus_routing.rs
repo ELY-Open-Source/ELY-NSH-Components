@@ -16,3 +16,36 @@ fn bus_routing_answers_its_checks() {
     let (app, _) = start::<Probe>();
     assert!(app.screen().matches("text:/2/").unwrap(), "missing {}; on screen: {:?}", "text:/2/", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("BR_BAY".into(), "QV0S0".into()), ("BR_COUNT".into(), "QV1S0 {n}".into()), ("BR_WORDS".into(), "QV2S0 | QV2S1 | QV2S2 | QV2S3 {from} {to} | QV2S4".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_audio::copy::register();
+    ely_base::copy::set("audio", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(bus_routing().tracks(vec!["Kick".into(), "Snare".into()]).buses(vec!["Drums".into()]).patches(vec![0, 0, 1, 0]))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_audio::copy::register(); ely_base::copy::set("audio", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(1600.0)).child(bus_routing().tracks(vec!["Kick".into(), "Snare".into()]).buses(vec!["Drums".into()]).patches(vec![0, 0, 1, 0]))))
+}
+
+#[test]
+fn bus_routing_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AssetDetail`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AssetDetailProps {
     /// The asset.
     #[prop(default)]
@@ -49,19 +49,24 @@ pub enum AssetDetailEvent {
 /// one asset: its name and tag, its picture, its specifications, and keys to raise a work order or see its history.
 #[component]
 pub fn AssetDetail(props: AssetDetailProps, cx: Scope<AssetDetailEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.name).index(props.tag).variant(HeadingVariant::Title)
-        )
-        .child(
-            image().src(props.src).alt(props.name).fallback(copy::AD_NO_PHOTO).ratio(1.5).variant(ImageVariant::Frame)
-        )
-        .child(
-            description_list().title(copy::AD_SPECS).terms(props.terms).details(props.details)
-                .variant(Prop::bind(move || match props.variant.get() { AssetDetailVariant::Rows => DescriptionListVariant::Rows, AssetDetailVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            button_group().label(copy::AD_ACTIONS).items(split(copy::AD_ACTION_NAMES)).on_press(move |i: &u32| cx.emit(AssetDetailEvent::Action(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.name).index(props.tag).variant(HeadingVariant::Title)
+                )
+                .child(
+                    image().src(props.src).alt(props.name).fallback(copy::AD_NO_PHOTO()).ratio(1.5).variant(ImageVariant::Frame)
+                )
+                .child(
+                    description_list().title(copy::AD_SPECS()).terms(props.terms).details(props.details)
+                        .variant(Prop::bind(move || match props.variant.get() { AssetDetailVariant::Rows => DescriptionListVariant::Rows, AssetDetailVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    button_group().label(copy::AD_ACTIONS()).items(split(copy::AD_ACTION_NAMES())).on_press(move |i: &u32| cx.emit(AssetDetailEvent::Action(*i)))
+                )
+        })
+    })
 }

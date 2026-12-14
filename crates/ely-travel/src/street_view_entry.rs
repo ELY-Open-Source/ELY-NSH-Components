@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StreetViewEntry`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StreetViewEntryProps {
     /// A picture of the street.
     #[prop(default)]
@@ -39,18 +39,23 @@ pub enum StreetViewEntryEvent {
 /// a way into street view: a picture of the street with its address, a tag for street view, and a key to step in.
 #[component]
 pub fn StreetViewEntry(props: StreetViewEntryProps, cx: Scope<StreetViewEntryEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.src).alt(props.place).caption(props.place).fallback(copy::SV_NO_PICTURE).ratio(1.78)
-                .variant(Prop::bind(move || match props.variant.get() { StreetViewEntryVariant::Plate => ImageVariant::Plate, StreetViewEntryVariant::Frame => ImageVariant::Frame }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    silkscreen_label().text(copy::SV_TAG).variant(SilkscreenLabelVariant::Arrow)
+                    image().src(props.src).alt(props.place).caption(props.place).fallback(copy::SV_NO_PICTURE()).ratio(1.78)
+                        .variant(Prop::bind(move || match props.variant.get() { StreetViewEntryVariant::Plate => ImageVariant::Plate, StreetViewEntryVariant::Frame => ImageVariant::Frame }))
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Expand).label(copy::SV_OPEN).variant(IconButtonVariant::Outline).on_press(move || cx.emit(StreetViewEntryEvent::Open))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            silkscreen_label().text(copy::SV_TAG()).variant(SilkscreenLabelVariant::Arrow)
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Expand).label(copy::SV_OPEN()).variant(IconButtonVariant::Outline).on_press(move || cx.emit(StreetViewEntryEvent::Open))
+                        )
                 )
-        )
+        })
+    })
 }

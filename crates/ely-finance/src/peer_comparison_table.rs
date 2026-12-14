@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PeerComparisonTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PeerComparisonTableProps {
     /// The subject first, then its peers.
     #[prop(default)]
@@ -43,8 +43,13 @@ pub enum PeerComparisonTableEvent {
 /// a company beside its peers metric by metric, the subject column marked; a press focuses another peer.
 #[component]
 pub fn PeerComparisonTable(props: PeerComparisonTableProps, cx: Scope<PeerComparisonTableEvent>) -> impl IntoElement {
-    comparison().label(copy::PC2_TITLE).products(props.peers).features(copy::PC2_METRICS.split(" | ").map(SharedString::from).collect::<Vec<_>>()).values(props.values).pick(props.value)
-        .recommended(copy::PC2_SUBJECT)
-        .variant(Prop::bind(move || match props.variant.get() { PeerComparisonTableVariant::Table => ComparisonVariant::Table, PeerComparisonTableVariant::Columns => ComparisonVariant::Columns }))
-        .on_select(move |i: &u32| cx.emit(PeerComparisonTableEvent::Select(*i)))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            comparison().label(copy::PC2_TITLE()).products(props.peers).features(ely_base::copy::parts(copy::PC2_METRICS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).values(props.values).pick(props.value)
+                .recommended(copy::PC2_SUBJECT())
+                .variant(Prop::bind(move || match props.variant.get() { PeerComparisonTableVariant::Table => ComparisonVariant::Table, PeerComparisonTableVariant::Columns => ComparisonVariant::Columns }))
+                .on_select(move |i: &u32| cx.emit(PeerComparisonTableEvent::Select(*i)))
+        })
+    })
 }

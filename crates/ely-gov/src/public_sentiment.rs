@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PublicSentiment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PublicSentimentProps {
     /// Positive, neutral and negative posts per day.
     #[prop(default)]
@@ -48,21 +48,26 @@ pub enum PublicSentimentEvent {
 /// public sentiment on city matters: the mood over the last days, today's share of each mood, and the latest posts.
 #[component]
 pub fn PublicSentiment(props: PublicSentimentProps, cx: Scope<PublicSentimentEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let today = move || props.moods.with(|m| m.iter().map(|s| s.last().copied().unwrap_or(0.0)).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let today = move || props.moods.with(|m| m.iter().map(|s| s.last().copied().unwrap_or(0.0)).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
                 .child(
-                    line_chart().label(copy::PT_TREND).series(split(copy::PT_MOODS)).values(props.moods).ticks(props.days).unit(copy::PT_UNIT)
-                        .variant(Prop::bind(move || match props.variant.get() { PublicSentimentVariant::Line => LineChartVariant::Line, PublicSentimentVariant::Area => LineChartVariant::Area }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            line_chart().label(copy::PT_TREND()).series(split(copy::PT_MOODS())).values(props.moods).ticks(props.days).unit(copy::PT_UNIT())
+                                .variant(Prop::bind(move || match props.variant.get() { PublicSentimentVariant::Line => LineChartVariant::Line, PublicSentimentVariant::Area => LineChartVariant::Area }))
+                        )
+                        .child(
+                            pie_chart().label(copy::PT_TODAY()).slices(split(copy::PT_MOODS())).values(Prop::bind(today)).unit(copy::PT_UNIT()).total(copy::PT_TOTAL()).variant(PieChartVariant::Donut)
+                        )
                 )
                 .child(
-                    pie_chart().label(copy::PT_TODAY).slices(split(copy::PT_MOODS)).values(Prop::bind(today)).unit(copy::PT_UNIT).total(copy::PT_TOTAL).variant(PieChartVariant::Donut)
+                    feed().label(copy::PT_POSTS()).authors(props.authors).posts(props.posts).times(props.times).more(copy::PT_MORE()).variant(FeedVariant::Stream)
+                        .on_more(move || cx.emit(PublicSentimentEvent::More))
                 )
-        )
-        .child(
-            feed().label(copy::PT_POSTS).authors(props.authors).posts(props.posts).times(props.times).more(copy::PT_MORE).variant(FeedVariant::Stream)
-                .on_more(move || cx.emit(PublicSentimentEvent::More))
-        )
+        })
+    })
 }

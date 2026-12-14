@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NotifyAction`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NotifyActionProps {
     /// The people who can be told.
     #[prop(default)]
@@ -49,17 +49,22 @@ pub enum NotifyActionEvent {
 /// send a notice: to whom, by push, text or email, and the message.
 #[component]
 pub fn NotifyAction(props: NotifyActionProps, cx: Scope<NotifyActionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            chip_select().label(copy::NA_WHO).items(props.people).value(props.chosen)
-                .variant(Prop::bind(move || match props.variant.get() { NotifyActionVariant::Outline => ChipSelectVariant::Outline, NotifyActionVariant::Accent => ChipSelectVariant::Accent }))
-                .on_change(move |v: &Vec<String>| cx.emit(NotifyActionEvent::Who(v.clone())))
-        )
-        .child(
-            segmented_control().label(copy::NA_HOW).items(split(copy::NA_CHANNELS)).value(0).size(Size::Small).on_change(move |i: &u32| cx.emit(NotifyActionEvent::Channel(*i)))
-        )
-        .child(
-            text_area().label(copy::NA_MESSAGE).value(props.message).placeholder(copy::NA_PLACEHOLDER).on_change(move |t: &String| cx.emit(NotifyActionEvent::Message(t.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    chip_select().label(copy::NA_WHO()).items(props.people).value(props.chosen)
+                        .variant(Prop::bind(move || match props.variant.get() { NotifyActionVariant::Outline => ChipSelectVariant::Outline, NotifyActionVariant::Accent => ChipSelectVariant::Accent }))
+                        .on_change(move |v: &Vec<String>| cx.emit(NotifyActionEvent::Who(v.clone())))
+                )
+                .child(
+                    segmented_control().label(copy::NA_HOW()).items(split(copy::NA_CHANNELS())).value(0).size(Size::Small).on_change(move |i: &u32| cx.emit(NotifyActionEvent::Channel(*i)))
+                )
+                .child(
+                    text_area().label(copy::NA_MESSAGE()).value(props.message).placeholder(copy::NA_PLACEHOLDER()).on_change(move |t: &String| cx.emit(NotifyActionEvent::Message(t.clone())))
+                )
+        })
+    })
 }

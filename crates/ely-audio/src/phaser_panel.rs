@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PhaserPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PhaserPanelProps {
     /// The rate and the depth, 0 to 1.
     #[prop(default)]
@@ -49,21 +49,26 @@ pub enum PhaserPanelEvent {
 /// a phaser: rate and depth on one pad, the number of stages, and the feedback as a ring of lamps.
 #[component]
 pub fn PhaserPanel(props: PhaserPanelProps, cx: Scope<PhaserPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            xy_pad().label(copy::PH_PAD).labels(split(copy::PH_WORDS)).value(props.motion).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { PhaserPanelVariant::Grid => XYPadVariant::Grid, PhaserPanelVariant::Scope => XYPadVariant::Scope }))
-                .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(PhaserPanelEvent::Change(*x, *y)) })
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    segmented_control().label(copy::PH_STAGES).items(split(copy::PH_STAGE_COUNTS)).value(props.stages).size(Size::Small).on_change(move |i: &u32| cx.emit(PhaserPanelEvent::Stages(*i)))
+                    xy_pad().label(copy::PH_PAD()).labels(split(copy::PH_WORDS())).value(props.motion).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { PhaserPanelVariant::Grid => XYPadVariant::Grid, PhaserPanelVariant::Scope => XYPadVariant::Scope }))
+                        .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(PhaserPanelEvent::Change(*x, *y)) })
                 )
                 .child(
-                    led_ring().label(copy::PH_FEEDBACK).modes(split(copy::PH_MODES)).value(props.feedback).mode(1).readout(copy::PH_READOUT).variant(LedRingVariant::Signal).size(Size::Small)
-                        .on_change(move |v: &f32| cx.emit(PhaserPanelEvent::Feedback(*v)))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            segmented_control().label(copy::PH_STAGES()).items(split(copy::PH_STAGE_COUNTS())).value(props.stages).size(Size::Small).on_change(move |i: &u32| cx.emit(PhaserPanelEvent::Stages(*i)))
+                        )
+                        .child(
+                            led_ring().label(copy::PH_FEEDBACK()).modes(split(copy::PH_MODES())).value(props.feedback).mode(1).readout(copy::PH_READOUT()).variant(LedRingVariant::Signal).size(Size::Small)
+                                .on_change(move |v: &f32| cx.emit(PhaserPanelEvent::Feedback(*v)))
+                        )
                 )
-        )
+        })
+    })
 }

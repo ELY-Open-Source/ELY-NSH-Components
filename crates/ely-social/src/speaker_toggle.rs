@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SpeakerToggle`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpeakerToggleProps {
     /// 0 earpiece, 1 speaker, 2 headset.
     #[prop(default)]
@@ -43,18 +43,23 @@ pub enum SpeakerToggleEvent {
 /// where the call is heard: earpiece, speaker or headset as segments, and the call volume beneath.
 #[component]
 pub fn SpeakerToggle(props: SpeakerToggleProps, cx: Scope<SpeakerToggleEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            icon().glyph(IconGlyph::Volume).variant(IconVariant::Muted)
-        )
-        .child(
-            segmented_control().label(copy::SK_ROUTE).items(split(copy::SK_ROUTES)).value(props.route)
-                .variant(Prop::bind(move || match props.variant.get() { SpeakerToggleVariant::Outline => SegmentedControlVariant::Outline, SpeakerToggleVariant::Solid => SegmentedControlVariant::Solid }))
-                .on_change(move |i: &u32| cx.emit(SpeakerToggleEvent::Route(*i)))
-        )
-        .child(
-            volume_control().label(copy::SK_VOLUME).value(props.volume).mute(copy::SK_MUTE).unmute(copy::SK_UNMUTE).variant(VolumeControlVariant::Bar)
-                .on_change(move |v: &f64| cx.emit(SpeakerToggleEvent::Volume(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    icon().glyph(IconGlyph::Volume).variant(IconVariant::Muted)
+                )
+                .child(
+                    segmented_control().label(copy::SK_ROUTE()).items(split(copy::SK_ROUTES())).value(props.route)
+                        .variant(Prop::bind(move || match props.variant.get() { SpeakerToggleVariant::Outline => SegmentedControlVariant::Outline, SpeakerToggleVariant::Solid => SegmentedControlVariant::Solid }))
+                        .on_change(move |i: &u32| cx.emit(SpeakerToggleEvent::Route(*i)))
+                )
+                .child(
+                    volume_control().label(copy::SK_VOLUME()).value(props.volume).mute(copy::SK_MUTE()).unmute(copy::SK_UNMUTE()).variant(VolumeControlVariant::Bar)
+                        .on_change(move |v: &f64| cx.emit(SpeakerToggleEvent::Volume(*v)))
+                )
+        })
+    })
 }

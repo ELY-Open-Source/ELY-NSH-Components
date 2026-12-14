@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IsoDial`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IsoDialProps {
     /// The ISO values, low to high.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum IsoDialEvent {
 /// the ISO dial clicking through the sensitivities, with a chip for auto ISO.
 #[component]
 pub fn IsoDial(props: IsoDialProps, cx: Scope<IsoDialEvent>) -> impl IntoElement {
-    let auto = signal(false);
-    stack().variant(StackVariant::Column)
-        .child(
-            stepped_knob().label(copy::IS_LABEL).positions(props.steps).value(props.value)
-                .variant(Prop::bind(move || match props.variant.get() { IsoDialVariant::Outline => SteppedKnobVariant::Outline, IsoDialVariant::Inverse => SteppedKnobVariant::Inverse }))
-                .on_change(move |i: &u32| cx.emit(IsoDialEvent::Change(*i)))
-        )
-        .child(
-            toggle_chip().label(copy::IS_AUTO).pressed(Prop::bind(move || auto.get())).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| { auto.set(*v); cx.emit(IsoDialEvent::Auto(*v)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let auto = signal(false);
+            stack().variant(StackVariant::Column)
+                .child(
+                    stepped_knob().label(copy::IS_LABEL()).positions(props.steps).value(props.value)
+                        .variant(Prop::bind(move || match props.variant.get() { IsoDialVariant::Outline => SteppedKnobVariant::Outline, IsoDialVariant::Inverse => SteppedKnobVariant::Inverse }))
+                        .on_change(move |i: &u32| cx.emit(IsoDialEvent::Change(*i)))
+                )
+                .child(
+                    toggle_chip().label(copy::IS_AUTO()).pressed(Prop::bind(move || auto.get())).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| { auto.set(*v); cx.emit(IsoDialEvent::Auto(*v)) })
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FuturesCurve`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FuturesCurveProps {
     /// Contract months, nearest first.
     #[prop(default)]
@@ -38,15 +38,20 @@ pub enum FuturesCurveVariant {
 /// settlement prices across contract months as a term structure, contango or backwardation named on a badge.
 #[component]
 pub fn FuturesCurve(props: FuturesCurveProps) -> impl IntoElement {
-    let series: Vec<SharedString> = [copy::FC_TODAY, copy::FC_PRIOR].map(SharedString::from).to_vec();
-    let shape = move || props.prices.with(|p| if p.last() >= p.first() { copy::FC_CONTANGO } else { copy::FC_BACKWARDATION });
-    panel().title(props.contract).meta(copy::FC_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            badge().label(Prop::bind(move || SharedString::from(shape()))).variant(BadgeVariant::Outline).size(Size::Small)
-        )
-        .child(
-            line_chart().label(copy::FC_TITLE).series(series).ticks(props.months).unit(copy::FC_UNIT)
-                .values(Prop::bind(move || vec![props.prices.get(), props.prior.get()]))
-                .variant(Prop::bind(move || match props.variant.get() { FuturesCurveVariant::Line => LineChartVariant::Line, FuturesCurveVariant::Area => LineChartVariant::Area }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let series: Vec<SharedString> = [copy::FC_TODAY(), copy::FC_PRIOR()].map(SharedString::from).to_vec();
+            let shape = move || props.prices.with(|p| if p.last() >= p.first() { copy::FC_CONTANGO() } else { copy::FC_BACKWARDATION() });
+            panel().title(props.contract).meta(copy::FC_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    badge().label(Prop::bind(move || SharedString::from(shape()))).variant(BadgeVariant::Outline).size(Size::Small)
+                )
+                .child(
+                    line_chart().label(copy::FC_TITLE()).series(series).ticks(props.months).unit(copy::FC_UNIT())
+                        .values(Prop::bind(move || vec![props.prices.get(), props.prior.get()]))
+                        .variant(Prop::bind(move || match props.variant.get() { FuturesCurveVariant::Line => LineChartVariant::Line, FuturesCurveVariant::Area => LineChartVariant::Area }))
+                )
+        })
+    })
 }

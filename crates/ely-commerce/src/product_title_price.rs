@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProductTitlePrice`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProductTitlePriceProps {
     /// The brand.
     #[prop(default)]
@@ -54,35 +54,40 @@ pub enum ProductTitlePriceEvent {
 /// the top of a product page: brand, name, stars with the review count as a link, the price large and a cut badge when it is marked down.
 #[component]
 pub fn ProductTitlePrice(props: ProductTitlePriceProps, cx: Scope<ProductTitlePriceEvent>) -> impl IntoElement {
-    let cut = dynamic(move || {
-        let (price, was) = (props.price.get(), props.was.get());
-        if was <= price { return stack().into_element(); }
-        stack().variant(StackVariant::Row)
-            .child(badge().label(SharedString::from(copy::TP_OFF.replace("{pct}", &format!("{:.0}", (1.0 - price / was) * 100.0)))).variant(BadgeVariant::Accent))
-            .child(text().variant(TextVariant::Muted).text(SharedString::from(copy::TP_WAS.replace("{price}", &format!("{was:.2}")))))
-            .into_element()
-    });
-    stack().variant(StackVariant::Column)
-        .child(
-            text().text(props.brand).variant(TextVariant::Muted)
-        )
-        .child(
-            heading().text(props.title)
-                .variant(Prop::bind(move || match props.variant.get() { ProductTitlePriceVariant::Title => HeadingVariant::Title, ProductTitlePriceVariant::Display => HeadingVariant::Display }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let cut = dynamic(move || {
+                let (price, was) = (props.price.get(), props.was.get());
+                if was <= price { return stack().into_element(); }
+                stack().variant(StackVariant::Row)
+                    .child(badge().label(SharedString::from(copy::TP_OFF().replace("{pct}", &format!("{:.0}", (1.0 - price / was) * 100.0)))).variant(BadgeVariant::Accent))
+                    .child(text().variant(TextVariant::Muted).text(SharedString::from(copy::TP_WAS().replace("{price}", &format!("{was:.2}")))))
+                    .into_element()
+            });
+            stack().variant(StackVariant::Column)
                 .child(
-                    rating().label(copy::TP_STARS).value(props.stars).total(5).format(copy::TP_STARS_OF).variant(RatingVariant::Bars).size(Size::Small).disabled(true)
+                    text().text(props.brand).variant(TextVariant::Muted)
                 )
                 .child(
-                    link().text(Prop::bind(move || SharedString::from(copy::TP_REVIEWS.replace("{n}", &props.reviews.get().to_string())))).on_press(move || cx.emit(ProductTitlePriceEvent::Reviews))
+                    heading().text(props.title)
+                        .variant(Prop::bind(move || match props.variant.get() { ProductTitlePriceVariant::Title => HeadingVariant::Title, ProductTitlePriceVariant::Display => HeadingVariant::Display }))
                 )
-        )
-        .child(
-            number_display().label(copy::TP_PRICE).value(props.price).decimals(2).unit(props.currency).size(Size::Large)
-        )
-        .child(
-            cut
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            rating().label(copy::TP_STARS()).value(props.stars).total(5).format(copy::TP_STARS_OF()).variant(RatingVariant::Bars).size(Size::Small).disabled(true)
+                        )
+                        .child(
+                            link().text(Prop::bind(move || SharedString::from(copy::TP_REVIEWS().replace("{n}", &props.reviews.get().to_string())))).on_press(move || cx.emit(ProductTitlePriceEvent::Reviews))
+                        )
+                )
+                .child(
+                    number_display().label(copy::TP_PRICE()).value(props.price).decimals(2).unit(props.currency).size(Size::Large)
+                )
+                .child(
+                    cut
+                )
+        })
+    })
 }

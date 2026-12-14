@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DashboardHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DashboardHeaderProps {
     /// The dashboard's name.
     #[prop(default)]
@@ -48,24 +48,29 @@ pub enum DashboardHeaderEvent {
 /// the top of a dashboard: the trail to it, its title, when its data last refreshed, and a share key with more actions behind a chevron.
 #[component]
 pub fn DashboardHeader(props: DashboardHeaderProps, cx: Scope<DashboardHeaderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            breadcrumb().items(Prop::bind(move || { let mut p = props.path.get(); p.push(props.title.get()); p })).label(copy::DH_PATH).expand(copy::DH_EXPAND)
-                .variant(Prop::bind(move || match props.variant.get() { DashboardHeaderVariant::Slash => BreadcrumbVariant::Slash, DashboardHeaderVariant::Arrow => BreadcrumbVariant::Arrow }))
-                .on_navigate(move |i: &u32| cx.emit(DashboardHeaderEvent::Navigate(*i)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.title).variant(HeadingVariant::Title)
+                    breadcrumb().items(Prop::bind(move || { let mut p = props.path.get(); p.push(props.title.get()); p })).label(copy::DH_PATH()).expand(copy::DH_EXPAND())
+                        .variant(Prop::bind(move || match props.variant.get() { DashboardHeaderVariant::Slash => BreadcrumbVariant::Slash, DashboardHeaderVariant::Arrow => BreadcrumbVariant::Arrow }))
+                        .on_navigate(move |i: &u32| cx.emit(DashboardHeaderEvent::Navigate(*i)))
                 )
                 .child(
-                    split_button().label(copy::DH_SHARE).items(split(copy::DH_ACTIONS)).more(copy::DH_MORE).variant(SplitButtonVariant::Outline).size(Size::Small)
-                        .on_press(move || cx.emit(DashboardHeaderEvent::Share)).on_select(move |i: &u32| cx.emit(DashboardHeaderEvent::Action(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.title).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            split_button().label(copy::DH_SHARE()).items(split(copy::DH_ACTIONS())).more(copy::DH_MORE()).variant(SplitButtonVariant::Outline).size(Size::Small)
+                                .on_press(move || cx.emit(DashboardHeaderEvent::Share)).on_select(move |i: &u32| cx.emit(DashboardHeaderEvent::Action(*i)))
+                        )
                 )
-        )
-        .child(
-            text().text(Prop::bind(move || SharedString::from(copy::DH_UPDATED.replace("{time}", &props.updated.get())))).variant(TextVariant::Muted)
-        )
+                .child(
+                    text().text(Prop::bind(move || SharedString::from(copy::DH_UPDATED().replace("{time}", &props.updated.get())))).variant(TextVariant::Muted)
+                )
+        })
+    })
 }

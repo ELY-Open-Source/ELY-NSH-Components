@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TwoFactorPrompt`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TwoFactorPromptProps {
     /// Shown while true.
     #[prop(default)]
@@ -37,22 +37,27 @@ pub enum TwoFactorPromptEvent {
 /// a one-time code asked for in a dialog, six cells filling as it is typed; a new code can be sent once the timer runs out.
 #[component]
 pub fn TwoFactorPrompt(props: TwoFactorPromptProps, cx: Scope<TwoFactorPromptEvent>) -> impl IntoElement {
-    let units = copy::TF_UNITS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    dialog().open(props.open).title(copy::TF_TITLE).size(Size::Small).on_close(move || cx.emit(TwoFactorPromptEvent::Close))
-        .child(
-            text().text(Prop::bind(move || SharedString::from(copy::TF_BODY.replace("{destination}", &props.destination.get())))).variant(TextVariant::Body)
-        )
-        .child(
-            otp_input().label(copy::TF_CODE).length(6u32).invalid(props.invalid).variant(OtpInputVariant::Code)
-                .on_complete(move |c: &String| cx.emit(TwoFactorPromptEvent::Verify(c.clone())))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let units = ely_base::copy::parts(copy::TF_UNITS()).into_iter().map(SharedString::from).collect::<Vec<_>>();
+            dialog().open(props.open).title(copy::TF_TITLE()).size(Size::Small).on_close(move || cx.emit(TwoFactorPromptEvent::Close))
                 .child(
-                    countdown().label(copy::TF_WAIT).target(props.resend).units(units).done(copy::TF_READY).variant(CountdownVariant::Inline).size(Size::Small)
+                    text().text(Prop::bind(move || SharedString::from(copy::TF_BODY().replace("{destination}", &props.destination.get())))).variant(TextVariant::Body)
                 )
                 .child(
-                    button().label(copy::TF_RESEND).variant(ButtonVariant::Link).on_press(move || cx.emit(TwoFactorPromptEvent::Resend))
+                    otp_input().label(copy::TF_CODE()).length(6u32).invalid(props.invalid).variant(OtpInputVariant::Code)
+                        .on_complete(move |c: &String| cx.emit(TwoFactorPromptEvent::Verify(c.clone())))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            countdown().label(copy::TF_WAIT()).target(props.resend).units(units).done(copy::TF_READY()).variant(CountdownVariant::Inline).size(Size::Small)
+                        )
+                        .child(
+                            button().label(copy::TF_RESEND()).variant(ButtonVariant::Link).on_press(move || cx.emit(TwoFactorPromptEvent::Resend))
+                        )
+                )
+        })
+    })
 }

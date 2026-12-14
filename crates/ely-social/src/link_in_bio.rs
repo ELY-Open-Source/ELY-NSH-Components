@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LinkInBio`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LinkInBioProps {
     /// Each link's title.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum LinkInBioEvent {
 /// the links on a profile, one key each with its site under it, numbered down the column, and an add key for the owner.
 #[component]
 pub fn LinkInBio(props: LinkInBioProps, cx: Scope<LinkInBioEvent>) -> impl IntoElement {
-    let keys = dynamic(move || stack().variant(StackVariant::Column).children(props.titles.get().into_iter().enumerate().map(move |(i, t)| stack().variant(StackVariant::Row)
-      .child(code().text(SharedString::from(format!("{:02}", i + 1))).variant(CodeVariant::Muted))
-      .child(stack().variant(StackVariant::Column)
-        .child(button().label(t).variant(match props.variant.get() { LinkInBioVariant::Outline => ButtonVariant::Outline, LinkInBioVariant::Primary => ButtonVariant::Primary }).on_press(move || cx.emit(LinkInBioEvent::Open(i as u32))))
-        .child(caption().text(props.urls.with(|u| u.get(i).cloned().unwrap_or_default())).variant(CaptionVariant::Note))))).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::LI_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            keys
-        )
-        .child(
-            button().label(copy::LI_ADD).variant(ButtonVariant::Quiet).on_press(move || cx.emit(LinkInBioEvent::Add))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let keys = dynamic(move || stack().variant(StackVariant::Column).children(props.titles.get().into_iter().enumerate().map(move |(i, t)| stack().variant(StackVariant::Row)
+              .child(code().text(SharedString::from(format!("{:02}", i + 1))).variant(CodeVariant::Muted))
+              .child(stack().variant(StackVariant::Column)
+                .child(button().label(t).variant(match props.variant.get() { LinkInBioVariant::Outline => ButtonVariant::Outline, LinkInBioVariant::Primary => ButtonVariant::Primary }).on_press(move || cx.emit(LinkInBioEvent::Open(i as u32))))
+                .child(caption().text(props.urls.with(|u| u.get(i).cloned().unwrap_or_default())).variant(CaptionVariant::Note))))).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::LI_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    keys
+                )
+                .child(
+                    button().label(copy::LI_ADD()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(LinkInBioEvent::Add))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NearMissReport`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NearMissReportProps {
     /// The site.
     #[prop(default)]
@@ -37,24 +37,29 @@ pub enum NearMissReportEvent {
 /// reporting a near miss fast: what kind, what happened, where, whether to stay anonymous, and a key to send it.
 #[component]
 pub fn NearMissReport(props: NearMissReportProps, cx: Scope<NearMissReportEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let kind = signal(0u32);
-    let text = signal(String::new());
-    let place = signal(String::new());
-    form().title(Prop::bind(move || SharedString::from(copy::NM_TITLE.replace("{site}", &props.site.get())))).submit(copy::NM_SEND).reset(copy::NM_CLEAR)
-        .variant(Prop::bind(move || match props.variant.get() { NearMissReportVariant::Sheet => FormVariant::Sheet, NearMissReportVariant::Bare => FormVariant::Bare }))
-        .on_submit(move || cx.emit(NearMissReportEvent::Send(kind.get_untracked(), text.get_untracked(), place.get_untracked())))
-        .on_reset(move || { kind.set(0); text.set(String::new()); place.set(String::new()) })
-        .child(
-            segmented_control().label(copy::NM_KIND).items(split(copy::NM_KINDS)).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
-        )
-        .child(
-            text_area().label(copy::NM_WHAT).placeholder(copy::NM_WHAT_HINT).value(Prop::bind(move || SharedString::from(text.get()))).on_change(move |v: &String| text.set(v.clone()))
-        )
-        .child(
-            text_field().label(copy::NM_WHERE).placeholder(copy::NM_WHERE_HINT).value(Prop::bind(move || SharedString::from(place.get()))).on_change(move |v: &String| place.set(v.clone()))
-        )
-        .child(
-            switch().label(copy::NM_ANON).hint(copy::NM_ANON_HINT).on(copy::NM_YES).off(copy::NM_NO).variant(SwitchVariant::Dot)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let kind = signal(0u32);
+            let text = signal(String::new());
+            let place = signal(String::new());
+            form().title(Prop::bind(move || SharedString::from(copy::NM_TITLE().replace("{site}", &props.site.get())))).submit(copy::NM_SEND()).reset(copy::NM_CLEAR())
+                .variant(Prop::bind(move || match props.variant.get() { NearMissReportVariant::Sheet => FormVariant::Sheet, NearMissReportVariant::Bare => FormVariant::Bare }))
+                .on_submit(move || cx.emit(NearMissReportEvent::Send(kind.get_untracked(), text.get_untracked(), place.get_untracked())))
+                .on_reset(move || { kind.set(0); text.set(String::new()); place.set(String::new()) })
+                .child(
+                    segmented_control().label(copy::NM_KIND()).items(split(copy::NM_KINDS())).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
+                )
+                .child(
+                    text_area().label(copy::NM_WHAT()).placeholder(copy::NM_WHAT_HINT()).value(Prop::bind(move || SharedString::from(text.get()))).on_change(move |v: &String| text.set(v.clone()))
+                )
+                .child(
+                    text_field().label(copy::NM_WHERE()).placeholder(copy::NM_WHERE_HINT()).value(Prop::bind(move || SharedString::from(place.get()))).on_change(move |v: &String| place.set(v.clone()))
+                )
+                .child(
+                    switch().label(copy::NM_ANON()).hint(copy::NM_ANON_HINT()).on(copy::NM_YES()).off(copy::NM_NO()).variant(SwitchVariant::Dot)
+                )
+        })
+    })
 }

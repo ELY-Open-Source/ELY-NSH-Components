@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ListsCollection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ListsCollectionProps {
     /// The lists.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum ListsCollectionEvent {
 /// the user's lists of places as cards with their counts, and a key to start a new list.
 #[component]
 pub fn ListsCollection(props: ListsCollectionProps, cx: Scope<ListsCollectionEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::LC_TITLE).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::LC_TITLE()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            button().label(copy::LC_NEW()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ListsCollectionEvent::New))
+                        )
                 )
                 .child(
-                    button().label(copy::LC_NEW).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ListsCollectionEvent::New))
+                    card_grid().label(copy::LC_LISTS()).titles(props.lists).meta(props.meta)
+                        .variant(Prop::bind(move || match props.variant.get() { ListsCollectionVariant::Grid => CardGridVariant::Grid, ListsCollectionVariant::Masonry => CardGridVariant::Masonry }))
+                        .on_select(move |i: &u32| cx.emit(ListsCollectionEvent::Open(*i)))
                 )
-        )
-        .child(
-            card_grid().label(copy::LC_LISTS).titles(props.lists).meta(props.meta)
-                .variant(Prop::bind(move || match props.variant.get() { ListsCollectionVariant::Grid => CardGridVariant::Grid, ListsCollectionVariant::Masonry => CardGridVariant::Masonry }))
-                .on_select(move |i: &u32| cx.emit(ListsCollectionEvent::Open(*i)))
-        )
+        })
+    })
 }

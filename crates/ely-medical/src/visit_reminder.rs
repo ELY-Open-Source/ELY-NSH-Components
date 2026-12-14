@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VisitReminder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VisitReminderProps {
     /// The visit: doctor and time.
     #[prop(default)]
@@ -48,14 +48,19 @@ pub enum VisitReminderEvent {
 /// a reminder of a coming visit: what and when, what to bring, keys to confirm or reschedule, and a switch for an earlier reminder.
 #[component]
 pub fn VisitReminder(props: VisitReminderProps, cx: Scope<VisitReminderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            notification().title(props.visit).body(props.bring).time(props.time).actions(split(copy::VR_KEYS)).dismiss(copy::VR_DISMISS).unread(copy::VR_UNREAD).lit(true)
-                .variant(Prop::bind(move || match props.variant.get() { VisitReminderVariant::Card => NotificationVariant::Card, VisitReminderVariant::Row => NotificationVariant::Row }))
-                .on_action(move |i: &u32| cx.emit(VisitReminderEvent::Action(*i))).on_dismiss(move || cx.emit(VisitReminderEvent::Dismiss))
-        )
-        .child(
-            switch().label(copy::VR_EARLY).on(copy::VR_ON).off(copy::VR_OFF).on_change(move |b: &bool| cx.emit(VisitReminderEvent::Early(*b)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    notification().title(props.visit).body(props.bring).time(props.time).actions(split(copy::VR_KEYS())).dismiss(copy::VR_DISMISS()).unread(copy::VR_UNREAD()).lit(true)
+                        .variant(Prop::bind(move || match props.variant.get() { VisitReminderVariant::Card => NotificationVariant::Card, VisitReminderVariant::Row => NotificationVariant::Row }))
+                        .on_action(move |i: &u32| cx.emit(VisitReminderEvent::Action(*i))).on_dismiss(move || cx.emit(VisitReminderEvent::Dismiss))
+                )
+                .child(
+                    switch().label(copy::VR_EARLY()).on(copy::VR_ON()).off(copy::VR_OFF()).on_change(move |b: &bool| cx.emit(VisitReminderEvent::Early(*b)))
+                )
+        })
+    })
 }

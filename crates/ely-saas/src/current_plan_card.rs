@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CurrentPlanCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CurrentPlanCardProps {
     /// The plan.
     #[prop(default)]
@@ -52,14 +52,19 @@ pub enum CurrentPlanCardEvent {
 /// the plan an account is on: its name and price, when it renews, what of it is in use, and keys to change or cancel it.
 #[component]
 pub fn CurrentPlanCard(props: CurrentPlanCardProps, cx: Scope<CurrentPlanCardEvent>) -> impl IntoElement {
-    card().title(props.plan).meta(props.price).action(copy::CP_CHANGE)
-        .body(Prop::bind(move || SharedString::from(copy::CP_RENEWS.replace("{date}", &props.renews.get()))))
-        .variant(Prop::bind(move || match props.variant.get() { CurrentPlanCardVariant::Outline => CardVariant::Outline, CurrentPlanCardVariant::Ink => CardVariant::Ink, CurrentPlanCardVariant::Rail => CardVariant::Rail }))
-        .on_action(move || cx.emit(CurrentPlanCardEvent::Change))
-        .child(
-            kpi_strip().label(copy::CP_USAGE).items(props.items).values(props.values)
-        )
-        .child(
-            button().label(copy::CP_CANCEL).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(CurrentPlanCardEvent::Cancel))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.plan).meta(props.price).action(copy::CP_CHANGE())
+                .body(Prop::bind(move || SharedString::from(copy::CP_RENEWS().replace("{date}", &props.renews.get()))))
+                .variant(Prop::bind(move || match props.variant.get() { CurrentPlanCardVariant::Outline => CardVariant::Outline, CurrentPlanCardVariant::Ink => CardVariant::Ink, CurrentPlanCardVariant::Rail => CardVariant::Rail }))
+                .on_action(move || cx.emit(CurrentPlanCardEvent::Change))
+                .child(
+                    kpi_strip().label(copy::CP_USAGE()).items(props.items).values(props.values)
+                )
+                .child(
+                    button().label(copy::CP_CANCEL()).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(CurrentPlanCardEvent::Cancel))
+                )
+        })
+    })
 }

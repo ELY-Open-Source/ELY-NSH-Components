@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DayPlan`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DayPlanProps {
     /// The day, as shown.
     #[prop(default)]
@@ -38,16 +38,21 @@ pub enum DayPlanVariant {
 /// one day of the trip: the date as a title, the plans as blocks on an hour grid, and the day's walking and spend in a strip.
 #[component]
 pub fn DayPlan(props: DayPlanProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.date).variant(HeadingVariant::Title)
-        )
-        .child(
-            kpi_strip().label(copy::DP_FIGURES).items(split(copy::DP_ITEMS)).values(props.figures).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            week_view().label(copy::DP_LABEL).start(props.start).events(props.events).weekdays(split(copy::DP_WEEKDAYS)).now(copy::DP_NOW)
-                .variant(Prop::bind(move || match props.variant.get() { DayPlanVariant::Day => WeekViewVariant::Day, DayPlanVariant::Week => WeekViewVariant::Week }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.date).variant(HeadingVariant::Title)
+                )
+                .child(
+                    kpi_strip().label(copy::DP_FIGURES()).items(split(copy::DP_ITEMS())).values(props.figures).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    week_view().label(copy::DP_LABEL()).start(props.start).events(props.events).weekdays(split(copy::DP_WEEKDAYS())).now(copy::DP_NOW())
+                        .variant(Prop::bind(move || match props.variant.get() { DayPlanVariant::Day => WeekViewVariant::Day, DayPlanVariant::Week => WeekViewVariant::Week }))
+                )
+        })
+    })
 }

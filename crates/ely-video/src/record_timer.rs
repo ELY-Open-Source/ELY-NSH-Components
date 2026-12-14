@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RecordTimer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RecordTimerProps {
     /// The take's time so far.
     #[prop(default)]
@@ -43,17 +43,22 @@ pub enum RecordTimerEvent {
 /// the recording clock: the time running, a REC lamp while recording, and the time left on the card.
 #[component]
 pub fn RecordTimer(props: RecordTimerProps, cx: Scope<RecordTimerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            led_indicator().label(copy::RC_REC).lit(props.running).on(copy::RC_ON).off(copy::RC_OFF).variant(LedIndicatorVariant::Accent)
-        )
-        .child(
-            clock_display().label(copy::RC_CLOCK).value(props.seconds).modes(split(copy::RC_MODES)).labels(split(copy::RC_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { RecordTimerVariant::Led => ClockDisplayVariant::Led, RecordTimerVariant::Lcd => ClockDisplayVariant::Lcd }))
-                .on_mode(move |i: &u32| cx.emit(RecordTimerEvent::Mode(*i)))
-        )
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::RC_LEFT.replace("{left}", &props.left.get()))))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    led_indicator().label(copy::RC_REC()).lit(props.running).on(copy::RC_ON()).off(copy::RC_OFF()).variant(LedIndicatorVariant::Accent)
+                )
+                .child(
+                    clock_display().label(copy::RC_CLOCK()).value(props.seconds).modes(split(copy::RC_MODES())).labels(split(copy::RC_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { RecordTimerVariant::Led => ClockDisplayVariant::Led, RecordTimerVariant::Lcd => ClockDisplayVariant::Lcd }))
+                        .on_mode(move |i: &u32| cx.emit(RecordTimerEvent::Mode(*i)))
+                )
+                .child(
+                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::RC_LEFT().replace("{left}", &props.left.get()))))
+                )
+        })
+    })
 }

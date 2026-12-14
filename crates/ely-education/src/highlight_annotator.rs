@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HighlightAnnotator`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HighlightAnnotatorProps {
     /// The passage.
     #[prop(default)]
@@ -52,24 +52,29 @@ pub enum HighlightAnnotatorEvent {
 /// marking up a passage: the words being studied lit in the passage, a field to change them, a pen colour for the marks, and the notes left on the passage as a thread.
 #[component]
 pub fn HighlightAnnotator(props: HighlightAnnotatorProps, cx: Scope<HighlightAnnotatorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let words = signal(String::new());
-    effect(move || words.set(props.marked.get().to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            highlight().text(props.passage).query(Prop::bind(move || SharedString::from(words.get())))
-                .variant(Prop::bind(move || match props.variant.get() { HighlightAnnotatorVariant::Fill => HighlightVariant::Fill, HighlightAnnotatorVariant::Underline => HighlightVariant::Underline }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let words = signal(String::new());
+            effect(move || words.set(props.marked.get().to_string()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    text_field().label(copy::HA_MARK).value(props.marked).placeholder(copy::HA_MARK_HINT).size(Size::Small).on_change(move |v: &String| { words.set(v.clone()); cx.emit(HighlightAnnotatorEvent::Mark(v.clone())) })
+                    highlight().text(props.passage).query(Prop::bind(move || SharedString::from(words.get())))
+                        .variant(Prop::bind(move || match props.variant.get() { HighlightAnnotatorVariant::Fill => HighlightVariant::Fill, HighlightAnnotatorVariant::Underline => HighlightVariant::Underline }))
                 )
                 .child(
-                    color_swatch_picker().label(copy::HA_PEN).names(split(copy::HA_SWATCHES)).value(2).variant(ColorSwatchPickerVariant::Strip).size(Size::Small).on_change(move |i: &u32| cx.emit(HighlightAnnotatorEvent::Pen(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            text_field().label(copy::HA_MARK()).value(props.marked).placeholder(copy::HA_MARK_HINT()).size(Size::Small).on_change(move |v: &String| { words.set(v.clone()); cx.emit(HighlightAnnotatorEvent::Mark(v.clone())) })
+                        )
+                        .child(
+                            color_swatch_picker().label(copy::HA_PEN()).names(split(copy::HA_SWATCHES())).value(2).variant(ColorSwatchPickerVariant::Strip).size(Size::Small).on_change(move |i: &u32| cx.emit(HighlightAnnotatorEvent::Pen(*i)))
+                        )
                 )
-        )
-        .child(
-            comment_thread().label(copy::HA_NOTES).authors(props.authors).comments(props.notes).times(props.times).labels(split(copy::HA_THREAD)).variant(CommentThreadVariant::Thread)
-        )
+                .child(
+                    comment_thread().label(copy::HA_NOTES()).authors(props.authors).comments(props.notes).times(props.times).labels(split(copy::HA_THREAD())).variant(CommentThreadVariant::Thread)
+                )
+        })
+    })
 }

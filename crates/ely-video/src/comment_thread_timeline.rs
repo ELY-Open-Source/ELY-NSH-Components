@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CommentThreadTimeline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CommentThreadTimelineProps {
     /// The cut's length in seconds.
     #[prop(default)]
@@ -54,15 +54,20 @@ pub enum CommentThreadTimelineEvent {
 /// comments along the cut: a rail with a mark at each comment, and the thread of the one chosen with reply and resolve.
 #[component]
 pub fn CommentThreadTimeline(props: CommentThreadTimelineProps, cx: Scope<CommentThreadTimelineEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            scrubber().label(copy::CO_RAIL).duration(props.duration).marks(props.marks).buffer_label(copy::CO_LOADED).variant(ScrubberVariant::Chapters).on_seek(move |s: &f64| cx.emit(CommentThreadTimelineEvent::Seek(*s)))
-        )
-        .child(
-            comment_thread().label(copy::CO_THREAD).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::CO_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { CommentThreadTimelineVariant::Thread => CommentThreadVariant::Thread, CommentThreadTimelineVariant::Margin => CommentThreadVariant::Margin }))
-                .on_reply(move |t: &String| cx.emit(CommentThreadTimelineEvent::Reply(t.clone())))
-                .on_resolve(move || cx.emit(CommentThreadTimelineEvent::Resolve))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    scrubber().label(copy::CO_RAIL()).duration(props.duration).marks(props.marks).buffer_label(copy::CO_LOADED()).variant(ScrubberVariant::Chapters).on_seek(move |s: &f64| cx.emit(CommentThreadTimelineEvent::Seek(*s)))
+                )
+                .child(
+                    comment_thread().label(copy::CO_THREAD()).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::CO_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { CommentThreadTimelineVariant::Thread => CommentThreadVariant::Thread, CommentThreadTimelineVariant::Margin => CommentThreadVariant::Margin }))
+                        .on_reply(move |t: &String| cx.emit(CommentThreadTimelineEvent::Reply(t.clone())))
+                        .on_resolve(move || cx.emit(CommentThreadTimelineEvent::Resolve))
+                )
+        })
+    })
 }

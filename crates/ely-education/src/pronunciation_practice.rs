@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PronunciationPractice`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PronunciationPracticeProps {
     /// The phrase to say.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum PronunciationPracticeEvent {
 /// saying a phrase aloud: the phrase and how it sounds, the learner's last take as a waveform, a key held to record, and the match score on a lamp bar.
 #[component]
 pub fn PronunciationPractice(props: PronunciationPracticeProps, cx: Scope<PronunciationPracticeEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            blockquote().text(props.phrase).cite(props.sound).variant(BlockquoteVariant::Mark)
-        )
-        .child(
-            waveform().label(copy::PP_TAKE).peaks(props.peaks).duration(Prop::bind(move || props.peaks.with(|p| p.len() as f32 / 20.0))).labels(split(copy::PP_WAVE))
-                .variant(Prop::bind(move || match props.variant.get() { PronunciationPracticeVariant::Paper => WaveformVariant::Paper, PronunciationPracticeVariant::Ink => WaveformVariant::Ink }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    hold_button().label(copy::PP_RECORD).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(PronunciationPracticeEvent::Record))
+                    blockquote().text(props.phrase).cite(props.sound).variant(BlockquoteVariant::Mark)
                 )
                 .child(
-                    led_bar().label(copy::PP_SCORE).value(props.score).readout(copy::PP_READOUT).segments(10).variant(LedBarVariant::Block)
+                    waveform().label(copy::PP_TAKE()).peaks(props.peaks).duration(Prop::bind(move || props.peaks.with(|p| p.len() as f32 / 20.0))).labels(split(copy::PP_WAVE()))
+                        .variant(Prop::bind(move || match props.variant.get() { PronunciationPracticeVariant::Paper => WaveformVariant::Paper, PronunciationPracticeVariant::Ink => WaveformVariant::Ink }))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            hold_button().label(copy::PP_RECORD()).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(PronunciationPracticeEvent::Record))
+                        )
+                        .child(
+                            led_bar().label(copy::PP_SCORE()).value(props.score).readout(copy::PP_READOUT()).segments(10).variant(LedBarVariant::Block)
+                        )
+                )
+        })
+    })
 }

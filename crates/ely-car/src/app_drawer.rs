@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AppDrawer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AppDrawerProps {
     /// Shown while true.
     #[prop(default)]
@@ -44,20 +44,25 @@ pub enum AppDrawerEvent {
 /// every app on the car in a drawer: a search that filters them, and the apps in order.
 #[component]
 pub fn AppDrawer(props: AppDrawerProps, cx: Scope<AppDrawerEvent>) -> impl IntoElement {
-    let query = signal(SharedString::default());
-    let shown = move || props.apps.with(|a| a.iter().enumerate().filter(|(_, x)| x.to_lowercase().contains(&query.get().to_lowercase())).map(|(i, _)| i).collect::<Vec<_>>());
-    drawer().open(props.open).title(copy::AD_TITLE).close(copy::AD_CLOSE).grabber(copy::AD_GRAB)
-        .variant(Prop::bind(move || match props.variant.get() { AppDrawerVariant::Left => DrawerVariant::Left, AppDrawerVariant::Right => DrawerVariant::Right, AppDrawerVariant::Bottom => DrawerVariant::Bottom }))
-        .on_close(move || cx.emit(AppDrawerEvent::Close))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let query = signal(SharedString::default());
+            let shown = move || props.apps.with(|a| a.iter().enumerate().filter(|(_, x)| x.to_lowercase().contains(&query.get().to_lowercase())).map(|(i, _)| i).collect::<Vec<_>>());
+            drawer().open(props.open).title(copy::AD_TITLE()).close(copy::AD_CLOSE()).grabber(copy::AD_GRAB())
+                .variant(Prop::bind(move || match props.variant.get() { AppDrawerVariant::Left => DrawerVariant::Left, AppDrawerVariant::Right => DrawerVariant::Right, AppDrawerVariant::Bottom => DrawerVariant::Bottom }))
+                .on_close(move || cx.emit(AppDrawerEvent::Close))
                 .child(
-                    search_field().label(copy::AD_SEARCH).value(Prop::bind(move || query.get())).placeholder(copy::AD_PLACEHOLDER).clear(copy::AD_CLEAR).on_change(move |q: &String| query.set(q.clone().into()))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            search_field().label(copy::AD_SEARCH()).value(Prop::bind(move || query.get())).placeholder(copy::AD_PLACEHOLDER()).clear(copy::AD_CLEAR()).on_change(move |q: &String| query.set(q.clone().into()))
+                        )
+                        .child(
+                            list().label(copy::AD_TITLE()).empty(copy::AD_EMPTY()).variant(ListVariant::Index)
+                                .items(Prop::bind(move || shown().into_iter().map(|i| props.apps.with(|a| a[i].clone())).collect::<Vec<_>>()))
+                                .on_select(move |i: &u32| { let all = shown(); cx.emit(AppDrawerEvent::Launch(all[*i as usize] as u32)) })
+                        )
                 )
-                .child(
-                    list().label(copy::AD_TITLE).empty(copy::AD_EMPTY).variant(ListVariant::Index)
-                        .items(Prop::bind(move || shown().into_iter().map(|i| props.apps.with(|a| a[i].clone())).collect::<Vec<_>>()))
-                        .on_select(move |i: &u32| { let all = shown(); cx.emit(AppDrawerEvent::Launch(all[*i as usize] as u32)) })
-                )
-        )
+        })
+    })
 }

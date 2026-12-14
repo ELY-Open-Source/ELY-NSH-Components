@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EqualizerPresets`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EqualizerPresetsProps {
     /// The presets.
     #[prop(default)]
@@ -45,19 +45,24 @@ pub enum EqualizerPresetsEvent {
 /// listening presets for the equalizer: the presets to pick from, the chosen preset's curve as bars, and a key to save your own.
 #[component]
 pub fn EqualizerPresets(props: EqualizerPresetsProps, cx: Scope<EqualizerPresetsEvent>) -> impl IntoElement {
-    let at = signal(props.value.get_untracked());
-    effect(move || at.set(props.value.get()));
-    let curve = dynamic(move || { let k = at.get() as usize; sparkline().label(props.presets.with(|p| p.get(k).cloned().unwrap_or_default())).values(props.curves.with(|c| c.get(k).cloned().unwrap_or_default())).unit(copy::EP_DB).variant(SparklineVariant::Bars).size(Size::Large).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::EP_LABEL).items(props.presets).value(Prop::bind(move || at.get())).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { EqualizerPresetsVariant::List => RadioGroupVariant::List, EqualizerPresetsVariant::Card => RadioGroupVariant::Card }))
-                .on_change(move |i: &u32| { at.set(*i); cx.emit(EqualizerPresetsEvent::Choose(*i)) })
-        )
-        .child(
-            curve
-        )
-        .child(
-            button().label(copy::EP_SAVE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(EqualizerPresetsEvent::Save))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(props.value.get_untracked());
+            effect(move || at.set(props.value.get()));
+            let curve = dynamic(move || { let k = at.get() as usize; sparkline().label(props.presets.with(|p| p.get(k).cloned().unwrap_or_default())).values(props.curves.with(|c| c.get(k).cloned().unwrap_or_default())).unit(copy::EP_DB()).variant(SparklineVariant::Bars).size(Size::Large).into_element() });
+            stack().variant(StackVariant::Column)
+                .child(
+                    radio_group().label(copy::EP_LABEL()).items(props.presets).value(Prop::bind(move || at.get())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { EqualizerPresetsVariant::List => RadioGroupVariant::List, EqualizerPresetsVariant::Card => RadioGroupVariant::Card }))
+                        .on_change(move |i: &u32| { at.set(*i); cx.emit(EqualizerPresetsEvent::Choose(*i)) })
+                )
+                .child(
+                    curve
+                )
+                .child(
+                    button().label(copy::EP_SAVE()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(EqualizerPresetsEvent::Save))
+                )
+        })
+    })
 }

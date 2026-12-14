@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FeedTabs`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FeedTabsProps {
     /// The views.
     #[prop(default)]
@@ -45,15 +45,20 @@ pub enum FeedTabsEvent {
 /// the views of a feed as numbered segments with their new-post counts, and a key that tunes what the feed shows.
 #[component]
 pub fn FeedTabs(props: FeedTabsProps, cx: Scope<FeedTabsEvent>) -> impl IntoElement {
-    let at = signal(props.current.get_untracked());
-    effect(move || at.set(props.current.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            segmented_nav().label(copy::FT_LABEL).items(props.tabs).counts(props.counts).current(at)
-                .variant(Prop::bind(move || match props.variant.get() { FeedTabsVariant::Strip => SegmentedNavVariant::Strip, FeedTabsVariant::Open => SegmentedNavVariant::Open }))
-                .on_change(move |i: &u32| { at.set(*i); cx.emit(FeedTabsEvent::Change(*i)) })
-        )
-        .child(
-            icon_button().glyph(IconGlyph::Settings).label(copy::FT_TUNE).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(FeedTabsEvent::Tune))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(props.current.get_untracked());
+            effect(move || at.set(props.current.get()));
+            stack().variant(StackVariant::Row)
+                .child(
+                    segmented_nav().label(copy::FT_LABEL()).items(props.tabs).counts(props.counts).current(at)
+                        .variant(Prop::bind(move || match props.variant.get() { FeedTabsVariant::Strip => SegmentedNavVariant::Strip, FeedTabsVariant::Open => SegmentedNavVariant::Open }))
+                        .on_change(move |i: &u32| { at.set(*i); cx.emit(FeedTabsEvent::Change(*i)) })
+                )
+                .child(
+                    icon_button().glyph(IconGlyph::Settings).label(copy::FT_TUNE()).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(FeedTabsEvent::Tune))
+                )
+        })
+    })
 }

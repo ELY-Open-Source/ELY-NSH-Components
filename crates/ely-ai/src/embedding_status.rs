@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EmbeddingStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EmbeddingStatusProps {
     /// Chunks embedded.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum EmbeddingStatusEvent {
 /// embedding a knowledge base: a ring for the share embedded, the documents, chunks, vectors and failures, a lamp while it runs, and a key to embed again.
 #[component]
 pub fn EmbeddingStatus(props: EmbeddingStatusProps, cx: Scope<EmbeddingStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_ring().label(copy::EM_TITLE).format(copy::EM_PERCENT)
-                        .value(Prop::bind(move || { let t = props.total.get(); if t <= 0.0 { 0.0 } else { (props.done.get() / t * 100.0).clamp(0.0, 100.0) } }))
-                        .variant(Prop::bind(move || match props.variant.get() { EmbeddingStatusVariant::Ticks => ProgressRingVariant::Ticks, EmbeddingStatusVariant::Segments => ProgressRingVariant::Segments }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::EM_TITLE()).format(copy::EM_PERCENT())
+                                .value(Prop::bind(move || { let t = props.total.get(); if t <= 0.0 { 0.0 } else { (props.done.get() / t * 100.0).clamp(0.0, 100.0) } }))
+                                .variant(Prop::bind(move || match props.variant.get() { EmbeddingStatusVariant::Ticks => ProgressRingVariant::Ticks, EmbeddingStatusVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            led_indicator().label(copy::EM_STATE()).lit(props.running).on(copy::EM_RUNNING()).off(copy::EM_IDLE()).variant(LedIndicatorVariant::Signal)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::EM_STATE).lit(props.running).on(copy::EM_RUNNING).off(copy::EM_IDLE).variant(LedIndicatorVariant::Signal)
+                    kpi_strip().label(copy::EM_FIGURES()).items(split(copy::EM_TERMS())).values(props.figures).variant(KpiStripVariant::Ink)
                 )
-        )
-        .child(
-            kpi_strip().label(copy::EM_FIGURES).items(split(copy::EM_TERMS)).values(props.figures).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            button().label(copy::EM_REBUILD).variant(ButtonVariant::Outline).size(Size::Small).disabled(props.running).on_press(move || cx.emit(EmbeddingStatusEvent::Rebuild))
-        )
+                .child(
+                    button().label(copy::EM_REBUILD()).variant(ButtonVariant::Outline).size(Size::Small).disabled(props.running).on_press(move || cx.emit(EmbeddingStatusEvent::Rebuild))
+                )
+        })
+    })
 }

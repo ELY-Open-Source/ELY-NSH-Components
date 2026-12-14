@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WorkOrderBoard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WorkOrderBoardProps {
     /// Each work order.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum WorkOrderBoardEvent {
 /// work orders on a board: released, running, held and done as columns, each order a card to move along.
 #[component]
 pub fn WorkOrderBoard(props: WorkOrderBoardProps, cx: Scope<WorkOrderBoardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::WB_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            kanban().label(copy::WB_TITLE).columns(split(copy::WB_COLUMNS)).cards(props.cards).lanes(props.lanes).add(copy::WB_ADD).shift(copy::WB_SHIFT).empty(copy::WB_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { WorkOrderBoardVariant::Board => KanbanVariant::Board, WorkOrderBoardVariant::Lanes => KanbanVariant::Lanes }))
-                .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(c, l) = e { cx.emit(WorkOrderBoardEvent::Move(*c, *l)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::WB_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    kanban().label(copy::WB_TITLE()).columns(split(copy::WB_COLUMNS())).cards(props.cards).lanes(props.lanes).add(copy::WB_ADD()).shift(copy::WB_SHIFT()).empty(copy::WB_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { WorkOrderBoardVariant::Board => KanbanVariant::Board, WorkOrderBoardVariant::Lanes => KanbanVariant::Lanes }))
+                        .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(c, l) = e { cx.emit(WorkOrderBoardEvent::Move(*c, *l)) })
+                )
+        })
+    })
 }

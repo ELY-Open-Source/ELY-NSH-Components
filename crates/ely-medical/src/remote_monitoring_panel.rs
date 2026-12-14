@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RemoteMonitoringPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RemoteMonitoringPanelProps {
     /// The patients.
     #[prop(default)]
@@ -43,25 +43,30 @@ pub enum RemoteMonitoringPanelEvent {
 /// a clinician's view of patients monitored at home: a count per status, the patients with status lamps, and each one's latest heart rate, blood pressure, oxygen and glucose, narrowed to those that need attention.
 #[component]
 pub fn RemoteMonitoringPanel(props: RemoteMonitoringPanelProps, cx: Scope<RemoteMonitoringPanelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let only = signal(0u32);
-    let keep = move || props.statuses.with(|s| (0..s.len()).filter(|i| only.get() == 0 || s[*i] > 0).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::RM_COUNTS).items(split(copy::RM_STATUSES)).variant(KpiStripVariant::Ink)
-                .values(Prop::bind(move || (0..3).map(|k| SharedString::from(props.statuses.with(|s| s.iter().filter(|x| **x == k).count()).to_string())).collect::<Vec<_>>()))
-        )
-        .child(
-            presence_avatars().label(copy::RM_PATIENTS).names(props.patients).labels(split(copy::RM_AVATAR_WORDS)).max(8)
-                .statuses(Prop::bind(move || props.statuses.with(|s| s.iter().map(|x| match x { 0 => 0, 1 => 1, _ => 2 }).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { RemoteMonitoringPanelVariant::Stack => PresenceAvatarsVariant::Stack, RemoteMonitoringPanelVariant::Roster => PresenceAvatarsVariant::Roster }))
-        )
-        .child(
-            segmented_control().label(copy::RM_SHOW).items(split(copy::RM_FILTERS)).value(Prop::bind(move || only.get())).on_change(move |i: &u32| only.set(*i)).size(Size::Small)
-        )
-        .child(
-            data_table().label(copy::RM_TABLE).columns(split(copy::RM_COLUMNS)).empty(copy::RM_EMPTY).variant(DataTableVariant::Striped)
-                .rows(Prop::bind(move || { let words = split(copy::RM_STATUSES); let k = keep(); props.patients.with(|p| k.iter().map(|i| { let mut row = vec![p[*i].clone(), words[props.statuses.with(|s| s[*i].min(2)) as usize].clone()]; row.extend(props.latest.with(|l| l.get(*i).cloned().unwrap_or_default())); row }).collect::<Vec<_>>()) }))
-                .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(RemoteMonitoringPanelEvent::Open(*at as u32)) } })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let only = signal(0u32);
+            let keep = move || props.statuses.with(|s| (0..s.len()).filter(|i| only.get() == 0 || s[*i] > 0).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::RM_COUNTS()).items(split(copy::RM_STATUSES())).variant(KpiStripVariant::Ink)
+                        .values(Prop::bind(move || (0..3).map(|k| SharedString::from(props.statuses.with(|s| s.iter().filter(|x| **x == k).count()).to_string())).collect::<Vec<_>>()))
+                )
+                .child(
+                    presence_avatars().label(copy::RM_PATIENTS()).names(props.patients).labels(split(copy::RM_AVATAR_WORDS())).max(8)
+                        .statuses(Prop::bind(move || props.statuses.with(|s| s.iter().map(|x| match x { 0 => 0, 1 => 1, _ => 2 }).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { RemoteMonitoringPanelVariant::Stack => PresenceAvatarsVariant::Stack, RemoteMonitoringPanelVariant::Roster => PresenceAvatarsVariant::Roster }))
+                )
+                .child(
+                    segmented_control().label(copy::RM_SHOW()).items(split(copy::RM_FILTERS())).value(Prop::bind(move || only.get())).on_change(move |i: &u32| only.set(*i)).size(Size::Small)
+                )
+                .child(
+                    data_table().label(copy::RM_TABLE()).columns(split(copy::RM_COLUMNS())).empty(copy::RM_EMPTY()).variant(DataTableVariant::Striped)
+                        .rows(Prop::bind(move || { let words = split(copy::RM_STATUSES()); let k = keep(); props.patients.with(|p| k.iter().map(|i| { let mut row = vec![p[*i].clone(), words[props.statuses.with(|s| s[*i].min(2)) as usize].clone()]; row.extend(props.latest.with(|l| l.get(*i).cloned().unwrap_or_default())); row }).collect::<Vec<_>>()) }))
+                        .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(RemoteMonitoringPanelEvent::Open(*at as u32)) } })
+                )
+        })
+    })
 }

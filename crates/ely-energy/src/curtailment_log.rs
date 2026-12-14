@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CurtailmentLog`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CurtailmentLogProps {
     /// When each began.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum CurtailmentLogEvent {
 /// curtailment: the energy lost in total, and each curtailment with when, how long, the energy lost and why, each to open.
 #[component]
 pub fn CurtailmentLog(props: CurtailmentLogProps, cx: Scope<CurtailmentLogEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
-    let rows = move || props.times.with(|t| t.iter().enumerate().map(|(i, x)| vec![x.clone(), props.durations.with(|d| cell(d, i)),
-      SharedString::from(format!("{:.1}", props.lost.with(|l| l.get(i).copied().unwrap_or(0.0)))), props.reasons.with(|r| cell(r, i))]).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().value(Prop::bind(move || props.lost.with(|l| l.iter().sum::<f64>()))).decimals(1).label(copy::CU_TOTAL).unit(copy::CU_MWH).variant(NumberDisplayVariant::Plain)
-        )
-        .child(
-            data_table().label(copy::CU_TITLE).columns(split(copy::CU_COLUMNS)).rows(Prop::bind(rows)).empty(copy::CU_EMPTY).sort(copy::CU_SORT)
-                .variant(Prop::bind(move || match props.variant.get() { CurtailmentLogVariant::Striped => DataTableVariant::Striped, CurtailmentLogVariant::Ledger => DataTableVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(CurtailmentLogEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+            let rows = move || props.times.with(|t| t.iter().enumerate().map(|(i, x)| vec![x.clone(), props.durations.with(|d| cell(d, i)),
+              SharedString::from(format!("{:.1}", props.lost.with(|l| l.get(i).copied().unwrap_or(0.0)))), props.reasons.with(|r| cell(r, i))]).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().value(Prop::bind(move || props.lost.with(|l| l.iter().sum::<f64>()))).decimals(1).label(copy::CU_TOTAL()).unit(copy::CU_MWH()).variant(NumberDisplayVariant::Plain)
+                )
+                .child(
+                    data_table().label(copy::CU_TITLE()).columns(split(copy::CU_COLUMNS())).rows(Prop::bind(rows)).empty(copy::CU_EMPTY()).sort(copy::CU_SORT())
+                        .variant(Prop::bind(move || match props.variant.get() { CurtailmentLogVariant::Striped => DataTableVariant::Striped, CurtailmentLogVariant::Ledger => DataTableVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(CurtailmentLogEvent::Open(*i)))
+                )
+        })
+    })
 }

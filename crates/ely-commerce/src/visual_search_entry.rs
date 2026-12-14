@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VisualSearchEntry`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VisualSearchEntryProps {
     /// The camera feed.
     #[prop(default)]
@@ -41,22 +41,27 @@ pub enum VisualSearchEntryEvent {
 /// search by a photo: a key opens a full-screen camera to frame the thing, or an upload for a picture already taken.
 #[component]
 pub fn VisualSearchEntry(props: VisualSearchEntryProps, cx: Scope<VisualSearchEntryEvent>) -> impl IntoElement {
-    let open = signal(false);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            button().label(copy::VE_OPEN).variant(ButtonVariant::Outline).size(props.size).on_press(move || open.set(true))
-        )
-        .child(
-            fullscreen_modal().open(Prop::bind(move || open.get())).title(copy::VE_TITLE).close(copy::VE_CLOSE).action(copy::VE_UPLOAD)
-                .variant(Prop::bind(move || match props.variant.get() { VisualSearchEntryVariant::Card => FullscreenModalVariant::Card, VisualSearchEntryVariant::Ink => FullscreenModalVariant::Ink }))
-                .on_action(move || cx.emit(VisualSearchEntryEvent::Upload)).on_close(move || open.set(false))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let open = signal(false);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    text().text(copy::VE_HOW).variant(TextVariant::Muted)
+                    button().label(copy::VE_OPEN()).variant(ButtonVariant::Outline).size(props.size).on_press(move || open.set(true))
                 )
                 .child(
-                    camera_capture().label(copy::VE_CAMERA).src(props.src).labels(split(copy::VE_CONTROLS)).variant(CameraCaptureVariant::Scan)
-                        .on_capture(move || cx.emit(VisualSearchEntryEvent::Capture))
+                    fullscreen_modal().open(Prop::bind(move || open.get())).title(copy::VE_TITLE()).close(copy::VE_CLOSE()).action(copy::VE_UPLOAD())
+                        .variant(Prop::bind(move || match props.variant.get() { VisualSearchEntryVariant::Card => FullscreenModalVariant::Card, VisualSearchEntryVariant::Ink => FullscreenModalVariant::Ink }))
+                        .on_action(move || cx.emit(VisualSearchEntryEvent::Upload)).on_close(move || open.set(false))
+                        .child(
+                            text().text(copy::VE_HOW()).variant(TextVariant::Muted)
+                        )
+                        .child(
+                            camera_capture().label(copy::VE_CAMERA()).src(props.src).labels(split(copy::VE_CONTROLS())).variant(CameraCaptureVariant::Scan)
+                                .on_capture(move || cx.emit(VisualSearchEntryEvent::Capture))
+                        )
                 )
-        )
+        })
+    })
 }

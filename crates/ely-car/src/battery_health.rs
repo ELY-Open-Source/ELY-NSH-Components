@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BatteryHealth`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BatteryHealthProps {
     /// The capacity left, 0 to 100.
     #[prop(default)]
@@ -35,19 +35,24 @@ pub enum BatteryHealthVariant {
 /// the battery's health: what is left of its first capacity on a dial, how it has faded, and its cycles and last check.
 #[component]
 pub fn BatteryHealth(props: BatteryHealthProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    gauge_chart().label(copy::BH_LABEL).value(props.health).max(100.0).unit(copy::BH_UNIT).marks(split(copy::BH_MARKS))
-                        .variant(Prop::bind(move || match props.variant.get() { BatteryHealthVariant::Arc => GaugeChartVariant::Arc, BatteryHealthVariant::Meter => GaugeChartVariant::Meter }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            gauge_chart().label(copy::BH_LABEL()).value(props.health).max(100.0).unit(copy::BH_UNIT()).marks(split(copy::BH_MARKS()))
+                                .variant(Prop::bind(move || match props.variant.get() { BatteryHealthVariant::Arc => GaugeChartVariant::Arc, BatteryHealthVariant::Meter => GaugeChartVariant::Meter }))
+                        )
+                        .child(
+                            sparkline().label(copy::BH_TREND()).values(props.trend).unit(copy::BH_UNIT())
+                        )
                 )
                 .child(
-                    sparkline().label(copy::BH_TREND).values(props.trend).unit(copy::BH_UNIT)
+                    description_list().title(copy::BH_DETAILS()).terms(split(copy::BH_TERMS())).details(props.details).variant(DescriptionListVariant::Rows)
                 )
-        )
-        .child(
-            description_list().title(copy::BH_DETAILS).terms(split(copy::BH_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
-        )
+        })
+    })
 }

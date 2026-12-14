@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RoadWorks`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RoadWorksProps {
     /// The jobs.
     #[prop(default)]
@@ -51,15 +51,20 @@ pub enum RoadWorksEvent {
 /// road works: a notice of works closing roads now, and every job on a timeline with its dates and detour.
 #[component]
 pub fn RoadWorks(props: RoadWorksProps, cx: Scope<RoadWorksEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            alert().title(Prop::bind(move || SharedString::from(copy::RW_CLOSED.replace("{n}", &props.closures.get().to_string())))).body(copy::RW_BODY).action(copy::RW_DETOURS)
-                .variant(Prop::bind(move || if props.closures.get() > 0 { AlertVariant::Warning } else { AlertVariant::Info }))
-                .on_action(move || cx.emit(RoadWorksEvent::Detours))
-        )
-        .child(
-            timeline().label(copy::RW_JOBS).events(props.works).times(props.dates).details(props.detours).now(copy::RW_NOW).current(props.current)
-                .variant(Prop::bind(move || match props.variant.get() { RoadWorksVariant::Rail => TimelineVariant::Rail, RoadWorksVariant::Ledger => TimelineVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(RoadWorksEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    alert().title(Prop::bind(move || SharedString::from(copy::RW_CLOSED().replace("{n}", &props.closures.get().to_string())))).body(copy::RW_BODY()).action(copy::RW_DETOURS())
+                        .variant(Prop::bind(move || if props.closures.get() > 0 { AlertVariant::Warning } else { AlertVariant::Info }))
+                        .on_action(move || cx.emit(RoadWorksEvent::Detours))
+                )
+                .child(
+                    timeline().label(copy::RW_JOBS()).events(props.works).times(props.dates).details(props.detours).now(copy::RW_NOW()).current(props.current)
+                        .variant(Prop::bind(move || match props.variant.get() { RoadWorksVariant::Rail => TimelineVariant::Rail, RoadWorksVariant::Ledger => TimelineVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(RoadWorksEvent::Select(*i)))
+                )
+        })
+    })
 }

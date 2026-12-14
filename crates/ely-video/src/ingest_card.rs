@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IngestCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IngestCardProps {
     /// The card name.
     #[prop(default)]
@@ -48,18 +48,23 @@ pub enum IngestCardEvent {
 /// a camera card to offload: the card with its fill, what is on it, a box to verify checksums, and a key to offload.
 #[component]
 pub fn IngestCard(props: IngestCardProps, cx: Scope<IngestCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.card).meta(copy::IC_META).variant(Prop::bind(move || match props.variant.get() { IngestCardVariant::Outline => CardVariant::Outline, IngestCardVariant::Rail => CardVariant::Rail }))
-        .child(
-            progress_bar().label(copy::IC_USED).value(props.used).format(copy::IC_PERCENT).variant(ProgressBarVariant::Cells).size(Size::Small)
-        )
-        .child(
-            description_list().title(copy::IC_FACTS).terms(split(copy::IC_TERMS)).details(props.facts)
-        )
-        .child(
-            checkbox().label(copy::IC_VERIFY).hint(copy::IC_VERIFY_HINT).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(IngestCardEvent::Verify(*v)))
-        )
-        .child(
-            button().label(copy::IC_OFFLOAD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(IngestCardEvent::Offload))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.card).meta(copy::IC_META()).variant(Prop::bind(move || match props.variant.get() { IngestCardVariant::Outline => CardVariant::Outline, IngestCardVariant::Rail => CardVariant::Rail }))
+                .child(
+                    progress_bar().label(copy::IC_USED()).value(props.used).format(copy::IC_PERCENT()).variant(ProgressBarVariant::Cells).size(Size::Small)
+                )
+                .child(
+                    description_list().title(copy::IC_FACTS()).terms(split(copy::IC_TERMS())).details(props.facts)
+                )
+                .child(
+                    checkbox().label(copy::IC_VERIFY()).hint(copy::IC_VERIFY_HINT()).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(IngestCardEvent::Verify(*v)))
+                )
+                .child(
+                    button().label(copy::IC_OFFLOAD()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(IngestCardEvent::Offload))
+                )
+        })
+    })
 }

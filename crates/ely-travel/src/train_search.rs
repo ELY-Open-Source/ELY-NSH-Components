@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrainSearch`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrainSearchProps {
     /// Where from.
     #[prop(default)]
@@ -49,34 +49,39 @@ pub enum TrainSearchEvent {
 /// searching trains: the stations from and to, the day and time, a switch for a return, a railcard, and a key to search.
 #[component]
 pub fn TrainSearch(props: TrainSearchProps, cx: Scope<TrainSearchEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let cards = copy::TN_CARDS.split(" | ").enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>();
-    let start = signal(props.from.get_untracked().to_string());
-    effect(move || start.set(props.from.get().to_string()));
-    let end = signal(props.to.get_untracked().to_string());
-    effect(move || end.set(props.to.get().to_string()));
-    form().title(copy::TN_TITLE).submit(copy::TN_SEARCH)
-        .variant(Prop::bind(move || match props.variant.get() { TrainSearchVariant::Sheet => FormVariant::Sheet, TrainSearchVariant::Bare => FormVariant::Bare }))
-        .on_submit(move || cx.emit(TrainSearchEvent::Search(format!("{} > {}", start.get_untracked(), end.get_untracked()))))
-        .child(
-            text_field().label(copy::TN_FROM).value(props.from).placeholder(copy::TN_STATION).on_change(move |v: &String| start.set(v.clone()))
-        )
-        .child(
-            text_field().label(copy::TN_TO).value(props.to).placeholder(copy::TN_STATION).on_change(move |v: &String| end.set(v.clone()))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let cards = ely_base::copy::parts(copy::TN_CARDS()).into_iter().enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>();
+            let start = signal(props.from.get_untracked().to_string());
+            effect(move || start.set(props.from.get().to_string()));
+            let end = signal(props.to.get_untracked().to_string());
+            effect(move || end.set(props.to.get().to_string()));
+            form().title(copy::TN_TITLE()).submit(copy::TN_SEARCH())
+                .variant(Prop::bind(move || match props.variant.get() { TrainSearchVariant::Sheet => FormVariant::Sheet, TrainSearchVariant::Bare => FormVariant::Bare }))
+                .on_submit(move || cx.emit(TrainSearchEvent::Search(format!("{} > {}", start.get_untracked(), end.get_untracked()))))
                 .child(
-                    date_picker().label(copy::TN_DAY).value(props.date).keys(split(copy::TN_KEYS)).weekdays(split(copy::TN_WEEKDAYS)).months(split(copy::TN_MONTHS)).variant(DatePickerVariant::Single)
+                    text_field().label(copy::TN_FROM()).value(props.from).placeholder(copy::TN_STATION()).on_change(move |v: &String| start.set(v.clone()))
                 )
                 .child(
-                    time_picker().label(copy::TN_TIME).value(props.time).variant(TimePickerVariant::Box)
+                    text_field().label(copy::TN_TO()).value(props.to).placeholder(copy::TN_STATION()).on_change(move |v: &String| end.set(v.clone()))
                 )
-        )
-        .child(
-            switch().label(copy::TN_RETURN).on(copy::TN_ON).off(copy::TN_OFF).checked(props.checked).variant(SwitchVariant::Dot)
-        )
-        .child(
-            select().label(copy::TN_RAILCARD).items(cards).placeholder(copy::TN_NO_CARD).clear(copy::TN_CLEAR).variant(SelectVariant::Outline)
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            date_picker().label(copy::TN_DAY()).value(props.date).keys(split(copy::TN_KEYS())).weekdays(split(copy::TN_WEEKDAYS())).months(split(copy::TN_MONTHS())).variant(DatePickerVariant::Single)
+                        )
+                        .child(
+                            time_picker().label(copy::TN_TIME()).value(props.time).variant(TimePickerVariant::Box)
+                        )
+                )
+                .child(
+                    switch().label(copy::TN_RETURN()).on(copy::TN_ON()).off(copy::TN_OFF()).checked(props.checked).variant(SwitchVariant::Dot)
+                )
+                .child(
+                    select().label(copy::TN_RAILCARD()).items(cards).placeholder(copy::TN_NO_CARD()).clear(copy::TN_CLEAR()).variant(SelectVariant::Outline)
+                )
+        })
+    })
 }

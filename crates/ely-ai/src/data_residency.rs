@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DataResidency`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DataResidencyProps {
     /// The regions.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum DataResidencyEvent {
 /// where data is kept: the region to pick with its latency, where storage, processing and backups then sit, and a note on what moves.
 #[component]
 pub fn DataResidency(props: DataResidencyProps, cx: Scope<DataResidencyEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::DR_REGION).items(props.regions).meta(props.latencies).value(props.value)
-                .variant(Prop::bind(move || match props.variant.get() { DataResidencyVariant::Card => RadioGroupVariant::Card, DataResidencyVariant::List => RadioGroupVariant::List }))
-                .on_change(move |i: &u32| cx.emit(DataResidencyEvent::Change(*i)))
-        )
-        .child(
-            description_list().title(copy::DR_WHERE).terms(split(copy::DR_TERMS)).details(props.facts).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            callout().title(copy::DR_NOTE).body(copy::DR_NOTE_BODY).variant(CalloutVariant::Note)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    radio_group().label(copy::DR_REGION()).items(props.regions).meta(props.latencies).value(props.value)
+                        .variant(Prop::bind(move || match props.variant.get() { DataResidencyVariant::Card => RadioGroupVariant::Card, DataResidencyVariant::List => RadioGroupVariant::List }))
+                        .on_change(move |i: &u32| cx.emit(DataResidencyEvent::Change(*i)))
+                )
+                .child(
+                    description_list().title(copy::DR_WHERE()).terms(split(copy::DR_TERMS())).details(props.facts).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    callout().title(copy::DR_NOTE()).body(copy::DR_NOTE_BODY()).variant(CalloutVariant::Note)
+                )
+        })
+    })
 }

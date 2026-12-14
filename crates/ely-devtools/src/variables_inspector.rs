@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VariablesInspector`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VariablesInspectorProps {
     /// The frame paused in.
     #[prop(default)]
@@ -49,13 +49,18 @@ pub enum VariablesInspectorEvent {
 /// the variables in the paused frame: the frame's name, and the locals and globals as sections of name and value, each value editable in place.
 #[component]
 pub fn VariablesInspector(props: VariablesInspectorProps, cx: Scope<VariablesInspectorEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::VI_FRAME.replace("{frame}", &props.frame.get()))))
-        )
-        .child(
-            inspector().label(copy::VI_LABEL).sections(props.sections).counts(props.counts).fields(props.names).values(props.values).empty(copy::VI_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { VariablesInspectorVariant::Panel => InspectorVariant::Panel, VariablesInspectorVariant::Flush => InspectorVariant::Flush }))
-                .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(VariablesInspectorEvent::Change(*i, v.to_string())) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::VI_FRAME().replace("{frame}", &props.frame.get()))))
+                )
+                .child(
+                    inspector().label(copy::VI_LABEL()).sections(props.sections).counts(props.counts).fields(props.names).values(props.values).empty(copy::VI_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { VariablesInspectorVariant::Panel => InspectorVariant::Panel, VariablesInspectorVariant::Flush => InspectorVariant::Flush }))
+                        .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(VariablesInspectorEvent::Change(*i, v.to_string())) })
+                )
+        })
+    })
 }

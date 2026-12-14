@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EconomicCalendar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EconomicCalendarProps {
     /// The week's first day, `YYYY-MM-DD`.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum EconomicCalendarEvent {
 /// the week's macro releases placed by day and hour, impact levels filtered on chips.
 #[component]
 pub fn EconomicCalendar(props: EconomicCalendarProps, cx: Scope<EconomicCalendarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            chip_select().label(copy::EV_IMPACT).items(split(copy::EV_LEVELS)).variant(ChipSelectVariant::Accent).size(Size::Small)
-                .on_change(move |l: &Vec<String>| cx.emit(EconomicCalendarEvent::Impact(l.clone())))
-        )
-        .child(
-            week_view().label(copy::EV_TITLE).start(props.start).events(props.releases).weekdays(split(copy::EV_WEEKDAYS)).now(copy::EV_NOW)
-                .variant(Prop::bind(move || match props.variant.get() { EconomicCalendarVariant::Week => WeekViewVariant::Week, EconomicCalendarVariant::Day => WeekViewVariant::Day }))
-                .on_select(move |i: &u32| cx.emit(EconomicCalendarEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    chip_select().label(copy::EV_IMPACT()).items(split(copy::EV_LEVELS())).variant(ChipSelectVariant::Accent).size(Size::Small)
+                        .on_change(move |l: &Vec<String>| cx.emit(EconomicCalendarEvent::Impact(l.clone())))
+                )
+                .child(
+                    week_view().label(copy::EV_TITLE()).start(props.start).events(props.releases).weekdays(split(copy::EV_WEEKDAYS())).now(copy::EV_NOW())
+                        .variant(Prop::bind(move || match props.variant.get() { EconomicCalendarVariant::Week => WeekViewVariant::Week, EconomicCalendarVariant::Day => WeekViewVariant::Day }))
+                        .on_select(move |i: &u32| cx.emit(EconomicCalendarEvent::Select(*i)))
+                )
+        })
+    })
 }

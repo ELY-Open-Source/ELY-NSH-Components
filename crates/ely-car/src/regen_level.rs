@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RegenLevel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RegenLevelProps {
     /// The level: 0 low, 1 standard, 2 high.
     #[prop(default)]
@@ -46,19 +46,24 @@ pub enum RegenLevelEvent {
 /// how hard the car brakes itself on lifting off: the level on a click knob, one-pedal driving, and the power coming back now.
 #[component]
 pub fn RegenLevel(props: RegenLevelProps, cx: Scope<RegenLevelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    stepped_knob().label(copy::RL_LEVEL).positions(split(copy::RL_LEVELS)).value(props.level).on_change(move |i: &u32| cx.emit(RegenLevelEvent::Level(*i)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            stepped_knob().label(copy::RL_LEVEL()).positions(split(copy::RL_LEVELS())).value(props.level).on_change(move |i: &u32| cx.emit(RegenLevelEvent::Level(*i)))
+                        )
+                        .child(
+                            led_bar().label(copy::RL_NOW()).value(props.power).readout(copy::RL_PERCENT()).segments(12)
+                                .variant(Prop::bind(move || match props.variant.get() { RegenLevelVariant::Block => LedBarVariant::Block, RegenLevelVariant::Dot => LedBarVariant::Dot }))
+                        )
                 )
                 .child(
-                    led_bar().label(copy::RL_NOW).value(props.power).readout(copy::RL_PERCENT).segments(12)
-                        .variant(Prop::bind(move || match props.variant.get() { RegenLevelVariant::Block => LedBarVariant::Block, RegenLevelVariant::Dot => LedBarVariant::Dot }))
+                    checkbox().label(copy::RL_ONE_PEDAL()).hint(copy::RL_HINT()).checked(props.checked).on_change(move |v: &bool| cx.emit(RegenLevelEvent::OnePedal(*v)))
                 )
-        )
-        .child(
-            checkbox().label(copy::RL_ONE_PEDAL).hint(copy::RL_HINT).checked(props.checked).on_change(move |v: &bool| cx.emit(RegenLevelEvent::OnePedal(*v)))
-        )
+        })
+    })
 }

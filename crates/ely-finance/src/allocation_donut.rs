@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AllocationDonut`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AllocationDonutProps {
     /// Holding or class names.
     #[prop(default)]
@@ -35,12 +35,17 @@ pub enum AllocationDonutVariant {
 /// holdings by weight as a donut, the total in the middle and a legend that hides slices.
 #[component]
 pub fn AllocationDonut(props: AllocationDonutProps) -> impl IntoElement {
-    panel().title(copy::AD_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            pie_chart().label(copy::AD_TITLE).slices(props.slices).values(props.values).unit(copy::AD_UNIT).total(props.total)
-                .variant(Prop::bind(move || match props.variant.get() { AllocationDonutVariant::Donut => PieChartVariant::Donut, AllocationDonutVariant::Pie => PieChartVariant::Pie }))
-        )
-        .child(
-            chart_legend().label(copy::AD_LEGEND).items(props.slices).hidden(copy::AD_HIDDEN).variant(ChartLegendVariant::Column)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::AD_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    pie_chart().label(copy::AD_TITLE()).slices(props.slices).values(props.values).unit(copy::AD_UNIT()).total(props.total)
+                        .variant(Prop::bind(move || match props.variant.get() { AllocationDonutVariant::Donut => PieChartVariant::Donut, AllocationDonutVariant::Pie => PieChartVariant::Pie }))
+                )
+                .child(
+                    chart_legend().label(copy::AD_LEGEND()).items(props.slices).hidden(copy::AD_HIDDEN()).variant(ChartLegendVariant::Column)
+                )
+        })
+    })
 }

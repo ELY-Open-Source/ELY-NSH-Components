@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NetWorthCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NetWorthCardProps {
     /// What is owned.
     #[prop(default)]
@@ -41,18 +41,23 @@ pub enum NetWorthCardVariant {
 /// net worth with its change and trend, assets and liabilities beside it, and how much of the assets the debts take.
 #[component]
 pub fn NetWorthCard(props: NetWorthCardProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let money = move |v: f64| SharedString::from(format!("{v:.2} {}", props.currency.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::NW_TITLE).value(Prop::bind(move || money(props.assets.get() - props.liabilities.get()))).delta(props.change).up(copy::NW_UP).down(copy::NW_DOWN).period(copy::NW_PERIOD).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { NetWorthCardVariant::Plate => StatCardVariant::Plate, NetWorthCardVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            kpi_strip().label(copy::NW_SPLIT).items(split(copy::NW_SIDES)).values(Prop::bind(move || vec![money(props.assets.get()), money(props.liabilities.get())]))
-        )
-        .child(
-            progress_bar().label(copy::NW_RATIO).format(copy::NW_RATIO_VALUE).variant(ProgressBarVariant::Scan)
-                .value(Prop::bind(move || if props.assets.get() > 0.0 { (props.liabilities.get() / props.assets.get() * 100.0).min(100.0) } else { 100.0 }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let money = move |v: f64| SharedString::from(format!("{v:.2} {}", props.currency.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::NW_TITLE()).value(Prop::bind(move || money(props.assets.get() - props.liabilities.get()))).delta(props.change).up(copy::NW_UP()).down(copy::NW_DOWN()).period(copy::NW_PERIOD()).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { NetWorthCardVariant::Plate => StatCardVariant::Plate, NetWorthCardVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    kpi_strip().label(copy::NW_SPLIT()).items(split(copy::NW_SIDES())).values(Prop::bind(move || vec![money(props.assets.get()), money(props.liabilities.get())]))
+                )
+                .child(
+                    progress_bar().label(copy::NW_RATIO()).format(copy::NW_RATIO_VALUE()).variant(ProgressBarVariant::Scan)
+                        .value(Prop::bind(move || if props.assets.get() > 0.0 { (props.liabilities.get() / props.assets.get() * 100.0).min(100.0) } else { 100.0 }))
+                )
+        })
+    })
 }

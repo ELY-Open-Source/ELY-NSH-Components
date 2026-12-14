@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TaskQueue`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TaskQueueProps {
     /// Each task: task, zone, due.
     #[prop(default)]
@@ -42,21 +42,26 @@ pub enum TaskQueueEvent {
 /// the floor's open tasks as a table narrowed by kind on a strip, each with its zone and due time; the next one taken with a key.
 #[component]
 pub fn TaskQueue(props: TaskQueueProps, cx: Scope<TaskQueueEvent>) -> impl IntoElement {
-    let kind = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = move || props.kinds.with(|k| (0..props.rows.with(|r| r.len())).filter(|&i| kind.get() == 0 || k.get(i).copied() == Some(kind.get())).collect::<Vec<_>>());
-    let counts = move || { let k = props.kinds.get(); (0..5u32).map(|n| SharedString::from(k.iter().filter(|&&x| n == 0 || x == n).count().to_string())).collect::<Vec<_>>() };
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::TQ_KINDS).items(split(copy::TQ_KIND_NAMES)).counts(Prop::bind(counts)).current(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
-        )
-        .child(
-            data_table().label(copy::TQ_LABEL).columns(split(copy::TQ_COLUMNS)).empty(copy::TQ_EMPTY)
-                .rows(Prop::bind(move || props.rows.with(|r| shown().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { TaskQueueVariant::Outline => DataTableVariant::Outline, TaskQueueVariant::Striped => DataTableVariant::Striped }))
-                .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(TaskQueueEvent::Open(at as u32)) })
-        )
-        .child(
-            button().label(copy::TQ_NEXT).variant(ButtonVariant::Primary).on_press(move || cx.emit(TaskQueueEvent::Next))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let kind = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = move || props.kinds.with(|k| (0..props.rows.with(|r| r.len())).filter(|&i| kind.get() == 0 || k.get(i).copied() == Some(kind.get())).collect::<Vec<_>>());
+            let counts = move || { let k = props.kinds.get(); (0..5u32).map(|n| SharedString::from(k.iter().filter(|&&x| n == 0 || x == n).count().to_string())).collect::<Vec<_>>() };
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_nav().label(copy::TQ_KINDS()).items(split(copy::TQ_KIND_NAMES())).counts(Prop::bind(counts)).current(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
+                )
+                .child(
+                    data_table().label(copy::TQ_LABEL()).columns(split(copy::TQ_COLUMNS())).empty(copy::TQ_EMPTY())
+                        .rows(Prop::bind(move || props.rows.with(|r| shown().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { TaskQueueVariant::Outline => DataTableVariant::Outline, TaskQueueVariant::Striped => DataTableVariant::Striped }))
+                        .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(TaskQueueEvent::Open(at as u32)) })
+                )
+                .child(
+                    button().label(copy::TQ_NEXT()).variant(ButtonVariant::Primary).on_press(move || cx.emit(TaskQueueEvent::Next))
+                )
+        })
+    })
 }

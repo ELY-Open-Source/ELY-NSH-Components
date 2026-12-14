@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WaveformScrubber`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WaveformScrubberProps {
     /// The waveform, 0 to 1.
     #[prop(default)]
@@ -46,23 +46,28 @@ pub enum WaveformScrubberEvent {
 /// seeking by the sound itself: the waveform painted as it plays, a drag moving the playhead, with the time gone and the time left at its ends.
 #[component]
 pub fn WaveformScrubber(props: WaveformScrubberProps, cx: Scope<WaveformScrubberEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let head = signal(props.at.get_untracked());
-    effect(move || head.set(props.at.get()));
-    let stamp = |s: f32| SharedString::from(format!("{}:{:02}", s.max(0.0) as u32 / 60, s.max(0.0) as u32 % 60));
-    stack().variant(StackVariant::Column)
-        .child(
-            waveform().label(copy::WS_LABEL).peaks(props.peaks).value(Prop::bind(move || head.get())).duration(props.length).playing(props.playing).labels(split(copy::WS_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { WaveformScrubberVariant::Paper => WaveformVariant::Paper, WaveformScrubberVariant::Ink => WaveformVariant::Ink }))
-                .on_seek(move |s: &f32| { head.set(*s); cx.emit(WaveformScrubberEvent::Seek(*s)) })
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let head = signal(props.at.get_untracked());
+            effect(move || head.set(props.at.get()));
+            let stamp = |s: f32| SharedString::from(format!("{}:{:02}", s.max(0.0) as u32 / 60, s.max(0.0) as u32 % 60));
+            stack().variant(StackVariant::Column)
                 .child(
-                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || stamp(head.get())))
+                    waveform().label(copy::WS_LABEL()).peaks(props.peaks).value(Prop::bind(move || head.get())).duration(props.length).playing(props.playing).labels(split(copy::WS_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { WaveformScrubberVariant::Paper => WaveformVariant::Paper, WaveformScrubberVariant::Ink => WaveformVariant::Ink }))
+                        .on_seek(move |s: &f32| { head.set(*s); cx.emit(WaveformScrubberEvent::Seek(*s)) })
                 )
                 .child(
-                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(format!("-{}", stamp(props.length.get() - head.get())))))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            caption().variant(CaptionVariant::Note).text(Prop::bind(move || stamp(head.get())))
+                        )
+                        .child(
+                            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(format!("-{}", stamp(props.length.get() - head.get())))))
+                        )
                 )
-        )
+        })
+    })
 }

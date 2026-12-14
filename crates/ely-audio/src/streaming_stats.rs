@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StreamingStats`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StreamingStatsProps {
     /// The streams, as shown.
     #[prop(default)]
@@ -52,17 +52,22 @@ pub enum StreamingStatsEvent {
 /// how a release streams: the total with its change and trend, streams per day as a line, and the top countries as a table.
 #[component]
 pub fn StreamingStats(props: StreamingStatsProps, cx: Scope<StreamingStatsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::SR_TOTAL).value(props.total).delta(props.delta).up(copy::SR_UP).down(copy::SR_DOWN).period(copy::SR_PERIOD).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { StreamingStatsVariant::Plate => StatCardVariant::Plate, StreamingStatsVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            line_chart().label(copy::SR_DAILY).series(split(copy::SR_SERIES)).values(Prop::bind(move || vec![props.daily.get()])).ticks(props.days).unit(copy::SR_UNIT).variant(LineChartVariant::Area)
-        )
-        .child(
-            data_table().columns(split(copy::SR_COLUMNS)).rows(props.countries).label(copy::SR_TABLE).empty(copy::SR_EMPTY).sort(copy::SR_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(StreamingStatsEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::SR_TOTAL()).value(props.total).delta(props.delta).up(copy::SR_UP()).down(copy::SR_DOWN()).period(copy::SR_PERIOD()).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { StreamingStatsVariant::Plate => StatCardVariant::Plate, StreamingStatsVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    line_chart().label(copy::SR_DAILY()).series(split(copy::SR_SERIES())).values(Prop::bind(move || vec![props.daily.get()])).ticks(props.days).unit(copy::SR_UNIT()).variant(LineChartVariant::Area)
+                )
+                .child(
+                    data_table().columns(split(copy::SR_COLUMNS())).rows(props.countries).label(copy::SR_TABLE()).empty(copy::SR_EMPTY()).sort(copy::SR_SORT()).variant(DataTableVariant::Ledger).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(StreamingStatsEvent::Select(*i)))
+                )
+        })
+    })
 }

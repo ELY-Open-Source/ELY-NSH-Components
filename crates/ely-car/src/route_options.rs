@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RouteOptions`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RouteOptionsProps {
     /// Each route's time and length.
     #[prop(default)]
@@ -46,15 +46,20 @@ pub enum RouteOptionsEvent {
 /// the routes to choose from as cards, each with its time and length, and what to avoid.
 #[component]
 pub fn RouteOptions(props: RouteOptionsProps, cx: Scope<RouteOptionsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::RP_LABEL).items(split(copy::RP_ROUTES)).hints(props.times).meta(split(copy::RP_TAGS)).value(props.value).variant(RadioGroupVariant::Card)
-                .on_change(move |i: &u32| cx.emit(RouteOptionsEvent::Route(*i)))
-        )
-        .child(
-            chip_select().label(copy::RP_AVOID).items(split(copy::RP_AVOIDS)).value(props.avoid).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { RouteOptionsVariant::Outline => ChipSelectVariant::Outline, RouteOptionsVariant::Accent => ChipSelectVariant::Accent }))
-                .on_change(move |v: &Vec<String>| cx.emit(RouteOptionsEvent::Avoid(v.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    radio_group().label(copy::RP_LABEL()).items(split(copy::RP_ROUTES())).hints(props.times).meta(split(copy::RP_TAGS())).value(props.value).variant(RadioGroupVariant::Card)
+                        .on_change(move |i: &u32| cx.emit(RouteOptionsEvent::Route(*i)))
+                )
+                .child(
+                    chip_select().label(copy::RP_AVOID()).items(split(copy::RP_AVOIDS())).value(props.avoid).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { RouteOptionsVariant::Outline => ChipSelectVariant::Outline, RouteOptionsVariant::Accent => ChipSelectVariant::Accent }))
+                        .on_change(move |v: &Vec<String>| cx.emit(RouteOptionsEvent::Avoid(v.clone())))
+                )
+        })
+    })
 }

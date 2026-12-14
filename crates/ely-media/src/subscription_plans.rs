@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SubscriptionPlans`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SubscriptionPlansProps {
     /// The plans.
     #[prop(default)]
@@ -49,16 +49,21 @@ pub enum SubscriptionPlansEvent {
 /// the plans side by side: what each includes on feature rows, the recommended one tagged, a monthly or yearly switch, and a key to choose.
 #[component]
 pub fn SubscriptionPlans(props: SubscriptionPlansProps, cx: Scope<SubscriptionPlansEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let billing = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::SL_BILLING).items(split(copy::SL_BILLINGS)).value(Prop::bind(move || billing.get())).variant(SegmentedControlVariant::Solid).size(Size::Small)
-                .on_change(move |i: &u32| { billing.set(*i); cx.emit(SubscriptionPlansEvent::Billing(*i)) })
-        )
-        .child(
-            comparison().label(copy::SL_LABEL).products(props.plans).features(props.features).values(props.values).recommended(copy::SL_BEST).pick(props.best)
-                .variant(Prop::bind(move || match props.variant.get() { SubscriptionPlansVariant::Columns => ComparisonVariant::Columns, SubscriptionPlansVariant::Table => ComparisonVariant::Table }))
-                .on_select(move |i: &u32| cx.emit(SubscriptionPlansEvent::Choose(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let billing = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::SL_BILLING()).items(split(copy::SL_BILLINGS())).value(Prop::bind(move || billing.get())).variant(SegmentedControlVariant::Solid).size(Size::Small)
+                        .on_change(move |i: &u32| { billing.set(*i); cx.emit(SubscriptionPlansEvent::Billing(*i)) })
+                )
+                .child(
+                    comparison().label(copy::SL_LABEL()).products(props.plans).features(props.features).values(props.values).recommended(copy::SL_BEST()).pick(props.best)
+                        .variant(Prop::bind(move || match props.variant.get() { SubscriptionPlansVariant::Columns => ComparisonVariant::Columns, SubscriptionPlansVariant::Table => ComparisonVariant::Table }))
+                        .on_select(move |i: &u32| cx.emit(SubscriptionPlansEvent::Choose(*i)))
+                )
+        })
+    })
 }

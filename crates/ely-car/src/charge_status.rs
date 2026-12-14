@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChargeStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChargeStatusProps {
     /// The charge, 0 to 1.
     #[prop(default)]
@@ -42,16 +42,21 @@ pub enum ChargeStatusEvent {
 /// the car charging now: the battery, the rate, the range added and the time to the limit in a strip, and a key to stop.
 #[component]
 pub fn ChargeStatus(props: ChargeStatusProps, cx: Scope<ChargeStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            battery_gauge().label(copy::CG_LABEL).value(props.charge).charging(props.charging).labels(split(copy::CG_WORDS)).size(Size::Large)
-                .variant(Prop::bind(move || match props.variant.get() { ChargeStatusVariant::Cells => BatteryGaugeVariant::Cells, ChargeStatusVariant::Bar => BatteryGaugeVariant::Bar }))
-        )
-        .child(
-            kpi_strip().label(copy::CG_FIGURES).items(split(copy::CG_ITEMS)).values(props.figures).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            button().label(copy::CG_STOP).variant(ButtonVariant::Outline).on_press(move || cx.emit(ChargeStatusEvent::Stop))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    battery_gauge().label(copy::CG_LABEL()).value(props.charge).charging(props.charging).labels(split(copy::CG_WORDS())).size(Size::Large)
+                        .variant(Prop::bind(move || match props.variant.get() { ChargeStatusVariant::Cells => BatteryGaugeVariant::Cells, ChargeStatusVariant::Bar => BatteryGaugeVariant::Bar }))
+                )
+                .child(
+                    kpi_strip().label(copy::CG_FIGURES()).items(split(copy::CG_ITEMS())).values(props.figures).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    button().label(copy::CG_STOP()).variant(ButtonVariant::Outline).on_press(move || cx.emit(ChargeStatusEvent::Stop))
+                )
+        })
+    })
 }

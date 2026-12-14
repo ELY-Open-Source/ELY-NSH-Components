@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChargeCostSummary`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChargeCostSummaryProps {
     /// The total, as shown.
     #[prop(default)]
@@ -35,13 +35,18 @@ pub enum ChargeCostSummaryVariant {
 /// what charging cost this period: the total against last period, and the share at home, public and fast chargers.
 #[component]
 pub fn ChargeCostSummary(props: ChargeCostSummaryProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            stat_card().label(copy::CE_LABEL).value(props.total).delta(props.delta).up(copy::CE_UP).down(copy::CE_DOWN).period(copy::CE_PERIOD).variant(StatCardVariant::Plate)
-        )
-        .child(
-            pie_chart().label(copy::CE_SPLIT).slices(split(copy::CE_PLACES)).values(props.costs).unit(copy::CE_UNIT).total(props.total)
-                .variant(Prop::bind(move || match props.variant.get() { ChargeCostSummaryVariant::Pie => PieChartVariant::Pie, ChargeCostSummaryVariant::Donut => PieChartVariant::Donut }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    stat_card().label(copy::CE_LABEL()).value(props.total).delta(props.delta).up(copy::CE_UP()).down(copy::CE_DOWN()).period(copy::CE_PERIOD()).variant(StatCardVariant::Plate)
+                )
+                .child(
+                    pie_chart().label(copy::CE_SPLIT()).slices(split(copy::CE_PLACES())).values(props.costs).unit(copy::CE_UNIT()).total(props.total)
+                        .variant(Prop::bind(move || match props.variant.get() { ChargeCostSummaryVariant::Pie => PieChartVariant::Pie, ChargeCostSummaryVariant::Donut => PieChartVariant::Donut }))
+                )
+        })
+    })
 }

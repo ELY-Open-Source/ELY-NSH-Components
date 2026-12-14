@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StatementDownloadList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StatementDownloadListProps {
     /// The month shown, `YYYY-MM`.
     #[prop(default)]
@@ -49,15 +49,20 @@ pub enum StatementDownloadListEvent {
 /// monthly statements for the month picked, each a file to open or download.
 #[component]
 pub fn StatementDownloadList(props: StatementDownloadListProps, cx: Scope<StatementDownloadListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            month_picker().label(copy::SD_MONTH).value(props.month).months(split(copy::SD_MONTHS)).controls(split(copy::SD_CONTROLS)).variant(MonthPickerVariant::Month)
-                .on_change(move |m: &String| cx.emit(StatementDownloadListEvent::Month(m.clone())))
-        )
-        .child(
-            file_list().label(copy::SD_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(copy::SD_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { StatementDownloadListVariant::Table => FileListVariant::Table, StatementDownloadListVariant::Compact => FileListVariant::Compact }))
-                .on_open(move |i: &u32| cx.emit(StatementDownloadListEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    month_picker().label(copy::SD_MONTH()).value(props.month).months(split(copy::SD_MONTHS())).controls(split(copy::SD_CONTROLS())).variant(MonthPickerVariant::Month)
+                        .on_change(move |m: &String| cx.emit(StatementDownloadListEvent::Month(m.clone())))
+                )
+                .child(
+                    file_list().label(copy::SD_TITLE()).files(props.files).sizes(props.sizes).modified(props.dates).labels(ely_base::copy::parts_n(copy::SD_LABELS(), 6).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { StatementDownloadListVariant::Table => FileListVariant::Table, StatementDownloadListVariant::Compact => FileListVariant::Compact }))
+                        .on_open(move |i: &u32| cx.emit(StatementDownloadListEvent::Open(*i)))
+                )
+        })
+    })
 }

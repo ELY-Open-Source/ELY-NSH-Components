@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CustomerProfile`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CustomerProfileProps {
     /// The customer's name.
     #[prop(default)]
@@ -54,17 +54,22 @@ pub enum CustomerProfileEvent {
 /// one customer: their card with orders and spend, the tags the shop gave them, and what they have done as a filterable log.
 #[component]
 pub fn CustomerProfile(props: CustomerProfileProps, cx: Scope<CustomerProfileEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            user_card().name(props.name).bio(props.note).stats(split(copy::CF_STATS)).values(props.values).labels(split(copy::CF_WORDS)).presence(3).variant(UserCardVariant::Card)
-                .on_message(move || cx.emit(CustomerProfileEvent::Message))
-        )
-        .child(
-            tag_input().label(copy::CF_TAGS).tags(props.tags).add(copy::CF_ADD_TAG).placeholder(copy::CF_TAG_HINT).remove(copy::CF_REMOVE_TAG).variant(TagInputVariant::Ink)
-        )
-        .child(
-            activity_log().label(copy::CF_LOG).actors(Prop::bind(move || vec![props.name.get(); props.actions.with(|a| a.len())])).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::CF_LOG_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { CustomerProfileVariant::Ledger => ActivityLogVariant::Ledger, CustomerProfileVariant::Lines => ActivityLogVariant::Lines }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    user_card().name(props.name).bio(props.note).stats(split(copy::CF_STATS())).values(props.values).labels(split(copy::CF_WORDS())).presence(3).variant(UserCardVariant::Card)
+                        .on_message(move || cx.emit(CustomerProfileEvent::Message))
+                )
+                .child(
+                    tag_input().label(copy::CF_TAGS()).tags(props.tags).add(copy::CF_ADD_TAG()).placeholder(copy::CF_TAG_HINT()).remove(copy::CF_REMOVE_TAG()).variant(TagInputVariant::Ink)
+                )
+                .child(
+                    activity_log().label(copy::CF_LOG()).actors(Prop::bind(move || vec![props.name.get(); props.actions.with(|a| a.len())])).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::CF_LOG_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { CustomerProfileVariant::Ledger => ActivityLogVariant::Ledger, CustomerProfileVariant::Lines => ActivityLogVariant::Lines }))
+                )
+        })
+    })
 }

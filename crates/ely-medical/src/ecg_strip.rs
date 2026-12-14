@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EcgStrip`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EcgStripProps {
     /// One heartbeat, -1 to 1.
     #[prop(default)]
@@ -49,22 +49,27 @@ pub enum EcgStripEvent {
 /// an ECG on a scope: the trace sweeping at the heart rate, the rate large on segments, the PR, QRS and QT intervals, and the lead picked.
 #[component]
 pub fn EcgStrip(props: EcgStripProps, cx: Scope<EcgStripEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    segment_display().label(copy::EG_RATE).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.rate.get())))).unit(copy::EG_BPM).places(3).variant(SegmentDisplayVariant::Led)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segment_display().label(copy::EG_RATE()).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.rate.get())))).unit(copy::EG_BPM()).places(3).variant(SegmentDisplayVariant::Led)
+                        )
+                        .child(
+                            kpi_strip().label(copy::EG_INTERVALS()).items(split(copy::EG_INTERVAL_NAMES())).values(props.intervals)
+                        )
                 )
                 .child(
-                    kpi_strip().label(copy::EG_INTERVALS).items(split(copy::EG_INTERVAL_NAMES)).values(props.intervals)
+                    oscilloscope().samples(props.beat).rate(Prop::bind(move || props.rate.get() / 60.0)).label(copy::EG_TRACE()).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { EcgStripVariant::Inverse => OscilloscopeVariant::Inverse, EcgStripVariant::Outline => OscilloscopeVariant::Outline }))
                 )
-        )
-        .child(
-            oscilloscope().samples(props.beat).rate(Prop::bind(move || props.rate.get() / 60.0)).label(copy::EG_TRACE).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { EcgStripVariant::Inverse => OscilloscopeVariant::Inverse, EcgStripVariant::Outline => OscilloscopeVariant::Outline }))
-        )
-        .child(
-            segmented_nav().label(copy::EG_LEAD).items(props.leads).current(1).size(Size::Small).on_change(move |i: &u32| cx.emit(EcgStripEvent::Lead(*i)))
-        )
+                .child(
+                    segmented_nav().label(copy::EG_LEAD()).items(props.leads).current(1).size(Size::Small).on_change(move |i: &u32| cx.emit(EcgStripEvent::Lead(*i)))
+                )
+        })
+    })
 }

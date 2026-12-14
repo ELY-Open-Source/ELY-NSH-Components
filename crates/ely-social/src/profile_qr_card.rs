@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProfileQrCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProfileQrCardProps {
     /// The person's name.
     #[prop(default)]
@@ -42,33 +42,38 @@ pub enum ProfileQrCardEvent {
 /// a card to be scanned: the profile's QR code printing in, the avatar, name and handle, the link with its copy key, and a share key.
 #[component]
 pub fn ProfileQrCard(props: ProfileQrCardProps, cx: Scope<ProfileQrCardEvent>) -> impl IntoElement {
-    panel().title(copy::PQ_TITLE).variant(PanelVariant::Ink)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::PQ_TITLE()).variant(PanelVariant::Ink)
                 .child(
-                    qr_code().value(props.url).label(copy::PQ_SAY).caption(copy::PQ_SCAN)
-                        .variant(Prop::bind(move || match props.variant.get() { ProfileQrCardVariant::Ink => QrCodeVariant::Ink, ProfileQrCardVariant::Accent => QrCodeVariant::Accent }))
-                )
-                .child(
-                    stack().variant(StackVariant::Row)
+                    stack().variant(StackVariant::Column)
                         .child(
-                            avatar().name(props.name).variant(AvatarVariant::Ink).size(Size::Small)
+                            qr_code().value(props.url).label(copy::PQ_SAY()).caption(copy::PQ_SCAN())
+                                .variant(Prop::bind(move || match props.variant.get() { ProfileQrCardVariant::Ink => QrCodeVariant::Ink, ProfileQrCardVariant::Accent => QrCodeVariant::Accent }))
                         )
                         .child(
-                            label().text(props.name).note(props.handle)
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    avatar().name(props.name).variant(AvatarVariant::Ink).size(Size::Small)
+                                )
+                                .child(
+                                    label().text(props.name).note(props.handle)
+                                )
                         )
-                )
-                .child(
-                    stack().variant(StackVariant::Row)
                         .child(
-                            code().text(props.url).variant(CodeVariant::Ink)
+                            stack().variant(StackVariant::Row)
+                                .child(
+                                    code().text(props.url).variant(CodeVariant::Ink)
+                                )
+                                .child(
+                                    copy_button().value(props.url).label(copy::PQ_COPY()).variant(CopyButtonVariant::Outline).size(Size::Small)
+                                )
                         )
                         .child(
-                            copy_button().value(props.url).label(copy::PQ_COPY).variant(CopyButtonVariant::Outline).size(Size::Small)
+                            button().label(copy::PQ_SHARE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ProfileQrCardEvent::Share))
                         )
                 )
-                .child(
-                    button().label(copy::PQ_SHARE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ProfileQrCardEvent::Share))
-                )
-        )
+        })
+    })
 }

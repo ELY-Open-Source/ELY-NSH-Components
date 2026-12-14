@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DowntimePareto`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DowntimeParetoProps {
     /// Each reason, largest first.
     #[prop(default)]
@@ -35,14 +35,19 @@ pub enum DowntimeParetoVariant {
 /// where the downtime went: minutes lost per reason as bars, largest first, with the total, the count of stops and the top reason.
 #[component]
 pub fn DowntimePareto(props: DowntimeParetoProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::DP_SUMMARY).items(split(copy::DP_TERMS))
-                .values(Prop::bind(move || vec![SharedString::from(copy::DP_MINUTES.replace("{n}", &format!("{:.0}", props.minutes.with(|m| m.iter().sum::<f64>())))), SharedString::from(props.stops.get().to_string()), props.reasons.with(|r| r.first().cloned().unwrap_or_default())]))
-        )
-        .child(
-            bar_chart().label(copy::DP_TITLE).series(Prop::bind(move || vec![SharedString::from(copy::DP_LOST)])).values(Prop::bind(move || vec![props.minutes.get()])).categories(props.reasons).unit(copy::DP_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { DowntimeParetoVariant::Grouped => BarChartVariant::Grouped, DowntimeParetoVariant::Histogram => BarChartVariant::Histogram }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::DP_SUMMARY()).items(split(copy::DP_TERMS()))
+                        .values(Prop::bind(move || vec![SharedString::from(copy::DP_MINUTES().replace("{n}", &format!("{:.0}", props.minutes.with(|m| m.iter().sum::<f64>())))), SharedString::from(props.stops.get().to_string()), props.reasons.with(|r| r.first().cloned().unwrap_or_default())]))
+                )
+                .child(
+                    bar_chart().label(copy::DP_TITLE()).series(Prop::bind(move || vec![SharedString::from(copy::DP_LOST())])).values(Prop::bind(move || vec![props.minutes.get()])).categories(props.reasons).unit(copy::DP_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { DowntimeParetoVariant::Grouped => BarChartVariant::Grouped, DowntimeParetoVariant::Histogram => BarChartVariant::Histogram }))
+                )
+        })
+    })
 }

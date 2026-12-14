@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrustedDevicesList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrustedDevicesListProps {
     /// The trusted devices.
     #[prop(default)]
@@ -43,22 +43,27 @@ pub enum TrustedDevicesListEvent {
 /// the devices trusted to sign in, each with when it was last seen, this one tagged; a picked one removed after a confirm.
 #[component]
 pub fn TrustedDevicesList(props: TrustedDevicesListProps, cx: Scope<TrustedDevicesListEvent>) -> impl IntoElement {
-    let picked = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            list().label(copy::DV_LABEL).items(props.devices).descriptions(props.seen).empty(copy::DV_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { TrustedDevicesListVariant::Rows => ListVariant::Rows, TrustedDevicesListVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| picked.set(*i))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let picked = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    tag().variant(TagVariant::Rail).size(Size::Small)
-                        .label(Prop::bind(move || SharedString::from(copy::DV_THIS.replace("{device}", &props.devices.with(|d| d.get(props.current.get() as usize).cloned().unwrap_or_default())))))
+                    list().label(copy::DV_LABEL()).items(props.devices).descriptions(props.seen).empty(copy::DV_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { TrustedDevicesListVariant::Rows => ListVariant::Rows, TrustedDevicesListVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| picked.set(*i))
                 )
                 .child(
-                    inline_confirm().action(copy::DV_REMOVE).prompt(copy::DV_PROMPT).confirm(copy::DV_YES).cancel(copy::DV_NO).done(copy::DV_REMOVED).variant(InlineConfirmVariant::Danger)
-                        .on_confirm(move || cx.emit(TrustedDevicesListEvent::Remove(picked.get())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            tag().variant(TagVariant::Rail).size(Size::Small)
+                                .label(Prop::bind(move || SharedString::from(copy::DV_THIS().replace("{device}", &props.devices.with(|d| d.get(props.current.get() as usize).cloned().unwrap_or_default())))))
+                        )
+                        .child(
+                            inline_confirm().action(copy::DV_REMOVE()).prompt(copy::DV_PROMPT()).confirm(copy::DV_YES()).cancel(copy::DV_NO()).done(copy::DV_REMOVED()).variant(InlineConfirmVariant::Danger)
+                                .on_confirm(move || cx.emit(TrustedDevicesListEvent::Remove(picked.get())))
+                        )
                 )
-        )
+        })
+    })
 }

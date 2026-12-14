@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ClientPortal`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ClientPortalProps {
     /// The client's name.
     #[prop(default)]
@@ -54,13 +54,18 @@ pub enum ClientPortalEvent {
 /// the client's own page: their projects as cards with the latest state, and the news from the team.
 #[component]
 pub fn ClientPortal(props: ClientPortalProps, cx: Scope<ClientPortalEvent>) -> impl IntoElement {
-    large_title_header().title(props.client).subtitle(copy::CP_SUBTITLE).variant(LargeTitleHeaderVariant::Plain)
-        .child(
-            card_grid().label(copy::CP_PROJECTS).titles(props.projects).meta(props.states).variant(CardGridVariant::Grid).on_select(move |i: &u32| cx.emit(ClientPortalEvent::Open(*i)))
-        )
-        .child(
-            feed().label(copy::CP_UPDATES).authors(props.authors).posts(props.updates).times(props.times).more(copy::CP_MORE).fresh(copy::CP_FRESH)
-                .variant(Prop::bind(move || match props.variant.get() { ClientPortalVariant::Stream => FeedVariant::Stream, ClientPortalVariant::Cards => FeedVariant::Cards }))
-                .on_more(move || cx.emit(ClientPortalEvent::More))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            large_title_header().title(props.client).subtitle(copy::CP_SUBTITLE()).variant(LargeTitleHeaderVariant::Plain)
+                .child(
+                    card_grid().label(copy::CP_PROJECTS()).titles(props.projects).meta(props.states).variant(CardGridVariant::Grid).on_select(move |i: &u32| cx.emit(ClientPortalEvent::Open(*i)))
+                )
+                .child(
+                    feed().label(copy::CP_UPDATES()).authors(props.authors).posts(props.updates).times(props.times).more(copy::CP_MORE()).fresh(copy::CP_FRESH())
+                        .variant(Prop::bind(move || match props.variant.get() { ClientPortalVariant::Stream => FeedVariant::Stream, ClientPortalVariant::Cards => FeedVariant::Cards }))
+                        .on_more(move || cx.emit(ClientPortalEvent::More))
+                )
+        })
+    })
 }

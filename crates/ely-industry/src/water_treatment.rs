@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WaterTreatment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WaterTreatmentProps {
     /// The stage the batch is at.
     #[prop(default)]
@@ -38,16 +38,21 @@ pub enum WaterTreatmentVariant {
 /// the water treatment train: the stage the water is at, the readings for pH, turbidity and chlorine, and turbidity over the shift.
 #[component]
 pub fn WaterTreatment(props: WaterTreatmentProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            step_indicator().items(split(copy::WR_STAGES)).value(props.stage).step_label(copy::WR_STEP).complete(copy::WR_DONE).current(copy::WR_NOW).upcoming(copy::WR_NEXT)
-                .variant(Prop::bind(move || match props.variant.get() { WaterTreatmentVariant::Stops => StepIndicatorVariant::Stops, WaterTreatmentVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            description_list().title(copy::WR_READINGS).terms(split(copy::WR_TERMS)).details(props.readings).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            line_chart().label(copy::WR_TREND).series(split(copy::WR_SERIES)).ticks(props.ticks).unit(copy::WR_NTU).values(Prop::bind(move || vec![props.turbidity.get()])).variant(LineChartVariant::Area)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    step_indicator().items(split(copy::WR_STAGES())).value(props.stage).step_label(copy::WR_STEP()).complete(copy::WR_DONE()).current(copy::WR_NOW()).upcoming(copy::WR_NEXT())
+                        .variant(Prop::bind(move || match props.variant.get() { WaterTreatmentVariant::Stops => StepIndicatorVariant::Stops, WaterTreatmentVariant::Numbered => StepIndicatorVariant::Numbered }))
+                )
+                .child(
+                    description_list().title(copy::WR_READINGS()).terms(split(copy::WR_TERMS())).details(props.readings).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    line_chart().label(copy::WR_TREND()).series(split(copy::WR_SERIES())).ticks(props.ticks).unit(copy::WR_NTU()).values(Prop::bind(move || vec![props.turbidity.get()])).variant(LineChartVariant::Area)
+                )
+        })
+    })
 }

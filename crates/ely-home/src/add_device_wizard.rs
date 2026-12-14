@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AddDeviceWizard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AddDeviceWizardProps {
     /// The step: 0 kind, 1 pairing mode, 2 search, 3 name.
     #[prop(default)]
@@ -39,14 +39,19 @@ pub enum AddDeviceWizardEvent {
 /// adding a device step by step: pick the kind, put it in pairing mode, find it, name it, with what to do on each step.
 #[component]
 pub fn AddDeviceWizard(props: AddDeviceWizardProps, cx: Scope<AddDeviceWizardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let step = signal(props.value.get_untracked());
-    effect(move || step.set(props.value.get()));
-    form_wizard().steps(split(copy::WZ_STEPS)).value(Prop::bind(move || step.get())).next(copy::WZ_NEXT).back(copy::WZ_BACK).finish(copy::WZ_FINISH).step_label(copy::WZ_STEP)
-        .variant(Prop::bind(move || match props.variant.get() { AddDeviceWizardVariant::Stops => FormWizardVariant::Stops, AddDeviceWizardVariant::Numbered => FormWizardVariant::Numbered }))
-        .on_change(move |i: &u32| { step.set(*i); cx.emit(AddDeviceWizardEvent::Step(*i)) })
-        .on_finish(move || cx.emit(AddDeviceWizardEvent::Finish))
-        .child(
-            text().text(Prop::bind(move || SharedString::from(copy::WZ_HINTS.split(" | ").nth(step.get() as usize).unwrap_or_default()))).variant(TextVariant::Body)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let step = signal(props.value.get_untracked());
+            effect(move || step.set(props.value.get()));
+            form_wizard().steps(split(copy::WZ_STEPS())).value(Prop::bind(move || step.get())).next(copy::WZ_NEXT()).back(copy::WZ_BACK()).finish(copy::WZ_FINISH()).step_label(copy::WZ_STEP())
+                .variant(Prop::bind(move || match props.variant.get() { AddDeviceWizardVariant::Stops => FormWizardVariant::Stops, AddDeviceWizardVariant::Numbered => FormWizardVariant::Numbered }))
+                .on_change(move |i: &u32| { step.set(*i); cx.emit(AddDeviceWizardEvent::Step(*i)) })
+                .on_finish(move || cx.emit(AddDeviceWizardEvent::Finish))
+                .child(
+                    text().text(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::WZ_HINTS()).into_iter().nth(step.get() as usize).unwrap_or_default()))).variant(TextVariant::Body)
+                )
+        })
+    })
 }

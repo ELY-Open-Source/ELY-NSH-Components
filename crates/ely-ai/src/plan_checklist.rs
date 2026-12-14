@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PlanChecklist`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PlanChecklistProps {
     /// Each step.
     #[prop(default)]
@@ -42,17 +42,22 @@ pub enum PlanChecklistEvent {
 /// the agent's plan: a ring for the share done, each step to tick, and a key to approve the plan.
 #[component]
 pub fn PlanChecklist(props: PlanChecklistProps, cx: Scope<PlanChecklistEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            progress_ring().label(copy::PL_DONE).format(copy::PL_PERCENT).size(Size::Small)
-                .value(Prop::bind(move || { let n = props.steps.with(|s| s.len()) as f64; if n <= 0.0 { 0.0 } else { props.done.with(|d| d.len()) as f64 / n * 100.0 } }))
-        )
-        .child(
-            checkbox_group().label(copy::PL_TITLE).items(props.steps).value(props.done)
-                .variant(Prop::bind(move || match props.variant.get() { PlanChecklistVariant::List => CheckboxGroupVariant::List, PlanChecklistVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| cx.emit(PlanChecklistEvent::Change(v.clone())))
-        )
-        .child(
-            button().label(copy::PL_APPROVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(PlanChecklistEvent::Approve))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    progress_ring().label(copy::PL_DONE()).format(copy::PL_PERCENT()).size(Size::Small)
+                        .value(Prop::bind(move || { let n = props.steps.with(|s| s.len()) as f64; if n <= 0.0 { 0.0 } else { props.done.with(|d| d.len()) as f64 / n * 100.0 } }))
+                )
+                .child(
+                    checkbox_group().label(copy::PL_TITLE()).items(props.steps).value(props.done)
+                        .variant(Prop::bind(move || match props.variant.get() { PlanChecklistVariant::List => CheckboxGroupVariant::List, PlanChecklistVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| cx.emit(PlanChecklistEvent::Change(v.clone())))
+                )
+                .child(
+                    button().label(copy::PL_APPROVE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(PlanChecklistEvent::Approve))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RoleBadges`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RoleBadgesProps {
     /// The roles held.
     #[prop(default)]
@@ -48,19 +48,24 @@ pub enum RoleBadgesEvent {
 /// the roles a member holds as tags, each removable by those allowed, with a key that adds one from the roles not yet held.
 #[component]
 pub fn RoleBadges(props: RoleBadgesProps, cx: Scope<RoleBadgesEvent>) -> impl IntoElement {
-    let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.roles.get().into_iter().enumerate().map(move |(i, r)|
-      tag().label(r.clone()).remove(SharedString::from(copy::RB_REMOVE.replace("{role}", &r))).size(props.size.get())
-        .variant(match props.variant.get() { RoleBadgesVariant::Outline => TagVariant::Outline, RoleBadgesVariant::Ink => TagVariant::Ink, RoleBadgesVariant::Rail => TagVariant::Rail })
-        .on_remove(move || cx.emit(RoleBadgesEvent::Remove(i as u32))))).into_element());
-    stack().variant(StackVariant::Row)
-        .child(
-            label().text(copy::RB_LABEL)
-        )
-        .child(
-            tags
-        )
-        .child(
-            split_button().label(copy::RB_ADD).items(props.options).more(copy::RB_MORE).variant(SplitButtonVariant::Outline).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(RoleBadgesEvent::Add(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.roles.get().into_iter().enumerate().map(move |(i, r)|
+              tag().label(r.clone()).remove(SharedString::from(copy::RB_REMOVE().replace("{role}", &r))).size(props.size.get())
+                .variant(match props.variant.get() { RoleBadgesVariant::Outline => TagVariant::Outline, RoleBadgesVariant::Ink => TagVariant::Ink, RoleBadgesVariant::Rail => TagVariant::Rail })
+                .on_remove(move || cx.emit(RoleBadgesEvent::Remove(i as u32))))).into_element());
+            stack().variant(StackVariant::Row)
+                .child(
+                    label().text(copy::RB_LABEL())
+                )
+                .child(
+                    tags
+                )
+                .child(
+                    split_button().label(copy::RB_ADD()).items(props.options).more(copy::RB_MORE()).variant(SplitButtonVariant::Outline).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(RoleBadgesEvent::Add(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AssignmentDesk`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AssignmentDeskProps {
     /// The ideas.
     #[prop(default)]
@@ -42,20 +42,25 @@ pub enum AssignmentDeskEvent {
 /// the day's story ideas on a board: pitched, assigned, filing and filed columns, each card stepping along, and a key to pitch a new one.
 #[component]
 pub fn AssignmentDesk(props: AssignmentDeskProps, cx: Scope<AssignmentDeskEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::AJ_TITLE).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::AJ_TITLE()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            button().label(copy::AJ_PITCH()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(AssignmentDeskEvent::Pitch))
+                        )
                 )
                 .child(
-                    button().label(copy::AJ_PITCH).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(AssignmentDeskEvent::Pitch))
+                    kanban().label(copy::AJ_LABEL()).columns(split(copy::AJ_COLUMNS())).cards(props.stories).lanes(props.stages).add("").shift(copy::AJ_SHIFT()).empty(copy::AJ_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { AssignmentDeskVariant::Board => KanbanVariant::Board, AssignmentDeskVariant::Lanes => KanbanVariant::Lanes }))
+                        .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(c, l) = e { cx.emit(AssignmentDeskEvent::Move(*c, *l)) })
                 )
-        )
-        .child(
-            kanban().label(copy::AJ_LABEL).columns(split(copy::AJ_COLUMNS)).cards(props.stories).lanes(props.stages).add("").shift(copy::AJ_SHIFT).empty(copy::AJ_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { AssignmentDeskVariant::Board => KanbanVariant::Board, AssignmentDeskVariant::Lanes => KanbanVariant::Lanes }))
-                .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(c, l) = e { cx.emit(AssignmentDeskEvent::Move(*c, *l)) })
-        )
+        })
+    })
 }

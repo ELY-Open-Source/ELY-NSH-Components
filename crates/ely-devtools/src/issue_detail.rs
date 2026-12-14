@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IssueDetail`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IssueDetailProps {
     /// The issue's title.
     #[prop(default)]
@@ -58,32 +58,37 @@ pub enum IssueDetailEvent {
 /// one issue: its title and number with an open or closed badge, who it is assigned to, its labels and milestone, the report, the discussion, and a key to close or reopen it.
 #[component]
 pub fn IssueDetail(props: IssueDetailProps, cx: Scope<IssueDetailEvent>) -> impl IntoElement {
-    let shut = signal(false);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let word = |s: &'static str, b: bool| SharedString::from(s.split(" | ").nth(b as usize).unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let shut = signal(false);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let word = |s: SharedString, b: bool| ely_base::copy::part(s, b as usize);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.title).index(Prop::bind(move || SharedString::from(copy::ID_NUMBER.replace("{n}", &props.number.get().to_string())))).variant(HeadingVariant::Title)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.title).index(Prop::bind(move || SharedString::from(copy::ID_NUMBER().replace("{n}", &props.number.get().to_string())))).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            badge().label(Prop::bind(move || word(copy::ID_STATES(), shut.get()))).size(Size::Small).variant(Prop::bind(move || if shut.get() { BadgeVariant::Ink } else { BadgeVariant::Accent }))
+                        )
                 )
                 .child(
-                    badge().label(Prop::bind(move || word(copy::ID_STATES, shut.get()))).size(Size::Small).variant(Prop::bind(move || if shut.get() { BadgeVariant::Ink } else { BadgeVariant::Accent }))
+                    description_list().title(copy::ID_ABOUT()).terms(split(copy::ID_TERMS())).details(props.facts)
+                        .variant(Prop::bind(move || match props.variant.get() { IssueDetailVariant::Rows => DescriptionListVariant::Rows, IssueDetailVariant::Cells => DescriptionListVariant::Cells }))
                 )
-        )
-        .child(
-            description_list().title(copy::ID_ABOUT).terms(split(copy::ID_TERMS)).details(props.facts)
-                .variant(Prop::bind(move || match props.variant.get() { IssueDetailVariant::Rows => DescriptionListVariant::Rows, IssueDetailVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            text().text(props.report)
-        )
-        .child(
-            comment_thread().label(copy::ID_THREAD).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::ID_WORDS)).variant(CommentThreadVariant::Thread)
-                .on_reply(move |t: &String| cx.emit(IssueDetailEvent::Reply(t.clone())))
-        )
-        .child(
-            button().variant(ButtonVariant::Outline).size(Size::Small).label(Prop::bind(move || word(copy::ID_TOGGLE, shut.get())))
-                .on_press(move || { shut.update(|s| *s = !*s); cx.emit(IssueDetailEvent::Toggle(shut.get())) })
-        )
+                .child(
+                    text().text(props.report)
+                )
+                .child(
+                    comment_thread().label(copy::ID_THREAD()).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::ID_WORDS())).variant(CommentThreadVariant::Thread)
+                        .on_reply(move |t: &String| cx.emit(IssueDetailEvent::Reply(t.clone())))
+                )
+                .child(
+                    button().variant(ButtonVariant::Outline).size(Size::Small).label(Prop::bind(move || word(copy::ID_TOGGLE(), shut.get())))
+                        .on_press(move || { shut.update(|s| *s = !*s); cx.emit(IssueDetailEvent::Toggle(shut.get())) })
+                )
+        })
+    })
 }

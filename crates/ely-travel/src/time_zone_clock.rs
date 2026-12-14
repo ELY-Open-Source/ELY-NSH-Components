@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TimeZoneClock`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TimeZoneClockProps {
     /// The time at home and there, as seconds after midnight.
     #[prop(default)]
@@ -43,25 +43,30 @@ pub enum TimeZoneClockEvent {
 /// home and away: two running clocks, the zone where the trip goes picked from a list, and the hours between them.
 #[component]
 pub fn TimeZoneClock(props: TimeZoneClockProps, cx: Scope<TimeZoneClockEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = move |i: usize| props.times.with(|t| t.get(i).copied().unwrap_or(0));
-    let look = move || match props.variant.get() { TimeZoneClockVariant::Led => ClockDisplayVariant::Led, TimeZoneClockVariant::Lcd => ClockDisplayVariant::Lcd };
-    let gap = move || { let d = (at(1) as i64 - at(0) as i64) / 3600; SharedString::from(copy::TZ_GAP.replace("{hours}", &format!("{d:+}"))) };
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = move |i: usize| props.times.with(|t| t.get(i).copied().unwrap_or(0));
+            let look = move || match props.variant.get() { TimeZoneClockVariant::Led => ClockDisplayVariant::Led, TimeZoneClockVariant::Lcd => ClockDisplayVariant::Lcd };
+            let gap = move || { let d = (at(1) as i64 - at(0) as i64) / 3600; SharedString::from(copy::TZ_GAP().replace("{hours}", &format!("{d:+}"))) };
+            stack().variant(StackVariant::Column)
                 .child(
-                    clock_display().label(copy::TZ_HOME).value(Prop::bind(move || at(0))).modes(split(copy::TZ_MODES)).labels(split(copy::TZ_WORDS)).variant(Prop::bind(look))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            clock_display().label(copy::TZ_HOME()).value(Prop::bind(move || at(0))).modes(split(copy::TZ_MODES())).labels(split(copy::TZ_WORDS())).variant(Prop::bind(look))
+                        )
+                        .child(
+                            clock_display().label(copy::TZ_THERE()).value(Prop::bind(move || at(1))).modes(split(copy::TZ_MODES())).labels(split(copy::TZ_WORDS())).variant(Prop::bind(look))
+                        )
                 )
                 .child(
-                    clock_display().label(copy::TZ_THERE).value(Prop::bind(move || at(1))).modes(split(copy::TZ_MODES)).labels(split(copy::TZ_WORDS)).variant(Prop::bind(look))
+                    timezone_picker().label(copy::TZ_ZONE()).zones(props.zones).value(Prop::bind(move || Some(props.zone.get()))).placeholder(copy::TZ_PICK()).clear(copy::TZ_CLEAR()).variant(TimezonePickerVariant::Outline)
+                        .on_change(move |z: &String| cx.emit(TimeZoneClockEvent::Zone(z.clone())))
                 )
-        )
-        .child(
-            timezone_picker().label(copy::TZ_ZONE).zones(props.zones).value(Prop::bind(move || Some(props.zone.get()))).placeholder(copy::TZ_PICK).clear(copy::TZ_CLEAR).variant(TimezonePickerVariant::Outline)
-                .on_change(move |z: &String| cx.emit(TimeZoneClockEvent::Zone(z.clone())))
-        )
-        .child(
-            text().text(Prop::bind(gap)).variant(TextVariant::Muted)
-        )
+                .child(
+                    text().text(Prop::bind(gap)).variant(TextVariant::Muted)
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MusterStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MusterStatusProps {
     /// People on site.
     #[prop(default)]
@@ -43,21 +43,26 @@ pub enum MusterStatusEvent {
 /// the muster roll call: the share accounted for on a ring, the total, safe and missing counts, and each missing person to mark found.
 #[component]
 pub fn MusterStatus(props: MusterStatusProps, cx: Scope<MusterStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_ring().label(copy::MU_ACCOUNTED).format(copy::MU_PERCENT).size(Size::Large)
-                        .value(Prop::bind(move || { let t = props.total.get(); if t == 0 { 0.0 } else { props.safe.get() as f64 / t as f64 * 100.0 } }))
-                        .variant(Prop::bind(move || match props.variant.get() { MusterStatusVariant::Ticks => ProgressRingVariant::Ticks, MusterStatusVariant::Segments => ProgressRingVariant::Segments }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::MU_ACCOUNTED()).format(copy::MU_PERCENT()).size(Size::Large)
+                                .value(Prop::bind(move || { let t = props.total.get(); if t == 0 { 0.0 } else { props.safe.get() as f64 / t as f64 * 100.0 } }))
+                                .variant(Prop::bind(move || match props.variant.get() { MusterStatusVariant::Ticks => ProgressRingVariant::Ticks, MusterStatusVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            kpi_strip().label(copy::MU_COUNTS()).items(split(copy::MU_TERMS()))
+                                .values(Prop::bind(move || vec![SharedString::from(props.total.get().to_string()), SharedString::from(props.safe.get().to_string()), SharedString::from(props.missing.with(|m| m.len()).to_string())]))
+                        )
                 )
                 .child(
-                    kpi_strip().label(copy::MU_COUNTS).items(split(copy::MU_TERMS))
-                        .values(Prop::bind(move || vec![SharedString::from(props.total.get().to_string()), SharedString::from(props.safe.get().to_string()), SharedString::from(props.missing.with(|m| m.len()).to_string())]))
+                    list().label(copy::MU_MISSING()).items(props.missing).empty(copy::MU_ALL_FOUND()).size(Size::Small).on_select(move |i: &u32| cx.emit(MusterStatusEvent::Found(*i)))
                 )
-        )
-        .child(
-            list().label(copy::MU_MISSING).items(props.missing).empty(copy::MU_ALL_FOUND).size(Size::Small).on_select(move |i: &u32| cx.emit(MusterStatusEvent::Found(*i)))
-        )
+        })
+    })
 }

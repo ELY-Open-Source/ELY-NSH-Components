@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SeatAudioZone`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SeatAudioZoneProps {
     /// The seats in the zone: 0 driver, 1 front passenger, 2 rear left, 3 rear right.
     #[prop(default)]
@@ -43,27 +43,32 @@ pub enum SeatAudioZoneEvent {
 /// which seats hear the music, a latching key for each seat, and the level for the zone.
 #[component]
 pub fn SeatAudioZone(props: SeatAudioZoneProps, cx: Scope<SeatAudioZoneEvent>) -> impl IntoElement {
-    let names = copy::SZ_SEATS.split(" | ").collect::<Vec<_>>();
-    let seat = move |i: u32| toggle_button().label(names[i as usize]).pressed(Prop::bind(move || props.seats.with(|s| s.contains(&i)))).size(Size::Small).on_change(move |v: &bool| cx.emit(SeatAudioZoneEvent::Seat(i, *v)));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Grid).columns(2)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let names = ely_base::copy::parts(copy::SZ_SEATS()).into_iter().collect::<Vec<_>>();
+            let seat = move |i: u32| toggle_button().label(names[i as usize].clone()).pressed(Prop::bind(move || props.seats.with(|s| s.contains(&i)))).size(Size::Small).on_change(move |v: &bool| cx.emit(SeatAudioZoneEvent::Seat(i, *v)));
+            stack().variant(StackVariant::Column)
                 .child(
-                    seat(0)
+                    stack().variant(StackVariant::Grid).columns(2)
+                        .child(
+                            seat(0)
+                        )
+                        .child(
+                            seat(1)
+                        )
+                        .child(
+                            seat(2)
+                        )
+                        .child(
+                            seat(3)
+                        )
                 )
                 .child(
-                    seat(1)
+                    volume_control().label(copy::SZ_LEVEL()).value(props.volume).mute(copy::SZ_MUTE()).unmute(copy::SZ_UNMUTE())
+                        .variant(Prop::bind(move || match props.variant.get() { SeatAudioZoneVariant::Bar => VolumeControlVariant::Bar, SeatAudioZoneVariant::Meter => VolumeControlVariant::Meter }))
+                        .on_change(move |v: &f64| cx.emit(SeatAudioZoneEvent::Volume(*v)))
                 )
-                .child(
-                    seat(2)
-                )
-                .child(
-                    seat(3)
-                )
-        )
-        .child(
-            volume_control().label(copy::SZ_LEVEL).value(props.volume).mute(copy::SZ_MUTE).unmute(copy::SZ_UNMUTE)
-                .variant(Prop::bind(move || match props.variant.get() { SeatAudioZoneVariant::Bar => VolumeControlVariant::Bar, SeatAudioZoneVariant::Meter => VolumeControlVariant::Meter }))
-                .on_change(move |v: &f64| cx.emit(SeatAudioZoneEvent::Volume(*v)))
-        )
+        })
+    })
 }

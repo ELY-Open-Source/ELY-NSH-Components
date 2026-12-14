@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BehaviorTracker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BehaviorTrackerProps {
     /// The class.
     #[prop(default)]
@@ -52,25 +52,30 @@ pub enum BehaviorTrackerEvent {
 /// logging conduct in class: the student picked, keys for the praised and the flagged behaviours, the points this week as bars, and the log of what was recorded and when.
 #[component]
 pub fn BehaviorTracker(props: BehaviorTrackerProps, cx: Scope<BehaviorTrackerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let who = signal(0u32);
-    let praise = split(copy::BT_PRAISE).len() as u32;
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::BT_STUDENT).items(props.students).value(Prop::bind(move || who.get())).size(Size::Small)
-                .on_change(move |i: &u32| { who.set(*i); cx.emit(BehaviorTrackerEvent::Pick(*i)) })
-        )
-        .child(
-            button_group().label(copy::BT_PRAISE_LABEL).items(split(copy::BT_PRAISE)).size(Size::Small).on_press(move |i: &u32| cx.emit(BehaviorTrackerEvent::Log(who.get(), *i)))
-        )
-        .child(
-            button_group().label(copy::BT_FLAG_LABEL).items(split(copy::BT_FLAGS)).size(Size::Small).on_press(move |i: &u32| cx.emit(BehaviorTrackerEvent::Log(who.get(), praise + *i)))
-        )
-        .child(
-            sparkline().label(copy::BT_WEEK).values(props.week).unit(copy::BT_UNIT).variant(SparklineVariant::Bars).size(Size::Small)
-        )
-        .child(
-            activity_log().label(copy::BT_LOG).actors(props.actors).actions(props.actions).kinds(split(copy::BT_KINDS)).times(props.times).labels(split(copy::BT_LOG_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { BehaviorTrackerVariant::Ledger => ActivityLogVariant::Ledger, BehaviorTrackerVariant::Lines => ActivityLogVariant::Lines }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let who = signal(0u32);
+            let praise = split(copy::BT_PRAISE()).len() as u32;
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::BT_STUDENT()).items(props.students).value(Prop::bind(move || who.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { who.set(*i); cx.emit(BehaviorTrackerEvent::Pick(*i)) })
+                )
+                .child(
+                    button_group().label(copy::BT_PRAISE_LABEL()).items(split(copy::BT_PRAISE())).size(Size::Small).on_press(move |i: &u32| cx.emit(BehaviorTrackerEvent::Log(who.get(), *i)))
+                )
+                .child(
+                    button_group().label(copy::BT_FLAG_LABEL()).items(split(copy::BT_FLAGS())).size(Size::Small).on_press(move |i: &u32| cx.emit(BehaviorTrackerEvent::Log(who.get(), praise + *i)))
+                )
+                .child(
+                    sparkline().label(copy::BT_WEEK()).values(props.week).unit(copy::BT_UNIT()).variant(SparklineVariant::Bars).size(Size::Small)
+                )
+                .child(
+                    activity_log().label(copy::BT_LOG()).actors(props.actors).actions(props.actions).kinds(split(copy::BT_KINDS())).times(props.times).labels(split(copy::BT_LOG_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { BehaviorTrackerVariant::Ledger => ActivityLogVariant::Ledger, BehaviorTrackerVariant::Lines => ActivityLogVariant::Lines }))
+                )
+        })
+    })
 }

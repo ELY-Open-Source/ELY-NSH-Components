@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReadingProgress`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReadingProgressProps {
     /// How much is read, 0 to 1.
     #[prop(default)]
@@ -35,14 +35,19 @@ pub enum ReadingProgressVariant {
 /// how far through a story the reader is: a bar along the top with the share read and the minutes left.
 #[component]
 pub fn ReadingProgress(props: ReadingProgressProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            progress_bar().label(copy::RP_LABEL).format(copy::RP_FORMAT).size(props.size)
-                .value(Prop::bind(move || props.read.get().clamp(0.0, 1.0) * 100.0))
-                .variant(Prop::bind(move || match props.variant.get() { ReadingProgressVariant::Fill => ProgressBarVariant::Fill, ReadingProgressVariant::Cells => ProgressBarVariant::Cells }))
-        )
-        .child(
-            caption().variant(CaptionVariant::Note)
-                .text(Prop::bind(move || { let left = ((1.0 - props.read.get().clamp(0.0, 1.0)) * props.minutes.get() as f64).ceil() as u32; SharedString::from(copy::RP_LEFT.replace("{n}", &left.to_string())) }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    progress_bar().label(copy::RP_LABEL()).format(copy::RP_FORMAT()).size(props.size)
+                        .value(Prop::bind(move || props.read.get().clamp(0.0, 1.0) * 100.0))
+                        .variant(Prop::bind(move || match props.variant.get() { ReadingProgressVariant::Fill => ProgressBarVariant::Fill, ReadingProgressVariant::Cells => ProgressBarVariant::Cells }))
+                )
+                .child(
+                    caption().variant(CaptionVariant::Note)
+                        .text(Prop::bind(move || { let left = ((1.0 - props.read.get().clamp(0.0, 1.0)) * props.minutes.get() as f64).ceil() as u32; SharedString::from(copy::RP_LEFT().replace("{n}", &left.to_string())) }))
+                )
+        })
+    })
 }

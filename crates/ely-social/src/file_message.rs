@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FileMessage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FileMessageProps {
     /// The file's name.
     #[prop(default)]
@@ -50,16 +50,21 @@ pub enum FileMessageEvent {
 /// a file sent in a chat: its plate with name, kind and size, a download bar while it comes in, and the sender's line under it.
 #[component]
 pub fn FileMessage(props: FileMessageProps, cx: Scope<FileMessageEvent>) -> impl IntoElement {
-    let shown = dynamic(move || if props.progress.get() < 1.0 { progress_bar().label(copy::FM_PROGRESS).value(props.progress.get()).format(copy::FM_FORMAT).variant(ProgressBarVariant::Scan).size(Size::Small).into_element() } else { spacer().into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            file_card().name(props.name).kind(props.kind).bytes(props.bytes).modified(props.sender)
-                .labels(vec![SharedString::from(copy::FM_OPEN), SharedString::from(copy::FM_DOWNLOAD), SharedString::from(copy::FM_REMOVE), SharedString::from(copy::FM_UNITS)])
-                .variant(Prop::bind(move || match props.variant.get() { FileMessageVariant::Row => FileCardVariant::Row, FileMessageVariant::Tile => FileCardVariant::Tile }))
-                .on_open(move || cx.emit(FileMessageEvent::Open))
-                .on_download(move || cx.emit(FileMessageEvent::Download))
-        )
-        .child(
-            shown
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let shown = dynamic(move || if props.progress.get() < 1.0 { progress_bar().label(copy::FM_PROGRESS()).value(props.progress.get()).format(copy::FM_FORMAT()).variant(ProgressBarVariant::Scan).size(Size::Small).into_element() } else { spacer().into_element() });
+            stack().variant(StackVariant::Column)
+                .child(
+                    file_card().name(props.name).kind(props.kind).bytes(props.bytes).modified(props.sender)
+                        .labels(vec![SharedString::from(copy::FM_OPEN()), SharedString::from(copy::FM_DOWNLOAD()), SharedString::from(copy::FM_REMOVE()), SharedString::from(copy::FM_UNITS())])
+                        .variant(Prop::bind(move || match props.variant.get() { FileMessageVariant::Row => FileCardVariant::Row, FileMessageVariant::Tile => FileCardVariant::Tile }))
+                        .on_open(move || cx.emit(FileMessageEvent::Open))
+                        .on_download(move || cx.emit(FileMessageEvent::Download))
+                )
+                .child(
+                    shown
+                )
+        })
+    })
 }

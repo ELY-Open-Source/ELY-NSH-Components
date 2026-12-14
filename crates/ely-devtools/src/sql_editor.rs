@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SqlEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SqlEditorProps {
     /// The query to start from.
     #[prop(default)]
@@ -43,27 +43,32 @@ pub enum SqlEditorEvent {
 /// writing SQL: the connection in use, a menu of recent queries, a run key, the query in an editor, and a status strip with the connection and line count.
 #[component]
 pub fn SqlEditor(props: SqlEditorProps, cx: Scope<SqlEditorEvent>) -> impl IntoElement {
-    let text = signal(props.value.get_untracked().to_string());
-    effect(move || text.set(props.value.get().to_string()));
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let text = signal(props.value.get_untracked().to_string());
+            effect(move || text.set(props.value.get().to_string()));
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    dropdown_menu().label(copy::SQ_RECENT).trigger(copy::SQ_RECENT).items(props.history).value(u32::MAX).checked(copy::SQ_CHECKED).variant(DropdownMenuVariant::Quiet).size(Size::Small)
-                        .on_change(move |i: &u32| text.set(props.history.with(|h| h.get(*i as usize).map(|x| x.to_string()).unwrap_or_default())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            dropdown_menu().label(copy::SQ_RECENT()).trigger(copy::SQ_RECENT()).items(props.history).value(u32::MAX).checked(copy::SQ_CHECKED()).variant(DropdownMenuVariant::Quiet).size(Size::Small)
+                                .on_change(move |i: &u32| text.set(props.history.with(|h| h.get(*i as usize).map(|x| x.to_string()).unwrap_or_default())))
+                        )
+                        .child(
+                            button().label(copy::SQ_RUN()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SqlEditorEvent::Run(text.get())))
+                        )
                 )
                 .child(
-                    button().label(copy::SQ_RUN).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SqlEditorEvent::Run(text.get())))
+                    code_editor().label(copy::SQ_LABEL()).filename(copy::SQ_FILE()).labels(split(copy::SQ_EDITOR_WORDS())).value(Prop::bind(move || SharedString::from(text.get())))
+                        .variant(Prop::bind(move || match props.variant.get() { SqlEditorVariant::Panel => CodeEditorVariant::Panel, SqlEditorVariant::Bare => CodeEditorVariant::Bare }))
+                        .on_change(move |v: &String| text.set(v.clone()))
                 )
-        )
-        .child(
-            code_editor().label(copy::SQ_LABEL).filename(copy::SQ_FILE).labels(split(copy::SQ_EDITOR_WORDS)).value(Prop::bind(move || SharedString::from(text.get())))
-                .variant(Prop::bind(move || match props.variant.get() { SqlEditorVariant::Panel => CodeEditorVariant::Panel, SqlEditorVariant::Bare => CodeEditorVariant::Bare }))
-                .on_change(move |v: &String| text.set(v.clone()))
-        )
-        .child(
-            status_bar().label(copy::SQ_STATUS).items(split(copy::SQ_ITEMS)).message("")
-                .values(Prop::bind(move || vec![props.connection.get(), SharedString::from(text.with(|t| t.lines().count()).to_string())]))
-        )
+                .child(
+                    status_bar().label(copy::SQ_STATUS()).items(split(copy::SQ_ITEMS())).message("")
+                        .values(Prop::bind(move || vec![props.connection.get(), SharedString::from(text.with(|t| t.lines().count()).to_string())]))
+                )
+        })
+    })
 }

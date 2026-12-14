@@ -40,10 +40,10 @@ pub enum PositionCloseDialogEvent {
 pub fn PositionCloseDialog(props: PositionCloseDialogProps, cx: Scope<PositionCloseDialogEvent>) -> impl IntoElement {
     let percent = signal(FULL);
     let closing = move || props.qty.get() * percent.get() / FULL;
-    let words = text().text(Prop::bind(move || copy::CLOSE_BODY.replace("{qty}", &closing().to_string()).replace("{symbol}", &props.symbol.get()).into())).variant(TextVariant::Card);
-    let readout = text().text(Prop::bind(move || copy::CLOSE_PERCENT.replace("{percent}", &percent.get().to_string()).into())).variant(TextVariant::Card);
+    let words = text().text(Prop::bind(move || copy::CLOSE_BODY().replace("{qty}", &closing().to_string()).replace("{symbol}", &props.symbol.get()).into())).variant(TextVariant::Card);
+    let readout = text().text(Prop::bind(move || copy::CLOSE_PERCENT().replace("{percent}", &percent.get().to_string()).into())).variant(TextVariant::Card);
     let share = fader()
-        .label(copy::CLOSE_SIZE)
+        .label(Prop::bind(|| copy::CLOSE_SIZE()))
         .value(Prop::bind(move || percent.get()))
         .max(FULL)
         .step(STEP)
@@ -51,16 +51,16 @@ pub fn PositionCloseDialog(props: PositionCloseDialogProps, cx: Scope<PositionCl
         .on_change(move |value: &f32| percent.set(*value));
     let actions = stack().variant(StackVariant::Row)
         .size(props.size)
-        .child(button().label(copy::CLOSE_CANCEL).variant(ButtonVariant::Quiet).on_press(move || cx.emit(PositionCloseDialogEvent::Close)))
+        .child(button().label(Prop::bind(|| copy::CLOSE_CANCEL())).variant(ButtonVariant::Quiet).on_press(move || cx.emit(PositionCloseDialogEvent::Close)))
         .child(
             button()
-                .label(copy::CLOSE_CONFIRM)
+                .label(Prop::bind(|| copy::CLOSE_CONFIRM()))
                 .variant(ButtonVariant::Primary)
                 .on_press(move || cx.emit(PositionCloseDialogEvent::Confirm(closing()))),
         );
     dialog()
         .open(props.open)
-        .title(copy::CLOSE_TITLE)
+        .title(Prop::bind(|| copy::CLOSE_TITLE()))
         .variant(DialogVariant::Destructive)
         .size(props.size)
         .on_close(move || cx.emit(PositionCloseDialogEvent::Close))

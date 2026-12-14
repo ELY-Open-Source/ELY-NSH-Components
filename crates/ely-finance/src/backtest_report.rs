@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BacktestReport`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BacktestReportProps {
     /// CAGR, Sharpe, max drawdown, win rate and trades, as the caller writes them.
     #[prop(default)]
@@ -41,16 +41,21 @@ pub enum BacktestReportVariant {
 /// a strategy's backtest: headline statistics in a strip, equity against the benchmark and the monthly returns on a heat grid.
 #[component]
 pub fn BacktestReport(props: BacktestReportProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::BT_STATS).items(split(copy::BT_STAT_NAMES)).values(props.stats)
-                .variant(Prop::bind(move || match props.variant.get() { BacktestReportVariant::Strip => KpiStripVariant::Strip, BacktestReportVariant::Ink => KpiStripVariant::Ink }))
-        )
-        .child(
-            line_chart().label(copy::BT_EQUITY).series(split(copy::BT_SERIES)).values(props.equity).ticks(props.ticks).unit(copy::BT_UNIT).variant(LineChartVariant::Line)
-        )
-        .child(
-            heatmap().label(copy::BT_MONTHLY).rows(props.years).columns(split(copy::BT_MONTHS)).values(props.monthly).legend(split(copy::BT_LEGEND)).variant(HeatmapVariant::Cells)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::BT_STATS()).items(split(copy::BT_STAT_NAMES())).values(props.stats)
+                        .variant(Prop::bind(move || match props.variant.get() { BacktestReportVariant::Strip => KpiStripVariant::Strip, BacktestReportVariant::Ink => KpiStripVariant::Ink }))
+                )
+                .child(
+                    line_chart().label(copy::BT_EQUITY()).series(split(copy::BT_SERIES())).values(props.equity).ticks(props.ticks).unit(copy::BT_UNIT()).variant(LineChartVariant::Line)
+                )
+                .child(
+                    heatmap().label(copy::BT_MONTHLY()).rows(props.years).columns(split(copy::BT_MONTHS())).values(props.monthly).legend(split(copy::BT_LEGEND())).variant(HeatmapVariant::Cells)
+                )
+        })
+    })
 }

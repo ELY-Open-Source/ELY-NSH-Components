@@ -17,3 +17,36 @@ fn multi_warehouse_stock_answers_its_checks() {
     assert!(app.screen().matches("text:BERGEN").unwrap(), "missing {}; on screen: {:?}", "text:BERGEN", app.screen().texts());
     assert!(app.screen().matches("text:Select any cell to inspect site allocation and inbound POs.").unwrap(), "missing {}; on screen: {:?}", "text:Select any cell to inspect site allocation and inbound POs.", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("MW_CELL".into(), "QV0S0 {sku} {warehouse}".into()), ("MW_HINT".into(), "QV1S0".into()), ("MW_LABEL".into(), "QV2S0".into()), ("MW_SKU".into(), "QV3S0".into()), ("MW_TOTAL".into(), "QV4S0".into()), ("MW_WAREHOUSE".into(), "QV5S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_logistics::copy::register();
+    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(multi_warehouse_stock().skus(vec!["LP-1".into()]).warehouses(vec!["OSLO".into(), "BERGEN".into()]).units(vec![vec![30.0, 10.0]])))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(multi_warehouse_stock().skus(vec!["LP-1".into()]).warehouses(vec!["OSLO".into(), "BERGEN".into()]).units(vec![vec![30.0, 10.0]])))
+}
+
+#[test]
+fn multi_warehouse_stock_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

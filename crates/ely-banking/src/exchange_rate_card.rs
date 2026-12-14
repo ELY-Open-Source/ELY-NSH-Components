@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ExchangeRateCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ExchangeRateCardProps {
     /// The currency sold.
     #[prop(default)]
@@ -38,25 +38,30 @@ pub enum ExchangeRateCardVariant {
 /// a currency pair's rate in a window with its recent trace; an amount typed in shows what it buys at that rate.
 #[component]
 pub fn ExchangeRateCard(props: ExchangeRateCardProps) -> impl IntoElement {
-    let amount = signal(100.0f64);
-    panel().variant(PanelVariant::Ruled)
-        .title(Prop::bind(move || SharedString::from(copy::ER_PAIR.replace("{base}", &props.base.get()).replace("{quote}", &props.quote.get()))))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let amount = signal(100.0f64);
+            panel().variant(PanelVariant::Ruled)
+                .title(Prop::bind(move || SharedString::from(copy::ER_PAIR().replace("{base}", &props.base.get()).replace("{quote}", &props.quote.get()))))
                 .child(
-                    mono_readout().label(copy::ER_RATE).places(8).value(Prop::bind(move || SharedString::from(format!("{:.4}", props.rate.get()))))
-                        .variant(Prop::bind(move || match props.variant.get() { ExchangeRateCardVariant::Lcd => MonoReadoutVariant::Lcd, ExchangeRateCardVariant::Frame => MonoReadoutVariant::Frame }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::ER_RATE()).places(8).value(Prop::bind(move || SharedString::from(format!("{:.4}", props.rate.get()))))
+                                .variant(Prop::bind(move || match props.variant.get() { ExchangeRateCardVariant::Lcd => MonoReadoutVariant::Lcd, ExchangeRateCardVariant::Frame => MonoReadoutVariant::Frame }))
+                        )
+                        .child(
+                            sparkline().label(copy::ER_TREND()).values(props.trend)
+                        )
                 )
                 .child(
-                    sparkline().label(copy::ER_TREND).values(props.trend)
+                    number_field().label(Prop::bind(move || SharedString::from(copy::ER_AMOUNT().replace("{base}", &props.base.get())))).value(Prop::bind(move || amount.get()))
+                        .range(NumberRange::new(0.0, 1e9, 0.01)).variant(NumberFieldVariant::Currency)
+                        .on_change(move |v: &f64| amount.set(*v))
                 )
-        )
-        .child(
-            number_field().label(Prop::bind(move || SharedString::from(copy::ER_AMOUNT.replace("{base}", &props.base.get())))).value(Prop::bind(move || amount.get()))
-                .range(NumberRange::new(0.0, 1e9, 0.01)).variant(NumberFieldVariant::Currency)
-                .on_change(move |v: &f64| amount.set(*v))
-        )
-        .child(
-            number_display().label(copy::ER_GET).unit(props.quote).decimals(2).value(Prop::bind(move || amount.get() * props.rate.get()))
-        )
+                .child(
+                    number_display().label(copy::ER_GET()).unit(props.quote).decimals(2).value(Prop::bind(move || amount.get() * props.rate.get()))
+                )
+        })
+    })
 }

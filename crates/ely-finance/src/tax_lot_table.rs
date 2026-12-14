@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TaxLotTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TaxLotTableProps {
     /// Acquired, quantity, cost, value, gain and term per lot.
     #[prop(default)]
@@ -43,21 +43,26 @@ pub enum TaxLotTableEvent {
 /// a holding's tax lots with acquired date, cost and gain, short or long term on a tag; lots to sell are ticked and summed.
 #[component]
 pub fn TaxLotTable(props: TaxLotTableProps, cx: Scope<TaxLotTableEvent>) -> impl IntoElement {
-    let picked = signal(Vec::<u32>::new());
-    let sum = move || picked.with(|p| p.iter().map(|i| props.gains.with(|g| g.get(*i as usize).copied().unwrap_or_default())).sum::<f64>());
-    stack().variant(StackVariant::Column).size(props.size)
-        .child(
-            data_table().label(copy::TL_TITLE).columns(copy::TL_COLUMNS.split(" | ").map(SharedString::from).collect::<Vec<_>>()).rows(props.lots).empty(copy::TL_EMPTY).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { TaxLotTableVariant::Ledger => DataTableVariant::Ledger, TaxLotTableVariant::Outline => DataTableVariant::Outline }))
-                .on_select(move |i: &u32| { picked.update(|p| if let Some(at) = p.iter().position(|x| x == i) { p.remove(at); } else { p.push(*i); }); cx.emit(TaxLotTableEvent::Pick(picked.get())); })
-        )
-        .child(
-            stack().variant(StackVariant::Row).size(props.size)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let picked = signal(Vec::<u32>::new());
+            let sum = move || picked.with(|p| p.iter().map(|i| props.gains.with(|g| g.get(*i as usize).copied().unwrap_or_default())).sum::<f64>());
+            stack().variant(StackVariant::Column).size(props.size)
                 .child(
-                    badge().label(Prop::bind(move || SharedString::from(copy::TL_PICKED.replace("{n}", &picked.with(Vec::len).to_string())))).variant(BadgeVariant::Outline).size(props.size)
+                    data_table().label(copy::TL_TITLE()).columns(ely_base::copy::parts(copy::TL_COLUMNS()).into_iter().map(SharedString::from).collect::<Vec<_>>()).rows(props.lots).empty(copy::TL_EMPTY()).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { TaxLotTableVariant::Ledger => DataTableVariant::Ledger, TaxLotTableVariant::Outline => DataTableVariant::Outline }))
+                        .on_select(move |i: &u32| { picked.update(|p| if let Some(at) = p.iter().position(|x| x == i) { p.remove(at); } else { p.push(*i); }); cx.emit(TaxLotTableEvent::Pick(picked.get())); })
                 )
                 .child(
-                    number_display().label(copy::TL_GAIN).value(Prop::bind(sum)).decimals(2u32).variant(NumberDisplayVariant::Delta).size(props.size)
+                    stack().variant(StackVariant::Row).size(props.size)
+                        .child(
+                            badge().label(Prop::bind(move || SharedString::from(copy::TL_PICKED().replace("{n}", &picked.with(Vec::len).to_string())))).variant(BadgeVariant::Outline).size(props.size)
+                        )
+                        .child(
+                            number_display().label(copy::TL_GAIN()).value(Prop::bind(sum)).decimals(2u32).variant(NumberDisplayVariant::Delta).size(props.size)
+                        )
                 )
-        )
+        })
+    })
 }

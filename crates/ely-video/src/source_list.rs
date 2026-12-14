@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SourceList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SourceListProps {
     /// The sources, top first.
     #[prop(default)]
@@ -46,14 +46,19 @@ pub enum SourceListEvent {
 /// the sources in the scene with their kind, ticked while they show, and keys to add or remove one.
 #[component]
 pub fn SourceList(props: SourceListProps, cx: Scope<SourceListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            checkbox_group().label(copy::SO_LIST).items(props.sources).hints(props.kinds).value(props.shown).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { SourceListVariant::List => CheckboxGroupVariant::List, SourceListVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| cx.emit(SourceListEvent::Show(v.clone())))
-        )
-        .child(
-            button_group().label(copy::SO_ACTIONS).items(split(copy::SO_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(SourceListEvent::Edit(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    checkbox_group().label(copy::SO_LIST()).items(props.sources).hints(props.kinds).value(props.shown).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { SourceListVariant::List => CheckboxGroupVariant::List, SourceListVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| cx.emit(SourceListEvent::Show(v.clone())))
+                )
+                .child(
+                    button_group().label(copy::SO_ACTIONS()).items(split(copy::SO_KEYS())).size(Size::Small).on_press(move |k: &u32| cx.emit(SourceListEvent::Edit(*k)))
+                )
+        })
+    })
 }

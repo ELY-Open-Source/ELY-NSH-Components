@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SeasonPass`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SeasonPassProps {
     /// The season's name.
     #[prop(default)]
@@ -54,22 +54,27 @@ pub enum SeasonPassEvent {
 /// the season: its name and the time left, the pass level with experience toward the next, this week's challenges with their progress, and a key to get the premium pass.
 #[component]
 pub fn SeasonPass(props: SeasonPassProps, cx: Scope<SeasonPassEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.season).variant(PanelVariant::Ruled)
-        .meta(Prop::bind(move || SharedString::from(copy::SP_LEVEL.replace("{n}", &props.level.get().to_string()))))
-        .child(
-            countdown().label(copy::SP_ENDS).target(props.ends).units(split(copy::SP_UNITS)).done(copy::SP_OVER).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { SeasonPassVariant::Segments => CountdownVariant::Segments, SeasonPassVariant::Inline => CountdownVariant::Inline }))
-        )
-        .child(
-            progress_bar().label(copy::SP_XP).value(props.xp).format(copy::SP_PERCENT)
-        )
-        .child(
-            list().label(copy::SP_CHALLENGES).items(props.challenges).descriptions(props.progress).empty(copy::SP_NONE).variant(ListVariant::Rows).size(Size::Small)
-        )
-        .child(
-            button().variant(ButtonVariant::Accent).disabled(props.premium)
-                .label(Prop::bind(move || SharedString::from(if props.premium.get() { copy::SP_OWNED } else { copy::SP_UPGRADE })))
-                .on_press(move || cx.emit(SeasonPassEvent::Upgrade))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.season).variant(PanelVariant::Ruled)
+                .meta(Prop::bind(move || SharedString::from(copy::SP_LEVEL().replace("{n}", &props.level.get().to_string()))))
+                .child(
+                    countdown().label(copy::SP_ENDS()).target(props.ends).units(split(copy::SP_UNITS())).done(copy::SP_OVER()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { SeasonPassVariant::Segments => CountdownVariant::Segments, SeasonPassVariant::Inline => CountdownVariant::Inline }))
+                )
+                .child(
+                    progress_bar().label(copy::SP_XP()).value(props.xp).format(copy::SP_PERCENT())
+                )
+                .child(
+                    list().label(copy::SP_CHALLENGES()).items(props.challenges).descriptions(props.progress).empty(copy::SP_NONE()).variant(ListVariant::Rows).size(Size::Small)
+                )
+                .child(
+                    button().variant(ButtonVariant::Accent).disabled(props.premium)
+                        .label(Prop::bind(move || SharedString::from(if props.premium.get() { copy::SP_OWNED() } else { copy::SP_UPGRADE() })))
+                        .on_press(move || cx.emit(SeasonPassEvent::Upgrade))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TwoStepVerify`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TwoStepVerifyProps {
     /// The key the authenticator app is set up with.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum TwoStepVerifyEvent {
 /// turning on two-step sign-in: the method, the code to scan with its key written out, the six digits to confirm, then the backup codes.
 #[component]
 pub fn TwoStepVerify(props: TwoStepVerifyProps, cx: Scope<TwoStepVerifyEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let step = signal(0u32);
-    let fields = dynamic(move || match step.get() {
-      0 => radio_group().label(copy::TS_METHOD).items(split(copy::TS_METHODS)).hints(split(copy::TS_METHOD_HINTS)).value(0u32).variant(RadioGroupVariant::Card).on_change(move |i: &u32| cx.emit(TwoStepVerifyEvent::Method(*i))).into_element(),
-      1 => stack().variant(StackVariant::Column)
-        .child(qr_code().value(props.secret.get()).label(copy::TS_QR).caption(copy::TS_QR_HINT).variant(QrCodeVariant::Ink))
-        .child(code().text(props.secret.get()).variant(CodeVariant::Ink))
-        .child(otp_input().label(copy::TS_ENTER).length(6u32).invalid(props.invalid.get())
-          .variant(match props.variant.get() { TwoStepVerifyVariant::Code => OtpInputVariant::Code, TwoStepVerifyVariant::Pin => OtpInputVariant::Pin })
-          .on_complete(move |v: &String| cx.emit(TwoStepVerifyEvent::Verify(v.clone())))).into_element(),
-      _ => code_block().title(copy::TS_BACKUP).copy(copy::TS_COPY).code(props.codes.with(|c| SharedString::from(c.join("\n")))).variant(CodeBlockVariant::Panel).into_element() });
-    form_wizard().steps(split(copy::TS_STEPS)).value(step).next(copy::TS_NEXT).back(copy::TS_BACK).finish(copy::TS_DONE).step_label(copy::TS_STEP).variant(FormWizardVariant::Numbered)
-        .on_change(move |i: &u32| step.set(*i))
-        .child(
-            fields
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let step = signal(0u32);
+            let fields = dynamic(move || match step.get() {
+              0 => radio_group().label(copy::TS_METHOD()).items(split(copy::TS_METHODS())).hints(split(copy::TS_METHOD_HINTS())).value(0u32).variant(RadioGroupVariant::Card).on_change(move |i: &u32| cx.emit(TwoStepVerifyEvent::Method(*i))).into_element(),
+              1 => stack().variant(StackVariant::Column)
+                .child(qr_code().value(props.secret.get()).label(copy::TS_QR()).caption(copy::TS_QR_HINT()).variant(QrCodeVariant::Ink))
+                .child(code().text(props.secret.get()).variant(CodeVariant::Ink))
+                .child(otp_input().label(copy::TS_ENTER()).length(6u32).invalid(props.invalid.get())
+                  .variant(match props.variant.get() { TwoStepVerifyVariant::Code => OtpInputVariant::Code, TwoStepVerifyVariant::Pin => OtpInputVariant::Pin })
+                  .on_complete(move |v: &String| cx.emit(TwoStepVerifyEvent::Verify(v.clone())))).into_element(),
+              _ => code_block().title(copy::TS_BACKUP()).copy(copy::TS_COPY()).code(props.codes.with(|c| SharedString::from(c.join("\n")))).variant(CodeBlockVariant::Panel).into_element() });
+            form_wizard().steps(split(copy::TS_STEPS())).value(step).next(copy::TS_NEXT()).back(copy::TS_BACK()).finish(copy::TS_DONE()).step_label(copy::TS_STEP()).variant(FormWizardVariant::Numbered)
+                .on_change(move |i: &u32| step.set(*i))
+                .child(
+                    fields
+                )
+        })
+    })
 }

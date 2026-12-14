@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InsiderTradesTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InsiderTradesTableProps {
     /// Date, insider, role, type, shares and value per trade.
     #[prop(default)]
@@ -46,20 +46,25 @@ pub enum InsiderTradesTableEvent {
 /// insider buys and sells with role, shares and value, the net over six months on a sparkline and in a strip.
 #[component]
 pub fn InsiderTradesTable(props: InsiderTradesTableProps, cx: Scope<InsiderTradesTableEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column).size(props.size)
-        .child(
-            stack().variant(StackVariant::Row).size(props.size)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column).size(props.size)
                 .child(
-                    kpi_strip().label(copy::IT_TOTALS).items(split(copy::IT_TOTAL_NAMES)).values(props.totals)
+                    stack().variant(StackVariant::Row).size(props.size)
+                        .child(
+                            kpi_strip().label(copy::IT_TOTALS()).items(split(copy::IT_TOTAL_NAMES())).values(props.totals)
+                        )
+                        .child(
+                            sparkline().label(copy::IT_NET()).values(props.net).variant(SparklineVariant::Bars).size(props.size)
+                        )
                 )
                 .child(
-                    sparkline().label(copy::IT_NET).values(props.net).variant(SparklineVariant::Bars).size(props.size)
+                    data_table().label(copy::IT_TITLE()).columns(split(copy::IT_COLUMNS())).rows(props.trades).empty(copy::IT_EMPTY()).size(props.size)
+                        .variant(Prop::bind(move || match props.variant.get() { InsiderTradesTableVariant::Ledger => DataTableVariant::Ledger, InsiderTradesTableVariant::Striped => DataTableVariant::Striped }))
+                        .on_select(move |i: &u32| cx.emit(InsiderTradesTableEvent::Select(*i)))
                 )
-        )
-        .child(
-            data_table().label(copy::IT_TITLE).columns(split(copy::IT_COLUMNS)).rows(props.trades).empty(copy::IT_EMPTY).size(props.size)
-                .variant(Prop::bind(move || match props.variant.get() { InsiderTradesTableVariant::Ledger => DataTableVariant::Ledger, InsiderTradesTableVariant::Striped => DataTableVariant::Striped }))
-                .on_select(move |i: &u32| cx.emit(InsiderTradesTableEvent::Select(*i)))
-        )
+        })
+    })
 }

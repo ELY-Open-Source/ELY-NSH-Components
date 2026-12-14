@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CarbonCredits`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CarbonCreditsProps {
     /// Allowances held.
     #[prop(default)]
@@ -45,16 +45,21 @@ pub enum CarbonCreditsEvent {
 /// carbon allowances: allowances held and their change, held, surrendered and short each year, and a key to buy the shortfall.
 #[component]
 pub fn CarbonCredits(props: CarbonCreditsProps, cx: Scope<CarbonCreditsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::CA_HELD).value(props.held).delta(props.delta).up(copy::CA_UP).down(copy::CA_DOWN).period(copy::CA_PERIOD)
-                .variant(Prop::bind(move || match props.variant.get() { CarbonCreditsVariant::Plate => StatCardVariant::Plate, CarbonCreditsVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            bar_chart().label(copy::CA_TITLE).series(split(copy::CA_SERIES)).values(props.volumes).categories(props.years).unit(copy::CA_UNIT).variant(BarChartVariant::Stacked)
-        )
-        .child(
-            button().label(copy::CA_BUY).variant(ButtonVariant::Accent).on_press(move || cx.emit(CarbonCreditsEvent::Buy))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::CA_HELD()).value(props.held).delta(props.delta).up(copy::CA_UP()).down(copy::CA_DOWN()).period(copy::CA_PERIOD())
+                        .variant(Prop::bind(move || match props.variant.get() { CarbonCreditsVariant::Plate => StatCardVariant::Plate, CarbonCreditsVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    bar_chart().label(copy::CA_TITLE()).series(split(copy::CA_SERIES())).values(props.volumes).categories(props.years).unit(copy::CA_UNIT()).variant(BarChartVariant::Stacked)
+                )
+                .child(
+                    button().label(copy::CA_BUY()).variant(ButtonVariant::Accent).on_press(move || cx.emit(CarbonCreditsEvent::Buy))
+                )
+        })
+    })
 }

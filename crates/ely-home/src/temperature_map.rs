@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TemperatureMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TemperatureMapProps {
     /// The rooms, clockwise from the top.
     #[prop(default)]
@@ -32,13 +32,18 @@ pub enum TemperatureMapVariant {
 /// each room's temperature against its set point on one radar, room by room around the dial.
 #[component]
 pub fn TemperatureMap(props: TemperatureMapProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            radar_chart().label(copy::TM_LABEL).axes(props.rooms).series(split(copy::TM_SERIES)).values(props.values)
-                .variant(Prop::bind(move || match props.variant.get() { TemperatureMapVariant::Filled => RadarChartVariant::Filled, TemperatureMapVariant::Outline => RadarChartVariant::Outline }))
-        )
-        .child(
-            chart_legend().label(copy::TM_LEGEND).items(split(copy::TM_SERIES)).hidden(copy::TM_HIDDEN).variant(ChartLegendVariant::Row)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    radar_chart().label(copy::TM_LABEL()).axes(props.rooms).series(split(copy::TM_SERIES())).values(props.values)
+                        .variant(Prop::bind(move || match props.variant.get() { TemperatureMapVariant::Filled => RadarChartVariant::Filled, TemperatureMapVariant::Outline => RadarChartVariant::Outline }))
+                )
+                .child(
+                    chart_legend().label(copy::TM_LEGEND()).items(split(copy::TM_SERIES())).hidden(copy::TM_HIDDEN()).variant(ChartLegendVariant::Row)
+                )
+        })
+    })
 }

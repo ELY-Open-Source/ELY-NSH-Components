@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AvatarEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AvatarEditorProps {
     /// The picture.
     #[prop(default)]
@@ -44,33 +44,38 @@ pub enum AvatarEditorEvent {
 /// where a profile photo is set: the crop frame over the picture, the avatar it makes in both shapes, and choose, remove and save keys.
 #[component]
 pub fn AvatarEditor(props: AvatarEditorProps, cx: Scope<AvatarEditorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let frame = signal(vec![0.0, 0.0, 1.0, 1.0]);
-    stack().variant(StackVariant::Column)
-        .child(
-            image_cropper().src(props.src).label(copy::AE_ASPECT).aspects(split(copy::AE_ASPECTS)).labels(split(copy::AE_WORDS)).value(frame)
-                .variant(Prop::bind(move || match props.variant.get() { AvatarEditorVariant::Thirds => ImageCropperVariant::Thirds, AvatarEditorVariant::Plain => ImageCropperVariant::Plain }))
-                .on_change(move |v: &Vec<f64>| frame.set(v.clone()))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let frame = signal(vec![0.0, 0.0, 1.0, 1.0]);
+            stack().variant(StackVariant::Column)
                 .child(
-                    avatar().name(props.name).src(props.src).variant(AvatarVariant::Round).size(Size::Large)
+                    image_cropper().src(props.src).label(copy::AE_ASPECT()).aspects(split(copy::AE_ASPECTS())).labels(split(copy::AE_WORDS())).value(frame)
+                        .variant(Prop::bind(move || match props.variant.get() { AvatarEditorVariant::Thirds => ImageCropperVariant::Thirds, AvatarEditorVariant::Plain => ImageCropperVariant::Plain }))
+                        .on_change(move |v: &Vec<f64>| frame.set(v.clone()))
                 )
                 .child(
-                    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square)
-                )
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    button().label(copy::AE_CHOOSE).variant(ButtonVariant::Outline).on_press(move || cx.emit(AvatarEditorEvent::Choose))
-                )
-                .child(
-                    button().label(copy::AE_REMOVE).variant(ButtonVariant::Quiet).on_press(move || cx.emit(AvatarEditorEvent::Remove))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.name).src(props.src).variant(AvatarVariant::Round).size(Size::Large)
+                        )
+                        .child(
+                            avatar().name(props.name).src(props.src).variant(AvatarVariant::Square)
+                        )
                 )
                 .child(
-                    button().label(copy::AE_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(AvatarEditorEvent::Save(frame.get_untracked())))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::AE_CHOOSE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(AvatarEditorEvent::Choose))
+                        )
+                        .child(
+                            button().label(copy::AE_REMOVE()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(AvatarEditorEvent::Remove))
+                        )
+                        .child(
+                            button().label(copy::AE_SAVE()).variant(ButtonVariant::Primary).on_press(move || cx.emit(AvatarEditorEvent::Save(frame.get_untracked())))
+                        )
                 )
-        )
+        })
+    })
 }

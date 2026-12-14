@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VehicleOverview`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VehicleOverviewProps {
     /// The car's picture.
     #[prop(default)]
@@ -41,16 +41,21 @@ pub enum VehicleOverviewVariant {
 /// the car at a glance in the app: its picture, the charge, range and odometer in a strip, and whether it is locked, cooled or guarded.
 #[component]
 pub fn VehicleOverview(props: VehicleOverviewProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.src).alt(props.name).caption(props.name).fallback(copy::VO_NO_PICTURE).ratio(1.78)
-                .variant(Prop::bind(move || match props.variant.get() { VehicleOverviewVariant::Frame => ImageVariant::Frame, VehicleOverviewVariant::Bleed => ImageVariant::Bleed }))
-        )
-        .child(
-            kpi_strip().label(copy::VO_FIGURES).items(split(copy::VO_ITEMS)).values(props.figures).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            status_bar().label(copy::VO_STATUS).items(split(copy::VO_STATES)).values(props.states).message(props.updated).variant(StatusBarVariant::Bar)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    image().src(props.src).alt(props.name).caption(props.name).fallback(copy::VO_NO_PICTURE()).ratio(1.78)
+                        .variant(Prop::bind(move || match props.variant.get() { VehicleOverviewVariant::Frame => ImageVariant::Frame, VehicleOverviewVariant::Bleed => ImageVariant::Bleed }))
+                )
+                .child(
+                    kpi_strip().label(copy::VO_FIGURES()).items(split(copy::VO_ITEMS())).values(props.figures).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    status_bar().label(copy::VO_STATUS()).items(split(copy::VO_STATES())).values(props.states).message(props.updated).variant(StatusBarVariant::Bar)
+                )
+        })
+    })
 }

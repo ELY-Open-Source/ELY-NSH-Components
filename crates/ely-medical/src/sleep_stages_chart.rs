@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SleepStagesChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SleepStagesChartProps {
     /// Last night's date.
     #[prop(default)]
@@ -35,14 +35,19 @@ pub enum SleepStagesChartVariant {
 /// sleep by stage: each night's minutes awake, in REM, light and deep sleep as bars, and last night's split as a donut with the total.
 #[component]
 pub fn SleepStagesChart(props: SleepStagesChartProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.night).variant(PanelVariant::Ruled)
-        .child(
-            pie_chart().label(copy::SS_LAST).slices(split(copy::SS_STAGES)).unit(copy::SS_MIN).total(copy::SS_TOTAL).variant(PieChartVariant::Donut)
-                .values(Prop::bind(move || props.stages.with(|s| s.iter().map(|x| x.last().copied().unwrap_or(0.0)).collect::<Vec<_>>())))
-        )
-        .child(
-            bar_chart().label(copy::SS_NIGHTS).series(split(copy::SS_STAGES)).categories(props.nights).values(props.stages).unit(copy::SS_MIN)
-                .variant(Prop::bind(move || match props.variant.get() { SleepStagesChartVariant::Stacked => BarChartVariant::Stacked, SleepStagesChartVariant::Grouped => BarChartVariant::Grouped }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.night).variant(PanelVariant::Ruled)
+                .child(
+                    pie_chart().label(copy::SS_LAST()).slices(split(copy::SS_STAGES())).unit(copy::SS_MIN()).total(copy::SS_TOTAL()).variant(PieChartVariant::Donut)
+                        .values(Prop::bind(move || props.stages.with(|s| s.iter().map(|x| x.last().copied().unwrap_or(0.0)).collect::<Vec<_>>())))
+                )
+                .child(
+                    bar_chart().label(copy::SS_NIGHTS()).series(split(copy::SS_STAGES())).categories(props.nights).values(props.stages).unit(copy::SS_MIN())
+                        .variant(Prop::bind(move || match props.variant.get() { SleepStagesChartVariant::Stacked => BarChartVariant::Stacked, SleepStagesChartVariant::Grouped => BarChartVariant::Grouped }))
+                )
+        })
+    })
 }

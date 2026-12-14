@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReturnsInspection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReturnsInspectionProps {
     /// The returned item's photo.
     #[prop(default)]
@@ -40,25 +40,30 @@ pub enum ReturnsInspectionEvent {
 /// inspecting a return: the item's photo, its condition and what happens to it picked from options, a note, and the verdict recorded.
 #[component]
 pub fn ReturnsInspection(props: ReturnsInspectionProps, cx: Scope<ReturnsInspectionEvent>) -> impl IntoElement {
-    let condition = signal(0u32);
-    let fate = signal(0u32);
-    let note = signal(String::new());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.item).variant(PanelVariant::Ruled)
-        .child(
-            image().src(props.photo).alt(props.item).fallback(copy::RI_NO_PHOTO).ratio(1.33).variant(ImageVariant::Plate)
-        )
-        .child(
-            radio_group().label(copy::RI_CONDITION).items(split(copy::RI_CONDITIONS)).value(Prop::bind(move || condition.get())).on_change(move |i: &u32| condition.set(*i))
-                .variant(Prop::bind(move || match props.variant.get() { ReturnsInspectionVariant::List => RadioGroupVariant::List, ReturnsInspectionVariant::Card => RadioGroupVariant::Card }))
-        )
-        .child(
-            segmented_control().label(copy::RI_FATE).items(split(copy::RI_FATES)).value(Prop::bind(move || fate.get())).on_change(move |i: &u32| fate.set(*i))
-        )
-        .child(
-            text_area().label(copy::RI_NOTE).placeholder(copy::RI_NOTE_HINT).max(300).variant(TextAreaVariant::Fixed).on_change(move |v: &String| note.set(v.clone()))
-        )
-        .child(
-            button().label(copy::RI_RECORD).variant(ButtonVariant::Primary).on_press(move || cx.emit(ReturnsInspectionEvent::Record(condition.get(), fate.get(), note.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let condition = signal(0u32);
+            let fate = signal(0u32);
+            let note = signal(String::new());
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.item).variant(PanelVariant::Ruled)
+                .child(
+                    image().src(props.photo).alt(props.item).fallback(copy::RI_NO_PHOTO()).ratio(1.33).variant(ImageVariant::Plate)
+                )
+                .child(
+                    radio_group().label(copy::RI_CONDITION()).items(split(copy::RI_CONDITIONS())).value(Prop::bind(move || condition.get())).on_change(move |i: &u32| condition.set(*i))
+                        .variant(Prop::bind(move || match props.variant.get() { ReturnsInspectionVariant::List => RadioGroupVariant::List, ReturnsInspectionVariant::Card => RadioGroupVariant::Card }))
+                )
+                .child(
+                    segmented_control().label(copy::RI_FATE()).items(split(copy::RI_FATES())).value(Prop::bind(move || fate.get())).on_change(move |i: &u32| fate.set(*i))
+                )
+                .child(
+                    text_area().label(copy::RI_NOTE()).placeholder(copy::RI_NOTE_HINT()).max(300).variant(TextAreaVariant::Fixed).on_change(move |v: &String| note.set(v.clone()))
+                )
+                .child(
+                    button().label(copy::RI_RECORD()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ReturnsInspectionEvent::Record(condition.get(), fate.get(), note.get())))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DiscountManager`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DiscountManagerProps {
     /// The codes.
     #[prop(default)]
@@ -48,18 +48,23 @@ pub enum DiscountManagerEvent {
 /// the shop's discount codes as rows: each code, how far through its use limit as a bar, a switch to turn it on or off, and a key for a new one.
 #[component]
 pub fn DiscountManager(props: DiscountManagerProps, cx: Scope<DiscountManagerEvent>) -> impl IntoElement {
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.codes.get().into_iter().enumerate().map(|(i, name)| {
-        let (used, limit) = (props.uses.with(|u| u.get(i).copied().unwrap_or_default()), props.limits.with(|l| l.get(i).copied().unwrap_or_default()).max(1));
-        stack().variant(StackVariant::Row)
-            .child(code().text(name.clone()).variant(CodeVariant::Ink))
-            .child(progress_bar().label(SharedString::from(copy::DM_USED.replace("{n}", &used.to_string()).replace("{max}", &limit.to_string()))).value(used as f64 / limit as f64).format(copy::DM_FORMAT).size(Size::Small))
-            .child(switch().label(SharedString::from(copy::DM_SWITCH.replace("{code}", &name))).on(copy::DM_ON).off(copy::DM_OFF).checked(props.active.with(|a| a.contains(&(i as u32))))
-                .variant(match props.variant.get() { DiscountManagerVariant::Fill => SwitchVariant::Fill, DiscountManagerVariant::Dot => SwitchVariant::Dot })
-                .on_change(move |v: &bool| cx.emit(DiscountManagerEvent::Toggle(i as u32, *v))))
-    })).into_element());
-    panel().title(copy::DM_TITLE).variant(PanelVariant::Ruled)
-        .child(rows)
-        .child(
-            button().label(copy::DM_NEW).variant(ButtonVariant::Outline).on_press(move || cx.emit(DiscountManagerEvent::New))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.codes.get().into_iter().enumerate().map(|(i, name)| {
+                let (used, limit) = (props.uses.with(|u| u.get(i).copied().unwrap_or_default()), props.limits.with(|l| l.get(i).copied().unwrap_or_default()).max(1));
+                stack().variant(StackVariant::Row)
+                    .child(code().text(name.clone()).variant(CodeVariant::Ink))
+                    .child(progress_bar().label(SharedString::from(copy::DM_USED().replace("{n}", &used.to_string()).replace("{max}", &limit.to_string()))).value(used as f64 / limit as f64).format(copy::DM_FORMAT()).size(Size::Small))
+                    .child(switch().label(SharedString::from(copy::DM_SWITCH().replace("{code}", &name))).on(copy::DM_ON()).off(copy::DM_OFF()).checked(props.active.with(|a| a.contains(&(i as u32))))
+                        .variant(match props.variant.get() { DiscountManagerVariant::Fill => SwitchVariant::Fill, DiscountManagerVariant::Dot => SwitchVariant::Dot })
+                        .on_change(move |v: &bool| cx.emit(DiscountManagerEvent::Toggle(i as u32, *v))))
+            })).into_element());
+            panel().title(copy::DM_TITLE()).variant(PanelVariant::Ruled)
+                .child(rows)
+                .child(
+                    button().label(copy::DM_NEW()).variant(ButtonVariant::Outline).on_press(move || cx.emit(DiscountManagerEvent::New))
+                )
+        })
+    })
 }

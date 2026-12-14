@@ -325,6 +325,7 @@ fn native(registry: &mut Registry) {
         .register::<ely_base::WindowControls>()
         .register::<ely_base::WindowTitleBar>()
         .register::<ely_base::XYPad>()
+        .module::<ely_base::DomainCopy>()
         .module::<ely_base::Themes>()
         .assets(ely_base::assets());
 }

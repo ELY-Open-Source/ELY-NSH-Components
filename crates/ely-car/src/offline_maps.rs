@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OfflineMaps`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OfflineMapsProps {
     /// The regions.
     #[prop(default)]
@@ -43,18 +43,23 @@ pub enum OfflineMapsEvent {
 /// map regions kept on the car, each with its size, how much has downloaded, and a key to download or update.
 #[component]
 pub fn OfflineMaps(props: OfflineMapsProps, cx: Scope<OfflineMapsEvent>) -> impl IntoElement {
-    let rows = dynamic(move || {
-      let look = match props.variant.get() { OfflineMapsVariant::Fill => ProgressBarVariant::Fill, OfflineMapsVariant::Cells => ProgressBarVariant::Cells };
-      let sizes = props.sizes.get();
-      stack().variant(StackVariant::Column).children(props.regions.get().into_iter().zip(props.done.get()).enumerate().map(move |(i, (r, d))| {
-        stack().variant(StackVariant::Column)
-          .child(progress_bar().label(r).value(d).format(sizes.get(i).cloned().unwrap_or_default()).variant(look).size(Size::Small))
-          .child(button().label(if d >= 100.0 { copy::OM_UPDATE } else { copy::OM_DOWNLOAD }).size(Size::Small).variant(ButtonVariant::Quiet).on_press(move || cx.emit(OfflineMapsEvent::Download(i as u32))))
-          .into_element()
-      }).collect::<Vec<_>>())
-    });
-    panel().title(copy::OM_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            rows
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rows = dynamic(move || {
+              let look = match props.variant.get() { OfflineMapsVariant::Fill => ProgressBarVariant::Fill, OfflineMapsVariant::Cells => ProgressBarVariant::Cells };
+              let sizes = props.sizes.get();
+              stack().variant(StackVariant::Column).children(props.regions.get().into_iter().zip(props.done.get()).enumerate().map(move |(i, (r, d))| {
+                stack().variant(StackVariant::Column)
+                  .child(progress_bar().label(r).value(d).format(sizes.get(i).cloned().unwrap_or_default()).variant(look).size(Size::Small))
+                  .child(button().label(if d >= 100.0 { copy::OM_UPDATE() } else { copy::OM_DOWNLOAD() }).size(Size::Small).variant(ButtonVariant::Quiet).on_press(move || cx.emit(OfflineMapsEvent::Download(i as u32))))
+                  .into_element()
+              }).collect::<Vec<_>>())
+            });
+            panel().title(copy::OM_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    rows
+                )
+        })
+    })
 }

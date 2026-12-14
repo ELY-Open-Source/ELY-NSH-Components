@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PipelineMap`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PipelineMapProps {
     /// Each segment, upstream first.
     #[prop(default)]
@@ -38,13 +38,18 @@ pub enum PipelineMapVariant {
 /// a pipeline end to end: each segment laid out at its length, and each station with its pressure.
 #[component]
 pub fn PipelineMap(props: PipelineMapProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            module_rack().label(copy::PM_TITLE).modules(props.segments).values(props.lengths).total(Prop::bind(move || props.lengths.with(|l| l.iter().sum::<u32>()))).labels(split(copy::PM_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { PipelineMapVariant::Bone => ModuleRackVariant::Bone, PipelineMapVariant::Ink => ModuleRackVariant::Ink }))
-        )
-        .child(
-            description_list().title(copy::PM_STATIONS).terms(props.stations).details(props.pressures).variant(DescriptionListVariant::Rows)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    module_rack().label(copy::PM_TITLE()).modules(props.segments).values(props.lengths).total(Prop::bind(move || props.lengths.with(|l| l.iter().sum::<u32>()))).labels(split(copy::PM_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { PipelineMapVariant::Bone => ModuleRackVariant::Bone, PipelineMapVariant::Ink => ModuleRackVariant::Ink }))
+                )
+                .child(
+                    description_list().title(copy::PM_STATIONS()).terms(props.stations).details(props.pressures).variant(DescriptionListVariant::Rows)
+                )
+        })
+    })
 }

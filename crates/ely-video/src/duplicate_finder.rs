@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DuplicateFinder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DuplicateFinderProps {
     /// The rows: file, size, place; a group's first row heads it.
     #[prop(default)]
@@ -43,18 +43,23 @@ pub enum DuplicateFinderEvent {
 /// clips found twice: each group of copies in an outline with size and place, and keys to keep the newest or remove the rest.
 #[component]
 pub fn DuplicateFinder(props: DuplicateFinderProps, cx: Scope<DuplicateFinderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let groups = move || SharedString::from(copy::DF_COUNT.replace("{n}", &props.depths.with(|d| d.iter().filter(|x| **x == 0).count()).to_string()));
-    stack().variant(StackVariant::Column)
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(groups))
-        )
-        .child(
-            tree_table().label(copy::DF_TABLE).columns(split(copy::DF_COLUMNS)).rows(props.rows).depths(props.depths)
-                .variant(Prop::bind(move || match props.variant.get() { DuplicateFinderVariant::Table => TreeTableVariant::Table, DuplicateFinderVariant::Outline => TreeTableVariant::Outline }))
-                .on_select(move |i: &u32| cx.emit(DuplicateFinderEvent::Select(*i)))
-        )
-        .child(
-            button_group().label(copy::DF_ACTIONS).items(split(copy::DF_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(DuplicateFinderEvent::Resolve(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let groups = move || SharedString::from(copy::DF_COUNT().replace("{n}", &props.depths.with(|d| d.iter().filter(|x| **x == 0).count()).to_string()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    text().variant(TextVariant::Muted).text(Prop::bind(groups))
+                )
+                .child(
+                    tree_table().label(copy::DF_TABLE()).columns(split(copy::DF_COLUMNS())).rows(props.rows).depths(props.depths)
+                        .variant(Prop::bind(move || match props.variant.get() { DuplicateFinderVariant::Table => TreeTableVariant::Table, DuplicateFinderVariant::Outline => TreeTableVariant::Outline }))
+                        .on_select(move |i: &u32| cx.emit(DuplicateFinderEvent::Select(*i)))
+                )
+                .child(
+                    button_group().label(copy::DF_ACTIONS()).items(split(copy::DF_KEYS())).size(Size::Small).on_press(move |k: &u32| cx.emit(DuplicateFinderEvent::Resolve(*k)))
+                )
+        })
+    })
 }

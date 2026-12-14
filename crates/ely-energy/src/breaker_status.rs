@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BreakerStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BreakerStatusProps {
     /// The breaker.
     #[prop(default)]
@@ -47,23 +47,28 @@ pub enum BreakerStatusEvent {
 /// one breaker: a lamp while it is closed, when it last operated, its ratings, and a held key to trip or close it.
 #[component]
 pub fn BreakerStatus(props: BreakerStatusProps, cx: Scope<BreakerStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    led_indicator().label(props.name).lit(props.checked).on(copy::BS_CLOSED).off(copy::BS_OPEN)
-                        .variant(Prop::bind(move || match props.variant.get() { BreakerStatusVariant::Accent => LedIndicatorVariant::Accent, BreakerStatusVariant::Ink => LedIndicatorVariant::Ink }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(props.name).lit(props.checked).on(copy::BS_CLOSED()).off(copy::BS_OPEN())
+                                .variant(Prop::bind(move || match props.variant.get() { BreakerStatusVariant::Accent => LedIndicatorVariant::Accent, BreakerStatusVariant::Ink => LedIndicatorVariant::Ink }))
+                        )
+                        .child(
+                            relative_time().time(props.operated).label(copy::BS_SINCE()).units(split(copy::BS_UNITS())).variant(RelativeTimeVariant::Stamp)
+                        )
                 )
                 .child(
-                    relative_time().time(props.operated).label(copy::BS_SINCE).units(split(copy::BS_UNITS)).variant(RelativeTimeVariant::Stamp)
+                    description_list().title(copy::BS_RATINGS()).terms(split(copy::BS_TERMS())).details(props.ratings).variant(DescriptionListVariant::Cells)
                 )
-        )
-        .child(
-            description_list().title(copy::BS_RATINGS).terms(split(copy::BS_TERMS)).details(props.ratings).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            hold_button().label(Prop::bind(move || SharedString::from(if props.checked.get() { copy::BS_TRIP } else { copy::BS_CLOSE }))).variant(HoldButtonVariant::Emergency)
-                .on_confirm(move || cx.emit(if props.checked.get_untracked() { BreakerStatusEvent::Trip } else { BreakerStatusEvent::Close }))
-        )
+                .child(
+                    hold_button().label(Prop::bind(move || SharedString::from(if props.checked.get() { copy::BS_TRIP() } else { copy::BS_CLOSE() }))).variant(HoldButtonVariant::Emergency)
+                        .on_confirm(move || cx.emit(if props.checked.get_untracked() { BreakerStatusEvent::Trip } else { BreakerStatusEvent::Close }))
+                )
+        })
+    })
 }

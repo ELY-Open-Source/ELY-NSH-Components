@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AnimationTimeline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AnimationTimelineProps {
     /// The animated tracks.
     #[prop(default)]
@@ -52,15 +52,20 @@ pub enum AnimationTimelineEvent {
 /// a clip's tracks on a frame scale: each track's keyed span as a bar, the playhead as a rule, and transport keys to play the clip.
 #[component]
 pub fn AnimationTimeline(props: AnimationTimelineProps, cx: Scope<AnimationTimelineEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            transport_key().labels(split(copy::AT_KEYS)).playing(props.playing).size(Size::Small).variant(TransportKeyVariant::Strip)
-                .on_play(move || cx.emit(AnimationTimelineEvent::Play(true))).on_stop(move || cx.emit(AnimationTimelineEvent::Play(false)))
-        )
-        .child(
-            gantt_chart().label(copy::AT_TITLE).tasks(props.tracks).starts(props.starts).durations(props.lengths).today(props.playhead).marks(split(copy::AT_MARKS)).bar(copy::AT_BAR)
-                .variant(Prop::bind(move || match props.variant.get() { AnimationTimelineVariant::Bars => GanttChartVariant::Bars, AnimationTimelineVariant::Ruled => GanttChartVariant::Ruled }))
-                .on_select(move |i: &u32| cx.emit(AnimationTimelineEvent::Track(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    transport_key().labels(split(copy::AT_KEYS())).playing(props.playing).size(Size::Small).variant(TransportKeyVariant::Strip)
+                        .on_play(move || cx.emit(AnimationTimelineEvent::Play(true))).on_stop(move || cx.emit(AnimationTimelineEvent::Play(false)))
+                )
+                .child(
+                    gantt_chart().label(copy::AT_TITLE()).tasks(props.tracks).starts(props.starts).durations(props.lengths).today(props.playhead).marks(split(copy::AT_MARKS())).bar(copy::AT_BAR())
+                        .variant(Prop::bind(move || match props.variant.get() { AnimationTimelineVariant::Bars => GanttChartVariant::Bars, AnimationTimelineVariant::Ruled => GanttChartVariant::Ruled }))
+                        .on_select(move |i: &u32| cx.emit(AnimationTimelineEvent::Track(*i)))
+                )
+        })
+    })
 }

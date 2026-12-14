@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DigitalTwinView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DigitalTwinViewProps {
     /// The asset.
     #[prop(default)]
@@ -46,16 +46,21 @@ pub enum DigitalTwinViewEvent {
 /// an asset's digital twin: its model picture, the layers to show over it, and its live tags with their values.
 #[component]
 pub fn DigitalTwinView(props: DigitalTwinViewProps, cx: Scope<DigitalTwinViewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.src).alt(props.name).fallback(copy::DT_NO_MODEL).ratio(1.6)
-                .variant(Prop::bind(move || match props.variant.get() { DigitalTwinViewVariant::Frame => ImageVariant::Frame, DigitalTwinViewVariant::Plate => ImageVariant::Plate }))
-        )
-        .child(
-            chip_select().label(copy::DT_LAYERS).items(split(copy::DT_LAYER_NAMES)).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(DigitalTwinViewEvent::Layers(v.clone())))
-        )
-        .child(
-            description_list().title(props.name).terms(props.tags).details(props.values).variant(DescriptionListVariant::Cells)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    image().src(props.src).alt(props.name).fallback(copy::DT_NO_MODEL()).ratio(1.6)
+                        .variant(Prop::bind(move || match props.variant.get() { DigitalTwinViewVariant::Frame => ImageVariant::Frame, DigitalTwinViewVariant::Plate => ImageVariant::Plate }))
+                )
+                .child(
+                    chip_select().label(copy::DT_LAYERS()).items(split(copy::DT_LAYER_NAMES())).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(DigitalTwinViewEvent::Layers(v.clone())))
+                )
+                .child(
+                    description_list().title(props.name).terms(props.tags).details(props.values).variant(DescriptionListVariant::Cells)
+                )
+        })
+    })
 }

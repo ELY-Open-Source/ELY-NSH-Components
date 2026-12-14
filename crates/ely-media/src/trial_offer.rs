@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrialOffer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrialOfferProps {
     /// Days free.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum TrialOfferEvent {
 /// a free trial: how many days free, the price after it, what happens when it ends, the time left on the offer, and a start key.
 #[component]
 pub fn TrialOffer(props: TrialOfferProps, cx: Scope<TrialOfferEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().action(copy::TO_START)
-        .title(Prop::bind(move || SharedString::from(copy::TO_TITLE.replace("{n}", &props.days.get().to_string()))))
-        .meta(Prop::bind(move || SharedString::from(copy::TO_THEN.replace("{price}", &props.price.get()))))
-        .variant(Prop::bind(move || match props.variant.get() { TrialOfferVariant::Ink => CardVariant::Ink, TrialOfferVariant::Outline => CardVariant::Outline }))
-        .on_action(move || cx.emit(TrialOfferEvent::Start))
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().action(copy::TO_START())
+                .title(Prop::bind(move || SharedString::from(copy::TO_TITLE().replace("{n}", &props.days.get().to_string()))))
+                .meta(Prop::bind(move || SharedString::from(copy::TO_THEN().replace("{price}", &props.price.get()))))
+                .variant(Prop::bind(move || match props.variant.get() { TrialOfferVariant::Ink => CardVariant::Ink, TrialOfferVariant::Outline => CardVariant::Outline }))
+                .on_action(move || cx.emit(TrialOfferEvent::Start))
                 .child(
-                    countdown().label(copy::TO_ENDS).target(props.ends).units(split(copy::TO_UNITS)).done(copy::TO_OVER).variant(CountdownVariant::Inline).size(Size::Small)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            countdown().label(copy::TO_ENDS()).target(props.ends).units(split(copy::TO_UNITS())).done(copy::TO_OVER()).variant(CountdownVariant::Inline).size(Size::Small)
+                        )
+                        .child(
+                            caption().text(copy::TO_TERMS()).variant(CaptionVariant::Note)
+                        )
                 )
-                .child(
-                    caption().text(copy::TO_TERMS).variant(CaptionVariant::Note)
-                )
-        )
+        })
+    })
 }

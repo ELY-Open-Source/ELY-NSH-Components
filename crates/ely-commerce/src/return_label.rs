@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReturnLabel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReturnLabelProps {
     /// The return code.
     #[prop(default)]
@@ -45,22 +45,27 @@ pub enum ReturnLabelEvent {
 /// the label to send a return back: a code to show at the drop-off, the return address, a print key and how long is left to send it.
 #[component]
 pub fn ReturnLabel(props: ReturnLabelProps, cx: Scope<ReturnLabelEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::RB_TITLE).meta(props.carrier).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::RB_TITLE()).meta(props.carrier).variant(PanelVariant::Ruled)
                 .child(
-                    qr_code().value(props.code).label(copy::RB_CODE).caption(props.code)
-                        .variant(Prop::bind(move || match props.variant.get() { ReturnLabelVariant::Ink => QrCodeVariant::Ink, ReturnLabelVariant::Accent => QrCodeVariant::Accent }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            qr_code().value(props.code).label(copy::RB_CODE()).caption(props.code)
+                                .variant(Prop::bind(move || match props.variant.get() { ReturnLabelVariant::Ink => QrCodeVariant::Ink, ReturnLabelVariant::Accent => QrCodeVariant::Accent }))
+                        )
+                        .child(
+                            description_list().title(copy::RB_TO()).terms(split(copy::RB_LINES())).details(props.address).variant(DescriptionListVariant::Rows)
+                        )
                 )
                 .child(
-                    description_list().title(copy::RB_TO).terms(split(copy::RB_LINES)).details(props.address).variant(DescriptionListVariant::Rows)
+                    countdown().label(copy::RB_SEND_BY()).target(props.deadline).units(split(copy::RB_UNITS())).done(copy::RB_LATE()).variant(CountdownVariant::Inline).size(Size::Small)
                 )
-        )
-        .child(
-            countdown().label(copy::RB_SEND_BY).target(props.deadline).units(split(copy::RB_UNITS)).done(copy::RB_LATE).variant(CountdownVariant::Inline).size(Size::Small)
-        )
-        .child(
-            button().label(copy::RB_PRINT).variant(ButtonVariant::Primary).on_press(move || cx.emit(ReturnLabelEvent::Print))
-        )
+                .child(
+                    button().label(copy::RB_PRINT()).variant(ButtonVariant::Primary).on_press(move || cx.emit(ReturnLabelEvent::Print))
+                )
+        })
+    })
 }

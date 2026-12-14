@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FrameComment`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FrameCommentProps {
     /// The frame.
     #[prop(default)]
@@ -40,17 +40,22 @@ pub enum FrameCommentEvent {
 /// a comment pinned to one frame: the frame with its timecode, and the box to write and send the note.
 #[component]
 pub fn FrameComment(props: FrameCommentProps, cx: Scope<FrameCommentEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            frame().tag(props.timecode).variant(FrameVariant::Ruler)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    image().src(props.frame).alt(copy::FC_FRAME).ratio(1.78).variant(ImageVariant::Bleed)
+                    frame().tag(props.timecode).variant(FrameVariant::Ruler)
+                        .child(
+                            image().src(props.frame).alt(copy::FC_FRAME()).ratio(1.78).variant(ImageVariant::Bleed)
+                        )
                 )
-        )
-        .child(
-            composer().label(copy::FC_NOTE).placeholder(copy::FC_PLACEHOLDER).max(500).labels(split(copy::FC_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { FrameCommentVariant::Bar => ComposerVariant::Bar, FrameCommentVariant::Card => ComposerVariant::Card }))
-                .on_send(move |t: &String| cx.emit(FrameCommentEvent::Send(t.clone())))
-        )
+                .child(
+                    composer().label(copy::FC_NOTE()).placeholder(copy::FC_PLACEHOLDER()).max(500).labels(split(copy::FC_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { FrameCommentVariant::Bar => ComposerVariant::Bar, FrameCommentVariant::Card => ComposerVariant::Card }))
+                        .on_send(move |t: &String| cx.emit(FrameCommentEvent::Send(t.clone())))
+                )
+        })
+    })
 }

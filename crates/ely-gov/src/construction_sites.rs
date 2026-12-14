@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ConstructionSites`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ConstructionSitesProps {
     /// The sites.
     #[prop(default)]
@@ -55,15 +55,20 @@ pub enum ConstructionSitesEvent {
 /// the city's building sites: their schedules on a chart with today marked, and the open site notices.
 #[component]
 pub fn ConstructionSites(props: ConstructionSitesProps, cx: Scope<ConstructionSitesEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            gantt_chart().label(copy::CS_PLAN).tasks(props.sites).starts(props.starts).durations(props.durations).today(props.today).marks(split(copy::CS_MARKS)).bar(copy::CS_BAR)
-                .variant(Prop::bind(move || match props.variant.get() { ConstructionSitesVariant::Bars => GanttChartVariant::Bars, ConstructionSitesVariant::Ruled => GanttChartVariant::Ruled }))
-                .on_select(move |i: &u32| cx.emit(ConstructionSitesEvent::Select(*i)))
-        )
-        .child(
-            list().label(copy::CS_NOTICES).items(props.notices).descriptions(props.places).empty(copy::CS_CLEAR).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(ConstructionSitesEvent::Notice(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    gantt_chart().label(copy::CS_PLAN()).tasks(props.sites).starts(props.starts).durations(props.durations).today(props.today).marks(split(copy::CS_MARKS())).bar(copy::CS_BAR())
+                        .variant(Prop::bind(move || match props.variant.get() { ConstructionSitesVariant::Bars => GanttChartVariant::Bars, ConstructionSitesVariant::Ruled => GanttChartVariant::Ruled }))
+                        .on_select(move |i: &u32| cx.emit(ConstructionSitesEvent::Select(*i)))
+                )
+                .child(
+                    list().label(copy::CS_NOTICES()).items(props.notices).descriptions(props.places).empty(copy::CS_CLEAR()).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(ConstructionSitesEvent::Notice(*i)))
+                )
+        })
+    })
 }

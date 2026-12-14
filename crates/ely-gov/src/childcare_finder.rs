@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChildcareFinder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChildcareFinderProps {
     /// The centres that match.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum ChildcareFinderEvent {
 /// finding childcare: filters for age, hours and fees, and the centres that match with their places free.
 #[component]
 pub fn ChildcareFinder(props: ChildcareFinderProps, cx: Scope<ChildcareFinderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            filter_panel().title(copy::CH_FILTERS).groups(split(copy::CH_GROUPS)).options(split(copy::CH_OPTIONS)).apply(copy::CH_APPLY).reset(copy::CH_RESET).results(Prop::bind(move || props.centres.with(|c| c.len() as u32)))
-                .variant(Prop::bind(move || match props.variant.get() { ChildcareFinderVariant::Sheet => FilterPanelVariant::Sheet, ChildcareFinderVariant::Rail => FilterPanelVariant::Rail }))
-                .on_apply(move |v: &Vec<String>| cx.emit(ChildcareFinderEvent::Apply(v.clone())))
-        )
-        .child(
-            list().label(copy::CH_CENTRES).items(props.centres).descriptions(props.lines).empty(copy::CH_NONE)
-                .on_select(move |i: &u32| cx.emit(ChildcareFinderEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    filter_panel().title(copy::CH_FILTERS()).groups(split(copy::CH_GROUPS())).options(split(copy::CH_OPTIONS())).apply(copy::CH_APPLY()).reset(copy::CH_RESET()).results(Prop::bind(move || props.centres.with(|c| c.len() as u32)))
+                        .variant(Prop::bind(move || match props.variant.get() { ChildcareFinderVariant::Sheet => FilterPanelVariant::Sheet, ChildcareFinderVariant::Rail => FilterPanelVariant::Rail }))
+                        .on_apply(move |v: &Vec<String>| cx.emit(ChildcareFinderEvent::Apply(v.clone())))
+                )
+                .child(
+                    list().label(copy::CH_CENTRES()).items(props.centres).descriptions(props.lines).empty(copy::CH_NONE())
+                        .on_select(move |i: &u32| cx.emit(ChildcareFinderEvent::Open(*i)))
+                )
+        })
+    })
 }

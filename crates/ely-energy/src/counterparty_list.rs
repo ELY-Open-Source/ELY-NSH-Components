@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CounterpartyList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CounterpartyListProps {
     /// Each counterparty.
     #[prop(default)]
@@ -40,18 +40,23 @@ pub enum CounterpartyListEvent {
 /// trading counterparties: a field to find one, and each with its rating, credit limit and exposure, to open.
 #[component]
 pub fn CounterpartyList(props: CounterpartyListProps, cx: Scope<CounterpartyListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let query = signal(String::new());
-    let shown = move || props.names.with(|n| n.iter().enumerate().filter(|(_, x)| query.with(|q| x.to_lowercase().contains(&q.to_lowercase()))).map(|(i, _)| i).collect::<Vec<_>>());
-    let rows = move || shown().into_iter().map(|i| { let mut r = vec![props.names.with(|n| n[i].clone())]; r.extend(props.details.with(|d| d.get(i).cloned().unwrap_or_default())); r }).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            search_field().label(copy::CY_FIND).value(Prop::bind(move || SharedString::from(query.get()))).placeholder(copy::CY_PLACEHOLDER).clear(copy::CY_CLEAR)
-                .variant(Prop::bind(move || match props.variant.get() { CounterpartyListVariant::Outline => SearchFieldVariant::Outline, CounterpartyListVariant::Quiet => SearchFieldVariant::Quiet }))
-                .on_change(move |q: &String| query.set(q.clone()))
-        )
-        .child(
-            data_table().label(copy::CY_TITLE).columns(split(copy::CY_COLUMNS)).rows(Prop::bind(rows)).empty(copy::CY_EMPTY).sort(copy::CY_SORT).variant(DataTableVariant::Striped)
-                .on_select(move |i: &u32| if let Some(n) = shown().get(*i as usize) { cx.emit(CounterpartyListEvent::Open(*n as u32)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let query = signal(String::new());
+            let shown = move || props.names.with(|n| n.iter().enumerate().filter(|(_, x)| query.with(|q| x.to_lowercase().contains(&q.to_lowercase()))).map(|(i, _)| i).collect::<Vec<_>>());
+            let rows = move || shown().into_iter().map(|i| { let mut r = vec![props.names.with(|n| n[i].clone())]; r.extend(props.details.with(|d| d.get(i).cloned().unwrap_or_default())); r }).collect::<Vec<_>>();
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_field().label(copy::CY_FIND()).value(Prop::bind(move || SharedString::from(query.get()))).placeholder(copy::CY_PLACEHOLDER()).clear(copy::CY_CLEAR())
+                        .variant(Prop::bind(move || match props.variant.get() { CounterpartyListVariant::Outline => SearchFieldVariant::Outline, CounterpartyListVariant::Quiet => SearchFieldVariant::Quiet }))
+                        .on_change(move |q: &String| query.set(q.clone()))
+                )
+                .child(
+                    data_table().label(copy::CY_TITLE()).columns(split(copy::CY_COLUMNS())).rows(Prop::bind(rows)).empty(copy::CY_EMPTY()).sort(copy::CY_SORT()).variant(DataTableVariant::Striped)
+                        .on_select(move |i: &u32| if let Some(n) = shown().get(*i as usize) { cx.emit(CounterpartyListEvent::Open(*n as u32)) })
+                )
+        })
+    })
 }

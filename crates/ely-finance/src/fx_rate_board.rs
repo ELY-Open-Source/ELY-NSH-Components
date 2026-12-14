@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FxRateBoard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FxRateBoardProps {
     /// Pair names.
     #[prop(default)]
@@ -38,17 +38,22 @@ pub enum FxRateBoardVariant {
 /// currency pairs on a board of segment readouts, bid and ask side by side, a pair's move flashing its lamp.
 #[component]
 pub fn FxRateBoard(props: FxRateBoardProps) -> impl IntoElement {
-    let look = move || match props.variant.get() { FxRateBoardVariant::Led => SegmentDisplayVariant::Led, FxRateBoardVariant::Lcd => SegmentDisplayVariant::Lcd };
-    let rows = dynamic(move || props.pairs.get().into_iter().enumerate().map(move |(i, pair)| {
-        let rate = move |k: usize| props.rates.with(|r| r.get(i).and_then(|x| x.get(k).cloned()).unwrap_or_default());
-        stack().variant(StackVariant::Row).size(props.size)
-            .child(led_indicator().label(pair.clone()).lit(Prop::bind(move || props.rising.with(|r| r.contains(&(i as u32))))).on(copy::FX_UP).off(copy::FX_DOWN).variant(LedIndicatorVariant::Signal).size(props.size))
-            .child(segment_display().label(copy::FX_BID).value(Prop::bind(move || rate(0))).places(7u32).variant(Prop::bind(look)).size(props.size))
-            .child(segment_display().label(copy::FX_ASK).value(Prop::bind(move || rate(1))).places(7u32).variant(Prop::bind(look)).size(props.size))
-    }).collect::<Vec<_>>());
-    panel().title(copy::FX_TITLE).variant(PanelVariant::Ink)
-        .child(
-            stack().variant(StackVariant::Column).size(props.size)
-                .child(rows)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let look = move || match props.variant.get() { FxRateBoardVariant::Led => SegmentDisplayVariant::Led, FxRateBoardVariant::Lcd => SegmentDisplayVariant::Lcd };
+            let rows = dynamic(move || props.pairs.get().into_iter().enumerate().map(move |(i, pair)| {
+                let rate = move |k: usize| props.rates.with(|r| r.get(i).and_then(|x| x.get(k).cloned()).unwrap_or_default());
+                stack().variant(StackVariant::Row).size(props.size)
+                    .child(led_indicator().label(pair.clone()).lit(Prop::bind(move || props.rising.with(|r| r.contains(&(i as u32))))).on(copy::FX_UP()).off(copy::FX_DOWN()).variant(LedIndicatorVariant::Signal).size(props.size))
+                    .child(segment_display().label(copy::FX_BID()).value(Prop::bind(move || rate(0))).places(7u32).variant(Prop::bind(look)).size(props.size))
+                    .child(segment_display().label(copy::FX_ASK()).value(Prop::bind(move || rate(1))).places(7u32).variant(Prop::bind(look)).size(props.size))
+            }).collect::<Vec<_>>());
+            panel().title(copy::FX_TITLE()).variant(PanelVariant::Ink)
+                .child(
+                    stack().variant(StackVariant::Column).size(props.size)
+                        .child(rows)
+                )
+        })
+    })
 }

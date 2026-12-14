@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VcaGroup`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VcaGroupProps {
     /// The VCA name.
     #[prop(default)]
@@ -48,30 +48,35 @@ pub enum VcaGroupEvent {
 /// a VCA that rides several faders at once: its name and fader, the member tracks with their own levels, and a key to spill them out.
 #[component]
 pub fn VcaGroup(props: VcaGroupProps, cx: Scope<VcaGroupEvent>) -> impl IntoElement {
-    let ride = signal(props.level.get_untracked());
-    effect(move || ride.set(props.level.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let ride = signal(props.level.get_untracked());
+            effect(move || ride.set(props.level.get()));
+            stack().variant(StackVariant::Row)
                 .child(
-                    silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Bracket).size(Size::Small)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Bracket).size(Size::Small)
+                        )
+                        .child(
+                            fader().label(props.name).value(Prop::bind(move || ride.get())).min(-60.0).max(6.0).step(0.5).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { VcaGroupVariant::Outline => FaderVariant::Outline, VcaGroupVariant::Accent => FaderVariant::Accent }))
+                                .on_change(move |v: &f32| { ride.set(*v); cx.emit(VcaGroupEvent::Level(*v)) })
+                        )
+                        .child(
+                            mono_readout().label(copy::VC_LEVEL()).value(Prop::bind(move || SharedString::from(format!("{:+.1}", ride.get())))).unit(copy::VC_UNIT()).places(5).size(Size::Small)
+                        )
                 )
                 .child(
-                    fader().label(props.name).value(Prop::bind(move || ride.get())).min(-60.0).max(6.0).step(0.5).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { VcaGroupVariant::Outline => FaderVariant::Outline, VcaGroupVariant::Accent => FaderVariant::Accent }))
-                        .on_change(move |v: &f32| { ride.set(*v); cx.emit(VcaGroupEvent::Level(*v)) })
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            description_list().title(copy::VC_MEMBERS()).terms(props.members).details(props.trims).variant(DescriptionListVariant::Cells)
+                        )
+                        .child(
+                            button().label(copy::VC_SPILL()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VcaGroupEvent::Spill))
+                        )
                 )
-                .child(
-                    mono_readout().label(copy::VC_LEVEL).value(Prop::bind(move || SharedString::from(format!("{:+.1}", ride.get())))).unit(copy::VC_UNIT).places(5).size(Size::Small)
-                )
-        )
-        .child(
-            stack().variant(StackVariant::Column)
-                .child(
-                    description_list().title(copy::VC_MEMBERS).terms(props.members).details(props.trims).variant(DescriptionListVariant::Cells)
-                )
-                .child(
-                    button().label(copy::VC_SPILL).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VcaGroupEvent::Spill))
-                )
-        )
+        })
+    })
 }

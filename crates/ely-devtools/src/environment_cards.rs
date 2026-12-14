@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EnvironmentCards`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EnvironmentCardsProps {
     /// The environments.
     #[prop(default)]
@@ -51,20 +51,25 @@ pub enum EnvironmentCardsEvent {
 /// each environment as a card: the version it runs and when it changed, a health lamp, its response times as a trace, and a key to deploy to it.
 #[component]
 pub fn EnvironmentCards(props: EnvironmentCardsProps, cx: Scope<EnvironmentCardsEvent>) -> impl IntoElement {
-    let cards = dynamic(move || stack().variant(StackVariant::Grid).columns(3).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let h = props.health.with(|x| x.get(i).copied().unwrap_or(0).min(2));
-        card().title(n).action(copy::EC_DEPLOY)
-            .body(props.versions.with(|v| v.get(i).cloned().unwrap_or_default()))
-            .meta(props.times.with(|t| t.get(i).cloned().unwrap_or_default()))
-            .variant(match props.variant.get() { EnvironmentCardsVariant::Outline => CardVariant::Outline, EnvironmentCardsVariant::Ink => CardVariant::Ink, EnvironmentCardsVariant::Rail => CardVariant::Rail })
-            .on_action(move || cx.emit(EnvironmentCardsEvent::Deploy(i as u32)))
-            .child(status_dot().label(SharedString::from(copy::EC_HEALTH.split(" | ").nth(h as usize).unwrap_or_default())).size(Size::Small)
-                .variant(match h { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Busy }))
-            .child(sparkline().label(copy::EC_LATENCY).unit(copy::EC_UNIT).values(props.latency.with(|l| l.get(i).cloned().unwrap_or_default())).size(Size::Small)) })).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::EC_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            cards
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let cards = dynamic(move || stack().variant(StackVariant::Grid).columns(3).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let h = props.health.with(|x| x.get(i).copied().unwrap_or(0).min(2));
+                card().title(n).action(copy::EC_DEPLOY())
+                    .body(props.versions.with(|v| v.get(i).cloned().unwrap_or_default()))
+                    .meta(props.times.with(|t| t.get(i).cloned().unwrap_or_default()))
+                    .variant(match props.variant.get() { EnvironmentCardsVariant::Outline => CardVariant::Outline, EnvironmentCardsVariant::Ink => CardVariant::Ink, EnvironmentCardsVariant::Rail => CardVariant::Rail })
+                    .on_action(move || cx.emit(EnvironmentCardsEvent::Deploy(i as u32)))
+                    .child(status_dot().label(SharedString::from(ely_base::copy::parts(copy::EC_HEALTH()).into_iter().nth(h as usize).unwrap_or_default())).size(Size::Small)
+                        .variant(match h { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Busy }))
+                    .child(sparkline().label(copy::EC_LATENCY()).unit(copy::EC_UNIT()).values(props.latency.with(|l| l.get(i).cloned().unwrap_or_default())).size(Size::Small)) })).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::EC_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    cards
+                )
+        })
+    })
 }

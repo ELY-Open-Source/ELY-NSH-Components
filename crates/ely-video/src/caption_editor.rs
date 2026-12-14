@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CaptionEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CaptionEditorProps {
     /// The caption tracks.
     #[prop(default)]
@@ -55,19 +55,24 @@ pub enum CaptionEditorEvent {
 /// captions to edit: the track and its cues by time, the cue under the playhead to rewrite, and keys to split or merge cues.
 #[component]
 pub fn CaptionEditor(props: CaptionEditorProps, cx: Scope<CaptionEditorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let current = move || props.times.with(|t| t.iter().rposition(|s| *s <= props.at.get()).unwrap_or(0));
-    stack().variant(StackVariant::Column)
-        .child(
-            subtitle_track().label(copy::CE_TRACKS).off(copy::CE_OFF).tracks(props.tracks).cues(props.cues).times(props.times).at(props.at).value(1)
-                .variant(Prop::bind(move || match props.variant.get() { CaptionEditorVariant::Transcript => SubtitleTrackVariant::Transcript, CaptionEditorVariant::Overlay => SubtitleTrackVariant::Overlay }))
-                .on_select(move |i: &u32| cx.emit(CaptionEditorEvent::Track(*i)))
-                .on_seek(move |s: &f64| cx.emit(CaptionEditorEvent::Seek(*s)))
-        )
-        .child(
-            text_area().label(copy::CE_CUE).value(Prop::bind(move || props.cues.with(|c| c.get(current()).cloned().unwrap_or_default()))).max(84).variant(TextAreaVariant::Fixed).on_change(move |t: &String| cx.emit(CaptionEditorEvent::Edit(t.clone())))
-        )
-        .child(
-            button_group().label(copy::CE_ACTIONS).items(split(copy::CE_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(CaptionEditorEvent::Cue(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let current = move || props.times.with(|t| t.iter().rposition(|s| *s <= props.at.get()).unwrap_or(0));
+            stack().variant(StackVariant::Column)
+                .child(
+                    subtitle_track().label(copy::CE_TRACKS()).off(copy::CE_OFF()).tracks(props.tracks).cues(props.cues).times(props.times).at(props.at).value(1)
+                        .variant(Prop::bind(move || match props.variant.get() { CaptionEditorVariant::Transcript => SubtitleTrackVariant::Transcript, CaptionEditorVariant::Overlay => SubtitleTrackVariant::Overlay }))
+                        .on_select(move |i: &u32| cx.emit(CaptionEditorEvent::Track(*i)))
+                        .on_seek(move |s: &f64| cx.emit(CaptionEditorEvent::Seek(*s)))
+                )
+                .child(
+                    text_area().label(copy::CE_CUE()).value(Prop::bind(move || props.cues.with(|c| c.get(current()).cloned().unwrap_or_default()))).max(84).variant(TextAreaVariant::Fixed).on_change(move |t: &String| cx.emit(CaptionEditorEvent::Edit(t.clone())))
+                )
+                .child(
+                    button_group().label(copy::CE_ACTIONS()).items(split(copy::CE_KEYS())).size(Size::Small).on_press(move |k: &u32| cx.emit(CaptionEditorEvent::Cue(*k)))
+                )
+        })
+    })
 }

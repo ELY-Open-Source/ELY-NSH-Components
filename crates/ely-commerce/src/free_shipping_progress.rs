@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FreeShippingProgress`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FreeShippingProgressProps {
     /// The cart's subtotal.
     #[prop(default)]
@@ -38,21 +38,26 @@ pub enum FreeShippingProgressVariant {
 /// how far the cart is from free shipping as a filling bar, with what is left to add, turning to an unlocked note once it is there.
 #[component]
 pub fn FreeShippingProgress(props: FreeShippingProgressProps) -> impl IntoElement {
-    let left = move || (props.threshold.get() - props.subtotal.get()).max(0.0);
-    stack().variant(StackVariant::Column)
-        .child(
-            progress_bar().label(copy::FS_LABEL).format(copy::FS_FORMAT).size(props.size)
-                .value(Prop::bind(move || (props.subtotal.get() / props.threshold.get().max(0.01)).min(1.0)))
-                .variant(Prop::bind(move || match props.variant.get() { FreeShippingProgressVariant::Fill => ProgressBarVariant::Fill, FreeShippingProgressVariant::Cells => ProgressBarVariant::Cells }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let left = move || (props.threshold.get() - props.subtotal.get()).max(0.0);
+            stack().variant(StackVariant::Column)
                 .child(
-                    led_indicator().label(copy::FS_LAMP).lit(Prop::bind(move || left() == 0.0)).on(copy::FS_FREE).off(copy::FS_NOT_YET).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    progress_bar().label(copy::FS_LABEL()).format(copy::FS_FORMAT()).size(props.size)
+                        .value(Prop::bind(move || (props.subtotal.get() / props.threshold.get().max(0.01)).min(1.0)))
+                        .variant(Prop::bind(move || match props.variant.get() { FreeShippingProgressVariant::Fill => ProgressBarVariant::Fill, FreeShippingProgressVariant::Cells => ProgressBarVariant::Cells }))
                 )
                 .child(
-                    text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(if left() == 0.0 { copy::FS_UNLOCKED.to_owned() } else {
-                        copy::FS_ADD.replace("{amount}", &format!("{:.2}", left())).replace("{currency}", &props.currency.get()) })))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(copy::FS_LAMP()).lit(Prop::bind(move || left() == 0.0)).on(copy::FS_FREE()).off(copy::FS_NOT_YET()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
+                        .child(
+                            text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(if left() == 0.0 { copy::FS_UNLOCKED().to_string() } else {
+                                copy::FS_ADD().replace("{amount}", &format!("{:.2}", left())).replace("{currency}", &props.currency.get()) })))
+                        )
                 )
-        )
+        })
+    })
 }

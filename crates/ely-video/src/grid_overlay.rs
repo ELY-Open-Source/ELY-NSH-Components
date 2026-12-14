@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GridOverlay`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GridOverlayProps {
     /// The grids to choose.
     #[prop(default)]
@@ -46,16 +46,21 @@ pub enum GridOverlayEvent {
 /// guides over the frame: the grid to draw, and chips for a center cross and a horizon line.
 #[component]
 pub fn GridOverlay(props: GridOverlayProps, cx: Scope<GridOverlayEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            dropdown_menu().label(copy::GO_GRID).trigger(copy::GO_PICK).checked(copy::GO_CHECKED).items(props.grids).value(props.grid).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { GridOverlayVariant::Field => DropdownMenuVariant::Field, GridOverlayVariant::Quiet => DropdownMenuVariant::Quiet }))
-                .on_change(move |i: &u32| cx.emit(GridOverlayEvent::Grid(*i)))
-        )
-        .child(
-            toggle_chip().label(copy::GO_CROSS).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(GridOverlayEvent::Cross(*v)))
-        )
-        .child(
-            toggle_chip().label(copy::GO_HORIZON).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(GridOverlayEvent::Horizon(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    dropdown_menu().label(copy::GO_GRID()).trigger(copy::GO_PICK()).checked(copy::GO_CHECKED()).items(props.grids).value(props.grid).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { GridOverlayVariant::Field => DropdownMenuVariant::Field, GridOverlayVariant::Quiet => DropdownMenuVariant::Quiet }))
+                        .on_change(move |i: &u32| cx.emit(GridOverlayEvent::Grid(*i)))
+                )
+                .child(
+                    toggle_chip().label(copy::GO_CROSS()).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(GridOverlayEvent::Cross(*v)))
+                )
+                .child(
+                    toggle_chip().label(copy::GO_HORIZON()).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(GridOverlayEvent::Horizon(*v)))
+                )
+        })
+    })
 }

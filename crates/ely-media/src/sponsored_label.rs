@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SponsoredLabel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SponsoredLabelProps {
     /// Who paid.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum SponsoredLabelEvent {
 /// the mark that a post is paid for: a sponsored tag naming the brand, and a key whose hint says what the mark means.
 #[component]
 pub fn SponsoredLabel(props: SponsoredLabelProps, cx: Scope<SponsoredLabelEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            tag().size(props.size).variant(TagVariant::Rail)
-                .label(Prop::bind(move || SharedString::from(copy::SG_TAG.replace("{brand}", &props.brand.get()))))
-        )
-        .child(
-            tooltip().label(copy::SG_WHAT).text(copy::SG_HINT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { SponsoredLabelVariant::Ink => TooltipVariant::Ink, SponsoredLabelVariant::Outline => TooltipVariant::Outline }))
-                .on_pin(move |v: &bool| cx.emit(SponsoredLabelEvent::Pin(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    tag().size(props.size).variant(TagVariant::Rail)
+                        .label(Prop::bind(move || SharedString::from(copy::SG_TAG().replace("{brand}", &props.brand.get()))))
+                )
+                .child(
+                    tooltip().label(copy::SG_WHAT()).text(copy::SG_HINT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { SponsoredLabelVariant::Ink => TooltipVariant::Ink, SponsoredLabelVariant::Outline => TooltipVariant::Outline }))
+                        .on_pin(move |v: &bool| cx.emit(SponsoredLabelEvent::Pin(*v)))
+                )
+        })
+    })
 }

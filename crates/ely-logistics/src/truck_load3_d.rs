@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TruckLoad3D`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TruckLoad3DProps {
     /// Each pallet: metres along, across and up.
     #[prop(default)]
@@ -40,19 +40,24 @@ pub enum TruckLoad3DEvent {
 /// the pallets in a trailer seen from above or the side, each a dot at its place, the view turned on a segment, and the floor used on a lamp bar.
 #[component]
 pub fn TruckLoad3D(props: TruckLoad3DProps, cx: Scope<TruckLoad3DEvent>) -> impl IntoElement {
-    let view = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let points = move || props.pallets.get().into_iter().map(|p| vec![0.0, p.first().copied().unwrap_or_default(), p.get(if view.get() == 0 { 1 } else { 2 }).copied().unwrap_or_default()]).collect::<Vec<_>>();
-    panel().title(copy::TK_TITLE).variant(PanelVariant::Ink)
-        .child(
-            segmented_control().label(copy::TK_VIEW).items(split(copy::TK_VIEWS)).value(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| { view.set(*i); cx.emit(TruckLoad3DEvent::View(*i)) })
-        )
-        .child(
-            scatter_chart().label(copy::TK_PLAN).series(split(copy::TK_SERIES)).points(Prop::bind(points))
-                .units(Prop::bind(move || split(if view.get() == 0 { copy::TK_TOP_AXES } else { copy::TK_SIDE_AXES })))
-                .variant(Prop::bind(move || match props.variant.get() { TruckLoad3DVariant::Scatter => ScatterChartVariant::Scatter, TruckLoad3DVariant::Bubble => ScatterChartVariant::Bubble }))
-        )
-        .child(
-            led_bar().label(copy::TK_FLOOR).value(Prop::bind(move || props.used.get() as f32)).readout(Prop::bind(move || SharedString::from(format!("{:.0}%", props.used.get() * 100.0)))).segments(12)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let view = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let points = move || props.pallets.get().into_iter().map(|p| vec![0.0, p.first().copied().unwrap_or_default(), p.get(if view.get() == 0 { 1 } else { 2 }).copied().unwrap_or_default()]).collect::<Vec<_>>();
+            panel().title(copy::TK_TITLE()).variant(PanelVariant::Ink)
+                .child(
+                    segmented_control().label(copy::TK_VIEW()).items(split(copy::TK_VIEWS())).value(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| { view.set(*i); cx.emit(TruckLoad3DEvent::View(*i)) })
+                )
+                .child(
+                    scatter_chart().label(copy::TK_PLAN()).series(split(copy::TK_SERIES())).points(Prop::bind(points))
+                        .units(Prop::bind(move || split(if view.get() == 0 { copy::TK_TOP_AXES() } else { copy::TK_SIDE_AXES() })))
+                        .variant(Prop::bind(move || match props.variant.get() { TruckLoad3DVariant::Scatter => ScatterChartVariant::Scatter, TruckLoad3DVariant::Bubble => ScatterChartVariant::Bubble }))
+                )
+                .child(
+                    led_bar().label(copy::TK_FLOOR()).value(Prop::bind(move || props.used.get() as f32)).readout(Prop::bind(move || SharedString::from(format!("{:.0}%", props.used.get() * 100.0)))).segments(12)
+                )
+        })
+    })
 }

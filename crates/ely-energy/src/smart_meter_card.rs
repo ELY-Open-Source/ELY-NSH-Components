@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SmartMeterCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SmartMeterCardProps {
     /// The meter number.
     #[prop(default)]
@@ -41,19 +41,24 @@ pub enum SmartMeterCardVariant {
 /// a smart meter: its number, the register reading, the signal strength, and a lamp while it reports.
 #[component]
 pub fn SmartMeterCard(props: SmartMeterCardProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.meter).meta(props.read).variant(CardVariant::Outline)
-        .child(
-            segment_display().label(copy::SM_READING).value(props.reading).unit(copy::SM_KWH).places(8)
-                .variant(Prop::bind(move || match props.variant.get() { SmartMeterCardVariant::Led => SegmentDisplayVariant::Led, SmartMeterCardVariant::Lcd => SegmentDisplayVariant::Lcd }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.meter).meta(props.read).variant(CardVariant::Outline)
                 .child(
-                    signal_bars().label(copy::SM_SIGNAL).value(props.bars).total(5).labels(split(copy::SM_BARS)).variant(SignalBarsVariant::Signal)
+                    segment_display().label(copy::SM_READING()).value(props.reading).unit(copy::SM_KWH()).places(8)
+                        .variant(Prop::bind(move || match props.variant.get() { SmartMeterCardVariant::Led => SegmentDisplayVariant::Led, SmartMeterCardVariant::Lcd => SegmentDisplayVariant::Lcd }))
                 )
                 .child(
-                    led_indicator().label(copy::SM_LINK).lit(props.connected).on(copy::SM_ONLINE).off(copy::SM_OFFLINE).variant(LedIndicatorVariant::Signal)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            signal_bars().label(copy::SM_SIGNAL()).value(props.bars).total(5).labels(split(copy::SM_BARS())).variant(SignalBarsVariant::Signal)
+                        )
+                        .child(
+                            led_indicator().label(copy::SM_LINK()).lit(props.connected).on(copy::SM_ONLINE()).off(copy::SM_OFFLINE()).variant(LedIndicatorVariant::Signal)
+                        )
                 )
-        )
+        })
+    })
 }

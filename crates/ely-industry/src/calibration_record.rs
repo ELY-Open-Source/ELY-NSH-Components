@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CalibrationRecord`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CalibrationRecordProps {
     /// The instrument.
     #[prop(default)]
@@ -41,23 +41,28 @@ pub enum CalibrationRecordVariant {
 /// an instrument's calibration: what it is and when it is next due, readings as found and as left at each test point, and whether it passed.
 #[component]
 pub fn CalibrationRecord(props: CalibrationRecordProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.instrument).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.instrument).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            tag().label(Prop::bind(move || SharedString::from(if props.verified.get() { copy::CR_PASS() } else { copy::CR_FAIL() }))).size(Size::Small)
+                                .variant(Prop::bind(move || if props.verified.get() { TagVariant::Outline } else { TagVariant::Ink }))
+                        )
                 )
                 .child(
-                    tag().label(Prop::bind(move || SharedString::from(if props.verified.get() { copy::CR_PASS } else { copy::CR_FAIL }))).size(Size::Small)
-                        .variant(Prop::bind(move || if props.verified.get() { TagVariant::Outline } else { TagVariant::Ink }))
+                    description_list().title(copy::CR_DETAILS()).terms(props.terms).details(props.details).variant(DescriptionListVariant::Rows)
                 )
-        )
-        .child(
-            description_list().title(copy::CR_DETAILS).terms(props.terms).details(props.details).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            data_table().label(copy::CR_POINTS).columns(split(copy::CR_COLUMNS)).rows(props.rows).empty(copy::CR_EMPTY).sort(copy::CR_SORT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { CalibrationRecordVariant::Outline => DataTableVariant::Outline, CalibrationRecordVariant::Ledger => DataTableVariant::Ledger }))
-        )
+                .child(
+                    data_table().label(copy::CR_POINTS()).columns(split(copy::CR_COLUMNS())).rows(props.rows).empty(copy::CR_EMPTY()).sort(copy::CR_SORT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { CalibrationRecordVariant::Outline => DataTableVariant::Outline, CalibrationRecordVariant::Ledger => DataTableVariant::Ledger }))
+                )
+        })
+    })
 }

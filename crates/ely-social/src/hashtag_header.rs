@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HashtagHeader`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HashtagHeaderProps {
     /// The tag, without the hash.
     #[prop(default)]
@@ -46,30 +46,35 @@ pub enum HashtagHeaderEvent {
 /// the top of a hashtag's page: the tag set large, its post figures, a follow key, and related tags to jump to.
 #[component]
 pub fn HashtagHeader(props: HashtagHeaderProps, cx: Scope<HashtagHeaderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let following = signal(false);
-    let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.related.get().into_iter().enumerate().map(move |(i, t)|
-      button().label(SharedString::from(format!("#{t}"))).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(HashtagHeaderEvent::Open(i as u32))))).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let following = signal(false);
+            let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.related.get().into_iter().enumerate().map(move |(i, t)|
+              button().label(SharedString::from(format!("#{t}"))).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(HashtagHeaderEvent::Open(i as u32))))).into_element());
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(Prop::bind(move || SharedString::from(format!("#{}", props.tag.get())))).variant(HeadingVariant::Display)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(Prop::bind(move || SharedString::from(format!("#{}", props.tag.get())))).variant(HeadingVariant::Display)
+                        )
+                        .child(
+                            toggle_button().pressed(following).variant(ToggleButtonVariant::Ink)
+                                .label(Prop::bind(move || SharedString::from(if following.get() { copy::HH_FOLLOWING() } else { copy::HH_FOLLOW() })))
+                                .on_change(move |v: &bool| { following.set(*v); cx.emit(HashtagHeaderEvent::Follow(*v)) })
+                        )
                 )
                 .child(
-                    toggle_button().pressed(following).variant(ToggleButtonVariant::Ink)
-                        .label(Prop::bind(move || SharedString::from(if following.get() { copy::HH_FOLLOWING } else { copy::HH_FOLLOW })))
-                        .on_change(move |v: &bool| { following.set(*v); cx.emit(HashtagHeaderEvent::Follow(*v)) })
+                    kpi_strip().label(copy::HH_FIGURES()).items(split(copy::HH_ITEMS())).values(props.figures)
+                        .variant(Prop::bind(move || match props.variant.get() { HashtagHeaderVariant::Strip => KpiStripVariant::Strip, HashtagHeaderVariant::Ink => KpiStripVariant::Ink }))
                 )
-        )
-        .child(
-            kpi_strip().label(copy::HH_FIGURES).items(split(copy::HH_ITEMS)).values(props.figures)
-                .variant(Prop::bind(move || match props.variant.get() { HashtagHeaderVariant::Strip => KpiStripVariant::Strip, HashtagHeaderVariant::Ink => KpiStripVariant::Ink }))
-        )
-        .child(
-            caption().text(copy::HH_RELATED).variant(CaptionVariant::Figure)
-        )
-        .child(
-            tags
-        )
+                .child(
+                    caption().text(copy::HH_RELATED()).variant(CaptionVariant::Figure)
+                )
+                .child(
+                    tags
+                )
+        })
+    })
 }

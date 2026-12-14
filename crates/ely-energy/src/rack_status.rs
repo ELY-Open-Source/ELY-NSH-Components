@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RackStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RackStatusProps {
     /// Each rack.
     #[prop(default)]
@@ -45,19 +45,24 @@ pub enum RackStatusEvent {
 /// the battery racks: each rack's state lamp, its charge on a bar, and a key to open it.
 #[component]
 pub fn RackStatus(props: RackStatusProps, cx: Scope<RackStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.racks.get().into_iter().enumerate().map(move |(i, r)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0));
-      stack().variant(StackVariant::Row)
-        .child(status_dot().label(split(copy::RS_STATES).get(s as usize).cloned().unwrap_or_default()).size(Size::Small)
-          .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
-        .child(progress_bar().label(r.clone()).value(props.charge.with(|c| c.get(i).copied().unwrap_or(0.0))).format(copy::RS_PERCENT).size(Size::Small)
-          .variant(match props.variant.get() { RackStatusVariant::Fill => ProgressBarVariant::Fill, RackStatusVariant::Cells => ProgressBarVariant::Cells, RackStatusVariant::Scan => ProgressBarVariant::Scan }))
-        .child(button().label(copy::RS_OPEN).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RackStatusEvent::Open(i as u32)))).into_element() }).collect::<Vec<_>>()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::RS_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            rows
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.racks.get().into_iter().enumerate().map(move |(i, r)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0));
+              stack().variant(StackVariant::Row)
+                .child(status_dot().label(split(copy::RS_STATES()).get(s as usize).cloned().unwrap_or_default()).size(Size::Small)
+                  .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+                .child(progress_bar().label(r.clone()).value(props.charge.with(|c| c.get(i).copied().unwrap_or(0.0))).format(copy::RS_PERCENT()).size(Size::Small)
+                  .variant(match props.variant.get() { RackStatusVariant::Fill => ProgressBarVariant::Fill, RackStatusVariant::Cells => ProgressBarVariant::Cells, RackStatusVariant::Scan => ProgressBarVariant::Scan }))
+                .child(button().label(copy::RS_OPEN()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RackStatusEvent::Open(i as u32)))).into_element() }).collect::<Vec<_>>()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::RS_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    rows
+                )
+        })
+    })
 }

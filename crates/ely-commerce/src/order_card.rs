@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OrderCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OrderCardProps {
     /// The order number.
     #[prop(default)]
@@ -49,19 +49,24 @@ pub enum OrderCardEvent {
 /// one order as a card: number, date and total, its products as a row of thumbnails, the status on a badge and a split key for track, return or buy again.
 #[component]
 pub fn OrderCard(props: OrderCardProps, cx: Scope<OrderCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let thumbs = dynamic(move || stack().variant(StackVariant::Row).children(props.photos.get().into_iter().enumerate().map(|(i, src)|
-        thumbnail().src(src).label(SharedString::from(copy::OC_ITEM.replace("{n}", &(i + 1).to_string()))).size(Size::Small))).into_element());
-    card().title(props.order).meta(Prop::bind(move || SharedString::from(copy::OC_META.replace("{date}", &props.date.get()).replace("{total}", &props.total.get()))))
-        .variant(Prop::bind(move || match props.variant.get() { OrderCardVariant::Outline => CardVariant::Outline, OrderCardVariant::Rail => CardVariant::Rail }))
-        .child(
-            badge().label(props.status).variant(BadgeVariant::Outline)
-        )
-        .child(
-            thumbs
-        )
-        .child(
-            split_button().label(copy::OC_TRACK).items(split(copy::OC_MORE_ITEMS)).more(copy::OC_MORE).variant(SplitButtonVariant::Outline).size(Size::Small)
-                .on_press(move || cx.emit(OrderCardEvent::Action(0))).on_select(move |i: &u32| cx.emit(OrderCardEvent::Action(i + 1)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let thumbs = dynamic(move || stack().variant(StackVariant::Row).children(props.photos.get().into_iter().enumerate().map(|(i, src)|
+                thumbnail().src(src).label(SharedString::from(copy::OC_ITEM().replace("{n}", &(i + 1).to_string()))).size(Size::Small))).into_element());
+            card().title(props.order).meta(Prop::bind(move || SharedString::from(copy::OC_META().replace("{date}", &props.date.get()).replace("{total}", &props.total.get()))))
+                .variant(Prop::bind(move || match props.variant.get() { OrderCardVariant::Outline => CardVariant::Outline, OrderCardVariant::Rail => CardVariant::Rail }))
+                .child(
+                    badge().label(props.status).variant(BadgeVariant::Outline)
+                )
+                .child(
+                    thumbs
+                )
+                .child(
+                    split_button().label(copy::OC_TRACK()).items(split(copy::OC_MORE_ITEMS())).more(copy::OC_MORE()).variant(SplitButtonVariant::Outline).size(Size::Small)
+                        .on_press(move || cx.emit(OrderCardEvent::Action(0))).on_select(move |i: &u32| cx.emit(OrderCardEvent::Action(i + 1)))
+                )
+        })
+    })
 }

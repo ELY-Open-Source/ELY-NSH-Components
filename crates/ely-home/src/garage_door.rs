@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GarageDoor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GarageDoorProps {
     /// The door is up.
     #[prop(default)]
@@ -40,16 +40,21 @@ pub enum GarageDoorEvent {
 /// the garage door: how far it is up as a row of lamps, a lamp while it stands open, and a key held down to move it.
 #[component]
 pub fn GarageDoor(props: GarageDoorProps, cx: Scope<GarageDoorEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            led_indicator().label(copy::GD_STATE).lit(props.open).on(copy::GD_OPEN).off(copy::GD_CLOSED).variant(LedIndicatorVariant::Accent)
-        )
-        .child(
-            led_bar().label(copy::GD_HEIGHT).value(props.height).readout(copy::GD_PERCENT).segments(8)
-                .variant(Prop::bind(move || match props.variant.get() { GarageDoorVariant::Block => LedBarVariant::Block, GarageDoorVariant::Dot => LedBarVariant::Dot }))
-        )
-        .child(
-            hold_button().label(Prop::bind(move || SharedString::from(if props.open.get() { copy::GD_CLOSE } else { copy::GD_RAISE }))).variant(HoldButtonVariant::Confirm)
-                .on_confirm(move || cx.emit(GarageDoorEvent::Move(!props.open.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_indicator().label(copy::GD_STATE()).lit(props.open).on(copy::GD_OPEN()).off(copy::GD_CLOSED()).variant(LedIndicatorVariant::Accent)
+                )
+                .child(
+                    led_bar().label(copy::GD_HEIGHT()).value(props.height).readout(copy::GD_PERCENT()).segments(8)
+                        .variant(Prop::bind(move || match props.variant.get() { GarageDoorVariant::Block => LedBarVariant::Block, GarageDoorVariant::Dot => LedBarVariant::Dot }))
+                )
+                .child(
+                    hold_button().label(Prop::bind(move || SharedString::from(if props.open.get() { copy::GD_CLOSE() } else { copy::GD_RAISE() }))).variant(HoldButtonVariant::Confirm)
+                        .on_confirm(move || cx.emit(GarageDoorEvent::Move(!props.open.get())))
+                )
+        })
+    })
 }

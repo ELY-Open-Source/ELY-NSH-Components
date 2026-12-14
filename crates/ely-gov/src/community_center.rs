@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CommunityCenter`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CommunityCenterProps {
     /// The rooms.
     #[prop(default)]
@@ -48,16 +48,21 @@ pub enum CommunityCenterEvent {
 /// booking a community centre room: the room to see, its bookings across the week, and a key to book.
 #[component]
 pub fn CommunityCenter(props: CommunityCenterProps, cx: Scope<CommunityCenterEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::CN_TITLE).meta(Prop::bind(move || props.rooms.with(|r| r.get(props.room.get() as usize).cloned().unwrap_or_default()))).variant(PanelVariant::Ruled)
-        .child(
-            segmented_control().label(copy::CN_ROOMS).items(props.rooms).value(props.room).size(Size::Small).on_change(move |i: &u32| cx.emit(CommunityCenterEvent::Room(*i)))
-        )
-        .child(
-            week_view().label(copy::CN_WEEK).start(props.start).events(props.bookings).weekdays(split(copy::CN_WEEKDAYS)).now(copy::CN_NOW)
-                .variant(Prop::bind(move || match props.variant.get() { CommunityCenterVariant::Week => WeekViewVariant::Week, CommunityCenterVariant::Day => WeekViewVariant::Day }))
-        )
-        .child(
-            button().label(copy::CN_BOOK).variant(ButtonVariant::Primary).on_press(move || cx.emit(CommunityCenterEvent::Book))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::CN_TITLE()).meta(Prop::bind(move || props.rooms.with(|r| r.get(props.room.get() as usize).cloned().unwrap_or_default()))).variant(PanelVariant::Ruled)
+                .child(
+                    segmented_control().label(copy::CN_ROOMS()).items(props.rooms).value(props.room).size(Size::Small).on_change(move |i: &u32| cx.emit(CommunityCenterEvent::Room(*i)))
+                )
+                .child(
+                    week_view().label(copy::CN_WEEK()).start(props.start).events(props.bookings).weekdays(split(copy::CN_WEEKDAYS())).now(copy::CN_NOW())
+                        .variant(Prop::bind(move || match props.variant.get() { CommunityCenterVariant::Week => WeekViewVariant::Week, CommunityCenterVariant::Day => WeekViewVariant::Day }))
+                )
+                .child(
+                    button().label(copy::CN_BOOK()).variant(ButtonVariant::Primary).on_press(move || cx.emit(CommunityCenterEvent::Book))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HealthSummaryCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HealthSummaryCardProps {
     /// The reading names.
     #[prop(default)]
@@ -38,12 +38,17 @@ pub enum HealthSummaryCardVariant {
 /// a patient's latest vitals at a glance: each reading on a strip, the weight trend under it, and when it was last updated.
 #[component]
 pub fn HealthSummaryCard(props: HealthSummaryCardProps) -> impl IntoElement {
-    panel().title(copy::HS_TITLE).meta(props.updated).variant(PanelVariant::Ruled)
-        .child(
-            kpi_strip().label(copy::HS_VITALS).items(props.names).values(props.values)
-                .variant(Prop::bind(move || match props.variant.get() { HealthSummaryCardVariant::Strip => KpiStripVariant::Strip, HealthSummaryCardVariant::Ink => KpiStripVariant::Ink }))
-        )
-        .child(
-            sparkline().label(copy::HS_TREND).values(props.trend).unit(copy::HS_KG).variant(SparklineVariant::Line)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::HS_TITLE()).meta(props.updated).variant(PanelVariant::Ruled)
+                .child(
+                    kpi_strip().label(copy::HS_VITALS()).items(props.names).values(props.values)
+                        .variant(Prop::bind(move || match props.variant.get() { HealthSummaryCardVariant::Strip => KpiStripVariant::Strip, HealthSummaryCardVariant::Ink => KpiStripVariant::Ink }))
+                )
+                .child(
+                    sparkline().label(copy::HS_TREND()).values(props.trend).unit(copy::HS_KG()).variant(SparklineVariant::Line)
+                )
+        })
+    })
 }

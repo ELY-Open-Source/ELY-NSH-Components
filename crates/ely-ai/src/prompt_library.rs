@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PromptLibrary`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PromptLibraryProps {
     /// Each prompt's name.
     #[prop(default)]
@@ -43,18 +43,23 @@ pub enum PromptLibraryEvent {
 /// saved prompts: each prompt with its version, the one picked shown in full, and a key to use it.
 #[component]
 pub fn PromptLibrary(props: PromptLibraryProps, cx: Scope<PromptLibraryEvent>) -> impl IntoElement {
-    let pick = signal(0u32);
-    let at = move |v: Prop<Vec<SharedString>>| v.with(|l| l.get(pick.get() as usize).cloned().unwrap_or_default());
-    stack().variant(StackVariant::Column)
-        .child(
-            list().label(copy::PY_TITLE).items(props.names).descriptions(props.versions).empty(copy::PY_EMPTY).variant(ListVariant::Rows).size(Size::Small).on_select(move |i: &u32| pick.set(*i))
-        )
-        .child(
-            code_block().code(Prop::bind(move || at(props.texts))).copy(copy::PY_COPY)
-                .title(Prop::bind(move || SharedString::from(copy::PY_FILE.replace("{name}", &at(props.names)).replace("{version}", &at(props.versions)))))
-                .variant(Prop::bind(move || match props.variant.get() { PromptLibraryVariant::Panel => CodeBlockVariant::Panel, PromptLibraryVariant::Bare => CodeBlockVariant::Bare }))
-        )
-        .child(
-            button().label(copy::PY_USE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(PromptLibraryEvent::Use(pick.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let pick = signal(0u32);
+            let at = move |v: Prop<Vec<SharedString>>| v.with(|l| l.get(pick.get() as usize).cloned().unwrap_or_default());
+            stack().variant(StackVariant::Column)
+                .child(
+                    list().label(copy::PY_TITLE()).items(props.names).descriptions(props.versions).empty(copy::PY_EMPTY()).variant(ListVariant::Rows).size(Size::Small).on_select(move |i: &u32| pick.set(*i))
+                )
+                .child(
+                    code_block().code(Prop::bind(move || at(props.texts))).copy(copy::PY_COPY())
+                        .title(Prop::bind(move || SharedString::from(copy::PY_FILE().replace("{name}", &at(props.names)).replace("{version}", &at(props.versions)))))
+                        .variant(Prop::bind(move || match props.variant.get() { PromptLibraryVariant::Panel => CodeBlockVariant::Panel, PromptLibraryVariant::Bare => CodeBlockVariant::Bare }))
+                )
+                .child(
+                    button().label(copy::PY_USE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(PromptLibraryEvent::Use(pick.get_untracked())))
+                )
+        })
+    })
 }

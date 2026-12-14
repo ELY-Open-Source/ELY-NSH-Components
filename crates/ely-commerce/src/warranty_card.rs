@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WarrantyCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WarrantyCardProps {
     /// The product covered.
     #[prop(default)]
@@ -45,16 +45,21 @@ pub enum WarrantyCardEvent {
 /// a product's warranty: its serial in a window, a ring of how much of the cover has run, when it ends, and a key to make a claim.
 #[component]
 pub fn WarrantyCard(props: WarrantyCardProps, cx: Scope<WarrantyCardEvent>) -> impl IntoElement {
-    card().title(props.product).meta(Prop::bind(move || SharedString::from(copy::WC_ENDS.replace("{when}", &props.ends.get())))).action(copy::WC_CLAIM).variant(CardVariant::Outline)
-        .on_action(move || cx.emit(WarrantyCardEvent::Claim))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.product).meta(Prop::bind(move || SharedString::from(copy::WC_ENDS().replace("{when}", &props.ends.get())))).action(copy::WC_CLAIM()).variant(CardVariant::Outline)
+                .on_action(move || cx.emit(WarrantyCardEvent::Claim))
                 .child(
-                    mono_readout().label(copy::WC_SERIAL).value(props.serial).variant(MonoReadoutVariant::Frame).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::WC_SERIAL()).value(props.serial).variant(MonoReadoutVariant::Frame).size(Size::Small)
+                        )
+                        .child(
+                            progress_ring().label(copy::WC_USED()).value(props.used).format(copy::WC_FORMAT())
+                                .variant(Prop::bind(move || match props.variant.get() { WarrantyCardVariant::Ticks => ProgressRingVariant::Ticks, WarrantyCardVariant::Segments => ProgressRingVariant::Segments }))
+                        )
                 )
-                .child(
-                    progress_ring().label(copy::WC_USED).value(props.used).format(copy::WC_FORMAT)
-                        .variant(Prop::bind(move || match props.variant.get() { WarrantyCardVariant::Ticks => ProgressRingVariant::Ticks, WarrantyCardVariant::Segments => ProgressRingVariant::Segments }))
-                )
-        )
+        })
+    })
 }

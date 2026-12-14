@@ -2,6 +2,7 @@
 
 pub mod adaptive;
 pub mod behavior;
+pub mod copy;
 #[cfg(target_os = "linux")]
 mod follow;
 pub mod motion;
@@ -14,6 +15,7 @@ pub mod tokens;
 
 use nsh_core::element::AssetFile;
 
+pub use copy::DomainCopy;
 pub use nsh_base::{SelectItem, TreeItem};
 pub use size::Size;
 pub use styled::*;

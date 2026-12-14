@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ThreadView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ThreadViewProps {
     /// Who started the thread.
     #[prop(default)]
@@ -54,29 +54,34 @@ pub enum ThreadViewEvent {
 /// a thread opened from a message: the first message on its own, the reply count on a rule, the replies, and a reply line.
 #[component]
 pub fn ThreadView(props: ThreadViewProps, cx: Scope<ThreadViewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(copy::TV_TITLE).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(copy::TV_TITLE()).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Close).label(copy::TV_CLOSE()).variant(IconButtonVariant::Close).size(Size::Small).on_press(move || cx.emit(ThreadViewEvent::Close))
+                        )
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Close).label(copy::TV_CLOSE).variant(IconButtonVariant::Close).size(Size::Small).on_press(move || cx.emit(ThreadViewEvent::Close))
+                    message_bubble().text(props.root).author(props.author).variant(MessageBubbleVariant::Incoming)
                 )
-        )
-        .child(
-            message_bubble().text(props.root).author(props.author).variant(MessageBubbleVariant::Incoming)
-        )
-        .child(
-            divider().variant(DividerVariant::Rule).label(Prop::bind(move || SharedString::from(copy::TV_COUNT.replace("{n}", &props.replies.with(|r| r.len()).to_string()))))
-        )
-        .child(
-            chat_thread().label(copy::TV_LABEL).authors(props.authors).messages(props.replies).times(props.times).me(props.me).labels(split(copy::TV_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ThreadViewVariant::Bubbles => ChatThreadVariant::Bubbles, ThreadViewVariant::Log => ChatThreadVariant::Log }))
-        )
-        .child(
-            mention_input().label(copy::TV_REPLY).placeholder(copy::TV_REPLY_HINT).people(props.authors).labels(split(copy::TV_MENTION)).variant(MentionInputVariant::Composer)
-                .on_submit(move |v: &String| cx.emit(ThreadViewEvent::Reply(v.clone())))
-        )
+                .child(
+                    divider().variant(DividerVariant::Rule).label(Prop::bind(move || SharedString::from(copy::TV_COUNT().replace("{n}", &props.replies.with(|r| r.len()).to_string()))))
+                )
+                .child(
+                    chat_thread().label(copy::TV_LABEL()).authors(props.authors).messages(props.replies).times(props.times).me(props.me).labels(split(copy::TV_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ThreadViewVariant::Bubbles => ChatThreadVariant::Bubbles, ThreadViewVariant::Log => ChatThreadVariant::Log }))
+                )
+                .child(
+                    mention_input().label(copy::TV_REPLY()).placeholder(copy::TV_REPLY_HINT()).people(props.authors).labels(split(copy::TV_MENTION())).variant(MentionInputVariant::Composer)
+                        .on_submit(move |v: &String| cx.emit(ThreadViewEvent::Reply(v.clone())))
+                )
+        })
+    })
 }

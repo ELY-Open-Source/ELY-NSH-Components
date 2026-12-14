@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SaturationPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SaturationPanelProps {
     /// The saturation kinds.
     #[prop(default)]
@@ -49,23 +49,28 @@ pub enum SaturationPanelEvent {
 /// saturation: the kind of warmth as a list, the drive on a knob and as a figure, and the wave's shape once it is driven.
 #[component]
 pub fn SaturationPanel(props: SaturationPanelProps, cx: Scope<SaturationPanelEvent>) -> impl IntoElement {
-    let drive = signal(props.drive.get_untracked());
-    effect(move || drive.set(props.drive.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            radio_group().label(copy::SA_KIND).items(props.kinds).value(props.kind).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| cx.emit(SaturationPanelEvent::Kind(*i)))
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let drive = signal(props.drive.get_untracked());
+            effect(move || drive.set(props.drive.get()));
+            stack().variant(StackVariant::Row)
                 .child(
-                    knob().label(copy::SA_DRIVE).value(Prop::bind(move || drive.get())).min(0.0).max(24.0).step(0.1).on_change(move |v: &f32| { drive.set(*v); cx.emit(SaturationPanelEvent::Drive(*v)) })
+                    radio_group().label(copy::SA_KIND()).items(props.kinds).value(props.kind).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| cx.emit(SaturationPanelEvent::Kind(*i)))
                 )
                 .child(
-                    mono_readout().label(copy::SA_FIGURE).value(Prop::bind(move || SharedString::from(format!("{:.1}", drive.get())))).unit(copy::SA_UNIT).places(4).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { SaturationPanelVariant::Lcd => MonoReadoutVariant::Lcd, SaturationPanelVariant::Frame => MonoReadoutVariant::Frame }))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            knob().label(copy::SA_DRIVE()).value(Prop::bind(move || drive.get())).min(0.0).max(24.0).step(0.1).on_change(move |v: &f32| { drive.set(*v); cx.emit(SaturationPanelEvent::Drive(*v)) })
+                        )
+                        .child(
+                            mono_readout().label(copy::SA_FIGURE()).value(Prop::bind(move || SharedString::from(format!("{:.1}", drive.get())))).unit(copy::SA_UNIT()).places(4).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { SaturationPanelVariant::Lcd => MonoReadoutVariant::Lcd, SaturationPanelVariant::Frame => MonoReadoutVariant::Frame }))
+                        )
                 )
-        )
-        .child(
-            oscilloscope().label(copy::SA_SHAPE).samples(props.samples).rate(0.0).variant(OscilloscopeVariant::Outline).size(Size::Small)
-        )
+                .child(
+                    oscilloscope().label(copy::SA_SHAPE()).samples(props.samples).rate(0.0).variant(OscilloscopeVariant::Outline).size(Size::Small)
+                )
+        })
+    })
 }

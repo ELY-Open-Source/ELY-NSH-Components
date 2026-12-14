@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RelatedArticles`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RelatedArticlesProps {
     /// The headlines.
     #[prop(default)]
@@ -40,13 +40,18 @@ pub enum RelatedArticlesEvent {
 /// more on the same story: a numbered list of headlines with their section and age.
 #[component]
 pub fn RelatedArticles(props: RelatedArticlesProps, cx: Scope<RelatedArticlesEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::RA_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            list().label(copy::RA_TITLE).items(props.headlines).descriptions(props.details).empty(copy::RA_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { RelatedArticlesVariant::Index => ListVariant::Index, RelatedArticlesVariant::Rows => ListVariant::Rows }))
-                .on_select(move |i: &u32| cx.emit(RelatedArticlesEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::RA_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    list().label(copy::RA_TITLE()).items(props.headlines).descriptions(props.details).empty(copy::RA_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { RelatedArticlesVariant::Index => ListVariant::Index, RelatedArticlesVariant::Rows => ListVariant::Rows }))
+                        .on_select(move |i: &u32| cx.emit(RelatedArticlesEvent::Open(*i)))
+                )
+        })
+    })
 }

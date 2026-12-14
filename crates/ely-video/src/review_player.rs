@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReviewPlayer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReviewPlayerProps {
     /// The cut.
     #[prop(default)]
@@ -55,14 +55,19 @@ pub enum ReviewPlayerEvent {
 /// the review cut playing with captions, and the speed to watch it at.
 #[component]
 pub fn ReviewPlayer(props: ReviewPlayerProps, cx: Scope<ReviewPlayerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            video_player().src(props.src).title(props.title).poster(props.poster).labels(split(copy::RP_WORDS)).cues(props.cues).times(props.times)
-                .variant(Prop::bind(move || match props.variant.get() { ReviewPlayerVariant::Inline => VideoPlayerVariant::Inline, ReviewPlayerVariant::Theater => VideoPlayerVariant::Theater }))
-                .on_play(move |v: &bool| cx.emit(ReviewPlayerEvent::Play(*v)))
-        )
-        .child(
-            playback_speed().label(copy::RP_SPEED).value(props.speed).normal(copy::RP_NORMAL).variant(PlaybackSpeedVariant::Segments).size(Size::Small).on_change(move |v: &f64| cx.emit(ReviewPlayerEvent::Speed(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    video_player().src(props.src).title(props.title).poster(props.poster).labels(split(copy::RP_WORDS())).cues(props.cues).times(props.times)
+                        .variant(Prop::bind(move || match props.variant.get() { ReviewPlayerVariant::Inline => VideoPlayerVariant::Inline, ReviewPlayerVariant::Theater => VideoPlayerVariant::Theater }))
+                        .on_play(move |v: &bool| cx.emit(ReviewPlayerEvent::Play(*v)))
+                )
+                .child(
+                    playback_speed().label(copy::RP_SPEED()).value(props.speed).normal(copy::RP_NORMAL()).variant(PlaybackSpeedVariant::Segments).size(Size::Small).on_change(move |v: &f64| cx.emit(ReviewPlayerEvent::Speed(*v)))
+                )
+        })
+    })
 }

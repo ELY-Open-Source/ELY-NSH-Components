@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DebugToolbar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DebugToolbarProps {
     /// The program is stopped at a breakpoint.
     #[prop(default)]
@@ -40,20 +40,25 @@ pub enum DebugToolbarEvent {
 /// the debugger's keys: a lamp and line for where the program stopped, then continue or pause, step over, step into, step out, restart and stop.
 #[component]
 pub fn DebugToolbar(props: DebugToolbarProps, cx: Scope<DebugToolbarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            status_dot().label(Prop::bind(move || SharedString::from(copy::DB_STATES.split(" | ").nth(props.halted.get() as usize).unwrap_or_default()))).size(Size::Small)
-                .variant(Prop::bind(move || if props.halted.get() { StatusDotVariant::Idle } else { StatusDotVariant::Online }))
-        )
-        .child(
-            toolbar().label(copy::DB_LABEL).groups(split(copy::DB_GROUPS)).members(vec![0, 1, 1, 1, 2, 2]).more(copy::DB_MORE).size(Size::Small)
-                .tools(Prop::bind(move || { let mut t = split(copy::DB_TOOLS); if !props.halted.get() { t[0] = SharedString::from(copy::DB_PAUSE) } t }))
-                .glyphs(Prop::bind(move || vec![if props.halted.get() { IconGlyph::Play } else { IconGlyph::Pause }, IconGlyph::Next, IconGlyph::Enter, IconGlyph::TurnBack, IconGlyph::Restore, IconGlyph::Stop]))
-                .variant(Prop::bind(move || match props.variant.get() { DebugToolbarVariant::Bar => ToolbarVariant::Bar, DebugToolbarVariant::Keys => ToolbarVariant::Keys }))
-                .on_use(move |i: &u32| cx.emit(DebugToolbarEvent::Use(*i)))
-        )
-        .child(
-            text().variant(TextVariant::Muted).text(Prop::bind(move || if props.halted.get() { SharedString::from(copy::DB_AT.replace("{where}", &props.location.get())) } else { SharedString::from(copy::DB_RUNNING) }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    status_dot().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::DB_STATES()).into_iter().nth(props.halted.get() as usize).unwrap_or_default()))).size(Size::Small)
+                        .variant(Prop::bind(move || if props.halted.get() { StatusDotVariant::Idle } else { StatusDotVariant::Online }))
+                )
+                .child(
+                    toolbar().label(copy::DB_LABEL()).groups(split(copy::DB_GROUPS())).members(vec![0, 1, 1, 1, 2, 2]).more(copy::DB_MORE()).size(Size::Small)
+                        .tools(Prop::bind(move || { let mut t = split(copy::DB_TOOLS()); if !props.halted.get() { t[0] = SharedString::from(copy::DB_PAUSE()) } t }))
+                        .glyphs(Prop::bind(move || vec![if props.halted.get() { IconGlyph::Play } else { IconGlyph::Pause }, IconGlyph::Next, IconGlyph::Enter, IconGlyph::TurnBack, IconGlyph::Restore, IconGlyph::Stop]))
+                        .variant(Prop::bind(move || match props.variant.get() { DebugToolbarVariant::Bar => ToolbarVariant::Bar, DebugToolbarVariant::Keys => ToolbarVariant::Keys }))
+                        .on_use(move |i: &u32| cx.emit(DebugToolbarEvent::Use(*i)))
+                )
+                .child(
+                    text().variant(TextVariant::Muted).text(Prop::bind(move || if props.halted.get() { SharedString::from(copy::DB_AT().replace("{where}", &props.location.get())) } else { SharedString::from(copy::DB_RUNNING()) }))
+                )
+        })
+    })
 }

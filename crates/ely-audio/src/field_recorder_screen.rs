@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FieldRecorderScreen`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FieldRecorderScreenProps {
     /// The screen lines, two to a page.
     #[prop(default)]
@@ -46,23 +46,28 @@ pub enum FieldRecorderScreenEvent {
 /// the screen of a handheld recorder: the file, format and time on a small LCD, the input levels, the battery, and a record lamp.
 #[component]
 pub fn FieldRecorderScreen(props: FieldRecorderScreenProps, cx: Scope<FieldRecorderScreenEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    led_indicator().label(copy::FR_REC).lit(props.playing).on(copy::FR_REC_ON).off(copy::FR_REC_OFF).variant(LedIndicatorVariant::Accent).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(copy::FR_REC()).lit(props.playing).on(copy::FR_REC_ON()).off(copy::FR_REC_OFF()).variant(LedIndicatorVariant::Accent).size(Size::Small)
+                        )
+                        .child(
+                            battery_gauge().label(copy::FR_BATTERY()).value(props.battery).labels(split(copy::FR_BATTERY_WORDS())).variant(BatteryGaugeVariant::Cells).size(Size::Small)
+                        )
                 )
                 .child(
-                    battery_gauge().label(copy::FR_BATTERY).value(props.battery).labels(split(copy::FR_BATTERY_WORDS)).variant(BatteryGaugeVariant::Cells).size(Size::Small)
+                    lcd_readout().label(copy::FR_SCREEN()).lines(props.lines).labels(split(copy::FR_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { FieldRecorderScreenVariant::Backlit => LcdReadoutVariant::Backlit, FieldRecorderScreenVariant::Reflective => LcdReadoutVariant::Reflective }))
+                        .on_page(move |i: &u32| cx.emit(FieldRecorderScreenEvent::Page(*i)))
                 )
-        )
-        .child(
-            lcd_readout().label(copy::FR_SCREEN).lines(props.lines).labels(split(copy::FR_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { FieldRecorderScreenVariant::Backlit => LcdReadoutVariant::Backlit, FieldRecorderScreenVariant::Reflective => LcdReadoutVariant::Reflective }))
-                .on_page(move |i: &u32| cx.emit(FieldRecorderScreenEvent::Page(*i)))
-        )
-        .child(
-            peak_meter().label(copy::FR_LEVELS).channels(split(copy::FR_SIDES)).values(props.levels).labels(split(copy::FR_LEVEL_WORDS)).variant(PeakMeterVariant::Mono).size(Size::Small)
-        )
+                .child(
+                    peak_meter().label(copy::FR_LEVELS()).channels(split(copy::FR_SIDES())).values(props.levels).labels(split(copy::FR_LEVEL_WORDS())).variant(PeakMeterVariant::Mono).size(Size::Small)
+                )
+        })
+    })
 }

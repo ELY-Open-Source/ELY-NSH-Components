@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WeatherRadar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WeatherRadarProps {
     /// The radar frames, oldest first.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum WeatherRadarEvent {
 /// the weather radar loop: radar frames to step through with their times, and the rain scale beside them.
 #[component]
 pub fn WeatherRadar(props: WeatherRadarProps, cx: Scope<WeatherRadarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::WR_TITLE).meta(Prop::bind(move || props.times.with(|t| t.get(props.value.get() as usize).cloned().unwrap_or_default()))).variant(PanelVariant::Ruled)
-        .child(
-            carousel().label(copy::WR_LOOP).images(props.frames).captions(props.times).value(props.value).labels(split(copy::WR_KEYS))
-                .variant(Prop::bind(move || match props.variant.get() { WeatherRadarVariant::Full => CarouselVariant::Full, WeatherRadarVariant::Peek => CarouselVariant::Peek }))
-                .on_change(move |i: &u32| cx.emit(WeatherRadarEvent::Change(*i)))
-        )
-        .child(
-            chart_legend().label(copy::WR_SCALE).items(split(copy::WR_LEVELS)).hidden(copy::WR_HIDDEN).variant(ChartLegendVariant::Row)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::WR_TITLE()).meta(Prop::bind(move || props.times.with(|t| t.get(props.value.get() as usize).cloned().unwrap_or_default()))).variant(PanelVariant::Ruled)
+                .child(
+                    carousel().label(copy::WR_LOOP()).images(props.frames).captions(props.times).value(props.value).labels(split(copy::WR_KEYS()))
+                        .variant(Prop::bind(move || match props.variant.get() { WeatherRadarVariant::Full => CarouselVariant::Full, WeatherRadarVariant::Peek => CarouselVariant::Peek }))
+                        .on_change(move |i: &u32| cx.emit(WeatherRadarEvent::Change(*i)))
+                )
+                .child(
+                    chart_legend().label(copy::WR_SCALE()).items(split(copy::WR_LEVELS())).hidden(copy::WR_HIDDEN()).variant(ChartLegendVariant::Row)
+                )
+        })
+    })
 }

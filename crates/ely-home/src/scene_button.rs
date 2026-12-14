@@ -4,7 +4,7 @@ use ely_base::{CaptionVariant, IconGlyph, KeyCapVariant, StackVariant, caption, 
 use nsh_core::prelude::*;
 
 /// The props of [`SceneButton`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SceneButtonProps {
     /// The scene.
     #[prop(default)]

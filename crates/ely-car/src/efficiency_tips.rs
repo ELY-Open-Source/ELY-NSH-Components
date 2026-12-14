@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EfficiencyTips`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EfficiencyTipsProps {
     /// The tip shown.
     #[prop(default)]
@@ -39,9 +39,14 @@ pub enum EfficiencyTipsEvent {
 /// ways to go further, a page each with a step meter, to swipe through and skip.
 #[component]
 pub fn EfficiencyTips(props: EfficiencyTipsProps, cx: Scope<EfficiencyTipsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    onboarding_pager().titles(split(copy::ET_TITLES)).bodies(split(copy::ET_BODIES)).labels(split(copy::ET_WORDS)).value(props.page)
-        .variant(Prop::bind(move || match props.variant.get() { EfficiencyTipsVariant::Paper => OnboardingPagerVariant::Paper, EfficiencyTipsVariant::Ink => OnboardingPagerVariant::Ink }))
-        .on_change(move |i: &u32| cx.emit(EfficiencyTipsEvent::Change(*i)))
-        .on_skip(move || cx.emit(EfficiencyTipsEvent::Done)).on_start(move || cx.emit(EfficiencyTipsEvent::Done))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            onboarding_pager().titles(split(copy::ET_TITLES())).bodies(split(copy::ET_BODIES())).labels(split(copy::ET_WORDS())).value(props.page)
+                .variant(Prop::bind(move || match props.variant.get() { EfficiencyTipsVariant::Paper => OnboardingPagerVariant::Paper, EfficiencyTipsVariant::Ink => OnboardingPagerVariant::Ink }))
+                .on_change(move |i: &u32| cx.emit(EfficiencyTipsEvent::Change(*i)))
+                .on_skip(move || cx.emit(EfficiencyTipsEvent::Done)).on_start(move || cx.emit(EfficiencyTipsEvent::Done))
+        })
+    })
 }

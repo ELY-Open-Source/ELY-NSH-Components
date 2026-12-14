@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StationCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StationCardProps {
     /// The station.
     #[prop(default)]
@@ -50,19 +50,24 @@ pub enum StationCardEvent {
 /// one work station: its name and operator, whether it runs, parts made on a counter, and the current cycle as a bar.
 #[component]
 pub fn StationCard(props: StationCardProps, cx: Scope<StationCardEvent>) -> impl IntoElement {
-    card().title(props.name).meta(props.operator).action(copy::SC_OPEN)
-        .variant(Prop::bind(move || match props.variant.get() { StationCardVariant::Outline => CardVariant::Outline, StationCardVariant::Ink => CardVariant::Ink, StationCardVariant::Rail => CardVariant::Rail }))
-        .on_action(move || cx.emit(StationCardEvent::Open))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.name).meta(props.operator).action(copy::SC_OPEN())
+                .variant(Prop::bind(move || match props.variant.get() { StationCardVariant::Outline => CardVariant::Outline, StationCardVariant::Ink => CardVariant::Ink, StationCardVariant::Rail => CardVariant::Rail }))
+                .on_action(move || cx.emit(StationCardEvent::Open))
                 .child(
-                    led_indicator().label(copy::SC_STATE).lit(props.running).on(copy::SC_RUNNING).off(copy::SC_STOPPED).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(copy::SC_STATE()).lit(props.running).on(copy::SC_RUNNING()).off(copy::SC_STOPPED()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
+                        .child(
+                            counter().label(copy::SC_PARTS()).value(props.parts).places(4u32).size(Size::Small)
+                        )
                 )
                 .child(
-                    counter().label(copy::SC_PARTS).value(props.parts).places(4u32).size(Size::Small)
+                    progress_bar().label(copy::SC_CYCLE()).value(props.cycle).format(copy::SC_CYCLE_DONE()).variant(ProgressBarVariant::Scan)
                 )
-        )
-        .child(
-            progress_bar().label(copy::SC_CYCLE).value(props.cycle).format(copy::SC_CYCLE_DONE).variant(ProgressBarVariant::Scan)
-        )
+        })
+    })
 }

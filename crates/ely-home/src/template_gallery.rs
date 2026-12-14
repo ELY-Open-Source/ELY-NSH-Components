@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TemplateGallery`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TemplateGalleryProps {
     /// The categories.
     #[prop(default)]
@@ -49,13 +49,18 @@ pub enum TemplateGalleryEvent {
 /// ready-made automations by category, each with what it does, to start from.
 #[component]
 pub fn TemplateGallery(props: TemplateGalleryProps, cx: Scope<TemplateGalleryEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::TG_LABEL).items(props.categories).counts(props.counts).current(0)
-                .variant(Prop::bind(move || match props.variant.get() { TemplateGalleryVariant::Strip => SegmentedNavVariant::Strip, TemplateGalleryVariant::Open => SegmentedNavVariant::Open }))
-                .on_change(move |i: &u32| cx.emit(TemplateGalleryEvent::Category(*i)))
-        )
-        .child(
-            list().label(copy::TG_LIST).items(props.templates).descriptions(props.descriptions).empty(copy::TG_EMPTY).variant(ListVariant::Rows).on_select(move |i: &u32| cx.emit(TemplateGalleryEvent::Use(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_nav().label(copy::TG_LABEL()).items(props.categories).counts(props.counts).current(0)
+                        .variant(Prop::bind(move || match props.variant.get() { TemplateGalleryVariant::Strip => SegmentedNavVariant::Strip, TemplateGalleryVariant::Open => SegmentedNavVariant::Open }))
+                        .on_change(move |i: &u32| cx.emit(TemplateGalleryEvent::Category(*i)))
+                )
+                .child(
+                    list().label(copy::TG_LIST()).items(props.templates).descriptions(props.descriptions).empty(copy::TG_EMPTY()).variant(ListVariant::Rows).on_select(move |i: &u32| cx.emit(TemplateGalleryEvent::Use(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ClimateControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ClimateControlProps {
     /// The driver's and passenger's temperature in °C.
     #[prop(default)]
@@ -49,26 +49,31 @@ pub enum ClimateControlEvent {
 /// the cabin climate: the driver's and passenger's temperature to step, the fan speed on a click knob, and where the air goes.
 #[component]
 pub fn ClimateControl(props: ClimateControlProps, cx: Scope<ClimateControlEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let names = copy::CC_SIDES.split(" | ").collect::<Vec<_>>();
-    let side = move |i: u32| number_field().label(names[i as usize]).value(Prop::bind(move || props.temps.with(|t| t.get(i as usize).copied().unwrap_or(21.0)))).range(NumberRange::new(16.0, 28.0, 0.5)).units(split(copy::CC_UNIT)).variant(NumberFieldVariant::Stepper)
-      .on_change(move |v: &f64| cx.emit(ClimateControlEvent::Temp(i, *v)));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let names = ely_base::copy::parts(copy::CC_SIDES()).into_iter().collect::<Vec<_>>();
+            let side = move |i: u32| number_field().label(names[i as usize].clone()).value(Prop::bind(move || props.temps.with(|t| t.get(i as usize).copied().unwrap_or(21.0)))).range(NumberRange::new(16.0, 28.0, 0.5)).units(split(copy::CC_UNIT())).variant(NumberFieldVariant::Stepper)
+              .on_change(move |v: &f64| cx.emit(ClimateControlEvent::Temp(i, *v)));
+            stack().variant(StackVariant::Column)
                 .child(
-                    side(0)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            side(0)
+                        )
+                        .child(
+                            stepped_knob().label(copy::CC_FAN()).positions(split(copy::CC_SPEEDS())).value(props.fan)
+                                .variant(Prop::bind(move || match props.variant.get() { ClimateControlVariant::Outline => SteppedKnobVariant::Outline, ClimateControlVariant::Inverse => SteppedKnobVariant::Inverse }))
+                                .on_change(move |i: &u32| cx.emit(ClimateControlEvent::Fan(*i)))
+                        )
+                        .child(
+                            side(1)
+                        )
                 )
                 .child(
-                    stepped_knob().label(copy::CC_FAN).positions(split(copy::CC_SPEEDS)).value(props.fan)
-                        .variant(Prop::bind(move || match props.variant.get() { ClimateControlVariant::Outline => SteppedKnobVariant::Outline, ClimateControlVariant::Inverse => SteppedKnobVariant::Inverse }))
-                        .on_change(move |i: &u32| cx.emit(ClimateControlEvent::Fan(*i)))
+                    segmented_control().label(copy::CC_AIR()).items(split(copy::CC_VENTS())).value(props.airflow).size(Size::Small).on_change(move |i: &u32| cx.emit(ClimateControlEvent::Airflow(*i)))
                 )
-                .child(
-                    side(1)
-                )
-        )
-        .child(
-            segmented_control().label(copy::CC_AIR).items(split(copy::CC_VENTS)).value(props.airflow).size(Size::Small).on_change(move |i: &u32| cx.emit(ClimateControlEvent::Airflow(*i)))
-        )
+        })
+    })
 }

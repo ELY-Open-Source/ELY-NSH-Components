@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VariableInspector`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VariableInspectorProps {
     /// The groups.
     #[prop(default)]
@@ -49,13 +49,18 @@ pub enum VariableInspectorEvent {
 /// the variables of a run: a search, and the variables grouped as inputs, step outputs and globals, each with its value to edit.
 #[component]
 pub fn VariableInspector(props: VariableInspectorProps, cx: Scope<VariableInspectorEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            search_field().label(copy::VI_SEARCH).placeholder(copy::VI_HINT).clear(copy::VI_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(VariableInspectorEvent::Search(q.clone())))
-        )
-        .child(
-            inspector().label(copy::VI_TITLE).sections(props.sections).counts(props.counts).fields(props.fields).values(props.values).empty(copy::VI_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { VariableInspectorVariant::Panel => InspectorVariant::Panel, VariableInspectorVariant::Flush => InspectorVariant::Flush }))
-                .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(VariableInspectorEvent::Change(*i, v.clone())) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_field().label(copy::VI_SEARCH()).placeholder(copy::VI_HINT()).clear(copy::VI_CLEAR()).size(Size::Small).on_submit(move |q: &String| cx.emit(VariableInspectorEvent::Search(q.clone())))
+                )
+                .child(
+                    inspector().label(copy::VI_TITLE()).sections(props.sections).counts(props.counts).fields(props.fields).values(props.values).empty(copy::VI_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { VariableInspectorVariant::Panel => InspectorVariant::Panel, VariableInspectorVariant::Flush => InspectorVariant::Flush }))
+                        .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(VariableInspectorEvent::Change(*i, v.clone())) })
+                )
+        })
+    })
 }

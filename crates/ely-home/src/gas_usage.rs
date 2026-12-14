@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GasUsage`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GasUsageProps {
     /// The meter reading in m³.
     #[prop(default)]
@@ -32,12 +32,17 @@ pub enum GasUsageVariant {
 /// the gas meter: its reading in digit cells, and the gas used each day this month as a trace.
 #[component]
 pub fn GasUsage(props: GasUsageProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            counter().label(copy::GU_METER).value(props.reading).places(6)
-                .variant(Prop::bind(move || match props.variant.get() { GasUsageVariant::Cells => CounterVariant::Cells, GasUsageVariant::Ink => CounterVariant::Ink }))
-        )
-        .child(
-            sparkline().label(copy::GU_DAILY).values(props.days).unit(copy::GU_UNIT).variant(SparklineVariant::Bars).size(Size::Large)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    counter().label(copy::GU_METER()).value(props.reading).places(6)
+                        .variant(Prop::bind(move || match props.variant.get() { GasUsageVariant::Cells => CounterVariant::Cells, GasUsageVariant::Ink => CounterVariant::Ink }))
+                )
+                .child(
+                    sparkline().label(copy::GU_DAILY()).values(props.days).unit(copy::GU_UNIT()).variant(SparklineVariant::Bars).size(Size::Large)
+                )
+        })
+    })
 }

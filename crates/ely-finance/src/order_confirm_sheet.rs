@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OrderConfirmSheet`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OrderConfirmSheetProps {
     /// Shown while true.
     #[prop(default)]
@@ -44,23 +44,28 @@ pub enum OrderConfirmSheetEvent {
 /// the order's terms on a bottom sheet for a last look; holding the send key sends it, cancel or a swipe down drops it.
 #[component]
 pub fn OrderConfirmSheet(props: OrderConfirmSheetProps, cx: Scope<OrderConfirmSheetEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    drawer().open(props.open).title(copy::CS_TITLE).close(copy::CS_CLOSE).grabber(copy::CS_GRABBER)
-        .variant(Prop::bind(move || match props.variant.get() { OrderConfirmSheetVariant::Bottom => DrawerVariant::Bottom, OrderConfirmSheetVariant::Right => DrawerVariant::Right }))
-        .on_close(move || cx.emit(OrderConfirmSheetEvent::Close))
-        .child(
-            description_list().title(copy::CS_TERMS).terms(split(copy::CS_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            callout().title(copy::CS_CAUTION).body(props.warning).variant(CalloutVariant::Warning)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            drawer().open(props.open).title(copy::CS_TITLE()).close(copy::CS_CLOSE()).grabber(copy::CS_GRABBER())
+                .variant(Prop::bind(move || match props.variant.get() { OrderConfirmSheetVariant::Bottom => DrawerVariant::Bottom, OrderConfirmSheetVariant::Right => DrawerVariant::Right }))
+                .on_close(move || cx.emit(OrderConfirmSheetEvent::Close))
                 .child(
-                    button().label(copy::CS_CANCEL).variant(ButtonVariant::Quiet).on_press(move || cx.emit(OrderConfirmSheetEvent::Close))
+                    description_list().title(copy::CS_TERMS()).terms(split(copy::CS_TERM_NAMES())).details(props.terms).variant(DescriptionListVariant::Rows)
                 )
                 .child(
-                    hold_button().label(copy::CS_SEND).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(OrderConfirmSheetEvent::Confirm))
+                    callout().title(copy::CS_CAUTION()).body(props.warning).variant(CalloutVariant::Warning)
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::CS_CANCEL()).variant(ButtonVariant::Quiet).on_press(move || cx.emit(OrderConfirmSheetEvent::Close))
+                        )
+                        .child(
+                            hold_button().label(copy::CS_SEND()).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(OrderConfirmSheetEvent::Confirm))
+                        )
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InverterStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InverterStatusProps {
     /// The inverter.
     #[prop(default)]
@@ -49,24 +49,29 @@ pub enum InverterStatusEvent {
 /// one inverter: its state lamp, AC output, DC and AC readings, and a power key to run or stop it.
 #[component]
 pub fn InverterStatus(props: InverterStatusProps, cx: Scope<InverterStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let word = move || split(copy::IN_STATES).get(props.state.get() as usize).cloned().unwrap_or_default();
-    let dot = move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline };
-    panel().title(props.name).meta(copy::IN_META).variant(PanelVariant::Inset)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let word = move || split(copy::IN_STATES()).get(props.state.get() as usize).cloned().unwrap_or_default();
+            let dot = move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline };
+            panel().title(props.name).meta(copy::IN_META()).variant(PanelVariant::Inset)
                 .child(
-                    status_dot().label(Prop::bind(word)).variant(Prop::bind(dot))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            status_dot().label(Prop::bind(word)).variant(Prop::bind(dot))
+                        )
+                        .child(
+                            number_display().value(props.power).decimals(1).label(copy::IN_OUTPUT()).unit(copy::IN_KW())
+                                .variant(Prop::bind(move || match props.variant.get() { InverterStatusVariant::Plain => NumberDisplayVariant::Plain, InverterStatusVariant::Delta => NumberDisplayVariant::Delta }))
+                        )
                 )
                 .child(
-                    number_display().value(props.power).decimals(1).label(copy::IN_OUTPUT).unit(copy::IN_KW)
-                        .variant(Prop::bind(move || match props.variant.get() { InverterStatusVariant::Plain => NumberDisplayVariant::Plain, InverterStatusVariant::Delta => NumberDisplayVariant::Delta }))
+                    description_list().title(copy::IN_READINGS()).terms(split(copy::IN_TERMS())).details(props.readings).variant(DescriptionListVariant::Cells)
                 )
-        )
-        .child(
-            description_list().title(copy::IN_READINGS).terms(split(copy::IN_TERMS)).details(props.readings).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            power_toggle().label(copy::IN_RUN).on(copy::IN_ON).off(copy::IN_OFF).checked(props.running).on_change(move |b: &bool| cx.emit(InverterStatusEvent::Run(*b)))
-        )
+                .child(
+                    power_toggle().label(copy::IN_RUN()).on(copy::IN_ON()).off(copy::IN_OFF()).checked(props.running).on_change(move |b: &bool| cx.emit(InverterStatusEvent::Run(*b)))
+                )
+        })
+    })
 }

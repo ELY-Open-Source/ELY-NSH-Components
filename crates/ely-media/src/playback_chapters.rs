@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PlaybackChapters`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PlaybackChaptersProps {
     /// Each chapter's art.
     #[prop(default)]
@@ -43,32 +43,37 @@ pub enum PlaybackChaptersEvent {
 /// the chapter playing: its art large, its name and number, marks for every chapter, and keys to the chapter before and after.
 #[component]
 pub fn PlaybackChapters(props: PlaybackChaptersProps, cx: Scope<PlaybackChaptersEvent>) -> impl IntoElement {
-    let at = signal(props.current.get_untracked());
-    effect(move || at.set(props.current.get()));
-    let n = move || props.names.with(|v| v.len() as u32).max(1);
-    let go = move |i: u32| { let v = i.min(n() - 1); at.set(v); cx.emit(PlaybackChaptersEvent::Jump(v)) };
-    stack().variant(StackVariant::Column)
-        .child(
-            image().alt(copy::PH_ART).fallback(copy::PH_MISSING).ratio(1.0).variant(ImageVariant::Frame)
-                .src(Prop::bind(move || props.arts.with(|a| a.get(at.get() as usize).cloned().unwrap_or_default())))
-        )
-        .child(
-            heading().variant(HeadingVariant::Section)
-                .text(Prop::bind(move || props.names.with(|v| v.get(at.get() as usize).cloned().unwrap_or_default())))
-                .index(Prop::bind(move || SharedString::from(format!("{:02}", at.get() + 1))))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(props.current.get_untracked());
+            effect(move || at.set(props.current.get()));
+            let n = move || props.names.with(|v| v.len() as u32).max(1);
+            let go = move |i: u32| { let v = i.min(n() - 1); at.set(v); cx.emit(PlaybackChaptersEvent::Jump(v)) };
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon_button().glyph(IconGlyph::Previous).label(copy::PH_BACK).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || go(at.get_untracked().saturating_sub(1)))
+                    image().alt(copy::PH_ART()).fallback(copy::PH_MISSING()).ratio(1.0).variant(ImageVariant::Frame)
+                        .src(Prop::bind(move || props.arts.with(|a| a.get(at.get() as usize).cloned().unwrap_or_default())))
                 )
                 .child(
-                    page_dots().total(Prop::bind(n)).value(Prop::bind(move || at.get())).label(copy::PH_LABEL).item_label(copy::PH_ITEM)
-                        .variant(Prop::bind(move || match props.variant.get() { PlaybackChaptersVariant::Dots => PageDotsVariant::Dots, PlaybackChaptersVariant::Bars => PageDotsVariant::Bars }))
-                        .on_change(move |i: &u32| go(*i))
+                    heading().variant(HeadingVariant::Section)
+                        .text(Prop::bind(move || props.names.with(|v| v.get(at.get() as usize).cloned().unwrap_or_default())))
+                        .index(Prop::bind(move || SharedString::from(format!("{:02}", at.get() + 1))))
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Next).label(copy::PH_NEXT).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || go(at.get_untracked() + 1))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon_button().glyph(IconGlyph::Previous).label(copy::PH_BACK()).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || go(at.get_untracked().saturating_sub(1)))
+                        )
+                        .child(
+                            page_dots().total(Prop::bind(n)).value(Prop::bind(move || at.get())).label(copy::PH_LABEL()).item_label(copy::PH_ITEM())
+                                .variant(Prop::bind(move || match props.variant.get() { PlaybackChaptersVariant::Dots => PageDotsVariant::Dots, PlaybackChaptersVariant::Bars => PageDotsVariant::Bars }))
+                                .on_change(move |i: &u32| go(*i))
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Next).label(copy::PH_NEXT()).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || go(at.get_untracked() + 1))
+                        )
                 )
-        )
+        })
+    })
 }

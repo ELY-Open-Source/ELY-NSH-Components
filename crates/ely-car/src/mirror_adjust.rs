@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MirrorAdjust`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MirrorAdjustProps {
     /// 0 left, 1 right.
     #[prop(default)]
@@ -49,17 +49,22 @@ pub enum MirrorAdjustEvent {
 /// the door mirrors: which mirror, a pad to aim it, and a switch to fold them in.
 #[component]
 pub fn MirrorAdjust(props: MirrorAdjustProps, cx: Scope<MirrorAdjustEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::MA_MIRROR).items(split(copy::MA_SIDES)).value(props.side).size(Size::Small).on_change(move |i: &u32| cx.emit(MirrorAdjustEvent::Side(*i)))
-        )
-        .child(
-            xy_pad().label(copy::MA_AIM).labels(split(copy::MA_AXES)).value(props.aim).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { MirrorAdjustVariant::Grid => XYPadVariant::Grid, MirrorAdjustVariant::Scope => XYPadVariant::Scope }))
-                .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(MirrorAdjustEvent::Aim(*x, *y)) })
-        )
-        .child(
-            switch().label(copy::MA_FOLD).on(copy::MA_FOLDED).off(copy::MA_OUT).checked(props.checked).on_change(move |v: &bool| cx.emit(MirrorAdjustEvent::Fold(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::MA_MIRROR()).items(split(copy::MA_SIDES())).value(props.side).size(Size::Small).on_change(move |i: &u32| cx.emit(MirrorAdjustEvent::Side(*i)))
+                )
+                .child(
+                    xy_pad().label(copy::MA_AIM()).labels(split(copy::MA_AXES())).value(props.aim).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { MirrorAdjustVariant::Grid => XYPadVariant::Grid, MirrorAdjustVariant::Scope => XYPadVariant::Scope }))
+                        .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(MirrorAdjustEvent::Aim(*x, *y)) })
+                )
+                .child(
+                    switch().label(copy::MA_FOLD()).on(copy::MA_FOLDED()).off(copy::MA_OUT()).checked(props.checked).on_change(move |v: &bool| cx.emit(MirrorAdjustEvent::Fold(*v)))
+                )
+        })
+    })
 }

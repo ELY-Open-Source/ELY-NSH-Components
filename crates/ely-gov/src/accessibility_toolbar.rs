@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AccessibilityToolbar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AccessibilityToolbarProps {
     /// The text size step.
     #[prop(default)]
@@ -55,19 +55,24 @@ pub enum AccessibilityToolbarEvent {
 /// the accessibility bar: the text size in three steps, and keys for high contrast, reading aloud and pausing motion.
 #[component]
 pub fn AccessibilityToolbar(props: AccessibilityToolbarProps, cx: Scope<AccessibilityToolbarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let look = move || match props.variant.get() { AccessibilityToolbarVariant::Ink => ToggleButtonVariant::Ink, AccessibilityToolbarVariant::Accent => ToggleButtonVariant::Accent };
-    stack().variant(StackVariant::Row)
-        .child(
-            segmented_control().label(copy::AX_SIZE).items(split(copy::AX_SIZES)).value(props.scale).size(Size::Small).on_change(move |i: &u32| cx.emit(AccessibilityToolbarEvent::Scale(*i)))
-        )
-        .child(
-            toggle_button().label(copy::AX_CONTRAST).pressed(props.contrast).variant(Prop::bind(look)).size(Size::Small).on_change(move |b: &bool| cx.emit(AccessibilityToolbarEvent::Contrast(*b)))
-        )
-        .child(
-            toggle_button().label(copy::AX_SPEECH).pressed(props.speech).variant(Prop::bind(look)).size(Size::Small).on_change(move |b: &bool| cx.emit(AccessibilityToolbarEvent::Speech(*b)))
-        )
-        .child(
-            toggle_button().label(copy::AX_STILL).pressed(props.still).variant(Prop::bind(look)).size(Size::Small).on_change(move |b: &bool| cx.emit(AccessibilityToolbarEvent::Still(*b)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let look = move || match props.variant.get() { AccessibilityToolbarVariant::Ink => ToggleButtonVariant::Ink, AccessibilityToolbarVariant::Accent => ToggleButtonVariant::Accent };
+            stack().variant(StackVariant::Row)
+                .child(
+                    segmented_control().label(copy::AX_SIZE()).items(split(copy::AX_SIZES())).value(props.scale).size(Size::Small).on_change(move |i: &u32| cx.emit(AccessibilityToolbarEvent::Scale(*i)))
+                )
+                .child(
+                    toggle_button().label(copy::AX_CONTRAST()).pressed(props.contrast).variant(Prop::bind(look)).size(Size::Small).on_change(move |b: &bool| cx.emit(AccessibilityToolbarEvent::Contrast(*b)))
+                )
+                .child(
+                    toggle_button().label(copy::AX_SPEECH()).pressed(props.speech).variant(Prop::bind(look)).size(Size::Small).on_change(move |b: &bool| cx.emit(AccessibilityToolbarEvent::Speech(*b)))
+                )
+                .child(
+                    toggle_button().label(copy::AX_STILL()).pressed(props.still).variant(Prop::bind(look)).size(Size::Small).on_change(move |b: &bool| cx.emit(AccessibilityToolbarEvent::Still(*b)))
+                )
+        })
+    })
 }

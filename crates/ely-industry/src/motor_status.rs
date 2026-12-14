@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MotorStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MotorStatusProps {
     /// The motor.
     #[prop(default)]
@@ -41,23 +41,28 @@ pub enum MotorStatusVariant {
 /// a motor's health at a glance: its state, the current drawn against the rating on a dial, and its temperature, speed and vibration.
 #[component]
 pub fn MotorStatus(props: MotorStatusProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.name).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.name).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            dynamic(move || { let s = props.state.get(); status_dot().label(split(copy::MS_STATES()).get(s as usize).cloned().unwrap_or_default())
+                                .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }) })
+                        )
                 )
                 .child(
-                    dynamic(move || { let s = props.state.get(); status_dot().label(split(copy::MS_STATES).get(s as usize).cloned().unwrap_or_default())
-                        .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }) })
+                    analog_gauge().label(copy::MS_CURRENT()).value(props.amps).min(0.0).max(Prop::bind(move || props.rated.get().max(1.0) * 1.25)).labels(split(copy::MS_GAUGE())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { MotorStatusVariant::Panel => AnalogGaugeVariant::Panel, MotorStatusVariant::Ink => AnalogGaugeVariant::Ink }))
                 )
-        )
-        .child(
-            analog_gauge().label(copy::MS_CURRENT).value(props.amps).min(0.0).max(Prop::bind(move || props.rated.get().max(1.0) * 1.25)).labels(split(copy::MS_GAUGE)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { MotorStatusVariant::Panel => AnalogGaugeVariant::Panel, MotorStatusVariant::Ink => AnalogGaugeVariant::Ink }))
-        )
-        .child(
-            kpi_strip().label(copy::MS_READINGS).items(split(copy::MS_TERMS)).values(props.readings)
-        )
+                .child(
+                    kpi_strip().label(copy::MS_READINGS()).items(split(copy::MS_TERMS())).values(props.readings)
+                )
+        })
+    })
 }

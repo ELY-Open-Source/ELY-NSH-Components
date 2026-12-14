@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NewsFeedPanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NewsFeedPanelProps {
     /// The source per headline.
     #[prop(default)]
@@ -50,16 +50,21 @@ pub enum NewsFeedPanelEvent {
 /// headlines streaming in by source and time, unread ones counted on the fresh bar; the scope between all and the watchlist.
 #[component]
 pub fn NewsFeedPanel(props: NewsFeedPanelProps, cx: Scope<NewsFeedPanelEvent>) -> impl IntoElement {
-    let scope = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::NF_SCOPE).items(copy::NF_SCOPES.split(" | ").map(SharedString::from).collect::<Vec<_>>()).value(Prop::bind(move || scope.get())).size(Size::Small)
-                .on_change(move |i: &u32| { scope.set(*i); cx.emit(NewsFeedPanelEvent::Scope(*i)); })
-        )
-        .child(
-            feed().label(copy::NF_TITLE).authors(props.sources).posts(props.headlines).times(props.times).more(copy::NF_MORE).fresh(copy::NF_FRESH).unread(props.unread)
-                .variant(Prop::bind(move || match props.variant.get() { NewsFeedPanelVariant::Stream => FeedVariant::Stream, NewsFeedPanelVariant::Cards => FeedVariant::Cards }))
-                .on_reveal(move || cx.emit(NewsFeedPanelEvent::Reveal))
-                .on_more(move || cx.emit(NewsFeedPanelEvent::More))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let scope = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::NF_SCOPE()).items(ely_base::copy::parts(copy::NF_SCOPES()).into_iter().map(SharedString::from).collect::<Vec<_>>()).value(Prop::bind(move || scope.get())).size(Size::Small)
+                        .on_change(move |i: &u32| { scope.set(*i); cx.emit(NewsFeedPanelEvent::Scope(*i)); })
+                )
+                .child(
+                    feed().label(copy::NF_TITLE()).authors(props.sources).posts(props.headlines).times(props.times).more(copy::NF_MORE()).fresh(copy::NF_FRESH()).unread(props.unread)
+                        .variant(Prop::bind(move || match props.variant.get() { NewsFeedPanelVariant::Stream => FeedVariant::Stream, NewsFeedPanelVariant::Cards => FeedVariant::Cards }))
+                        .on_reveal(move || cx.emit(NewsFeedPanelEvent::Reveal))
+                        .on_more(move || cx.emit(NewsFeedPanelEvent::More))
+                )
+        })
+    })
 }

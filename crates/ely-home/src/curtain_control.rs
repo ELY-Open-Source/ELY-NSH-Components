@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CurtainControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CurtainControlProps {
     /// The window.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum CurtainControlEvent {
 /// a curtain or blind: how far it is open, and keys to open, stop or close it.
 #[component]
 pub fn CurtainControl(props: CurtainControlProps, cx: Scope<CurtainControlEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            slider().label(props.name).format(copy::CC_PERCENT).value(Prop::bind(move || vec![props.position.get()])).range(NumberRange::new(0.0, 100.0, 5.0)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { CurtainControlVariant::Bar => SliderVariant::Bar, CurtainControlVariant::Steps => SliderVariant::Steps }))
-                .on_change(move |v: &Vec<f64>| cx.emit(CurtainControlEvent::Position(v.first().copied().unwrap_or(0.0))))
-        )
-        .child(
-            button_group().label(copy::CC_ACTIONS).items(split(copy::CC_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(CurtainControlEvent::Act(*k)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    slider().label(props.name).format(copy::CC_PERCENT()).value(Prop::bind(move || vec![props.position.get()])).range(NumberRange::new(0.0, 100.0, 5.0)).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { CurtainControlVariant::Bar => SliderVariant::Bar, CurtainControlVariant::Steps => SliderVariant::Steps }))
+                        .on_change(move |v: &Vec<f64>| cx.emit(CurtainControlEvent::Position(v.first().copied().unwrap_or(0.0))))
+                )
+                .child(
+                    button_group().label(copy::CC_ACTIONS()).items(split(copy::CC_KEYS())).size(Size::Small).on_press(move |k: &u32| cx.emit(CurtainControlEvent::Act(*k)))
+                )
+        })
+    })
 }

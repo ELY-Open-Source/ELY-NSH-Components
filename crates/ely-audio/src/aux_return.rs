@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AuxReturn`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AuxReturnProps {
     /// The return name.
     #[prop(default)]
@@ -55,16 +55,21 @@ pub enum AuxReturnEvent {
 /// an effect return channel: its name, the effect it runs, a double knob for level and pan, and a mute key.
 #[component]
 pub fn AuxReturn(props: AuxReturnProps, cx: Scope<AuxReturnEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.name).meta(copy::AX_META).variant(Prop::bind(move || match props.variant.get() { AuxReturnVariant::Ruled => PanelVariant::Ruled, AuxReturnVariant::Inset => PanelVariant::Inset }))
-        .child(
-            dropdown_menu().label(copy::AX_EFFECT).trigger(copy::AX_PICK).checked(copy::AX_CHECKED).items(props.effects).value(props.effect).size(Size::Small).on_change(move |i: &u32| cx.emit(AuxReturnEvent::Effect(*i)))
-        )
-        .child(
-            dual_knob().labels(split(copy::AX_RINGS)).outer(props.level).inner(props.pan).size(Size::Small)
-                .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(AuxReturnEvent::Change(*k, *v)) })
-        )
-        .child(
-            toggle_button().label(copy::AX_MUTE).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(AuxReturnEvent::Mute(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.name).meta(copy::AX_META()).variant(Prop::bind(move || match props.variant.get() { AuxReturnVariant::Ruled => PanelVariant::Ruled, AuxReturnVariant::Inset => PanelVariant::Inset }))
+                .child(
+                    dropdown_menu().label(copy::AX_EFFECT()).trigger(copy::AX_PICK()).checked(copy::AX_CHECKED()).items(props.effects).value(props.effect).size(Size::Small).on_change(move |i: &u32| cx.emit(AuxReturnEvent::Effect(*i)))
+                )
+                .child(
+                    dual_knob().labels(split(copy::AX_RINGS())).outer(props.level).inner(props.pan).size(Size::Small)
+                        .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(AuxReturnEvent::Change(*k, *v)) })
+                )
+                .child(
+                    toggle_button().label(copy::AX_MUTE()).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(AuxReturnEvent::Mute(*v)))
+                )
+        })
+    })
 }

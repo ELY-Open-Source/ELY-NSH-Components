@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TimeStretch`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TimeStretchProps {
     /// The clip's own tempo.
     #[prop(default)]
@@ -49,23 +49,28 @@ pub enum TimeStretchEvent {
 /// changing a clip's length without changing its pitch: the stretch ratio on a knob, the old and new tempo, and the stretch method.
 #[component]
 pub fn TimeStretch(props: TimeStretchProps, cx: Scope<TimeStretchEvent>) -> impl IntoElement {
-    let ratio = signal(props.ratio.get_untracked());
-    effect(move || ratio.set(props.ratio.get()));
-    let look = move || match props.variant.get() { TimeStretchVariant::Lcd => MonoReadoutVariant::Lcd, TimeStretchVariant::Frame => MonoReadoutVariant::Frame };
-    stack().variant(StackVariant::Row)
-        .child(
-            knob().label(copy::TS_RATIO).value(Prop::bind(move || ratio.get())).min(0.5).max(2.0).step(0.01).on_change(move |v: &f32| { ratio.set(*v); cx.emit(TimeStretchEvent::Ratio(*v)) })
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let ratio = signal(props.ratio.get_untracked());
+            effect(move || ratio.set(props.ratio.get()));
+            let look = move || match props.variant.get() { TimeStretchVariant::Lcd => MonoReadoutVariant::Lcd, TimeStretchVariant::Frame => MonoReadoutVariant::Frame };
+            stack().variant(StackVariant::Row)
                 .child(
-                    mono_readout().label(copy::TS_FROM).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.tempo.get())))).unit(copy::TS_UNIT).places(6).size(Size::Small).variant(Prop::bind(look))
+                    knob().label(copy::TS_RATIO()).value(Prop::bind(move || ratio.get())).min(0.5).max(2.0).step(0.01).on_change(move |v: &f32| { ratio.set(*v); cx.emit(TimeStretchEvent::Ratio(*v)) })
                 )
                 .child(
-                    mono_readout().label(copy::TS_TO).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.tempo.get() / ratio.get().max(0.01))))).unit(copy::TS_UNIT).places(6).size(Size::Small).variant(Prop::bind(look))
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            mono_readout().label(copy::TS_FROM()).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.tempo.get())))).unit(copy::TS_UNIT()).places(6).size(Size::Small).variant(Prop::bind(look))
+                        )
+                        .child(
+                            mono_readout().label(copy::TS_TO()).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.tempo.get() / ratio.get().max(0.01))))).unit(copy::TS_UNIT()).places(6).size(Size::Small).variant(Prop::bind(look))
+                        )
                 )
-        )
-        .child(
-            radio_group().label(copy::TS_METHOD).items(props.methods).value(props.method).size(Size::Small).on_change(move |i: &u32| cx.emit(TimeStretchEvent::Method(*i)))
-        )
+                .child(
+                    radio_group().label(copy::TS_METHOD()).items(props.methods).value(props.method).size(Size::Small).on_change(move |i: &u32| cx.emit(TimeStretchEvent::Method(*i)))
+                )
+        })
+    })
 }

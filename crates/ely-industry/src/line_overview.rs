@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LineOverview`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LineOverviewProps {
     /// The line.
     #[prop(default)]
@@ -49,17 +49,22 @@ pub enum LineOverviewEvent {
 /// a production line at a glance: its name and shift, the line's output, OEE and rate, and each station with its state to open.
 #[component]
 pub fn LineOverview(props: LineOverviewProps, cx: Scope<LineOverviewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.name).index(props.shift).variant(HeadingVariant::Title)
-        )
-        .child(
-            kpi_strip().label(copy::LO_FIGURES).items(split(copy::LO_TERMS)).values(props.figures).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            list().label(copy::LO_STATIONS).items(props.stations).descriptions(props.states).empty(copy::LO_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { LineOverviewVariant::Rows => ListVariant::Rows, LineOverviewVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| cx.emit(LineOverviewEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.name).index(props.shift).variant(HeadingVariant::Title)
+                )
+                .child(
+                    kpi_strip().label(copy::LO_FIGURES()).items(split(copy::LO_TERMS())).values(props.figures).variant(KpiStripVariant::Ink)
+                )
+                .child(
+                    list().label(copy::LO_STATIONS()).items(props.stations).descriptions(props.states).empty(copy::LO_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { LineOverviewVariant::Rows => ListVariant::Rows, LineOverviewVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| cx.emit(LineOverviewEvent::Open(*i)))
+                )
+        })
+    })
 }

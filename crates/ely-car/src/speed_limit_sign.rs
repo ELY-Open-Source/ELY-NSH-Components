@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SpeedLimitSign`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SpeedLimitSignProps {
     /// The limit.
     #[prop(default)]
@@ -32,14 +32,19 @@ pub enum SpeedLimitSignVariant {
 /// the speed limit sign for the road, and a lamp that lights while the car is over it.
 #[component]
 pub fn SpeedLimitSign(props: SpeedLimitSignProps) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            frame().tag(copy::SL_TAG).variant(Prop::bind(move || match props.variant.get() { SpeedLimitSignVariant::Bracket => FrameVariant::Bracket, SpeedLimitSignVariant::Ruler => FrameVariant::Ruler }))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
                 .child(
-                    heading().text(Prop::bind(move || SharedString::from(format!("{:.0}", props.limit.get())))).variant(HeadingVariant::Display)
+                    frame().tag(copy::SL_TAG()).variant(Prop::bind(move || match props.variant.get() { SpeedLimitSignVariant::Bracket => FrameVariant::Bracket, SpeedLimitSignVariant::Ruler => FrameVariant::Ruler }))
+                        .child(
+                            heading().text(Prop::bind(move || SharedString::from(format!("{:.0}", props.limit.get())))).variant(HeadingVariant::Display)
+                        )
                 )
-        )
-        .child(
-            led_indicator().label(copy::SL_OVER).lit(Prop::bind(move || props.speed.get() > props.limit.get())).on(copy::SL_FAST).off(copy::SL_WITHIN).variant(LedIndicatorVariant::Accent)
-        )
+                .child(
+                    led_indicator().label(copy::SL_OVER()).lit(Prop::bind(move || props.speed.get() > props.limit.get())).on(copy::SL_FAST()).off(copy::SL_WITHIN()).variant(LedIndicatorVariant::Accent)
+                )
+        })
+    })
 }

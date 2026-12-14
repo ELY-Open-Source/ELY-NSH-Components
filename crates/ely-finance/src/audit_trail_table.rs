@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AuditTrailTable`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AuditTrailTableProps {
     /// Who acted, per entry.
     #[prop(default)]
@@ -45,7 +45,12 @@ pub enum AuditTrailTableEvent {
 /// every change to the account: who did what and when, filtered by kind, earlier entries loaded on demand.
 #[component]
 pub fn AuditTrailTable(props: AuditTrailTableProps, cx: Scope<AuditTrailTableEvent>) -> impl IntoElement {
-    activity_log().label(copy::AU_TITLE).actors(props.actors).actions(props.actions).kinds(props.kinds).times(props.times).labels(copy::AU_LABELS.split(" | ").map(SharedString::from).collect::<Vec<_>>())
-        .variant(Prop::bind(move || match props.variant.get() { AuditTrailTableVariant::Ledger => ActivityLogVariant::Ledger, AuditTrailTableVariant::Lines => ActivityLogVariant::Lines }))
-        .on_earlier(move || cx.emit(AuditTrailTableEvent::Earlier))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            activity_log().label(copy::AU_TITLE()).actors(props.actors).actions(props.actions).kinds(props.kinds).times(props.times).labels(ely_base::copy::parts(copy::AU_LABELS()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                .variant(Prop::bind(move || match props.variant.get() { AuditTrailTableVariant::Ledger => ActivityLogVariant::Ledger, AuditTrailTableVariant::Lines => ActivityLogVariant::Lines }))
+                .on_earlier(move || cx.emit(AuditTrailTableEvent::Earlier))
+        })
+    })
 }

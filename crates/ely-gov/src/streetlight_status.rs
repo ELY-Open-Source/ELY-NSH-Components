@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StreetlightStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StreetlightStatusProps {
     /// Lights on, off and faulty.
     #[prop(default)]
@@ -40,19 +40,24 @@ pub enum StreetlightStatusEvent {
 /// the streetlights: how many are on, off and faulty, the faulty lights with their street and fault, and a key to order a repair.
 #[component]
 pub fn StreetlightStatus(props: StreetlightStatusProps, cx: Scope<StreetlightStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(Option::<u32>::None);
-    stack().variant(StackVariant::Column)
-        .child(
-            pie_chart().label(copy::SS_STATES).slices(split(copy::SS_SLICES)).values(props.counts).unit(copy::SS_UNIT).total(copy::SS_TOTAL)
-                .variant(Prop::bind(move || match props.variant.get() { StreetlightStatusVariant::Pie => PieChartVariant::Pie, StreetlightStatusVariant::Donut => PieChartVariant::Donut }))
-        )
-        .child(
-            data_table().label(copy::SS_FAULTS).columns(split(copy::SS_COLUMNS)).rows(props.faults).empty(copy::SS_NONE).sort(copy::SS_SORT).variant(DataTableVariant::Outline).size(Size::Small)
-                .on_select(move |i: &u32| at.set(Some(*i)))
-        )
-        .child(
-            button().label(copy::SS_REPAIR).variant(ButtonVariant::Primary).disabled(Prop::bind(move || at.get().is_none()))
-                .on_press(move || if let Some(i) = at.get() { cx.emit(StreetlightStatusEvent::Repair(i)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(Option::<u32>::None);
+            stack().variant(StackVariant::Column)
+                .child(
+                    pie_chart().label(copy::SS_STATES()).slices(split(copy::SS_SLICES())).values(props.counts).unit(copy::SS_UNIT()).total(copy::SS_TOTAL())
+                        .variant(Prop::bind(move || match props.variant.get() { StreetlightStatusVariant::Pie => PieChartVariant::Pie, StreetlightStatusVariant::Donut => PieChartVariant::Donut }))
+                )
+                .child(
+                    data_table().label(copy::SS_FAULTS()).columns(split(copy::SS_COLUMNS())).rows(props.faults).empty(copy::SS_NONE()).sort(copy::SS_SORT()).variant(DataTableVariant::Outline).size(Size::Small)
+                        .on_select(move |i: &u32| at.set(Some(*i)))
+                )
+                .child(
+                    button().label(copy::SS_REPAIR()).variant(ButtonVariant::Primary).disabled(Prop::bind(move || at.get().is_none()))
+                        .on_press(move || if let Some(i) = at.get() { cx.emit(StreetlightStatusEvent::Repair(i)) })
+                )
+        })
+    })
 }

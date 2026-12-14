@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StudentIdCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StudentIdCardProps {
     /// The school.
     #[prop(default)]
@@ -51,31 +51,36 @@ pub enum StudentIdCardEvent {
 /// a student's ID on screen: the school, the photo, name and number, the programme and expiry, a lamp showing it is valid, the barcode for doors and loans, and a key to add it to a wallet.
 #[component]
 pub fn StudentIdCard(props: StudentIdCardProps, cx: Scope<StudentIdCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.school).meta(copy::ID_KIND)
-        .variant(Prop::bind(move || match props.variant.get() { StudentIdCardVariant::Inset => PanelVariant::Inset, StudentIdCardVariant::Ruled => PanelVariant::Ruled }))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.school).meta(copy::ID_KIND())
+                .variant(Prop::bind(move || match props.variant.get() { StudentIdCardVariant::Inset => PanelVariant::Inset, StudentIdCardVariant::Ruled => PanelVariant::Ruled }))
                 .child(
-                    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+                        )
+                        .child(
+                            stack().variant(StackVariant::Column)
+                                .child(
+                                    heading().text(props.name).index(props.number).variant(HeadingVariant::Title)
+                                )
+                                .child(
+                                    description_list().title(copy::ID_DETAILS()).terms(split(copy::ID_TERMS())).details(props.facts).variant(DescriptionListVariant::Rows)
+                                )
+                                .child(
+                                    led_indicator().label(copy::ID_STATUS()).lit(props.lit).on(copy::ID_VALID()).off(copy::ID_EXPIRED()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                                )
+                        )
                 )
                 .child(
-                    stack().variant(StackVariant::Column)
-                        .child(
-                            heading().text(props.name).index(props.number).variant(HeadingVariant::Title)
-                        )
-                        .child(
-                            description_list().title(copy::ID_DETAILS).terms(split(copy::ID_TERMS)).details(props.facts).variant(DescriptionListVariant::Rows)
-                        )
-                        .child(
-                            led_indicator().label(copy::ID_STATUS).lit(props.lit).on(copy::ID_VALID).off(copy::ID_EXPIRED).variant(LedIndicatorVariant::Signal).size(Size::Small)
-                        )
+                    barcode().value(props.number).label(copy::ID_BARCODE()).variant(BarcodeVariant::Ink)
                 )
-        )
-        .child(
-            barcode().value(props.number).label(copy::ID_BARCODE).variant(BarcodeVariant::Ink)
-        )
-        .child(
-            button().label(copy::ID_WALLET).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(StudentIdCardEvent::Wallet))
-        )
+                .child(
+                    button().label(copy::ID_WALLET()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(StudentIdCardEvent::Wallet))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HydroReservoir`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HydroReservoirProps {
     /// The level between floor and crest, 0 to 1.
     #[prop(default)]
@@ -38,19 +38,24 @@ pub enum HydroReservoirVariant {
 /// a reservoir: the level between its floor and crest on a bar of lamps, inflow, outflow and head, and the level over the coming days.
 #[component]
 pub fn HydroReservoir(props: HydroReservoirProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::HR_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            led_bar().label(copy::HR_LEVEL).value(props.level).readout(copy::HR_READOUT).segments(24)
-                .variant(Prop::bind(move || match props.variant.get() { HydroReservoirVariant::Block => LedBarVariant::Block, HydroReservoirVariant::Dot => LedBarVariant::Dot }))
-        )
-        .child(
-            kpi_strip().label(copy::HR_FLOWS).items(split(copy::HR_ITEMS)).values(props.flows).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            line_chart().label(copy::HR_FORECAST).series(split(copy::HR_SERIES)).values(Prop::bind(move || vec![props.forecast.get()])).ticks(props.days).unit(copy::HR_METRES).variant(LineChartVariant::Area)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::HR_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    led_bar().label(copy::HR_LEVEL()).value(props.level).readout(copy::HR_READOUT()).segments(24)
+                        .variant(Prop::bind(move || match props.variant.get() { HydroReservoirVariant::Block => LedBarVariant::Block, HydroReservoirVariant::Dot => LedBarVariant::Dot }))
+                )
+                .child(
+                    kpi_strip().label(copy::HR_FLOWS()).items(split(copy::HR_ITEMS())).values(props.flows).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    line_chart().label(copy::HR_FORECAST()).series(split(copy::HR_SERIES())).values(Prop::bind(move || vec![props.forecast.get()])).ticks(props.days).unit(copy::HR_METRES()).variant(LineChartVariant::Area)
+                )
+        })
+    })
 }

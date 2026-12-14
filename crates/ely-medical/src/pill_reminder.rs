@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PillReminder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PillReminderProps {
     /// The medicine and dose.
     #[prop(default)]
@@ -48,22 +48,27 @@ pub enum PillReminderEvent {
 /// a dose that is due: the medicine, the dose time on segments, a lamp lit while it is due, a key to mark it taken and keys to snooze.
 #[component]
 pub fn PillReminder(props: PillReminderProps, cx: Scope<PillReminderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.medicine).variant(PanelVariant::Inset)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.medicine).variant(PanelVariant::Inset)
                 .child(
-                    segment_display().label(copy::PR_TIME).value(props.time).places(5).size(props.size)
-                        .variant(Prop::bind(move || match props.variant.get() { PillReminderVariant::Led => SegmentDisplayVariant::Led, PillReminderVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segment_display().label(copy::PR_TIME()).value(props.time).places(5).size(props.size)
+                                .variant(Prop::bind(move || match props.variant.get() { PillReminderVariant::Led => SegmentDisplayVariant::Led, PillReminderVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                        )
+                        .child(
+                            led_indicator().label(copy::PR_DUE()).lit(props.lit).on(copy::PR_NOW()).off(copy::PR_LATER()).variant(LedIndicatorVariant::Accent)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::PR_DUE).lit(props.lit).on(copy::PR_NOW).off(copy::PR_LATER).variant(LedIndicatorVariant::Accent)
+                    button().label(copy::PR_TAKEN()).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(PillReminderEvent::Taken))
                 )
-        )
-        .child(
-            button().label(copy::PR_TAKEN).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(PillReminderEvent::Taken))
-        )
-        .child(
-            button_group().label(copy::PR_SNOOZE).items(split(copy::PR_SNOOZES)).size(Size::Small).on_press(move |i: &u32| cx.emit(PillReminderEvent::Snooze(if *i == 0 { 10 } else { 30 })))
-        )
+                .child(
+                    button_group().label(copy::PR_SNOOZE()).items(split(copy::PR_SNOOZES())).size(Size::Small).on_press(move |i: &u32| cx.emit(PillReminderEvent::Snooze(if *i == 0 { 10 } else { 30 })))
+                )
+        })
+    })
 }

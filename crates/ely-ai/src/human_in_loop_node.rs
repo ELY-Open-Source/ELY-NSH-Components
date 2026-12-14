@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HumanInLoopNode`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HumanInLoopNodeProps {
     /// What the person is asked.
     #[prop(default)]
@@ -50,27 +50,32 @@ pub enum HumanInLoopNodeEvent {
 /// a step that waits for a person: what they are asked, who is asked, the time left to answer, and keys to approve or send back.
 #[component]
 pub fn HumanInLoopNode(props: HumanInLoopNodeProps, cx: Scope<HumanInLoopNodeEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::HL_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            text().text(props.message).variant(TextVariant::Card)
-        )
-        .child(
-            dropdown_menu().label(copy::HL_WHO).items(props.people).value(props.assignee).checked(copy::HL_CHECKED).size(Size::Small)
-                .trigger(Prop::bind(move || props.people.with(|p| p.get(props.assignee.get() as usize).cloned().unwrap_or_default())))
-                .on_change(move |i: &u32| cx.emit(HumanInLoopNodeEvent::Assign(*i)))
-        )
-        .child(
-            countdown().label(copy::HL_LEFT).target(props.deadline).units(split(copy::HL_UNITS)).done(copy::HL_LATE).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { HumanInLoopNodeVariant::Segments => CountdownVariant::Segments, HumanInLoopNodeVariant::Inline => CountdownVariant::Inline }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::HL_TITLE()).variant(PanelVariant::Ruled)
                 .child(
-                    button().label(copy::HL_RETURN).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(HumanInLoopNodeEvent::Return))
+                    text().text(props.message).variant(TextVariant::Card)
                 )
                 .child(
-                    button().label(copy::HL_APPROVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(HumanInLoopNodeEvent::Approve))
+                    dropdown_menu().label(copy::HL_WHO()).items(props.people).value(props.assignee).checked(copy::HL_CHECKED()).size(Size::Small)
+                        .trigger(Prop::bind(move || props.people.with(|p| p.get(props.assignee.get() as usize).cloned().unwrap_or_default())))
+                        .on_change(move |i: &u32| cx.emit(HumanInLoopNodeEvent::Assign(*i)))
                 )
-        )
+                .child(
+                    countdown().label(copy::HL_LEFT()).target(props.deadline).units(split(copy::HL_UNITS())).done(copy::HL_LATE()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { HumanInLoopNodeVariant::Segments => CountdownVariant::Segments, HumanInLoopNodeVariant::Inline => CountdownVariant::Inline }))
+                )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::HL_RETURN()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(HumanInLoopNodeEvent::Return))
+                        )
+                        .child(
+                            button().label(copy::HL_APPROVE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(HumanInLoopNodeEvent::Approve))
+                        )
+                )
+        })
+    })
 }

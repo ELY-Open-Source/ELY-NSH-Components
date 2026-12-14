@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EnergyAudit`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EnergyAuditProps {
     /// This home's and similar homes' scores in each area.
     #[prop(default)]
@@ -42,16 +42,21 @@ pub enum EnergyAuditEvent {
 /// a home energy audit: how the home scores in each area against similar homes, the fixes with their savings, and a key to book a visit.
 #[component]
 pub fn EnergyAudit(props: EnergyAuditProps, cx: Scope<EnergyAuditEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            radar_chart().label(copy::EA_TITLE).axes(split(copy::EA_AREAS)).series(split(copy::EA_SERIES)).values(props.scores)
-                .variant(Prop::bind(move || match props.variant.get() { EnergyAuditVariant::Filled => RadarChartVariant::Filled, EnergyAuditVariant::Outline => RadarChartVariant::Outline }))
-        )
-        .child(
-            list().label(copy::EA_FIXES).items(props.fixes).descriptions(props.savings).empty(copy::EA_NONE).variant(ListVariant::Index)
-        )
-        .child(
-            button().label(copy::EA_BOOK).variant(ButtonVariant::Primary).on_press(move || cx.emit(EnergyAuditEvent::Book))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    radar_chart().label(copy::EA_TITLE()).axes(split(copy::EA_AREAS())).series(split(copy::EA_SERIES())).values(props.scores)
+                        .variant(Prop::bind(move || match props.variant.get() { EnergyAuditVariant::Filled => RadarChartVariant::Filled, EnergyAuditVariant::Outline => RadarChartVariant::Outline }))
+                )
+                .child(
+                    list().label(copy::EA_FIXES()).items(props.fixes).descriptions(props.savings).empty(copy::EA_NONE()).variant(ListVariant::Index)
+                )
+                .child(
+                    button().label(copy::EA_BOOK()).variant(ButtonVariant::Primary).on_press(move || cx.emit(EnergyAuditEvent::Book))
+                )
+        })
+    })
 }

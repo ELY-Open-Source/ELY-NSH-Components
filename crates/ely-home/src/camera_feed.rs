@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CameraFeed`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CameraFeedProps {
     /// The camera's stream or file.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum CameraFeedEvent {
 /// one camera live: the picture with its name and time, a recording dot, and a key to take a snapshot.
 #[component]
 pub fn CameraFeed(props: CameraFeedProps, cx: Scope<CameraFeedEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            video_frame().src(props.src).title(props.name).timecode(copy::CF_TIME).live(copy::CF_LIVE).paused(copy::CF_PAUSED).play(copy::CF_PLAY).pause(copy::CF_PAUSE)
-                .variant(Prop::bind(move || match props.variant.get() { CameraFeedVariant::Monitor => VideoFrameVariant::Monitor, CameraFeedVariant::Bare => VideoFrameVariant::Bare }))
-                .on_pause(move |v: &bool| cx.emit(CameraFeedEvent::Pause(*v)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    status_dot().label(copy::CF_RECORDING).variant(StatusDotVariant::Busy).size(Size::Small)
+                    video_frame().src(props.src).title(props.name).timecode(copy::CF_TIME()).live(copy::CF_LIVE()).paused(copy::CF_PAUSED()).play(copy::CF_PLAY()).pause(copy::CF_PAUSE())
+                        .variant(Prop::bind(move || match props.variant.get() { CameraFeedVariant::Monitor => VideoFrameVariant::Monitor, CameraFeedVariant::Bare => VideoFrameVariant::Bare }))
+                        .on_pause(move |v: &bool| cx.emit(CameraFeedEvent::Pause(*v)))
                 )
                 .child(
-                    button().label(copy::CF_SNAPSHOT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(CameraFeedEvent::Snapshot))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            status_dot().label(copy::CF_RECORDING()).variant(StatusDotVariant::Busy).size(Size::Small)
+                        )
+                        .child(
+                            button().label(copy::CF_SNAPSHOT()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(CameraFeedEvent::Snapshot))
+                        )
                 )
-        )
+        })
+    })
 }

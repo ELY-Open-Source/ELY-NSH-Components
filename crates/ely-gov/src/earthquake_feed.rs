@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EarthquakeFeed`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EarthquakeFeedProps {
     /// Where each quake was, newest first.
     #[prop(default)]
@@ -48,19 +48,24 @@ pub enum EarthquakeFeedEvent {
 /// earthquake alerts: the latest quake as a notice with its magnitude and place, and all recent quakes with depth and time in a table.
 #[component]
 pub fn EarthquakeFeed(props: EarthquakeFeedProps, cx: Scope<EarthquakeFeedEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
-    let mag = move |i: usize| props.magnitudes.with(|m| m.get(i).copied().unwrap_or(0.0));
-    let rows = move || props.places.with(|p| (0..p.len()).map(|i| vec![SharedString::from(format!("{:.1}", mag(i))), p[i].clone(), SharedString::from(format!("{:.0}", props.depths.with(|d| d.get(i).copied().unwrap_or(0.0)))), props.times.with(|t| cell(t, i))]).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            notification().title(Prop::bind(move || SharedString::from(copy::EQ_LATEST.replace("{m}", &format!("{:.1}", mag(0))).replace("{place}", &props.places.with(|p| cell(p, 0))))))
-                .body(copy::EQ_BODY).time(Prop::bind(move || props.times.with(|t| cell(t, 0)))).actions(split(copy::EQ_ACTIONS)).unread(copy::EQ_NEW).lit(true)
-                .variant(Prop::bind(move || match props.variant.get() { EarthquakeFeedVariant::Card => NotificationVariant::Card, EarthquakeFeedVariant::Row => NotificationVariant::Row }))
-                .on_action(move |i: &u32| if *i == 0 { cx.emit(EarthquakeFeedEvent::Open(0)) } else { cx.emit(EarthquakeFeedEvent::Safety) })
-        )
-        .child(
-            data_table().label(copy::EQ_RECENT).columns(split(copy::EQ_COLUMNS)).rows(Prop::bind(rows)).empty(copy::EQ_NONE).sort(copy::EQ_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(EarthquakeFeedEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+            let mag = move |i: usize| props.magnitudes.with(|m| m.get(i).copied().unwrap_or(0.0));
+            let rows = move || props.places.with(|p| (0..p.len()).map(|i| vec![SharedString::from(format!("{:.1}", mag(i))), p[i].clone(), SharedString::from(format!("{:.0}", props.depths.with(|d| d.get(i).copied().unwrap_or(0.0)))), props.times.with(|t| cell(t, i))]).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    notification().title(Prop::bind(move || SharedString::from(copy::EQ_LATEST().replace("{m}", &format!("{:.1}", mag(0))).replace("{place}", &props.places.with(|p| cell(p, 0))))))
+                        .body(copy::EQ_BODY()).time(Prop::bind(move || props.times.with(|t| cell(t, 0)))).actions(split(copy::EQ_ACTIONS())).unread(copy::EQ_NEW()).lit(true)
+                        .variant(Prop::bind(move || match props.variant.get() { EarthquakeFeedVariant::Card => NotificationVariant::Card, EarthquakeFeedVariant::Row => NotificationVariant::Row }))
+                        .on_action(move |i: &u32| if *i == 0 { cx.emit(EarthquakeFeedEvent::Open(0)) } else { cx.emit(EarthquakeFeedEvent::Safety) })
+                )
+                .child(
+                    data_table().label(copy::EQ_RECENT()).columns(split(copy::EQ_COLUMNS())).rows(Prop::bind(rows)).empty(copy::EQ_NONE()).sort(copy::EQ_SORT()).variant(DataTableVariant::Ledger).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(EarthquakeFeedEvent::Open(*i)))
+                )
+        })
+    })
 }

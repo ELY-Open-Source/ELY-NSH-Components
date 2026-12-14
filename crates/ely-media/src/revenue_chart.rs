@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RevenueChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RevenueChartProps {
     /// The months.
     #[prop(default)]
@@ -43,19 +43,24 @@ pub enum RevenueChartEvent {
 /// what a channel earns: ads, members, tips and shop stacked by month, with the total for the span.
 #[component]
 pub fn RevenueChart(props: RevenueChartProps, cx: Scope<RevenueChartEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().label(copy::RC_TOTAL).unit(props.currency).decimals(2u32).variant(NumberDisplayVariant::Plain).size(Size::Large)
-                .value(Prop::bind(move || props.values.with(|v| v.iter().flatten().sum::<f64>())))
-        )
-        .child(
-            bar_chart().label(copy::RC_TITLE).series(split(copy::RC_STREAMS)).values(props.values).categories(props.months).unit(props.currency)
-                .variant(Prop::bind(move || match props.variant.get() { RevenueChartVariant::Stacked => BarChartVariant::Stacked, RevenueChartVariant::Grouped => BarChartVariant::Grouped }))
-                .on_hover(move |i: &Option<u32>| if let Some(i) = i { cx.emit(RevenueChartEvent::Hover(*i)) })
-        )
-        .child(
-            description_list().terms(split(copy::RC_STREAMS)).variant(DescriptionListVariant::Cells)
-                .details(Prop::bind(move || props.values.with(|v| v.iter().map(|s| SharedString::from(format!("{:.2} {}", s.iter().sum::<f64>(), props.currency.get()))).collect::<Vec<_>>())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().label(copy::RC_TOTAL()).unit(props.currency).decimals(2u32).variant(NumberDisplayVariant::Plain).size(Size::Large)
+                        .value(Prop::bind(move || props.values.with(|v| v.iter().flatten().sum::<f64>())))
+                )
+                .child(
+                    bar_chart().label(copy::RC_TITLE()).series(split(copy::RC_STREAMS())).values(props.values).categories(props.months).unit(props.currency)
+                        .variant(Prop::bind(move || match props.variant.get() { RevenueChartVariant::Stacked => BarChartVariant::Stacked, RevenueChartVariant::Grouped => BarChartVariant::Grouped }))
+                        .on_hover(move |i: &Option<u32>| if let Some(i) = i { cx.emit(RevenueChartEvent::Hover(*i)) })
+                )
+                .child(
+                    description_list().terms(split(copy::RC_STREAMS())).variant(DescriptionListVariant::Cells)
+                        .details(Prop::bind(move || props.values.with(|v| v.iter().map(|s| SharedString::from(format!("{:.2} {}", s.iter().sum::<f64>(), props.currency.get()))).collect::<Vec<_>>())))
+                )
+        })
+    })
 }

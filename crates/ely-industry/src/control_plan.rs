@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ControlPlan`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ControlPlanProps {
     /// The part.
     #[prop(default)]
@@ -46,17 +46,22 @@ pub enum ControlPlanEvent {
 /// the control plan for a part: the phase to show, and each characteristic with its specification, how it is checked, how often, and what to do when it fails.
 #[component]
 pub fn ControlPlan(props: ControlPlanProps, cx: Scope<ControlPlanEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.part).variant(HeadingVariant::Section)
-        )
-        .child(
-            segmented_control().label(copy::CN_PHASE).items(split(copy::CN_PHASES)).value(props.phase).size(Size::Small).on_change(move |i: &u32| cx.emit(ControlPlanEvent::Phase(*i)))
-        )
-        .child(
-            data_table().label(copy::CN_TITLE).columns(split(copy::CN_COLUMNS)).rows(props.rows).empty(copy::CN_EMPTY).sort(copy::CN_SORT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ControlPlanVariant::Outline => DataTableVariant::Outline, ControlPlanVariant::Ledger => DataTableVariant::Ledger }))
-                .on_select(move |i: &u32| cx.emit(ControlPlanEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.part).variant(HeadingVariant::Section)
+                )
+                .child(
+                    segmented_control().label(copy::CN_PHASE()).items(split(copy::CN_PHASES())).value(props.phase).size(Size::Small).on_change(move |i: &u32| cx.emit(ControlPlanEvent::Phase(*i)))
+                )
+                .child(
+                    data_table().label(copy::CN_TITLE()).columns(split(copy::CN_COLUMNS())).rows(props.rows).empty(copy::CN_EMPTY()).sort(copy::CN_SORT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ControlPlanVariant::Outline => DataTableVariant::Outline, ControlPlanVariant::Ledger => DataTableVariant::Ledger }))
+                        .on_select(move |i: &u32| cx.emit(ControlPlanEvent::Open(*i)))
+                )
+        })
+    })
 }

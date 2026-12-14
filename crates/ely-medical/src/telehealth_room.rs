@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TelehealthRoom`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TelehealthRoomProps {
     /// The people in the call.
     #[prop(default)]
@@ -51,21 +51,26 @@ pub enum TelehealthRoomEvent {
 /// a video visit: the clinician and patient tiles with who is speaking and who is muted, the call keys docked under them, and the elapsed time.
 #[component]
 pub fn TelehealthRoom(props: TelehealthRoomProps, cx: Scope<TelehealthRoomEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let muted = signal(false);
-    stack().variant(StackVariant::Column)
-        .child(
-            relative_time().time(props.started).label(copy::TR_ELAPSED).units(split(copy::TR_UNITS)).variant(RelativeTimeVariant::Inline)
-        )
-        .child(
-            video_grid().label(copy::TR_LABEL).names(props.names).sources(props.sources).speaker(props.speaker).labels(split(copy::TR_TILES)).max(4)
-                .muted(Prop::bind(move || if muted.get() { vec![props.names.with(|n| n.len().saturating_sub(1) as u32)] } else { Vec::new() }))
-                .variant(Prop::bind(move || match props.variant.get() { TelehealthRoomVariant::Spotlight => VideoGridVariant::Spotlight, TelehealthRoomVariant::Grid => VideoGridVariant::Grid }))
-        )
-        .child(
-            call_controls().label(copy::TR_CONTROLS).labels(split(copy::TR_KEYS)).variant(CallControlsVariant::Dock)
-                .on_mute(move |b: &bool| { muted.set(*b); cx.emit(TelehealthRoomEvent::Mute(*b)) })
-                .on_camera(move |b: &bool| cx.emit(TelehealthRoomEvent::Camera(*b)))
-                .on_end(move || cx.emit(TelehealthRoomEvent::End))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let muted = signal(false);
+            stack().variant(StackVariant::Column)
+                .child(
+                    relative_time().time(props.started).label(copy::TR_ELAPSED()).units(split(copy::TR_UNITS())).variant(RelativeTimeVariant::Inline)
+                )
+                .child(
+                    video_grid().label(copy::TR_LABEL()).names(props.names).sources(props.sources).speaker(props.speaker).labels(split(copy::TR_TILES())).max(4)
+                        .muted(Prop::bind(move || if muted.get() { vec![props.names.with(|n| n.len().saturating_sub(1) as u32)] } else { Vec::new() }))
+                        .variant(Prop::bind(move || match props.variant.get() { TelehealthRoomVariant::Spotlight => VideoGridVariant::Spotlight, TelehealthRoomVariant::Grid => VideoGridVariant::Grid }))
+                )
+                .child(
+                    call_controls().label(copy::TR_CONTROLS()).labels(split(copy::TR_KEYS())).variant(CallControlsVariant::Dock)
+                        .on_mute(move |b: &bool| { muted.set(*b); cx.emit(TelehealthRoomEvent::Mute(*b)) })
+                        .on_camera(move |b: &bool| cx.emit(TelehealthRoomEvent::Camera(*b)))
+                        .on_end(move || cx.emit(TelehealthRoomEvent::End))
+                )
+        })
+    })
 }

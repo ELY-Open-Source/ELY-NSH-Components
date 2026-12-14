@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OscillatorSection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OscillatorSectionProps {
     /// The wave shape names.
     #[prop(default)]
@@ -55,18 +55,23 @@ pub enum OscillatorSectionEvent {
 /// one oscillator: its wave shape, coarse and fine tuning on a double knob, its level as a fader, and a lamp while it sounds.
 #[component]
 pub fn OscillatorSection(props: OscillatorSectionProps, cx: Scope<OscillatorSectionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            mode_selector().label(copy::OS_WAVE).modes(props.waves).value(props.wave).labels(split(copy::OS_WAVE_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { OscillatorSectionVariant::Bone => ModeSelectorVariant::Bone, OscillatorSectionVariant::Ink => ModeSelectorVariant::Ink }))
-                .on_change(move |i: &u32| cx.emit(OscillatorSectionEvent::Wave(*i)))
-        )
-        .child(
-            dual_knob().labels(split(copy::OS_TUNE)).outer(props.coarse).inner(props.fine).size(Size::Small)
-                .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(OscillatorSectionEvent::Tune(*k, *v)) })
-        )
-        .child(
-            fader().label(copy::OS_LEVEL).value(props.level).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(OscillatorSectionEvent::Level(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
+                .child(
+                    mode_selector().label(copy::OS_WAVE()).modes(props.waves).value(props.wave).labels(split(copy::OS_WAVE_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { OscillatorSectionVariant::Bone => ModeSelectorVariant::Bone, OscillatorSectionVariant::Ink => ModeSelectorVariant::Ink }))
+                        .on_change(move |i: &u32| cx.emit(OscillatorSectionEvent::Wave(*i)))
+                )
+                .child(
+                    dual_knob().labels(split(copy::OS_TUNE())).outer(props.coarse).inner(props.fine).size(Size::Small)
+                        .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(OscillatorSectionEvent::Tune(*k, *v)) })
+                )
+                .child(
+                    fader().label(copy::OS_LEVEL()).value(props.level).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(OscillatorSectionEvent::Level(*v)))
+                )
+        })
+    })
 }

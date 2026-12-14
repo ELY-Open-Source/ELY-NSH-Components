@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VoiceChatIndicator`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VoiceChatIndicatorProps {
     /// Who is talking.
     #[prop(default)]
@@ -46,23 +46,28 @@ pub enum VoiceChatIndicatorEvent {
 /// voice chat: who is talking now, the player's own mic with a mute key, and the push-to-talk key.
 #[component]
 pub fn VoiceChatIndicator(props: VoiceChatIndicatorProps, cx: Scope<VoiceChatIndicatorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let off = signal(props.muted.get_untracked());
-    effect(move || off.set(props.muted.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            label().text(props.channel).note(Prop::bind(move || SharedString::from(copy::VC_COUNT.replace("{n}", &props.talking.with(|t| t.len()).to_string()))))
-        )
-        .child(
-            typing_indicator().names(props.talking).labels(split(copy::VC_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { VoiceChatIndicatorVariant::Dots => TypingIndicatorVariant::Dots, VoiceChatIndicatorVariant::Bar => TypingIndicatorVariant::Bar }))
-        )
-        .child(
-            kbd().keys(props.keys).action(copy::VC_PUSH).size(Size::Small)
-        )
-        .child(
-            icon_button().label(Prop::bind(move || SharedString::from(if off.get() { copy::VC_UNMUTE } else { copy::VC_MUTE }))).variant(IconButtonVariant::Outline).size(Size::Small)
-                .glyph(Prop::bind(move || if off.get() { IconGlyph::MicOff } else { IconGlyph::Mic }))
-                .on_press(move || { off.set(!off.get_untracked()); cx.emit(VoiceChatIndicatorEvent::Mute(off.get_untracked())) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let off = signal(props.muted.get_untracked());
+            effect(move || off.set(props.muted.get()));
+            stack().variant(StackVariant::Row)
+                .child(
+                    label().text(props.channel).note(Prop::bind(move || SharedString::from(copy::VC_COUNT().replace("{n}", &props.talking.with(|t| t.len()).to_string()))))
+                )
+                .child(
+                    typing_indicator().names(props.talking).labels(split(copy::VC_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { VoiceChatIndicatorVariant::Dots => TypingIndicatorVariant::Dots, VoiceChatIndicatorVariant::Bar => TypingIndicatorVariant::Bar }))
+                )
+                .child(
+                    kbd().keys(props.keys).action(copy::VC_PUSH()).size(Size::Small)
+                )
+                .child(
+                    icon_button().label(Prop::bind(move || SharedString::from(if off.get() { copy::VC_UNMUTE() } else { copy::VC_MUTE() }))).variant(IconButtonVariant::Outline).size(Size::Small)
+                        .glyph(Prop::bind(move || if off.get() { IconGlyph::MicOff } else { IconGlyph::Mic }))
+                        .on_press(move || { off.set(!off.get_untracked()); cx.emit(VoiceChatIndicatorEvent::Mute(off.get_untracked())) })
+                )
+        })
+    })
 }

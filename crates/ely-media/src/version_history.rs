@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VersionHistory`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VersionHistoryProps {
     /// The versions, newest first.
     #[prop(default)]
@@ -49,18 +49,23 @@ pub enum VersionHistoryEvent {
 /// the saved versions of a story: who saved each and when, two versions compared line by line, and a key to restore the older.
 #[component]
 pub fn VersionHistory(props: VersionHistoryProps, cx: Scope<VersionHistoryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let picked = signal(1u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            list().label(copy::VH_LABEL).items(props.versions).descriptions(props.authors).empty(copy::VH_EMPTY).variant(ListVariant::Index).size(Size::Small)
-                .on_select(move |i: &u32| { picked.set(*i); cx.emit(VersionHistoryEvent::Pick(*i)) })
-        )
-        .child(
-            diff_viewer().label(copy::VH_DIFF).titles(split(copy::VH_SIDES)).before(props.before).after(props.after).counts(split(copy::VH_COUNTS)).modes(split(copy::VH_MODES))
-                .variant(Prop::bind(move || match props.variant.get() { VersionHistoryVariant::Split => DiffViewerVariant::Split, VersionHistoryVariant::Unified => DiffViewerVariant::Unified }))
-        )
-        .child(
-            button().label(copy::VH_RESTORE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VersionHistoryEvent::Restore(picked.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let picked = signal(1u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    list().label(copy::VH_LABEL()).items(props.versions).descriptions(props.authors).empty(copy::VH_EMPTY()).variant(ListVariant::Index).size(Size::Small)
+                        .on_select(move |i: &u32| { picked.set(*i); cx.emit(VersionHistoryEvent::Pick(*i)) })
+                )
+                .child(
+                    diff_viewer().label(copy::VH_DIFF()).titles(split(copy::VH_SIDES())).before(props.before).after(props.after).counts(split(copy::VH_COUNTS())).modes(split(copy::VH_MODES()))
+                        .variant(Prop::bind(move || match props.variant.get() { VersionHistoryVariant::Split => DiffViewerVariant::Split, VersionHistoryVariant::Unified => DiffViewerVariant::Unified }))
+                )
+                .child(
+                    button().label(copy::VH_RESTORE()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VersionHistoryEvent::Restore(picked.get_untracked())))
+                )
+        })
+    })
 }

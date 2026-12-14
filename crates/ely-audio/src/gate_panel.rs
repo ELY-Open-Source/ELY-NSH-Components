@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GatePanel`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GatePanelProps {
     /// One period of the signal, -1 to 1.
     #[prop(default)]
@@ -49,22 +49,27 @@ pub enum GatePanelEvent {
 /// a noise gate: the signal on a scope, the threshold that opens it, a lamp lit while it is open, and how far it closes.
 #[component]
 pub fn GatePanel(props: GatePanelProps, cx: Scope<GatePanelEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    oscilloscope().label(copy::GA_SCOPE).samples(props.samples).rate(0.0).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { GatePanelVariant::Inverse => OscilloscopeVariant::Inverse, GatePanelVariant::Outline => OscilloscopeVariant::Outline }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            oscilloscope().label(copy::GA_SCOPE()).samples(props.samples).rate(0.0).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { GatePanelVariant::Inverse => OscilloscopeVariant::Inverse, GatePanelVariant::Outline => OscilloscopeVariant::Outline }))
+                        )
+                        .child(
+                            led_indicator().label(copy::GA_STATE()).lit(props.open).on(copy::GA_OPEN()).off(copy::GA_SHUT()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::GA_STATE).lit(props.open).on(copy::GA_OPEN).off(copy::GA_SHUT).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    slider().label(copy::GA_THRESHOLD()).format(copy::GA_DB()).value(Prop::bind(move || vec![props.threshold.get()])).range(NumberRange::new(-80.0, 0.0, 0.5)).variant(SliderVariant::Bar).size(Size::Small)
+                        .on_change(move |v: &Vec<f64>| cx.emit(GatePanelEvent::Threshold(v.first().copied().unwrap_or(0.0))))
                 )
-        )
-        .child(
-            slider().label(copy::GA_THRESHOLD).format(copy::GA_DB).value(Prop::bind(move || vec![props.threshold.get()])).range(NumberRange::new(-80.0, 0.0, 0.5)).variant(SliderVariant::Bar).size(Size::Small)
-                .on_change(move |v: &Vec<f64>| cx.emit(GatePanelEvent::Threshold(v.first().copied().unwrap_or(0.0))))
-        )
-        .child(
-            knob().label(copy::GA_RANGE).value(props.range).min(0.0).max(80.0).step(1.0).size(Size::Small).on_change(move |v: &f32| cx.emit(GatePanelEvent::Range(*v)))
-        )
+                .child(
+                    knob().label(copy::GA_RANGE()).value(props.range).min(0.0).max(80.0).step(1.0).size(Size::Small).on_change(move |v: &f32| cx.emit(GatePanelEvent::Range(*v)))
+                )
+        })
+    })
 }

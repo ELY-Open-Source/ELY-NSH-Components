@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IncidentBanner`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IncidentBannerProps {
     /// What is affected.
     #[prop(default)]
@@ -41,18 +41,23 @@ pub enum IncidentBannerEvent {
 /// an outage in progress, across the top: what is affected, a lamp, how long ago it began, a key to the status page and a key to hide it.
 #[component]
 pub fn IncidentBanner(props: IncidentBannerProps, cx: Scope<IncidentBannerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let hidden = signal(false);
-    let bar = dynamic(move || if hidden.get() { stack().variant(StackVariant::Row).into_element() } else { stack().variant(StackVariant::Column)
-        .child(banner().message(props.message.get()).action(copy::IN_VIEW).dismiss(copy::IN_DISMISS)
-            .variant(match props.variant.get() { IncidentBannerVariant::Info => BannerVariant::Info, IncidentBannerVariant::Warning => BannerVariant::Warning })
-            .on_action(move || cx.emit(IncidentBannerEvent::View)).on_dismiss(move || { hidden.set(true); cx.emit(IncidentBannerEvent::Dismiss) }))
-        .child(stack().variant(StackVariant::Row)
-            .child(led_indicator().label(copy::IN_LIVE).lit(true).on(copy::IN_ON).off(copy::IN_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small))
-            .child(relative_time().time(props.since.get()).label(copy::IN_SINCE).units(split(copy::IN_UNITS)).variant(RelativeTimeVariant::Inline)))
-        .into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            bar
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let hidden = signal(false);
+            let bar = dynamic(move || if hidden.get() { stack().variant(StackVariant::Row).into_element() } else { stack().variant(StackVariant::Column)
+                .child(banner().message(props.message.get()).action(copy::IN_VIEW()).dismiss(copy::IN_DISMISS())
+                    .variant(match props.variant.get() { IncidentBannerVariant::Info => BannerVariant::Info, IncidentBannerVariant::Warning => BannerVariant::Warning })
+                    .on_action(move || cx.emit(IncidentBannerEvent::View)).on_dismiss(move || { hidden.set(true); cx.emit(IncidentBannerEvent::Dismiss) }))
+                .child(stack().variant(StackVariant::Row)
+                    .child(led_indicator().label(copy::IN_LIVE()).lit(true).on(copy::IN_ON()).off(copy::IN_OFF()).variant(LedIndicatorVariant::Signal).size(Size::Small))
+                    .child(relative_time().time(props.since.get()).label(copy::IN_SINCE()).units(split(copy::IN_UNITS())).variant(RelativeTimeVariant::Inline)))
+                .into_element() });
+            stack().variant(StackVariant::Column)
+                .child(
+                    bar
+                )
+        })
+    })
 }

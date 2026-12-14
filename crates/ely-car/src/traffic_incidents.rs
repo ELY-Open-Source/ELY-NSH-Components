@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TrafficIncidents`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TrafficIncidentsProps {
     /// The road of each incident.
     #[prop(default)]
@@ -35,8 +35,13 @@ pub enum TrafficIncidentsVariant {
 /// the incidents on the route: each road with what happened and the delay it adds.
 #[component]
 pub fn TrafficIncidents(props: TrafficIncidentsProps) -> impl IntoElement {
-    let kinds = copy::TF_KINDS.split(" | ").collect::<Vec<_>>();
-    let lines = move || props.kinds.with(|k| props.delays.with(|d| k.iter().zip(d).map(|(k, d)| SharedString::from(copy::TF_LINE.replace("{kind}", kinds[(*k as usize).min(3)]).replace("{n}", &d.to_string()))).collect::<Vec<_>>()));
-    list().label(copy::TF_LABEL).items(props.roads).descriptions(Prop::bind(lines)).empty(copy::TF_EMPTY)
-        .variant(Prop::bind(move || match props.variant.get() { TrafficIncidentsVariant::Rows => ListVariant::Rows, TrafficIncidentsVariant::Index => ListVariant::Index }))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let kinds = ely_base::copy::parts(copy::TF_KINDS()).into_iter().collect::<Vec<_>>();
+            let lines = move || props.kinds.with(|k| props.delays.with(|d| k.iter().zip(d).map(|(k, d)| SharedString::from(copy::TF_LINE().replace("{kind}", &kinds[(*k as usize).min(3)]).replace("{n}", &d.to_string()))).collect::<Vec<_>>()));
+            list().label(copy::TF_LABEL()).items(props.roads).descriptions(Prop::bind(lines)).empty(copy::TF_EMPTY())
+                .variant(Prop::bind(move || match props.variant.get() { TrafficIncidentsVariant::Rows => ListVariant::Rows, TrafficIncidentsVariant::Index => ListVariant::Index }))
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InlineGallery`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InlineGalleryProps {
     /// What the set shows.
     #[prop(default)]
@@ -43,20 +43,25 @@ pub enum InlineGalleryEvent {
 /// a set of pictures inside a story: numbered plates in a strip or grid with a count, each opening in the lightbox.
 #[component]
 pub fn InlineGallery(props: InlineGalleryProps, cx: Scope<InlineGalleryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.title).variant(HeadingVariant::Section)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.title).variant(HeadingVariant::Section)
+                        )
+                        .child(
+                            badge().label(Prop::bind(move || SharedString::from(copy::IG_COUNT().replace("{n}", &props.images.with(|i| i.len()).to_string())))).variant(BadgeVariant::Outline).size(Size::Small)
+                        )
                 )
                 .child(
-                    badge().label(Prop::bind(move || SharedString::from(copy::IG_COUNT.replace("{n}", &props.images.with(|i| i.len()).to_string())))).variant(BadgeVariant::Outline).size(Size::Small)
+                    image_gallery().label(props.title).images(props.images).captions(props.captions).labels(split(copy::IG_KEYS()))
+                        .variant(Prop::bind(move || match props.variant.get() { InlineGalleryVariant::Strip => ImageGalleryVariant::Strip, InlineGalleryVariant::Grid => ImageGalleryVariant::Grid }))
+                        .on_open(move |i: &u32| cx.emit(InlineGalleryEvent::Open(*i)))
                 )
-        )
-        .child(
-            image_gallery().label(props.title).images(props.images).captions(props.captions).labels(split(copy::IG_KEYS))
-                .variant(Prop::bind(move || match props.variant.get() { InlineGalleryVariant::Strip => ImageGalleryVariant::Strip, InlineGalleryVariant::Grid => ImageGalleryVariant::Grid }))
-                .on_open(move |i: &u32| cx.emit(InlineGalleryEvent::Open(*i)))
-        )
+        })
+    })
 }

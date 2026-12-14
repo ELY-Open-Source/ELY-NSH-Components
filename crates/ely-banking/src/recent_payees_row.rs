@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`RecentPayeesRow`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct RecentPayeesRowProps {
     /// The recent payees, latest first.
     #[prop(default)]
@@ -42,20 +42,25 @@ pub enum RecentPayeesRowEvent {
 /// the people paid lately as overlapping avatars over a row of keys by name; a new payee one key further.
 #[component]
 pub fn RecentPayeesRow(props: RecentPayeesRowProps, cx: Scope<RecentPayeesRowEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            avatar_group().names(props.names).label(copy::RP_LABEL).max(5).overflow(copy::RP_OVERFLOW).more(copy::RP_MORE).variant(AvatarGroupVariant::Stack).size(props.size)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    button_group().items(props.names).label(copy::RP_LABEL).size(props.size)
-                        .variant(Prop::bind(move || match props.variant.get() { RecentPayeesRowVariant::Outline => ButtonGroupVariant::Outline, RecentPayeesRowVariant::Primary => ButtonGroupVariant::Primary }))
-                        .on_press(move |i: &u32| cx.emit(RecentPayeesRowEvent::Select(*i)))
+                    avatar_group().names(props.names).label(copy::RP_LABEL()).max(5).overflow(copy::RP_OVERFLOW()).more(copy::RP_MORE()).variant(AvatarGroupVariant::Stack).size(props.size)
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Plus).label(copy::RP_ADD).variant(IconButtonVariant::Outline).size(props.size)
-                        .on_press(move || cx.emit(RecentPayeesRowEvent::Add))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button_group().items(props.names).label(copy::RP_LABEL()).size(props.size)
+                                .variant(Prop::bind(move || match props.variant.get() { RecentPayeesRowVariant::Outline => ButtonGroupVariant::Outline, RecentPayeesRowVariant::Primary => ButtonGroupVariant::Primary }))
+                                .on_press(move |i: &u32| cx.emit(RecentPayeesRowEvent::Select(*i)))
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Plus).label(copy::RP_ADD()).variant(IconButtonVariant::Outline).size(props.size)
+                                .on_press(move || cx.emit(RecentPayeesRowEvent::Add))
+                        )
                 )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CorrelationMatrix`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CorrelationMatrixProps {
     /// Asset names, rows and columns alike.
     #[prop(default)]
@@ -40,10 +40,15 @@ pub enum CorrelationMatrixEvent {
 /// pairwise correlations as a shaded matrix with its scale; a press on a cell names the pair.
 #[component]
 pub fn CorrelationMatrix(props: CorrelationMatrixProps, cx: Scope<CorrelationMatrixEvent>) -> impl IntoElement {
-    panel().title(copy::CM_TITLE).variant(PanelVariant::Inset)
-        .child(
-            heatmap().label(copy::CM_TITLE).rows(props.assets).columns(props.assets).values(props.values).legend(copy::CM_LEGEND.split(" | ").map(SharedString::from).collect::<Vec<_>>())
-                .variant(Prop::bind(move || match props.variant.get() { CorrelationMatrixVariant::Cells => HeatmapVariant::Cells, CorrelationMatrixVariant::Dots => HeatmapVariant::Dots }))
-                .on_select(move |i: &u32| cx.emit(CorrelationMatrixEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            panel().title(copy::CM_TITLE()).variant(PanelVariant::Inset)
+                .child(
+                    heatmap().label(copy::CM_TITLE()).rows(props.assets).columns(props.assets).values(props.values).legend(ely_base::copy::parts(copy::CM_LEGEND()).into_iter().map(SharedString::from).collect::<Vec<_>>())
+                        .variant(Prop::bind(move || match props.variant.get() { CorrelationMatrixVariant::Cells => HeatmapVariant::Cells, CorrelationMatrixVariant::Dots => HeatmapVariant::Dots }))
+                        .on_select(move |i: &u32| cx.emit(CorrelationMatrixEvent::Select(*i)))
+                )
+        })
+    })
 }

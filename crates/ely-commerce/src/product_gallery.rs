@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProductGallery`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProductGalleryProps {
     /// The photos.
     #[prop(default)]
@@ -40,28 +40,33 @@ pub enum ProductGalleryEvent {
 /// a product's photos as one large frame that slides between shots, the shots as a strip under it, a press opening the shot full screen.
 #[component]
 pub fn ProductGallery(props: ProductGalleryProps, cx: Scope<ProductGalleryEvent>) -> impl IntoElement {
-    let at = signal(0u32);
-    let open = signal(false);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let strip = dynamic(move || stack().variant(StackVariant::Row).children(props.images.get().into_iter().enumerate().map(|(i, src)| {
-        thumbnail().src(src).label(props.captions.with(|v| v.get(i).cloned().unwrap_or_default())).announce(copy::GA_SHOW).selected(i as u32 == at.get()).size(Size::Small)
-            .on_press(move || { at.set(i as u32); cx.emit(ProductGalleryEvent::Change(i as u32)) })
-    })).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            carousel().label(copy::GA_LABEL).images(props.images).captions(props.captions).value(Prop::bind(move || at.get())).labels(split(copy::GA_CONTROLS))
-                .variant(Prop::bind(move || match props.variant.get() { ProductGalleryVariant::Full => CarouselVariant::Full, ProductGalleryVariant::Peek => CarouselVariant::Peek }))
-                .on_change(move |i: &u32| { at.set(*i); cx.emit(ProductGalleryEvent::Change(*i)) })
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(strip)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0u32);
+            let open = signal(false);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let strip = dynamic(move || stack().variant(StackVariant::Row).children(props.images.get().into_iter().enumerate().map(|(i, src)| {
+                thumbnail().src(src).label(props.captions.with(|v| v.get(i).cloned().unwrap_or_default())).announce(copy::GA_SHOW()).selected(i as u32 == at.get()).size(Size::Small)
+                    .on_press(move || { at.set(i as u32); cx.emit(ProductGalleryEvent::Change(i as u32)) })
+            })).into_element());
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::GA_ZOOM).variant(ButtonVariant::Quiet).on_press(move || open.set(true))
+                    carousel().label(copy::GA_LABEL()).images(props.images).captions(props.captions).value(Prop::bind(move || at.get())).labels(split(copy::GA_CONTROLS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ProductGalleryVariant::Full => CarouselVariant::Full, ProductGalleryVariant::Peek => CarouselVariant::Peek }))
+                        .on_change(move |i: &u32| { at.set(*i); cx.emit(ProductGalleryEvent::Change(*i)) })
                 )
-        )
-        .child(
-            lightbox().open(Prop::bind(move || open.get())).images(props.images).captions(props.captions).current(Prop::bind(move || at.get())).controls(split(copy::GA_BOX)).counter(copy::GA_COUNTER)
-                .on_change(move |i: &u32| at.set(*i)).on_close(move || open.set(false))
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(strip)
+                        .child(
+                            button().label(copy::GA_ZOOM()).variant(ButtonVariant::Quiet).on_press(move || open.set(true))
+                        )
+                )
+                .child(
+                    lightbox().open(Prop::bind(move || open.get())).images(props.images).captions(props.captions).current(Prop::bind(move || at.get())).controls(split(copy::GA_BOX())).counter(copy::GA_COUNTER())
+                        .on_change(move |i: &u32| at.set(*i)).on_close(move || open.set(false))
+                )
+        })
+    })
 }

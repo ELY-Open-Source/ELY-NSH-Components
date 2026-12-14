@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DigitalIdCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DigitalIdCardProps {
     /// The holder.
     #[prop(default)]
@@ -48,22 +48,27 @@ pub enum DigitalIdCardEvent {
 /// an electronic licence: the holder's photo and name, the licence details, a code to scan, and a key to show it full screen.
 #[component]
 pub fn DigitalIdCard(props: DigitalIdCardProps, cx: Scope<DigitalIdCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(props.name).meta(props.kind).variant(CardVariant::Rail)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(props.name).meta(props.kind).variant(CardVariant::Rail)
                 .child(
-                    image().src(props.photo).alt(copy::DI_PHOTO).fallback(copy::DI_NO_PHOTO).ratio(0.75).variant(ImageVariant::Frame)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            image().src(props.photo).alt(copy::DI_PHOTO()).fallback(copy::DI_NO_PHOTO()).ratio(0.75).variant(ImageVariant::Frame)
+                        )
+                        .child(
+                            description_list().title(copy::DI_DETAILS()).terms(split(copy::DI_TERMS())).details(props.details).variant(DescriptionListVariant::Rows)
+                        )
                 )
                 .child(
-                    description_list().title(copy::DI_DETAILS).terms(split(copy::DI_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
+                    qr_code().value(props.code).label(copy::DI_CODE()).caption(copy::DI_SCAN()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { DigitalIdCardVariant::Ink => QrCodeVariant::Ink, DigitalIdCardVariant::Accent => QrCodeVariant::Accent }))
                 )
-        )
-        .child(
-            qr_code().value(props.code).label(copy::DI_CODE).caption(copy::DI_SCAN).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { DigitalIdCardVariant::Ink => QrCodeVariant::Ink, DigitalIdCardVariant::Accent => QrCodeVariant::Accent }))
-        )
-        .child(
-            button().label(copy::DI_SHOW).variant(ButtonVariant::Outline).on_press(move || cx.emit(DigitalIdCardEvent::Show))
-        )
+                .child(
+                    button().label(copy::DI_SHOW()).variant(ButtonVariant::Outline).on_press(move || cx.emit(DigitalIdCardEvent::Show))
+                )
+        })
+    })
 }

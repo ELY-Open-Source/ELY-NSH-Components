@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NowPlayingBar`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NowPlayingBarProps {
     /// The cover picture.
     #[prop(default)]
@@ -61,27 +61,32 @@ pub enum NowPlayingBarEvent {
 /// the bar along the bottom while music plays: the cover, the track and artist, play and the playhead, and the volume.
 #[component]
 pub fn NowPlayingBar(props: NowPlayingBarProps, cx: Scope<NowPlayingBarEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Row)
-        .child(
-            avatar().name(props.title).src(props.cover).variant(AvatarVariant::Square).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Column)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Row)
                 .child(
-                    text().variant(TextVariant::Body).text(props.title)
+                    avatar().name(props.title).src(props.cover).variant(AvatarVariant::Square).size(Size::Small)
                 )
                 .child(
-                    text().variant(TextVariant::Muted).text(props.artist)
+                    stack().variant(StackVariant::Column)
+                        .child(
+                            text().variant(TextVariant::Body).text(props.title)
+                        )
+                        .child(
+                            text().variant(TextVariant::Muted).text(props.artist)
+                        )
                 )
-        )
-        .child(
-            media_controls().label(copy::NP_CONTROLS).playing(props.playing).at(props.at).duration(props.duration).buffered(props.duration).labels(split(copy::NP_KEYS))
-                .variant(Prop::bind(move || match props.variant.get() { NowPlayingBarVariant::Bar => MediaControlsVariant::Bar, NowPlayingBarVariant::Float => MediaControlsVariant::Float }))
-                .on_play(move |v: &bool| cx.emit(NowPlayingBarEvent::Play(*v)))
-                .on_seek(move |s: &f64| cx.emit(NowPlayingBarEvent::Seek(*s)))
-        )
-        .child(
-            volume_control().label(copy::NP_VOLUME).value(props.volume).mute(copy::NP_MUTE).unmute(copy::NP_UNMUTE).size(Size::Small).on_change(move |v: &f64| cx.emit(NowPlayingBarEvent::Volume(*v)))
-        )
+                .child(
+                    media_controls().label(copy::NP_CONTROLS()).playing(props.playing).at(props.at).duration(props.duration).buffered(props.duration).labels(split(copy::NP_KEYS()))
+                        .variant(Prop::bind(move || match props.variant.get() { NowPlayingBarVariant::Bar => MediaControlsVariant::Bar, NowPlayingBarVariant::Float => MediaControlsVariant::Float }))
+                        .on_play(move |v: &bool| cx.emit(NowPlayingBarEvent::Play(*v)))
+                        .on_seek(move |s: &f64| cx.emit(NowPlayingBarEvent::Seek(*s)))
+                )
+                .child(
+                    volume_control().label(copy::NP_VOLUME()).value(props.volume).mute(copy::NP_MUTE()).unmute(copy::NP_UNMUTE()).size(Size::Small).on_change(move |v: &f64| cx.emit(NowPlayingBarEvent::Volume(*v)))
+                )
+        })
+    })
 }

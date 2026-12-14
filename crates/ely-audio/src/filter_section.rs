@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FilterSection`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FilterSectionProps {
     /// The filter types: low pass, high pass, band pass, notch.
     #[prop(default)]
@@ -58,21 +58,26 @@ pub enum FilterSectionEvent {
 /// the synth's filter: the type and response curve with cutoff and resonance, the envelope amount, and key tracking on or off.
 #[component]
 pub fn FilterSection(props: FilterSectionProps, cx: Scope<FilterSectionEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            filter_curve().label(copy::FS_CURVE).types(props.types).value(props.kind).values(props.values).labels(split(copy::FS_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { FilterSectionVariant::Outline => FilterCurveVariant::Outline, FilterSectionVariant::Inverse => FilterCurveVariant::Inverse }))
-                .on_type(move |i: &u32| cx.emit(FilterSectionEvent::Kind(*i)))
-                .on_change(move |e: &FilterCurveEvent| if let FilterCurveEvent::Change(f, q) = e { cx.emit(FilterSectionEvent::Change(*f, *q)) })
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    knob().label(copy::FS_AMOUNT).value(props.amount).min(-1.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(FilterSectionEvent::Amount(*v)))
+                    filter_curve().label(copy::FS_CURVE()).types(props.types).value(props.kind).values(props.values).labels(split(copy::FS_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { FilterSectionVariant::Outline => FilterCurveVariant::Outline, FilterSectionVariant::Inverse => FilterCurveVariant::Inverse }))
+                        .on_type(move |i: &u32| cx.emit(FilterSectionEvent::Kind(*i)))
+                        .on_change(move |e: &FilterCurveEvent| if let FilterCurveEvent::Change(f, q) = e { cx.emit(FilterSectionEvent::Change(*f, *q)) })
                 )
                 .child(
-                    switch().label(copy::FS_TRACK).on(copy::FS_ON).off(copy::FS_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(FilterSectionEvent::Track(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            knob().label(copy::FS_AMOUNT()).value(props.amount).min(-1.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(FilterSectionEvent::Amount(*v)))
+                        )
+                        .child(
+                            switch().label(copy::FS_TRACK()).on(copy::FS_ON()).off(copy::FS_OFF()).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(FilterSectionEvent::Track(*v)))
+                        )
                 )
-        )
+        })
+    })
 }

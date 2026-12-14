@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AmortizationChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AmortizationChartProps {
     /// The amount borrowed.
     #[prop(default)]
@@ -38,27 +38,32 @@ pub enum AmortizationChartVariant {
 /// how a loan pays down: the balance falling year by year as a line, each year's principal stacked on its interest as bars.
 #[component]
 pub fn AmortizationChart(props: AmortizationChartProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let yearly = move || {
-        let (p, n, r) = (props.principal.get(), props.years.get().max(1) * 12, props.rate.get() / 1200.0);
-        let pay = if r > 0.0 { p * r / (1.0 - (1.0 + r).powf(-(n as f64))) } else { p / n as f64 };
-        let (mut balance, mut out) = (p, Vec::new());
-        for _ in 0..props.years.get().max(1) {
-            let (mut principal, mut interest) = (0.0, 0.0);
-            for _ in 0..12 { let i = balance * r; principal += pay - i; interest += i; balance = (balance - (pay - i)).max(0.0); }
-            out.push((balance, principal, interest));
-        }
-        out
-    };
-    let ticks = move || (1..=props.years.get().max(1)).map(|y| SharedString::from(y.to_string())).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            line_chart().label(copy::AM_BALANCE).series(split(copy::AM_BALANCE_SERIES)).ticks(Prop::bind(ticks)).unit(props.currency)
-                .values(Prop::bind(move || vec![yearly().iter().map(|y| y.0).collect::<Vec<_>>()]))
-                .variant(Prop::bind(move || match props.variant.get() { AmortizationChartVariant::Line => LineChartVariant::Line, AmortizationChartVariant::Area => LineChartVariant::Area }))
-        )
-        .child(
-            bar_chart().label(copy::AM_SPLIT).series(split(copy::AM_SPLIT_SERIES)).categories(Prop::bind(ticks)).unit(props.currency).variant(BarChartVariant::Stacked)
-                .values(Prop::bind(move || { let y = yearly(); vec![y.iter().map(|v| v.1).collect::<Vec<_>>(), y.iter().map(|v| v.2).collect::<Vec<_>>()] }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let yearly = move || {
+                let (p, n, r) = (props.principal.get(), props.years.get().max(1) * 12, props.rate.get() / 1200.0);
+                let pay = if r > 0.0 { p * r / (1.0 - (1.0 + r).powf(-(n as f64))) } else { p / n as f64 };
+                let (mut balance, mut out) = (p, Vec::new());
+                for _ in 0..props.years.get().max(1) {
+                    let (mut principal, mut interest) = (0.0, 0.0);
+                    for _ in 0..12 { let i = balance * r; principal += pay - i; interest += i; balance = (balance - (pay - i)).max(0.0); }
+                    out.push((balance, principal, interest));
+                }
+                out
+            };
+            let ticks = move || (1..=props.years.get().max(1)).map(|y| SharedString::from(y.to_string())).collect::<Vec<_>>();
+            stack().variant(StackVariant::Column)
+                .child(
+                    line_chart().label(copy::AM_BALANCE()).series(split(copy::AM_BALANCE_SERIES())).ticks(Prop::bind(ticks)).unit(props.currency)
+                        .values(Prop::bind(move || vec![yearly().iter().map(|y| y.0).collect::<Vec<_>>()]))
+                        .variant(Prop::bind(move || match props.variant.get() { AmortizationChartVariant::Line => LineChartVariant::Line, AmortizationChartVariant::Area => LineChartVariant::Area }))
+                )
+                .child(
+                    bar_chart().label(copy::AM_SPLIT()).series(split(copy::AM_SPLIT_SERIES())).categories(Prop::bind(ticks)).unit(props.currency).variant(BarChartVariant::Stacked)
+                        .values(Prop::bind(move || { let y = yearly(); vec![y.iter().map(|v| v.1).collect::<Vec<_>>(), y.iter().map(|v| v.2).collect::<Vec<_>>()] }))
+                )
+        })
+    })
 }

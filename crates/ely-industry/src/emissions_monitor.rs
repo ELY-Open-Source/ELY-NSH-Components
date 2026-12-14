@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EmissionsMonitor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EmissionsMonitorProps {
     /// The pollutant watched.
     #[prop(default)]
@@ -41,20 +41,25 @@ pub enum EmissionsMonitorVariant {
 /// the stack emissions monitor: a pollutant over the day against its permit limit, the share of the year's permit used, and a warning when a reading crosses the limit.
 #[component]
 pub fn EmissionsMonitor(props: EmissionsMonitorProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.pollutant).variant(HeadingVariant::Section)
-        )
-        .child(
-            line_chart().label(copy::EI_TITLE).series(split(copy::EI_SERIES)).ticks(props.ticks).unit(copy::EI_UNIT)
-                .values(Prop::bind(move || vec![props.values.get(), vec![props.limit.get(); props.values.with(|v| v.len())]]))
-                .variant(Prop::bind(move || match props.variant.get() { EmissionsMonitorVariant::Line => LineChartVariant::Line, EmissionsMonitorVariant::Area => LineChartVariant::Area }))
-        )
-        .child(
-            progress_bar().label(copy::EI_PERMIT).value(props.used).format(copy::EI_PERCENT).variant(ProgressBarVariant::Cells)
-        )
-        .child(
-            dynamic(move || props.values.with(|v| v.iter().any(|x| *x > props.limit.get())).then(|| callout().title(copy::EI_OVER).body(copy::EI_OVER_BODY).variant(CalloutVariant::Warning)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.pollutant).variant(HeadingVariant::Section)
+                )
+                .child(
+                    line_chart().label(copy::EI_TITLE()).series(split(copy::EI_SERIES())).ticks(props.ticks).unit(copy::EI_UNIT())
+                        .values(Prop::bind(move || vec![props.values.get(), vec![props.limit.get(); props.values.with(|v| v.len())]]))
+                        .variant(Prop::bind(move || match props.variant.get() { EmissionsMonitorVariant::Line => LineChartVariant::Line, EmissionsMonitorVariant::Area => LineChartVariant::Area }))
+                )
+                .child(
+                    progress_bar().label(copy::EI_PERMIT()).value(props.used).format(copy::EI_PERCENT()).variant(ProgressBarVariant::Cells)
+                )
+                .child(
+                    dynamic(move || props.values.with(|v| v.iter().any(|x| *x > props.limit.get())).then(|| callout().title(copy::EI_OVER()).body(copy::EI_OVER_BODY()).variant(CalloutVariant::Warning)))
+                )
+        })
+    })
 }

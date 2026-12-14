@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`OfficeHours`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct OfficeHoursProps {
     /// The first day shown, `2026-12-14`.
     #[prop(default)]
@@ -49,23 +49,28 @@ pub enum OfficeHoursEvent {
 /// a teacher's open hours: the week with the slots and who booked them, a switch to take bookings, and the meeting link with a key to copy it.
 #[component]
 pub fn OfficeHours(props: OfficeHoursProps, cx: Scope<OfficeHoursEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    switch().label(copy::OH_TAKING).on(copy::OH_ON).off(copy::OH_OFF).checked(props.open).size(Size::Small).on_change(move |v: &bool| cx.emit(OfficeHoursEvent::Bookings(*v)))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            switch().label(copy::OH_TAKING()).on(copy::OH_ON()).off(copy::OH_OFF()).checked(props.open).size(Size::Small).on_change(move |v: &bool| cx.emit(OfficeHoursEvent::Bookings(*v)))
+                        )
+                        .child(
+                            code().text(props.link).variant(CodeVariant::Muted)
+                        )
+                        .child(
+                            copy_button().value(props.link).label(copy::OH_COPY()).variant(CopyButtonVariant::Quiet).size(Size::Small)
+                        )
                 )
                 .child(
-                    code().text(props.link).variant(CodeVariant::Muted)
+                    week_view().label(copy::OH_LABEL()).start(props.start).events(props.slots).weekdays(split(copy::OH_WEEKDAYS())).now(copy::OH_NOW())
+                        .variant(Prop::bind(move || match props.variant.get() { OfficeHoursVariant::Week => WeekViewVariant::Week, OfficeHoursVariant::Day => WeekViewVariant::Day }))
+                        .on_select(move |i: &u32| cx.emit(OfficeHoursEvent::Select(*i)))
                 )
-                .child(
-                    copy_button().value(props.link).label(copy::OH_COPY).variant(CopyButtonVariant::Quiet).size(Size::Small)
-                )
-        )
-        .child(
-            week_view().label(copy::OH_LABEL).start(props.start).events(props.slots).weekdays(split(copy::OH_WEEKDAYS)).now(copy::OH_NOW)
-                .variant(Prop::bind(move || match props.variant.get() { OfficeHoursVariant::Week => WeekViewVariant::Week, OfficeHoursVariant::Day => WeekViewVariant::Day }))
-                .on_select(move |i: &u32| cx.emit(OfficeHoursEvent::Select(*i)))
-        )
+        })
+    })
 }

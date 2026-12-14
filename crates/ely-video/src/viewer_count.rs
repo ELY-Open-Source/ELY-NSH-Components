@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ViewerCount`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ViewerCountProps {
     /// The viewers now, as shown.
     #[prop(default)]
@@ -38,12 +38,17 @@ pub enum ViewerCountVariant {
 /// who is watching: the count with its change and trend, and the latest people to join.
 #[component]
 pub fn ViewerCount(props: ViewerCountProps) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            stat_card().label(copy::VW_LABEL).value(props.count).delta(props.change).up(copy::VW_UP).down(copy::VW_DOWN).period(copy::VW_PERIOD).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { ViewerCountVariant::Plate => StatCardVariant::Plate, ViewerCountVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            avatar_group().names(props.joined).label(copy::VW_JOINED).max(4).overflow(copy::VW_OVERFLOW).more(copy::VW_MORE).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    stat_card().label(copy::VW_LABEL()).value(props.count).delta(props.change).up(copy::VW_UP()).down(copy::VW_DOWN()).period(copy::VW_PERIOD()).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { ViewerCountVariant::Plate => StatCardVariant::Plate, ViewerCountVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    avatar_group().names(props.joined).label(copy::VW_JOINED()).max(4).overflow(copy::VW_OVERFLOW()).more(copy::VW_MORE()).size(Size::Small)
+                )
+        })
+    })
 }

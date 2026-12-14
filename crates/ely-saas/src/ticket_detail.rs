@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TicketDetail`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TicketDetailProps {
     /// The ticket's subject.
     #[prop(default)]
@@ -57,23 +57,28 @@ pub enum TicketDetailEvent {
 /// one ticket: its subject, a status menu, who asked and on what plan, and the conversation with a reply box and a key to resolve.
 #[component]
 pub fn TicketDetail(props: TicketDetailProps, cx: Scope<TicketDetailEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.subject).variant(HeadingVariant::Title)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.subject).variant(HeadingVariant::Title)
+                        )
+                        .child(
+                            dropdown_menu().label(copy::TK_STATUS()).trigger(copy::TK_STATUS()).items(split(copy::TK_STATUSES())).value(props.status).checked(copy::TK_CHECKED()).size(Size::Small).on_change(move |i: &u32| cx.emit(TicketDetailEvent::Status(*i)))
+                        )
                 )
                 .child(
-                    dropdown_menu().label(copy::TK_STATUS).trigger(copy::TK_STATUS).items(split(copy::TK_STATUSES)).value(props.status).checked(copy::TK_CHECKED).size(Size::Small).on_change(move |i: &u32| cx.emit(TicketDetailEvent::Status(*i)))
+                    description_list().title(copy::TK_REQUESTER()).terms(split(copy::TK_TERMS())).details(props.requester).variant(DescriptionListVariant::Cells)
                 )
-        )
-        .child(
-            description_list().title(copy::TK_REQUESTER).terms(split(copy::TK_TERMS)).details(props.requester).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            comment_thread().label(copy::TK_THREAD).authors(props.authors).comments(props.messages).times(props.times).labels(split(copy::TK_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { TicketDetailVariant::Thread => CommentThreadVariant::Thread, TicketDetailVariant::Margin => CommentThreadVariant::Margin }))
-                .on_reply(move |v: &String| cx.emit(TicketDetailEvent::Reply(v.clone()))).on_resolve(move || cx.emit(TicketDetailEvent::Resolve))
-        )
+                .child(
+                    comment_thread().label(copy::TK_THREAD()).authors(props.authors).comments(props.messages).times(props.times).labels(split(copy::TK_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { TicketDetailVariant::Thread => CommentThreadVariant::Thread, TicketDetailVariant::Margin => CommentThreadVariant::Margin }))
+                        .on_reply(move |v: &String| cx.emit(TicketDetailEvent::Reply(v.clone()))).on_resolve(move || cx.emit(TicketDetailEvent::Resolve))
+                )
+        })
+    })
 }

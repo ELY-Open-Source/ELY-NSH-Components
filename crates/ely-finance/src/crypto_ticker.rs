@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CryptoTicker`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CryptoTickerProps {
     /// The trading pair.
     #[prop(default)]
@@ -41,18 +41,23 @@ pub enum CryptoTickerVariant {
 /// a coin's price with its 24-hour change and sparkline on a stat card, the trading pair on a badge and the feed lamp.
 #[component]
 pub fn CryptoTicker(props: CryptoTickerProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    badge().label(props.pair).variant(BadgeVariant::Outline).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            badge().label(props.pair).variant(BadgeVariant::Outline).size(Size::Small)
+                        )
+                        .child(
+                            led_indicator().label(copy::CT_FEED()).lit(props.live).on(copy::CT_LIVE()).off(copy::CT_STALE()).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::CT_FEED).lit(props.live).on(copy::CT_LIVE).off(copy::CT_STALE).variant(LedIndicatorVariant::Signal).size(Size::Small)
+                    stat_card().label(copy::CT_PRICE()).value(props.price).delta(props.change).up(copy::CT_UP()).down(copy::CT_DOWN()).period(copy::CT_PERIOD()).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { CryptoTickerVariant::Plate => StatCardVariant::Plate, CryptoTickerVariant::Ink => StatCardVariant::Ink }))
                 )
-        )
-        .child(
-            stat_card().label(copy::CT_PRICE).value(props.price).delta(props.change).up(copy::CT_UP).down(copy::CT_DOWN).period(copy::CT_PERIOD).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { CryptoTickerVariant::Plate => StatCardVariant::Plate, CryptoTickerVariant::Ink => StatCardVariant::Ink }))
-        )
+        })
+    })
 }

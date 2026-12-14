@@ -19,3 +19,36 @@ fn metric_tile_answers_its_checks() {
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:Monthly recurring revenue").unwrap(), "missing {}; on screen: {:?}", "text:Monthly recurring revenue", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("MT_ABOUT".into(), "QV0S0".into()), ("MT_DOWN".into(), "QV1S0 {delta}".into()), ("MT_UP".into(), "QV2S0 {delta}".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_saas::copy::register();
+    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(metric_tile().label("MRR").value("48.2k").delta("+4.2%").period("vs last month").trend(vec![1.0, 2.0]).note("Monthly recurring revenue")))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(metric_tile().label("MRR").value("48.2k").delta("+4.2%").period("vs last month").trend(vec![1.0, 2.0]).note("Monthly recurring revenue")))
+}
+
+#[test]
+fn metric_tile_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

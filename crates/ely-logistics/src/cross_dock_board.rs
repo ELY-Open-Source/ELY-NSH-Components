@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CrossDockBoard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CrossDockBoardProps {
     /// The inbound then outbound doors.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum CrossDockBoardEvent {
 /// goods passing straight through: flows from inbound to outbound doors drawn as bands, and the transfers in a table that opens each.
 #[component]
 pub fn CrossDockBoard(props: CrossDockBoardProps, cx: Scope<CrossDockBoardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            sankey_chart().label(copy::XD_FLOWS).nodes(props.nodes).links(props.links).unit(copy::XD_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { CrossDockBoardVariant::Flow => SankeyChartVariant::Flow, CrossDockBoardVariant::Ruled => SankeyChartVariant::Ruled }))
-        )
-        .child(
-            data_table().label(copy::XD_TABLE).columns(split(copy::XD_COLUMNS)).rows(props.rows).empty(copy::XD_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(CrossDockBoardEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    sankey_chart().label(copy::XD_FLOWS()).nodes(props.nodes).links(props.links).unit(copy::XD_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { CrossDockBoardVariant::Flow => SankeyChartVariant::Flow, CrossDockBoardVariant::Ruled => SankeyChartVariant::Ruled }))
+                )
+                .child(
+                    data_table().label(copy::XD_TABLE()).columns(split(copy::XD_COLUMNS())).rows(props.rows).empty(copy::XD_EMPTY()).variant(DataTableVariant::Ledger).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(CrossDockBoardEvent::Open(*i)))
+                )
+        })
+    })
 }

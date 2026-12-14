@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CreditsRoll`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CreditsRollProps {
     /// The studio.
     #[prop(default)]
@@ -42,18 +42,23 @@ pub enum CreditsRollEvent {
 /// the credits: the studio's mark, each department with its people, rolling up the screen, with a key to skip.
 #[component]
 pub fn CreditsRoll(props: CreditsRollProps, cx: Scope<CreditsRollEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            logo().mark(props.studio).label(props.studio).variant(LogoVariant::Mark)
-        )
-        .child(
-            scroll_area().label(copy::CD_TITLE)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    description_list().title(copy::CD_TITLE).terms(props.roles).details(props.people)
-                        .variant(Prop::bind(move || match props.variant.get() { CreditsRollVariant::Rows => DescriptionListVariant::Rows, CreditsRollVariant::Cells => DescriptionListVariant::Cells }))
+                    logo().mark(props.studio).label(props.studio).variant(LogoVariant::Mark)
                 )
-        )
-        .child(
-            button().label(copy::CD_SKIP).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(CreditsRollEvent::Skip))
-        )
+                .child(
+                    scroll_area().label(copy::CD_TITLE())
+                        .child(
+                            description_list().title(copy::CD_TITLE()).terms(props.roles).details(props.people)
+                                .variant(Prop::bind(move || match props.variant.get() { CreditsRollVariant::Rows => DescriptionListVariant::Rows, CreditsRollVariant::Cells => DescriptionListVariant::Cells }))
+                        )
+                )
+                .child(
+                    button().label(copy::CD_SKIP()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(CreditsRollEvent::Skip))
+                )
+        })
+    })
 }

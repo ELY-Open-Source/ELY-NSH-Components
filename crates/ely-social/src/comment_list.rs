@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CommentList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CommentListProps {
     /// Each comment's author.
     #[prop(default)]
@@ -51,24 +51,29 @@ pub enum CommentListEvent {
 /// the comments on a post: the count and a top or newest switch over a recycled list that loads more as its end nears.
 #[component]
 pub fn CommentList(props: CommentListProps, cx: Scope<CommentListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let order = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let order = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().variant(HeadingVariant::Section).text(Prop::bind(move || SharedString::from(copy::CM_COUNT.replace("{n}", &props.total.get().to_string()))))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().variant(HeadingVariant::Section).text(Prop::bind(move || SharedString::from(copy::CM_COUNT().replace("{n}", &props.total.get().to_string()))))
+                        )
+                        .child(
+                            segmented_control().label(copy::CM_ORDER()).items(split(copy::CM_ORDERS())).value(order).size(Size::Small).variant(SegmentedControlVariant::Outline)
+                                .on_change(move |i: &u32| { order.set(*i); cx.emit(CommentListEvent::Sort(*i)) })
+                        )
                 )
                 .child(
-                    segmented_control().label(copy::CM_ORDER).items(split(copy::CM_ORDERS)).value(order).size(Size::Small).variant(SegmentedControlVariant::Outline)
-                        .on_change(move |i: &u32| { order.set(*i); cx.emit(CommentListEvent::Sort(*i)) })
+                    infinite_scroll().label(copy::CM_LABEL()).rows(props.comments).labels(split(copy::CM_WORDS())).loading(props.loading)
+                        .done(Prop::bind(move || props.comments.with(|c| c.len() as u32) >= props.total.get()))
+                        .details(Prop::bind(move || props.authors.with(|a| a.iter().zip(props.times.get()).map(|(a, t)| SharedString::from(format!("{a} · {t}"))).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { CommentListVariant::Ledger => InfiniteScrollVariant::Ledger, CommentListVariant::Plain => InfiniteScrollVariant::Plain }))
+                        .on_more(move || cx.emit(CommentListEvent::More))
                 )
-        )
-        .child(
-            infinite_scroll().label(copy::CM_LABEL).rows(props.comments).labels(split(copy::CM_WORDS)).loading(props.loading)
-                .done(Prop::bind(move || props.comments.with(|c| c.len() as u32) >= props.total.get()))
-                .details(Prop::bind(move || props.authors.with(|a| a.iter().zip(props.times.get()).map(|(a, t)| SharedString::from(format!("{a} · {t}"))).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { CommentListVariant::Ledger => InfiniteScrollVariant::Ledger, CommentListVariant::Plain => InfiniteScrollVariant::Plain }))
-                .on_more(move || cx.emit(CommentListEvent::More))
-        )
+        })
+    })
 }

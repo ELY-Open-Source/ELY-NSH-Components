@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NodeLogDrawer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NodeLogDrawerProps {
     /// Shown.
     #[prop(default)]
@@ -44,14 +44,19 @@ pub enum NodeLogDrawerEvent {
 /// a node's log in a drawer: the node's name, its log lines filtered by level, and a key to copy them.
 #[component]
 pub fn NodeLogDrawer(props: NodeLogDrawerProps, cx: Scope<NodeLogDrawerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    drawer().open(props.open).title(props.node).close(copy::ND_CLOSE).grabber(copy::ND_GRAB)
-        .variant(Prop::bind(move || match props.variant.get() { NodeLogDrawerVariant::Bottom => DrawerVariant::Bottom, NodeLogDrawerVariant::Right => DrawerVariant::Right, NodeLogDrawerVariant::Left => DrawerVariant::Left }))
-        .on_close(move || cx.emit(NodeLogDrawerEvent::Close))
-        .child(
-            log_viewer().label(copy::ND_LOG).lines(props.lines).placeholder(copy::ND_FILTER).levels(split(copy::ND_LEVELS)).follow(copy::ND_FOLLOW).paused(copy::ND_PAUSED).variant(LogViewerVariant::Console)
-        )
-        .child(
-            copy_button().label(copy::ND_COPY).variant(CopyButtonVariant::Outline).size(Size::Small).value(Prop::bind(move || SharedString::from(props.lines.with(|l| l.join("\n")))))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            drawer().open(props.open).title(props.node).close(copy::ND_CLOSE()).grabber(copy::ND_GRAB())
+                .variant(Prop::bind(move || match props.variant.get() { NodeLogDrawerVariant::Bottom => DrawerVariant::Bottom, NodeLogDrawerVariant::Right => DrawerVariant::Right, NodeLogDrawerVariant::Left => DrawerVariant::Left }))
+                .on_close(move || cx.emit(NodeLogDrawerEvent::Close))
+                .child(
+                    log_viewer().label(copy::ND_LOG()).lines(props.lines).placeholder(copy::ND_FILTER()).levels(split(copy::ND_LEVELS())).follow(copy::ND_FOLLOW()).paused(copy::ND_PAUSED()).variant(LogViewerVariant::Console)
+                )
+                .child(
+                    copy_button().label(copy::ND_COPY()).variant(CopyButtonVariant::Outline).size(Size::Small).value(Prop::bind(move || SharedString::from(props.lines.with(|l| l.join("\n")))))
+                )
+        })
+    })
 }

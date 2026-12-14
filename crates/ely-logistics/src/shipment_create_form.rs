@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ShipmentCreateForm`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ShipmentCreateFormProps {
     /// The countries shipped between.
     #[prop(default)]
@@ -43,34 +43,39 @@ pub enum ShipmentCreateFormEvent {
 /// a new shipment in sections: who sends it, who gets it, the parcel's weight in a unit that cycles and the service, created with one key.
 #[component]
 pub fn ShipmentCreateForm(props: ShipmentCreateFormProps, cx: Scope<ShipmentCreateFormEvent>) -> impl IntoElement {
-    let from = signal(Vec::<String>::new());
-    let to = signal(Vec::<String>::new());
-    let service = signal(0u32);
-    let weight = signal(1.0f64);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let look = move || match props.variant.get() { ShipmentCreateFormVariant::Rule => FormSectionVariant::Rule, ShipmentCreateFormVariant::Card => FormSectionVariant::Card };
-    form().title(copy::SC_TITLE).submit(copy::SC_CREATE).variant(FormVariant::Bare)
-        .on_submit(move || cx.emit(ShipmentCreateFormEvent::Create(from.get().join(", "), to.get().join(", "), service.get(), weight.get())))
-        .child(
-            form_section().title(copy::SC_FROM).index(copy::SC_ONE).expanded(true).expand(copy::SC_EXPAND).collapse(copy::SC_COLLAPSE).variant(Prop::bind(look))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let from = signal(Vec::<String>::new());
+            let to = signal(Vec::<String>::new());
+            let service = signal(0u32);
+            let weight = signal(1.0f64);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let look = move || match props.variant.get() { ShipmentCreateFormVariant::Rule => FormSectionVariant::Rule, ShipmentCreateFormVariant::Card => FormSectionVariant::Card };
+            form().title(copy::SC_TITLE()).submit(copy::SC_CREATE()).variant(FormVariant::Bare)
+                .on_submit(move || cx.emit(ShipmentCreateFormEvent::Create(from.get().join(", "), to.get().join(", "), service.get(), weight.get())))
                 .child(
-                    address_form().title(copy::SC_SENDER).labels(split(copy::SC_FIELDS)).countries(props.countries).variant(AddressFormVariant::Grid).on_change(move |v: &Vec<String>| from.set(v.clone()))
-                )
-        )
-        .child(
-            form_section().title(copy::SC_TO).index(copy::SC_TWO).expanded(true).expand(copy::SC_EXPAND).collapse(copy::SC_COLLAPSE).variant(Prop::bind(look))
-                .child(
-                    address_form().title(copy::SC_RECIPIENT).labels(split(copy::SC_FIELDS)).countries(props.countries).variant(AddressFormVariant::Grid).on_change(move |v: &Vec<String>| to.set(v.clone()))
-                )
-        )
-        .child(
-            form_section().title(copy::SC_PARCEL).index(copy::SC_THREE).expanded(true).expand(copy::SC_EXPAND).collapse(copy::SC_COLLAPSE).variant(Prop::bind(look))
-                .child(
-                    number_field().label(copy::SC_WEIGHT).value(Prop::bind(move || weight.get())).units(split(copy::SC_UNITS)).range(NumberRange::new(0.1, 1000.0, 0.1)).variant(NumberFieldVariant::Unit)
-                        .on_change(move |x: &f64| weight.set(*x))
+                    form_section().title(copy::SC_FROM()).index(copy::SC_ONE()).expanded(true).expand(copy::SC_EXPAND()).collapse(copy::SC_COLLAPSE()).variant(Prop::bind(look))
+                        .child(
+                            address_form().title(copy::SC_SENDER()).labels(split(copy::SC_FIELDS())).countries(props.countries).variant(AddressFormVariant::Grid).on_change(move |v: &Vec<String>| from.set(v.clone()))
+                        )
                 )
                 .child(
-                    radio_group().label(copy::SC_SERVICE).items(props.services).hints(props.hints).value(Prop::bind(move || service.get())).variant(RadioGroupVariant::Card).on_change(move |i: &u32| service.set(*i))
+                    form_section().title(copy::SC_TO()).index(copy::SC_TWO()).expanded(true).expand(copy::SC_EXPAND()).collapse(copy::SC_COLLAPSE()).variant(Prop::bind(look))
+                        .child(
+                            address_form().title(copy::SC_RECIPIENT()).labels(split(copy::SC_FIELDS())).countries(props.countries).variant(AddressFormVariant::Grid).on_change(move |v: &Vec<String>| to.set(v.clone()))
+                        )
                 )
-        )
+                .child(
+                    form_section().title(copy::SC_PARCEL()).index(copy::SC_THREE()).expanded(true).expand(copy::SC_EXPAND()).collapse(copy::SC_COLLAPSE()).variant(Prop::bind(look))
+                        .child(
+                            number_field().label(copy::SC_WEIGHT()).value(Prop::bind(move || weight.get())).units(split(copy::SC_UNITS())).range(NumberRange::new(0.1, 1000.0, 0.1)).variant(NumberFieldVariant::Unit)
+                                .on_change(move |x: &f64| weight.set(*x))
+                        )
+                        .child(
+                            radio_group().label(copy::SC_SERVICE()).items(props.services).hints(props.hints).value(Prop::bind(move || service.get())).variant(RadioGroupVariant::Card).on_change(move |i: &u32| service.set(*i))
+                        )
+                )
+        })
+    })
 }

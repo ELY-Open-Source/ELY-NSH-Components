@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CancellationPolicy`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CancellationPolicyProps {
     /// The deadlines.
     #[prop(default)]
@@ -42,19 +42,24 @@ pub enum CancellationPolicyEvent {
 /// what cancelling costs: each deadline with the refund before it, how much comes back if cancelled now on a ring, and a cancel that asks first.
 #[component]
 pub fn CancellationPolicy(props: CancellationPolicyProps, cx: Scope<CancellationPolicyEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            description_list().title(copy::CP_TITLE).terms(props.deadlines).details(props.refunds)
-                .variant(Prop::bind(move || match props.variant.get() { CancellationPolicyVariant::Rows => DescriptionListVariant::Rows, CancellationPolicyVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_ring().label(copy::CP_NOW).value(props.now).format(copy::CP_NOW_READ).variant(ProgressRingVariant::Segments)
+                    description_list().title(copy::CP_TITLE()).terms(props.deadlines).details(props.refunds)
+                        .variant(Prop::bind(move || match props.variant.get() { CancellationPolicyVariant::Rows => DescriptionListVariant::Rows, CancellationPolicyVariant::Cells => DescriptionListVariant::Cells }))
                 )
                 .child(
-                    inline_confirm().action(copy::CP_CANCEL).prompt(copy::CP_SURE).confirm(copy::CP_YES).cancel(copy::CP_KEEP).done(copy::CP_DONE).variant(InlineConfirmVariant::Danger)
-                        .on_confirm(move || cx.emit(CancellationPolicyEvent::Cancel))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::CP_NOW()).value(props.now).format(copy::CP_NOW_READ()).variant(ProgressRingVariant::Segments)
+                        )
+                        .child(
+                            inline_confirm().action(copy::CP_CANCEL()).prompt(copy::CP_SURE()).confirm(copy::CP_YES()).cancel(copy::CP_KEEP()).done(copy::CP_DONE()).variant(InlineConfirmVariant::Danger)
+                                .on_confirm(move || cx.emit(CancellationPolicyEvent::Cancel))
+                        )
                 )
-        )
+        })
+    })
 }

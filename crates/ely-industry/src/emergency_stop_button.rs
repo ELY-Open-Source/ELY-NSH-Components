@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EmergencyStopButton`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EmergencyStopButtonProps {
     /// What it stops.
     #[prop(default)]
@@ -41,21 +41,26 @@ pub enum EmergencyStopButtonEvent {
 /// the emergency stop: a key held to trip, a lamp while tripped, and a reset once it is safe.
 #[component]
 pub fn EmergencyStopButton(props: EmergencyStopButtonProps, cx: Scope<EmergencyStopButtonEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.name).variant(HeadingVariant::Section)
-        )
-        .child(
-            hold_button().label(copy::ES_HOLD).variant(HoldButtonVariant::Emergency).size(Size::Large).disabled(props.halted).on_confirm(move || cx.emit(EmergencyStopButtonEvent::Stop))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    led_indicator().label(copy::ES_STATE).lit(props.halted).on(copy::ES_TRIPPED).off(copy::ES_ARMED)
-                        .variant(Prop::bind(move || match props.variant.get() { EmergencyStopButtonVariant::Accent => LedIndicatorVariant::Accent, EmergencyStopButtonVariant::Signal => LedIndicatorVariant::Signal }))
+                    heading().text(props.name).variant(HeadingVariant::Section)
                 )
                 .child(
-                    button().label(copy::ES_RESET).variant(ButtonVariant::Outline).disabled(Prop::bind(move || !props.halted.get())).on_press(move || cx.emit(EmergencyStopButtonEvent::Reset))
+                    hold_button().label(copy::ES_HOLD()).variant(HoldButtonVariant::Emergency).size(Size::Large).disabled(props.halted).on_confirm(move || cx.emit(EmergencyStopButtonEvent::Stop))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            led_indicator().label(copy::ES_STATE()).lit(props.halted).on(copy::ES_TRIPPED()).off(copy::ES_ARMED())
+                                .variant(Prop::bind(move || match props.variant.get() { EmergencyStopButtonVariant::Accent => LedIndicatorVariant::Accent, EmergencyStopButtonVariant::Signal => LedIndicatorVariant::Signal }))
+                        )
+                        .child(
+                            button().label(copy::ES_RESET()).variant(ButtonVariant::Outline).disabled(Prop::bind(move || !props.halted.get())).on_press(move || cx.emit(EmergencyStopButtonEvent::Reset))
+                        )
+                )
+        })
+    })
 }

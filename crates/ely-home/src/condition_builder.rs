@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ConditionBuilder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ConditionBuilderProps {
     /// What a rule can test.
     #[prop(default)]
@@ -37,11 +37,16 @@ pub enum ConditionBuilderEvent {
 /// the conditions that must hold before an automation runs, as rules joined by all or any, read back below.
 #[component]
 pub fn ConditionBuilder(props: ConditionBuilderProps, cx: Scope<ConditionBuilderEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::CB_TITLE).meta(copy::CB_META)
-        .variant(Prop::bind(move || match props.variant.get() { ConditionBuilderVariant::Ruled => PanelVariant::Ruled, ConditionBuilderVariant::Inset => PanelVariant::Inset }))
-        .child(
-            query_builder().title(copy::CB_RULES).fields(props.fields).operators(split(copy::CB_OPERATORS)).placeholder(copy::CB_PLACEHOLDER).combinators(split(copy::CB_JOINS)).add(copy::CB_ADD).remove(copy::CB_REMOVE).preview(copy::CB_PREVIEW)
-                .on_change(move |q: &String| cx.emit(ConditionBuilderEvent::Change(q.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::CB_TITLE()).meta(copy::CB_META())
+                .variant(Prop::bind(move || match props.variant.get() { ConditionBuilderVariant::Ruled => PanelVariant::Ruled, ConditionBuilderVariant::Inset => PanelVariant::Inset }))
+                .child(
+                    query_builder().title(copy::CB_RULES()).fields(props.fields).operators(split(copy::CB_OPERATORS())).placeholder(copy::CB_PLACEHOLDER()).combinators(split(copy::CB_JOINS())).add(copy::CB_ADD()).remove(copy::CB_REMOVE()).preview(copy::CB_PREVIEW())
+                        .on_change(move |q: &String| cx.emit(ConditionBuilderEvent::Change(q.clone())))
+                )
+        })
+    })
 }

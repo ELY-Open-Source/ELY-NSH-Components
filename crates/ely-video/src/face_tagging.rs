@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FaceTagging`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FaceTaggingProps {
     /// The frame with the faces.
     #[prop(default)]
@@ -46,16 +46,21 @@ pub enum FaceTaggingEvent {
 /// people found in a clip: the frame, chips for the people to tag in it, and a field to add a new name.
 #[component]
 pub fn FaceTagging(props: FaceTaggingProps, cx: Scope<FaceTaggingEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            image().src(props.frame).alt(copy::FT_FRAME).ratio(1.78).variant(ImageVariant::Frame)
-        )
-        .child(
-            chip_select().label(copy::FT_PEOPLE).items(props.people).value(props.tagged).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { FaceTaggingVariant::Outline => ChipSelectVariant::Outline, FaceTaggingVariant::Accent => ChipSelectVariant::Accent }))
-                .on_change(move |v: &Vec<String>| cx.emit(FaceTaggingEvent::Tag(v.clone())))
-        )
-        .child(
-            text_field().label(copy::FT_NEW).placeholder(copy::FT_PLACEHOLDER).hint(copy::FT_HINT).size(Size::Small).on_submit(move |t: &String| cx.emit(FaceTaggingEvent::Add(t.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    image().src(props.frame).alt(copy::FT_FRAME()).ratio(1.78).variant(ImageVariant::Frame)
+                )
+                .child(
+                    chip_select().label(copy::FT_PEOPLE()).items(props.people).value(props.tagged).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { FaceTaggingVariant::Outline => ChipSelectVariant::Outline, FaceTaggingVariant::Accent => ChipSelectVariant::Accent }))
+                        .on_change(move |v: &Vec<String>| cx.emit(FaceTaggingEvent::Tag(v.clone())))
+                )
+                .child(
+                    text_field().label(copy::FT_NEW()).placeholder(copy::FT_PLACEHOLDER()).hint(copy::FT_HINT()).size(Size::Small).on_submit(move |t: &String| cx.emit(FaceTaggingEvent::Add(t.clone())))
+                )
+        })
+    })
 }

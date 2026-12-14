@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SwitchingOrder`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SwitchingOrderProps {
     /// The order number.
     #[prop(default)]
@@ -46,18 +46,23 @@ pub enum SwitchingOrderEvent {
 /// a switching order: its number, each step with what it does, the step to carry out next, and a held key that carries it out.
 #[component]
 pub fn SwitchingOrder(props: SwitchingOrderProps, cx: Scope<SwitchingOrderEvent>) -> impl IntoElement {
-    let next = signal(props.current.get_untracked());
-    effect(move || next.set(props.current.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::SW_TITLE).index(props.number).variant(HeadingVariant::Title)
-        )
-        .child(
-            steps_nav().label(copy::SW_STEPS).steps(props.steps).descriptions(props.notes).current(Prop::bind(move || next.get())).step(copy::SW_STEP).done(copy::SW_DONE)
-                .variant(Prop::bind(move || match props.variant.get() { SwitchingOrderVariant::Column => StepsNavVariant::Column, SwitchingOrderVariant::Row => StepsNavVariant::Row }))
-        )
-        .child(
-            hold_button().label(copy::SW_EXECUTE).variant(HoldButtonVariant::Confirm)
-                .on_confirm(move || { let n = next.get_untracked(); next.set((n + 1).min(props.steps.with(|s| s.len()) as u32)); cx.emit(SwitchingOrderEvent::Execute(n)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let next = signal(props.current.get_untracked());
+            effect(move || next.set(props.current.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::SW_TITLE()).index(props.number).variant(HeadingVariant::Title)
+                )
+                .child(
+                    steps_nav().label(copy::SW_STEPS()).steps(props.steps).descriptions(props.notes).current(Prop::bind(move || next.get())).step(copy::SW_STEP()).done(copy::SW_DONE())
+                        .variant(Prop::bind(move || match props.variant.get() { SwitchingOrderVariant::Column => StepsNavVariant::Column, SwitchingOrderVariant::Row => StepsNavVariant::Row }))
+                )
+                .child(
+                    hold_button().label(copy::SW_EXECUTE()).variant(HoldButtonVariant::Confirm)
+                        .on_confirm(move || { let n = next.get_untracked(); next.set((n + 1).min(props.steps.with(|s| s.len()) as u32)); cx.emit(SwitchingOrderEvent::Execute(n)) })
+                )
+        })
+    })
 }

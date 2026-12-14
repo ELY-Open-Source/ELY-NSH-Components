@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProducerNotes`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProducerNotesProps {
     /// The notes, a paragraph per line.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum ProducerNotesEvent {
 /// the producer's running notes for the show, with a lamp while on air.
 #[component]
 pub fn ProducerNotes(props: ProducerNotesProps, cx: Scope<ProducerNotesEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            led_indicator().label(copy::PN_AIR).lit(props.live).on(copy::PN_ON).off(copy::PN_OFF).variant(LedIndicatorVariant::Accent).size(Size::Small)
-        )
-        .child(
-            rich_text_editor().label(copy::PN_LABEL).value(props.notes).placeholder(copy::PN_PLACEHOLDER).tools(split(copy::PN_TOOLS)).names(split(copy::PN_NAMES)).count(copy::PN_COUNT)
-                .variant(Prop::bind(move || match props.variant.get() { ProducerNotesVariant::Docked => RichTextEditorVariant::Docked, ProducerNotesVariant::Floating => RichTextEditorVariant::Floating }))
-                .on_change(move |t: &String| cx.emit(ProducerNotesEvent::Change(t.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_indicator().label(copy::PN_AIR()).lit(props.live).on(copy::PN_ON()).off(copy::PN_OFF()).variant(LedIndicatorVariant::Accent).size(Size::Small)
+                )
+                .child(
+                    rich_text_editor().label(copy::PN_LABEL()).value(props.notes).placeholder(copy::PN_PLACEHOLDER()).tools(split(copy::PN_TOOLS())).names(split(copy::PN_NAMES())).count(copy::PN_COUNT())
+                        .variant(Prop::bind(move || match props.variant.get() { ProducerNotesVariant::Docked => RichTextEditorVariant::Docked, ProducerNotesVariant::Floating => RichTextEditorVariant::Floating }))
+                        .on_change(move |t: &String| cx.emit(ProducerNotesEvent::Change(t.clone())))
+                )
+        })
+    })
 }

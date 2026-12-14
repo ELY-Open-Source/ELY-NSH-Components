@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`FlightResultCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct FlightResultCardProps {
     /// Leave and land, as shown.
     #[prop(default)]
@@ -48,16 +48,21 @@ pub enum FlightResultCardEvent {
 /// one flight found: leave and land times, the airline, the airports in order, the stops on a badge, the price, and a key to pick it.
 #[component]
 pub fn FlightResultCard(props: FlightResultCardProps, cx: Scope<FlightResultCardEvent>) -> impl IntoElement {
-    card().title(props.times).body(props.airline).meta(props.price).action(copy::FR_SELECT)
-        .variant(Prop::bind(move || match props.variant.get() { FlightResultCardVariant::Outline => CardVariant::Outline, FlightResultCardVariant::Ink => CardVariant::Ink }))
-        .on_action(move || cx.emit(FlightResultCardEvent::Select))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            card().title(props.times).body(props.airline).meta(props.price).action(copy::FR_SELECT())
+                .variant(Prop::bind(move || match props.variant.get() { FlightResultCardVariant::Outline => CardVariant::Outline, FlightResultCardVariant::Ink => CardVariant::Ink }))
+                .on_action(move || cx.emit(FlightResultCardEvent::Select))
                 .child(
-                    breadcrumb().items(props.airports).label(copy::FR_ROUTE).expand(copy::FR_MORE).variant(BreadcrumbVariant::Slash)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            breadcrumb().items(props.airports).label(copy::FR_ROUTE()).expand(copy::FR_MORE()).variant(BreadcrumbVariant::Slash)
+                        )
+                        .child(
+                            badge().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::FR_STOPS()).into_iter().nth(props.stops.get().min(2) as usize).unwrap_or_default()))).variant(BadgeVariant::Outline)
+                        )
                 )
-                .child(
-                    badge().label(Prop::bind(move || SharedString::from(copy::FR_STOPS.split(" | ").nth(props.stops.get().min(2) as usize).unwrap_or_default()))).variant(BadgeVariant::Outline)
-                )
-        )
+        })
+    })
 }

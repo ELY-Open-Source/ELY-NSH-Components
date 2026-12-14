@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VocabularyCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VocabularyCardProps {
     /// The word.
     #[prop(default)]
@@ -48,27 +48,32 @@ pub enum VocabularyCardEvent {
 /// one word to learn: the word large, how it sounds, a key that plays it, its part of speech, meaning and an example in a list, and a key that saves it to the learner's list.
 #[component]
 pub fn VocabularyCard(props: VocabularyCardProps, cx: Scope<VocabularyCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let kept = signal(false);
-    effect(move || kept.set(props.saved.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let kept = signal(false);
+            effect(move || kept.set(props.saved.get()));
+            stack().variant(StackVariant::Column)
                 .child(
-                    heading().text(props.word).variant(HeadingVariant::Display)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            heading().text(props.word).variant(HeadingVariant::Display)
+                        )
+                        .child(
+                            icon_button().glyph(IconGlyph::Play).label(copy::VC_LISTEN()).variant(IconButtonVariant::Outline).on_press(move || cx.emit(VocabularyCardEvent::Listen))
+                        )
                 )
                 .child(
-                    icon_button().glyph(IconGlyph::Play).label(copy::VC_LISTEN).variant(IconButtonVariant::Outline).on_press(move || cx.emit(VocabularyCardEvent::Listen))
+                    code().text(props.sound).variant(CodeVariant::Muted)
                 )
-        )
-        .child(
-            code().text(props.sound).variant(CodeVariant::Muted)
-        )
-        .child(
-            description_list().title(copy::VC_TITLE).terms(split(copy::VC_TERMS)).details(props.facts)
-                .variant(Prop::bind(move || match props.variant.get() { VocabularyCardVariant::Rows => DescriptionListVariant::Rows, VocabularyCardVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            toggle_chip().label(copy::VC_SAVE).pressed(Prop::bind(move || kept.get())).variant(ToggleChipVariant::Accent).on_change(move |v: &bool| { kept.set(*v); cx.emit(VocabularyCardEvent::Save(*v)) })
-        )
+                .child(
+                    description_list().title(copy::VC_TITLE()).terms(split(copy::VC_TERMS())).details(props.facts)
+                        .variant(Prop::bind(move || match props.variant.get() { VocabularyCardVariant::Rows => DescriptionListVariant::Rows, VocabularyCardVariant::Cells => DescriptionListVariant::Cells }))
+                )
+                .child(
+                    toggle_chip().label(copy::VC_SAVE()).pressed(Prop::bind(move || kept.get())).variant(ToggleChipVariant::Accent).on_change(move |v: &bool| { kept.set(*v); cx.emit(VocabularyCardEvent::Save(*v)) })
+                )
+        })
+    })
 }

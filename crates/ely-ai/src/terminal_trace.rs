@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TerminalTrace`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TerminalTraceProps {
     /// The console lines.
     #[prop(default)]
@@ -46,14 +46,19 @@ pub enum TerminalTraceEvent {
 /// the commands an agent ran: the console with each command and its output, live while the session runs, and the last exit code and time.
 #[component]
 pub fn TerminalTrace(props: TerminalTraceProps, cx: Scope<TerminalTraceEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            terminal_view().label(copy::TT_TITLE).prompt(copy::TT_PROMPT).lines(props.lines).connected(props.running).labels(split(copy::TT_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { TerminalTraceVariant::Panel => TerminalViewVariant::Panel, TerminalTraceVariant::Bare => TerminalViewVariant::Bare }))
-                .on_command(move |c: &String| cx.emit(TerminalTraceEvent::Command(c.clone())))
-        )
-        .child(
-            kpi_strip().label(copy::TT_LAST).items(split(copy::TT_TERMS)).values(Prop::bind(move || vec![props.exit.get(), props.duration.get()])).variant(KpiStripVariant::Ink)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    terminal_view().label(copy::TT_TITLE()).prompt(copy::TT_PROMPT()).lines(props.lines).connected(props.running).labels(split(copy::TT_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { TerminalTraceVariant::Panel => TerminalViewVariant::Panel, TerminalTraceVariant::Bare => TerminalViewVariant::Bare }))
+                        .on_command(move |c: &String| cx.emit(TerminalTraceEvent::Command(c.clone())))
+                )
+                .child(
+                    kpi_strip().label(copy::TT_LAST()).items(split(copy::TT_TERMS())).values(Prop::bind(move || vec![props.exit.get(), props.duration.get()])).variant(KpiStripVariant::Ink)
+                )
+        })
+    })
 }

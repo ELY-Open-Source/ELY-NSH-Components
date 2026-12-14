@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TaxDutyEstimate`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TaxDutyEstimateProps {
     /// The destinations.
     #[prop(default)]
@@ -46,26 +46,31 @@ pub enum TaxDutyEstimateEvent {
 /// what crossing a border adds: the destination picked, the duty, tax and fee on the goods worked out as rows, and the landed total.
 #[component]
 pub fn TaxDutyEstimate(props: TaxDutyEstimateProps, cx: Scope<TaxDutyEstimateEvent>) -> impl IntoElement {
-    let at = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let parts = move || { let r = props.rates.with(|r| r.get(at.get() as usize).cloned().unwrap_or_default()); let g = props.goods.get();
-        let rate = |i: usize| r.get(i).copied().unwrap_or_default();
-        let duty = g * rate(0);
-        [duty, (g + duty) * rate(1), rate(2)] };
-    panel().title(copy::TD_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            dropdown_menu().label(copy::TD_COUNTRY).trigger(copy::TD_TRIGGER).items(props.countries).value(Prop::bind(move || at.get())).checked(copy::TD_CHECKED)
-                .variant(Prop::bind(move || match props.variant.get() { TaxDutyEstimateVariant::Field => DropdownMenuVariant::Field, TaxDutyEstimateVariant::Quiet => DropdownMenuVariant::Quiet }))
-                .on_change(move |i: &u32| { at.set(*i); cx.emit(TaxDutyEstimateEvent::Change(*i)) })
-        )
-        .child(
-            description_list().title(copy::TD_BREAKDOWN).terms(split(copy::TD_TERMS)).variant(DescriptionListVariant::Rows)
-                .details(Prop::bind(move || std::iter::once(props.goods.get()).chain(parts()).map(|x| SharedString::from(format!("{x:.2}"))).collect::<Vec<_>>()))
-        )
-        .child(
-            number_display().label(copy::TD_TOTAL).value(Prop::bind(move || props.goods.get() + parts().iter().sum::<f64>())).decimals(2).unit(props.currency).size(Size::Large)
-        )
-        .child(
-            text().text(copy::TD_NOTE).variant(TextVariant::Muted)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let at = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let parts = move || { let r = props.rates.with(|r| r.get(at.get() as usize).cloned().unwrap_or_default()); let g = props.goods.get();
+                let rate = |i: usize| r.get(i).copied().unwrap_or_default();
+                let duty = g * rate(0);
+                [duty, (g + duty) * rate(1), rate(2)] };
+            panel().title(copy::TD_TITLE()).variant(PanelVariant::Ruled)
+                .child(
+                    dropdown_menu().label(copy::TD_COUNTRY()).trigger(copy::TD_TRIGGER()).items(props.countries).value(Prop::bind(move || at.get())).checked(copy::TD_CHECKED())
+                        .variant(Prop::bind(move || match props.variant.get() { TaxDutyEstimateVariant::Field => DropdownMenuVariant::Field, TaxDutyEstimateVariant::Quiet => DropdownMenuVariant::Quiet }))
+                        .on_change(move |i: &u32| { at.set(*i); cx.emit(TaxDutyEstimateEvent::Change(*i)) })
+                )
+                .child(
+                    description_list().title(copy::TD_BREAKDOWN()).terms(split(copy::TD_TERMS())).variant(DescriptionListVariant::Rows)
+                        .details(Prop::bind(move || std::iter::once(props.goods.get()).chain(parts()).map(|x| SharedString::from(format!("{x:.2}"))).collect::<Vec<_>>()))
+                )
+                .child(
+                    number_display().label(copy::TD_TOTAL()).value(Prop::bind(move || props.goods.get() + parts().iter().sum::<f64>())).decimals(2).unit(props.currency).size(Size::Large)
+                )
+                .child(
+                    text().text(copy::TD_NOTE()).variant(TextVariant::Muted)
+                )
+        })
+    })
 }

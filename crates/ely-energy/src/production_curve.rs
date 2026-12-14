@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ProductionCurve`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ProductionCurveProps {
     /// Cumulative oil, gas and water.
     #[prop(default)]
@@ -35,13 +35,18 @@ pub enum ProductionCurveVariant {
 /// well production: cumulative oil, gas and water, and the daily rates of each over time.
 #[component]
 pub fn ProductionCurve(props: ProductionCurveProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            description_list().title(copy::PD_TOTALS).terms(split(copy::PD_SERIES)).details(props.totals).variant(DescriptionListVariant::Cells)
-        )
-        .child(
-            line_chart().label(copy::PD_TITLE).series(split(copy::PD_SERIES)).values(props.rates).ticks(props.days).unit(copy::PD_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { ProductionCurveVariant::Line => LineChartVariant::Line, ProductionCurveVariant::Area => LineChartVariant::Area }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    description_list().title(copy::PD_TOTALS()).terms(split(copy::PD_SERIES())).details(props.totals).variant(DescriptionListVariant::Cells)
+                )
+                .child(
+                    line_chart().label(copy::PD_TITLE()).series(split(copy::PD_SERIES())).values(props.rates).ticks(props.days).unit(copy::PD_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { ProductionCurveVariant::Line => LineChartVariant::Line, ProductionCurveVariant::Area => LineChartVariant::Area }))
+                )
+        })
+    })
 }

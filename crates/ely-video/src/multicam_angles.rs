@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MulticamAngles`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MulticamAnglesProps {
     /// The angle names.
     #[prop(default)]
@@ -43,16 +43,21 @@ pub enum MulticamAnglesEvent {
 /// the camera angles playing side by side with the live angle marked, and keys to cut to an angle.
 #[component]
 pub fn MulticamAngles(props: MulticamAnglesProps, cx: Scope<MulticamAnglesEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let live = signal(props.live.get_untracked());
-    effect(move || live.set(props.live.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            video_grid().label(copy::MA_GRID).names(props.angles).sources(props.sources).speaker(Prop::bind(move || live.get())).labels(split(copy::MA_WORDS)).max(9)
-                .variant(Prop::bind(move || match props.variant.get() { MulticamAnglesVariant::Grid => VideoGridVariant::Grid, MulticamAnglesVariant::Spotlight => VideoGridVariant::Spotlight }))
-        )
-        .child(
-            segmented_control().label(copy::MA_CUT).items(props.angles).value(Prop::bind(move || live.get())).variant(SegmentedControlVariant::Solid).size(Size::Small)
-                .on_change(move |i: &u32| { live.set(*i); cx.emit(MulticamAnglesEvent::Cut(*i)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let live = signal(props.live.get_untracked());
+            effect(move || live.set(props.live.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    video_grid().label(copy::MA_GRID()).names(props.angles).sources(props.sources).speaker(Prop::bind(move || live.get())).labels(split(copy::MA_WORDS())).max(9)
+                        .variant(Prop::bind(move || match props.variant.get() { MulticamAnglesVariant::Grid => VideoGridVariant::Grid, MulticamAnglesVariant::Spotlight => VideoGridVariant::Spotlight }))
+                )
+                .child(
+                    segmented_control().label(copy::MA_CUT()).items(props.angles).value(Prop::bind(move || live.get())).variant(SegmentedControlVariant::Solid).size(Size::Small)
+                        .on_change(move |i: &u32| { live.set(*i); cx.emit(MulticamAnglesEvent::Cut(*i)) })
+                )
+        })
+    })
 }

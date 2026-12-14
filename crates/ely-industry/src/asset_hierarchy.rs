@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AssetHierarchy`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AssetHierarchyProps {
     /// Each node: name, kind, state.
     #[prop(default)]
@@ -40,8 +40,13 @@ pub enum AssetHierarchyEvent {
 /// the plant as a tree: site, area, line and asset nested, each with its kind and state, to open.
 #[component]
 pub fn AssetHierarchy(props: AssetHierarchyProps, cx: Scope<AssetHierarchyEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    tree_table().label(copy::AH_TITLE).columns(split(copy::AH_COLUMNS)).rows(props.rows).depths(props.depths)
-        .variant(Prop::bind(move || match props.variant.get() { AssetHierarchyVariant::Table => TreeTableVariant::Table, AssetHierarchyVariant::Outline => TreeTableVariant::Outline }))
-        .on_select(move |i: &u32| cx.emit(AssetHierarchyEvent::Open(*i)))
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            tree_table().label(copy::AH_TITLE()).columns(split(copy::AH_COLUMNS())).rows(props.rows).depths(props.depths)
+                .variant(Prop::bind(move || match props.variant.get() { AssetHierarchyVariant::Table => TreeTableVariant::Table, AssetHierarchyVariant::Outline => TreeTableVariant::Outline }))
+                .on_select(move |i: &u32| cx.emit(AssetHierarchyEvent::Open(*i)))
+        })
+    })
 }

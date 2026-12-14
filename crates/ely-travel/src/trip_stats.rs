@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TripStats`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TripStatsProps {
     /// Countries, cities, distance and days, as shown.
     #[prop(default)]
@@ -41,19 +41,24 @@ pub enum TripStatsVariant {
 /// the year in travel: countries, cities, distance and days in a strip, trips by month as bars, and distance by mode as tiles.
 #[component]
 pub fn TripStats(props: TripStatsProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::ST_FIGURES).items(split(copy::ST_ITEMS)).values(props.figures).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    bar_chart().label(copy::ST_TRIPS).series(split(copy::ST_SERIES)).values(Prop::bind(move || vec![props.trips.get()])).categories(props.months).unit(copy::ST_UNIT).variant(BarChartVariant::Grouped)
+                    kpi_strip().label(copy::ST_FIGURES()).items(split(copy::ST_ITEMS())).values(props.figures).variant(KpiStripVariant::Ink)
                 )
                 .child(
-                    treemap().label(copy::ST_MODES).items(props.modes).values(props.km).unit(copy::ST_KM)
-                        .variant(Prop::bind(move || match props.variant.get() { TripStatsVariant::Tiles => TreemapVariant::Tiles, TripStatsVariant::Outline => TreemapVariant::Outline }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            bar_chart().label(copy::ST_TRIPS()).series(split(copy::ST_SERIES())).values(Prop::bind(move || vec![props.trips.get()])).categories(props.months).unit(copy::ST_UNIT()).variant(BarChartVariant::Grouped)
+                        )
+                        .child(
+                            treemap().label(copy::ST_MODES()).items(props.modes).values(props.km).unit(copy::ST_KM())
+                                .variant(Prop::bind(move || match props.variant.get() { TripStatsVariant::Tiles => TreemapVariant::Tiles, TripStatsVariant::Outline => TreemapVariant::Outline }))
+                        )
                 )
-        )
+        })
+    })
 }

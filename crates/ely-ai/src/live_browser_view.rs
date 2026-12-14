@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LiveBrowserView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LiveBrowserViewProps {
     /// The address.
     #[prop(default)]
@@ -47,28 +47,33 @@ pub enum LiveBrowserViewEvent {
 /// the agent's browser live: the address it is on, the page as it streams with what the agent is doing, and keys to take over or stop.
 #[component]
 pub fn LiveBrowserView(props: LiveBrowserViewProps, cx: Scope<LiveBrowserViewEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon().glyph(IconGlyph::Pointer).label(Some(SharedString::from(copy::LB_DRIVING))).variant(IconVariant::Muted).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon().glyph(IconGlyph::Pointer).label(Some(SharedString::from(copy::LB_DRIVING()))).variant(IconVariant::Muted).size(Size::Small)
+                        )
+                        .child(
+                            code().text(props.url).variant(CodeVariant::Muted)
+                        )
                 )
                 .child(
-                    code().text(props.url).variant(CodeVariant::Muted)
-                )
-        )
-        .child(
-            video_frame().src(props.src).title(props.action).timecode(copy::LB_TIME).live(copy::LB_LIVE).paused(copy::LB_PAUSED).play(copy::LB_PLAY).pause(copy::LB_PAUSE)
-                .variant(Prop::bind(move || match props.variant.get() { LiveBrowserViewVariant::Monitor => VideoFrameVariant::Monitor, LiveBrowserViewVariant::Bare => VideoFrameVariant::Bare }))
-                .on_pause(move |p: &bool| cx.emit(LiveBrowserViewEvent::Pause(*p)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    button().label(copy::LB_TAKE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(LiveBrowserViewEvent::TakeOver))
+                    video_frame().src(props.src).title(props.action).timecode(copy::LB_TIME()).live(copy::LB_LIVE()).paused(copy::LB_PAUSED()).play(copy::LB_PLAY()).pause(copy::LB_PAUSE())
+                        .variant(Prop::bind(move || match props.variant.get() { LiveBrowserViewVariant::Monitor => VideoFrameVariant::Monitor, LiveBrowserViewVariant::Bare => VideoFrameVariant::Bare }))
+                        .on_pause(move |p: &bool| cx.emit(LiveBrowserViewEvent::Pause(*p)))
                 )
                 .child(
-                    button().label(copy::LB_STOP).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(LiveBrowserViewEvent::Stop))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::LB_TAKE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(LiveBrowserViewEvent::TakeOver))
+                        )
+                        .child(
+                            button().label(copy::LB_STOP()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(LiveBrowserViewEvent::Stop))
+                        )
                 )
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ConnectionManager`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ConnectionManagerProps {
     /// The saved connections.
     #[prop(default)]
@@ -49,35 +49,40 @@ pub enum ConnectionManagerEvent {
 /// saved database connections: each with its lamp, host and a connect key, then fields for a new one with a key that tests and saves it.
 #[component]
 pub fn ConnectionManager(props: ConnectionManagerProps, cx: Scope<ConnectionManagerEvent>) -> impl IntoElement {
-    let name = signal(String::new());
-    let host = signal(String::new());
-    let user = signal(String::new());
-    let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let s = props.states.with(|x| x.get(i).copied().unwrap_or(1).min(2));
-        stack().variant(StackVariant::Row)
-            .child(status_dot().label(SharedString::from(copy::CN_STATES.split(" | ").nth(s as usize).unwrap_or_default())).size(Size::Small)
-                .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Busy }))
-            .child(text().text(n))
-            .child(text().variant(TextVariant::Muted).text(props.hosts.with(|h| h.get(i).cloned().unwrap_or_default())))
-            .child(button().label(copy::CN_CONNECT).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ConnectionManagerEvent::Connect(i as u32)))) })).into_element());
-    panel().title(copy::CN_TITLE).meta(Prop::bind(move || SharedString::from(copy::CN_COUNT.replace("{n}", &props.names.with(|n| n.len()).to_string()))))
-        .variant(Prop::bind(move || match props.variant.get() { ConnectionManagerVariant::Ruled => PanelVariant::Ruled, ConnectionManagerVariant::Inset => PanelVariant::Inset }))
-        .child(
-            rows
-        )
-        .child(
-            divider().label(copy::CN_NEW).variant(DividerVariant::Rule)
-        )
-        .child(
-            text_field().label(copy::CN_NAME).placeholder(copy::CN_NAME_HINT).size(Size::Small).on_change(move |v: &String| name.set(v.clone()))
-        )
-        .child(
-            text_field().label(copy::CN_HOST).placeholder(copy::CN_HOST_HINT).size(Size::Small).on_change(move |v: &String| host.set(v.clone()))
-        )
-        .child(
-            text_field().label(copy::CN_USER).placeholder(copy::CN_USER_HINT).size(Size::Small).on_change(move |v: &String| user.set(v.clone()))
-        )
-        .child(
-            loading_button().label(copy::CN_TEST).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Small)
-                .on_press(move || cx.emit(ConnectionManagerEvent::Add(name.get(), host.get(), user.get())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let name = signal(String::new());
+            let host = signal(String::new());
+            let user = signal(String::new());
+            let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let s = props.states.with(|x| x.get(i).copied().unwrap_or(1).min(2));
+                stack().variant(StackVariant::Row)
+                    .child(status_dot().label(SharedString::from(ely_base::copy::parts(copy::CN_STATES()).into_iter().nth(s as usize).unwrap_or_default())).size(Size::Small)
+                        .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Busy }))
+                    .child(text().text(n))
+                    .child(text().variant(TextVariant::Muted).text(props.hosts.with(|h| h.get(i).cloned().unwrap_or_default())))
+                    .child(button().label(copy::CN_CONNECT()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ConnectionManagerEvent::Connect(i as u32)))) })).into_element());
+            panel().title(copy::CN_TITLE()).meta(Prop::bind(move || SharedString::from(copy::CN_COUNT().replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+                .variant(Prop::bind(move || match props.variant.get() { ConnectionManagerVariant::Ruled => PanelVariant::Ruled, ConnectionManagerVariant::Inset => PanelVariant::Inset }))
+                .child(
+                    rows
+                )
+                .child(
+                    divider().label(copy::CN_NEW()).variant(DividerVariant::Rule)
+                )
+                .child(
+                    text_field().label(copy::CN_NAME()).placeholder(copy::CN_NAME_HINT()).size(Size::Small).on_change(move |v: &String| name.set(v.clone()))
+                )
+                .child(
+                    text_field().label(copy::CN_HOST()).placeholder(copy::CN_HOST_HINT()).size(Size::Small).on_change(move |v: &String| host.set(v.clone()))
+                )
+                .child(
+                    text_field().label(copy::CN_USER()).placeholder(copy::CN_USER_HINT()).size(Size::Small).on_change(move |v: &String| user.set(v.clone()))
+                )
+                .child(
+                    loading_button().label(copy::CN_TEST()).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Small)
+                        .on_press(move || cx.emit(ConnectionManagerEvent::Add(name.get(), host.get(), user.get())))
+                )
+        })
+    })
 }

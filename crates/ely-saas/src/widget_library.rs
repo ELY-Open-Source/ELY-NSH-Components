@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WidgetLibrary`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WidgetLibraryProps {
     /// The widgets.
     #[prop(default)]
@@ -43,19 +43,24 @@ pub enum WidgetLibraryEvent {
 /// the widgets that can be added to a dashboard: views by kind with how many of each, and a list of widgets with what each shows; choosing one adds it.
 #[component]
 pub fn WidgetLibrary(props: WidgetLibraryProps, cx: Scope<WidgetLibraryEvent>) -> impl IntoElement {
-    let view = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let keep = move || props.kinds.with(|k| k.iter().enumerate().filter(|(_, x)| view.get() == 0 || **x + 1 == view.get()).map(|(i, _)| i).collect::<Vec<_>>());
-    let counts = move || props.kinds.with(|k| (0..4u32).map(|v| SharedString::from(k.iter().filter(|x| v == 0 || **x + 1 == v).count().to_string())).collect::<Vec<_>>());
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_nav().label(copy::WL_KINDS_LABEL).items(split(copy::WL_KINDS)).counts(Prop::bind(counts)).current(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| view.set(*i))
-        )
-        .child(
-            list().label(copy::WL_LABEL).empty(copy::WL_EMPTY)
-                .items(Prop::bind(move || props.names.with(|n| keep().into_iter().filter_map(|i| n.get(i).cloned()).collect::<Vec<_>>())))
-                .descriptions(Prop::bind(move || props.descriptions.with(|d| keep().into_iter().map(|i| d.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>())))
-                .variant(Prop::bind(move || match props.variant.get() { WidgetLibraryVariant::Rows => ListVariant::Rows, WidgetLibraryVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(WidgetLibraryEvent::Add(*at as u32)) } })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let view = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let keep = move || props.kinds.with(|k| k.iter().enumerate().filter(|(_, x)| view.get() == 0 || **x + 1 == view.get()).map(|(i, _)| i).collect::<Vec<_>>());
+            let counts = move || props.kinds.with(|k| (0..4u32).map(|v| SharedString::from(k.iter().filter(|x| v == 0 || **x + 1 == v).count().to_string())).collect::<Vec<_>>());
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_nav().label(copy::WL_KINDS_LABEL()).items(split(copy::WL_KINDS())).counts(Prop::bind(counts)).current(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| view.set(*i))
+                )
+                .child(
+                    list().label(copy::WL_LABEL()).empty(copy::WL_EMPTY())
+                        .items(Prop::bind(move || props.names.with(|n| keep().into_iter().filter_map(|i| n.get(i).cloned()).collect::<Vec<_>>())))
+                        .descriptions(Prop::bind(move || props.descriptions.with(|d| keep().into_iter().map(|i| d.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>())))
+                        .variant(Prop::bind(move || match props.variant.get() { WidgetLibraryVariant::Rows => ListVariant::Rows, WidgetLibraryVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(WidgetLibraryEvent::Add(*at as u32)) } })
+                )
+        })
+    })
 }

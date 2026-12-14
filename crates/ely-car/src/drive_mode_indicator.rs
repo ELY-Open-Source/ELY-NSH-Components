@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DriveModeIndicator`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DriveModeIndicatorProps {
     /// The mode in use.
     #[prop(default)]
@@ -29,12 +29,17 @@ pub enum DriveModeIndicatorVariant {
 /// the drive mode in use, its name scrolling across a dot matrix.
 #[component]
 pub fn DriveModeIndicator(props: DriveModeIndicatorProps) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            silkscreen_label().text(copy::DM_LABEL).variant(SilkscreenLabelVariant::Boxed)
-        )
-        .child(
-            dot_matrix_display().label(copy::DM_LABEL).messages(copy::DM_MODES.split(" | ").map(|m| SharedString::from(m.to_uppercase())).collect::<Vec<_>>()).value(props.mode)
-                .variant(Prop::bind(move || match props.variant.get() { DriveModeIndicatorVariant::Ink => DotMatrixDisplayVariant::Ink, DriveModeIndicatorVariant::Paper => DotMatrixDisplayVariant::Paper }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    silkscreen_label().text(copy::DM_LABEL()).variant(SilkscreenLabelVariant::Boxed)
+                )
+                .child(
+                    dot_matrix_display().label(copy::DM_LABEL()).messages(ely_base::copy::parts(copy::DM_MODES()).into_iter().map(|m| SharedString::from(m.to_uppercase())).collect::<Vec<_>>()).value(props.mode)
+                        .variant(Prop::bind(move || match props.variant.get() { DriveModeIndicatorVariant::Ink => DotMatrixDisplayVariant::Ink, DriveModeIndicatorVariant::Paper => DotMatrixDisplayVariant::Paper }))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TripTimeline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TripTimelineProps {
     /// The stops.
     #[prop(default)]
@@ -46,13 +46,18 @@ pub enum TripTimelineEvent {
 /// one trip's stops as steps with planned and actual times, the distance driven on a bar, a stop picked to jump to it.
 #[component]
 pub fn TripTimeline(props: TripTimelineProps, cx: Scope<TripTimelineEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            progress_bar().label(copy::TT_DRIVEN).value(Prop::bind(move || props.driven.get() * 100.0)).format(copy::TT_FORMAT).variant(ProgressBarVariant::Scan)
-        )
-        .child(
-            steps_nav().label(copy::TT_LABEL).steps(props.stops).descriptions(props.times).current(props.at).step(copy::TT_STEP).done(copy::TT_DONE)
-                .variant(Prop::bind(move || match props.variant.get() { TripTimelineVariant::Column => StepsNavVariant::Column, TripTimelineVariant::Row => StepsNavVariant::Row }))
-                .on_change(move |i: &u32| cx.emit(TripTimelineEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    progress_bar().label(copy::TT_DRIVEN()).value(Prop::bind(move || props.driven.get() * 100.0)).format(copy::TT_FORMAT()).variant(ProgressBarVariant::Scan)
+                )
+                .child(
+                    steps_nav().label(copy::TT_LABEL()).steps(props.stops).descriptions(props.times).current(props.at).step(copy::TT_STEP()).done(copy::TT_DONE())
+                        .variant(Prop::bind(move || match props.variant.get() { TripTimelineVariant::Column => StepsNavVariant::Column, TripTimelineVariant::Row => StepsNavVariant::Row }))
+                        .on_change(move |i: &u32| cx.emit(TripTimelineEvent::Select(*i)))
+                )
+        })
+    })
 }

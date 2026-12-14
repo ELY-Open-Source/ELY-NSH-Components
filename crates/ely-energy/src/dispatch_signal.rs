@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DispatchSignal`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DispatchSignalProps {
     /// The signal over the last period, -1 to 1.
     #[prop(default)]
@@ -35,18 +35,23 @@ pub enum DispatchSignalVariant {
 /// the regulation signal: its shape on a scope, the power asked for now, and a lamp while the battery follows it.
 #[component]
 pub fn DispatchSignal(props: DispatchSignalProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            oscilloscope().samples(props.samples).rate(0.5).label(copy::DS_TITLE)
-                .variant(Prop::bind(move || match props.variant.get() { DispatchSignalVariant::Inverse => OscilloscopeVariant::Inverse, DispatchSignalVariant::Outline => OscilloscopeVariant::Outline }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    segment_display().label(copy::DS_SETPOINT).value(props.setpoint).unit(copy::DS_KW).places(6).variant(SegmentDisplayVariant::Lcd)
+                    oscilloscope().samples(props.samples).rate(0.5).label(copy::DS_TITLE())
+                        .variant(Prop::bind(move || match props.variant.get() { DispatchSignalVariant::Inverse => OscilloscopeVariant::Inverse, DispatchSignalVariant::Outline => OscilloscopeVariant::Outline }))
                 )
                 .child(
-                    led_indicator().label(copy::DS_FOLLOW).lit(props.lit).on(copy::DS_YES).off(copy::DS_NO).variant(LedIndicatorVariant::Signal)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segment_display().label(copy::DS_SETPOINT()).value(props.setpoint).unit(copy::DS_KW()).places(6).variant(SegmentDisplayVariant::Lcd)
+                        )
+                        .child(
+                            led_indicator().label(copy::DS_FOLLOW()).lit(props.lit).on(copy::DS_YES()).off(copy::DS_NO()).variant(LedIndicatorVariant::Signal)
+                        )
                 )
-        )
+        })
+    })
 }

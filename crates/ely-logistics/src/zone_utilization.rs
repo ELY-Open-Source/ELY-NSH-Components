@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ZoneUtilization`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ZoneUtilizationProps {
     /// The zones.
     #[prop(default)]
@@ -35,15 +35,20 @@ pub enum ZoneUtilizationVariant {
 /// how full each zone is as stacked bars of used and free space, with the whole site's use on a gauge.
 #[component]
 pub fn ZoneUtilization(props: ZoneUtilizationProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let free = move || props.capacity.with(|c| props.used.with(|u| c.iter().enumerate().map(|(i, cap)| (cap - u.get(i).copied().unwrap_or_default()).max(0.0)).collect::<Vec<_>>()));
-    let share = move || { let cap: f64 = props.capacity.with(|c| c.iter().sum()); if cap > 0.0 { props.used.with(|u| u.iter().sum::<f64>()) / cap * 100.0 } else { 0.0 } };
-    stack().variant(StackVariant::Fold)
-        .child(
-            bar_chart().label(copy::ZU_CHART).series(split(copy::ZU_SERIES)).values(Prop::bind(move || vec![props.used.get(), free()])).categories(props.zones).unit(copy::ZU_UNIT).variant(BarChartVariant::Stacked)
-        )
-        .child(
-            gauge_chart().label(copy::ZU_SITE).value(Prop::bind(share)).max(100.0).unit(copy::ZU_PERCENT).marks(split(copy::ZU_MARKS))
-                .variant(Prop::bind(move || match props.variant.get() { ZoneUtilizationVariant::Arc => GaugeChartVariant::Arc, ZoneUtilizationVariant::Meter => GaugeChartVariant::Meter }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let free = move || props.capacity.with(|c| props.used.with(|u| c.iter().enumerate().map(|(i, cap)| (cap - u.get(i).copied().unwrap_or_default()).max(0.0)).collect::<Vec<_>>()));
+            let share = move || { let cap: f64 = props.capacity.with(|c| c.iter().sum()); if cap > 0.0 { props.used.with(|u| u.iter().sum::<f64>()) / cap * 100.0 } else { 0.0 } };
+            stack().variant(StackVariant::Fold)
+                .child(
+                    bar_chart().label(copy::ZU_CHART()).series(split(copy::ZU_SERIES())).values(Prop::bind(move || vec![props.used.get(), free()])).categories(props.zones).unit(copy::ZU_UNIT()).variant(BarChartVariant::Stacked)
+                )
+                .child(
+                    gauge_chart().label(copy::ZU_SITE()).value(Prop::bind(share)).max(100.0).unit(copy::ZU_PERCENT()).marks(split(copy::ZU_MARKS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ZoneUtilizationVariant::Arc => GaugeChartVariant::Arc, ZoneUtilizationVariant::Meter => GaugeChartVariant::Meter }))
+                )
+        })
+    })
 }

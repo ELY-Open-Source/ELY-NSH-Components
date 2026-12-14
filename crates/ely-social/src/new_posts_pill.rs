@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`NewPostsPill`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct NewPostsPillProps {
     /// How many new posts wait; 0 hides the count.
     #[prop(default)]
@@ -39,17 +39,22 @@ pub enum NewPostsPillEvent {
 /// the pill that drops in over a feed when new posts wait: the newest authors' avatars, the count, and an up arrow that brings them in.
 #[component]
 pub fn NewPostsPill(props: NewPostsPillProps, cx: Scope<NewPostsPillEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Row)
-        .child(
-            avatar_group().names(props.authors).label(copy::NP_AUTHORS).max(3u32).overflow(copy::NP_OVERFLOW).more(copy::NP_MORE).variant(AvatarGroupVariant::Stack).size(Size::Small)
-        )
-        .child(
-            icon().glyph(IconGlyph::ChevronUp).variant(IconVariant::Current).size(Size::Small)
-        )
-        .child(
-            button().size(Size::Small)
-                .label(Prop::bind(move || SharedString::from(copy::NP_LABEL.replace("{n}", &props.count.get().to_string()))))
-                .variant(Prop::bind(move || match props.variant.get() { NewPostsPillVariant::Primary => ButtonVariant::Primary, NewPostsPillVariant::Accent => ButtonVariant::Accent }))
-                .on_press(move || cx.emit(NewPostsPillEvent::Reveal))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Row)
+                .child(
+                    avatar_group().names(props.authors).label(copy::NP_AUTHORS()).max(3u32).overflow(copy::NP_OVERFLOW()).more(copy::NP_MORE()).variant(AvatarGroupVariant::Stack).size(Size::Small)
+                )
+                .child(
+                    icon().glyph(IconGlyph::ChevronUp).variant(IconVariant::Current).size(Size::Small)
+                )
+                .child(
+                    button().size(Size::Small)
+                        .label(Prop::bind(move || SharedString::from(copy::NP_LABEL().replace("{n}", &props.count.get().to_string()))))
+                        .variant(Prop::bind(move || match props.variant.get() { NewPostsPillVariant::Primary => ButtonVariant::Primary, NewPostsPillVariant::Accent => ButtonVariant::Accent }))
+                        .on_press(move || cx.emit(NewPostsPillEvent::Reveal))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EngagementTimeline`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EngagementTimelineProps {
     /// The day labels.
     #[prop(default)]
@@ -49,15 +49,20 @@ pub enum EngagementTimelineEvent {
 /// how active learners were over a term: daily active learners as a line, the term's milestones on a rail with their dates, and the milestone chosen marked on both.
 #[component]
 pub fn EngagementTimeline(props: EngagementTimelineProps, cx: Scope<EngagementTimelineEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            line_chart().label(copy::EG_ACTIVE).series(split(copy::EG_SERIES)).values(Prop::bind(move || vec![props.active.get()])).ticks(props.days).unit(copy::EG_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { EngagementTimelineVariant::Area => LineChartVariant::Area, EngagementTimelineVariant::Line => LineChartVariant::Line }))
-        )
-        .child(
-            timeline().label(copy::EG_MILESTONES).events(props.milestones).times(props.dates).details(props.notes).now(copy::EG_CHOSEN).current(Prop::bind(move || at.get())).variant(TimelineVariant::Ledger)
-                .on_select(move |i: &u32| { at.set(*i); cx.emit(EngagementTimelineEvent::Select(*i)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(0u32);
+            stack().variant(StackVariant::Column)
+                .child(
+                    line_chart().label(copy::EG_ACTIVE()).series(split(copy::EG_SERIES())).values(Prop::bind(move || vec![props.active.get()])).ticks(props.days).unit(copy::EG_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { EngagementTimelineVariant::Area => LineChartVariant::Area, EngagementTimelineVariant::Line => LineChartVariant::Line }))
+                )
+                .child(
+                    timeline().label(copy::EG_MILESTONES()).events(props.milestones).times(props.dates).details(props.notes).now(copy::EG_CHOSEN()).current(Prop::bind(move || at.get())).variant(TimelineVariant::Ledger)
+                        .on_select(move |i: &u32| { at.set(*i); cx.emit(EngagementTimelineEvent::Select(*i)) })
+                )
+        })
+    })
 }

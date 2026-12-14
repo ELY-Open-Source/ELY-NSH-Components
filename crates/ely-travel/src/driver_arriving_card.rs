@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DriverArrivingCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DriverArrivingCardProps {
     /// When the driver arrives, in milliseconds since the Unix epoch.
     #[prop(default)]
@@ -46,13 +46,18 @@ pub enum DriverArrivingCardEvent {
 /// the driver on the way: a countdown to the pickup, the driver and car in a line, and keys to message or call.
 #[component]
 pub fn DriverArrivingCard(props: DriverArrivingCardProps, cx: Scope<DriverArrivingCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(copy::DA_TITLE).body(Prop::bind(move || SharedString::from(format!("{} · {}", props.driver.get(), props.car.get())))).meta(props.plate).variant(CardVariant::Rail)
-        .child(
-            countdown().label(copy::DA_IN).target(props.arrives).units(split(copy::DA_UNITS)).done(copy::DA_HERE)
-                .variant(Prop::bind(move || match props.variant.get() { DriverArrivingCardVariant::Keys => CountdownVariant::Segments, DriverArrivingCardVariant::Inline => CountdownVariant::Inline }))
-        )
-        .child(
-            button_group().label(copy::DA_CONTACT).items(split(copy::DA_KEYS)).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(DriverArrivingCardEvent::Contact(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(copy::DA_TITLE()).body(Prop::bind(move || SharedString::from(format!("{} · {}", props.driver.get(), props.car.get())))).meta(props.plate).variant(CardVariant::Rail)
+                .child(
+                    countdown().label(copy::DA_IN()).target(props.arrives).units(split(copy::DA_UNITS())).done(copy::DA_HERE())
+                        .variant(Prop::bind(move || match props.variant.get() { DriverArrivingCardVariant::Keys => CountdownVariant::Segments, DriverArrivingCardVariant::Inline => CountdownVariant::Inline }))
+                )
+                .child(
+                    button_group().label(copy::DA_CONTACT()).items(split(copy::DA_KEYS())).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(DriverArrivingCardEvent::Contact(*i)))
+                )
+        })
+    })
 }

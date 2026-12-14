@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VersionDeploy`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VersionDeployProps {
     /// The versions, newest first.
     #[prop(default)]
@@ -45,23 +45,28 @@ pub enum VersionDeployEvent {
 /// shipping a workflow version: the version to ship with its notes, where it has got from draft to production, and keys held down to deploy or press to roll back.
 #[component]
 pub fn VersionDeploy(props: VersionDeployProps, cx: Scope<VersionDeployEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let pick = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            list().label(copy::VD_VERSIONS).items(props.versions).descriptions(props.notes).empty(copy::VD_EMPTY).variant(ListVariant::Rows).size(Size::Small).on_select(move |i: &u32| pick.set(*i))
-        )
-        .child(
-            step_indicator().items(split(copy::VD_STAGES)).value(props.stage).step_label(copy::VD_STEP).complete(copy::VD_COMPLETE).current(copy::VD_CURRENT).upcoming(copy::VD_UPCOMING)
-                .variant(Prop::bind(move || match props.variant.get() { VersionDeployVariant::Stops => StepIndicatorVariant::Stops, VersionDeployVariant::Numbered => StepIndicatorVariant::Numbered }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let pick = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    button().label(copy::VD_ROLLBACK).variant(ButtonVariant::Outline).on_press(move || cx.emit(VersionDeployEvent::Rollback))
+                    list().label(copy::VD_VERSIONS()).items(props.versions).descriptions(props.notes).empty(copy::VD_EMPTY()).variant(ListVariant::Rows).size(Size::Small).on_select(move |i: &u32| pick.set(*i))
                 )
                 .child(
-                    hold_button().label(copy::VD_DEPLOY).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(VersionDeployEvent::Deploy(pick.get_untracked())))
+                    step_indicator().items(split(copy::VD_STAGES())).value(props.stage).step_label(copy::VD_STEP()).complete(copy::VD_COMPLETE()).current(copy::VD_CURRENT()).upcoming(copy::VD_UPCOMING())
+                        .variant(Prop::bind(move || match props.variant.get() { VersionDeployVariant::Stops => StepIndicatorVariant::Stops, VersionDeployVariant::Numbered => StepIndicatorVariant::Numbered }))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::VD_ROLLBACK()).variant(ButtonVariant::Outline).on_press(move || cx.emit(VersionDeployEvent::Rollback))
+                        )
+                        .child(
+                            hold_button().label(copy::VD_DEPLOY()).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(VersionDeployEvent::Deploy(pick.get_untracked())))
+                        )
+                )
+        })
+    })
 }

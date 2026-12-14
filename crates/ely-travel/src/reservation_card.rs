@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReservationCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReservationCardProps {
     /// What is booked.
     #[prop(default)]
@@ -46,25 +46,30 @@ pub enum ReservationCardEvent {
 /// one booking: its name and state, the confirmation code with a copy key, the dates and guests, and keys to manage or cancel.
 #[component]
 pub fn ReservationCard(props: ReservationCardProps, cx: Scope<ReservationCardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(props.title).variant(PanelVariant::Ruled)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(props.title).variant(PanelVariant::Ruled)
                 .child(
-                    badge().label(Prop::bind(move || SharedString::from(copy::RV_STATES.split(" | ").nth(props.status.get().min(2) as usize).unwrap_or_default()))).variant(Prop::bind(move || [BadgeVariant::Accent, BadgeVariant::Outline, BadgeVariant::Ink][props.status.get().min(2) as usize]))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            badge().label(Prop::bind(move || SharedString::from(ely_base::copy::parts(copy::RV_STATES()).into_iter().nth(props.status.get().min(2) as usize).unwrap_or_default()))).variant(Prop::bind(move || [BadgeVariant::Accent, BadgeVariant::Outline, BadgeVariant::Ink][props.status.get().min(2) as usize]))
+                        )
+                        .child(
+                            code().text(props.code).variant(CodeVariant::Ink)
+                        )
+                        .child(
+                            copy_button().value(props.code).label(copy::RV_COPY()).variant(CopyButtonVariant::Quiet)
+                        )
                 )
                 .child(
-                    code().text(props.code).variant(CodeVariant::Ink)
+                    description_list().terms(split(copy::RV_TERMS())).details(props.details)
+                        .variant(Prop::bind(move || match props.variant.get() { ReservationCardVariant::Rows => DescriptionListVariant::Rows, ReservationCardVariant::Cells => DescriptionListVariant::Cells }))
                 )
                 .child(
-                    copy_button().value(props.code).label(copy::RV_COPY).variant(CopyButtonVariant::Quiet)
+                    button_group().label(copy::RV_ACTIONS()).items(split(copy::RV_KEYS())).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(ReservationCardEvent::Action(*i)))
                 )
-        )
-        .child(
-            description_list().terms(split(copy::RV_TERMS)).details(props.details)
-                .variant(Prop::bind(move || match props.variant.get() { ReservationCardVariant::Rows => DescriptionListVariant::Rows, ReservationCardVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            button_group().label(copy::RV_ACTIONS).items(split(copy::RV_KEYS)).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(ReservationCardEvent::Action(*i)))
-        )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PlanPickerOnboarding`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PlanPickerOnboardingProps {
     /// The plans.
     #[prop(default)]
@@ -48,18 +48,23 @@ pub enum PlanPickerOnboardingEvent {
 /// choosing a plan while signing up: monthly or yearly billing, the plans side by side feature by feature with one marked best, and a way to stay free.
 #[component]
 pub fn PlanPickerOnboarding(props: PlanPickerOnboardingProps, cx: Scope<PlanPickerOnboardingEvent>) -> impl IntoElement {
-    let cycle = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::PP_CYCLE).items(split(copy::PP_CYCLES)).value(Prop::bind(move || cycle.get())).size(Size::Small).on_change(move |i: &u32| cycle.set(*i))
-        )
-        .child(
-            comparison().label(copy::PP_LABEL).products(props.plans).features(props.features).values(props.values).recommended(copy::PP_BEST).pick(props.best)
-                .variant(Prop::bind(move || match props.variant.get() { PlanPickerOnboardingVariant::Table => ComparisonVariant::Table, PlanPickerOnboardingVariant::Columns => ComparisonVariant::Columns }))
-                .on_select(move |i: &u32| cx.emit(PlanPickerOnboardingEvent::Pick(*i, cycle.get())))
-        )
-        .child(
-            button().label(copy::PP_FREE).variant(ButtonVariant::Link).on_press(move || cx.emit(PlanPickerOnboardingEvent::Free))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let cycle = signal(0u32);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::PP_CYCLE()).items(split(copy::PP_CYCLES())).value(Prop::bind(move || cycle.get())).size(Size::Small).on_change(move |i: &u32| cycle.set(*i))
+                )
+                .child(
+                    comparison().label(copy::PP_LABEL()).products(props.plans).features(props.features).values(props.values).recommended(copy::PP_BEST()).pick(props.best)
+                        .variant(Prop::bind(move || match props.variant.get() { PlanPickerOnboardingVariant::Table => ComparisonVariant::Table, PlanPickerOnboardingVariant::Columns => ComparisonVariant::Columns }))
+                        .on_select(move |i: &u32| cx.emit(PlanPickerOnboardingEvent::Pick(*i, cycle.get())))
+                )
+                .child(
+                    button().label(copy::PP_FREE()).variant(ButtonVariant::Link).on_press(move || cx.emit(PlanPickerOnboardingEvent::Free))
+                )
+        })
+    })
 }

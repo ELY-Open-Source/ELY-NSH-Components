@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TransferReceipt`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TransferReceiptProps {
     /// The amount with its currency, as the caller writes it.
     #[prop(default)]
@@ -44,17 +44,22 @@ pub enum TransferReceiptEvent {
 /// the receipt once money has left: a stamped card with the amount, the reference as a barcode, its terms, shared or closed.
 #[component]
 pub fn TransferReceipt(props: TransferReceiptProps, cx: Scope<TransferReceiptEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    card().title(copy::RC_TITLE).body(props.amount).meta(copy::RC_STAMP).action(copy::RC_DONE)
-        .variant(Prop::bind(move || match props.variant.get() { TransferReceiptVariant::Outline => CardVariant::Outline, TransferReceiptVariant::Ink => CardVariant::Ink }))
-        .on_action(move || cx.emit(TransferReceiptEvent::Done))
-        .child(
-            barcode().value(props.reference).label(copy::RC_REFERENCE).variant(BarcodeVariant::Plate)
-        )
-        .child(
-            description_list().title(copy::RC_TERMS).terms(split(copy::RC_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            button().label(copy::RC_SHARE).variant(ButtonVariant::Outline).on_press(move || cx.emit(TransferReceiptEvent::Share))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            card().title(copy::RC_TITLE()).body(props.amount).meta(copy::RC_STAMP()).action(copy::RC_DONE())
+                .variant(Prop::bind(move || match props.variant.get() { TransferReceiptVariant::Outline => CardVariant::Outline, TransferReceiptVariant::Ink => CardVariant::Ink }))
+                .on_action(move || cx.emit(TransferReceiptEvent::Done))
+                .child(
+                    barcode().value(props.reference).label(copy::RC_REFERENCE()).variant(BarcodeVariant::Plate)
+                )
+                .child(
+                    description_list().title(copy::RC_TERMS()).terms(split(copy::RC_TERM_NAMES())).details(props.terms).variant(DescriptionListVariant::Rows)
+                )
+                .child(
+                    button().label(copy::RC_SHARE()).variant(ButtonVariant::Outline).on_press(move || cx.emit(TransferReceiptEvent::Share))
+                )
+        })
+    })
 }

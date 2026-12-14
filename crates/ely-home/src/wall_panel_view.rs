@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WallPanelView`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WallPanelViewProps {
     /// The time as seconds after midnight.
     #[prop(default)]
@@ -43,16 +43,21 @@ pub enum WallPanelViewEvent {
 /// the wall tablet by the door: the clock, the home's readings, and the scene keys.
 #[component]
 pub fn WallPanelView(props: WallPanelViewProps, cx: Scope<WallPanelViewEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            clock_display().label(copy::WP_CLOCK).value(props.time).modes(split(copy::WP_MODES)).labels(split(copy::WP_CLOCK_WORDS)).connected(true)
-                .variant(Prop::bind(move || match props.variant.get() { WallPanelViewVariant::Led => ClockDisplayVariant::Led, WallPanelViewVariant::Lcd => ClockDisplayVariant::Lcd }))
-        )
-        .child(
-            kpi_strip().label(copy::WP_READINGS).items(split(copy::WP_ITEMS)).values(props.values).variant(KpiStripVariant::Ink)
-        )
-        .child(
-            button_group().label(copy::WP_SCENES).items(props.scenes).variant(ButtonGroupVariant::Primary).on_press(move |i: &u32| cx.emit(WallPanelViewEvent::Scene(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    clock_display().label(copy::WP_CLOCK()).value(props.time).modes(split(copy::WP_MODES())).labels(split(copy::WP_CLOCK_WORDS())).connected(true)
+                        .variant(Prop::bind(move || match props.variant.get() { WallPanelViewVariant::Led => ClockDisplayVariant::Led, WallPanelViewVariant::Lcd => ClockDisplayVariant::Lcd }))
+                )
+                .child(
+                    kpi_strip().label(copy::WP_READINGS()).items(split(copy::WP_ITEMS())).values(props.values).variant(KpiStripVariant::Ink)
+                )
+                .child(
+                    button_group().label(copy::WP_SCENES()).items(props.scenes).variant(ButtonGroupVariant::Primary).on_press(move |i: &u32| cx.emit(WallPanelViewEvent::Scene(*i)))
+                )
+        })
+    })
 }

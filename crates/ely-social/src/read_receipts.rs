@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ReadReceipts`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ReadReceiptsProps {
     /// Who has read it.
     #[prop(default)]
@@ -42,24 +42,29 @@ pub enum ReadReceiptsEvent {
 /// who has read a message: a delivery line with ticks, the readers' avatars in a stack, and a key that lists each reader with the time.
 #[component]
 pub fn ReadReceipts(props: ReadReceiptsProps, cx: Scope<ReadReceiptsEvent>) -> impl IntoElement {
-    let open = signal(false);
-    let shown = dynamic(move || if open.get() { description_list().title(copy::RR_TITLE).terms(props.readers.get()).details(props.times.get()).variant(DescriptionListVariant::Rows).into_element() } else { spacer().into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let open = signal(false);
+            let shown = dynamic(move || if open.get() { description_list().title(copy::RR_TITLE()).terms(props.readers.get()).details(props.times.get()).variant(DescriptionListVariant::Rows).into_element() } else { spacer().into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    icon().glyph(IconGlyph::Check).variant(IconVariant::Accent).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            icon().glyph(IconGlyph::Check).variant(IconVariant::Accent).size(Size::Small)
+                        )
+                        .child(
+                            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::RR_COUNT().replace("{n}", &props.readers.with(|r| r.len()).to_string()).replace("{total}", &props.total.get().to_string()))))
+                        )
                 )
                 .child(
-                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::RR_COUNT.replace("{n}", &props.readers.with(|r| r.len()).to_string()).replace("{total}", &props.total.get().to_string()))))
+                    avatar_group().names(props.readers).label(copy::RR_LABEL()).max(4u32).overflow(copy::RR_OVERFLOW()).more(copy::RR_MORE()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ReadReceiptsVariant::Stack => AvatarGroupVariant::Stack, ReadReceiptsVariant::Row => AvatarGroupVariant::Row }))
+                        .on_press(move || { open.update(|o| *o = !*o); cx.emit(ReadReceiptsEvent::Details) })
                 )
-        )
-        .child(
-            avatar_group().names(props.readers).label(copy::RR_LABEL).max(4u32).overflow(copy::RR_OVERFLOW).more(copy::RR_MORE).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ReadReceiptsVariant::Stack => AvatarGroupVariant::Stack, ReadReceiptsVariant::Row => AvatarGroupVariant::Row }))
-                .on_press(move || { open.update(|o| *o = !*o); cx.emit(ReadReceiptsEvent::Details) })
-        )
-        .child(
-            shown
-        )
+                .child(
+                    shown
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MudLog`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MudLogProps {
     /// Total gas at each interval, top first.
     #[prop(default)]
@@ -40,14 +40,19 @@ pub enum MudLogEvent {
 /// the mud log: total gas down the hole, and each depth interval with its rock, gas and shows, to open.
 #[component]
 pub fn MudLog(props: MudLogProps, cx: Scope<MudLogEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            sparkline().label(copy::ML_GAS).values(props.gas).unit(copy::ML_UNITS).variant(SparklineVariant::Line).size(Size::Large)
-        )
-        .child(
-            data_table().label(copy::ML_TITLE).columns(split(copy::ML_COLUMNS)).rows(props.intervals).empty(copy::ML_EMPTY).sort(copy::ML_SORT).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { MudLogVariant::Ledger => DataTableVariant::Ledger, MudLogVariant::Outline => DataTableVariant::Outline }))
-                .on_select(move |i: &u32| cx.emit(MudLogEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    sparkline().label(copy::ML_GAS()).values(props.gas).unit(copy::ML_UNITS()).variant(SparklineVariant::Line).size(Size::Large)
+                )
+                .child(
+                    data_table().label(copy::ML_TITLE()).columns(split(copy::ML_COLUMNS())).rows(props.intervals).empty(copy::ML_EMPTY()).sort(copy::ML_SORT()).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { MudLogVariant::Ledger => DataTableVariant::Ledger, MudLogVariant::Outline => DataTableVariant::Outline }))
+                        .on_select(move |i: &u32| cx.emit(MudLogEvent::Open(*i)))
+                )
+        })
+    })
 }

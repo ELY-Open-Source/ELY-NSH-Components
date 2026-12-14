@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GrowthChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GrowthChartProps {
     /// The ages along the bottom.
     #[prop(default)]
@@ -41,14 +41,19 @@ pub enum GrowthChartVariant {
 /// a child's growth against the reference curves: the 3rd, 50th and 97th percentile lines by age, the child's own measures over them, and where the latest falls.
 #[component]
 pub fn GrowthChart(props: GrowthChartProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().label(copy::GC_PERCENTILE).value(props.percentile).unit(copy::GC_TH)
-        )
-        .child(
-            line_chart().label(copy::GC_CHART).series(split(copy::GC_SERIES)).ticks(props.ages).unit(props.unit)
-                .values(Prop::bind(move || { let mut v = props.curves.get(); v.push(props.child.get()); v }))
-                .variant(Prop::bind(move || match props.variant.get() { GrowthChartVariant::Line => LineChartVariant::Line, GrowthChartVariant::Area => LineChartVariant::Area }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().label(copy::GC_PERCENTILE()).value(props.percentile).unit(copy::GC_TH())
+                )
+                .child(
+                    line_chart().label(copy::GC_CHART()).series(split(copy::GC_SERIES())).ticks(props.ages).unit(props.unit)
+                        .values(Prop::bind(move || { let mut v = props.curves.get(); v.push(props.child.get()); v }))
+                        .variant(Prop::bind(move || match props.variant.get() { GrowthChartVariant::Line => LineChartVariant::Line, GrowthChartVariant::Area => LineChartVariant::Area }))
+                )
+        })
+    })
 }

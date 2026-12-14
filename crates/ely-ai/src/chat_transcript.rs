@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChatTranscript`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChatTranscriptProps {
     /// The conversation's title.
     #[prop(default)]
@@ -44,17 +44,22 @@ pub enum ChatTranscriptVariant {
 /// a conversation with an agent: the thread's title with its message count, the messages under a day rule with your own on the right, and who is writing now.
 #[component]
 pub fn ChatTranscript(props: ChatTranscriptProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(props.title).variant(HeadingVariant::Section)
-                .index(Prop::bind(move || SharedString::from(copy::CR_COUNT.replace("{n}", &props.messages.with(|m| m.len()).to_string()))))
-        )
-        .child(
-            chat_thread().label(copy::CR_THREAD).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::CR_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { ChatTranscriptVariant::Bubbles => ChatThreadVariant::Bubbles, ChatTranscriptVariant::Log => ChatThreadVariant::Log }))
-        )
-        .child(
-            typing_indicator().names(props.typing).labels(split(copy::CR_TYPING)).variant(TypingIndicatorVariant::Dots)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(props.title).variant(HeadingVariant::Section)
+                        .index(Prop::bind(move || SharedString::from(copy::CR_COUNT().replace("{n}", &props.messages.with(|m| m.len()).to_string()))))
+                )
+                .child(
+                    chat_thread().label(copy::CR_THREAD()).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::CR_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { ChatTranscriptVariant::Bubbles => ChatThreadVariant::Bubbles, ChatTranscriptVariant::Log => ChatThreadVariant::Log }))
+                )
+                .child(
+                    typing_indicator().names(props.typing).labels(split(copy::CR_TYPING())).variant(TypingIndicatorVariant::Dots)
+                )
+        })
+    })
 }

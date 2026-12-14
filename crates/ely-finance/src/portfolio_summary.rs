@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`PortfolioSummary`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct PortfolioSummaryProps {
     /// Total value, as the caller writes it.
     #[prop(default)]
@@ -38,13 +38,18 @@ pub enum PortfolioSummaryVariant {
 /// the portfolio's value with its day change and trend on a stat card, cash, invested and P&L in a strip beside.
 #[component]
 pub fn PortfolioSummary(props: PortfolioSummaryProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(copy::PS_VALUE).value(props.value).delta(props.change).up(copy::PS_UP).down(copy::PS_DOWN).period(copy::PS_PERIOD).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { PortfolioSummaryVariant::Plate => StatCardVariant::Plate, PortfolioSummaryVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            kpi_strip().label(copy::PS_FIGURES).items(split(copy::PS_FIGURE_NAMES)).values(props.figures)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(copy::PS_VALUE()).value(props.value).delta(props.change).up(copy::PS_UP()).down(copy::PS_DOWN()).period(copy::PS_PERIOD()).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { PortfolioSummaryVariant::Plate => StatCardVariant::Plate, PortfolioSummaryVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    kpi_strip().label(copy::PS_FIGURES()).items(split(copy::PS_FIGURE_NAMES())).values(props.figures)
+                )
+        })
+    })
 }

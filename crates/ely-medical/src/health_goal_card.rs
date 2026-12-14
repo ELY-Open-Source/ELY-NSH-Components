@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`HealthGoalCard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct HealthGoalCardProps {
     /// The goal.
     #[prop(default)]
@@ -51,19 +51,24 @@ pub enum HealthGoalCardEvent {
 /// a health goal and how far along it is: a ring filling toward the target, today's figure against it, the streak of days kept, and a key to log progress.
 #[component]
 pub fn HealthGoalCard(props: HealthGoalCardProps, cx: Scope<HealthGoalCardEvent>) -> impl IntoElement {
-    let streak = move || SharedString::from(copy::HG_STREAK.replace("{n}", &props.streak.get().to_string()));
-    card().title(props.goal).meta(Prop::bind(streak)).action(copy::HG_LOG).variant(CardVariant::Outline).on_action(move || cx.emit(HealthGoalCardEvent::Log))
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let streak = move || SharedString::from(copy::HG_STREAK().replace("{n}", &props.streak.get().to_string()));
+            card().title(props.goal).meta(Prop::bind(streak)).action(copy::HG_LOG()).variant(CardVariant::Outline).on_action(move || cx.emit(HealthGoalCardEvent::Log))
                 .child(
-                    progress_ring().label(copy::HG_RING).value(Prop::bind(move || { let t = props.target.get(); if t > 0.0 { (props.value.get() / t * 100.0).min(100.0) } else { 0.0 } })).format(copy::HG_PERCENT).size(props.size)
-                        .variant(Prop::bind(move || match props.variant.get() { HealthGoalCardVariant::Ticks => ProgressRingVariant::Ticks, HealthGoalCardVariant::Segments => ProgressRingVariant::Segments }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::HG_RING()).value(Prop::bind(move || { let t = props.target.get(); if t > 0.0 { (props.value.get() / t * 100.0).min(100.0) } else { 0.0 } })).format(copy::HG_PERCENT()).size(props.size)
+                                .variant(Prop::bind(move || match props.variant.get() { HealthGoalCardVariant::Ticks => ProgressRingVariant::Ticks, HealthGoalCardVariant::Segments => ProgressRingVariant::Segments }))
+                        )
+                        .child(
+                            number_display().label(copy::HG_TODAY()).value(props.value).unit(props.unit)
+                        )
+                        .child(
+                            number_display().label(copy::HG_TARGET()).value(props.target).unit(props.unit)
+                        )
                 )
-                .child(
-                    number_display().label(copy::HG_TODAY).value(props.value).unit(props.unit)
-                )
-                .child(
-                    number_display().label(copy::HG_TARGET).value(props.target).unit(props.unit)
-                )
-        )
+        })
+    })
 }

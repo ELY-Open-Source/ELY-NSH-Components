@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SunroofControl`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SunroofControlProps {
     /// 0 closed, 1 tilt, 2 vent, 3 open.
     #[prop(default)]
@@ -43,15 +43,20 @@ pub enum SunroofControlEvent {
 /// the sunroof: closed, tilted, vented or open, and how far the shade is drawn.
 #[component]
 pub fn SunroofControl(props: SunroofControlProps, cx: Scope<SunroofControlEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::SR_TITLE).variant(PanelVariant::Inset)
-        .child(
-            segmented_control().label(copy::SR_ROOF).items(split(copy::SR_POSITIONS)).value(props.position)
-                .variant(Prop::bind(move || match props.variant.get() { SunroofControlVariant::Outline => SegmentedControlVariant::Outline, SunroofControlVariant::Solid => SegmentedControlVariant::Solid }))
-                .on_change(move |i: &u32| cx.emit(SunroofControlEvent::Position(*i)))
-        )
-        .child(
-            slider().label(copy::SR_SHADE).format(copy::SR_PERCENT).value(Prop::bind(move || vec![props.shade.get()])).range(NumberRange::new(0.0, 100.0, 10.0)).variant(SliderVariant::Steps)
-                .on_change(move |v: &Vec<f64>| cx.emit(SunroofControlEvent::Shade(v.first().copied().unwrap_or(0.0))))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::SR_TITLE()).variant(PanelVariant::Inset)
+                .child(
+                    segmented_control().label(copy::SR_ROOF()).items(split(copy::SR_POSITIONS())).value(props.position)
+                        .variant(Prop::bind(move || match props.variant.get() { SunroofControlVariant::Outline => SegmentedControlVariant::Outline, SunroofControlVariant::Solid => SegmentedControlVariant::Solid }))
+                        .on_change(move |i: &u32| cx.emit(SunroofControlEvent::Position(*i)))
+                )
+                .child(
+                    slider().label(copy::SR_SHADE()).format(copy::SR_PERCENT()).value(Prop::bind(move || vec![props.shade.get()])).range(NumberRange::new(0.0, 100.0, 10.0)).variant(SliderVariant::Steps)
+                        .on_change(move |v: &Vec<f64>| cx.emit(SunroofControlEvent::Shade(v.first().copied().unwrap_or(0.0))))
+                )
+        })
+    })
 }

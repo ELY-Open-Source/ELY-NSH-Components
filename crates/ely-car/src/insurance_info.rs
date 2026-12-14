@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`InsuranceInfo`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct InsuranceInfoProps {
     /// The insurer, cover and renewal date.
     #[prop(default)]
@@ -39,22 +39,27 @@ pub enum InsuranceInfoEvent {
 /// the car's insurance: the insurer, policy, cover and renewal, the policy number to copy, and a key to call the claims line.
 #[component]
 pub fn InsuranceInfo(props: InsuranceInfoProps, cx: Scope<InsuranceInfoEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::II_TITLE).variant(PanelVariant::Ruled)
-        .child(
-            description_list().title(copy::II_POLICY_TITLE).terms(split(copy::II_TERMS)).details(props.details)
-                .variant(Prop::bind(move || match props.variant.get() { InsuranceInfoVariant::Rows => DescriptionListVariant::Rows, InsuranceInfoVariant::Cells => DescriptionListVariant::Cells }))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::II_TITLE()).variant(PanelVariant::Ruled)
                 .child(
-                    code().text(props.policy)
+                    description_list().title(copy::II_POLICY_TITLE()).terms(split(copy::II_TERMS())).details(props.details)
+                        .variant(Prop::bind(move || match props.variant.get() { InsuranceInfoVariant::Rows => DescriptionListVariant::Rows, InsuranceInfoVariant::Cells => DescriptionListVariant::Cells }))
                 )
                 .child(
-                    copy_button().value(props.policy).label(copy::II_COPY).size(Size::Small)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            code().text(props.policy)
+                        )
+                        .child(
+                            copy_button().value(props.policy).label(copy::II_COPY()).size(Size::Small)
+                        )
                 )
-        )
-        .child(
-            button().label(copy::II_CALL).variant(ButtonVariant::Primary).on_press(move || cx.emit(InsuranceInfoEvent::Call))
-        )
+                .child(
+                    button().label(copy::II_CALL()).variant(ButtonVariant::Primary).on_press(move || cx.emit(InsuranceInfoEvent::Call))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SubscriptionFeedList`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SubscriptionFeedListProps {
     /// The episodes, newest first.
     #[prop(default)]
@@ -51,22 +51,27 @@ pub enum SubscriptionFeedListEvent {
 /// new episodes from followed shows: a filter for all, unplayed or saved, the unplayed count, and a list that loads more as its end nears.
 #[component]
 pub fn SubscriptionFeedList(props: SubscriptionFeedListProps, cx: Scope<SubscriptionFeedListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let filter = signal(0u32);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let filter = signal(0u32);
+            stack().variant(StackVariant::Column)
                 .child(
-                    segmented_control().label(copy::SU_FILTER).items(split(copy::SU_FILTERS)).value(Prop::bind(move || filter.get())).variant(SegmentedControlVariant::Solid).size(Size::Small)
-                        .on_change(move |i: &u32| { filter.set(*i); cx.emit(SubscriptionFeedListEvent::Filter(*i)) })
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segmented_control().label(copy::SU_FILTER()).items(split(copy::SU_FILTERS())).value(Prop::bind(move || filter.get())).variant(SegmentedControlVariant::Solid).size(Size::Small)
+                                .on_change(move |i: &u32| { filter.set(*i); cx.emit(SubscriptionFeedListEvent::Filter(*i)) })
+                        )
+                        .child(
+                            indicator().label(copy::SU_NEW()).count(props.unplayed).max(99u32).announce(copy::SU_ANNOUNCE()).variant(IndicatorVariant::Count).size(Size::Small)
+                        )
                 )
                 .child(
-                    indicator().label(copy::SU_NEW).count(props.unplayed).max(99u32).announce(copy::SU_ANNOUNCE).variant(IndicatorVariant::Count).size(Size::Small)
+                    infinite_scroll().label(copy::SU_LABEL()).rows(props.titles).details(props.details).labels(split(copy::SU_WORDS())).loading(props.loading).done(props.done).error("")
+                        .variant(Prop::bind(move || match props.variant.get() { SubscriptionFeedListVariant::Ledger => InfiniteScrollVariant::Ledger, SubscriptionFeedListVariant::Plain => InfiniteScrollVariant::Plain }))
+                        .on_more(move || cx.emit(SubscriptionFeedListEvent::More))
                 )
-        )
-        .child(
-            infinite_scroll().label(copy::SU_LABEL).rows(props.titles).details(props.details).labels(split(copy::SU_WORDS)).loading(props.loading).done(props.done).error("")
-                .variant(Prop::bind(move || match props.variant.get() { SubscriptionFeedListVariant::Ledger => InfiniteScrollVariant::Ledger, SubscriptionFeedListVariant::Plain => InfiniteScrollVariant::Plain }))
-                .on_more(move || cx.emit(SubscriptionFeedListEvent::More))
-        )
+        })
+    })
 }

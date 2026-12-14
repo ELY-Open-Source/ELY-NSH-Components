@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`WavePlanningBoard`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct WavePlanningBoardProps {
     /// The waves.
     #[prop(default)]
@@ -51,17 +51,22 @@ pub enum WavePlanningBoardEvent {
 /// picking waves planned on a bar chart of start and length, their orders on a board across the waves, the next wave released with a held key.
 #[component]
 pub fn WavePlanningBoard(props: WavePlanningBoardProps, cx: Scope<WavePlanningBoardEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            gantt_chart().label(copy::WV_PLAN).tasks(props.waves).starts(props.starts).durations(props.hours).today(1).marks(split(copy::WV_MARKS)).bar(copy::WV_BAR).variant(GanttChartVariant::Ruled)
-        )
-        .child(
-            kanban().label(copy::WV_BOARD).columns(props.waves).cards(props.orders).lanes(props.lanes).add("").shift(copy::WV_SHIFT).empty(copy::WV_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { WavePlanningBoardVariant::Board => KanbanVariant::Board, WavePlanningBoardVariant::Lanes => KanbanVariant::Lanes }))
-                .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(o, w) = e { cx.emit(WavePlanningBoardEvent::Move(*o, *w)) })
-        )
-        .child(
-            hold_button().label(copy::WV_RELEASE).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(WavePlanningBoardEvent::Release))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    gantt_chart().label(copy::WV_PLAN()).tasks(props.waves).starts(props.starts).durations(props.hours).today(1).marks(split(copy::WV_MARKS())).bar(copy::WV_BAR()).variant(GanttChartVariant::Ruled)
+                )
+                .child(
+                    kanban().label(copy::WV_BOARD()).columns(props.waves).cards(props.orders).lanes(props.lanes).add("").shift(copy::WV_SHIFT()).empty(copy::WV_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { WavePlanningBoardVariant::Board => KanbanVariant::Board, WavePlanningBoardVariant::Lanes => KanbanVariant::Lanes }))
+                        .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(o, w) = e { cx.emit(WavePlanningBoardEvent::Move(*o, *w)) })
+                )
+                .child(
+                    hold_button().label(copy::WV_RELEASE()).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(WavePlanningBoardEvent::Release))
+                )
+        })
+    })
 }

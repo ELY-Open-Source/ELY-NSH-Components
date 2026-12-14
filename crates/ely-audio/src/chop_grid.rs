@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChopGrid`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChopGridProps {
     /// The loop's peaks, 0 to 1.
     #[prop(default)]
@@ -49,18 +49,23 @@ pub enum ChopGridEvent {
 /// a loop cut into slices: the slicer with its cut markers and snap mode, and a pad per slice to play it.
 #[component]
 pub fn ChopGrid(props: ChopGridProps, cx: Scope<ChopGridEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let pads = move || (0..=props.cuts.with(|c| c.len())).map(|i| SharedString::from(copy::CG_SLICE.replace("{n}", &(i + 1).to_string()))).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            sample_slicer().label(copy::CG_SLICER).peaks(props.peaks).values(props.cuts).duration(props.duration).modes(split(copy::CG_MODES)).labels(split(copy::CG_WORDS)).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { ChopGridVariant::Paper => SampleSlicerVariant::Paper, ChopGridVariant::Ink => SampleSlicerVariant::Ink }))
-                .on_play(move |i: &u32| cx.emit(ChopGridEvent::Play(*i)))
-                .on_move(move |e: &SampleSlicerEvent| if let SampleSlicerEvent::Move(m, x) = e { cx.emit(ChopGridEvent::Move(*m, *x)) })
-                .on_mode(move |i: &u32| cx.emit(ChopGridEvent::Mode(*i)))
-        )
-        .child(
-            drum_pad().pads(Prop::bind(pads)).labels(split(copy::CG_PAD_WORDS)).variant(DrumPadVariant::Ink).size(Size::Small)
-                .on_hit(move |e: &DrumPadEvent| { let DrumPadEvent::Hit(p, _) = e; cx.emit(ChopGridEvent::Play(*p)) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let pads = move || (0..=props.cuts.with(|c| c.len())).map(|i| SharedString::from(copy::CG_SLICE().replace("{n}", &(i + 1).to_string()))).collect::<Vec<_>>();
+            stack().variant(StackVariant::Column)
+                .child(
+                    sample_slicer().label(copy::CG_SLICER()).peaks(props.peaks).values(props.cuts).duration(props.duration).modes(split(copy::CG_MODES())).labels(split(copy::CG_WORDS())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { ChopGridVariant::Paper => SampleSlicerVariant::Paper, ChopGridVariant::Ink => SampleSlicerVariant::Ink }))
+                        .on_play(move |i: &u32| cx.emit(ChopGridEvent::Play(*i)))
+                        .on_move(move |e: &SampleSlicerEvent| if let SampleSlicerEvent::Move(m, x) = e { cx.emit(ChopGridEvent::Move(*m, *x)) })
+                        .on_mode(move |i: &u32| cx.emit(ChopGridEvent::Mode(*i)))
+                )
+                .child(
+                    drum_pad().pads(Prop::bind(pads)).labels(split(copy::CG_PAD_WORDS())).variant(DrumPadVariant::Ink).size(Size::Small)
+                        .on_hit(move |e: &DrumPadEvent| { let DrumPadEvent::Hit(p, _) = e; cx.emit(ChopGridEvent::Play(*p)) })
+                )
+        })
+    })
 }

@@ -19,3 +19,36 @@ fn proof_of_delivery_answers_its_checks() {
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:said:download").unwrap(), "missing {}; on screen: {:?}", "text:said:download", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("PD_CODE".into(), "QV0S0".into()), ("PD_DOWNLOAD".into(), "QV1S0".into()), ("PD_NO_PHOTO".into(), "QV2S0".into()), ("PD_PHOTO".into(), "QV3S0".into()), ("PD_RECORD".into(), "QV4S0".into()), ("PD_TERMS".into(), "QV5S0 | QV5S1 | QV5S2".into()), ("PD_TITLE".into(), "QV6S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_logistics::copy::register();
+    ely_base::copy::set("logistics", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(proof_of_delivery().details(vec!["14:02".into(), "A. BERG".into(), "FRONT DOOR".into()]).code("POD-77").on_download(move || said.set("download".into()))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_logistics::copy::register(); ely_base::copy::set("logistics", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(proof_of_delivery().details(vec!["14:02".into(), "A. BERG".into(), "FRONT DOOR".into()]).code("POD-77").on_download(move || said.set("download".into()))))
+}
+
+#[test]
+fn proof_of_delivery_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

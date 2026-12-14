@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BranchConversation`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BranchConversationProps {
     /// Your prompt.
     #[prop(default)]
@@ -48,24 +48,29 @@ pub enum BranchConversationEvent {
 /// branches of a reply: your prompt, the reply on the branch shown with which branch of how many, dots to move between them, and a key to start a branch.
 #[component]
 pub fn BranchConversation(props: BranchConversationProps, cx: Scope<BranchConversationEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            message_bubble().text(props.prompt).author(copy::BC_YOU).variant(MessageBubbleVariant::Outgoing)
-        )
-        .child(
-            message_bubble().author(props.author).variant(MessageBubbleVariant::Incoming)
-                .text(Prop::bind(move || props.branches.with(|b| b.get(props.value.get() as usize).cloned().unwrap_or_default())))
-                .time(Prop::bind(move || SharedString::from(copy::BC_OF.replace("{n}", &(props.value.get() + 1).to_string()).replace("{total}", &props.branches.with(|b| b.len()).to_string()))))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    page_dots().total(Prop::bind(move || props.branches.with(|b| b.len()) as u32)).value(props.value).label(copy::BC_BRANCHES).item_label(copy::BC_BRANCH)
-                        .variant(Prop::bind(move || match props.variant.get() { BranchConversationVariant::Dots => PageDotsVariant::Dots, BranchConversationVariant::Bars => PageDotsVariant::Bars }))
-                        .on_change(move |i: &u32| cx.emit(BranchConversationEvent::Switch(*i)))
+                    message_bubble().text(props.prompt).author(copy::BC_YOU()).variant(MessageBubbleVariant::Outgoing)
                 )
                 .child(
-                    button().label(copy::BC_FORK).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(BranchConversationEvent::Fork))
+                    message_bubble().author(props.author).variant(MessageBubbleVariant::Incoming)
+                        .text(Prop::bind(move || props.branches.with(|b| b.get(props.value.get() as usize).cloned().unwrap_or_default())))
+                        .time(Prop::bind(move || SharedString::from(copy::BC_OF().replace("{n}", &(props.value.get() + 1).to_string()).replace("{total}", &props.branches.with(|b| b.len()).to_string()))))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            page_dots().total(Prop::bind(move || props.branches.with(|b| b.len()) as u32)).value(props.value).label(copy::BC_BRANCHES()).item_label(copy::BC_BRANCH())
+                                .variant(Prop::bind(move || match props.variant.get() { BranchConversationVariant::Dots => PageDotsVariant::Dots, BranchConversationVariant::Bars => PageDotsVariant::Bars }))
+                                .on_change(move |i: &u32| cx.emit(BranchConversationEvent::Switch(*i)))
+                        )
+                        .child(
+                            button().label(copy::BC_FORK()).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(BranchConversationEvent::Fork))
+                        )
+                )
+        })
+    })
 }

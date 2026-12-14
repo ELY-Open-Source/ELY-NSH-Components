@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LowBalanceBanner`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LowBalanceBannerProps {
     /// The balance.
     #[prop(default)]
@@ -44,19 +44,24 @@ pub enum LowBalanceBannerEvent {
 /// a banner once the balance falls under the alert line, a celled bar of how close it sits, a transfer one press away.
 #[component]
 pub fn LowBalanceBanner(props: LowBalanceBannerProps, cx: Scope<LowBalanceBannerEvent>) -> impl IntoElement {
-    let closed = signal(false);
-    let money = move |v: f64| format!("{v:.2} {}", props.currency.get());
-    let shown = dynamic(move || if closed.get() || props.balance.get() >= props.threshold.get() { stack().variant(StackVariant::Plain).into_element() } else {
-        stack().variant(StackVariant::Column)
-            .child(banner().message(copy::LB_MESSAGE.replace("{balance}", &money(props.balance.get())).replace("{threshold}", &money(props.threshold.get())))
-                .action(copy::LB_TRANSFER).dismiss(copy::LB_DISMISS)
-                .variant(match props.variant.get() { LowBalanceBannerVariant::Warning => BannerVariant::Warning, LowBalanceBannerVariant::Info => BannerVariant::Info })
-                .on_action(move || cx.emit(LowBalanceBannerEvent::Transfer))
-                .on_dismiss(move || { closed.set(true); cx.emit(LowBalanceBannerEvent::Dismiss) }))
-            .child(progress_bar().label(copy::LB_LEVEL).format("").variant(ProgressBarVariant::Cells).size(Size::Small)
-                .value(if props.threshold.get() > 0.0 { (props.balance.get() / props.threshold.get() * 100.0).clamp(0.0, 100.0) } else { 0.0 }))
-            .into_element()
-    });
-    stack().variant(StackVariant::Column)
-        .child(shown)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let closed = signal(false);
+            let money = move |v: f64| format!("{v:.2} {}", props.currency.get());
+            let shown = dynamic(move || if closed.get() || props.balance.get() >= props.threshold.get() { stack().variant(StackVariant::Plain).into_element() } else {
+                stack().variant(StackVariant::Column)
+                    .child(banner().message(copy::LB_MESSAGE().replace("{balance}", &money(props.balance.get())).replace("{threshold}", &money(props.threshold.get())))
+                        .action(copy::LB_TRANSFER()).dismiss(copy::LB_DISMISS())
+                        .variant(match props.variant.get() { LowBalanceBannerVariant::Warning => BannerVariant::Warning, LowBalanceBannerVariant::Info => BannerVariant::Info })
+                        .on_action(move || cx.emit(LowBalanceBannerEvent::Transfer))
+                        .on_dismiss(move || { closed.set(true); cx.emit(LowBalanceBannerEvent::Dismiss) }))
+                    .child(progress_bar().label(copy::LB_LEVEL()).format("").variant(ProgressBarVariant::Cells).size(Size::Small)
+                        .value(if props.threshold.get() > 0.0 { (props.balance.get() / props.threshold.get() * 100.0).clamp(0.0, 100.0) } else { 0.0 }))
+                    .into_element()
+            });
+            stack().variant(StackVariant::Column)
+                .child(shown)
+        })
+    })
 }

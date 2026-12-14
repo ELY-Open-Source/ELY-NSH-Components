@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`GenerationForecast`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct GenerationForecastProps {
     /// The intervals.
     #[prop(default)]
@@ -43,13 +43,18 @@ pub enum GenerationForecastEvent {
 /// the generation forecast: the horizon to show, and the P90, P50 and P10 forecasts across it.
 #[component]
 pub fn GenerationForecast(props: GenerationForecastProps, cx: Scope<GenerationForecastEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    panel().title(copy::GF_TITLE).variant(PanelVariant::Inset)
-        .child(
-            line_chart().label(copy::GF_TITLE).series(split(copy::GF_SERIES)).values(props.values).ticks(props.ticks).unit(copy::GF_MW)
-                .variant(Prop::bind(move || match props.variant.get() { GenerationForecastVariant::Line => LineChartVariant::Line, GenerationForecastVariant::Area => LineChartVariant::Area }))
-        )
-        .child(
-            segmented_control().label(copy::GF_HORIZON).items(split(copy::GF_HORIZONS)).value(props.horizon).size(Size::Small).on_change(move |i: &u32| cx.emit(GenerationForecastEvent::Horizon(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            panel().title(copy::GF_TITLE()).variant(PanelVariant::Inset)
+                .child(
+                    line_chart().label(copy::GF_TITLE()).series(split(copy::GF_SERIES())).values(props.values).ticks(props.ticks).unit(copy::GF_MW())
+                        .variant(Prop::bind(move || match props.variant.get() { GenerationForecastVariant::Line => LineChartVariant::Line, GenerationForecastVariant::Area => LineChartVariant::Area }))
+                )
+                .child(
+                    segmented_control().label(copy::GF_HORIZON()).items(split(copy::GF_HORIZONS())).value(props.horizon).size(Size::Small).on_change(move |i: &u32| cx.emit(GenerationForecastEvent::Horizon(*i)))
+                )
+        })
+    })
 }

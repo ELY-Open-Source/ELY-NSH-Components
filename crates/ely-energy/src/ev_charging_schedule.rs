@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`EvChargingSchedule`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct EvChargingScheduleProps {
     /// When the car must be ready.
     #[prop(default)]
@@ -55,21 +55,26 @@ pub enum EvChargingScheduleEvent {
 /// charging the car: the time it must be ready, the charge to reach, a switch for charging when power is cheap, and the power planned each hour.
 #[component]
 pub fn EvChargingSchedule(props: EvChargingScheduleProps, cx: Scope<EvChargingScheduleEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            time_picker().label(copy::EV_READY).value(props.ready)
-                .variant(Prop::bind(move || match props.variant.get() { EvChargingScheduleVariant::Box => TimePickerVariant::Box, EvChargingScheduleVariant::Period => TimePickerVariant::Period }))
-                .on_change(move |v: &String| cx.emit(EvChargingScheduleEvent::Ready(v.clone())))
-        )
-        .child(
-            slider().label(copy::EV_TARGET).value(Prop::bind(move || vec![props.target.get()])).range(NumberRange::new(50.0, 100.0, 5.0)).format(copy::EV_PERCENT).variant(SliderVariant::Bar)
-                .on_change(move |v: &Vec<f64>| if let Some(&x) = v.first() { cx.emit(EvChargingScheduleEvent::Target(x)) })
-        )
-        .child(
-            switch().label(copy::EV_SMART).hint(copy::EV_SMART_HINT).on(copy::EV_ON).off(copy::EV_OFF).checked(props.checked).on_change(move |b: &bool| cx.emit(EvChargingScheduleEvent::Smart(*b)))
-        )
-        .child(
-            bar_chart().label(copy::EV_PLAN).series(split(copy::EV_SERIES)).values(Prop::bind(move || vec![props.plan.get()])).categories(props.hours).unit(copy::EV_KW).variant(BarChartVariant::Grouped)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    time_picker().label(copy::EV_READY()).value(props.ready)
+                        .variant(Prop::bind(move || match props.variant.get() { EvChargingScheduleVariant::Box => TimePickerVariant::Box, EvChargingScheduleVariant::Period => TimePickerVariant::Period }))
+                        .on_change(move |v: &String| cx.emit(EvChargingScheduleEvent::Ready(v.clone())))
+                )
+                .child(
+                    slider().label(copy::EV_TARGET()).value(Prop::bind(move || vec![props.target.get()])).range(NumberRange::new(50.0, 100.0, 5.0)).format(copy::EV_PERCENT()).variant(SliderVariant::Bar)
+                        .on_change(move |v: &Vec<f64>| if let Some(&x) = v.first() { cx.emit(EvChargingScheduleEvent::Target(x)) })
+                )
+                .child(
+                    switch().label(copy::EV_SMART()).hint(copy::EV_SMART_HINT()).on(copy::EV_ON()).off(copy::EV_OFF()).checked(props.checked).on_change(move |b: &bool| cx.emit(EvChargingScheduleEvent::Smart(*b)))
+                )
+                .child(
+                    bar_chart().label(copy::EV_PLAN()).series(split(copy::EV_SERIES())).values(Prop::bind(move || vec![props.plan.get()])).categories(props.hours).unit(copy::EV_KW()).variant(BarChartVariant::Grouped)
+                )
+        })
+    })
 }

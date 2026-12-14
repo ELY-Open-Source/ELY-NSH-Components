@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CheckoutPaymentSheet`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CheckoutPaymentSheetProps {
     /// Whether the sheet is up.
     #[prop(default)]
@@ -48,21 +48,26 @@ pub enum CheckoutPaymentSheetEvent {
 /// the checkout sheet: the order's subtotal, tax and total, the method picked as cards, paid with a key that shows it is working.
 #[component]
 pub fn CheckoutPaymentSheet(props: CheckoutPaymentSheetProps, cx: Scope<CheckoutPaymentSheetEvent>) -> impl IntoElement {
-    let method = signal(0u32);
-    let busy = signal(false);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    drawer().open(props.open).title(copy::CK_TITLE).close(copy::CK_CLOSE).grabber(copy::CK_GRAB)
-        .variant(Prop::bind(move || match props.variant.get() { CheckoutPaymentSheetVariant::Bottom => DrawerVariant::Bottom, CheckoutPaymentSheetVariant::Right => DrawerVariant::Right }))
-        .on_close(move || cx.emit(CheckoutPaymentSheetEvent::Close))
-        .child(
-            description_list().title(copy::CK_ORDER).terms(split(copy::CK_LINES)).details(props.lines).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            radio_group().label(copy::CK_METHOD).items(props.methods).hints(props.details).value(Prop::bind(move || method.get())).variant(RadioGroupVariant::Card)
-                .on_change(move |i: &u32| method.set(*i))
-        )
-        .child(
-            loading_button().label(copy::CK_PAY).variant(LoadingButtonVariant::Primary).size(Size::Large).loading(Prop::bind(move || busy.get()))
-                .on_press(move || { busy.set(true); cx.emit(CheckoutPaymentSheetEvent::Pay(method.get())) })
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let method = signal(0u32);
+            let busy = signal(false);
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            drawer().open(props.open).title(copy::CK_TITLE()).close(copy::CK_CLOSE()).grabber(copy::CK_GRAB())
+                .variant(Prop::bind(move || match props.variant.get() { CheckoutPaymentSheetVariant::Bottom => DrawerVariant::Bottom, CheckoutPaymentSheetVariant::Right => DrawerVariant::Right }))
+                .on_close(move || cx.emit(CheckoutPaymentSheetEvent::Close))
+                .child(
+                    description_list().title(copy::CK_ORDER()).terms(split(copy::CK_LINES())).details(props.lines).variant(DescriptionListVariant::Rows)
+                )
+                .child(
+                    radio_group().label(copy::CK_METHOD()).items(props.methods).hints(props.details).value(Prop::bind(move || method.get())).variant(RadioGroupVariant::Card)
+                        .on_change(move |i: &u32| method.set(*i))
+                )
+                .child(
+                    loading_button().label(copy::CK_PAY()).variant(LoadingButtonVariant::Primary).size(Size::Large).loading(Prop::bind(move || busy.get()))
+                        .on_press(move || { busy.set(true); cx.emit(CheckoutPaymentSheetEvent::Pay(method.get())) })
+                )
+        })
+    })
 }

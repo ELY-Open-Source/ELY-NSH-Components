@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SafetyAnnouncement`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SafetyAnnouncementProps {
     /// The notice.
     #[prop(default)]
@@ -51,14 +51,19 @@ pub enum SafetyAnnouncementEvent {
 /// a public safety announcement: the current notice as a card with its date and a read-more key, and earlier notices to open.
 #[component]
 pub fn SafetyAnnouncement(props: SafetyAnnouncementProps, cx: Scope<SafetyAnnouncementEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            card().title(props.title).body(props.body).meta(props.issued).action(copy::SA_READ)
-                .variant(Prop::bind(move || match props.variant.get() { SafetyAnnouncementVariant::Outline => CardVariant::Outline, SafetyAnnouncementVariant::Ink => CardVariant::Ink }))
-                .on_action(move || cx.emit(SafetyAnnouncementEvent::Read))
-        )
-        .child(
-            list().label(copy::SA_EARLIER).items(props.earlier).descriptions(props.dates).empty(copy::SA_NONE).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(SafetyAnnouncementEvent::Open(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    card().title(props.title).body(props.body).meta(props.issued).action(copy::SA_READ())
+                        .variant(Prop::bind(move || match props.variant.get() { SafetyAnnouncementVariant::Outline => CardVariant::Outline, SafetyAnnouncementVariant::Ink => CardVariant::Ink }))
+                        .on_action(move || cx.emit(SafetyAnnouncementEvent::Read))
+                )
+                .child(
+                    list().label(copy::SA_EARLIER()).items(props.earlier).descriptions(props.dates).empty(copy::SA_NONE()).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(SafetyAnnouncementEvent::Open(*i)))
+                )
+        })
+    })
 }

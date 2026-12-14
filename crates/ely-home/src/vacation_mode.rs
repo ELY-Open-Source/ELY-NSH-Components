@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`VacationMode`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct VacationModeProps {
     /// Vacation mode is on.
     #[prop(default)]
@@ -49,18 +49,23 @@ pub enum VacationModeEvent {
 /// vacation mode: a power key, the dates away, and what the home does meanwhile.
 #[component]
 pub fn VacationMode(props: VacationModeProps, cx: Scope<VacationModeEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            power_toggle().label(copy::VM_LABEL).on(copy::VM_ON).off(copy::VM_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(VacationModeEvent::Change(*v)))
-        )
-        .child(
-            date_picker().label(copy::VM_DATES).value(props.dates).keys(split(copy::VM_KEYS)).weekdays(split(copy::VM_WEEKDAYS)).months(split(copy::VM_MONTHS)).variant(DatePickerVariant::Range).size(Size::Small)
-                .on_change(move |d: &String| cx.emit(VacationModeEvent::Dates(d.clone())))
-        )
-        .child(
-            checkbox_group().label(copy::VM_DOES).items(split(copy::VM_ACTIONS)).value(props.chosen).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { VacationModeVariant::List => CheckboxGroupVariant::List, VacationModeVariant::Card => CheckboxGroupVariant::Card }))
-                .on_change(move |v: &Vec<String>| cx.emit(VacationModeEvent::Does(v.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    power_toggle().label(copy::VM_LABEL()).on(copy::VM_ON()).off(copy::VM_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(VacationModeEvent::Change(*v)))
+                )
+                .child(
+                    date_picker().label(copy::VM_DATES()).value(props.dates).keys(split(copy::VM_KEYS())).weekdays(split(copy::VM_WEEKDAYS())).months(split(copy::VM_MONTHS())).variant(DatePickerVariant::Range).size(Size::Small)
+                        .on_change(move |d: &String| cx.emit(VacationModeEvent::Dates(d.clone())))
+                )
+                .child(
+                    checkbox_group().label(copy::VM_DOES()).items(split(copy::VM_ACTIONS())).value(props.chosen).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { VacationModeVariant::List => CheckboxGroupVariant::List, VacationModeVariant::Card => CheckboxGroupVariant::Card }))
+                        .on_change(move |v: &Vec<String>| cx.emit(VacationModeEvent::Does(v.clone())))
+                )
+        })
+    })
 }

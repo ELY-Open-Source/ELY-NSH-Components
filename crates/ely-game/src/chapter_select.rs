@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChapterSelect`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChapterSelectProps {
     /// The chapters.
     #[prop(default)]
@@ -46,22 +46,27 @@ pub enum ChapterSelectEvent {
 /// the chapters to replay as shots in a grid, the locked ones held back, the collectibles found in each, and how far the story is.
 #[component]
 pub fn ChapterSelect(props: ChapterSelectProps, cx: Scope<ChapterSelectEvent>) -> impl IntoElement {
-    let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(3).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let n32 = i as u32;
-      let open = n32 < props.unlocked.get();
-      stack().variant(StackVariant::Column)
-        .child(thumbnail().src(if open { props.shots.with(|s| s.get(i).cloned().unwrap_or_default()) } else { SharedString::default() }).label(if open { n } else { SharedString::from(copy::CT_LOCKED) })
-          .duration(SharedString::from(copy::CT_NUMBER.replace("{n}", &(i + 1).to_string()))).announce(copy::CT_ANNOUNCE).size(Size::Small)
-          .variant(match props.variant.get() { ChapterSelectVariant::Frame => ThumbnailVariant::Frame, ChapterSelectVariant::Film => ThumbnailVariant::Film })
-          .on_press(move || if open { cx.emit(ChapterSelectEvent::Pick(n32)) }))
-        .child(caption().text(props.found.with(|f| f.get(i).cloned().unwrap_or_default())).variant(CaptionVariant::Note))
-        .into_element()
-    }).collect::<Vec<_>>()).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            progress_bar().label(copy::CT_STORY).format(copy::CT_PERCENT).variant(ProgressBarVariant::Cells).size(Size::Small)
-                .value(Prop::bind(move || props.names.with(|n| if n.is_empty() { 0.0 } else { props.unlocked.get() as f64 * 100.0 / n.len() as f64 })))
-        )
-        .child(
-            grid
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(3).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let n32 = i as u32;
+              let open = n32 < props.unlocked.get();
+              stack().variant(StackVariant::Column)
+                .child(thumbnail().src(if open { props.shots.with(|s| s.get(i).cloned().unwrap_or_default()) } else { SharedString::default() }).label(if open { n } else { SharedString::from(copy::CT_LOCKED()) })
+                  .duration(SharedString::from(copy::CT_NUMBER().replace("{n}", &(i + 1).to_string()))).announce(copy::CT_ANNOUNCE()).size(Size::Small)
+                  .variant(match props.variant.get() { ChapterSelectVariant::Frame => ThumbnailVariant::Frame, ChapterSelectVariant::Film => ThumbnailVariant::Film })
+                  .on_press(move || if open { cx.emit(ChapterSelectEvent::Pick(n32)) }))
+                .child(caption().text(props.found.with(|f| f.get(i).cloned().unwrap_or_default())).variant(CaptionVariant::Note))
+                .into_element()
+            }).collect::<Vec<_>>()).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    progress_bar().label(copy::CT_STORY()).format(copy::CT_PERCENT()).variant(ProgressBarVariant::Cells).size(Size::Small)
+                        .value(Prop::bind(move || props.names.with(|n| if n.is_empty() { 0.0 } else { props.unlocked.get() as f64 * 100.0 / n.len() as f64 })))
+                )
+                .child(
+                    grid
+                )
+        })
+    })
 }

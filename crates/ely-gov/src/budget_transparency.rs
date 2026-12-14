@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BudgetTransparency`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BudgetTransparencyProps {
     /// The years.
     #[prop(default)]
@@ -49,16 +49,21 @@ pub enum BudgetTransparencyEvent {
 /// the city budget in the open: the year, spending by department as tiles, and each department's budget against what it spent.
 #[component]
 pub fn BudgetTransparency(props: BudgetTransparencyProps, cx: Scope<BudgetTransparencyEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            segmented_control().label(copy::BT_YEAR).items(props.years).value(props.year).size(Size::Small).on_change(move |i: &u32| cx.emit(BudgetTransparencyEvent::Year(*i)))
-        )
-        .child(
-            treemap().label(copy::BT_SPENDING).items(props.departments).values(props.spent).unit(copy::BT_UNIT)
-                .variant(Prop::bind(move || match props.variant.get() { BudgetTransparencyVariant::Tiles => TreemapVariant::Tiles, BudgetTransparencyVariant::Outline => TreemapVariant::Outline }))
-        )
-        .child(
-            bar_chart().label(copy::BT_PLAN).series(split(copy::BT_SERIES)).values(Prop::bind(move || vec![props.budget.get(), props.spent.get()])).categories(props.departments).unit(copy::BT_UNIT).variant(BarChartVariant::Grouped)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    segmented_control().label(copy::BT_YEAR()).items(props.years).value(props.year).size(Size::Small).on_change(move |i: &u32| cx.emit(BudgetTransparencyEvent::Year(*i)))
+                )
+                .child(
+                    treemap().label(copy::BT_SPENDING()).items(props.departments).values(props.spent).unit(copy::BT_UNIT())
+                        .variant(Prop::bind(move || match props.variant.get() { BudgetTransparencyVariant::Tiles => TreemapVariant::Tiles, BudgetTransparencyVariant::Outline => TreemapVariant::Outline }))
+                )
+                .child(
+                    bar_chart().label(copy::BT_PLAN()).series(split(copy::BT_SERIES())).values(Prop::bind(move || vec![props.budget.get(), props.spent.get()])).categories(props.departments).unit(copy::BT_UNIT()).variant(BarChartVariant::Grouped)
+                )
+        })
+    })
 }

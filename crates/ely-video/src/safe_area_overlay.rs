@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SafeAreaOverlay`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SafeAreaOverlayProps {
     /// The picture under the frames.
     #[prop(default)]
@@ -40,25 +40,30 @@ pub enum SafeAreaOverlayEvent {
 /// the title safe and action safe frames over the picture, with a choice of which to show.
 #[component]
 pub fn SafeAreaOverlay(props: SafeAreaOverlayProps, cx: Scope<SafeAreaOverlayEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let shown = signal(0u32);
-    let look = move || match props.variant.get() { SafeAreaOverlayVariant::Bracket => FrameVariant::Bracket, SafeAreaOverlayVariant::Ruler => FrameVariant::Ruler };
-    let action = move || SharedString::from(if shown.get() < 2 { copy::SA_ACTION } else { "" });
-    let title = move || SharedString::from(if shown.get() % 2 == 0 && shown.get() < 3 { copy::SA_TITLE } else { "" });
-    stack().variant(StackVariant::Column)
-        .child(
-            aspect_ratio().ratio(props.ratio).label(copy::SA_RATIO).variant(AspectRatioVariant::Frame)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let shown = signal(0u32);
+            let look = move || match props.variant.get() { SafeAreaOverlayVariant::Bracket => FrameVariant::Bracket, SafeAreaOverlayVariant::Ruler => FrameVariant::Ruler };
+            let action = move || SharedString::from(if shown.get() < 2 { copy::SA_ACTION() } else { SharedString::default() });
+            let title = move || SharedString::from(if shown.get() % 2 == 0 && shown.get() < 3 { copy::SA_TITLE() } else { SharedString::default() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    frame().tag(Prop::bind(action)).variant(Prop::bind(look))
+                    aspect_ratio().ratio(props.ratio).label(copy::SA_RATIO()).variant(AspectRatioVariant::Frame)
                         .child(
-                            frame().tag(Prop::bind(title)).variant(Prop::bind(look))
+                            frame().tag(Prop::bind(action)).variant(Prop::bind(look))
                                 .child(
-                                    image().src(props.src).alt(copy::SA_PICTURE).ratio(props.ratio).variant(ImageVariant::Bleed)
+                                    frame().tag(Prop::bind(title)).variant(Prop::bind(look))
+                                        .child(
+                                            image().src(props.src).alt(copy::SA_PICTURE()).ratio(props.ratio).variant(ImageVariant::Bleed)
+                                        )
                                 )
                         )
                 )
-        )
-        .child(
-            segmented_control().label(copy::SA_SHOW).items(split(copy::SA_CHOICES)).value(Prop::bind(move || shown.get())).size(Size::Small).on_change(move |i: &u32| { shown.set(*i); cx.emit(SafeAreaOverlayEvent::Show(*i)) })
-        )
+                .child(
+                    segmented_control().label(copy::SA_SHOW()).items(split(copy::SA_CHOICES())).value(Prop::bind(move || shown.get())).size(Size::Small).on_change(move |i: &u32| { shown.set(*i); cx.emit(SafeAreaOverlayEvent::Show(*i)) })
+                )
+        })
+    })
 }

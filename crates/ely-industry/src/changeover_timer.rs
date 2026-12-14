@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ChangeoverTimer`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ChangeoverTimerProps {
     /// Seconds gone.
     #[prop(default)]
@@ -52,30 +52,35 @@ pub enum ChangeoverTimerEvent {
 /// timing a changeover: minutes and seconds gone on segments against the target, the changeover steps with the current one, and keys to run, stop and go to the next step.
 #[component]
 pub fn ChangeoverTimer(props: ChangeoverTimerProps, cx: Scope<ChangeoverTimerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let clock = |s: u32| SharedString::from(format!("{}:{:02}", s / 60, s % 60));
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let clock = |s: u32| SharedString::from(format!("{}:{:02}", s / 60, s % 60));
+            stack().variant(StackVariant::Column)
                 .child(
-                    segment_display().label(copy::CO_GONE).value(Prop::bind(move || clock(props.elapsed.get()))).places(5u32).size(Size::Large)
-                        .variant(Prop::bind(move || match props.variant.get() { ChangeoverTimerVariant::Led => SegmentDisplayVariant::Led, ChangeoverTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            segment_display().label(copy::CO_GONE()).value(Prop::bind(move || clock(props.elapsed.get()))).places(5u32).size(Size::Large)
+                                .variant(Prop::bind(move || match props.variant.get() { ChangeoverTimerVariant::Led => SegmentDisplayVariant::Led, ChangeoverTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+                        )
+                        .child(
+                            caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::CO_TARGET().replace("{time}", &clock(props.target.get())))))
+                        )
                 )
                 .child(
-                    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::CO_TARGET.replace("{time}", &clock(props.target.get())))))
-                )
-        )
-        .child(
-            step_indicator().items(props.steps).value(props.step).step_label(copy::CO_STEP).complete(copy::CO_COMPLETE).current(copy::CO_CURRENT).upcoming(copy::CO_UPCOMING).size(Size::Small)
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    transport_key().labels(split(copy::CO_KEYS)).playing(props.running).size(Size::Small)
-                        .on_play(move || cx.emit(ChangeoverTimerEvent::Start)).on_stop(move || cx.emit(ChangeoverTimerEvent::Stop))
+                    step_indicator().items(props.steps).value(props.step).step_label(copy::CO_STEP()).complete(copy::CO_COMPLETE()).current(copy::CO_CURRENT()).upcoming(copy::CO_UPCOMING()).size(Size::Small)
                 )
                 .child(
-                    button().label(copy::CO_NEXT).variant(ButtonVariant::Outline).on_press(move || cx.emit(ChangeoverTimerEvent::Next))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            transport_key().labels(split(copy::CO_KEYS())).playing(props.running).size(Size::Small)
+                                .on_play(move || cx.emit(ChangeoverTimerEvent::Start)).on_stop(move || cx.emit(ChangeoverTimerEvent::Stop))
+                        )
+                        .child(
+                            button().label(copy::CO_NEXT()).variant(ButtonVariant::Outline).on_press(move || cx.emit(ChangeoverTimerEvent::Next))
+                        )
                 )
-        )
+        })
+    })
 }

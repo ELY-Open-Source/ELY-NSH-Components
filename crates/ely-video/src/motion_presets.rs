@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MotionPresets`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MotionPresetsProps {
     /// The moves.
     #[prop(default)]
@@ -46,13 +46,18 @@ pub enum MotionPresetsEvent {
 /// ready-made moves for a clip as cards with what each does, and how long the move takes.
 #[component]
 pub fn MotionPresets(props: MotionPresetsProps, cx: Scope<MotionPresetsEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            radio_group().label(copy::MP_PRESETS).items(props.presets).hints(props.hints).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { MotionPresetsVariant::Card => RadioGroupVariant::Card, MotionPresetsVariant::List => RadioGroupVariant::List }))
-                .on_change(move |i: &u32| cx.emit(MotionPresetsEvent::Preset(*i)))
-        )
-        .child(
-            scrubbable_number().label(copy::MP_LENGTH).format(copy::MP_SECONDS).value(props.seconds).range(NumberRange::new(0.2, 10.0, 0.1)).size(Size::Small).on_change(move |v: &f64| cx.emit(MotionPresetsEvent::Seconds(*v)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    radio_group().label(copy::MP_PRESETS()).items(props.presets).hints(props.hints).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { MotionPresetsVariant::Card => RadioGroupVariant::Card, MotionPresetsVariant::List => RadioGroupVariant::List }))
+                        .on_change(move |i: &u32| cx.emit(MotionPresetsEvent::Preset(*i)))
+                )
+                .child(
+                    scrubbable_number().label(copy::MP_LENGTH()).format(copy::MP_SECONDS()).value(props.seconds).range(NumberRange::new(0.2, 10.0, 0.1)).size(Size::Small).on_change(move |v: &f64| cx.emit(MotionPresetsEvent::Seconds(*v)))
+                )
+        })
+    })
 }

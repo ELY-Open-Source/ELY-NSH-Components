@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`UnlockScanner`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct UnlockScannerProps {
     /// The camera feed.
     #[prop(default)]
@@ -43,17 +43,22 @@ pub enum UnlockScannerEvent {
 /// unlocking by its code: a viewfinder that scans the QR code, the flash, and a field to type the code instead.
 #[component]
 pub fn UnlockScanner(props: UnlockScannerProps, cx: Scope<UnlockScannerEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            camera_capture().label(copy::US_VIEW).src(props.src).labels(split(copy::US_WORDS)).value(props.flash)
-                .variant(Prop::bind(move || match props.variant.get() { UnlockScannerVariant::Scan => CameraCaptureVariant::Scan, UnlockScannerVariant::Photo => CameraCaptureVariant::Photo }))
-                .on_flash(move |m: &u32| cx.emit(UnlockScannerEvent::Flash(*m)))
-        )
-        .child(
-            divider().label(copy::US_OR).variant(DividerVariant::Dotted)
-        )
-        .child(
-            masked_input().label(copy::US_CODE).mask("### ###").hint(copy::US_CODE_HINT).on_complete(move |c: &String| cx.emit(UnlockScannerEvent::Code(c.clone())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    camera_capture().label(copy::US_VIEW()).src(props.src).labels(split(copy::US_WORDS())).value(props.flash)
+                        .variant(Prop::bind(move || match props.variant.get() { UnlockScannerVariant::Scan => CameraCaptureVariant::Scan, UnlockScannerVariant::Photo => CameraCaptureVariant::Photo }))
+                        .on_flash(move |m: &u32| cx.emit(UnlockScannerEvent::Flash(*m)))
+                )
+                .child(
+                    divider().label(copy::US_OR()).variant(DividerVariant::Dotted)
+                )
+                .child(
+                    masked_input().label(copy::US_CODE()).mask("### ###").hint(copy::US_CODE_HINT()).on_complete(move |c: &String| cx.emit(UnlockScannerEvent::Code(c.clone())))
+                )
+        })
+    })
 }

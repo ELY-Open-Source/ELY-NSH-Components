@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TripPlannerEnergy`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TripPlannerEnergyProps {
     /// Arrival charge, charging stops, total time, as shown.
     #[prop(default)]
@@ -43,14 +43,19 @@ pub enum TripPlannerEnergyEvent {
 /// a long trip's energy: the charge on arrival, the charging stops and the total time in a strip, then each leg with the charge it ends on.
 #[component]
 pub fn TripPlannerEnergy(props: TripPlannerEnergyProps, cx: Scope<TripPlannerEnergyEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::TE_LABEL).items(split(copy::TE_ITEMS)).values(props.figures).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            list().label(copy::TE_LEGS).items(props.legs).descriptions(props.ends).empty(copy::TE_EMPTY)
-                .variant(Prop::bind(move || match props.variant.get() { TripPlannerEnergyVariant::Rows => ListVariant::Rows, TripPlannerEnergyVariant::Index => ListVariant::Index }))
-                .on_select(move |i: &u32| cx.emit(TripPlannerEnergyEvent::Pick(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::TE_LABEL()).items(split(copy::TE_ITEMS())).values(props.figures).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    list().label(copy::TE_LEGS()).items(props.legs).descriptions(props.ends).empty(copy::TE_EMPTY())
+                        .variant(Prop::bind(move || match props.variant.get() { TripPlannerEnergyVariant::Rows => ListVariant::Rows, TripPlannerEnergyVariant::Index => ListVariant::Index }))
+                        .on_select(move |i: &u32| cx.emit(TripPlannerEnergyEvent::Pick(*i)))
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`IncidentMapGov`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct IncidentMapGovProps {
     /// The incident kinds.
     #[prop(default)]
@@ -43,17 +43,22 @@ pub enum IncidentMapGovEvent {
 /// the incident map: incidents plotted by kind with a legend to read them, and every incident with its place, time and level in a table.
 #[component]
 pub fn IncidentMapGov(props: IncidentMapGovProps, cx: Scope<IncidentMapGovEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            scatter_chart().label(copy::IM_MAP).series(props.kinds).points(props.points).units(split(copy::IM_UNITS))
-                .variant(Prop::bind(move || match props.variant.get() { IncidentMapGovVariant::Scatter => ScatterChartVariant::Scatter, IncidentMapGovVariant::Bubble => ScatterChartVariant::Bubble }))
-        )
-        .child(
-            chart_legend().label(copy::IM_LEGEND).items(props.kinds).hidden(copy::IM_HIDDEN).variant(ChartLegendVariant::Row)
-        )
-        .child(
-            data_table().label(copy::IM_TABLE).columns(split(copy::IM_COLUMNS)).rows(props.rows).empty(copy::IM_NONE).sort(copy::IM_SORT).variant(DataTableVariant::Striped).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(IncidentMapGovEvent::Select(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    scatter_chart().label(copy::IM_MAP()).series(props.kinds).points(props.points).units(split(copy::IM_UNITS()))
+                        .variant(Prop::bind(move || match props.variant.get() { IncidentMapGovVariant::Scatter => ScatterChartVariant::Scatter, IncidentMapGovVariant::Bubble => ScatterChartVariant::Bubble }))
+                )
+                .child(
+                    chart_legend().label(copy::IM_LEGEND()).items(props.kinds).hidden(copy::IM_HIDDEN()).variant(ChartLegendVariant::Row)
+                )
+                .child(
+                    data_table().label(copy::IM_TABLE()).columns(split(copy::IM_COLUMNS())).rows(props.rows).empty(copy::IM_NONE()).sort(copy::IM_SORT()).variant(DataTableVariant::Striped).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(IncidentMapGovEvent::Select(*i)))
+                )
+        })
+    })
 }

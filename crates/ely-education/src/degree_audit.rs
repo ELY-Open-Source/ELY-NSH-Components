@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DegreeAudit`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DegreeAuditProps {
     /// The degree.
     #[prop(default)]
@@ -49,31 +49,36 @@ pub enum DegreeAuditEvent {
 /// how close a student is to graduating: the share of credits done on a ring, each requirement with its credits done against needed as a bar, and the courses still to take.
 #[component]
 pub fn DegreeAudit(props: DegreeAuditProps, cx: Scope<DegreeAuditEvent>) -> impl IntoElement {
-    let share = move || { let n: f64 = props.needed.with(|n| n.iter().sum()); if n > 0.0 { props.done.with(|d| d.iter().zip(props.needed.get()).map(|(a, b)| a.min(b)).sum::<f64>()) / n * 100.0 } else { 0.0 } };
-    let bars = dynamic(move || {
-        let look = match props.variant.get() { DegreeAuditVariant::Fill => ProgressBarVariant::Fill, DegreeAuditVariant::Cells => ProgressBarVariant::Cells };
-        let done = props.done.get();
-        let needed = props.needed.get();
-        stack().variant(StackVariant::Column)
-            .children(props.requirements.get().into_iter().enumerate().map(move |(i, r)| { let (d, n) = (done.get(i).copied().unwrap_or(0.0), needed.get(i).copied().unwrap_or(0.0));
-                progress_bar().label(r).value(if n > 0.0 { (d / n * 100.0).min(100.0) } else { 100.0 }).format(SharedString::from(copy::DA_FORMAT.replace("{done}", &format!("{d:.0}")).replace("{needed}", &format!("{n:.0}")))).variant(look).size(Size::Small) }))
-            .into_element()
-    });
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let share = move || { let n: f64 = props.needed.with(|n| n.iter().sum()); if n > 0.0 { props.done.with(|d| d.iter().zip(props.needed.get()).map(|(a, b)| a.min(b)).sum::<f64>()) / n * 100.0 } else { 0.0 } };
+            let bars = dynamic(move || {
+                let look = match props.variant.get() { DegreeAuditVariant::Fill => ProgressBarVariant::Fill, DegreeAuditVariant::Cells => ProgressBarVariant::Cells };
+                let done = props.done.get();
+                let needed = props.needed.get();
+                stack().variant(StackVariant::Column)
+                    .children(props.requirements.get().into_iter().enumerate().map(move |(i, r)| { let (d, n) = (done.get(i).copied().unwrap_or(0.0), needed.get(i).copied().unwrap_or(0.0));
+                        progress_bar().label(r).value(if n > 0.0 { (d / n * 100.0).min(100.0) } else { 100.0 }).format(SharedString::from(copy::DA_FORMAT().replace("{done}", &format!("{d:.0}")).replace("{needed}", &format!("{n:.0}")))).variant(look).size(Size::Small) }))
+                    .into_element()
+            });
+            stack().variant(StackVariant::Column)
                 .child(
-                    progress_ring().label(copy::DA_RING).value(Prop::bind(share)).format(copy::DA_RING_FORMAT).variant(ProgressRingVariant::Ticks)
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            progress_ring().label(copy::DA_RING()).value(Prop::bind(share)).format(copy::DA_RING_FORMAT()).variant(ProgressRingVariant::Ticks)
+                        )
+                        .child(
+                            heading().text(props.programme).variant(HeadingVariant::Section)
+                        )
                 )
                 .child(
-                    heading().text(props.programme).variant(HeadingVariant::Section)
+                    bars
                 )
-        )
-        .child(
-            bars
-        )
-        .child(
-            list().label(copy::DA_REMAINING).items(props.remaining).empty(copy::DA_NONE).variant(ListVariant::Index).size(Size::Small)
-                .on_select(move |i: &u32| cx.emit(DegreeAuditEvent::Select(*i)))
-        )
+                .child(
+                    list().label(copy::DA_REMAINING()).items(props.remaining).empty(copy::DA_NONE()).variant(ListVariant::Index).size(Size::Small)
+                        .on_select(move |i: &u32| cx.emit(DegreeAuditEvent::Select(*i)))
+                )
+        })
+    })
 }

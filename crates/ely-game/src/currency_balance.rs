@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CurrencyBalance`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CurrencyBalanceProps {
     /// The currencies.
     #[prop(default)]
@@ -40,18 +40,23 @@ pub enum CurrencyBalanceEvent {
 /// the coin held: each currency's amount on its own readout with a key to add more.
 #[component]
 pub fn CurrencyBalance(props: CurrencyBalanceProps, cx: Scope<CurrencyBalanceEvent>) -> impl IntoElement {
-    let rows = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let k = i as u32;
-      stack().variant(StackVariant::Row)
-        .child(mono_readout().label(n.clone()).value(SharedString::from(format!("{:.0}", props.amounts.with(|a| a.get(i).copied().unwrap_or(0.0))))).places(6u32).size(Size::Small)
-          .variant(match props.variant.get() { CurrencyBalanceVariant::Lcd => MonoReadoutVariant::Lcd, CurrencyBalanceVariant::Frame => MonoReadoutVariant::Frame }))
-        .child(icon_button().glyph(IconGlyph::Plus).label(SharedString::from(copy::CY_ADD.replace("{currency}", &n))).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(CurrencyBalanceEvent::Add(k))))
-        .into_element()
-    }).collect::<Vec<_>>()).into_element());
-    stack().variant(StackVariant::Column)
-        .child(
-            silkscreen_label().text(copy::CY_TITLE).variant(SilkscreenLabelVariant::Rule).size(Size::Small)
-        )
-        .child(
-            rows
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let rows = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let k = i as u32;
+              stack().variant(StackVariant::Row)
+                .child(mono_readout().label(n.clone()).value(SharedString::from(format!("{:.0}", props.amounts.with(|a| a.get(i).copied().unwrap_or(0.0))))).places(6u32).size(Size::Small)
+                  .variant(match props.variant.get() { CurrencyBalanceVariant::Lcd => MonoReadoutVariant::Lcd, CurrencyBalanceVariant::Frame => MonoReadoutVariant::Frame }))
+                .child(icon_button().glyph(IconGlyph::Plus).label(SharedString::from(copy::CY_ADD().replace("{currency}", &n))).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(CurrencyBalanceEvent::Add(k))))
+                .into_element()
+            }).collect::<Vec<_>>()).into_element());
+            stack().variant(StackVariant::Column)
+                .child(
+                    silkscreen_label().text(copy::CY_TITLE()).variant(SilkscreenLabelVariant::Rule).size(Size::Small)
+                )
+                .child(
+                    rows
+                )
+        })
+    })
 }

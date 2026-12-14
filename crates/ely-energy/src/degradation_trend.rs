@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`DegradationTrend`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct DegradationTrendProps {
     /// The degradation each year, in percent.
     #[prop(default)]
@@ -38,18 +38,23 @@ pub enum DegradationTrendVariant {
 /// module degradation: the yearly rate, a note once capacity falls below the warranty, and capacity against the warranty line by year.
 #[component]
 pub fn DegradationTrend(props: DegradationTrendProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let below = move || props.measured.with(|m| m.iter().zip(props.warranty.get()).any(|(a, w)| *a < w));
-    let note = dynamic(move || if below() { callout().title(copy::DG_BELOW).body(copy::DG_BELOW_BODY).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            number_display().value(props.rate).decimals(2).label(copy::DG_RATE).unit(copy::DG_PER_YEAR).variant(NumberDisplayVariant::Delta)
-        )
-        .child(
-            note
-        )
-        .child(
-            line_chart().label(copy::DG_TITLE).series(split(copy::DG_SERIES)).values(Prop::bind(move || vec![props.measured.get(), props.warranty.get()])).ticks(props.years).unit(copy::DG_PERCENT)
-                .variant(Prop::bind(move || match props.variant.get() { DegradationTrendVariant::Line => LineChartVariant::Line, DegradationTrendVariant::Area => LineChartVariant::Area }))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let below = move || props.measured.with(|m| m.iter().zip(props.warranty.get()).any(|(a, w)| *a < w));
+            let note = dynamic(move || if below() { callout().title(copy::DG_BELOW()).body(copy::DG_BELOW_BODY()).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
+            stack().variant(StackVariant::Column)
+                .child(
+                    number_display().value(props.rate).decimals(2).label(copy::DG_RATE()).unit(copy::DG_PER_YEAR()).variant(NumberDisplayVariant::Delta)
+                )
+                .child(
+                    note
+                )
+                .child(
+                    line_chart().label(copy::DG_TITLE()).series(split(copy::DG_SERIES())).values(Prop::bind(move || vec![props.measured.get(), props.warranty.get()])).ticks(props.years).unit(copy::DG_PERCENT())
+                        .variant(Prop::bind(move || match props.variant.get() { DegradationTrendVariant::Line => LineChartVariant::Line, DegradationTrendVariant::Area => LineChartVariant::Area }))
+                )
+        })
+    })
 }

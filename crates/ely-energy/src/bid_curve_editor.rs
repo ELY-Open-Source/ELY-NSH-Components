@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BidCurveEditor`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BidCurveEditorProps {
     /// The curve as quantity, price pairs, 0 to 1.
     #[prop(default)]
@@ -40,19 +40,24 @@ pub enum BidCurveEditorEvent {
 /// a bid curve: the price-quantity curve to drag point by point or start from a preset, and a key to submit it.
 #[component]
 pub fn BidCurveEditor(props: BidCurveEditorProps, cx: Scope<BidCurveEditorEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let curve = signal(props.points.get_untracked());
-    effect(move || curve.set(props.points.get()));
-    stack().variant(StackVariant::Column)
-        .child(
-            heading().text(copy::BC_TITLE).variant(HeadingVariant::Section)
-        )
-        .child(
-            curve_editor().label(copy::BC_CURVE).points(props.points).presets(split(copy::BC_PRESETS)).labels(split(copy::BC_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { BidCurveEditorVariant::Grid => CurveEditorVariant::Grid, BidCurveEditorVariant::Dots => CurveEditorVariant::Dots }))
-                .on_change(move |p: &Vec<f64>| { curve.set(p.clone()); cx.emit(BidCurveEditorEvent::Change(p.clone())) })
-        )
-        .child(
-            button().label(copy::BC_SUBMIT).variant(ButtonVariant::Primary).on_press(move || cx.emit(BidCurveEditorEvent::Submit(curve.get_untracked())))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let curve = signal(props.points.get_untracked());
+            effect(move || curve.set(props.points.get()));
+            stack().variant(StackVariant::Column)
+                .child(
+                    heading().text(copy::BC_TITLE()).variant(HeadingVariant::Section)
+                )
+                .child(
+                    curve_editor().label(copy::BC_CURVE()).points(props.points).presets(split(copy::BC_PRESETS())).labels(split(copy::BC_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { BidCurveEditorVariant::Grid => CurveEditorVariant::Grid, BidCurveEditorVariant::Dots => CurveEditorVariant::Dots }))
+                        .on_change(move |p: &Vec<f64>| { curve.set(p.clone()); cx.emit(BidCurveEditorEvent::Change(p.clone())) })
+                )
+                .child(
+                    button().label(copy::BC_SUBMIT()).variant(ButtonVariant::Primary).on_press(move || cx.emit(BidCurveEditorEvent::Submit(curve.get_untracked())))
+                )
+        })
+    })
 }

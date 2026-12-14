@@ -18,3 +18,36 @@ fn billing_address_form_answers_its_checks() {
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:said:save").unwrap(), "missing {}; on screen: {:?}", "text:said:save", app.screen().texts());
 }
+
+fn copy_overrides() -> std::collections::BTreeMap<String, String> {
+    std::collections::BTreeMap::from([("BA_ADDRESS".into(), "QV0S0".into()), ("BA_COMPANY".into(), "QV1S0".into()), ("BA_EMAIL".into(), "QV2S0".into()), ("BA_EMAIL_HINT".into(), "QV3S0".into()), ("BA_FIELDS".into(), "QV4S0 | QV4S1 | QV4S2 | QV4S3 | QV4S4".into()), ("BA_POSTAL".into(), "QV5S0".into()), ("BA_SAVE".into(), "QV6S0".into()), ("BA_TITLE".into(), "QV7S0".into())])
+}
+
+#[component]
+fn PreCopyProbe() -> impl IntoElement {
+    ely_saas::copy::register();
+    ely_base::copy::set("saas", copy_overrides()).unwrap();
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(billing_address_form().value(vec!["Strandkaien 3".into()]).on_save(move |_e: &ely_saas::BillingAddressFormEvent| said.set("save".into())))))
+}
+
+#[component]
+fn LiveCopyProbe() -> impl IntoElement {
+    on_key("ctrl+shift+f12", |_| { ely_saas::copy::register(); ely_base::copy::set("saas", copy_overrides()).unwrap(); });
+    let said = signal(SharedString::from("-"));
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(900.0)).child(billing_address_form().value(vec!["Strandkaien 3".into()]).on_save(move |_e: &ely_saas::BillingAddressFormEvent| said.set("save".into())))))
+}
+
+#[test]
+fn billing_address_form_overrides_copy() {
+    let pre_app = crate::start_bare::<PreCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let pre = crate::screen_texts(&pre_app);
+    let mut live = crate::start_bare::<LiveCopyProbe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH));
+    let before = crate::screen_texts(&live);
+    live.press_key("ctrl+shift+f12").unwrap();
+    assert!(live.settle(), "the app never settled");
+    let after = crate::screen_texts(&live);
+    assert_eq!(after, pre, "live override diverged from pre-set mount");
+    assert_ne!(after, before, "overriding copy did not change visible text");
+    assert!(after.iter().any(|t| t.to_uppercase().contains("QV")), "missing override token on screen: {after:?}");
+}

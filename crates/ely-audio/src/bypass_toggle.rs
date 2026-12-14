@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BypassToggle`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BypassToggleProps {
     /// The effect's name.
     #[prop(default)]
@@ -40,15 +40,20 @@ pub enum BypassToggleEvent {
 /// turning an effect off without removing it: a rocker with the effect's name, and a lamp lit while the effect is in.
 #[component]
 pub fn BypassToggle(props: BypassToggleProps, cx: Scope<BypassToggleEvent>) -> impl IntoElement {
-    let active = signal(props.checked.get_untracked());
-    effect(move || active.set(props.checked.get()));
-    stack().variant(StackVariant::Row)
-        .child(
-            rocker_switch().label(props.name).on(copy::BY_IN).off(copy::BY_OUT).checked(Prop::bind(move || active.get())).size(Size::Small)
-                .variant(Prop::bind(move || match props.variant.get() { BypassToggleVariant::Accent => RockerSwitchVariant::Accent, BypassToggleVariant::Ink => RockerSwitchVariant::Ink }))
-                .on_change(move |v: &bool| { active.set(*v); cx.emit(BypassToggleEvent::Change(*v)) })
-        )
-        .child(
-            led_indicator().label(copy::BY_LAMP).lit(Prop::bind(move || active.get())).on(copy::BY_LIT).off(copy::BY_DARK).variant(LedIndicatorVariant::Accent).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let active = signal(props.checked.get_untracked());
+            effect(move || active.set(props.checked.get()));
+            stack().variant(StackVariant::Row)
+                .child(
+                    rocker_switch().label(props.name).on(copy::BY_IN()).off(copy::BY_OUT()).checked(Prop::bind(move || active.get())).size(Size::Small)
+                        .variant(Prop::bind(move || match props.variant.get() { BypassToggleVariant::Accent => RockerSwitchVariant::Accent, BypassToggleVariant::Ink => RockerSwitchVariant::Ink }))
+                        .on_change(move |v: &bool| { active.set(*v); cx.emit(BypassToggleEvent::Change(*v)) })
+                )
+                .child(
+                    led_indicator().label(copy::BY_LAMP()).lit(Prop::bind(move || active.get())).on(copy::BY_LIT()).off(copy::BY_DARK()).variant(LedIndicatorVariant::Accent).size(Size::Small)
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AbcAnalysisChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AbcAnalysisChartProps {
     /// Stock value in A, B and C.
     #[prop(default)]
@@ -38,19 +38,24 @@ pub enum AbcAnalysisChartVariant {
 /// SKUs ranked A, B and C: each class's share of stock value as a pie, how many SKUs fall in each as bars, and the cut-offs as readings.
 #[component]
 pub fn AbcAnalysisChart(props: AbcAnalysisChartProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::AB_CUTS).items(split(copy::AB_CLASSES)).values(props.cuts).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            stack().variant(StackVariant::Fold)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    pie_chart().label(copy::AB_VALUE).slices(split(copy::AB_CLASSES)).values(props.value).unit(props.currency).total(copy::AB_TOTAL)
-                        .variant(Prop::bind(move || match props.variant.get() { AbcAnalysisChartVariant::Pie => PieChartVariant::Pie, AbcAnalysisChartVariant::Donut => PieChartVariant::Donut }))
+                    kpi_strip().label(copy::AB_CUTS()).items(split(copy::AB_CLASSES())).values(props.cuts).variant(KpiStripVariant::Strip)
                 )
                 .child(
-                    bar_chart().label(copy::AB_COUNT).series(split(copy::AB_SERIES)).categories(split(copy::AB_CLASSES)).values(Prop::bind(move || vec![props.counts.get()])).unit(copy::AB_UNIT).variant(BarChartVariant::Grouped)
+                    stack().variant(StackVariant::Fold)
+                        .child(
+                            pie_chart().label(copy::AB_VALUE()).slices(split(copy::AB_CLASSES())).values(props.value).unit(props.currency).total(copy::AB_TOTAL())
+                                .variant(Prop::bind(move || match props.variant.get() { AbcAnalysisChartVariant::Pie => PieChartVariant::Pie, AbcAnalysisChartVariant::Donut => PieChartVariant::Donut }))
+                        )
+                        .child(
+                            bar_chart().label(copy::AB_COUNT()).series(split(copy::AB_SERIES())).categories(split(copy::AB_CLASSES())).values(Prop::bind(move || vec![props.counts.get()])).unit(copy::AB_UNIT()).variant(BarChartVariant::Grouped)
+                        )
                 )
-        )
+        })
+    })
 }

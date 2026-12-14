@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`TransferSteps`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TransferStepsProps {
     /// The steps.
     #[prop(default)]
@@ -46,14 +46,19 @@ pub enum TransferStepsEvent {
 /// the legs of a journey as steps to follow: walk, ride, change; the current one described, with the changes, walking and total time over them.
 #[component]
 pub fn TransferSteps(props: TransferStepsProps, cx: Scope<TransferStepsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            kpi_strip().label(copy::TX_FIGURES).items(split(copy::TX_ITEMS)).values(props.figures).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            steps_nav().label(copy::TX_LABEL).steps(props.steps).descriptions(props.details).current(props.current).step(copy::TX_STEP).done(copy::TX_DONE)
-                .variant(Prop::bind(move || match props.variant.get() { TransferStepsVariant::Column => StepsNavVariant::Column, TransferStepsVariant::Row => StepsNavVariant::Row }))
-                .on_change(move |i: &u32| cx.emit(TransferStepsEvent::Change(*i)))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    kpi_strip().label(copy::TX_FIGURES()).items(split(copy::TX_ITEMS())).values(props.figures).variant(KpiStripVariant::Strip)
+                )
+                .child(
+                    steps_nav().label(copy::TX_LABEL()).steps(props.steps).descriptions(props.details).current(props.current).step(copy::TX_STEP()).done(copy::TX_DONE())
+                        .variant(Prop::bind(move || match props.variant.get() { TransferStepsVariant::Column => StepsNavVariant::Column, TransferStepsVariant::Row => StepsNavVariant::Row }))
+                        .on_change(move |i: &u32| cx.emit(TransferStepsEvent::Change(*i)))
+                )
+        })
+    })
 }

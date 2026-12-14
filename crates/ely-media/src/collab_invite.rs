@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`CollabInvite`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct CollabInviteProps {
     /// Who is on it.
     #[prop(default)]
@@ -40,19 +40,24 @@ pub enum CollabInviteEvent {
 /// asking others to work on a video: who is on it already with their role, and an invite key opening addresses, a role for them and send.
 #[component]
 pub fn CollabInvite(props: CollabInviteProps, cx: Scope<CollabInviteEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let open = signal(false);
-    stack().variant(StackVariant::Column)
-        .child(
-            description_list().title(copy::CI_TEAM).terms(props.names).details(props.roles).variant(DescriptionListVariant::Rows)
-        )
-        .child(
-            button().label(copy::CI_INVITE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || open.set(true))
-        )
-        .child(
-            invite_dialog().title(copy::CI_TITLE).body(copy::CI_BODY).open(Prop::bind(move || open.get())).labels(split(copy::CI_WORDS))
-                .variant(Prop::bind(move || match props.variant.get() { CollabInviteVariant::Dialog => InviteDialogVariant::Dialog, CollabInviteVariant::Inline => InviteDialogVariant::Inline }))
-                .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(a, r) = e { open.set(false); cx.emit(CollabInviteEvent::Send(a.clone(), *r)) })
-                .on_cancel(move || open.set(false))
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let open = signal(false);
+            stack().variant(StackVariant::Column)
+                .child(
+                    description_list().title(copy::CI_TEAM()).terms(props.names).details(props.roles).variant(DescriptionListVariant::Rows)
+                )
+                .child(
+                    button().label(copy::CI_INVITE()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || open.set(true))
+                )
+                .child(
+                    invite_dialog().title(copy::CI_TITLE()).body(copy::CI_BODY()).open(Prop::bind(move || open.get())).labels(split(copy::CI_WORDS()))
+                        .variant(Prop::bind(move || match props.variant.get() { CollabInviteVariant::Dialog => InviteDialogVariant::Dialog, CollabInviteVariant::Inline => InviteDialogVariant::Inline }))
+                        .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(a, r) = e { open.set(false); cx.emit(CollabInviteEvent::Send(a.clone(), *r)) })
+                        .on_cancel(move || open.set(false))
+                )
+        })
+    })
 }

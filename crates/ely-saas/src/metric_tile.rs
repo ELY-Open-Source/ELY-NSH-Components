@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`MetricTile`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct MetricTileProps {
     /// What the figure is.
     #[prop(default)]
@@ -44,12 +44,17 @@ pub enum MetricTileVariant {
 /// one figure on a dashboard: its reading, the change against the period before with a trace, and a key that pins how the figure is counted.
 #[component]
 pub fn MetricTile(props: MetricTileProps) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            stat_card().label(props.label).value(props.value).delta(props.delta).up(copy::MT_UP).down(copy::MT_DOWN).period(props.period).trend(props.trend)
-                .variant(Prop::bind(move || match props.variant.get() { MetricTileVariant::Plate => StatCardVariant::Plate, MetricTileVariant::Ink => StatCardVariant::Ink }))
-        )
-        .child(
-            tooltip().label(copy::MT_ABOUT).text(props.note).size(Size::Small)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    stat_card().label(props.label).value(props.value).delta(props.delta).up(copy::MT_UP()).down(copy::MT_DOWN()).period(props.period).trend(props.trend)
+                        .variant(Prop::bind(move || match props.variant.get() { MetricTileVariant::Plate => StatCardVariant::Plate, MetricTileVariant::Ink => StatCardVariant::Ink }))
+                )
+                .child(
+                    tooltip().label(copy::MT_ABOUT()).text(props.note).size(Size::Small)
+                )
+        })
+    })
 }

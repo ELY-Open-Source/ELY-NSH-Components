@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`LibraryLoan`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct LibraryLoanProps {
     /// The library card number.
     #[prop(default)]
@@ -45,30 +45,35 @@ pub enum LibraryLoanEvent {
 /// a reader's library account: the card's barcode, the books out with due dates and renewals used, fines owed, and keys to renew one book or all of them.
 #[component]
 pub fn LibraryLoan(props: LibraryLoanProps, cx: Scope<LibraryLoanEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    let at = signal(None::<u32>);
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            let at = signal(None::<u32>);
+            stack().variant(StackVariant::Column)
                 .child(
-                    barcode().value(props.card).label(copy::LL_CARD).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { LibraryLoanVariant::Ink => BarcodeVariant::Ink, LibraryLoanVariant::Plate => BarcodeVariant::Plate }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            barcode().value(props.card).label(copy::LL_CARD()).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { LibraryLoanVariant::Ink => BarcodeVariant::Ink, LibraryLoanVariant::Plate => BarcodeVariant::Plate }))
+                        )
+                        .child(
+                            number_display().label(copy::LL_FINES()).value(Prop::bind(move || props.fines.get().trim_start_matches(|c: char| !c.is_ascii_digit()).parse().unwrap_or(0.0))).decimals(2).unit(copy::LL_CURRENCY()).size(Size::Small)
+                        )
                 )
                 .child(
-                    number_display().label(copy::LL_FINES).value(Prop::bind(move || props.fines.get().trim_start_matches(|c: char| !c.is_ascii_digit()).parse().unwrap_or(0.0))).decimals(2).unit(copy::LL_CURRENCY).size(Size::Small)
-                )
-        )
-        .child(
-            data_table().label(copy::LL_LABEL).columns(split(copy::LL_COLUMNS)).rows(props.rows).empty(copy::LL_EMPTY).sort(copy::LL_SORT).variant(DataTableVariant::Striped).size(Size::Small)
-                .on_select(move |i: &u32| at.set(Some(*i)))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
-                .child(
-                    button().label(copy::LL_RENEW).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || at.get().is_none())).on_press(move || { if let Some(i) = at.get() { cx.emit(LibraryLoanEvent::Renew(i)) } })
+                    data_table().label(copy::LL_LABEL()).columns(split(copy::LL_COLUMNS())).rows(props.rows).empty(copy::LL_EMPTY()).sort(copy::LL_SORT()).variant(DataTableVariant::Striped).size(Size::Small)
+                        .on_select(move |i: &u32| at.set(Some(*i)))
                 )
                 .child(
-                    button().label(copy::LL_RENEW_ALL).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || props.rows.with(|r| r.is_empty()))).on_press(move || cx.emit(LibraryLoanEvent::RenewAll))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            button().label(copy::LL_RENEW()).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || at.get().is_none())).on_press(move || { if let Some(i) = at.get() { cx.emit(LibraryLoanEvent::Renew(i)) } })
+                        )
+                        .child(
+                            button().label(copy::LL_RENEW_ALL()).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || props.rows.with(|r| r.is_empty()))).on_press(move || cx.emit(LibraryLoanEvent::RenewAll))
+                        )
                 )
-        )
+        })
+    })
 }

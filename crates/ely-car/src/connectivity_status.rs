@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ConnectivityStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ConnectivityStatusProps {
     /// The signal, 0 to 5 bars.
     #[prop(default)]
@@ -46,22 +46,27 @@ pub enum ConnectivityStatusEvent {
 /// the car's connection: signal bars, whether it is online, the network and data used, and a switch for the hotspot.
 #[component]
 pub fn ConnectivityStatus(props: ConnectivityStatusProps, cx: Scope<ConnectivityStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    signal_bars().label(copy::CN_SIGNAL).value(props.bars).total(5).labels(split(copy::CN_BARS))
-                        .variant(Prop::bind(move || match props.variant.get() { ConnectivityStatusVariant::Signal => SignalBarsVariant::Signal, ConnectivityStatusVariant::Ink => SignalBarsVariant::Ink }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            signal_bars().label(copy::CN_SIGNAL()).value(props.bars).total(5).labels(split(copy::CN_BARS()))
+                                .variant(Prop::bind(move || match props.variant.get() { ConnectivityStatusVariant::Signal => SignalBarsVariant::Signal, ConnectivityStatusVariant::Ink => SignalBarsVariant::Ink }))
+                        )
+                        .child(
+                            status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::CN_ONLINE() } else { copy::CN_OFFLINE() }))).variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+                        )
                 )
                 .child(
-                    status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::CN_ONLINE } else { copy::CN_OFFLINE }))).variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+                    kpi_strip().label(copy::CN_LABEL()).items(split(copy::CN_ITEMS())).values(props.values).variant(KpiStripVariant::Strip)
                 )
-        )
-        .child(
-            kpi_strip().label(copy::CN_LABEL).items(split(copy::CN_ITEMS)).values(props.values).variant(KpiStripVariant::Strip)
-        )
-        .child(
-            switch().label(copy::CN_HOTSPOT).on(copy::CN_ON).off(copy::CN_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(ConnectivityStatusEvent::Hotspot(*v)))
-        )
+                .child(
+                    switch().label(copy::CN_HOTSPOT()).on(copy::CN_ON()).off(copy::CN_OFF()).checked(props.checked).on_change(move |v: &bool| cx.emit(ConnectivityStatusEvent::Hotspot(*v)))
+                )
+        })
+    })
 }

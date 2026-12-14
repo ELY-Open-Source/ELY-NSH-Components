@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`BalancingStatus`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct BalancingStatusProps {
     /// The spread now, in mV.
     #[prop(default)]
@@ -49,22 +49,27 @@ pub enum BalancingStatusEvent {
 /// cell balancing: the spread between the highest and lowest cell, a switch for automatic balancing, a lamp while it runs, and the spread in each module.
 #[component]
 pub fn BalancingStatus(props: BalancingStatusProps, cx: Scope<BalancingStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
                 .child(
-                    mono_readout().label(copy::BL_SPREAD).value(props.spread).unit(copy::BL_MV).places(4)
-                        .variant(Prop::bind(move || match props.variant.get() { BalancingStatusVariant::Frame => MonoReadoutVariant::Frame, BalancingStatusVariant::Lcd => MonoReadoutVariant::Lcd }))
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            mono_readout().label(copy::BL_SPREAD()).value(props.spread).unit(copy::BL_MV()).places(4)
+                                .variant(Prop::bind(move || match props.variant.get() { BalancingStatusVariant::Frame => MonoReadoutVariant::Frame, BalancingStatusVariant::Lcd => MonoReadoutVariant::Lcd }))
+                        )
+                        .child(
+                            led_indicator().label(copy::BL_ACTIVE()).lit(props.running).on(copy::BL_RUNNING()).off(copy::BL_IDLE()).variant(LedIndicatorVariant::Signal)
+                        )
                 )
                 .child(
-                    led_indicator().label(copy::BL_ACTIVE).lit(props.running).on(copy::BL_RUNNING).off(copy::BL_IDLE).variant(LedIndicatorVariant::Signal)
+                    switch().label(copy::BL_AUTO()).on(copy::BL_ON()).off(copy::BL_OFF()).checked(props.checked).on_change(move |b: &bool| cx.emit(BalancingStatusEvent::Auto(*b)))
                 )
-        )
-        .child(
-            switch().label(copy::BL_AUTO).on(copy::BL_ON).off(copy::BL_OFF).checked(props.checked).on_change(move |b: &bool| cx.emit(BalancingStatusEvent::Auto(*b)))
-        )
-        .child(
-            bar_chart().label(copy::BL_MODULES).series(split(copy::BL_SERIES)).values(Prop::bind(move || vec![props.spreads.get()])).categories(props.modules).unit(copy::BL_MV).variant(BarChartVariant::Grouped)
-        )
+                .child(
+                    bar_chart().label(copy::BL_MODULES()).series(split(copy::BL_SERIES())).values(Prop::bind(move || vec![props.spreads.get()])).categories(props.modules).unit(copy::BL_MV()).variant(BarChartVariant::Grouped)
+                )
+        })
+    })
 }

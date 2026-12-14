@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`Traceability`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct TraceabilityProps {
     /// The unit's serial.
     #[prop(default)]
@@ -49,15 +49,20 @@ pub enum TraceabilityEvent {
 /// tracing a unit: its serial to search, each process step it went through with when, and the material lots it was built from.
 #[component]
 pub fn Traceability(props: TraceabilityProps, cx: Scope<TraceabilityEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            search_field().label(copy::TC_SEARCH).value(props.serial).placeholder(copy::TC_HINT).clear(copy::TC_CLEAR).on_submit(move |v: &String| cx.emit(TraceabilityEvent::Search(v.clone())))
-        )
-        .child(
-            timeline().label(copy::TC_ROUTE).events(props.steps).times(props.times).now(copy::TC_LAST).current(Prop::bind(move || props.steps.with(|s| s.len().saturating_sub(1)) as u32))
-                .variant(Prop::bind(move || match props.variant.get() { TraceabilityVariant::Rail => TimelineVariant::Rail, TraceabilityVariant::Ledger => TimelineVariant::Ledger }))
-        )
-        .child(
-            description_list().title(copy::TC_LOTS).terms(props.materials).details(props.lots).variant(DescriptionListVariant::Rows)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
+                .child(
+                    search_field().label(copy::TC_SEARCH()).value(props.serial).placeholder(copy::TC_HINT()).clear(copy::TC_CLEAR()).on_submit(move |v: &String| cx.emit(TraceabilityEvent::Search(v.clone())))
+                )
+                .child(
+                    timeline().label(copy::TC_ROUTE()).events(props.steps).times(props.times).now(copy::TC_LAST()).current(Prop::bind(move || props.steps.with(|s| s.len().saturating_sub(1)) as u32))
+                        .variant(Prop::bind(move || match props.variant.get() { TraceabilityVariant::Rail => TimelineVariant::Rail, TraceabilityVariant::Ledger => TimelineVariant::Ledger }))
+                )
+                .child(
+                    description_list().title(copy::TC_LOTS()).terms(props.materials).details(props.lots).variant(DescriptionListVariant::Rows)
+                )
+        })
+    })
 }

@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`ContentWarning`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct ContentWarningProps {
     /// Why it is held back.
     #[prop(default)]
@@ -40,19 +40,24 @@ pub enum ContentWarningEvent {
 /// a post held behind a hatched screen with the reason it may upset, a show key that lifts the screen, and a hide key to lay it back.
 #[component]
 pub fn ContentWarning(props: ContentWarningProps, cx: Scope<ContentWarningEvent>) -> impl IntoElement {
-    let hidden = signal(true);
-    let back = dynamic(move || if hidden.get() { caption().text(copy::CW_HELD).variant(CaptionVariant::Note).into_element() } else { button().label(copy::CW_HIDE).variant(ButtonVariant::Quiet).size(Size::Small)
-      .on_press(move || { hidden.set(true); cx.emit(ContentWarningEvent::Reveal(false)) }).into_element() });
-    stack().variant(StackVariant::Column)
-        .child(
-            overlay().open(hidden).message(copy::CW_TITLE).detail(props.reason).dismiss(copy::CW_SHOW)
-                .variant(Prop::bind(move || match props.variant.get() { ContentWarningVariant::Hatch => OverlayVariant::Hatch, ContentWarningVariant::Dim => OverlayVariant::Dim }))
-                .on_dismiss(move || { hidden.set(false); cx.emit(ContentWarningEvent::Reveal(true)) })
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let hidden = signal(true);
+            let back = dynamic(move || if hidden.get() { caption().text(copy::CW_HELD()).variant(CaptionVariant::Note).into_element() } else { button().label(copy::CW_HIDE()).variant(ButtonVariant::Quiet).size(Size::Small)
+              .on_press(move || { hidden.set(true); cx.emit(ContentWarningEvent::Reveal(false)) }).into_element() });
+            stack().variant(StackVariant::Column)
                 .child(
-                    text().text(props.text).variant(TextVariant::Body)
+                    overlay().open(hidden).message(copy::CW_TITLE()).detail(props.reason).dismiss(copy::CW_SHOW())
+                        .variant(Prop::bind(move || match props.variant.get() { ContentWarningVariant::Hatch => OverlayVariant::Hatch, ContentWarningVariant::Dim => OverlayVariant::Dim }))
+                        .on_dismiss(move || { hidden.set(false); cx.emit(ContentWarningEvent::Reveal(true)) })
+                        .child(
+                            text().text(props.text).variant(TextVariant::Body)
+                        )
                 )
-        )
-        .child(
-            back
-        )
+                .child(
+                    back
+                )
+        })
+    })
 }

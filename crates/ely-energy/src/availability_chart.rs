@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`AvailabilityChart`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct AvailabilityChartProps {
     /// The share available this month, 0 to 1.
     #[prop(default)]
@@ -35,13 +35,18 @@ pub enum AvailabilityChartVariant {
 /// plant availability: the share available this month on a bar of lamps, and the hours available, curtailed and down each day.
 #[component]
 pub fn AvailabilityChart(props: AvailabilityChartProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    stack().variant(StackVariant::Column)
-        .child(
-            led_bar().label(copy::AV_MONTH).value(props.availability).readout(copy::AV_READOUT).segments(20)
-                .variant(Prop::bind(move || match props.variant.get() { AvailabilityChartVariant::Block => LedBarVariant::Block, AvailabilityChartVariant::Dot => LedBarVariant::Dot }))
-        )
-        .child(
-            bar_chart().label(copy::AV_TITLE).series(split(copy::AV_SERIES)).values(props.hours).categories(props.days).unit(copy::AV_HOURS).variant(BarChartVariant::Stacked)
-        )
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            stack().variant(StackVariant::Column)
+                .child(
+                    led_bar().label(copy::AV_MONTH()).value(props.availability).readout(copy::AV_READOUT()).segments(20)
+                        .variant(Prop::bind(move || match props.variant.get() { AvailabilityChartVariant::Block => LedBarVariant::Block, AvailabilityChartVariant::Dot => LedBarVariant::Dot }))
+                )
+                .child(
+                    bar_chart().label(copy::AV_TITLE()).series(split(copy::AV_SERIES())).values(props.hours).categories(props.days).unit(copy::AV_HOURS()).variant(BarChartVariant::Stacked)
+                )
+        })
+    })
 }

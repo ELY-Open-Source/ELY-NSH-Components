@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`StepRetry`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct StepRetryProps {
     /// The step.
     #[prop(default)]
@@ -47,23 +47,28 @@ pub enum StepRetryEvent {
 /// a failed step: the step and its error, the attempts made of the most allowed, a retry key that asks first, and a key to skip it.
 #[component]
 pub fn StepRetry(props: StepRetryProps, cx: Scope<StepRetryEvent>) -> impl IntoElement {
-    stack().variant(StackVariant::Column)
-        .child(
-            alert().title(props.step).body(props.error).variant(AlertVariant::Danger)
-        )
-        .child(
-            counter().places(2u32).value(props.attempt).variant(CounterVariant::Cells).size(Size::Small)
-                .label(Prop::bind(move || SharedString::from(copy::SR_ATTEMPTS.replace("{max}", &props.max.get().to_string()))))
-        )
-        .child(
-            stack().variant(StackVariant::Row)
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            stack().variant(StackVariant::Column)
                 .child(
-                    inline_confirm().action(copy::SR_RETRY).prompt(copy::SR_ASK).confirm(copy::SR_YES).cancel(copy::SR_NO).done(copy::SR_DONE).size(Size::Small)
-                        .variant(Prop::bind(move || match props.variant.get() { StepRetryVariant::Danger => InlineConfirmVariant::Danger, StepRetryVariant::Plain => InlineConfirmVariant::Plain }))
-                        .on_confirm(move || cx.emit(StepRetryEvent::Retry))
+                    alert().title(props.step).body(props.error).variant(AlertVariant::Danger)
                 )
                 .child(
-                    button().label(copy::SR_SKIP).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(StepRetryEvent::Skip))
+                    counter().places(2u32).value(props.attempt).variant(CounterVariant::Cells).size(Size::Small)
+                        .label(Prop::bind(move || SharedString::from(copy::SR_ATTEMPTS().replace("{max}", &props.max.get().to_string()))))
                 )
-        )
+                .child(
+                    stack().variant(StackVariant::Row)
+                        .child(
+                            inline_confirm().action(copy::SR_RETRY()).prompt(copy::SR_ASK()).confirm(copy::SR_YES()).cancel(copy::SR_NO()).done(copy::SR_DONE()).size(Size::Small)
+                                .variant(Prop::bind(move || match props.variant.get() { StepRetryVariant::Danger => InlineConfirmVariant::Danger, StepRetryVariant::Plain => InlineConfirmVariant::Plain }))
+                                .on_confirm(move || cx.emit(StepRetryEvent::Retry))
+                        )
+                        .child(
+                            button().label(copy::SR_SKIP()).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(StepRetryEvent::Skip))
+                        )
+                )
+        })
+    })
 }

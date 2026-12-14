@@ -6,7 +6,7 @@ use nsh_core::prelude::*;
 use crate::copy;
 
 /// The props of [`SeatHeatVent`].
-#[derive(Debug, Clone, PartialEq, Props)]
+#[derive(Debug, Clone, Copy, PartialEq, Props)]
 pub struct SeatHeatVentProps {
     /// Driver heat, driver vent, passenger heat, passenger vent, each 0 off to 3.
     #[prop(default)]
@@ -37,8 +37,13 @@ pub enum SeatHeatVentEvent {
 /// seat heating and cooling for the front seats, a lever each that clicks through off and three levels.
 #[component]
 pub fn SeatHeatVent(props: SeatHeatVentProps, cx: Scope<SeatHeatVentEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-    toggle_lever().labels(split(copy::SH_LEVERS)).positions(vec![split(copy::SH_LEVELS); 4]).values(props.values)
-        .variant(Prop::bind(move || match props.variant.get() { SeatHeatVentVariant::Bat => ToggleLeverVariant::Bat, SeatHeatVentVariant::Rocker => ToggleLeverVariant::Rocker }))
-        .on_change(move |e: &ToggleLeverEvent| { let ToggleLeverEvent::Change(l, v) = e; cx.emit(SeatHeatVentEvent::Change(*l, *v)) })
+    dynamic(move || {
+        copy::track();
+        untracked(|| {
+            let split = |s: SharedString| ely_base::copy::parts(s);
+            toggle_lever().labels(split(copy::SH_LEVERS())).positions(vec![split(copy::SH_LEVELS()); 4]).values(props.values)
+                .variant(Prop::bind(move || match props.variant.get() { SeatHeatVentVariant::Bat => ToggleLeverVariant::Bat, SeatHeatVentVariant::Rocker => ToggleLeverVariant::Rocker }))
+                .on_change(move |e: &ToggleLeverEvent| { let ToggleLeverEvent::Change(l, v) = e; cx.emit(SeatHeatVentEvent::Change(*l, *v)) })
+        })
+    })
 }
