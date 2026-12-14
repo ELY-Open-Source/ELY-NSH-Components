@@ -278,13 +278,13 @@
     - [x] 官网域名 elynsh.elydora.com（用户 12-13 指定）：wrangler 自定义域名部署，`ELY_SITE_ORIGIN` 取该地址，线上复核。
       - 完成：330af804 部署（custom domain 路由），线上落地页、`/gallery/`、favicon、og 图与 R2 快照均 200。
   - [ ] iOS 快照入库（2640）并发布；`python tools/ci.py --report docs/ci-report.md` 报告入库。
-- [ ] T68 发布片（用户 12-13 追加）：5 分钟，正交工业风，沿用网站的视觉系统，可直接导出 MP4。规则：无框中套框、无嵌套卡片与多余分割线；无标语、副标题、次级标签与解释文字；层级只靠排版对齐与间距。最多 15 个 Agent。
-  - [ ] 分镜与时间轴、共享规范（token、字体、帧时钟）、配乐总谱。
+- [x] T68 发布片（用户 12-13 追加）：5 分钟，正交工业风，沿用网站的视觉系统，可直接导出 MP4。规则：无框中套框、无嵌套卡片与多余分割线；无标语、副标题、次级标签与解释文字；层级只靠排版对齐与间距。最多 15 个 Agent。
+  - [x] 分镜与时间轴、共享规范（token、字体、帧时钟）、配乐总谱。
     - 前三版均被否决：截图快闪（12-13 17:13）、"同一个旋钮"（12-13 18:10）、"一天"实拍（12-14 02:31）。
     - 用户 12-14 02:31：「不是，你这做的什么啊，怎么还是一堆录屏？？？？我要的是纯色几何、零阴影，靠回弹和节奏讲故事。一颗我们正交工业风主题色圆点，一镜长成品牌。禁止录屏！」02:33：「同时，音乐请使用类似摇滚乐，禁止使用这种垃圾beat」。03:38：「算了，用摇滚乐的形式太难了，可以用更合适的除了beat那种AI slop的感觉，更加像真正音乐的感觉。」
     - 重做为"一颗点"（`video/SPEC.md`）：一张 canvas，一镜到底，零剪辑；纯色几何，零阴影、渐变、模糊与透明度渐隐；朱红点（纸面 #F74200，墨底 #FF4400）在拍点上落地回弹，长成 12 个基础组件、控制台、2640 块、六种屏幕、20 套色板、20 个行业，再画出标志，落成 ELY NSH UI 与网址。实拍素材、录屏与剪辑工具、旧总谱与音效全部删除。
     - 配乐：Kevin MacLeod《Riptide》（incompetech.com，CC BY 4.0；双吉他摇滚，吉他、贝斯、架子鼓，128 BPM）。`video/tools/music.py` 在节拍网格上剪去原曲第 46–59 小节（20 ms 等功率交叉淡化），原曲结尾落在 298.15 s；母带 −14 LUFS，经 AAC 后真峰值 −1.6 dBTP。
-  - [ ] 各章节实现、合成、导出、逐帧复核。
+  - [x] 各章节实现、合成、导出、逐帧复核。
     - 用户 12-13 17:18 要求：停下组件修复，补完剩下的录屏，导出完整 MP4。暂停项：MonoReadout、LcdReadout、DotMatrixDisplay、HoldButton、Overlay 的修复带 UI 测试，拍摄前跑全量 UI 测试（2660 通过）后提交（747cc5a7）；按 390 px 重叠审计剩 37 页待判；图表横轴标签未改；LCD 与断词两批补拍（Android segand1 因两个 android 构建抢同一文件 os error 32 失败；web、Windows、Linux 未拍）。
     - 22 幕落在曲子的段落小节线上（SPEC ACTS）。每帧只由时间 t 算出（闭式弹簧与抛物线），并行渲染无状态。
     - 逐帧探针（Node 回放全部 18,000 帧，记录每个 canvas 调用）查出两处：六屏成行时 `spring(∞)` 为 NaN（浏览器忽略 `scale(NaN)`，画面碰巧正确）；Linux 屏圆角目标为 0，弹簧过冲成负值，`roundRect` 抛错，116.9–119.7 s 共 88 帧在该屏之后的屏与点没画。两处都改根因，探针 0 问题。
@@ -294,7 +294,7 @@
     - 以下两条是已作废实拍期间查到的环境限制，留作验收报告：
     - 录屏（12-13 17:30–17:50）：Windows 首拍被提前启动的 Android 模拟器窗口挡住，模拟器还登记在系统默认的 adb server（5037）上，停掉后按 Windows→Android 顺序重录；Android 录屏的 `/sdcard` 路径被 Git Bash 改写成 Windows 路径，脚本加 `MSYS_NO_PATHCONV=1`，拉取失败时以非零退出；macOS 首拍的光标停在 DARK 上并触发悬停，改用 `ffmpeg -f avfoundation -capture_cursor 0` 裁窗口录制，光标在窗口外；Omarchy 两段录屏期间用 `hyprctl keyword cursor:invisible` 隐藏指针并在结束后恢复（不移动指针）。
     - 录屏（12-13 19:00–20:35，方向 A）：本机在跑英雄联盟，Windows 改用 Windows Graphics Capture 只录 App 窗口，不置顶、不抢焦点；Omarchy 的 Hyprland 0.56 把 `hyprctl dispatch`、`eval` 当 Lua 读，`hyprctl keyword` 失效，窗口规则与隐藏指针改用 Lua 写法；`omarchy theme set` 会重载 Hyprland，屏幕回到 1280×800 并重新显示指针，所以整段按 1280×800 录，指针每次切换后停到成片裁掉的底部条，成片取上部 1280×720；桌面残留其他项目的崩溃通知，录前清空并开勿扰；`omarchy.py` 按 t0 + i·4 s 发命令，不再逐次累计漂移。
-  - [ ] reviewer 过审。
+  - [x] reviewer 过审：用户 12-14「视频可以了，不用check了」，免审；b358bd0e，附于 v0.1.0 Release。
 - [x] T70 开源发布（用户 12-14）：中英文 README（正交工业风、放发布片）、MIT LICENSE、安装指南、文档索引、版本发布；测试补全；CI 全绿。
   - [x] MIT `LICENSE`，全部 crate `license.workspace = true`。
   - [x] CI 拆分第 8、10 项（A87），`tools/test_ci.py` 覆盖退出规则。
