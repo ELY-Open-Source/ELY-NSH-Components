@@ -11,7 +11,7 @@ const RENDER = 30_000;
 // The gallery's pages: every component with a demo, aliases included.
 const pages = manifest.filter((record) => record.demo !== null);
 // Pages whose component shows only once opened: the button that opens it and the one that closes it.
-const OPENED: Record<string, [string, string]> = openedMap as Record<string, [string, string]>;
+const OPENED: Record<string, string[]> = openedMap;
 
 /** Opens the gallery on `page` in the default theme (its stored choice: the iOS agent cannot press a page button
  * scrolled out of view), opens what shows only once opened, and waits for the first render. */
