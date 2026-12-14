@@ -44,5 +44,41 @@ class WriteTest(unittest.TestCase):
         self.assertEqual(written, {"0001": {"web": {"amber-light": "c", "amber-dark": "b"}}})
 
 
+class ShootWebTest(unittest.TestCase):
+    def test_web_shoot_errors_when_packaged_gallery_is_missing(self):
+        with tempfile.TemporaryDirectory(dir=snapshots.source.ROOT) as root:
+            with mock.patch.object(snapshots, "WEB_GALLERY", Path(root) / "missing"):
+                with self.assertRaisesRegex(RuntimeError, r"nsh package --target web -o \.nsh/site"):
+                    snapshots.shoot_web(True, 2)
+
+    def test_web_shoot_drives_packaged_gallery_script_and_merges_pages(self):
+        with tempfile.TemporaryDirectory(dir=snapshots.source.ROOT) as root:
+            base = Path(root)
+            gallery = base / "gallery"
+            gallery.mkdir()
+            (gallery / "index.html").write_text("<html></html>", encoding="utf-8")
+            shots = base / "shots"
+            run = shots / "run"
+            png(shots / "web" / "orthographic-light" / "0002.png", 390, 844)
+            seen = []
+
+            def fake_run(cmd, cwd=None):
+                seen.append(cmd)
+                png(run / "orthographic-light" / "0001.png", 390, 844)
+                return mock.Mock(returncode=0)
+
+            with (
+                mock.patch.object(snapshots, "WEB_GALLERY", gallery),
+                mock.patch.object(snapshots, "SHOTS", shots),
+                mock.patch.object(snapshots, "RUN", run),
+                mock.patch.object(snapshots.subprocess, "run", side_effect=fake_run),
+            ):
+                snapshots.shoot("web", False, "emulator-5554", 4, ["0001"])
+            self.assertEqual(seen[0][0], "node")
+            self.assertIn("--pages", seen[0])
+            self.assertTrue((shots / "web" / "orthographic-light" / "0001.png").exists())
+            self.assertTrue((shots / "web" / "orthographic-light" / "0002.png").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

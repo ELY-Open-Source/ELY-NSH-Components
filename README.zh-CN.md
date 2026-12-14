@@ -99,7 +99,7 @@ mount(App);
 
 全部 20 个领域 crate 均支持通过 `DomainCopy`（从 `"ely/ui"` 导入）在运行时覆盖文案：
 
-- `DomainCopy.set(domain, overrides)` — 整体替换指定领域的运行时覆盖表；未覆盖键回退默认英文，保留 `{name}` 占位符，并校验未知领域、未知键及 `" | "` 列表段数。
+- `DomainCopy.set(domain, overrides)` — 整体替换指定领域的运行时覆盖表。须先加载对应领域 crate 并在活动 NSH surface 内调用；未列键回退默认英文，未知或未加载领域、未知键、缺失 `{name}` 占位符、`" | "` 列表段数不符以及无活动运行时均会被拒绝。
 - `DomainCopy.reset(domain?)` — 重置指定领域覆盖表；省略参数时重置全部领域。
 - `DomainCopy.get(domain)` — 返回指定领域当前生效的完整文案表（默认英文叠加已覆盖键）。
 - `DomainCopy.domains()` — 返回全部已注册领域名。
@@ -110,12 +110,28 @@ mount(App);
 - 调用 `DomainCopy.set` 会重建该领域已挂载组件的子树（外部 props 保持，局部瞬时状态重置）；`Themes.set` 始终免重建。
 
 ```tsx
-import { DomainCopy } from "ely/ui";
+import { mount, View } from "nsh";
+import { Button, DomainCopy } from "ely/ui";
+import { AlgoOrderPanel } from "ely/finance";
 
-DomainCopy.set("finance", {
-  BUY: "买入",
-  SELL: "卖出",
-});
+function App() {
+  return (
+    <View class="flex-1 gap-4 bg-background p-4">
+      <Button
+        label="中文"
+        onPress={() =>
+          DomainCopy.set("finance", {
+            AO_TITLE: "算法委托",
+            AO_QTY: "共 {qty} 股",
+          })
+        }
+      />
+      <AlgoOrderPanel qty={500} />
+    </View>
+  );
+}
+
+mount(App);
 ```
 
 ## 文档

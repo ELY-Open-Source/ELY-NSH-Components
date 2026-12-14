@@ -99,7 +99,7 @@ Switch themes at runtime with Themes.set("&lt;id&gt;") or follow Omarchy with Th
 
 All 20 domain crates support runtime copy overrides via `DomainCopy`, imported from `"ely/ui"`:
 
-- `DomainCopy.set(domain, overrides)` — replaces the runtime override table for `domain`. Unspecified keys fall back to the default English strings; `{name}` placeholders are preserved; unknown domains, unknown keys, and mismatched `" | "` list segment counts are rejected.
+- `DomainCopy.set(domain, overrides)` — replaces the runtime override table for `domain`. Load the domain crate first and call within an active NSH surface; unspecified keys fall back to default English, and unknown or unloaded domains, unknown keys, missing `{name}` placeholders, mismatched `" | "` list segment counts, or calls without an active runtime are rejected.
 - `DomainCopy.reset(domain?)` — clears overrides for one domain, or for all domains when omitted.
 - `DomainCopy.get(domain)` — returns the complete active copy table for `domain` (English defaults with overrides applied).
 - `DomainCopy.domains()` — returns the list of registered domain names.
@@ -110,12 +110,28 @@ Known boundaries:
 - Calling `DomainCopy.set` rebuilds mounted subtrees in that domain (external props are kept; local transient state resets). `Themes.set` never rebuilds the tree.
 
 ```tsx
-import { DomainCopy } from "ely/ui";
+import { mount, View } from "nsh";
+import { Button, DomainCopy } from "ely/ui";
+import { AlgoOrderPanel } from "ely/finance";
 
-DomainCopy.set("finance", {
-  BUY: "买入",
-  SELL: "卖出",
-});
+function App() {
+  return (
+    <View class="flex-1 gap-4 bg-background p-4">
+      <Button
+        label="ZH"
+        onPress={() =>
+          DomainCopy.set("finance", {
+            AO_TITLE: "算法委托",
+            AO_QTY: "共 {qty} 股",
+          })
+        }
+      />
+      <AlgoOrderPanel qty={500} />
+    </View>
+  );
+}
+
+mount(App);
 ```
 
 ## Documentation

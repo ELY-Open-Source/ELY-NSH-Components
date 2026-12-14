@@ -14,6 +14,12 @@ function App() {
     try {
       await DomainCopy.set("finance", { NO_SUCH_KEY: "X" });
       status.set("unexpected-ok");
+      return;
+    } catch {}
+    try {
+      await DomainCopy.set("finance", { AO_QTY: "股" });
+      status.set("unexpected-placeholder-ok");
+      return;
     } catch {
       status.set("rejected");
     }

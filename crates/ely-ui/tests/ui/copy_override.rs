@@ -37,7 +37,9 @@ fn Probe() -> impl IntoElement {
         let e1 = ely_base::copy::set("no_such_domain", BTreeMap::new()).is_err();
         let e2 = ely_base::copy::set("finance", BTreeMap::from([("NO_SUCH_KEY".into(), "X".into())])).is_err();
         let e3 = ely_base::copy::set("finance", BTreeMap::from([("AO_STRATEGIES".into(), "ONLY_ONE".into())])).is_err();
-        status.set(SharedString::from(format!("f4:{e1}:{e2}:{e3}")));
+        let e4 = ely_base::copy::set("finance", BTreeMap::from([("AO_QTY".into(), "股".into())])).is_err();
+        let e5 = ely_base::copy::set("finance", BTreeMap::from([("AL_LABELS".into(), "A | B | C | D | E".into())])).is_err();
+        status.set(SharedString::from(format!("f4:{e1}:{e2}:{e3}:{e4}:{e5}")));
     });
     on_key("ctrl+shift+f5", move |_| {
         ely_base::copy::reset("finance").unwrap();
@@ -84,7 +86,7 @@ fn copy_override_semantics_and_theme_stability() {
     // Invalid updates return Err and keep existing overrides untouched.
     app.press_key("ctrl+shift+f4").unwrap();
     assert!(app.settle());
-    assert!(app.shows("f4:true:true:true") && app.shows("启动算法") && app.shows("继续转账"), "{:?}", app.screen().texts());
+    assert!(app.shows("f4:true:true:true:true:true") && app.shows("启动算法") && app.shows("继续转账"), "{:?}", app.screen().texts());
 
     // reset("finance") restores finance only; banking keeps its override.
     app.press_key("ctrl+shift+f5").unwrap();

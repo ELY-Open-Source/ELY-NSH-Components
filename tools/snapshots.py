@@ -1,5 +1,5 @@
 """Snapshots of every gallery page (A8, A9): six targets in the default theme, the web in every theme, light and dark.
-usage: python tools/snapshots.py shoot --target T [--themes] [--jobs N]   on the machine that runs T; PNGs in .nsh/snapshots/T
+usage: python tools/snapshots.py shoot --target T [--themes] [--jobs N] [--pages NNNN,...]
        python tools/snapshots.py publish                       hash .nsh/snapshots/*, upload new PNGs to R2, write snapshots/index.json
 """
 import argparse
@@ -22,6 +22,8 @@ SHOTS = source.ROOT / ".nsh" / "snapshots"
 RUN = SHOTS / "run"
 INDEX = source.ROOT / "snapshots" / "index.json"
 TEST = ".snapshots/shoot.test.ts"
+WEB_GALLERY = source.ROOT / ".nsh" / "site" / "ELY NSH UI GALLERY"
+WEB_SCRIPT = source.ROOT / "tools" / "shoot_web.mjs"
 BUCKET = "ely-nsh-snapshots"
 SCHEMES = ("light", "dark")
 # Cloudflare's API takes 1200 requests per user every 5 minutes; a bulk put past it stalls without an error.
@@ -46,29 +48,52 @@ def groups():
     return sorted({r["number"][:2] for r in manifest if r["demo"]})
 
 
-def shoot(target, all_themes, serial, jobs):
-    """Runs the snapshot test on `target`'s development host, `jobs` page groups at a time, into
-    `.nsh/snapshots/<target>`; a failed group stops the run after the running ones end."""
+def shoot_web(all_themes, jobs, pages=None):
+    """Shoots web snapshots from the packaged WASM gallery via Playwright Chrome (workaround for L35)."""
+    if not (WEB_GALLERY / "index.html").exists():
+        raise RuntimeError(f"packaged web gallery missing at {WEB_GALLERY}; run `nsh package --target web -o .nsh/site` first")
+    command = ["node", str(WEB_SCRIPT), "--gallery", str(WEB_GALLERY), "--out", str(RUN), "--jobs", str(jobs)]
+    if all_themes:
+        command.append("--themes")
+    if pages:
+        command += ["--pages", ",".join(pages)]
+    print(f"== {' '.join(command)}", flush=True)
+    if subprocess.run(command, cwd=source.ROOT).returncode != 0:
+        raise RuntimeError("web snapshot script failed")
+
+
+def shoot(target, all_themes, serial, jobs, pages=None):
+    """Runs snapshot capture for `target` into `.nsh/snapshots/<target>`; web uses the packaged WASM gallery (L35)."""
     shutil.rmtree(RUN, ignore_errors=True)
     for folder in theme_folders() if all_themes else [default_folder()]:
         (RUN / folder).mkdir(parents=True)
-    test = "snapshots themes" if all_themes else "snapshots default"
-    env = {**os.environ, **perf.OPTIMIZED, **(perf.adb_for(serial)[1] if target == "android" else {})}
+    if target == "web":
+        shoot_web(all_themes, jobs, pages)
+    else:
+        test = "snapshots themes" if all_themes else "snapshots default"
+        env = {**os.environ, **perf.OPTIMIZED, **(perf.adb_for(serial)[1] if target == "android" else {})}
+        filters = [f"{test} {p}" for p in pages] if pages else [f"{test} {g}" for g in groups()]
 
-    def run(group):
-        command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", f"{test} {group}"]
-        print(f"== {' '.join(command)}", flush=True)
-        if subprocess.run(command, cwd=source.ROOT, env=env).returncode != 0:
-            raise RuntimeError(f"snapshot test failed on {target}: group {group}")
+        def run(flt):
+            command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", flt]
+            print(f"== {' '.join(command)}", flush=True)
+            if subprocess.run(command, cwd=source.ROOT, env=env).returncode != 0:
+                raise RuntimeError(f"snapshot test failed on {target}: {flt}")
 
-    with ThreadPoolExecutor(jobs) as pool:
-        for future in [pool.submit(run, g) for g in groups()]:
-            future.result()
+        with ThreadPoolExecutor(jobs) as pool:
+            for future in [pool.submit(run, f) for f in filters]:
+                future.result()
     out = SHOTS / target
+    out.mkdir(parents=True, exist_ok=True)
     for folder in RUN.iterdir():
-        shutil.rmtree(out / folder.name, ignore_errors=True)
-        out.mkdir(parents=True, exist_ok=True)
-        folder.rename(out / folder.name)
+        dest = out / folder.name
+        if pages:
+            dest.mkdir(parents=True, exist_ok=True)
+            for png in folder.glob("*.png"):
+                shutil.copy2(png, dest / png.name)
+        else:
+            shutil.rmtree(dest, ignore_errors=True)
+            folder.rename(dest)
     shutil.rmtree(RUN)
 
 
@@ -172,14 +197,16 @@ def main():
     parser.add_argument("--target", choices=TARGETS)
     parser.add_argument("--themes", action="store_true", help="every theme, light and dark (the web)")
     parser.add_argument("--serial", default="emulator-5554", help="the Android emulator")
-    parser.add_argument("--jobs", type=int, default=1, help="page groups shot at once (the web: one browser each)")
+    parser.add_argument("--jobs", type=int, default=1, help="page groups shot at once (the web: parallel browser contexts)")
+    parser.add_argument("--pages", help="optional comma-separated component numbers to shoot and merge (e.g. 0001,1156)")
     args = parser.parse_args()
     if args.action == "shoot":
         if not args.target:
             parser.error("shoot needs --target")
         if args.target == "linux" and args.jobs > 1:
             parser.error("linux shoots one window at a time: Hyprland tiles parallel windows to other sizes")
-        shoot(args.target, args.themes, args.serial, args.jobs)
+        pages = [p.strip() for p in args.pages.split(",") if p.strip()] if args.pages else None
+        shoot(args.target, args.themes, args.serial, args.jobs, pages)
     else:
         publish()
 

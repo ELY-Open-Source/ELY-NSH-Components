@@ -73,6 +73,29 @@ pub fn get(domain: &'static str, key: &'static str, default: &'static str) -> Sh
     SharedString::new_static(default)
 }
 
+/// Extracts `{name}` placeholder tokens (`[A-Za-z0-9_]+`) in order from `text`.
+fn placeholders(text: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let bytes = text.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'{' {
+            let start = i + 1;
+            let mut end = start;
+            while end < bytes.len() && (bytes[end].is_ascii_alphanumeric() || bytes[end] == b'_') {
+                end += 1;
+            }
+            if end > start && end < bytes.len() && bytes[end] == b'}' {
+                out.push(&text[i..=end]);
+                i = end + 1;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    out
+}
+
 /// Replaces `domain`'s runtime copy override table on the current surface; missing keys fall back to default English.
 pub fn set(domain: &str, overrides: BTreeMap<String, String>) -> Result<(), String> {
     let Some(table) = defaults(domain) else {
@@ -89,6 +112,23 @@ pub fn set(domain: &str, overrides: BTreeMap<String, String>) -> Result<(), Stri
                 return Err(format!(
                     "copy key `{key}` in domain `{domain}` expects {expected} ` | `-separated segments, got {actual}"
                 ));
+            }
+            for (idx, (def_seg, val_seg)) in default.split(" | ").zip(value.split(" | ")).enumerate() {
+                for token in placeholders(def_seg) {
+                    if !val_seg.contains(token) {
+                        return Err(format!(
+                            "copy key `{key}` segment {idx} in domain `{domain}` must preserve placeholder `{token}`"
+                        ));
+                    }
+                }
+            }
+        } else {
+            for token in placeholders(default) {
+                if !value.contains(token) {
+                    return Err(format!(
+                        "copy key `{key}` in domain `{domain}` must preserve placeholder `{token}`"
+                    ));
+                }
             }
         }
     }
@@ -237,8 +277,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn set_rejects_unknown_domain_unknown_key_wrong_segments_and_no_surface() {
-        register("__test_copy", &[("LABEL", "Hello"), ("LIST", "One | Two | Three")]);
+    fn set_rejects_unknown_domain_unknown_key_wrong_segments_missing_placeholders_and_no_surface() {
+        register(
+            "__test_copy",
+            &[
+                ("LABEL", "Hello"),
+                ("QTY", "{qty} shares"),
+                ("LIST", "Cancel {name} | Two | Three"),
+            ],
+        );
         assert!(set("__missing_domain", BTreeMap::new()).unwrap_err().contains("unknown or unloaded"));
         assert!(
             set("__test_copy", BTreeMap::from([("NO_SUCH".into(), "X".into())]))
@@ -251,7 +298,17 @@ mod tests {
                 .contains("expects 3")
         );
         assert!(
-            set("__test_copy", BTreeMap::from([("LABEL".into(), "Hi".into())]))
+            set("__test_copy", BTreeMap::from([("QTY".into(), "股".into())]))
+                .unwrap_err()
+                .contains("must preserve placeholder `{qty}`")
+        );
+        assert!(
+            set("__test_copy", BTreeMap::from([("LIST".into(), "Cancel | Two | Three".into())]))
+                .unwrap_err()
+                .contains("segment 0")
+        );
+        assert!(
+            set("__test_copy", BTreeMap::from([("QTY".into(), "共 {qty} 股".into())]))
                 .unwrap_err()
                 .contains("active NSH surface")
         );
