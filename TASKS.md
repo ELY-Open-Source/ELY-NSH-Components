@@ -267,17 +267,20 @@
     - [x] 桌面多级菜单：开启延时、关闭延时、安全三角区（`site/menu.js`）。
     - [x] 规则逐条以浏览器真实渲染复核终版：无嵌套框、无标语与解释文字、90/10 色彩、留白 1.5 倍、按意图显示次要操作、对齐与换行无遮挡。
       - 完成：线上 elynsh.elydora.com（部署 ad4b26a8）1440×900、1024×768、390×844 各浅深两组：嵌套框 0；无句子（只有图纸编号 SHEET NN / 07）；裁切只有视觉隐藏的 `h1.sr`；桌面重叠 0，手机 6 处为图纸号与标题相邻的文本框，截图复核无遮挡；彩色占比桌面 ≤ 1.06%、手机 ≤ 4.97%；次要操作桌面静止时隐藏，手机常显。
-    - [ ] iOS 日志暴露的 demo 缺陷修复后，重建 gallery，终版部署并线上复核。
+    - [x] iOS 日志暴露的 demo 缺陷修复后，重建 gallery，终版部署并线上复核。
+      - 完成（12-14）：由 HEAD 67c991c6 重新打包 web gallery 并部署（版本 0fa52d6c）；上一版 gallery 取自拍片期间的临时构建，含一处随后撤销的 PaymentSuccess 改动。线上 `/`、`/gallery/`、favicon 均 200，gallery 引用新包（ely-banking 829a5d9b17），0001、0217、0475、2640 在 390 px 下页面宽 390、不横向滚动。
       - macOS 日志 `video: Cannot Open`：9 个相机 / 视频 demo 把静态 PNG 交给视频画面（CameraCapture、VideoFrame、VideoGrid），六 target 取景全黑。样例改用 `scope.mp4`：commerce、education、logistics、medical 的 `camera`，video 的 `angle_sources`；PhotoMode 改用 game 的 `video`，删去不再使用的 `frame`。重拍 0625、0731、0782、0784、0843、0980、1404、2108；0620 的取景在未打开的全屏层里，快照不变。
       - 快照复核：Slider 的数值标签绝对定位在 8 px 宽的拇指里，布局按拇指宽度折行，六 target 上 `72%` 逐字竖排（0051；0551 LoanCalculator 的竖排标签盖住下一栏标题；带 format 的滑块共 98 页）。标签不折行（7fb545b4），UI 测试在旧代码上失败。另在 390 px 浏览器里逐页查单词被拆行的文字（2640 页）。受影响的页与相机页共 105 页，六 target 重拍。
       - 390 px 逐页审查（2640 页，浏览器）：单词被逐字拆行 45 页；数值与单位分在两行 22 页（句中正常折行，不改）；含省略号 549 页，多数为长名称的正常截断，余下为缺陷。修法在基础组件：Scrubber、GanttChart、PlaybackSpeed、LoopBrace、SpectrumAnalyzer 的标签不折行；RockerSwitch 按字宽；KpiStrip、Stack Grid 在单元放不下时减列成等行；WeekView、SegmentedControl 横向滚动；MonoReadout 缩小数字放下整个读数；TreeTable、EditableTable、PivotTable、DataTable 列宽取最长内容；ModuleRack、SongArranger、Treemap 的名称整段放得下才显示（同 NSH treemap 数值的规则）；StatusBar 信息保持自然宽度；WindowTitleBar 放不下时收起文档名；Timeline 时间列按最长时间定宽；Label 的标签不收缩、注释折行；GridLabelStrip 名称放不下时排成两行四格。组合层：36 个组件把整串文案按词拆开传给文件 / 上传组件，单位表被拆散，文件大小显示原始字节；改为保留单位表。UI 测试新增检查：屏上单词宽于其文字框即失败（被截或被拆行）。改动遍及基础组件，六 target 全部重拍。
       - 发布片取景复核：SegmentDisplay 的 LCD 外观用 `color::border` 画未亮的笔段，浅色主题下它与亮段同为墨色 #111111，所有 LCD 读数显示成 8.8.8.8.（ThermostatDial、RadioTuner 等，依赖 SegmentDisplay、BpmDisplay、ClockDisplay 的 71 页）。未亮笔段改用为 LED / 点阵未亮态设的 `color::led_off`。全量重拍结束后，这 71 页六 target 再重拍。
       - iOS 快照复核：GachaResults（2154）在 NEW 标签旁把 Vermilion 拆成 Vermil / ion。390 px 浏览器逐页查词内断行：初筛 73 页，多数是行尾空格折行的误报，实为词内断行 3 处：Caption 带编号（2154）、Heading 的 Display 外观带编号（2094 LoadingScreen 的 SUBSTATION 4）、UserCard 数值（0695 CustomerProfile 的 $2,480）。修法：Caption 正文最小宽度取最长单词、放不下就换到编号下一行，比栏还宽的单词照旧折行；Display 标题放不下时编号换行，字号按最长单词缩到行宽；UserCard 数值不折行，按最宽数值缩字号。UI 测试在旧代码上失败。用到 Caption、RelativeTime、Display 标题、UserCard 的 195 页并入上面的重拍。
-    - [ ] 手机宽度越界：浏览器 390 px 逐页审 2640 页，内容越过右缘的页清零；改动布局的页六 target 重拍并发布。
+    - [x] 手机宽度越界：浏览器 390 px 逐页审 2640 页，内容越过右缘的页清零；改动布局的页六 target 重拍并发布。
+      - 复审（12-14，线上 gallery，`.tmp/overflow.mjs` 四路）：2640 页 0 错误，命中 28 页，全部是 ScatterChart 0217 及以它组合的地图页；越界元素是 NSH plot 点层的画布（向四周各外扩 32 px 的透明绘制边距，右缘 398 px），页面宽度仍 390 px、不横向滚动，点本身在绘图区内。内容越界 0 页。重拍页的索引已入库（67c991c6）；CI 第 4 项只查快照存在，不比对快照与当前代码。
       - 根因：NSH 布局（Taffy）里 `flex_shrink` 默认 0，行容器不被拉伸时按内容最大宽度定宽、不受父宽约束；25 个 demo 写死 `w-96`（384 px）。修法在基础组件：行内文字可收缩，根节点在行里可收缩、在居中列里 `max_w(100%)`；条形组件（SegmentedNav、ButtonGroup、PatchBay）超宽横向滚动；读数、LED、数码管随宽度缩；TransferList、CallControls 按自身宽度折行；五种坐标图（Line、Bar、BoxPlot、Scatter、Candlestick）的数值轴标签按 NSH 约定画在绘图区外，组件按 d3 刻度文本实测宽度留出侧边、按 MICRO 行高留出底边（此前在面板里被边框裁掉，如 0369 KlinePanel 价格轴）。UI 测试加手机左右缘检查。
     - [x] 官网域名 elynsh.elydora.com（用户 12-13 指定）：wrangler 自定义域名部署，`ELY_SITE_ORIGIN` 取该地址，线上复核。
       - 完成：330af804 部署（custom domain 路由），线上落地页、`/gallery/`、favicon、og 图与 R2 快照均 200。
-  - [ ] iOS 快照入库（2640）并发布；`python tools/ci.py --report docs/ci-report.md` 报告入库。
+  - [x] iOS 快照入库（2640）并发布；`python tools/ci.py --report docs/ci-report.md` 报告入库。
+      - 完成：iOS 2640 页 ab5dac7d；报告随本条提交重新生成。第 8、10 项 FAIL（设备帧测数据，A87），T67 的"十项全过"不成立。
 - [x] T68 发布片（用户 12-13 追加）：5 分钟，正交工业风，沿用网站的视觉系统，可直接导出 MP4。规则：无框中套框、无嵌套卡片与多余分割线；无标语、副标题、次级标签与解释文字；层级只靠排版对齐与间距。最多 15 个 Agent。
   - [x] 分镜与时间轴、共享规范（token、字体、帧时钟）、配乐总谱。
     - 前三版均被否决：截图快闪（12-13 17:13）、"同一个旋钮"（12-13 18:10）、"一天"实拍（12-14 02:31）。
