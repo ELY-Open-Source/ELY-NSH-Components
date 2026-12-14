@@ -302,5 +302,6 @@
   - [ ] 安装验证：空 NSH 应用只接 `crates/ely-ui`，headless 测试通过。
   - [ ] README 文案（writer）、`README.md` / `README.zh-CN.md`、`CHANGELOG.md`、官网与 gallery 计数改为 320 组件 + 2280 示例。
   - [ ] v0.1.0 tag 与 GitHub Release（附 MP4），部署官网。
+  - 进度：0147 场景 headless 通过（50.7 s）；macOS 实测在 Mac 上运行，Windows 因本机在跑英雄联盟未测。安装验证：`nsh init --template ts` 的空应用，`nsh.json` 只列 `crates/ely-ui` 与 `themes/orthographic.json`，headless 测试拖旋钮、换主题通过。README 文案来自 writer（报告 ac8533o2ptqen7vjfmiakxwr）。v0.1.0 tag 在 75e4d612，Release 附 MP4（136 MB）。CI 49227606408（main）success。
   - [ ] reviewer 过审。
 - [ ] T69 advisor 终审，输出验收核对表与 [!] 清单。
