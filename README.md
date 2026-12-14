@@ -15,7 +15,7 @@
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases"><img src="https://img.shields.io/github/v/release/ELY-Open-Source/ELY-NSH-Components?color=111111&labelColor=F74200" alt="Release"></a>
 </p>
 
-ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.9.0, imported in TSX from "ely/ui". It ships 320 base components, a declarative TOML compose generator, design tokens, 10 light/dark themes, and live Omarchy Linux theme following across six targets.
+ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.9.0, shipping 2,640 components = 360 base (including 40 aliases) + 2,280 domain (including 4 aliases). Base components export from `"ely/ui"`, and 20 opt-in domain crates export from `"ely/<domain>"` with runtime per-domain copy overrides (`DomainCopy`), a declarative TOML compose generator, design tokens, 10 light/dark themes, and live Omarchy Linux theme following across six targets.
 
 <p align="center">
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/download/v0.1.0/ely-nsh-ui.mp4"><img src="docs/media/film-preview.gif" alt="ELY NSH UI film" width="100%"></a>
@@ -31,8 +31,10 @@ ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.9.0,
 ## Features
 
 - Orthographic Industrial style: flat 2D vector, no perspective or shadows, tokens cite source images.
-- 320 Rust base components from "ely/ui" plus 40 TSX aliases in ely/aliases.tsx; ≤ 8 props, Variant enum.
-- Declarative TOML compose generator (tools/compose.py) builds composite components strictly from base components.
+- 2,640 components = 360 base (320 Rust components from `"ely/ui"` + 40 TSX aliases) + 2,280 domain (2,276 Rust components across 20 opt-in `"ely/<domain>"` crates + 4 TSX aliases); ≤ 8 props, Variant enum.
+- Runtime per-domain copy overrides (`DomainCopy`) across all 20 domains, with default English fallback and placeholder preservation.
+- Declarative TOML compose generator (`tools/compose.py`) builds composite components strictly from base components.
+- Standalone `ely-base` Rust crate with optional `qr` and `barcode` features (enabled by default; opt out with `default-features = false`).
 - 10 themes with light and dark modes in NSH cssVars format, switchable at runtime.
 - Theme 11 follows Omarchy Linux desktop themes live via inotify without restart or state loss.
 - Six targets: iOS, Android, macOS, Windows, Linux, and WebAssembly, adapting between desktop and phone.
@@ -41,12 +43,10 @@ ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.9.0,
 ## Install
 
 1. Install the NSH CLI v0.9.0 from nsh.dev.
-2. Add this repository to your app as a submodule at vendor/ely.
-3. Set rust to vendor/ely/crates/ely-ui and theme to vendor/ely/themes/orthographic.json in nsh.json.
-4. Import components from "ely/ui" in your TSX files.
-5. Run with nsh run or test with nsh test.
-
-Import the 40 TSX aliases by path from the repository's ely/aliases.tsx file.
+2. Add this repository to your app as a submodule at `vendor/ely`.
+3. In `nsh.json`, include `vendor/ely/crates/ely-ui` (required), add any needed domain crates (`vendor/ely/crates/ely-<domain>`), and set `theme` to `vendor/ely/themes/orthographic.json`.
+4. Import base components from `"ely/ui"` and domain components from `"ely/<domain>"` in your TSX files.
+5. Run with `nsh run` or test with `nsh test`.
 
 ```sh
 git submodule add https://github.com/ELY-Open-Source/ELY-NSH-Components vendor/ely
@@ -54,10 +54,21 @@ git submodule add https://github.com/ELY-Open-Source/ELY-NSH-Components vendor/e
 
 ```json
 {
-  "rust": ["vendor/ely/crates/ely-ui"],
+  "rust": [
+    "vendor/ely/crates/ely-ui",
+    "vendor/ely/crates/ely-finance"
+  ],
   "theme": "vendor/ely/themes/orthographic.json"
 }
 ```
+
+Available domain crates (`vendor/ely/crates/ely-<domain>` → `"ely/<domain>"`):
+
+`ely-finance`, `ely-banking`, `ely-commerce`, `ely-logistics`, `ely-medical`, `ely-education`, `ely-saas`, `ely-devtools`, `ely-audio`, `ely-video`, `ely-home`, `ely-car`, `ely-travel`, `ely-social`, `ely-media`, `ely-game`, `ely-industry`, `ely-energy`, `ely-gov`, `ely-ai`.
+
+Import the 44 TSX aliases by path from the repository: `ely/aliases.tsx` (40 base aliases), `ely/aliases-finance.tsx` (2 finance aliases), and `ely/aliases-game.tsx` (2 game aliases).
+
+When consuming the Rust crate `ely-base` directly in `Cargo.toml`, `qr` and `barcode` features are enabled by default; disable unused encoders with `default-features = false`.
 
 The quick-start below builds a knob and a button that switches themes.
 
@@ -84,9 +95,28 @@ Switch themes at runtime with Themes.set("&lt;id&gt;") or follow Omarchy with Th
 
 <img src="docs/media/themes.svg" alt="ORTHOGRAPHIC AMBER VOLT PHOSPHOR VERDIGRIS CYANOTYPE COBALT ULTRAVIOLET MAGENTA CARMINE" width="100%">
 
-## Examples
+## Domain Copy & Localization
 
-Components 0361–2640 provide 2,280 domain examples across 20 domains built with the compose generator. They embed English demo copy and ship only with the gallery, not with the library install.
+All 20 domain crates support runtime copy overrides via `DomainCopy`, imported from `"ely/ui"`:
+
+- `DomainCopy.set(domain, overrides)` — replaces the runtime override table for `domain`. Unspecified keys fall back to the default English strings; `{name}` placeholders are preserved; unknown domains, unknown keys, and mismatched `" | "` list segment counts are rejected.
+- `DomainCopy.reset(domain?)` — clears overrides for one domain, or for all domains when omitted.
+- `DomainCopy.get(domain)` — returns the complete active copy table for `domain` (English defaults with overrides applied).
+- `DomainCopy.domains()` — returns the list of registered domain names.
+
+Known boundaries:
+
+- Built-in labels on base components (`0001`–`0360`) are outside `DomainCopy` and are configured through component props.
+- Calling `DomainCopy.set` rebuilds mounted subtrees in that domain (external props are kept; local transient state resets). `Themes.set` never rebuilds the tree.
+
+```tsx
+import { DomainCopy } from "ely/ui";
+
+DomainCopy.set("finance", {
+  BUY: "买入",
+  SELL: "卖出",
+});
+```
 
 ## Documentation
 
@@ -109,7 +139,7 @@ Components 0361–2640 provide 2,280 domain examples across 20 domains built wit
 
 Current CI status across the ten acceptance checks (8 of 10 passing).
 
-Items 8 and 10 are unmet: Android and iOS lack frame measurements, macOS is partial, and Omarchy runs under VM software rendering (theme follow itself updates in 21–53 ms).
+Items 8 and 10 are unmet: Android and iOS lack frame measurements, macOS is partial, and Omarchy runs under VM software rendering (theme follow itself updates in 21–53 ms). Item 8 frame measurements also predate the v0.2.0 domain copy override rewrite.
 
 [docs/ci-report.md](docs/ci-report.md)
 

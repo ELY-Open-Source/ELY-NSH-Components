@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0 — 2,640 Full-Library Release & Domain Copy Overrides](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.2.0)
+
+- Restored all 2,280 domain components (`0361`–`2640`) as first-class opt-in components across 20 `"ely/<domain>"` crates; removed the gallery-only examples positioning (`2,640 components = 360 base (incl. 40 aliases) + 2,280 domain (incl. 4 aliases)`).
+- Added runtime per-domain copy overrides (`DomainCopy`) covering all 14,798 copy keys across 20 domains (0 non-overridable), with `{name}` placeholder preservation, default English fallback, validation, and per-component override tests.
+- Fixed 390 px narrow-screen mid-word wrapping (including `1156 AdminConsole`, `2154 GachaResults`, and root-cause layout fixes across 8 pages), recaptured 524 affected snapshot pages across 6 targets and 20 web themes, and updated the snapshot index.
+- Switched NSH v0.9.0 crate dependencies to crates.io (Issue #1).
+- Added optional `qr` and `barcode` Cargo features on `ely-base` (enabled by default) for standalone Rust consumption (Issue #1).
+- Removed gate relaxations on domain components; all 2,640 components are enforced under the same quality gates.
+
+### 0.2.0 — 2640 正式组件与领域文案覆盖
+
+- 恢复 `0361`–`2640` 共 2280 个领域件为正式组件，支持按 20 个 `"ely/<domain>"` crate 按需选装，删除仅随展厅发布的「示例」定位（2640 组件 = 360 基础（含 40 别名）+ 2280 领域（含 4 别名））。
+- 新增运行时领域文案覆盖（`DomainCopy`），覆盖全部 20 个领域 14,798 条文案（不可覆盖 0 条），保留 `{name}` 占位符、支持缺省回退与格式校验，并补齐逐组件覆盖测试。
+- 修复 390 px 窄屏词内断行问题（含 `1156 AdminConsole`、`2154 GachaResults` 及 8 页布局根因修复），跨 6 平台与 web 20 套主题重拍受影响的 524 页快照并更新索引。
+- 响应 Issue #1：将 NSH v0.9.0 依赖切换至 crates.io。
+- 响应 Issue #1：`ely-base` 新增可选 `qr` 与 `barcode` Cargo feature（默认开启），支持独立消费。
+- 取消对领域组件的门禁降级，全部 2640 个组件执行统一质量门禁。
+
 ## [0.1.1 — Documentation & CI Fixes](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.1.1)
 
 - Docs: clarify that the 40 TSX aliases are imported from ely/aliases.tsx, not "ely/ui".

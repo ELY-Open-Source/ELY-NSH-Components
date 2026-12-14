@@ -9,9 +9,9 @@
 | 文件 | 来源 |
 |---|---|
 | `crates/ely-<领域>/src/<snake>.rs` | 每个主组件（非别名） |
-| `crates/ely-<领域>/src/lib.rs` | `mod copy;`、手写模块（`hand`）与生成模块，各模块 `pub` 项再导出；`#[native_module("ely/<领域>")]` 在一个块里注册全部组件 |
-| `crates/ely-<领域>/src/copy.rs` | `[copy]`：writer 文案，原样 |
-| `crates/ely-ui/tests/ui/<snake>.rs`、`main.rs` | `probe` 与 `checks` |
+| `crates/ely-<领域>/src/lib.rs` | `pub mod copy;`、手写模块（`hand`）与生成模块，各模块 `pub` 项再导出；`#[native_module("ely/<领域>")]` 在一个块里先调 `copy::register()` 再注册全部组件 |
+| `crates/ely-<领域>/src/copy.rs` | `[copy]`：通过 `ely_base::domain_copy!` 声明的 writer 文案（默认英文，支持运行时经 `ely_base::copy` / `DomainCopy` 按域覆盖） |
+| `crates/ely-ui/tests/ui/<snake>.rs`、`main.rs` | `probe` 与 `checks`，以及每个引用文案组件的差分覆盖测试 `<snake>_overrides_copy` |
 | `gallery/demos/<Name>.tsx` | `demo`；组件按所在集合从 `ely/ui` 或 `ely/<领域>` 导入 |
 | `gallery/samples/<领域>.ts` | `[sample]`：writer 写的示例数据，原样 |
 | `perf/<snake>.test.ts` | 挂载与主题切换帧测 |
@@ -21,7 +21,7 @@
 ## 表
 
 - `hand = ["模块名", …]`：手写模块（T08 样例），只登记与再导出，不生成。
-- `[copy]`：`KEY = "正文"`。代码里写 `copy::KEY`；占位 `{name}` 用 `str::replace` 填。未定义的 key 报错。
+- `[copy]`：`KEY = "正文"`。TOML 源码中仍写 `copy::KEY`，生成器改写为运行时读取 `copy::KEY()` 并将组件体包进透明 `dynamic(move || { copy::track(); untracked(|| { ... }) })`（仅在调用 `DomainCopy.set`/`reset` 时重建该领域子树，不影响 `Themes.set` 免重建）；占位 `{name}` 用 `str::replace` 填；未定义的 key 或未分类用法直接报错。`--check` 与 `tools/ci.py` 校验全部 20 个领域不可覆盖文案键数为 0。
 - `[sample]`：`key = "正文"` 或数组。demo 里写 `sample.key`。
 - `[[component]]`：一个组件。
 

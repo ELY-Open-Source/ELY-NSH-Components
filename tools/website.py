@@ -27,8 +27,6 @@ GALLERY = ROOT / ".nsh" / "site" / "ELY NSH UI GALLERY"
 FONTS = ROOT / "crates" / "ely-base" / "assets" / "fonts"
 SHOTS = ROOT / ".nsh" / "snapshots"
 SNAPSHOTS = ROOT / "snapshots" / "index.json"
-# The last base component; the numbers after it are examples (A86).
-LAST_BASE = 360
 # The app icons nsh.json names: full bleed, and inset to 824 of 1024 px for macOS.
 ICONS = {ROOT / "assets" / "icon.png": 0, ROOT / "assets" / "icon-macos.png": 100}
 DOMAINS = {"通用": "general", "硬件控件": "hardware", "金融交易": "finance", "银行支付": "banking",
@@ -53,12 +51,6 @@ def write(path, text):
 
 def dump(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-
-
-def components():
-    """The library's components: the base numbers that are not an alias of another (A86)."""
-    records = read(ROOT / "manifest.json")
-    return sum(1 for r in records if int(r["number"]) <= LAST_BASE and not r.get("aliasOf"))
 
 
 def catalog():
@@ -189,7 +181,7 @@ def build(out, gallery):
         mark(size).save(out / name)
     raw = {"themes": dump(palette), "copy": dump(copy).replace("</", "<\\/"), "domains": dump(library["domains"]),
            "og.image": os.environ.get("ELY_SITE_ORIGIN", "").rstrip("/") + "/og.png",
-           "count.components": str(components()), "count.examples": str(len(library["names"]) - LAST_BASE),
+           "count.components": str(len(library["names"])), "count.domains": str(len(library["domains"])),
            "count.targets": str(len(TARGETS)), "count.themes": str(len(palette))}
     write(out / "index.html", render((SITE / "index.html").read_text(encoding="utf-8"), copy, raw))
     write(out / "_headers", "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n")

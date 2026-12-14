@@ -15,7 +15,7 @@
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases"><img src="https://img.shields.io/github/v/release/ELY-Open-Source/ELY-NSH-Components?color=111111&labelColor=F74200" alt="Release"></a>
 </p>
 
-ELY NSH UI 是面向 NSH v0.9.0 的 Rust 组件库，在 TSX 中从 "ely/ui" 导入。库含 320 个基础组件、TOML 组合生成器、设计 token、10 套明暗主题与 Omarchy 实时跟随，适配六大平台。
+ELY NSH UI 是面向 longbridge Native Shell (NSH) v0.9.0 的 Rust 组件库，共 2640 组件 = 360 基础（含 40 别名）+ 2280 领域（含 4 别名）。基础组件由 `"ely/ui"` 导出，20 个领域 crate 由 `"ely/<domain>"` 按需导出；配套运行时领域文案覆盖（`DomainCopy`）、声明式 TOML 组合生成器、设计 token、10 套明暗主题与 Omarchy Linux 实时跟随，适配六大平台。
 
 <p align="center">
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/download/v0.1.0/ely-nsh-ui.mp4"><img src="docs/media/film-preview.gif" alt="ELY NSH UI film" width="100%"></a>
@@ -31,8 +31,10 @@ ELY NSH UI 是面向 NSH v0.9.0 的 Rust 组件库，在 TSX 中从 "ely/ui" 导
 ## 特性
 
 - 正交工业风格：扁平二维矢量，无透视阴影，token 注明来源图。
-- 320 基础组件由 ely/ui 导出，40 别名在 ely/aliases.tsx，props ≤ 8。
-- TOML 组合生成器（tools/compose.py），仅组合基础组件。
+- 2640 组件 = 360 基础（320 个 Rust 基础组件由 `"ely/ui"` 导出 + 40 个 TSX 别名）+ 2280 领域（2276 个 Rust 领域组件分布于 20 个按需选装的 `"ely/<domain>"` crate + 4 个 TSX 别名）；props ≤ 8，Variant 控外观。
+- 全部 20 个领域支持运行时文案覆盖（`DomainCopy`），缺省回退默认英文并保留占位符。
+- 声明式 TOML 组合生成器（`tools/compose.py`），仅组合基础组件。
+- 独立消费 Rust crate `ely-base` 时默认开启 `qr` 与 `barcode` feature，可设 `default-features = false` 按需裁剪。
 - 10 套 NSH cssVars 明暗主题，支持运行时切换。
 - 第 11 套主题经 inotify 实时跟随 Omarchy，免重启保状态。
 - 覆盖六平台（含 WebAssembly），所有组件自适应桌面与手机。
@@ -40,13 +42,11 @@ ELY NSH UI 是面向 NSH v0.9.0 的 Rust 组件库，在 TSX 中从 "ely/ui" 导
 
 ## 安装
 
-1. 从 nsh.dev 安装 NSH v0.9.0。
-2. 将本仓库以子模块引入 vendor/ely。
-3. 在 nsh.json 配 rust 与主题路径。
-4. 在 TSX 中从 "ely/ui" 导入组件。
-5. 执行 nsh run 运行，nsh test 测试。
-
-40 个 TSX 别名按路径从仓库的 ely/aliases.tsx 导入。
+1. 从 nsh.dev 安装 NSH CLI v0.9.0。
+2. 将本仓库以子模块引入 `vendor/ely`。
+3. 在 `nsh.json` 中配置必装的 `vendor/ely/crates/ely-ui`、按需选装的领域 crate（`vendor/ely/crates/ely-<domain>`），并将 `theme` 指向 `vendor/ely/themes/orthographic.json`。
+4. 在 TSX 中从 `"ely/ui"` 导入基础组件，从 `"ely/<domain>"` 导入领域组件。
+5. 执行 `nsh run` 运行，`nsh test` 测试。
 
 ```sh
 git submodule add https://github.com/ELY-Open-Source/ELY-NSH-Components vendor/ely
@@ -54,10 +54,21 @@ git submodule add https://github.com/ELY-Open-Source/ELY-NSH-Components vendor/e
 
 ```json
 {
-  "rust": ["vendor/ely/crates/ely-ui"],
+  "rust": [
+    "vendor/ely/crates/ely-ui",
+    "vendor/ely/crates/ely-finance"
+  ],
   "theme": "vendor/ely/themes/orthographic.json"
 }
 ```
+
+可选领域 crate（`vendor/ely/crates/ely-<domain>` → `"ely/<domain>"`）：
+
+`ely-finance`, `ely-banking`, `ely-commerce`, `ely-logistics`, `ely-medical`, `ely-education`, `ely-saas`, `ely-devtools`, `ely-audio`, `ely-video`, `ely-home`, `ely-car`, `ely-travel`, `ely-social`, `ely-media`, `ely-game`, `ely-industry`, `ely-energy`, `ely-gov`, `ely-ai`。
+
+44 个 TSX 别名按路径从仓库导入：`ely/aliases.tsx`（40 个基础别名）、`ely/aliases-finance.tsx`（2 个金融别名）、`ely/aliases-game.tsx`（2 个游戏别名）。
+
+独立在 `Cargo.toml` 中消费 Rust crate `ely-base` 时，默认开启 `qr` 与 `barcode` feature；如不需要可配置 `default-features = false`。
 
 下方快速示例构建一个旋钮与一个主题切换按钮。
 
@@ -84,9 +95,28 @@ mount(App);
 
 <img src="docs/media/themes.svg" alt="ORTHOGRAPHIC AMBER VOLT PHOSPHOR VERDIGRIS CYANOTYPE COBALT ULTRAVIOLET MAGENTA CARMINE" width="100%">
 
-## 示例
+## 领域文案覆盖与本地化
 
-0361–2640 共 2280 个跨 20 领域示例，由组合生成器构建，内置英文文案，仅随 gallery 发布，不包含在组件库安装中。
+全部 20 个领域 crate 均支持通过 `DomainCopy`（从 `"ely/ui"` 导入）在运行时覆盖文案：
+
+- `DomainCopy.set(domain, overrides)` — 整体替换指定领域的运行时覆盖表；未覆盖键回退默认英文，保留 `{name}` 占位符，并校验未知领域、未知键及 `" | "` 列表段数。
+- `DomainCopy.reset(domain?)` — 重置指定领域覆盖表；省略参数时重置全部领域。
+- `DomainCopy.get(domain)` — 返回指定领域当前生效的完整文案表（默认英文叠加已覆盖键）。
+- `DomainCopy.domains()` — 返回全部已注册领域名。
+
+已知边界：
+
+- 基础组件（`0001`–`0360`）的内置标签不在领域文案覆盖范围内，直接通过组件 props 传入。
+- 调用 `DomainCopy.set` 会重建该领域已挂载组件的子树（外部 props 保持，局部瞬时状态重置）；`Themes.set` 始终免重建。
+
+```tsx
+import { DomainCopy } from "ely/ui";
+
+DomainCopy.set("finance", {
+  BUY: "买入",
+  SELL: "卖出",
+});
+```
 
 ## 文档
 
@@ -109,7 +139,7 @@ mount(App);
 
 十项 CI 验收检查的当前状态（已通过 8 项）。
 
-第 8、10 项未达标：双移动端缺帧测，macOS 未全测，Omarchy 为虚拟机软渲染（跟随本身 21–53 ms）。
+第 8、10 项未达标：双移动端缺帧测，macOS 未全测，Omarchy 为虚拟机软渲染（跟随本身 21–53 ms）。此外，第 8 项帧测数据早于 v0.2.0 的领域文案覆盖改写。
 
 [docs/ci-report.md](docs/ci-report.md)
 

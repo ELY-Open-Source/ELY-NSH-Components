@@ -1,7 +1,7 @@
 {
   "name": "ELY NSH UI GALLERY",
   "id": "dev.ely.nsh.gallery",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "build": 1,
   "icon": {
     "macos": "assets/icon-macos.png",

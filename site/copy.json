@@ -1,6 +1,6 @@
 {
   "site.title": "ELY NSH UI",
-  "site.description": "Orthographic Industrial UI library for NSH: 320 base components, 2,280 gallery examples, 10 themes, and 6 platforms.",
+  "site.description": "Orthographic Industrial UI library for NSH: 2,640 components (360 base incl. 40 aliases + 2,280 domain incl. 4 aliases) across 22 domains, 10 themes, and 6 platforms.",
   "brand": "ELY NSH UI",
   "nav.index": "INDEX",
   "nav.themes": "THEMES",
@@ -11,8 +11,8 @@
   "menu.close": "CLOSE",
   "a11y.skip": "SKIP TO CONTENT",
   "sheet": "SHEET {n} / {total}",
-  "stat.components": "BASE COMPONENTS",
-  "stat.examples": "EXAMPLES",
+  "stat.components": "COMPONENTS",
+  "stat.domains": "DOMAINS",
   "stat.targets": "TARGETS",
   "stat.themes": "THEMES",
   "cta.gallery": "OPEN GALLERY",
