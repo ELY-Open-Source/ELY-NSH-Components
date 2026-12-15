@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-Medium.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2"); font-weight: 600; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-Bold.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "ELY Mono"; src: url("assets/fonts/ELYMono-Medium.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "ELY Mono"; src: url("assets/fonts/ELYMono-Bold.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Plex SC"; src: url("assets/fonts/IBMPlexSansSC-SemiBold.ttf") format("truetype"); font-weight: 400 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #EAE9E4; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="update" data-start="0" data-duration="60" data-fps="60" data-width="1920" data-height="1080">
+      <div id="film" data-composition-id="film" data-composition-src="compositions/update.html" data-start="0" data-duration="60" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="music" src="assets/audio/update.wav" data-start="0" data-duration="60" data-track-index="0"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["update"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

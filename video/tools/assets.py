@@ -1,4 +1,4 @@
-"""Builds the film's generated assets from the repo: `palettes` writes assets/lib/palettes.js from themes/*.json, `fonts` copies crates/ely-base/assets/fonts."""
+"""Builds the film's generated assets from the repo: `palettes` writes assets/lib/palettes.js from themes/*.json, `fonts` copies crates/ely-base/assets/fonts and, for the update film's Chinese copy, IBM Plex Sans SC SemiBold (OFL) from the system font folder."""
 import json
 import shutil
 import sys
@@ -32,6 +32,12 @@ def fonts():
     for font in sorted((ROOT / "crates" / "ely-base" / "assets" / "fonts").glob("*.woff2")):
         shutil.copy2(font, dest / font.name)
         print(f"font: {font.name}")
+    plex = Path("C:/Windows/Fonts/IBMPlexSansSC-SemiBold.ttf")
+    if plex.exists():
+        shutil.copy2(plex, dest / plex.name)
+        print(f"font: {plex.name}")
+    else:
+        print("font: IBMPlexSansSC-SemiBold.ttf not found; install IBM Plex Sans SC for update.html")
 
 
 if __name__ == "__main__":

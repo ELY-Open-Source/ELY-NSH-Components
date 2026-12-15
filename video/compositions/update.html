@@ -1,0 +1,29 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #EAE9E4; }
+    #film-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #lockup-hold { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="film" data-width="1920" data-height="1080">
+    <canvas id="film-canvas" class="clip" width="1920" height="1080" data-start="0" data-duration="60" data-track-index="1" data-layout-allow-overflow></canvas>
+    <div id="lockup-hold" class="clip" data-start="58.2" data-duration="1.8" data-track-index="2" data-hold></div>
+  </div>
+  <script>window.FILM_CONFIG = { duration: 60 };</script>
+  <script src="assets/lib/music-update-data.js"></script>
+  <script src="assets/lib/palettes.js"></script>
+  <script src="assets/lib/film.js"></script>
+  <script src="assets/lib/dots.js"></script>
+  <script src="assets/lib/mark.js"></script>
+  <script src="assets/lib/parts.js"></script>
+  <script src="assets/lib/update.js"></script>
+  <script>
+    // The v0.2 update film: one canvas, one dot, one shot; every frame drawn from film time.
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady.film = window.FILM.start(document.getElementById("film-canvas"), ['700 136px "Inter"', '600 40px "Inter"', '500 44px "ELY Mono"', '700 56px "ELY Mono"', '600 40px "Plex SC"']);
+    const tl = gsap.timeline({ paused: true });
+    tl.to({}, { duration: 60 }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["film"] = tl;
+  </script>
+</template>

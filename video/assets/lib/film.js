@@ -1,6 +1,6 @@
 // The film's clock on the track's beat grid, its springs, the dot, the camera, palette floods and flat drawing helpers.
 (function () {
-  const M = window.MUSIC, W = 1920, H = 1080, FPS = 60, DURATION = 300;
+  const M = window.MUSIC, W = 1920, H = 1080, FPS = 60, DURATION = (window.FILM_CONFIG && window.FILM_CONFIG.duration) || 300;
   // The picture's beat sits half a frame before each attack, so a landing shows on the frame nearest its sound.
   const T0 = M.t0 + M.attack - 0.5 / FPS, BAR = M.bar, BEAT = BAR / 4;
   const R = 32, GRAVITY = (8 * 240) / (BEAT * BEAT);

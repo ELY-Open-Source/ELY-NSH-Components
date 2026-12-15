@@ -1,5 +1,7 @@
-"""Builds the film's music (assets/audio/music.wav) and its beat data (assets/lib/music-data.js) from "Riptide" (Kevin MacLeod, incompetech.com, CC BY 4.0)."""
+"""Builds the film's music (assets/audio/music.wav) and its beat data (assets/lib/music-data.js) from "Riptide" (Kevin MacLeod, incompetech.com, CC BY 4.0).
+`python video/tools/music.py update` builds the 60 s update film's cut instead (assets/audio/update.wav, assets/lib/music-update-data.js)."""
 import json
+import sys
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -18,6 +20,9 @@ RATE, LENGTH = 48000, 300.0
 # The beat grid measured by `hyperframes beats` (693 beats, fitted): first beat and bar length in seconds.
 T0, BAR = 0.0239, 1.875012
 CUT = (46, 60)
+# The update film: 32 bars of the source joined on downbeats: its riff (bars 0-7), the long riff (125-136) and the last riff to the track's own ending (162 on).
+UPDATE = {"length": 60.0, "segments": [(0, 8), (125, 137), (162, None)],
+          "wav": VIDEO / "assets" / "audio" / "update.wav", "data": VIDEO / "assets" / "lib" / "music-update-data.js"}
 PRE, FADE = 0.03, 0.02
 TARGET, CEILING = -14.0, -2.0
 BANDS = [60, 120, 250, 500, 1000, 2000, 4000, 8000, 16000]
@@ -45,6 +50,25 @@ def edit(x):
     y = y[:round(LENGTH * RATE)]
     y[-round(0.05 * RATE):] *= np.linspace(1, 0, round(0.05 * RATE))[:, None]
     print(f"cut {(b - a) / RATE:.4f} s at {a / RATE:.4f} s; {len(y) / RATE:.2f} s")
+    return y
+
+
+def splice(x, segments, length):
+    """Joins source bars [a, b) end to end, each join PRE s before its downbeat with an equal-power crossfade of FADE s."""
+    n = round(FADE * RATE)
+    k = np.linspace(0, np.pi / 2, n)[:, None]
+    at = lambda bar: round((T0 + bar * BAR - PRE) * RATE)
+    parts = []
+    for i, (a, b) in enumerate(segments):
+        start, stop = (0 if a == 0 else at(a)), (len(x) if b is None else at(b))
+        parts.append(x[start:stop + (n if b is not None else 0)].copy())
+    y = parts[0]
+    for part in parts[1:]:
+        joint = y[-n:] * np.cos(k) + part[:n] * np.sin(k)
+        y = np.concatenate([y[:-n], joint, part[n:]])
+    y = y[:round(length * RATE)]
+    y[-round(0.05 * RATE):] *= np.linspace(1, 0, round(0.05 * RATE))[:, None]
+    print(f"spliced {len(segments)} segments; {len(y) / RATE:.2f} s")
     return y
 
 
@@ -124,8 +148,13 @@ def envelope(y):
     return [round(v, 2) for v in np.clip(env / np.percentile(env, 99.5), 0, 1)]
 
 
-def main():
-    y = master(edit(decode()))
+def main(update=False):
+    global WAV, DATA
+    if update:
+        WAV, DATA = UPDATE["wav"], UPDATE["data"]
+        y = master(splice(decode(), UPDATE["segments"], UPDATE["length"]))
+    else:
+        y = master(edit(decode()))
     WAV.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(RATE), "-i", "-", "-c:a", "pcm_s24le", str(WAV)],
                    input=y.astype(np.float32).tobytes(), check=True)
@@ -137,4 +166,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(update=sys.argv[1:] == ["update"])
