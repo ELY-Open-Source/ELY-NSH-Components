@@ -15,13 +15,14 @@ readme = "../../README.md"
 workspace = true
 
 [features]
-default = ["qr", "barcode"]
+default = ["qr", "barcode", "highlight"]
 qr = ["dep:qrcode"]
 barcode = ["dep:barcoders"]
+highlight = ["nsh-base/highlight"]
 
 [dependencies]
 nsh-core.workspace = true
-nsh-base = { workspace = true, features = ["emoji-picker"] }
+nsh-base = { workspace = true, features = ["editor", "plot", "rich-editor", "term", "emoji-picker"] }
 log.workspace = true
 qrcode = { workspace = true, optional = true }
 barcoders = { workspace = true, optional = true }
