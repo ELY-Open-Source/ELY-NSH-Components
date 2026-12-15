@@ -2,13 +2,13 @@
 
 ## [0.2.2](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.2.2)
 
-- Made `nsh-base/highlight` opt-in via a new default-on `highlight` Cargo feature on `ely-nsh-base` (`default = ["qr", "barcode", "highlight"]`), removing `syntect`, `bincode`, and `onig_sys` when built with `default-features = false` (PR #2, thanks @realmorrisliu). Disabling `highlight` turns off syntax highlighting in `0257 CodeEditor` only.
+- Made `nsh-base/highlight` opt-in via a new default-on `highlight` Cargo feature on `ely-nsh-base` (`default = ["qr", "barcode", "highlight"]`), removing `syntect`, `bincode`, and `onig_sys` when built with `default-features = false` (PR #2, thanks @realmorrisliu). Disabling `highlight` turns off syntax highlighting in `0257 CodeEditor` and `0256 MarkdownEditor` (its source pane and the fenced code in its preview); no other component is affected.
 - Added a CI check verifying that `ely-nsh-base --no-default-features` excludes `syntect` and `bincode` from the dependency tree.
 - Published all 22 `ely-nsh-*` crates (`0.2.2`) to crates.io.
 
 ### 0.2.2
 
-- `ely-nsh-base` 新增默认开启的可选 feature `highlight`（`default = ["qr", "barcode", "highlight"]`），设 `default-features = false` 时不再引入 `syntect`、`bincode` 与 `onig_sys`（PR #2，感谢 @realmorrisliu）；关闭 `highlight` 仅使 `0257 CodeEditor` 不再按文件类型做语法高亮。
+- `ely-nsh-base` 新增默认开启的可选 feature `highlight`（`default = ["qr", "barcode", "highlight"]`），设 `default-features = false` 时不再引入 `syntect`、`bincode` 与 `onig_sys`（PR #2，感谢 @realmorrisliu）；关闭 `highlight` 后 `0257 CodeEditor` 与 `0256 MarkdownEditor`（源码区及预览中的代码块）不再做语法高亮，其他组件不受影响。
 - CI 新增校验：`ely-nsh-base --no-default-features` 的依赖树不含 `syntect` 与 `bincode`。
 - 全部 22 个 `ely-nsh-*` crate（`0.2.2`）发布至 crates.io。
 

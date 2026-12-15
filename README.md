@@ -34,7 +34,7 @@ ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.9.0,
 - 2,640 components = 360 base (320 Rust components from `"ely/ui"` + 40 TSX aliases) + 2,280 domain (2,276 Rust components across 20 opt-in `"ely/<domain>"` crates + 4 TSX aliases); ≤ 8 props, Variant enum.
 - Runtime per-domain copy overrides (`DomainCopy`) across all 20 domains, with default English fallback and placeholder preservation.
 - Declarative TOML compose generator (`tools/compose.py`) builds composite components strictly from base components.
-- Standalone `ely-nsh-base` Rust crate on crates.io with optional `qr`, `barcode`, and `highlight` features (enabled by default; opt out with `default-features = false`; disabling `highlight` disables syntax highlighting in `CodeEditor`).
+- Standalone `ely-nsh-base` Rust crate on crates.io with optional `qr`, `barcode`, and `highlight` features (enabled by default; opt out with `default-features = false`; disabling `highlight` turns off syntax highlighting in `CodeEditor` and `MarkdownEditor`).
 - 10 themes with light and dark modes in NSH cssVars format, switchable at runtime.
 - Theme 11 follows Omarchy Linux desktop themes live via inotify without restart or state loss.
 - Six targets: iOS, Android, macOS, Windows, Linux, and WebAssembly, adapting between desktop and phone.
@@ -68,7 +68,7 @@ Available domain crates (`vendor/ely/crates/ely-<domain>` → `"ely/<domain>"`):
 
 Import the 44 TSX aliases by path from the repository: `ely/aliases.tsx` (40 base aliases), `ely/aliases-finance.tsx` (2 finance aliases), and `ely/aliases-game.tsx` (2 game aliases).
 
-All 22 crates are published on crates.io as `ely-nsh-base`, `ely-nsh-ui`, and `ely-nsh-<domain>`. When consuming `ely-nsh-base` directly in `Cargo.toml`, `qr`, `barcode`, and `highlight` features are enabled by default; opt out with `default-features = false` (disabling `highlight` turns off syntax highlighting in `CodeEditor`).
+All 22 crates are published on crates.io as `ely-nsh-base`, `ely-nsh-ui`, and `ely-nsh-<domain>`. When consuming `ely-nsh-base` directly in `Cargo.toml`, `qr`, `barcode`, and `highlight` features are enabled by default; opt out with `default-features = false` (disabling `highlight` turns off syntax highlighting in `CodeEditor` and `MarkdownEditor`).
 
 The quick-start below builds a knob and a button that switches themes.
 
