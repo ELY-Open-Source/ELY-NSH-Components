@@ -2,7 +2,7 @@
 
 ## [0.2.2](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.2.2)
 
-- Made `nsh-base/highlight` opt-in via a new default-on `highlight` Cargo feature on `ely-nsh-base` (`default = ["qr", "barcode", "highlight"]`), removing `syntect`, `bincode`, and `onig_sys` when built with `default-features = false` (PR #2, thanks @realmorrisliu). Disabling `highlight` turns off syntax highlighting in `0255 RichTextEditor` (language-tagged code blocks), `0256 MarkdownEditor` (source pane and fenced code in the preview) and `0257 CodeEditor`, including where domain components embed them.
+- Made `nsh-base/highlight` optional via a new default-on `highlight` Cargo feature on `ely-nsh-base` (`default = ["qr", "barcode", "highlight"]`), removing `syntect`, `bincode`, and `onig_sys` when built with `default-features = false` (PR #2, thanks @realmorrisliu). Disabling `highlight` turns off syntax highlighting in `0255 RichTextEditor` (language-tagged code blocks), `0256 MarkdownEditor` (source pane and fenced code in the preview) and `0257 CodeEditor`, including where domain components embed them.
 - Added a CI check verifying that `ely-nsh-base --no-default-features` excludes `syntect` and `bincode` from the dependency tree.
 - Published all 22 `ely-nsh-*` crates (`0.2.2`) to crates.io.
 

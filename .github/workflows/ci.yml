@@ -25,7 +25,8 @@ jobs:
         run: cargo check -p ely-nsh-base --no-default-features
       - name: Base crate standalone pulls no syntax highlighter (syntect, bincode, onig)
         run: |
-          cargo tree -p ely-nsh-base --no-default-features -e normal > base-tree.txt
+          cargo tree -p ely-nsh-base --no-default-features -e normal,build --target all > base-tree.txt
+          # Keep the negated grep last: `set -e` does not stop on a negated command.
           ! grep -E 'syntect|bincode|onig' base-tree.txt
       - name: Headless component tests
         run: cargo test --workspace
