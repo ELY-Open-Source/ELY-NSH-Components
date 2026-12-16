@@ -348,7 +348,7 @@ pub use counter::{Counter, CounterElement, CounterProps, CounterVariant, counter
 pub use data_table::{
     DataTable, DataTableElement, DataTableEvent, DataTableProps, DataTableVariant, data_table,
 };
-pub use dialog::{Dialog, DialogElement, DialogEvent, DialogProps, DialogVariant, dialog};
+pub use dialog::{Dialog, DialogBackdrop, DialogElement, DialogEvent, DialogProps, DialogVariant, dialog};
 pub use divider::{Divider, DividerElement, DividerProps, DividerVariant, divider};
 pub use empty_state::{EmptyState, EmptyStateElement, EmptyStateEvent, EmptyStateProps, EmptyStateVariant, empty_state};
 pub use fader::{Fader, FaderElement, FaderEvent, FaderProps, FaderVariant, fader};

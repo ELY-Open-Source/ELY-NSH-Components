@@ -18,6 +18,16 @@ pub enum DialogVariant {
     Destructive,
 }
 
+/// The backdrop behind a [`Dialog`]; `hatch` is the zero value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum DialogBackdrop {
+    /// Opaque hatched backdrop (reference image 10).
+    #[default]
+    Hatch,
+    /// Translucent ground scrim so underlying content stays visible.
+    Dim,
+}
+
 /// The props of [`Dialog`].
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct DialogProps {
@@ -29,6 +39,9 @@ pub struct DialogProps {
     /// The look.
     #[prop(default)]
     pub variant: Prop<DialogVariant>,
+    /// The backdrop behind the panel.
+    #[prop(default)]
+    pub backdrop: Prop<DialogBackdrop>,
     /// The widest the panel gets: 320, 384 or 576 pt.
     #[prop(default)]
     pub size: Prop<Size>,
@@ -59,7 +72,17 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
     when(
         move || props.open.get(),
         move || {
-            let backdrop = hatched().on_press(move || cx.emit(DialogEvent::Close));
+            let dim = move || props.backdrop.get() == DialogBackdrop::Dim;
+            let backdrop_hatch = hatched()
+                .style_when(dim, |s| s.hidden())
+                .on_press(move || cx.emit(DialogEvent::Close));
+            let backdrop_dim = view()
+                .absolute()
+                .inset(space::S0)
+                .bg(color::background)
+                .opacity(0.75)
+                .style_when(move || !dim(), |s| s.hidden())
+                .on_press(move || cx.emit(DialogEvent::Close));
             let dot = view().size(icon_dot()).rounded(radius::PILL).bg(move || {
                 match props.variant.get() {
                     DialogVariant::Outline => color::foreground(),
@@ -102,7 +125,8 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
                 .items_center()
                 .justify_center()
                 .p(space::S4)
-                .child(backdrop)
+                .child(backdrop_hatch)
+                .child(backdrop_dim)
                 .child(panel);
             nsh_base::dialog()
                 .label(props.title)
