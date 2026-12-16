@@ -73,8 +73,7 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
         move || props.open.get(),
         move || {
             let dim = move || props.backdrop.get() == DialogBackdrop::Dim;
-            // Both backdrops close on a press but stay out of the Tab order and away from screen readers:
-            // the modal's own Escape and the panel's actions close it for keyboard and assistive users.
+            // Pointer-only: keyboard and screen-reader users close the modal with Escape or the panel's actions.
             let backdrop_hatch = hatched()
                 .style_when(dim, |s| s.hidden())
                 .focusable(false)
