@@ -3,11 +3,13 @@
 ## [0.3.1](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.1)
 
 - Added an optional `backdrop: Prop<DialogBackdrop>` prop to `0181 Dialog` in `ely-nsh-base` and exported `DialogBackdrop` (PR #3, thanks @realmorrisliu). `DialogBackdrop::Hatch` remains the default opaque hatched backdrop; `DialogBackdrop::Dim` renders a translucent scrim (`color::background` at 0.75 opacity) so underlying content stays visible. Clicking either backdrop emits `Close`.
+- `0181 Dialog`'s backdrops (`Hatch` and `Dim`) are no longer keyboard focus stops and are hidden from screen readers; keyboard and assistive-technology users close the dialog with Escape or the panel's actions.
 - Published all 22 `ely-nsh-*` crates (`0.3.1`) to crates.io.
 
 ### 0.3.1
 
 - 为 `ely-nsh-base` 中的 `0181 Dialog` 新增可选属性 `backdrop: Prop<DialogBackdrop>` 并导出枚举 `DialogBackdrop`（PR #3，感谢 @realmorrisliu）。默认仍为原有的不透明斜线背景 `DialogBackdrop::Hatch`；`DialogBackdrop::Dim` 为半透明遮罩（`color::background`，不透明度 0.75），背后内容保持可见；点按两种背景均会发出 `Close` 关闭对话框。
+- `0181 Dialog` 的两种背景（`Hatch` 与 `Dim`）不再是键盘焦点停点，并对读屏隐藏；键盘与辅助技术用户通过 Escape 或面板内的操作关闭对话框。
 - 全部 22 个 `ely-nsh-*` crate（`0.3.1`）发布至 crates.io。
 
 ## [0.3.0](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.0)

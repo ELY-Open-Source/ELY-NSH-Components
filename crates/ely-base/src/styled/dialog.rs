@@ -73,8 +73,12 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
         move || props.open.get(),
         move || {
             let dim = move || props.backdrop.get() == DialogBackdrop::Dim;
+            // Both backdrops close on a press but stay out of the Tab order and away from screen readers:
+            // the modal's own Escape and the panel's actions close it for keyboard and assistive users.
             let backdrop_hatch = hatched()
                 .style_when(dim, |s| s.hidden())
+                .focusable(false)
+                .accessibility_elements_hidden(true)
                 .on_press(move || cx.emit(DialogEvent::Close));
             let backdrop_dim = view()
                 .absolute()
@@ -82,6 +86,8 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
                 .bg(color::background)
                 .opacity(0.75)
                 .style_when(move || !dim(), |s| s.hidden())
+                .focusable(false)
+                .accessibility_elements_hidden(true)
                 .on_press(move || cx.emit(DialogEvent::Close));
             let dot = view().size(icon_dot()).rounded(radius::PILL).bg(move || {
                 match props.variant.get() {
