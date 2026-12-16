@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.1](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.1)
+
+- Added an optional `backdrop: Prop<DialogBackdrop>` prop to `0181 Dialog` in `ely-nsh-base` and exported `DialogBackdrop` (PR #3, thanks @realmorrisliu). `DialogBackdrop::Hatch` remains the default opaque hatched backdrop; `DialogBackdrop::Dim` renders a translucent scrim (`color::background` at 0.75 opacity) so underlying content stays visible. Clicking either backdrop emits `Close`.
+- Published all 22 `ely-nsh-*` crates (`0.3.1`) to crates.io.
+
+### 0.3.1
+
+- 为 `ely-nsh-base` 中的 `0181 Dialog` 新增可选属性 `backdrop: Prop<DialogBackdrop>` 并导出枚举 `DialogBackdrop`（PR #3，感谢 @realmorrisliu）。默认仍为原有的不透明斜线背景 `DialogBackdrop::Hatch`；`DialogBackdrop::Dim` 为半透明遮罩（`color::background`，不透明度 0.75），背后内容保持可见；点按两种背景均会发出 `Close` 关闭对话框。
+- 全部 22 个 `ely-nsh-*` crate（`0.3.1`）发布至 crates.io。
+
 ## [0.3.0](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.0)
 
 - Upgraded `nsh-core`, `nsh-base`, `nsh-engine`, and `nsh-testing` dependencies from `0.9.0` to `0.10.0` (transitive `quickjs-jit` `0.14.2` → `0.15.0`); updated `README.md` and `README.zh-CN.md` to NSH CLI `v0.10.0`.
