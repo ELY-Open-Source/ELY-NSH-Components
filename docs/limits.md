@@ -1,6 +1,6 @@
 # NSH 备忘与限制
 
-项目现用 NSH v0.9.0（A25）。L1–L18 与 API 表的源码行号原写于 v0.4.0 checkout；2026-12-12 定稿时对照 v0.9.0 checkout（本地 `.ref/nsh`）逐项核对，能在源码或文档中找到的已改为 v0.9.0 位置，找不到或只能实机复现的在末节「定稿核对」标为未重核。L19 起的条目写于 v0.9.0。v0.9.0 的改名：`virtual_list` → `list`，`KeyOptions` 增字段（用 `..KeyOptions::default()`），测试 `Headless::drag` 增 `DragOptions` 参数，帧率日志 target `nsh::perf` → `nsh::fps`。文档页指 `website/docs/*.md`、`docs/dev/*.md`。
+项目现用 NSH v0.10.0（A89，2026-12-16 由 v0.9.0 升级）；以下 L1–L35 为 v0.9.0 上的核对结果，未在 v0.10.0 逐项复核。v0.10.0 的适配：`AccessibilityValue` 增字段（用 `..Default::default()`），`Event` 的 `#[args]` 不能用 JS 保留字。原记录：L1–L18 与 API 表的源码行号原写于 v0.4.0 checkout；2026-12-12 定稿时对照 v0.9.0 checkout（本地 `.ref/nsh`）逐项核对，能在源码或文档中找到的已改为 v0.9.0 位置，找不到或只能实机复现的在末节「定稿核对」标为未重核。L19 起的条目写于 v0.9.0。v0.9.0 的改名：`virtual_list` → `list`，`KeyOptions` 增字段（用 `..KeyOptions::default()`），测试 `Headless::drag` 增 `DragOptions` 参数，帧率日志 target `nsh::perf` → `nsh::fps`。文档页指 `website/docs/*.md`、`docs/dev/*.md`。
 
 ## 本项目用到的 API
 
@@ -96,7 +96,7 @@
 
 | # | 限制 | 影响 | workaround | 依据 |
 |---|---|---|---|---|
-| L1 | crates.io `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs` | v0.4.0 阶段 iOS 构建失败 | 历史方案（v0.4.0）：nsh crate 曾改用 git 仓库 tag；v0.9.0 已修复，现 `Cargo.toml:16–19` 直接使用 crates.io `"0.9.0"`（六 target 打包通过） | `crates/nsh-platform-ios/src/lib.rs`（v0.4.0）；`Cargo.toml:16–19`；`docs/environment.md` |
+| L1 | crates.io `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs` | v0.4.0 阶段 iOS 构建失败 | 历史方案（v0.4.0）：nsh crate 曾改用 git 仓库 tag；v0.9.0 已修复，`Cargo.toml:16–19` 改为直接使用 crates.io `"0.9.0"`（六 target 打包通过）；现为 `"0.10.0"`（A89，windows、web 打包通过，其余 target 未在 0.10.0 打包） | `crates/nsh-platform-ios/src/lib.rs`（v0.4.0）；`Cargo.toml:16–19`；`docs/environment.md` |
 | L2 | `nsh` 取 `adb devices` 第一台，无设备参数 | 本机连 10 台真机时会装到真机 | 独立 adb server：`ANDROID_ADB_SERVER_PORT=5039`、`adb --one-device none-usb start-server` | v0.4.0 `crates/nsh-cli/src/android.rs:447`；v0.9.0 已有 `--device` 与 `ANDROID_SERIAL`（`crates/nsh-cli/src/android.rs:1654–1658`，`nsh test` 经 `test_android.rs:42`） |
 | L3 | `--fps` 只给每秒聚合值，无逐帧数据与 p99；android、web 无读数 | CI ⑧ 的 p95/p99/掉帧率不能直接取 | T11 另做逐帧采集（Android `dumpsys gfxinfo framestats`，web CDP Tracing） | `website/docs/cli.md:154`；`crates/nsh-engine/src/perf.rs:100`（120 帧窗口）、`:480`（fps 由首末帧间隔算出） |
 | L4 | NSH 无独立合成线程 API；原生动画图在各平台主线程 / UI 线程的帧时钟上求值，与引擎线程（JS、布局）分离；web 二者同在页面主线程 | §9「动画在 compositor/render 线程」按「原生动画图，不经引擎线程」实现 | 动画只绑可绑定属性，不逐帧写 signal | `docs/dev/animation.md:229`；`docs/dev/architecture.md` |
