@@ -1,4 +1,4 @@
-//! 1762 NearbyStops: stops near the user: keys to show bus, tram or rail, and the stops with their distance and lines. (compose f117ead0)
+//! 1762 NearbyStops: stops near the user: keys to show bus, tram or rail, and the stops with their distance and lines. (compose cd2e5442)
 
 use ely_nsh_base::{HeadingVariant, ListVariant, SegmentedControlVariant, Size, StackVariant, heading, list, segmented_control, stack};
 use nsh_core::prelude::*;

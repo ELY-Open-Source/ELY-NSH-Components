@@ -154,7 +154,7 @@ pub fn PageIndicatorLeds(props: PageIndicatorLedsProps, cx: Scope<PageIndicatorL
                 .role(AccessibilityRole::Adjustable)
                 .focusable(true)
                 .label(props.label)
-                .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(1.0), max: Some(total() as f32), now: Some((page.get() + 1) as f32), text: Some(now().to_string().into()) }))
+                .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(1.0), max: Some(total() as f32), now: Some((page.get() + 1) as f32), text: Some(now().to_string().into()), ..Default::default() }))
                 .on_focus(move || focused.set(true))
                 .on_blur(move || focused.set(false))
                 .p(space::S1)

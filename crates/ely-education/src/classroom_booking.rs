@@ -1,4 +1,4 @@
-//! 1017 ClassroomBooking: booking a room: the room from a menu, the day on a calendar, the period, the number of people, the equipment needed, and a key that books it once a room and day are set. (compose 0ca0a536)
+//! 1017 ClassroomBooking: booking a room: the room from a menu, the day on a calendar, the period, the number of people, the equipment needed, and a key that books it once a room and day are set. (compose 06b0671c)
 
 use ely_nsh_base::{ButtonVariant, CalendarVariant, CheckboxGroupVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, SelectItem, Size, StackVariant, button, calendar, checkbox_group, number_field, radio_group, select, stack};
 use nsh_core::prelude::*;

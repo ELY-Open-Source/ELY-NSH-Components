@@ -1,4 +1,4 @@
-//! 2236 ScrapReporting: logging scrap: the order, why it was scrapped, how many, a photo of it, and a key to report it. (compose 0b56c0d9)
+//! 2236 ScrapReporting: logging scrap: the order, why it was scrapped, how many, a photo of it, and a key to report it. (compose 247baaca)
 
 use ely_nsh_base::{ButtonVariant, HeadingVariant, ImageUploaderVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, StackVariant, button, heading, image_uploader, number_field, radio_group, stack};
 use nsh_core::prelude::*;

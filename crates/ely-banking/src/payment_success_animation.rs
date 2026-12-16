@@ -1,4 +1,4 @@
-//! 0549 PaymentSuccessAnimation: a payment gone through: a ring that sweeps full as it appears, the amount large, who was paid and when, then done. (compose 4b766c6f)
+//! 0549 PaymentSuccessAnimation: a payment gone through: a ring that sweeps full as it appears, the amount large, who was paid and when, then done. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, HeadingVariant, ProgressRingVariant, Size, StackVariant, TextVariant, button, heading, progress_ring, stack, text};
 use nsh_core::prelude::*;

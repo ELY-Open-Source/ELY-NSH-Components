@@ -1,4 +1,4 @@
-//! 1255 EditorGutter: the gutter beside code: each line's number, a mark for added, changed or deleted lines, a key to set or clear a breakpoint, and the line itself. (compose 849b3d11)
+//! 1255 EditorGutter: the gutter beside code: each line's number, a mark for added, changed or deleted lines, a key to set or clear a breakpoint, and the line itself. (compose 82517136)
 
 use ely_nsh_base::{BadgeVariant, CodeVariant, IconButtonVariant, IconGlyph, Size, StackVariant, badge, code, icon_button, stack};
 use nsh_core::prelude::*;

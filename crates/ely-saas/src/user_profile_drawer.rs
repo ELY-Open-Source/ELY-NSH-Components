@@ -1,4 +1,4 @@
-//! 1089 UserProfileDrawer: a member's profile in a side drawer: their card with presence, their email, role, join date and last activity, a role menu, and a key to deactivate. (compose 3f0af7ff)
+//! 1089 UserProfileDrawer: a member's profile in a side drawer: their card with presence, their email, role, join date and last activity, a role menu, and a key to deactivate. (compose ffc44666)
 
 use ely_nsh_base::{AvatarVariant, ButtonVariant, DescriptionListVariant, DrawerVariant, HeadingVariant, Size, StatusDotVariant, avatar, button, description_list, drawer, dropdown_menu, heading, status_dot};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2266 AlarmFloodView: an alarm flood: alarms per ten minutes as bars against the flood threshold, a lamp while in flood, and the tags raising the most. (compose 0b56c0d9)
+//! 2266 AlarmFloodView: an alarm flood: alarms per ten minutes as bars against the flood threshold, a lamp while in flood, and the tags raising the most. (compose 247baaca)
 
 use ely_nsh_base::{BarChartVariant, LedIndicatorVariant, ListVariant, Size, StackVariant, bar_chart, led_indicator, list, stack};
 use nsh_core::prelude::*;

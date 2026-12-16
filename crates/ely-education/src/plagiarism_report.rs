@@ -1,4 +1,4 @@
-//! 0985 PlagiarismReport: how much of a piece matches other sources: the overall match on a meter, the sources with their share as bars, and the text with the matched passage marked when a source is chosen. (compose 0ca0a536)
+//! 0985 PlagiarismReport: how much of a piece matches other sources: the overall match on a meter, the sources with their share as bars, and the text with the matched passage marked when a source is chosen. (compose 06b0671c)
 
 use ely_nsh_base::{BarChartVariant, GaugeChartVariant, HighlightVariant, Size, StackVariant, bar_chart, gauge_chart, highlight, segmented_control, stack};
 use nsh_core::prelude::*;

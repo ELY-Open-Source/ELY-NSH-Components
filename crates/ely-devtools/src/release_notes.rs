@@ -1,4 +1,4 @@
-//! 1176 ReleaseNotes: what a release holds: a menu of versions, the release date and change count, the changes under sticky feature, fix and breaking bands, and the files to download. (compose 849b3d11)
+//! 1176 ReleaseNotes: what a release holds: a menu of versions, the release date and change count, the changes under sticky feature, fix and breaking bands, and the files to download. (compose 82517136)
 
 use ely_nsh_base::{DescriptionListVariant, DropdownMenuVariant, ListVariant, Size, StackVariant, StickyHeaderVariant, description_list, dropdown_menu, list, stack, sticky_header};
 use nsh_core::prelude::*;

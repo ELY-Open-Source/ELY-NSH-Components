@@ -1,4 +1,4 @@
-//! 1783 PassPlans: ride passes side by side: each plan's price, rides and minutes in rows, the best value tagged, and the plan picked. (compose f117ead0)
+//! 1783 PassPlans: ride passes side by side: each plan's price, rides and minutes in rows, the best value tagged, and the plan picked. (compose cd2e5442)
 
 use ely_nsh_base::{CaptionVariant, ComparisonVariant, HeadingVariant, StackVariant, caption, comparison, heading, stack};
 use nsh_core::prelude::*;

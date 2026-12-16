@@ -1,4 +1,4 @@
-//! 0969 AssignmentCard: one piece of homework: its title and course, the brief, points and kind as facts, its state on a tag, the time left to the deadline, and a key to open it. (compose 0ca0a536)
+//! 0969 AssignmentCard: one piece of homework: its title and course, the brief, points and kind as facts, its state on a tag, the time left to the deadline, and a key to open it. (compose 06b0671c)
 
 use ely_nsh_base::{CardVariant, CountdownVariant, DescriptionListVariant, Size, StackVariant, TagVariant, card, countdown, description_list, stack, tag};
 use nsh_core::prelude::*;

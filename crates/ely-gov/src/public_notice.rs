@@ -1,4 +1,4 @@
-//! 2521 PublicNotice: public notices open for comment: the notices, the chosen notice's text, the time left to comment, and a box to send an objection. (compose 13cd6e1b)
+//! 2521 PublicNotice: public notices open for comment: the notices, the chosen notice's text, the time left to comment, and a box to send an objection. (compose 5fb7f096)
 
 use ely_nsh_base::{ButtonVariant, CardVariant, CountdownVariant, Size, StackVariant, button, card, countdown, list, stack, text_area};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1045 SignInCard: signing in to a product: its mark, the id and password with keep-signed-in and a forgotten-password link, and a way to create an account instead. (compose 3f0af7ff)
+//! 1045 SignInCard: signing in to a product: its mark, the id and password with keep-signed-in and a forgotten-password link, and a way to create an account instead. (compose ffc44666)
 
 use ely_nsh_base::{LoginFormEvent, LoginFormVariant, LogoVariant, Size, StackVariant, TextVariant, link, login_form, logo, stack, text};
 use nsh_core::prelude::*;

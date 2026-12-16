@@ -1,4 +1,4 @@
-//! 0529 TravelNoticeForm: telling the bank about a trip: the countries as tags, the dates as a range and a phone to reach while away. (compose 4b766c6f)
+//! 0529 TravelNoticeForm: telling the bank about a trip: the countries as tags, the dates as a range and a phone to reach while away. (compose e926d1c2)
 
 use ely_nsh_base::{DatePickerVariant, FormVariant, Size, TextFieldVariant, date_picker, form, tag_input, text_field};
 use nsh_core::prelude::*;

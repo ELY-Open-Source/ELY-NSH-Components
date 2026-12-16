@@ -1,4 +1,4 @@
-//! 1044 AiTutorPanel: a tutor that answers questions about the lesson: the topic, the conversation, suggested questions to tap, a switch that keeps answers to hints, and a box to ask. (compose 0ca0a536)
+//! 1044 AiTutorPanel: a tutor that answers questions about the lesson: the topic, the conversation, suggested questions to tap, a switch that keeps answers to hints, and a box to ask. (compose 06b0671c)
 
 use ely_nsh_base::{ChatThreadVariant, ComposerVariant, PanelVariant, Size, button_group, chat_thread, composer, panel, switch};
 use nsh_core::prelude::*;

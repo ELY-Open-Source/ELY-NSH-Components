@@ -1,4 +1,4 @@
-//! 0892 QcLeveyJennings: a lab quality control chart: each control run against the mean and the one, two and three standard deviation lines, the mean, deviation and spread, and a warning lamp when a run falls outside three. (compose 3d84b62d)
+//! 0892 QcLeveyJennings: a lab quality control chart: each control run against the mean and the one, two and three standard deviation lines, the mean, deviation and spread, and a warning lamp when a run falls outside three. (compose 7c58d73b)
 
 use ely_nsh_base::{LedIndicatorVariant, LineChartVariant, PanelVariant, StackVariant, kpi_strip, led_indicator, line_chart, panel, stack};
 use nsh_core::prelude::*;

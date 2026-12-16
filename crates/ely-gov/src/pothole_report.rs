@@ -1,4 +1,4 @@
-//! 2512 PotholeReport: reporting a pothole: photos dropped in, where it is, how big it is, a note, and a send key. (compose 13cd6e1b)
+//! 2512 PotholeReport: reporting a pothole: photos dropped in, where it is, how big it is, a note, and a send key. (compose 5fb7f096)
 
 use ely_nsh_base::{DropzoneVariant, dropzone, form, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;

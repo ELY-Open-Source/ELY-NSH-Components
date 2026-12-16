@@ -176,7 +176,7 @@ pub fn UploadProgress(props: UploadProgressProps, cx: Scope<UploadProgressEvent>
         .accessible(true)
         .role(AccessibilityRole::Progressbar)
         .label(props.label)
-        .accessibility_value(move || Some(AccessibilityValue { min: Some(0.0), max: Some(100.0), now: Some((overall() * 100.0) as f32), text: None }))
+        .accessibility_value(move || Some(AccessibilityValue { min: Some(0.0), max: Some(100.0), now: Some((overall() * 100.0) as f32), text: None, ..Default::default() }))
         .gap(space::S2)
         .child(head)
         .child(strip)

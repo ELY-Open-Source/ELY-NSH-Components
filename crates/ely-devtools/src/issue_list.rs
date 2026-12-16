@@ -1,4 +1,4 @@
-//! 1172 IssueList: a repository's issues: a switch between open and closed with their counts, a key for a new issue, a find field, and the issues with their number and labels. (compose 849b3d11)
+//! 1172 IssueList: a repository's issues: a switch between open and closed with their counts, a key for a new issue, a find field, and the issues with their number and labels. (compose 82517136)
 
 use ely_nsh_base::{ButtonVariant, ListVariant, Size, StackVariant, button, list, search_field, segmented_nav, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0544 ReconciliationTable: the books against the bank: rows filtered by matched, unmatched or partial, the difference left in a window, matching run with a key. (compose 4b766c6f)
+//! 0544 ReconciliationTable: the books against the bank: rows filtered by matched, unmatched or partial, the difference left in a window, matching run with a key. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, ChipSelectVariant, DataTableVariant, MonoReadoutVariant, Size, StackVariant, button, chip_select, data_table, mono_readout, stack};
 use nsh_core::prelude::*;

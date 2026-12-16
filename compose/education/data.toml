@@ -323,7 +323,7 @@ props = [
   "variant: ClassAverageChartVariant # Lines or areas.",
 ]
 variants = ["Line # Lines.", "Area # Areas."]
-events = ["Toggle(u32, bool) class, shown # A class was hidden or shown."]
+events = ["Toggle(u32, bool) class_index, shown # A class was hidden or shown."]
 body = '''
 let hidden = signal(Vec::<u32>::new());
 let shown = move || (0..props.classes.with(|c| c.len()) as u32).filter(|i| !hidden.with(|h| h.contains(i))).collect::<Vec<_>>();

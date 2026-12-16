@@ -1,4 +1,4 @@
-//! 2500 MissingPersonAlert: a missing person alert: the urgent notice, the person's photo and description, where they were last seen, and keys to call or share. (compose 13cd6e1b)
+//! 2500 MissingPersonAlert: a missing person alert: the urgent notice, the person's photo and description, where they were last seen, and keys to call or share. (compose 5fb7f096)
 
 use ely_nsh_base::{AlertVariant, ButtonGroupVariant, DescriptionListVariant, ImageVariant, StackVariant, alert, button_group, description_list, image, stack};
 use nsh_core::prelude::*;

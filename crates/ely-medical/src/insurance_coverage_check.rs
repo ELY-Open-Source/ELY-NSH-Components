@@ -1,4 +1,4 @@
-//! 0911 InsuranceCoverageCheck: checking whether a medicine is covered: the medicine found by name, its tier, copay and quantity limit on a strip, and a warning when it needs prior authorisation. (compose 3d84b62d)
+//! 0911 InsuranceCoverageCheck: checking whether a medicine is covered: the medicine found by name, its tier, copay and quantity limit on a strip, and a warning when it needs prior authorisation. (compose 7c58d73b)
 
 use ely_nsh_base::{CalloutVariant, KpiStripVariant, Size, StackVariant, callout, kpi_strip, list, search_field, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1251 FirewallRules: a firewall's rules: a switch between inbound and outbound, those rules as a table of port, source and action, and a row to add a rule. (compose 849b3d11)
+//! 1251 FirewallRules: a firewall's rules: a switch between inbound and outbound, those rules as a table of port, source and action, and a row to add a rule. (compose 82517136)
 
 use ely_nsh_base::{ButtonVariant, DataTableVariant, RadioGroupVariant, Size, StackVariant, button, data_table, radio_group, segmented_control, stack, text_field};
 use nsh_core::prelude::*;

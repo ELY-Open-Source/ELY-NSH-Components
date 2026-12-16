@@ -1,4 +1,4 @@
-//! 2276 SisStatus: the safety instrumented system: each safety function with its state — healthy, bypassed or tripped — when its proof test falls due, and how many stand bypassed. (compose 0b56c0d9)
+//! 2276 SisStatus: the safety instrumented system: each safety function with its state — healthy, bypassed or tripped — when its proof test falls due, and how many stand bypassed. (compose 247baaca)
 
 use ely_nsh_base::{BadgeVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, StatusDotVariant, badge, heading, icon_button, label, stack, status_dot};
 use nsh_core::prelude::*;
@@ -36,7 +36,7 @@ pub enum SisStatusVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum SisStatusEvent {
     /// A function was opened.
-    #[args(function)]
+    #[args(function_index)]
     Open(u32),
 }
 

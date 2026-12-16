@@ -1,4 +1,4 @@
-//! 1238 ClusterOverview: a Kubernetes cluster at a glance: its version, node and pod counts, cluster CPU and memory on two gauges, and a grid of every node's CPU, memory and pod load. (compose 849b3d11)
+//! 1238 ClusterOverview: a Kubernetes cluster at a glance: its version, node and pod counts, cluster CPU and memory on two gauges, and a grid of every node's CPU, memory and pod load. (compose 82517136)
 
 use ely_nsh_base::{GaugeChartVariant, HeatmapVariant, KpiStripVariant, Size, StackVariant, gauge_chart, heatmap, kpi_strip, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2477 TransitFleet: the bus fleet: on time, late and out of service as tabs with their counts, and the buses in the chosen state with route and delay. (compose 13cd6e1b)
+//! 2477 TransitFleet: the bus fleet: on time, late and out of service as tabs with their counts, and the buses in the chosen state with route and delay. (compose 5fb7f096)
 
 use ely_nsh_base::{CardVariant, ListVariant, SegmentedNavVariant, StackVariant, card, list, segmented_nav, stack};
 use nsh_core::prelude::*;

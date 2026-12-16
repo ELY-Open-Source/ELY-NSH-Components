@@ -1,4 +1,4 @@
-//! 0920 HydrationTracker: water drunk today: a bar of lamps filling toward the goal, the total in millilitres, and keys to add a glass or bottle. (compose 3d84b62d)
+//! 0920 HydrationTracker: water drunk today: a bar of lamps filling toward the goal, the total in millilitres, and keys to add a glass or bottle. (compose 7c58d73b)
 
 use ely_nsh_base::{LedBarVariant, PanelVariant, Size, button_group, led_bar, number_display, panel};
 use nsh_core::prelude::*;

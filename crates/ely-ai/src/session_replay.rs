@@ -1,4 +1,4 @@
-//! 2636 SessionReplay: replaying a session: the messages up to the moment picked, and a rail to seek through the session by its chapters. (compose 56501100)
+//! 2636 SessionReplay: replaying a session: the messages up to the moment picked, and a rail to seek through the session by its chapters. (compose 20975926)
 
 use ely_nsh_base::{ScrubberVariant, Size, StackVariant, chat_thread, scrubber, stack};
 use nsh_core::prelude::*;

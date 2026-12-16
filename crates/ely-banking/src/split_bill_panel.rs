@@ -1,4 +1,4 @@
-//! 0504 SplitBillPanel: a bill shared out: evenly, or by a slider per person in percent, each share read back in a table before the requests go. (compose 4b766c6f)
+//! 0504 SplitBillPanel: a bill shared out: evenly, or by a slider per person in percent, each share read back in a table before the requests go. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, DataTableVariant, NumberRange, PanelVariant, SegmentedControlVariant, Size, SliderVariant, StackVariant, button, data_table, number_display, panel, segmented_control, slider, stack};
 use nsh_core::prelude::*;

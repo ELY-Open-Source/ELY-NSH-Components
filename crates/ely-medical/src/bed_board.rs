@@ -1,4 +1,4 @@
-//! 0863 BedBoard: a ward's beds at a glance: how many are taken, free or being cleaned, and each bed as a tile with its patient and state. (compose 3d84b62d)
+//! 0863 BedBoard: a ward's beds at a glance: how many are taken, free or being cleaned, and each bed as a tile with its patient and state. (compose 7c58d73b)
 
 use ely_nsh_base::{CardGridVariant, KpiStripVariant, StackVariant, card_grid, kpi_strip, stack};
 use nsh_core::prelude::*;

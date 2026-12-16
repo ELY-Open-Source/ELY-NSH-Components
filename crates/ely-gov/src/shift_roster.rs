@@ -1,4 +1,4 @@
-//! 2501 ShiftRoster: the duty roster: who is on duty now, and the shifts across the week with each officer's post. (compose 13cd6e1b)
+//! 2501 ShiftRoster: the duty roster: who is on duty now, and the shifts across the week with each officer's post. (compose 5fb7f096)
 
 use ely_nsh_base::{AvatarGroupVariant, Size, StackVariant, WeekViewVariant, avatar_group, stack, week_view};
 use nsh_core::prelude::*;

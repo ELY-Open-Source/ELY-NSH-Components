@@ -11,7 +11,7 @@ props = [
   "variant: TimetableGridVariant # Outline, striped or ledger grid.",
 ]
 variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
-events = ["Class(u32) class # Another class was shown.", "Select(u32) period # A period was chosen."]
+events = ["Class(u32) class_index # Another class was shown.", "Select(u32) period # A period was chosen."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let class = signal(0u32);

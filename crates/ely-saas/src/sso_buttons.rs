@@ -1,4 +1,4 @@
-//! 1046 SsoButtons: single sign-on: a key per identity provider, then a work email that finds the company's own SAML connection. (compose 3f0af7ff)
+//! 1046 SsoButtons: single sign-on: a key per identity provider, then a work email that finds the company's own SAML connection. (compose ffc44666)
 
 use ely_nsh_base::{ButtonGroupVariant, ButtonVariant, DividerVariant, Size, StackVariant, TextFieldVariant, button, button_group, divider, stack, text_field};
 use nsh_core::prelude::*;

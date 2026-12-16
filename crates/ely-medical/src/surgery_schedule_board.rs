@@ -1,4 +1,4 @@
-//! 0872 SurgeryScheduleBoard: the operating theatre's day: each case as a bar from its start hour for its length, the current hour marked, theatres picked one at a time, and a case opening its detail. (compose 3d84b62d)
+//! 0872 SurgeryScheduleBoard: the operating theatre's day: each case as a bar from its start hour for its length, the current hour marked, theatres picked one at a time, and a case opening its detail. (compose 7c58d73b)
 
 use ely_nsh_base::{GanttChartVariant, StackVariant, gantt_chart, segmented_nav, stack};
 use nsh_core::prelude::*;
@@ -36,7 +36,7 @@ pub enum SurgeryScheduleBoardVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum SurgeryScheduleBoardEvent {
     /// A case was opened, by index in the full list.
-    #[args(case)]
+    #[args(case_index)]
     Open(u32),
 }
 

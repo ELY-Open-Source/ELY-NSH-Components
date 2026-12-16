@@ -1,4 +1,4 @@
-//! 2555 InterruptButton: stopping a running agent: a lamp lit while it runs with the seconds so far, a key held down to stop it, and the shortcut that does the same. (compose 56501100)
+//! 2555 InterruptButton: stopping a running agent: a lamp lit while it runs with the seconds so far, a key held down to stop it, and the shortcut that does the same. (compose 20975926)
 
 use ely_nsh_base::{HoldButtonVariant, KbdVariant, LedIndicatorVariant, MonoReadoutVariant, Size, StackVariant, hold_button, kbd, led_indicator, mono_readout, stack};
 use nsh_core::prelude::*;

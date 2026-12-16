@@ -1,4 +1,4 @@
-//! 0831 SymptomChecker: a symptom check in steps: the symptoms picked as chips, how long they have lasted, how bad they are, then advice on where to seek care that rises with severity. (compose 3d84b62d)
+//! 0831 SymptomChecker: a symptom check in steps: the symptoms picked as chips, how long they have lasted, how bad they are, then advice on where to seek care that rises with severity. (compose 7c58d73b)
 
 use ely_nsh_base::{CalloutVariant, FormWizardVariant, callout, chip_select, form_wizard, radio_group, rating};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0578 TransactionPinPad: a transaction PIN keyed on a pad that can scramble its digits, each digit filling a masked cell, sent once full. (compose 4b766c6f)
+//! 0578 TransactionPinPad: a transaction PIN keyed on a pad that can scramble its digits, each digit filling a masked cell, sent once full. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, IconButtonVariant, IconGlyph, LinkVariant, OtpInputVariant, Size, StackVariant, button, icon_button, link, otp_input, stack};
 use nsh_core::prelude::*;

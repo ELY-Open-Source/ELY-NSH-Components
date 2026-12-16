@@ -1,4 +1,4 @@
-//! 1143 FeedbackWidget: a short note from a user: how the product feels on a scale, what it is about, what happened, whether they may be contacted, and a thank-you once sent. (compose 3f0af7ff)
+//! 1143 FeedbackWidget: a short note from a user: how the product feels on a scale, what it is about, what happened, whether they may be contacted, and a thank-you once sent. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, CalloutVariant, PanelVariant, RatingVariant, Size, StackVariant, button, callout, checkbox, chip_select, panel, rating, stack, text_area};
 use nsh_core::prelude::*;

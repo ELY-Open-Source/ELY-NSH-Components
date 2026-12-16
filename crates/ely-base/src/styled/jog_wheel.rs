@@ -146,7 +146,7 @@ pub fn JogWheel(props: JogWheelProps, cx: Scope<JogWheelEvent>) -> impl IntoElem
         .accessible(true)
         .role(AccessibilityRole::Adjustable)
         .label(props.label)
-        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: None, now: Some(frame.get() as f32), text: Some(props.readout.get().replace("{value}", &frame.get().to_string()).into()) }))
+        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: None, now: Some(frame.get() as f32), text: Some(props.readout.get().replace("{value}", &frame.get().to_string()).into()), ..Default::default() }))
         .accessibility_actions(vec![
             nsh_core::AccessibilityActionDef { name: "increment".into(), label: None },
             nsh_core::AccessibilityActionDef { name: "decrement".into(), label: None },

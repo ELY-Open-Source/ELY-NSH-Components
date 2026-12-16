@@ -1,4 +1,4 @@
-//! 2418 ApplicationTracker: where an application stands: its case number, a bar of the stages passed, and the stages with their times and notes on a timeline. (compose 13cd6e1b)
+//! 2418 ApplicationTracker: where an application stands: its case number, a bar of the stages passed, and the stages with their times and notes on a timeline. (compose 5fb7f096)
 
 use ely_nsh_base::{PanelVariant, ProgressBarVariant, TimelineVariant, panel, progress_bar, timeline};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2607 ConditionNode: a branch on the board: rules on the data joined by all or any, and lamps for which way the last run went. (compose 56501100)
+//! 2607 ConditionNode: a branch on the board: rules on the data joined by all or any, and lamps for which way the last run went. (compose 20975926)
 
 use ely_nsh_base::{LedIndicatorVariant, StackVariant, led_indicator, query_builder, stack};
 use nsh_core::prelude::*;

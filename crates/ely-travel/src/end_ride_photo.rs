@@ -1,4 +1,4 @@
-//! 1772 EndRidePhoto: ending the ride with proof: a frame for the parked scooter's photo, the parking checks to tick, and an end key that wakes once both are done. (compose f117ead0)
+//! 1772 EndRidePhoto: ending the ride with proof: a frame for the parked scooter's photo, the parking checks to tick, and an end key that wakes once both are done. (compose cd2e5442)
 
 use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, ImageUploaderVariant, StackVariant, button, checkbox_group, image_uploader, stack};
 use nsh_core::prelude::*;

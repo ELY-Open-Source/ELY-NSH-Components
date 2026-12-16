@@ -1,4 +1,4 @@
-//! 2189 PumpControl: a pump's faceplate: whether it runs, its run hours, a power switch, and a knob for its speed. (compose 0b56c0d9)
+//! 2189 PumpControl: a pump's faceplate: whether it runs, its run hours, a power switch, and a knob for its speed. (compose 247baaca)
 
 use ely_nsh_base::{HeadingVariant, KnobVariant, LedIndicatorVariant, Size, StackVariant, heading, knob, led_indicator, mono_readout, power_toggle, stack};
 use nsh_core::prelude::*;

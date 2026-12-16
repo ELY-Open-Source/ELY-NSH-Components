@@ -591,7 +591,7 @@ props = [
   "variant: SurgeryScheduleBoardVariant # Bars or ruled.",
 ]
 variants = ["Bars # Bars.", "Ruled # Ruled."]
-events = ["Open(u32) case # A case was opened, by index in the full list."]
+events = ["Open(u32) case_index # A case was opened, by index in the full list."]
 body = '''
 let room = signal(0u32);
 let keep = move || props.cases.with(|c| (0..c.len()).filter(|i| c[*i].first().and_then(|t| t.parse::<u32>().ok()) == Some(room.get())).collect::<Vec<_>>());

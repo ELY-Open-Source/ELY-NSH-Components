@@ -1,4 +1,4 @@
-//! 0958 ClassChat: the class's chat: a switch between everyone and the teacher only, the messages with their times, who is typing, and a box to write and send. (compose 0ca0a536)
+//! 0958 ClassChat: the class's chat: a switch between everyone and the teacher only, the messages with their times, who is typing, and a box to write and send. (compose 06b0671c)
 
 use ely_nsh_base::{ChatThreadVariant, ComposerVariant, Size, StackVariant, TypingIndicatorVariant, chat_thread, composer, segmented_control, stack, typing_indicator};
 use nsh_core::prelude::*;

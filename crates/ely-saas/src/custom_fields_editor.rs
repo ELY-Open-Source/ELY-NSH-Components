@@ -1,4 +1,4 @@
-//! 1133 CustomFieldsEditor: the extra fields a record carries: the fields in an editable table of name, type and help text, and a row to add one by name and type. (compose 3f0af7ff)
+//! 1133 CustomFieldsEditor: the extra fields a record carries: the fields in an editable table of name, type and help text, and a row to add one by name and type. (compose ffc44666)
 
 use ely_nsh_base::{EditableTableEvent, EditableTableVariant, IconButtonVariant, IconGlyph, Size, StackVariant, dropdown_menu, editable_table, icon_button, stack, text_field};
 use nsh_core::prelude::*;

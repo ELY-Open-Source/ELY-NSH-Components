@@ -1,4 +1,4 @@
-//! 0514 CardFlipDetails: a card's face turned to its back by a held key: the full number, expiry and security code, copyable, hidden again with one press. (compose 4b766c6f)
+//! 0514 CardFlipDetails: a card's face turned to its back by a held key: the full number, expiry and security code, copyable, hidden again with one press. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, CardVariant, CopyButtonVariant, DescriptionListVariant, HoldButtonVariant, MonoReadoutVariant, StackVariant, button, card, copy_button, description_list, hold_button, mono_readout, stack};
 use nsh_core::prelude::*;

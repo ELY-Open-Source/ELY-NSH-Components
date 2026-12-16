@@ -1,4 +1,4 @@
-//! 1158 FeatureRequestBoard: what customers ask the product to do: requests on a board from review to shipped, each with its votes, sorted by votes or age, and a box to post a new one. (compose 3f0af7ff)
+//! 1158 FeatureRequestBoard: what customers ask the product to do: requests on a board from review to shipped, each with its votes, sorted by votes or age, and a box to post a new one. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, KanbanEvent, KanbanVariant, Size, StackVariant, button, kanban, segmented_control, stack, text_field};
 use nsh_core::prelude::*;

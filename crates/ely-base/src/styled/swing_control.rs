@@ -135,7 +135,7 @@ pub fn SwingControl(props: SwingControlProps, cx: Scope<SwingControlEvent>) -> i
         .role(AccessibilityRole::Adjustable)
         .focusable(true)
         .label(props.label)
-        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(50.0), max: Some(75.0), now: Some(percent()), text: Some(readout().to_string().into()) }))
+        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(50.0), max: Some(75.0), now: Some(percent()), text: Some(readout().to_string().into()), ..Default::default() }))
         .on_focus(move || focused.set(true))
         .on_blur(move || focused.set(false))
         .relative()

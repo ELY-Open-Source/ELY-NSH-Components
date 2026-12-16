@@ -1,4 +1,4 @@
-//! 0576 TermsAcceptance: the account's terms read to the end before they can be accepted, marketing consent kept separate, the full PDF one link away. (compose 4b766c6f)
+//! 0576 TermsAcceptance: the account's terms read to the end before they can be accepted, marketing consent kept separate, the full PDF one link away. (compose e926d1c2)
 
 use ely_nsh_base::{ConsentFormVariant, LinkVariant, StackVariant, consent_form, link, stack};
 use nsh_core::prelude::*;

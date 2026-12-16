@@ -1,4 +1,4 @@
-//! 1193 RunnerStatus: the machines that run jobs: counts of idle, busy and offline runners, a filter by state, and each runner with its lamp, labels and load trace. (compose 849b3d11)
+//! 1193 RunnerStatus: the machines that run jobs: counts of idle, busy and offline runners, a filter by state, and each runner with its lamp, labels and load trace. (compose 82517136)
 
 use ely_nsh_base::{KpiStripVariant, Size, StackVariant, StatusDotVariant, TextVariant, kpi_strip, segmented_control, sparkline, stack, status_dot, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1200 LogStream: logs as they arrive: a live lamp, a switch between services, a count of lines, and the stream filtered by level and pinned to the newest line. (compose 849b3d11)
+//! 1200 LogStream: logs as they arrive: a live lamp, a switch between services, a count of lines, and the stream filtered by level and pinned to the newest line. (compose 82517136)
 
 use ely_nsh_base::{LedIndicatorVariant, LogViewerVariant, Size, StackVariant, TextVariant, led_indicator, log_viewer, segmented_control, stack, text};
 use nsh_core::prelude::*;

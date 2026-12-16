@@ -1,4 +1,4 @@
-//! 1202 SpanDetail: one span: its name with an ok or error badge and a key to copy its ID, its service, operation, start and duration, and its attributes as a JSON tree. (compose 849b3d11)
+//! 1202 SpanDetail: one span: its name with an ok or error badge and a key to copy its ID, its service, operation, start and duration, and its attributes as a JSON tree. (compose 82517136)
 
 use ely_nsh_base::{BadgeVariant, CopyButtonVariant, DescriptionListVariant, HeadingVariant, JsonViewerVariant, Size, StackVariant, badge, copy_button, description_list, heading, json_viewer, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1130 ApiUsageChart: calls to a workspace's API over time: totals and the error share on a strip, calls per day traced by outcome, and the share of the rate limit used. (compose 3f0af7ff)
+//! 1130 ApiUsageChart: calls to a workspace's API over time: totals and the error share on a strip, calls per day traced by outcome, and the share of the rate limit used. (compose ffc44666)
 
 use ely_nsh_base::{KpiStripVariant, LineChartVariant, PanelVariant, ProgressBarVariant, Size, kpi_strip, line_chart, panel, progress_bar};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0912 HeartRateCard: heart rate from a wearable: the beats per minute now against resting with its recent trace, and the minutes spent in each heart rate zone today. (compose 3d84b62d)
+//! 0912 HeartRateCard: heart rate from a wearable: the beats per minute now against resting with its recent trace, and the minutes spent in each heart rate zone today. (compose 7c58d73b)
 
 use ely_nsh_base::{BarChartVariant, StackVariant, StatCardVariant, bar_chart, stack, stat_card};
 use nsh_core::prelude::*;

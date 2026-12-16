@@ -1,4 +1,4 @@
-//! 0953 LivePoll: a question put to the class: the choices to vote on, a vote key, then the running tally as bars with the turnout; the vote can be changed until the poll closes. (compose 0ca0a536)
+//! 0953 LivePoll: a question put to the class: the choices to vote on, a vote key, then the running tally as bars with the turnout; the vote can be changed until the poll closes. (compose 06b0671c)
 
 use ely_nsh_base::{BarChartVariant, ButtonVariant, CaptionVariant, HeadingVariant, RadioGroupVariant, StackVariant, bar_chart, button, caption, heading, radio_group, stack};
 use nsh_core::prelude::*;

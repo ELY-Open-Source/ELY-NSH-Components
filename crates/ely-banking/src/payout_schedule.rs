@@ -1,4 +1,4 @@
-//! 0540 PayoutSchedule: when a merchant is paid out: daily, weekly or monthly, a countdown to the next payout and the coming ones on a rail. (compose 4b766c6f)
+//! 0540 PayoutSchedule: when a merchant is paid out: daily, weekly or monthly, a countdown to the next payout and the coming ones on a rail. (compose e926d1c2)
 
 use ely_nsh_base::{CountdownVariant, PanelVariant, SegmentedControlVariant, Size, TimelineVariant, countdown, panel, segmented_control, timeline};
 use nsh_core::prelude::*;

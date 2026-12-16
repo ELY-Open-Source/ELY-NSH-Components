@@ -1,4 +1,4 @@
-//! 1112 UsageBreakdown: what this period's bill is made of: a pie of each product's share and a table of the lines with their amounts; choosing a line marks its slice. (compose 3f0af7ff)
+//! 1112 UsageBreakdown: what this period's bill is made of: a pie of each product's share and a table of the lines with their amounts; choosing a line marks its slice. (compose ffc44666)
 
 use ely_nsh_base::{DataTableVariant, PieChartVariant, Size, StackVariant, data_table, pie_chart, stack};
 use nsh_core::prelude::*;

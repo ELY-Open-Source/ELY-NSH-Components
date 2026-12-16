@@ -1,4 +1,4 @@
-//! 2513 ParkFacilities: what a park offers: the parks as tabs, the chosen park's photo, and its facilities with their opening hours. (compose 13cd6e1b)
+//! 2513 ParkFacilities: what a park offers: the parks as tabs, the chosen park's photo, and its facilities with their opening hours. (compose 5fb7f096)
 
 use ely_nsh_base::{ImageVariant, SegmentedNavVariant, Size, StackVariant, image, list, segmented_nav, stack};
 use nsh_core::prelude::*;

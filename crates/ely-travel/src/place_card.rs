@@ -1,4 +1,4 @@
-//! 1810 PlaceCard: a place found on the map: its photo, name, kind and distance, its stars, a lamp for open or closed, and a key for directions. (compose f117ead0)
+//! 1810 PlaceCard: a place found on the map: its photo, name, kind and distance, its stars, a lamp for open or closed, and a key for directions. (compose cd2e5442)
 
 use ely_nsh_base::{CardVariant, RatingVariant, Size, StackVariant, StatusDotVariant, ThumbnailVariant, card, rating, stack, status_dot, thumbnail};
 use nsh_core::prelude::*;

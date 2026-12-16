@@ -1,4 +1,4 @@
-//! 1811 PlaceDetailSheet: a place in full: a sheet that rises with the name, keys to go, call, save or share, and tabs for the overview, reviews and details. (compose f117ead0)
+//! 1811 PlaceDetailSheet: a place in full: a sheet that rises with the name, keys to go, call, save or share, and tabs for the overview, reviews and details. (compose cd2e5442)
 
 use ely_nsh_base::{ButtonGroupVariant, DrawerVariant, TabsVariant, button_group, drawer, tabs};
 use nsh_core::prelude::*;

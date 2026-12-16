@@ -438,7 +438,7 @@ props = [
   "variant: DataExportPanelVariant # Exports stacked or summed up.",
 ]
 variants = ["Stack # Stacked.", "Summary # Summed up."]
-events = ["Export(Vec<String>, u32, String) sets, format, span # An export was started.", "Cancel(u32) export # An export was stopped."]
+events = ["Export(Vec<String>, u32, String) sets, format, span # An export was started.", "Cancel(u32) export_index # An export was stopped."]
 body = '''
 let sets = signal(Vec::<String>::new());
 let format = signal(0u32);

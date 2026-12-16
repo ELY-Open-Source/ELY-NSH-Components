@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.3](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.2.3)
+
+- Upgraded `nsh-core`, `nsh-base`, `nsh-engine`, and `nsh-testing` dependencies from `0.9.0` to `0.10.0` (transitive `quickjs-jit` `0.14.2` → `0.15.0`); updated `README.md` and `README.zh-CN.md` to require NSH CLI `v0.10.0`.
+- Adapted to `nsh-core 0.10.0` adding `text_selection` and `text_selection_rects` to `AccessibilityValue` by adding `..Default::default()` across 17 internal constructors in `ely-nsh-base`; public API and accessibility readings are unchanged.
+- Adapted to `nsh 0.10.0`'s `Event` derive macro disallowing JavaScript reserved words as TSX callback parameter names in generated TypeScript declarations by renaming event parameters on 11 domain components (with `compose/*.toml` synced): `0518 PinChangeForm` (`new` → `new_pin`), `0872 SurgeryScheduleBoard` (`case` → `case_index`), `1007 TimetableGrid` (`class` → `class_index`), `1035 ClassAverageChart` (`class` → `class_index`), `1132 DataExportPanel` (`export` → `export_index`), `1170 MergeBox` (`delete` → `delete_branch`), `1799 TrainSeatClass` (`class` → `class_index`), `2276 SisStatus` (`function` → `function_index`), `2437 CaseDispatch` (`case` → `case_index`), `2507 PublicCameraRequest` (`case` → `case_number`), and `2579 OntologyBrowser` (`class` → `class_index`). Rust event enum variants and payload types are unchanged; only generated TypeScript parameter names changed (TSX callbacks pass arguments positionally).
+- Published all 22 `ely-nsh-*` crates (`0.2.3`) to crates.io.
+
+### 0.2.3
+
+- 将 `nsh-core`、`nsh-base`、`nsh-engine` 与 `nsh-testing` 依赖由 `0.9.0` 升至 `0.10.0`（传递依赖 `quickjs-jit` 由 `0.14.2` 升至 `0.15.0`）；同步更新 `README.md` 与 `README.zh-CN.md`，使用本库需 NSH CLI `v0.10.0`。
+- 适配 `nsh-core 0.10.0` 在 `AccessibilityValue` 新增的 `text_selection`、`text_selection_rects` 字段，在 `ely-nsh-base` 内 17 处构造补齐 `..Default::default()`；属内部改动，公开 API 与无障碍读数不变。
+- 适配 `nsh 0.10.0` 的 `Event` 派生宏禁止以 JS 保留字作为 TSX 回调参数名（用于生成的 TypeScript 声明），对 11 个领域组件的事件参数改名并同步 `compose/*.toml`：`0518 PinChangeForm`（`new` → `new_pin`）、`0872 SurgeryScheduleBoard`（`case` → `case_index`）、`1007 TimetableGrid`（`class` → `class_index`）、`1035 ClassAverageChart`（`class` → `class_index`）、`1132 DataExportPanel`（`export` → `export_index`）、`1170 MergeBox`（`delete` → `delete_branch`）、`1799 TrainSeatClass`（`class` → `class_index`）、`2276 SisStatus`（`function` → `function_index`）、`2437 CaseDispatch`（`case` → `case_index`）、`2507 PublicCameraRequest`（`case` → `case_number`）、`2579 OntologyBrowser`（`class` → `class_index`）。Rust 事件枚举变体与载荷类型不变，仅生成的 TypeScript 参数名变化（TSX 回调按位置传参）。
+- 全部 22 个 `ely-nsh-*` crate（`0.2.3`）发布至 crates.io。
+
 ## [0.2.2](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.2.2)
 
 - Made `nsh-base/highlight` optional via a new default-on `highlight` Cargo feature on `ely-nsh-base` (`default = ["qr", "barcode", "highlight"]`), removing `syntect`, `bincode`, and `onig_sys` when built with `default-features = false` (PR #2, thanks @realmorrisliu). Disabling `highlight` turns off syntax highlighting in `0255 RichTextEditor` (language-tagged code blocks), `0256 MarkdownEditor` (source pane and fenced code in the preview) and `0257 CodeEditor`, including where domain components embed them.

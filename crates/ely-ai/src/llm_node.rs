@@ -1,4 +1,4 @@
-//! 2605 LlmNode: an LLM step on the board: its name and model, the prompt it sends, its tokens in and out and its time on the last run, and a key to edit it. (compose 56501100)
+//! 2605 LlmNode: an LLM step on the board: its name and model, the prompt it sends, its tokens in and out and its time on the last run, and a key to edit it. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, CodeVariant, KpiStripVariant, PanelVariant, Size, button, code, kpi_strip, panel};
 use nsh_core::prelude::*;

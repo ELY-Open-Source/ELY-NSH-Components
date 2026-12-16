@@ -1,4 +1,4 @@
-//! 2534 AttachmentChips: the files attached to a prompt: a chip for each with its size, how much of the upload limit they fill, and the total. (compose 56501100)
+//! 2534 AttachmentChips: the files attached to a prompt: a chip for each with its size, how much of the upload limit they fill, and the total. (compose 20975926)
 
 use ely_nsh_base::{AttachmentBarVariant, ProgressBarVariant, Size, StackVariant, attachment_bar, progress_bar, stack};
 use nsh_core::prelude::*;

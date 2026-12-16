@@ -1,4 +1,4 @@
-//! 1148 CannedResponses: saved replies an agent drops into a ticket: the replies by folder, a search, the chosen reply's text, and a key to insert it. (compose 3f0af7ff)
+//! 1148 CannedResponses: saved replies an agent drops into a ticket: the replies by folder, a search, the chosen reply's text, and a key to insert it. (compose ffc44666)
 
 use ely_nsh_base::{CardVariant, ListBoxVariant, SelectItem, Size, StackVariant, card, list_box, search_field, stack};
 use nsh_core::prelude::*;

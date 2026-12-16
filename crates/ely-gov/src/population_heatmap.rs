@@ -1,4 +1,4 @@
-//! 2435 PopulationHeatmap: where people are through the day: districts by hour in a heat grid, switched between weekday and weekend. (compose 13cd6e1b)
+//! 2435 PopulationHeatmap: where people are through the day: districts by hour in a heat grid, switched between weekday and weekend. (compose 5fb7f096)
 
 use ely_nsh_base::{HeatmapVariant, PanelVariant, Size, heatmap, panel, segmented_control};
 use nsh_core::prelude::*;

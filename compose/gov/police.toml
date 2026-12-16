@@ -596,7 +596,7 @@ props = [
   "variant: PublicCameraRequestVariant # A sheet or bare.",
 ]
 variants = ["Sheet # A sheet.", "Bare # Bare."]
-events = ["Request(u32, String, String, String, String, String) camera, day, from, to, case, reason # The request was sent."]
+events = ["Request(u32, String, String, String, String, String) camera, day, from, to, case_number, reason # The request was sent."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let camera = signal(Option::<SharedString>::None);

@@ -446,7 +446,7 @@ props = [
   "variant: TrainSeatClassVariant # Outline or solid segments.",
 ]
 variants = ["Outline # Outline segments.", "Solid # Solid segments."]
-events = ["Change(u32) class # Another class was chosen."]
+events = ["Change(u32) class_index # Another class was chosen."]
 body = '''
 let pick = signal(props.value.get_untracked());
 effect(move || pick.set(props.value.get()));

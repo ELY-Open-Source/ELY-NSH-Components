@@ -1,4 +1,4 @@
-//! 0954 QuizBuzzer: first to answer: the question, one big buzzer key, the place the learner buzzed in on a digit window, and who buzzed in and when, in order. (compose 0ca0a536)
+//! 0954 QuizBuzzer: first to answer: the question, one big buzzer key, the place the learner buzzed in on a digit window, and who buzzed in and when, in order. (compose 06b0671c)
 
 use ely_nsh_base::{BlockquoteVariant, ButtonVariant, DescriptionListVariant, SegmentDisplayVariant, Size, StackVariant, blockquote, button, description_list, segment_display, stack};
 use nsh_core::prelude::*;

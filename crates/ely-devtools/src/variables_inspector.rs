@@ -1,4 +1,4 @@
-//! 1264 VariablesInspector: the variables in the paused frame: the frame's name, and the locals and globals as sections of name and value, each value editable in place. (compose 849b3d11)
+//! 1264 VariablesInspector: the variables in the paused frame: the frame's name, and the locals and globals as sections of name and value, each value editable in place. (compose 82517136)
 
 use ely_nsh_base::{InspectorEvent, InspectorVariant, StackVariant, TextVariant, inspector, stack, text};
 use nsh_core::prelude::*;

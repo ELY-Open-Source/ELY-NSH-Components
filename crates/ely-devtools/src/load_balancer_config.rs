@@ -1,4 +1,4 @@
-//! 1245 LoadBalancerConfig: a load balancer's setup: the balancing method as cards, the backend targets as slots to add, move and remove, the health check path and interval, and a save key. (compose 849b3d11)
+//! 1245 LoadBalancerConfig: a load balancer's setup: the balancing method as cards, the backend targets as slots to add, move and remove, the health check path and interval, and a save key. (compose 82517136)
 
 use ely_nsh_base::{DynamicFieldListVariant, FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, Size, dynamic_field_list, form, number_field, radio_group, text_field};
 use nsh_core::prelude::*;

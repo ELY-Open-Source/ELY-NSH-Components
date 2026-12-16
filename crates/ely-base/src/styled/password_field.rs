@@ -168,7 +168,7 @@ pub fn PasswordField(props: PasswordFieldProps, cx: Scope<PasswordFieldEvent>) -
                     .role(AccessibilityRole::Progressbar)
                     .label(props.label)
                     .accessibility_value(move || {
-                        Some(AccessibilityValue { min: Some(0.0), max: Some(SEGMENTS as f32), now: Some(score.get() as f32), text: None })
+                        Some(AccessibilityValue { min: Some(0.0), max: Some(SEGMENTS as f32), now: Some(score.get() as f32), text: None, ..Default::default() })
                     })
                     .children(bars.into_iter().map(move |fill| {
                         view()

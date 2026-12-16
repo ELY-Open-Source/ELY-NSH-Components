@@ -1,4 +1,4 @@
-//! 1768 ScooterCard: one scooter: its number, the battery in cells, the range and price, a key to ring it and a key to unlock it. (compose f117ead0)
+//! 1768 ScooterCard: one scooter: its number, the battery in cells, the range and price, a key to ring it and a key to unlock it. (compose cd2e5442)
 
 use ely_nsh_base::{BatteryGaugeVariant, ButtonVariant, CardVariant, Size, StackVariant, battery_gauge, button, card, stack};
 use nsh_core::prelude::*;

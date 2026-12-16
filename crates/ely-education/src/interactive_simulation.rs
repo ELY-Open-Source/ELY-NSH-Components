@@ -1,4 +1,4 @@
-//! 0946 InteractiveSimulation: a thrown ball to experiment with: sliders for launch angle and speed, the path it takes drawn as it changes, and its range, height and flight time read out. (compose 0ca0a536)
+//! 0946 InteractiveSimulation: a thrown ball to experiment with: sliders for launch angle and speed, the path it takes drawn as it changes, and its range, height and flight time read out. (compose 06b0671c)
 
 use ely_nsh_base::{KpiStripVariant, LineChartVariant, NumberRange, SliderVariant, StackVariant, kpi_strip, line_chart, slider, stack};
 use nsh_core::prelude::*;

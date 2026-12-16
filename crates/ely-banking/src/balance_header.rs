@@ -1,4 +1,4 @@
-//! 0475 BalanceHeader: the account's balance as a large figure that hides behind a mask on a press, what is available to spend under it. (compose 4b766c6f)
+//! 0475 BalanceHeader: the account's balance as a large figure that hides behind a mask on a press, what is available to spend under it. (compose e926d1c2)
 
 use ely_nsh_base::{IconButtonVariant, IconGlyph, MonoReadoutVariant, PanelVariant, Size, StackVariant, TextVariant, icon_button, mono_readout, number_display, panel, stack, text};
 use nsh_core::prelude::*;

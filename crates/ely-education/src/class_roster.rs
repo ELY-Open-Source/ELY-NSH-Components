@@ -1,4 +1,4 @@
-//! 0989 ClassRoster: the students in a class: the class and its size, a search by name or number, a table of each student with number, guardian and average, and a key to add one. (compose 0ca0a536)
+//! 0989 ClassRoster: the students in a class: the class and its size, a search by name or number, a table of each student with number, guardian and average, and a key to add one. (compose 06b0671c)
 
 use ely_nsh_base::{ButtonVariant, DataTableVariant, HeadingVariant, Size, StackVariant, button, data_table, heading, search_field, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0891 SampleTracking: where a sample is: its accession, the stage from collected to resulted, and each scan on a rail with time and place. (compose 3d84b62d)
+//! 0891 SampleTracking: where a sample is: its accession, the stage from collected to resulted, and each scan on a rail with time and place. (compose 7c58d73b)
 
 use ely_nsh_base::{PanelVariant, StepIndicatorVariant, TimelineVariant, panel, step_indicator, timeline};
 use nsh_core::prelude::*;

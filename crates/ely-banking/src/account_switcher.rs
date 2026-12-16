@@ -1,4 +1,4 @@
-//! 0485 AccountSwitcher: the current account on a key; the key opens a card listing every account with its balance to switch to. (compose 4b766c6f)
+//! 0485 AccountSwitcher: the current account on a key; the key opens a card listing every account with its balance to switch to. (compose e926d1c2)
 
 use ely_nsh_base::{ListBoxVariant, PopoverVariant, SelectItem, list_box, popover};
 use nsh_core::prelude::*;

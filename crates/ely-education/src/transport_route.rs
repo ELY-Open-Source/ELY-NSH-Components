@@ -1,4 +1,4 @@
-//! 1024 TransportRoute: a school bus route: the bus number in lit digits, the time to the student's stop, the stops in order with their times and where the bus is now, and a switch for an alert when it is near. (compose 0ca0a536)
+//! 1024 TransportRoute: a school bus route: the bus number in lit digits, the time to the student's stop, the stops in order with their times and where the bus is now, and a switch for an alert when it is near. (compose 06b0671c)
 
 use ely_nsh_base::{CountdownVariant, SegmentDisplayVariant, Size, StackVariant, TimelineVariant, countdown, segment_display, stack, switch, timeline};
 use nsh_core::prelude::*;

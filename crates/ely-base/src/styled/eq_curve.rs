@@ -225,7 +225,7 @@ pub fn EqCurve(props: EqCurveProps, cx: Scope<EqCurveEvent>) -> impl IntoElement
             .role(AccessibilityRole::Adjustable)
             .focusable(true)
             .label(move || SharedString::from(word(2).replace("{band}", &name(i))))
-            .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(-RANGE), max: Some(RANGE), now: Some(bands.get()[i].1 * RANGE), text: Some(readout().to_string().into()) }))
+            .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(-RANGE), max: Some(RANGE), now: Some(bands.get()[i].1 * RANGE), text: Some(readout().to_string().into()), ..Default::default() }))
             .on_focus(move || {
                 focus.set(Some(i));
                 chosen.set(i);

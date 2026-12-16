@@ -1,4 +1,4 @@
-//! 0539 MerchantSettlementTable: a merchant's settlements: gross, fees and net in a strip, rows filtered by status, paged. (compose 4b766c6f)
+//! 0539 MerchantSettlementTable: a merchant's settlements: gross, fees and net in a strip, rows filtered by status, paged. (compose e926d1c2)
 
 use ely_nsh_base::{DataTableVariant, KpiStripVariant, Size, StackVariant, data_table, kpi_strip, pagination, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -393,7 +393,7 @@ props = [
   "variant: MergeBoxVariant # Ruled or inset.",
 ]
 variants = ["Ruled # A ruled panel.", "Inset # An inset panel."]
-events = ["Merge(u32, bool) method, delete # A merge was asked for: 0 merge, 1 squash, 2 rebase; and whether to delete the branch."]
+events = ["Merge(u32, bool) method, delete_branch # A merge was asked for: 0 merge, 1 squash, 2 rebase; and whether to delete the branch."]
 body = '''
 let method = signal(0u32);
 let drop = signal(true);

@@ -1,4 +1,4 @@
-//! 2544 ContextWindowMeter: how full the context window is: tokens used of the limit, the share as cells, what fills it in tiles, and a lamp when it is near the limit. (compose 56501100)
+//! 2544 ContextWindowMeter: how full the context window is: tokens used of the limit, the share as cells, what fills it in tiles, and a lamp when it is near the limit. (compose 20975926)
 
 use ely_nsh_base::{LedIndicatorVariant, MonoReadoutVariant, ProgressBarVariant, Size, StackVariant, TreemapVariant, led_indicator, mono_readout, progress_bar, stack, treemap};
 use nsh_core::prelude::*;

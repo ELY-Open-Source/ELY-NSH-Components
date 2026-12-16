@@ -193,7 +193,7 @@ props = [
   "size: Size # The cells' size.",
 ]
 variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
-events = ["Change(String, String) current, new # The new PIN was sent."]
+events = ["Change(String, String) current, new_pin # The new PIN was sent."]
 body = '''
 let current = signal(String::new());
 let fresh = signal(String::new());

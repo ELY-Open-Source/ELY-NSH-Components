@@ -1,4 +1,4 @@
-//! 2543 SystemPromptEditor: the system prompt: the text with an estimate of its tokens, the variables it fills in, whether it is saved, and a key to save it. (compose 56501100)
+//! 2543 SystemPromptEditor: the system prompt: the text with an estimate of its tokens, the variables it fills in, whether it is saved, and a key to save it. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, LedIndicatorVariant, Size, StackVariant, TagInputVariant, TextAreaVariant, button, led_indicator, stack, tag_input, text_area};
 use nsh_core::prelude::*;

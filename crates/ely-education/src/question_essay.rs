@@ -1,4 +1,4 @@
-//! 0976 QuestionEssay: a written answer: the question, a box that grows as the answer is written, the word count against the asked range, and keys to save a draft or hand it in once it is long enough. (compose 0ca0a536)
+//! 0976 QuestionEssay: a written answer: the question, a box that grows as the answer is written, the word count against the asked range, and keys to save a draft or hand it in once it is long enough. (compose 06b0671c)
 
 use ely_nsh_base::{ButtonVariant, HeadingVariant, Size, StackVariant, TextAreaVariant, button, heading, stack, text_area};
 use nsh_core::prelude::*;

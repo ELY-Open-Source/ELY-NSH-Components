@@ -1,4 +1,4 @@
-//! 0848 RescheduleDialog: moving an appointment in a dialog: the current time shown, a new date and time picked, and keys to move it or keep it. (compose 3d84b62d)
+//! 0848 RescheduleDialog: moving an appointment in a dialog: the current time shown, a new date and time picked, and keys to move it or keep it. (compose 7c58d73b)
 
 use ely_nsh_base::{ButtonGroupVariant, DatePickerVariant, MonoReadoutVariant, button_group, date_picker, dialog, mono_readout, stack, time_picker};
 use nsh_core::prelude::*;

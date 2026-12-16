@@ -1,4 +1,4 @@
-//! 2261 AlarmList: the alarm list: chips to filter by priority, each alarm's time, tag, message, priority and state in a table, and the active and unacknowledged counts below. (compose 0b56c0d9)
+//! 2261 AlarmList: the alarm list: chips to filter by priority, each alarm's time, tag, message, priority and state in a table, and the active and unacknowledged counts below. (compose 247baaca)
 
 use ely_nsh_base::{DataTableVariant, Size, StackVariant, StatusBarVariant, chip_select, data_table, stack, status_bar};
 use nsh_core::prelude::*;

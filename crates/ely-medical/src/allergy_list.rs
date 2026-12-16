@@ -1,4 +1,4 @@
-//! 0824 AllergyList: what a patient reacts to: each allergen with its reaction and a severity word, a warning while any is severe, and a key to add one. (compose 3d84b62d)
+//! 0824 AllergyList: what a patient reacts to: each allergen with its reaction and a severity word, a warning while any is severe, and a key to add one. (compose 7c58d73b)
 
 use ely_nsh_base::{ButtonVariant, CalloutVariant, ListVariant, StackVariant, button, callout, list, stack};
 use nsh_core::prelude::*;

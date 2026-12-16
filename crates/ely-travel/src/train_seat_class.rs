@@ -1,4 +1,4 @@
-//! 1799 TrainSeatClass: the class to travel in: a segment per class, what the chosen class includes as an index, and what it costs. (compose f117ead0)
+//! 1799 TrainSeatClass: the class to travel in: a segment per class, what the chosen class includes as an index, and what it costs. (compose cd2e5442)
 
 use ely_nsh_base::{ListVariant, SegmentedControlVariant, SilkscreenLabelVariant, StackVariant, TextVariant, list, segmented_control, silkscreen_label, stack, text};
 use nsh_core::prelude::*;
@@ -39,7 +39,7 @@ pub enum TrainSeatClassVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum TrainSeatClassEvent {
     /// Another class was chosen.
-    #[args(class)]
+    #[args(class_index)]
     Change(u32),
 }
 

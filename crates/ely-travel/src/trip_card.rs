@@ -1,4 +1,4 @@
-//! 1825 TripCard: one trip at a glance: a picture of the place, its name and dates, the time until it starts, and who is going. (compose f117ead0)
+//! 1825 TripCard: one trip at a glance: a picture of the place, its name and dates, the time until it starts, and who is going. (compose cd2e5442)
 
 use ely_nsh_base::{AvatarGroupVariant, CardVariant, CountdownVariant, ImageVariant, StackVariant, avatar_group, card, countdown, image, stack};
 use nsh_core::prelude::*;

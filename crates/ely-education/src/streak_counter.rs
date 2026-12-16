@@ -1,4 +1,4 @@
-//! 1028 StreakCounter: days in a row of study: the streak in counter cells, a lamp for each day this week, the best streak so far, the freezes left, and a key that spends one to save the streak. (compose 0ca0a536)
+//! 1028 StreakCounter: days in a row of study: the streak in counter cells, a lamp for each day this week, the best streak so far, the freezes left, and a key that spends one to save the streak. (compose 06b0671c)
 
 use ely_nsh_base::{ButtonVariant, CounterVariant, LedIndicatorVariant, Size, StackVariant, TextVariant, button, counter, led_indicator, stack, text};
 use nsh_core::prelude::*;

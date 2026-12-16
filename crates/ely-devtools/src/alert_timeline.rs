@@ -1,4 +1,4 @@
-//! 1207 AlertTimeline: when alerts fire: totals for the period, each alert's firings per hour as a heat grid, and the latest firings on a ledger. (compose 849b3d11)
+//! 1207 AlertTimeline: when alerts fire: totals for the period, each alert's firings per hour as a heat grid, and the latest firings on a ledger. (compose 82517136)
 
 use ely_nsh_base::{HeatmapVariant, KpiStripVariant, StackVariant, TimelineVariant, heatmap, kpi_strip, stack, timeline};
 use nsh_core::prelude::*;

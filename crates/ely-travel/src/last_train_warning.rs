@@ -1,4 +1,4 @@
-//! 1765 LastTrainWarning: the last train home: how long until it leaves, a warning to set off, and a link to the night bus. (compose f117ead0)
+//! 1765 LastTrainWarning: the last train home: how long until it leaves, a warning to set off, and a link to the night bus. (compose cd2e5442)
 
 use ely_nsh_base::{AlertVariant, CountdownVariant, LinkVariant, PanelVariant, alert, countdown, link, panel};
 use nsh_core::prelude::*;

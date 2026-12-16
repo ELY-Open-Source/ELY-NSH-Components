@@ -1,4 +1,4 @@
-//! 2593 RegressionAlert: a score that fell: the suite and the drop, the score across runs against the baseline, and keys to open the run or mute the alert. (compose 56501100)
+//! 2593 RegressionAlert: a score that fell: the suite and the drop, the score across runs against the baseline, and keys to open the run or mute the alert. (compose 20975926)
 
 use ely_nsh_base::{AlertVariant, ButtonVariant, LineChartVariant, Size, StackVariant, alert, button, line_chart, stack};
 use nsh_core::prelude::*;

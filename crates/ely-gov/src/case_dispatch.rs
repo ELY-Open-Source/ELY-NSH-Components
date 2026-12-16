@@ -1,4 +1,4 @@
-//! 2437 CaseDispatch: dispatching a city case: the waiting cases, the chosen case's details, the team to send, and a dispatch key. (compose 13cd6e1b)
+//! 2437 CaseDispatch: dispatching a city case: the waiting cases, the chosen case's details, the team to send, and a dispatch key. (compose 5fb7f096)
 
 use ely_nsh_base::{ButtonVariant, DescriptionListVariant, ListVariant, SelectItem, StackVariant, button, description_list, list, select, stack};
 use nsh_core::prelude::*;
@@ -39,7 +39,7 @@ pub enum CaseDispatchVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum CaseDispatchEvent {
     /// A team was sent.
-    #[args(case, team)]
+    #[args(case_index, team)]
     Dispatch(u32, u32),
 }
 

@@ -1,4 +1,4 @@
-//! 0486 StatementViewer: a month's statement: the month picked above, its pages read in place, the file downloaded with one key. (compose 4b766c6f)
+//! 0486 StatementViewer: a month's statement: the month picked above, its pages read in place, the file downloaded with one key. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, PanelVariant, PdfViewerVariant, button, month_picker, panel, pdf_viewer};
 use nsh_core::prelude::*;

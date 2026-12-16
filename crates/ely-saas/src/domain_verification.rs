@@ -1,4 +1,4 @@
-//! 1094 DomainVerification: proving a company owns its email domain: the domain, the TXT record to add at its DNS host with a copy key, the check's state, and a key to check now. (compose 3f0af7ff)
+//! 1094 DomainVerification: proving a company owns its email domain: the domain, the TXT record to add at its DNS host with a copy key, the check's state, and a key to check now. (compose ffc44666)
 
 use ely_nsh_base::{BadgeVariant, CodeBlockVariant, DescriptionListVariant, HeadingVariant, LoadingButtonVariant, Size, StackVariant, TextVariant, badge, code_block, description_list, heading, loading_button, stack, text};
 use nsh_core::prelude::*;

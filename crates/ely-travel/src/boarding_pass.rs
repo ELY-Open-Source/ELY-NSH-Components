@@ -1,4 +1,4 @@
-//! 1791 BoardingPass: the boarding pass: the passenger, the flight, gate, seat and boarding time in cells, and the code to scan at the gate. (compose f117ead0)
+//! 1791 BoardingPass: the boarding pass: the passenger, the flight, gate, seat and boarding time in cells, and the code to scan at the gate. (compose cd2e5442)
 
 use ely_nsh_base::{DescriptionListVariant, DividerVariant, FrameVariant, HeadingVariant, QrCodeVariant, StackVariant, description_list, divider, frame, heading, qr_code, stack};
 use nsh_core::prelude::*;

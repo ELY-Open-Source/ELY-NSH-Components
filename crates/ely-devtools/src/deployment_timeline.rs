@@ -1,4 +1,4 @@
-//! 1187 DeploymentTimeline: what went where and when: a switch between environments, that environment's deploys on a rail with the live one tagged, and the chosen deploy's version, author and duration. (compose 849b3d11)
+//! 1187 DeploymentTimeline: what went where and when: a switch between environments, that environment's deploys on a rail with the live one tagged, and the chosen deploy's version, author and duration. (compose 82517136)
 
 use ely_nsh_base::{DescriptionListVariant, Size, StackVariant, TimelineVariant, description_list, segmented_control, stack, timeline};
 use nsh_core::prelude::*;

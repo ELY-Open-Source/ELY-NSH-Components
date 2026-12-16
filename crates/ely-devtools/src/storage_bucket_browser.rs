@@ -1,4 +1,4 @@
-//! 1246 StorageBucketBrowser: an object storage bucket: a pick of bucket, how full it is on a lamp bar, an upload key, and the bucket's folders and objects to browse. (compose 849b3d11)
+//! 1246 StorageBucketBrowser: an object storage bucket: a pick of bucket, how full it is on a lamp bar, an upload key, and the bucket's folders and objects to browse. (compose 82517136)
 
 use ely_nsh_base::{ButtonVariant, FileBrowserVariant, LedBarVariant, SelectItem, SelectVariant, Size, StackVariant, button, file_browser, led_bar, select, stack};
 use nsh_core::prelude::*;

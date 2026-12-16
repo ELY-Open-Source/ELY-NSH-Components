@@ -1,4 +1,4 @@
-//! 1269 AiCompletionGhost: an AI code suggestion shown faint after the cursor: the code so far, the suggestion, which of the suggestions shows, the keys that accept, cycle or dismiss it, and the same actions as keys to press. (compose 849b3d11)
+//! 1269 AiCompletionGhost: an AI code suggestion shown faint after the cursor: the code so far, the suggestion, which of the suggestions shows, the keys that accept, cycle or dismiss it, and the same actions as keys to press. (compose 82517136)
 
 use ely_nsh_base::{ButtonGroupVariant, CodeVariant, KbdVariant, Size, StackVariant, TextVariant, button_group, code, kbd, stack, text};
 use nsh_core::prelude::*;

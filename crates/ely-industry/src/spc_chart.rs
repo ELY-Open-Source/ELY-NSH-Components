@@ -1,4 +1,4 @@
-//! 2242 SpcChart: a control chart: subgroup means over time with the upper, centre and lower control lines, and a lamp when a point falls outside them. (compose 0b56c0d9)
+//! 2242 SpcChart: a control chart: subgroup means over time with the upper, centre and lower control lines, and a lamp when a point falls outside them. (compose 247baaca)
 
 use ely_nsh_base::{CaptionVariant, LedIndicatorVariant, LineChartVariant, StackVariant, caption, led_indicator, line_chart, stack};
 use nsh_core::prelude::*;

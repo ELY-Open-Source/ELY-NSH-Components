@@ -1,4 +1,4 @@
-//! 1266 TerminalTabs: several terminals in tabs: a tab per terminal with a key for a new one, and the shown terminal's console. (compose 849b3d11)
+//! 1266 TerminalTabs: several terminals in tabs: a tab per terminal with a key for a new one, and the shown terminal's console. (compose 82517136)
 
 use ely_nsh_base::{IconButtonVariant, IconGlyph, SegmentedNavVariant, Size, StackVariant, TerminalViewVariant, icon_button, segmented_nav, stack, terminal_view};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1793 HotelSearch: searching stays: a search bar over city, hotel or landmark with recent searches, the stay's dates, and the star ratings to show. (compose f117ead0)
+//! 1793 HotelSearch: searching stays: a search bar over city, hotel or landmark with recent searches, the stay's dates, and the star ratings to show. (compose cd2e5442)
 
 use ely_nsh_base::{ChipSelectVariant, DatePickerVariant, SearchBarEvent, SearchBarVariant, Size, StackVariant, chip_select, date_picker, search_bar, stack};
 use nsh_core::prelude::*;

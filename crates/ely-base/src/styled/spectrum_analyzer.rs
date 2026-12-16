@@ -202,7 +202,7 @@ pub fn SpectrumAnalyzer(props: SpectrumAnalyzerProps, cx: Scope<SpectrumAnalyzer
         .role(AccessibilityRole::Adjustable)
         .focusable(true)
         .label(props.label)
-        .accessibility_value(move || readout().map(|r| nsh_core::AccessibilityValue { min: None, max: None, now: None, text: Some(r.to_string().into()) }))
+        .accessibility_value(move || readout().map(|r| nsh_core::AccessibilityValue { min: None, max: None, now: None, text: Some(r.to_string().into()), ..Default::default() }))
         .on_focus(move || focused.set(true))
         .on_blur(move || focused.set(false))
         .relative()

@@ -1,4 +1,4 @@
-//! 2546 AgentRunTimeline: an agent run step by step: the run with its time so far, how many steps are done of the total, and each step on a timeline opening to its detail. (compose 56501100)
+//! 2546 AgentRunTimeline: an agent run step by step: the run with its time so far, how many steps are done of the total, and each step on a timeline opening to its detail. (compose 20975926)
 
 use ely_nsh_base::{HeadingVariant, ProgressBarVariant, Size, StackVariant, TimelineVariant, heading, progress_bar, stack, timeline};
 use nsh_core::prelude::*;

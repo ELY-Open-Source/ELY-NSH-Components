@@ -1,4 +1,4 @@
-//! 1792 FlightStatus: where a flight stands: its number with a lamp and state word, and its milestones on a rail with the latest marked. (compose f117ead0)
+//! 1792 FlightStatus: where a flight stands: its number with a lamp and state word, and its milestones on a rail with the latest marked. (compose cd2e5442)
 
 use ely_nsh_base::{HeadingVariant, Size, StackVariant, StatusDotVariant, TimelineVariant, heading, stack, status_dot, timeline};
 use nsh_core::prelude::*;

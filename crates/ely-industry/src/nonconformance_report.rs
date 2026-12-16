@@ -1,4 +1,4 @@
-//! 2247 NonconformanceReport: a nonconformance to raise: what is wrong, how severe, what to do with the parts, evidence files, and a key to raise it. (compose 0b56c0d9)
+//! 2247 NonconformanceReport: a nonconformance to raise: what is wrong, how severe, what to do with the parts, evidence files, and a key to raise it. (compose 247baaca)
 
 use ely_nsh_base::{FileUploadVariant, FormVariant, file_upload, form, radio_group, segmented_control, text_area};
 use nsh_core::prelude::*;

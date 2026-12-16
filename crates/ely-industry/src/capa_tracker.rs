@@ -1,4 +1,4 @@
-//! 2248 CapaTracker: corrective and preventive actions: open, overdue and closed as tabs with counts, and each action's number, problem, owner and due date in a table. (compose 0b56c0d9)
+//! 2248 CapaTracker: corrective and preventive actions: open, overdue and closed as tabs with counts, and each action's number, problem, owner and due date in a table. (compose 247baaca)
 
 use ely_nsh_base::{HeadingVariant, SegmentedNavVariant, Size, StackVariant, data_table, heading, segmented_nav, stack};
 use nsh_core::prelude::*;

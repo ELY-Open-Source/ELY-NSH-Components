@@ -1,4 +1,4 @@
-//! 1081 GeoDistribution: where users are: countries as tiles sized by their count, or the same as a ranked table, switched by a strip. (compose 3f0af7ff)
+//! 1081 GeoDistribution: where users are: countries as tiles sized by their count, or the same as a ranked table, switched by a strip. (compose ffc44666)
 
 use ely_nsh_base::{Size, StackVariant, TreemapVariant, data_table, segmented_control, stack, treemap};
 use nsh_core::prelude::*;

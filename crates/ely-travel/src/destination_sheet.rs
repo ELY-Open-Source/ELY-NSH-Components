@@ -1,4 +1,4 @@
-//! 1730 DestinationSheet: where to go: a sheet that rises with a search box and the recent places under it. (compose f117ead0)
+//! 1730 DestinationSheet: where to go: a sheet that rises with a search box and the recent places under it. (compose cd2e5442)
 
 use ely_nsh_base::{DrawerVariant, ListVariant, drawer, list, search_field};
 use nsh_core::prelude::*;

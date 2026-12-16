@@ -1,4 +1,4 @@
-//! 2498 CheckpointList: the road checkpoints: open, closed or all, and each checkpoint as a card with its road and vehicles checked today. (compose 13cd6e1b)
+//! 2498 CheckpointList: the road checkpoints: open, closed or all, and each checkpoint as a card with its road and vehicles checked today. (compose 5fb7f096)
 
 use ely_nsh_base::{CardGridVariant, Size, StackVariant, card_grid, segmented_control, stack};
 use nsh_core::prelude::*;

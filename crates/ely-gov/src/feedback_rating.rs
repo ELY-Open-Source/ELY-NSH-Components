@@ -1,4 +1,4 @@
-//! 2428 FeedbackRating: rating a visit: a score, what went well as chips, a comment, and a send key once a score is given. (compose 13cd6e1b)
+//! 2428 FeedbackRating: rating a visit: a score, what went well as chips, a comment, and a send key once a score is given. (compose 5fb7f096)
 
 use ely_nsh_base::{ButtonVariant, ChipSelectVariant, PanelVariant, RatingVariant, button, chip_select, panel, rating, text_area};
 use nsh_core::prelude::*;

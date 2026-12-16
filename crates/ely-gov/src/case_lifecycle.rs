@@ -1,4 +1,4 @@
-//! 2438 CaseLifecycle: a case's closed loop: the six stages from report to closing with when each was reached, and a ring of how far the case has come. (compose 13cd6e1b)
+//! 2438 CaseLifecycle: a case's closed loop: the six stages from report to closing with when each was reached, and a ring of how far the case has come. (compose 5fb7f096)
 
 use ely_nsh_base::{CardVariant, ProgressRingVariant, Size, StepsNavVariant, card, progress_ring, steps_nav};
 use nsh_core::prelude::*;

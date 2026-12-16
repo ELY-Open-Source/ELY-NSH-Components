@@ -1,4 +1,4 @@
-//! 2536 ConversationSidebar: the list of past conversations: a key for a new one, a search, and the conversations under today, yesterday and earlier. (compose 56501100)
+//! 2536 ConversationSidebar: the list of past conversations: a key for a new one, a search, and the conversations under today, yesterday and earlier. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, SearchFieldVariant, Size, StackVariant, StickyHeaderVariant, button, search_field, stack, sticky_header};
 use nsh_core::prelude::*;

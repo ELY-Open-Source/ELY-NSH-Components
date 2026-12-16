@@ -1,4 +1,4 @@
-//! 2433 DistrictMap: the district map: districts as tabs, every district centre plotted with the chosen one marked, and the chosen district's figures. (compose 13cd6e1b)
+//! 2433 DistrictMap: the district map: districts as tabs, every district centre plotted with the chosen one marked, and the chosen district's figures. (compose 5fb7f096)
 
 use ely_nsh_base::{KpiStripVariant, ScatterChartVariant, SegmentedNavVariant, StackVariant, kpi_strip, scatter_chart, segmented_nav, stack};
 use nsh_core::prelude::*;

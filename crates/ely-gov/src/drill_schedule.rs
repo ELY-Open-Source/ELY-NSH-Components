@@ -1,4 +1,4 @@
-//! 2467 DrillSchedule: the drill schedule: planned drills by day with their time and place, and a key to plan another. (compose 13cd6e1b)
+//! 2467 DrillSchedule: the drill schedule: planned drills by day with their time and place, and a key to plan another. (compose 5fb7f096)
 
 use ely_nsh_base::{AgendaViewVariant, ButtonVariant, PanelVariant, agenda_view, button, panel};
 use nsh_core::prelude::*;

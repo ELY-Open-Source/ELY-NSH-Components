@@ -1,4 +1,4 @@
-//! 1035 ClassAverageChart: how classes compare over the term: each class's average across the assessments as lines, a legend that hides or shows a class, and the target average marked. (compose 0ca0a536)
+//! 1035 ClassAverageChart: how classes compare over the term: each class's average across the assessments as lines, a legend that hides or shows a class, and the target average marked. (compose 06b0671c)
 
 use ely_nsh_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, StackVariant, chart_legend, line_chart, stack};
 use nsh_core::prelude::*;
@@ -39,7 +39,7 @@ pub enum ClassAverageChartVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum ClassAverageChartEvent {
     /// A class was hidden or shown.
-    #[args(class, shown)]
+    #[args(class_index, shown)]
     Toggle(u32, bool),
 }
 

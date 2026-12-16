@@ -1,4 +1,4 @@
-//! 1051 MfaSetup: turning on two-step sign-in: a QR code and the secret to type by hand, the first six-digit code to prove the app works, then recovery codes to keep. (compose 3f0af7ff)
+//! 1051 MfaSetup: turning on two-step sign-in: a QR code and the secret to type by hand, the first six-digit code to prove the app works, then recovery codes to keep. (compose ffc44666)
 
 use ely_nsh_base::{CalloutVariant, CodeVariant, FormWizardVariant, OtpInputVariant, QrCodeVariant, Size, StackVariant, TextVariant, callout, code, code_block, copy_button, form_wizard, otp_input, qr_code, stack, text};
 use nsh_core::prelude::*;

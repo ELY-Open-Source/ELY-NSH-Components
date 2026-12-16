@@ -1,4 +1,4 @@
-//! 2440 IotSensorMap: the city's sensors on a map grid: sensor kinds to show or hide, the sensors plotted by kind, and how many are online, offline and alarming. (compose 13cd6e1b)
+//! 2440 IotSensorMap: the city's sensors on a map grid: sensor kinds to show or hide, the sensors plotted by kind, and how many are online, offline and alarming. (compose 5fb7f096)
 
 use ely_nsh_base::{ChipSelectVariant, ScatterChartVariant, Size, StackVariant, StatusBarVariant, chip_select, scatter_chart, stack, status_bar};
 use nsh_core::prelude::*;

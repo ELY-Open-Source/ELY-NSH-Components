@@ -1,4 +1,4 @@
-//! 2620 OutputSchemaView: what a workflow returns: a switch between the schema and an example, the JSON as a tree, and whether the last output matched. (compose 56501100)
+//! 2620 OutputSchemaView: what a workflow returns: a switch between the schema and an example, the JSON as a tree, and whether the last output matched. (compose 20975926)
 
 use ely_nsh_base::{JsonViewerVariant, LedIndicatorVariant, Size, StackVariant, json_viewer, led_indicator, segmented_control, stack};
 use nsh_core::prelude::*;

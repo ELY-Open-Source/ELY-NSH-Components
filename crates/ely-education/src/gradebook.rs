@@ -1,4 +1,4 @@
-//! 0990 Gradebook: every mark for a class: students down, assignments across, each mark editable in place, and each student's average and the class average worked out as marks change. (compose 0ca0a536)
+//! 0990 Gradebook: every mark for a class: students down, assignments across, each mark editable in place, and each student's average and the class average worked out as marks change. (compose 06b0671c)
 
 use ely_nsh_base::{EditableTableEvent, EditableTableVariant, StackVariant, TextVariant, editable_table, stack, text};
 use nsh_core::prelude::*;

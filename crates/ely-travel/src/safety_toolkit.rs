@@ -1,4 +1,4 @@
-//! 1740 SafetyToolkit: help during a ride: an emergency key held to call, a check-in line, and the safety tools in a list. (compose f117ead0)
+//! 1740 SafetyToolkit: help during a ride: an emergency key held to call, a check-in line, and the safety tools in a list. (compose cd2e5442)
 
 use ely_nsh_base::{AlertVariant, HoldButtonVariant, ListVariant, PanelVariant, Size, alert, hold_button, list, panel};
 use nsh_core::prelude::*;

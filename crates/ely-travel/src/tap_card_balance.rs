@@ -1,4 +1,4 @@
-//! 1758 TapCardBalance: the travel card's balance: the money left, a lamp when it runs low, keys to top up set amounts, and a switch to top up by itself. (compose f117ead0)
+//! 1758 TapCardBalance: the travel card's balance: the money left, a lamp when it runs low, keys to top up set amounts, and a switch to top up by itself. (compose cd2e5442)
 
 use ely_nsh_base::{ButtonGroupVariant, LedIndicatorVariant, NumberDisplayVariant, PanelVariant, Size, StackVariant, SwitchVariant, button_group, led_indicator, number_display, panel, stack, switch};
 use nsh_core::prelude::*;

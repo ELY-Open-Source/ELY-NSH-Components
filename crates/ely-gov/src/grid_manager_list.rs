@@ -1,4 +1,4 @@
-//! 2439 GridManagerList: the grid managers: who is on duty as a row of avatars, and every manager with their grid, state and open cases in a table. (compose 13cd6e1b)
+//! 2439 GridManagerList: the grid managers: who is on duty as a row of avatars, and every manager with their grid, state and open cases in a table. (compose 5fb7f096)
 
 use ely_nsh_base::{DataTableVariant, Size, StackVariant, avatar_group, data_table, stack};
 use nsh_core::prelude::*;

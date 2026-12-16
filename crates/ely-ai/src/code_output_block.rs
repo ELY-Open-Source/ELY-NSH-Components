@@ -1,4 +1,4 @@
-//! 2539 CodeOutputBlock: code the agent wrote with what it printed: the code with its file name and marked lines, a key to run it with a lamp while it runs, and the output filtered by level. (compose 56501100)
+//! 2539 CodeOutputBlock: code the agent wrote with what it printed: the code with its file name and marked lines, a key to run it with a lamp while it runs, and the output filtered by level. (compose 20975926)
 
 use ely_nsh_base::{CodeBlockVariant, LoadingButtonVariant, LogViewerVariant, Size, StackVariant, StatusDotVariant, code_block, loading_button, log_viewer, stack, status_dot};
 use nsh_core::prelude::*;

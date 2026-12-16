@@ -1,4 +1,4 @@
-//! 1242 ScaleControl: scaling a service by hand: the replicas running on a seven-segment readout, keys to step the target down or up, the target on a slider between the bounds, and an apply key that spins while it scales. (compose 849b3d11)
+//! 1242 ScaleControl: scaling a service by hand: the replicas running on a seven-segment readout, keys to step the target down or up, the target on a slider between the bounds, and an apply key that spins while it scales. (compose 82517136)
 
 use ely_nsh_base::{ButtonGroupVariant, LoadingButtonVariant, NumberRange, SegmentDisplayVariant, Size, SliderVariant, StackVariant, button_group, loading_button, segment_display, slider, stack};
 use nsh_core::prelude::*;

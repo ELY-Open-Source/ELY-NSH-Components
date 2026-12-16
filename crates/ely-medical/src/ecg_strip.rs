@@ -1,4 +1,4 @@
-//! 0887 EcgStrip: an ECG on a scope: the trace sweeping at the heart rate, the rate large on segments, the PR, QRS and QT intervals, and the lead picked. (compose 3d84b62d)
+//! 0887 EcgStrip: an ECG on a scope: the trace sweeping at the heart rate, the rate large on segments, the PR, QRS and QT intervals, and the lead picked. (compose 7c58d73b)
 
 use ely_nsh_base::{OscilloscopeVariant, SegmentDisplayVariant, Size, StackVariant, kpi_strip, oscilloscope, segment_display, segmented_nav, stack};
 use nsh_core::prelude::*;

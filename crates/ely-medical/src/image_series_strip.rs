@@ -1,4 +1,4 @@
-//! 0881 ImageSeriesStrip: the series in an imaging study as a carousel of key images with each series named, how many series there are, and the one in view picked. (compose 3d84b62d)
+//! 0881 ImageSeriesStrip: the series in an imaging study as a carousel of key images with each series named, how many series there are, and the one in view picked. (compose 7c58d73b)
 
 use ely_nsh_base::{CarouselVariant, MonoReadoutVariant, Size, StackVariant, carousel, mono_readout, stack};
 use nsh_core::prelude::*;

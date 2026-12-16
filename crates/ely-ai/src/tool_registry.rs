@@ -1,4 +1,4 @@
-//! 2565 ToolRegistry: the tools an agent can call: a search over them, each tool with where it comes from, its calls this week and its state, and a key to add one. (compose 56501100)
+//! 2565 ToolRegistry: the tools an agent can call: a search over them, each tool with where it comes from, its calls this week and its state, and a key to add one. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, search_field, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2468 HospitalCapacity: hospital capacity: beds and intensive care in use at each hospital in bars, and each hospital's emergency wait. (compose 13cd6e1b)
+//! 2468 HospitalCapacity: hospital capacity: beds and intensive care in use at each hospital in bars, and each hospital's emergency wait. (compose 5fb7f096)
 
 use ely_nsh_base::{BarChartVariant, IndicatorVariant, Size, StackVariant, bar_chart, indicator, list, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1239 PodTable: the pods in a cluster: a switch between namespaces, counts by phase, the pods as a table of name, phase, restarts and age, and a confirm to delete the chosen pod. (compose 849b3d11)
+//! 1239 PodTable: the pods in a cluster: a switch between namespaces, counts by phase, the pods as a table of name, phase, restarts and age, and a confirm to delete the chosen pod. (compose 82517136)
 
 use ely_nsh_base::{DataTableVariant, InlineConfirmVariant, KpiStripVariant, Size, StackVariant, data_table, inline_confirm, kpi_strip, segmented_control, stack};
 use nsh_core::prelude::*;

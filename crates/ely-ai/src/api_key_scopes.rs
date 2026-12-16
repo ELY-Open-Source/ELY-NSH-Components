@@ -1,4 +1,4 @@
-//! 2631 ApiKeyScopes: one API key: the key masked with a key to copy it, the scopes it may use, the day it expires, and a key to revoke it that asks first. (compose 56501100)
+//! 2631 ApiKeyScopes: one API key: the key masked with a key to copy it, the scopes it may use, the day it expires, and a key to revoke it that asks first. (compose 20975926)
 
 use ely_nsh_base::{ChipSelectVariant, CodeVariant, CopyButtonVariant, DatePickerVariant, InlineConfirmVariant, Size, StackVariant, chip_select, code, copy_button, date_picker, inline_confirm, stack};
 use nsh_core::prelude::*;

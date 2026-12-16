@@ -1,4 +1,4 @@
-//! 1244 CertificateList: TLS certificates: a warning naming how many expire within 30 days, then each domain with its issuer, expiry and days left, and a key to renew it. (compose 849b3d11)
+//! 1244 CertificateList: TLS certificates: a warning naming how many expire within 30 days, then each domain with its issuer, expiry and days left, and a key to renew it. (compose 82517136)
 
 use ely_nsh_base::{AlertVariant, BadgeVariant, ButtonVariant, ListVariant, Size, StackVariant, alert, badge, button, list, stack};
 use nsh_core::prelude::*;

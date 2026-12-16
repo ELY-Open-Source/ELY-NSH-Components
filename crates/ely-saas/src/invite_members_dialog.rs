@@ -1,4 +1,4 @@
-//! 1084 InviteMembersDialog: inviting people by email with a role each, and a note of how many paid seats are left before the invites go out. (compose 3f0af7ff)
+//! 1084 InviteMembersDialog: inviting people by email with a role each, and a note of how many paid seats are left before the invites go out. (compose ffc44666)
 
 use ely_nsh_base::{InviteDialogEvent, InviteDialogVariant, StackVariant, invite_dialog, stack};
 use nsh_core::prelude::*;

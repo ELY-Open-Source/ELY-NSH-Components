@@ -1,4 +1,4 @@
-//! 1073 SystemStatusCard: whether the product's services are up: a lamp and state word per service, the uptime trace, and a link to the public status page. (compose 3f0af7ff)
+//! 1073 SystemStatusCard: whether the product's services are up: a lamp and state word per service, the uptime trace, and a link to the public status page. (compose ffc44666)
 
 use ely_nsh_base::{PanelVariant, Size, StackVariant, StatusDotVariant, TextVariant, link, panel, sparkline, stack, status_dot, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0961 ClassTimer: a timer for an activity: what it is for, the time left in large keycaps, keys for common lengths that start it, and a key to stop it early. (compose 0ca0a536)
+//! 0961 ClassTimer: a timer for an activity: what it is for, the time left in large keycaps, keys for common lengths that start it, and a key to stop it early. (compose 06b0671c)
 
 use ely_nsh_base::{ButtonVariant, CountdownVariant, HeadingVariant, Size, StackVariant, button, button_group, countdown, heading, stack};
 use nsh_core::prelude::*;

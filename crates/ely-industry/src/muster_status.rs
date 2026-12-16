@@ -1,4 +1,4 @@
-//! 2274 MusterStatus: the muster roll call: the share accounted for on a ring, the total, safe and missing counts, and each missing person to mark found. (compose 0b56c0d9)
+//! 2274 MusterStatus: the muster roll call: the share accounted for on a ring, the total, safe and missing counts, and each missing person to mark found. (compose 247baaca)
 
 use ely_nsh_base::{ProgressRingVariant, Size, StackVariant, kpi_strip, list, progress_ring, stack};
 use nsh_core::prelude::*;

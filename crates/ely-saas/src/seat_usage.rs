@@ -1,4 +1,4 @@
-//! 1090 SeatUsage: how many paid seats are taken: a gauge of seats in use against the total, the counts of assigned, pending and free seats, and the pending invites. (compose 3f0af7ff)
+//! 1090 SeatUsage: how many paid seats are taken: a gauge of seats in use against the total, the counts of assigned, pending and free seats, and the pending invites. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, GaugeChartVariant, Size, StackVariant, button, gauge_chart, kpi_strip, list, stack};
 use nsh_core::prelude::*;

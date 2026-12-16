@@ -1,4 +1,4 @@
-//! 1230 SlowQueryList: the queries that cost the most: a sort by mean time or by calls, the queries with their mean and calls, and the chosen query's text. (compose 849b3d11)
+//! 1230 SlowQueryList: the queries that cost the most: a sort by mean time or by calls, the queries with their mean and calls, and the chosen query's text. (compose 82517136)
 
 use ely_nsh_base::{CodeBlockVariant, ListVariant, Size, StackVariant, code_block, list, segmented_control, stack};
 use nsh_core::prelude::*;

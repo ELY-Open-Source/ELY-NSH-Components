@@ -1,4 +1,4 @@
-//! 0878 TrendLabChart: lab results over time as lines, one per test, shown over three months, a year or all, with the unit on the axis. (compose 3d84b62d)
+//! 0878 TrendLabChart: lab results over time as lines, one per test, shown over three months, a year or all, with the unit on the axis. (compose 7c58d73b)
 
 use ely_nsh_base::{LineChartVariant, Size, StackVariant, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;

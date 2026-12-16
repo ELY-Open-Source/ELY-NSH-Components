@@ -1,4 +1,4 @@
-//! 1076 SavedViews: named filters kept for later: the saved views to switch between, each with its owner, and a name field to save what is on screen as another. (compose 3f0af7ff)
+//! 1076 SavedViews: named filters kept for later: the saved views to switch between, each with its owner, and a name field to save what is on screen as another. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, ListBoxVariant, SelectItem, Size, StackVariant, button, list_box, stack, text_field};
 use nsh_core::prelude::*;

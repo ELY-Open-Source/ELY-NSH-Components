@@ -1,4 +1,4 @@
-//! 0821 VisitSummary: what happened at a visit: the clinician and date, the reason, diagnosis and plan set out as terms, the clinician's note folded to a few lines, and a key to download it. (compose 3d84b62d)
+//! 0821 VisitSummary: what happened at a visit: the clinician and date, the reason, diagnosis and plan set out as terms, the clinician's note folded to a few lines, and a key to download it. (compose 7c58d73b)
 
 use ely_nsh_base::{ButtonVariant, DescriptionListVariant, PanelVariant, button, description_list, panel, truncate};
 use nsh_core::prelude::*;

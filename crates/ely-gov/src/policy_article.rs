@@ -1,4 +1,4 @@
-//! 2426 PolicyArticle: a policy document: its title and number, who issued it and when, its contents to jump through, and the section in view. (compose 13cd6e1b)
+//! 2426 PolicyArticle: a policy document: its title and number, who issued it and when, its contents to jump through, and the section in view. (compose 5fb7f096)
 
 use ely_nsh_base::{DescriptionListVariant, HeadingVariant, PanelVariant, StackVariant, TableOfContentsVariant, TextVariant, description_list, heading, panel, stack, table_of_contents, text};
 use nsh_core::prelude::*;

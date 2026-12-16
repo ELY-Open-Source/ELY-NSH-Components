@@ -1,4 +1,4 @@
-//! 0910 SideEffectReport: reporting a side effect: the medicine, what happened picked as chips, how bad on lit steps, when it began, whether it is still being taken, what happened in words, and a key to send. (compose 3d84b62d)
+//! 0910 SideEffectReport: reporting a side effect: the medicine, what happened picked as chips, how bad on lit steps, when it began, whether it is still being taken, what happened in words, and a key to send. (compose 7c58d73b)
 
 use ely_nsh_base::{FormVariant, RatingVariant, Size, chip_select, date_picker, form, rating, segmented_nav, switch, text_area};
 use nsh_core::prelude::*;

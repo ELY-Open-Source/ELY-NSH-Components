@@ -1,4 +1,4 @@
-//! 2476 ParkingOccupancy: parking across the city: how full all lots are on a ring, the free spaces in big digits, and each lot with its free spaces. (compose 13cd6e1b)
+//! 2476 ParkingOccupancy: parking across the city: how full all lots are on a ring, the free spaces in big digits, and each lot with its free spaces. (compose 5fb7f096)
 
 use ely_nsh_base::{ProgressRingVariant, SegmentDisplayVariant, Size, StackVariant, list, progress_ring, segment_display, stack};
 use nsh_core::prelude::*;

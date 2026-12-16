@@ -1,4 +1,4 @@
-//! 2427 PolicyQa: asking about a policy: the questions and answers so far, suggested questions to ask in one press, and a box to ask another. (compose 13cd6e1b)
+//! 2427 PolicyQa: asking about a policy: the questions and answers so far, suggested questions to ask in one press, and a box to ask another. (compose 5fb7f096)
 
 use ely_nsh_base::{ButtonGroupVariant, ChatThreadVariant, ComposerVariant, Size, StackVariant, button_group, chat_thread, composer, stack};
 use nsh_core::prelude::*;

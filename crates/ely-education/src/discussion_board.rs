@@ -1,4 +1,4 @@
-//! 0964 DiscussionBoard: a course forum thread: the topic, a sort by newest or most replied, the posts with their authors and times, a key that shows new ones, and a box to post a reply. (compose 0ca0a536)
+//! 0964 DiscussionBoard: a course forum thread: the topic, a sort by newest or most replied, the posts with their authors and times, a key that shows new ones, and a box to post a reply. (compose 06b0671c)
 
 use ely_nsh_base::{ComposerVariant, FeedVariant, HeadingVariant, Size, StackVariant, composer, feed, heading, segmented_control, stack};
 use nsh_core::prelude::*;

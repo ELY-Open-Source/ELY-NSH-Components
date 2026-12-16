@@ -1,4 +1,4 @@
-//! 2210 SparePartsInventory: spare parts on hand: how many are below their minimum, each part's bin, stock and minimum in a table, and a key to reorder the chosen part. (compose 0b56c0d9)
+//! 2210 SparePartsInventory: spare parts on hand: how many are below their minimum, each part's bin, stock and minimum in a table, and a key to reorder the chosen part. (compose 247baaca)
 
 use ely_nsh_base::{BadgeVariant, ButtonVariant, CaptionVariant, DataTableVariant, HeadingVariant, Size, StackVariant, badge, button, caption, data_table, heading, stack};
 use nsh_core::prelude::*;

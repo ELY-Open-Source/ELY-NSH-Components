@@ -1,4 +1,4 @@
-//! 0494 TransferForm: sending money: the account it leaves, the payee, the amount checked against what is available, a note and when it goes. (compose 4b766c6f)
+//! 0494 TransferForm: sending money: the account it leaves, the payee, the amount checked against what is available, a note and when it goes. (compose e926d1c2)
 
 use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, form, number_field, segmented_control, select, text_field};
 use nsh_core::prelude::*;

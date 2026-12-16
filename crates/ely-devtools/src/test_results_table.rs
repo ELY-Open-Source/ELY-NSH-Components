@@ -1,4 +1,4 @@
-//! 1184 TestResultsTable: a test run's results: a donut of passed, failed and skipped, a strip to show one result with its count, and the tests with suite, result and time. (compose 849b3d11)
+//! 1184 TestResultsTable: a test run's results: a donut of passed, failed and skipped, a strip to show one result with its count, and the tests with suite, result and time. (compose 82517136)
 
 use ely_nsh_base::{DataTableVariant, PieChartVariant, Size, StackVariant, data_table, pie_chart, segmented_nav, stack};
 use nsh_core::prelude::*;

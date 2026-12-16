@@ -1,4 +1,4 @@
-//! 2479 PedestrianCount: people crossing at a counting point: today's count, a trace of the last hours, and the peak and average. (compose 13cd6e1b)
+//! 2479 PedestrianCount: people crossing at a counting point: today's count, a trace of the last hours, and the peak and average. (compose 5fb7f096)
 
 use ely_nsh_base::{CardVariant, CounterVariant, DescriptionListVariant, Size, SparklineVariant, card, counter, description_list, sparkline};
 use nsh_core::prelude::*;

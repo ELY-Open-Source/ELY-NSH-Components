@@ -1,4 +1,4 @@
-//! 1217 ResponseViewer: what came back: the status code with its class, the time and size, and a switch between the body as a JSON tree and the headers. (compose 849b3d11)
+//! 1217 ResponseViewer: what came back: the status code with its class, the time and size, and a switch between the body as a JSON tree and the headers. (compose 82517136)
 
 use ely_nsh_base::{BadgeVariant, DescriptionListVariant, JsonViewerVariant, Size, StackVariant, badge, description_list, json_viewer, kpi_strip, segmented_control, stack};
 use nsh_core::prelude::*;

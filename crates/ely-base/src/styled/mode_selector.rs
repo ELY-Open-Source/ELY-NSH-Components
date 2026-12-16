@@ -131,7 +131,7 @@ pub fn ModeSelector(props: ModeSelectorProps, cx: Scope<ModeSelectorEvent>) -> i
     view()
         .role(AccessibilityRole::Group)
         .label(props.label)
-        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: None, max: None, now: None, text: Some(word(1).replace("{mode}", &name(mode.get())).into()) }))
+        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: None, max: None, now: None, text: Some(word(1).replace("{mode}", &name(mode.get())).into()), ..Default::default() }))
         .flex_row()
         .self_start()
         .items_center()

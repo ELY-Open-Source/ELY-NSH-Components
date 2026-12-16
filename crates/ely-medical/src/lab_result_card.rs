@@ -1,4 +1,4 @@
-//! 0822 LabResultCard: one lab result: the value and unit large, flagged low, in range or high against the reference range shown beside it, and the last results as a trend. (compose 3d84b62d)
+//! 0822 LabResultCard: one lab result: the value and unit large, flagged low, in range or high against the reference range shown beside it, and the last results as a trend. (compose 7c58d73b)
 
 use ely_nsh_base::{BadgeVariant, PanelVariant, Size, SparklineVariant, StackVariant, badge, number_display, panel, sparkline, stack};
 use nsh_core::prelude::*;

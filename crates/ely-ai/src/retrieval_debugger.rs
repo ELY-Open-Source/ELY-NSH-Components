@@ -1,4 +1,4 @@
-//! 2572 RetrievalDebugger: why retrieval found what it found: the query, each chunk's score as a bar against the cut-off, a slider to move the cut-off, and the chunks kept and dropped. (compose 56501100)
+//! 2572 RetrievalDebugger: why retrieval found what it found: the query, each chunk's score as a bar against the cut-off, a slider to move the cut-off, and the chunks kept and dropped. (compose 20975926)
 
 use ely_nsh_base::{BarChartVariant, NumberRange, Size, StackVariant, bar_chart, data_table, search_field, slider, stack};
 use nsh_core::prelude::*;

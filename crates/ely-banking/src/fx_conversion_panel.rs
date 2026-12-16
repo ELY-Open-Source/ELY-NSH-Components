@@ -1,4 +1,4 @@
-//! 0510 FxConversionPanel: converting between two currencies: each picked, swapped with one key, the amount converted live at the cross rate. (compose 4b766c6f)
+//! 0510 FxConversionPanel: converting between two currencies: each picked, swapped with one key, the amount converted live at the cross rate. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, IconButtonVariant, IconGlyph, MonoReadoutVariant, NumberFieldVariant, NumberRange, PanelVariant, SelectItem, Size, StackVariant, button, icon_button, mono_readout, number_display, number_field, panel, select, stack};
 use nsh_core::prelude::*;

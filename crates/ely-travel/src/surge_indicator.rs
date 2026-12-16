@@ -1,4 +1,4 @@
-//! 1747 SurgeIndicator: busy pricing: the multiplier on a gauge, why prices are up, how demand has moved, and a key to be told when it falls. (compose f117ead0)
+//! 1747 SurgeIndicator: busy pricing: the multiplier on a gauge, why prices are up, how demand has moved, and a key to be told when it falls. (compose cd2e5442)
 
 use ely_nsh_base::{ButtonVariant, GaugeChartVariant, StackVariant, StatCardVariant, TextVariant, button, gauge_chart, stack, stat_card, text};
 use nsh_core::prelude::*;

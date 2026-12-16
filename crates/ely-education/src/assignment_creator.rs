@@ -1,4 +1,4 @@
-//! 0994 AssignmentCreator: setting new homework: the title, the instructions in a rich editor, the due date, the points, how it is handed in, whether late work is taken, and keys to assign it now or save a draft. (compose 0ca0a536)
+//! 0994 AssignmentCreator: setting new homework: the title, the instructions in a rich editor, the due date, the points, how it is handed in, whether late work is taken, and keys to assign it now or save a draft. (compose 06b0671c)
 
 use ely_nsh_base::{DatePickerVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, RichTextEditorVariant, SelectItem, Size, SplitButtonVariant, StackVariant, date_picker, multi_select, number_field, radio_group, rich_text_editor, split_button, stack, switch, text_field};
 use nsh_core::prelude::*;

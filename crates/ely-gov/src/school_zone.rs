@@ -1,4 +1,4 @@
-//! 2488 SchoolZone: a school zone: the zone limit in digits, a lamp while the limit is in force, the hours it applies, and average speeds through the day. (compose 13cd6e1b)
+//! 2488 SchoolZone: a school zone: the zone limit in digits, a lamp while the limit is in force, the hours it applies, and average speeds through the day. (compose 5fb7f096)
 
 use ely_nsh_base::{CardVariant, LedIndicatorVariant, SegmentDisplayVariant, Size, SparklineVariant, StackVariant, card, led_indicator, list, segment_display, sparkline, stack};
 use nsh_core::prelude::*;

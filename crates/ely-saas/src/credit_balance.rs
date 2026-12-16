@@ -1,4 +1,4 @@
-//! 1113 CreditBalance: prepaid credit: the balance, its burn day by day as a trace, how many days it lasts at that rate, and an amount to top up with a buy key. (compose 3f0af7ff)
+//! 1113 CreditBalance: prepaid credit: the balance, its burn day by day as a trace, how many days it lasts at that rate, and an amount to top up with a buy key. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, Size, SparklineVariant, StackVariant, TextVariant, button, number_display, number_field, sparkline, stack, text};
 use nsh_core::prelude::*;

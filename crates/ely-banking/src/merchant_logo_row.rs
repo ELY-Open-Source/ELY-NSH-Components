@@ -1,4 +1,4 @@
-//! 0531 MerchantLogoRow: the merchants paid most, each mark over its name in a row that wraps; one opens its spending. (compose 4b766c6f)
+//! 0531 MerchantLogoRow: the merchants paid most, each mark over its name in a row that wraps; one opens its spending. (compose e926d1c2)
 
 use ely_nsh_base::{AvatarVariant, ButtonVariant, HeadingVariant, Size, StackVariant, avatar, button, heading, stack};
 use nsh_core::prelude::*;

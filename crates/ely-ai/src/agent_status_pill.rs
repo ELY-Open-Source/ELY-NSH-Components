@@ -1,4 +1,4 @@
-//! 2560 AgentStatusPill: an agent's state at a glance: a dot for idle, running, waiting or failed, and a key that shows what it is doing. (compose 56501100)
+//! 2560 AgentStatusPill: an agent's state at a glance: a dot for idle, running, waiting or failed, and a key that shows what it is doing. (compose 20975926)
 
 use ely_nsh_base::{Size, StackVariant, StatusDotVariant, TooltipVariant, stack, status_dot, tooltip};
 use nsh_core::prelude::*;

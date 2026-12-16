@@ -120,7 +120,7 @@ pub fn TouchStrip(props: TouchStripProps, cx: Scope<TouchStripEvent>) -> impl In
         .accessible(true)
         .role(AccessibilityRole::Adjustable)
         .label(props.label)
-        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(1.0), now: Some(at.get()), text: None }))
+        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(1.0), now: Some(at.get()), text: None, ..Default::default() }))
         .focusable(true)
         .on_focus(move || focused.set(true))
         .on_blur(move || focused.set(false))

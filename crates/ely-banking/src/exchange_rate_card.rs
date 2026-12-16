@@ -1,4 +1,4 @@
-//! 0491 ExchangeRateCard: a currency pair's rate in a window with its recent trace; an amount typed in shows what it buys at that rate. (compose 4b766c6f)
+//! 0491 ExchangeRateCard: a currency pair's rate in a window with its recent trace; an amount typed in shows what it buys at that rate. (compose e926d1c2)
 
 use ely_nsh_base::{MonoReadoutVariant, NumberFieldVariant, NumberRange, PanelVariant, StackVariant, mono_readout, number_display, number_field, panel, sparkline, stack};
 use nsh_core::prelude::*;

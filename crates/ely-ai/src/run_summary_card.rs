@@ -1,4 +1,4 @@
-//! 2561 RunSummaryCard: a finished run: its title and outcome, the steps, tool calls, tokens, cost and time, a summary, and a key to open the full log. (compose 56501100)
+//! 2561 RunSummaryCard: a finished run: its title and outcome, the steps, tool calls, tokens, cost and time, a summary, and a key to open the full log. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, TextVariant, button, heading, kpi_strip, stack, text};
 use nsh_core::prelude::*;

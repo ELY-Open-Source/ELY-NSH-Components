@@ -1,4 +1,4 @@
-//! 2535 ModelSwitcher: the model picker: a menu of models, and for the one picked its context window, speed and price. (compose 56501100)
+//! 2535 ModelSwitcher: the model picker: a menu of models, and for the one picked its context window, speed and price. (compose 20975926)
 
 use ely_nsh_base::{DescriptionListVariant, DropdownMenuVariant, StackVariant, description_list, dropdown_menu, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2634 PromptInjectionAlert: a prompt injection caught: the alert, the text it came in with the injected words marked, where it came from and what was done, and keys to allow once or block the source. (compose 56501100)
+//! 2634 PromptInjectionAlert: a prompt injection caught: the alert, the text it came in with the injected words marked, where it came from and what was done, and keys to allow once or block the source. (compose 20975926)
 
 use ely_nsh_base::{AlertVariant, ButtonVariant, DescriptionListVariant, HighlightVariant, Size, StackVariant, alert, button, description_list, highlight, stack};
 use nsh_core::prelude::*;

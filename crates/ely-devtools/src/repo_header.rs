@@ -1,4 +1,4 @@
-//! 1159 RepoHeader: the head of a repository page: its name, whether it is public, the description, the counts of stars, forks, issues and pull requests, and keys to star, fork and copy the clone URL. (compose 849b3d11)
+//! 1159 RepoHeader: the head of a repository page: its name, whether it is public, the description, the counts of stars, forks, issues and pull requests, and keys to star, fork and copy the clone URL. (compose 82517136)
 
 use ely_nsh_base::{ButtonVariant, CopyButtonVariant, PanelVariant, Size, StackVariant, button, copy_button, kpi_strip, panel, stack, text, toggle_button};
 use nsh_core::prelude::*;

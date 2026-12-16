@@ -1,4 +1,4 @@
-//! 0507 NearbyTransfer: paying the phone held close: bars of how near it is, a lamp once paired, who it belongs to, a held key to send. (compose 4b766c6f)
+//! 0507 NearbyTransfer: paying the phone held close: bars of how near it is, a lamp once paired, who it belongs to, a held key to send. (compose e926d1c2)
 
 use ely_nsh_base::{AvatarVariant, HoldButtonVariant, LedIndicatorVariant, PanelVariant, SignalBarsVariant, Size, StackVariant, avatar, hold_button, led_indicator, number_display, panel, signal_bars, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2580 EntityGraph: entities and how they relate: a search, the entities plotted by kind and how linked they are, and each relation as subject, relation and object. (compose 56501100)
+//! 2580 EntityGraph: entities and how they relate: a search, the entities plotted by kind and how linked they are, and each relation as subject, relation and object. (compose 20975926)
 
 use ely_nsh_base::{DataTableVariant, ScatterChartVariant, Size, StackVariant, data_table, scatter_chart, search_field, stack};
 use nsh_core::prelude::*;

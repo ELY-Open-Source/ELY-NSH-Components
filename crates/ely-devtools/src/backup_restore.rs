@@ -1,4 +1,4 @@
-//! 1233 BackupRestore: backups of a database: the schedule and a key to back up now, the backups on a rail with when and how big, and a confirm before restoring the chosen one. (compose 849b3d11)
+//! 1233 BackupRestore: backups of a database: the schedule and a key to back up now, the backups on a rail with when and how big, and a confirm before restoring the chosen one. (compose 82517136)
 
 use ely_nsh_base::{AlertDialogVariant, ButtonVariant, Size, StackVariant, TextVariant, TimelineVariant, alert_dialog, button, stack, text, timeline};
 use nsh_core::prelude::*;

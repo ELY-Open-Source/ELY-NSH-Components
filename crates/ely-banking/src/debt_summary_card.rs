@@ -1,4 +1,4 @@
-//! 0563 DebtSummaryCard: all debt together: the total with its change and trend, each kind's share as a donut, monthly payments and average rate in a strip. (compose 4b766c6f)
+//! 0563 DebtSummaryCard: all debt together: the total with its change and trend, each kind's share as a donut, monthly payments and average rate in a strip. (compose e926d1c2)
 
 use ely_nsh_base::{PieChartVariant, StackVariant, StatCardVariant, kpi_strip, pie_chart, stack, stat_card};
 use nsh_core::prelude::*;

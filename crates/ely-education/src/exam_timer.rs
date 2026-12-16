@@ -1,4 +1,4 @@
-//! 0978 ExamTimer: the clock on a timed test: the time left in keycaps, the share of time used on a lamp bar, a warning once five minutes remain, and a note that the test hands itself in at zero. (compose 0ca0a536)
+//! 0978 ExamTimer: the clock on a timed test: the time left in keycaps, the share of time used on a lamp bar, a warning once five minutes remain, and a note that the test hands itself in at zero. (compose 06b0671c)
 
 use ely_nsh_base::{BannerVariant, CountdownVariant, LedBarVariant, StackVariant, banner, countdown, led_bar, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2284 WaterTreatment: the water treatment train: the stage the water is at, the readings for pH, turbidity and chlorine, and turbidity over the shift. (compose 0b56c0d9)
+//! 2284 WaterTreatment: the water treatment train: the stage the water is at, the readings for pH, turbidity and chlorine, and turbidity over the shift. (compose 247baaca)
 
 use ely_nsh_base::{DescriptionListVariant, LineChartVariant, StackVariant, StepIndicatorVariant, description_list, line_chart, stack, step_indicator};
 use nsh_core::prelude::*;

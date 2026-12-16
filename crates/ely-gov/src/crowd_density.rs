@@ -1,4 +1,4 @@
-//! 2496 CrowdDensity: crowd density at an event: the densest point on a dial, each area's density in bars, and a warning when an area passes the limit. (compose 13cd6e1b)
+//! 2496 CrowdDensity: crowd density at an event: the densest point on a dial, each area's density in bars, and a warning when an area passes the limit. (compose 5fb7f096)
 
 use ely_nsh_base::{AlertVariant, GaugeChartVariant, StackVariant, alert, bar_chart, gauge_chart, stack};
 use nsh_core::prelude::*;

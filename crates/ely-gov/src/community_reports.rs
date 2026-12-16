@@ -1,4 +1,4 @@
-//! 2505 CommunityReports: tip-offs from the public: a search over them, each report with its latest line, time and unread count, pinned and muted ones marked. (compose 13cd6e1b)
+//! 2505 CommunityReports: tip-offs from the public: a search over them, each report with its latest line, time and unread count, pinned and muted ones marked. (compose 5fb7f096)
 
 use ely_nsh_base::{ConversationListVariant, PanelVariant, conversation_list, panel};
 use nsh_core::prelude::*;

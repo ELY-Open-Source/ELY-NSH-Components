@@ -1,4 +1,4 @@
-//! 0823 ImmunizationRecord: the vaccines a person has had on a rail with dates and doses, a code that carries the record for a check-in desk, and a key to share it. (compose 3d84b62d)
+//! 0823 ImmunizationRecord: the vaccines a person has had on a rail with dates and doses, a code that carries the record for a check-in desk, and a key to share it. (compose 7c58d73b)
 
 use ely_nsh_base::{ButtonVariant, Size, StackVariant, TimelineVariant, button, qr_code, stack, timeline};
 use nsh_core::prelude::*;

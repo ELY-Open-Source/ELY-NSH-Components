@@ -1,4 +1,4 @@
-//! 2238 AndonBoard: the andon board: a scrolling message line, and each station with its call state lit — fine, help, material or stop. (compose 0b56c0d9)
+//! 2238 AndonBoard: the andon board: a scrolling message line, and each station with its call state lit — fine, help, material or stop. (compose 247baaca)
 
 use ely_nsh_base::{CaptionVariant, DotMatrixDisplayVariant, StackVariant, StatusDotVariant, caption, dot_matrix_display, stack, status_dot};
 use nsh_core::prelude::*;

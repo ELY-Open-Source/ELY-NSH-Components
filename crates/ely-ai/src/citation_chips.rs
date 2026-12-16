@@ -1,4 +1,4 @@
-//! 2532 CitationChips: an answer with its sources: the text, then a numbered chip for each source that opens a card with its title, site and the quoted passage. (compose 56501100)
+//! 2532 CitationChips: an answer with its sources: the text, then a numbered chip for each source that opens a card with its title, site and the quoted passage. (compose 20975926)
 
 use ely_nsh_base::{HoverCardVariant, StackVariant, TextVariant, hover_card, stack, text};
 use nsh_core::prelude::*;

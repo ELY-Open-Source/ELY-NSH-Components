@@ -1,4 +1,4 @@
-//! 1140 HelpCenterWidget: help from inside the product: a key that opens a pane with a search, the articles that match with a line on each, and a key to reach a person. (compose 3f0af7ff)
+//! 1140 HelpCenterWidget: help from inside the product: a key that opens a pane with a search, the articles that match with a line on each, and a key to reach a person. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, PopoverVariant, Size, button, list, popover, search_field};
 use nsh_core::prelude::*;

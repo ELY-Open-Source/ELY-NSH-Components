@@ -1,4 +1,4 @@
-//! 0866 ShiftHandoff: handing a patient over at shift change: the patient picked, situation, background, assessment and recommendation written in turn, and a key to hand off. (compose 3d84b62d)
+//! 0866 ShiftHandoff: handing a patient over at shift change: the patient picked, situation, background, assessment and recommendation written in turn, and a key to hand off. (compose 7c58d73b)
 
 use ely_nsh_base::{FormVariant, StackVariant, TextAreaVariant, form, segmented_nav, stack, text_area};
 use nsh_core::prelude::*;

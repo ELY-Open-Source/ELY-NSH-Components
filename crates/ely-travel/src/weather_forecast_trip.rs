@@ -1,4 +1,4 @@
-//! 1832 WeatherForecastTrip: the weather where the trip goes: the temperature now on a segment readout with a line on it, and the days ahead as highs and lows. (compose f117ead0)
+//! 1832 WeatherForecastTrip: the weather where the trip goes: the temperature now on a segment readout with a line on it, and the days ahead as highs and lows. (compose cd2e5442)
 
 use ely_nsh_base::{LineChartVariant, SegmentDisplayVariant, StackVariant, TextVariant, line_chart, segment_display, stack, text};
 use nsh_core::prelude::*;

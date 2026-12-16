@@ -1,4 +1,4 @@
-//! 2589 EvalRunTable: the runs of an eval: the latest score with its change and trend, then each run with its model, score, pass rate and date. (compose 56501100)
+//! 2589 EvalRunTable: the runs of an eval: the latest score with its change and trend, then each run with its model, score, pass rate and date. (compose 20975926)
 
 use ely_nsh_base::{DataTableVariant, Size, StackVariant, StatCardVariant, data_table, stack, stat_card};
 use nsh_core::prelude::*;

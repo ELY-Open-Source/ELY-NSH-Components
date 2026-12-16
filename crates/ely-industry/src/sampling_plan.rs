@@ -1,4 +1,4 @@
-//! 2246 SamplingPlan: an acceptance sampling plan: the lot size, the inspection level and AQL to choose, and the sample size with the accept and reject numbers they give. (compose 0b56c0d9)
+//! 2246 SamplingPlan: an acceptance sampling plan: the lot size, the inspection level and AQL to choose, and the sample size with the accept and reject numbers they give. (compose 247baaca)
 
 use ely_nsh_base::{DropdownMenuVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, dropdown_menu, heading, kpi_strip, segmented_control, stack};
 use nsh_core::prelude::*;

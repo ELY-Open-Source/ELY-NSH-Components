@@ -1,4 +1,4 @@
-//! 1068 TrendPanel: a figure over time on a panel: the grain picked by day, week or month, a legend whose keys hide or show each series, and the lines or areas. (compose 3f0af7ff)
+//! 1068 TrendPanel: a figure over time on a panel: the grain picked by day, week or month, a legend whose keys hide or show each series, and the lines or areas. (compose ffc44666)
 
 use ely_nsh_base::{ChartLegendEvent, LineChartVariant, PanelVariant, Size, chart_legend, line_chart, panel, segmented_control};
 use nsh_core::prelude::*;

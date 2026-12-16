@@ -1,4 +1,4 @@
-//! 2635 TraceExplorer: one trace: each span as a bar on a time line from when it started for how long, and the attributes of the span picked. (compose 56501100)
+//! 2635 TraceExplorer: one trace: each span as a bar on a time line from when it started for how long, and the attributes of the span picked. (compose 20975926)
 
 use ely_nsh_base::{GanttChartVariant, JsonViewerVariant, StackVariant, gantt_chart, json_viewer, stack};
 use nsh_core::prelude::*;

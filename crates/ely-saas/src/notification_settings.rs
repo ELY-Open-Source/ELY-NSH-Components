@@ -1,4 +1,4 @@
-//! 1124 NotificationSettings: which events notify by which channel: a channel picked at the top, the events ticked for it, and how often a digest gathers the rest. (compose 3f0af7ff)
+//! 1124 NotificationSettings: which events notify by which channel: a channel picked at the top, the events ticked for it, and how often a digest gathers the rest. (compose ffc44666)
 
 use ely_nsh_base::{CheckboxGroupVariant, Size, StackVariant, checkbox_group, radio_group, segmented_nav, stack};
 use nsh_core::prelude::*;

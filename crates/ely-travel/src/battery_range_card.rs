@@ -1,4 +1,4 @@
-//! 1775 BatteryRangeCard: how far the charge will go: the battery charging or not, the range and ride time left, and a warning when it is low. (compose f117ead0)
+//! 1775 BatteryRangeCard: how far the charge will go: the battery charging or not, the range and ride time left, and a warning when it is low. (compose cd2e5442)
 
 use ely_nsh_base::{BatteryGaugeVariant, CalloutVariant, DescriptionListVariant, PanelVariant, Size, SpacerVariant, StackVariant, battery_gauge, callout, description_list, panel, spacer, stack};
 use nsh_core::prelude::*;

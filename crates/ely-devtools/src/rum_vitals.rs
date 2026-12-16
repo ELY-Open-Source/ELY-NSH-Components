@@ -1,4 +1,4 @@
-//! 1215 RumVitals: what real users feel: largest paint, input delay and layout shift at the 75th percentile with their change and a good, fair or poor rating, and each page's paint times as a box plot. (compose 849b3d11)
+//! 1215 RumVitals: what real users feel: largest paint, input delay and layout shift at the 75th percentile with their change and a good, fair or poor rating, and each page's paint times as a box plot. (compose 82517136)
 
 use ely_nsh_base::{BoxPlotVariant, StackVariant, box_plot, stack, stat_card};
 use nsh_core::prelude::*;

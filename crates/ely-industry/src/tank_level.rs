@@ -1,4 +1,4 @@
-//! 2186 TankLevel: a tank's level: its name with the volume held of the capacity, the fill as a column of segments, and the high and low alarms lit when crossed. (compose 0b56c0d9)
+//! 2186 TankLevel: a tank's level: its name with the volume held of the capacity, the fill as a column of segments, and the high and low alarms lit when crossed. (compose 247baaca)
 
 use ely_nsh_base::{LedBarVariant, LedIndicatorVariant, Size, StackVariant, label, led_bar, led_indicator, stack};
 use nsh_core::prelude::*;

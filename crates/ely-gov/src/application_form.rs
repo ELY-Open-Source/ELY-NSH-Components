@@ -1,4 +1,4 @@
-//! 2415 ApplicationForm: applying for a service in three steps: who applies, what is asked, then a review of the answers and a declaration. (compose 13cd6e1b)
+//! 2415 ApplicationForm: applying for a service in three steps: who applies, what is asked, then a review of the answers and a declaration. (compose 5fb7f096)
 
 use ely_nsh_base::{DescriptionListVariant, FormWizardVariant, RadioGroupVariant, Size, StackVariant, checkbox, description_list, form_wizard, radio_group, stack, text_area, text_field};
 use nsh_core::prelude::*;

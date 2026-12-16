@@ -1,4 +1,4 @@
-//! 0913 StepRing: today's steps: a ring filling toward the goal, the count in digit cells, and distance, active minutes and floors on a strip. (compose 3d84b62d)
+//! 0913 StepRing: today's steps: a ring filling toward the goal, the count in digit cells, and distance, active minutes and floors on a strip. (compose 7c58d73b)
 
 use ely_nsh_base::{CounterVariant, PanelVariant, ProgressRingVariant, Size, StackVariant, counter, kpi_strip, panel, progress_ring, stack};
 use nsh_core::prelude::*;

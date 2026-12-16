@@ -1,4 +1,4 @@
-//! 1008 EnrollmentForm: enrolling a new student in four steps: the student's details, the guardian's, the programme and start date, then a review with a consent tick before it is sent. (compose 0ca0a536)
+//! 1008 EnrollmentForm: enrolling a new student in four steps: the student's details, the guardian's, the programme and start date, then a review with a consent tick before it is sent. (compose 06b0671c)
 
 use ely_nsh_base::{DescriptionListVariant, FormWizardVariant, RadioGroupVariant, StackVariant, checkbox, date_picker, description_list, form_wizard, masked_input, radio_group, stack, text_field};
 use nsh_core::prelude::*;

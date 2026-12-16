@@ -1,4 +1,4 @@
-//! 2559 ScratchpadView: the agent's scratchpad: its working notes in Markdown to read or edit, with when they last changed. (compose 56501100)
+//! 2559 ScratchpadView: the agent's scratchpad: its working notes in Markdown to read or edit, with when they last changed. (compose 20975926)
 
 use ely_nsh_base::{CaptionVariant, MarkdownEditorVariant, Size, StackVariant, caption, markdown_editor, stack};
 use nsh_core::prelude::*;

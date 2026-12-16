@@ -1,4 +1,4 @@
-//! 2451 EmergencyCommand: the emergency command board: the incident and its response level, the headline figures, and the response tasks moved across a board. (compose 13cd6e1b)
+//! 2451 EmergencyCommand: the emergency command board: the incident and its response level, the headline figures, and the response tasks moved across a board. (compose 5fb7f096)
 
 use ely_nsh_base::{KanbanEvent, KanbanVariant, KpiStripVariant, PanelVariant, kanban, kpi_strip, panel};
 use nsh_core::prelude::*;

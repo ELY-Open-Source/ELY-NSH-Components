@@ -1,4 +1,4 @@
-//! 0500 RecurringTransferForm: a standing order: the payee and amount, how often as cards, the first date and how many times it runs. (compose 4b766c6f)
+//! 0500 RecurringTransferForm: a standing order: the payee and amount, how often as cards, the first date and how many times it runs. (compose e926d1c2)
 
 use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, SelectItem, Size, date_picker, form, number_field, radio_group, select};
 use nsh_core::prelude::*;

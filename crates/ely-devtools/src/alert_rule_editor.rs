@@ -1,4 +1,4 @@
-//! 1206 AlertRuleEditor: a rule that raises an alert: its name, the metric, above or below, the threshold, the severity and the channels to notify, saved as one form. (compose 849b3d11)
+//! 1206 AlertRuleEditor: a rule that raises an alert: its name, the metric, above or below, the threshold, the severity and the channels to notify, saved as one form. (compose 82517136)
 
 use ely_nsh_base::{CheckboxGroupVariant, FormVariant, NumberRange, RadioGroupVariant, SelectItem, Size, checkbox_group, form, number_field, radio_group, segmented_control, select, text_field};
 use nsh_core::prelude::*;

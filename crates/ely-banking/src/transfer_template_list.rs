@@ -1,4 +1,4 @@
-//! 0512 TransferTemplateList: saved transfers as cards, payee and amount on each, used with a press; a new template one key below. (compose 4b766c6f)
+//! 0512 TransferTemplateList: saved transfers as cards, payee and amount on each, used with a press; a new template one key below. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, CardGridVariant, StackVariant, button, card_grid, stack};
 use nsh_core::prelude::*;

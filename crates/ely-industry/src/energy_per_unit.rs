@@ -1,4 +1,4 @@
-//! 2287 EnergyPerUnit: energy per unit made: this month's figure with its change and trend, and each line's figure against last month. (compose 0b56c0d9)
+//! 2287 EnergyPerUnit: energy per unit made: this month's figure with its change and trend, and each line's figure against last month. (compose 247baaca)
 
 use ely_nsh_base::{BarChartVariant, HeadingVariant, StackVariant, StatCardVariant, bar_chart, heading, stack, stat_card};
 use nsh_core::prelude::*;

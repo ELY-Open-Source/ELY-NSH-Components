@@ -1,4 +1,4 @@
-//! 2471 SignalTiming: a junction's signal timing: the phase to tune, its green time on a slider, the whole cycle in a stacked bar, and a key to send the plan. (compose 13cd6e1b)
+//! 2471 SignalTiming: a junction's signal timing: the phase to tune, its green time on a slider, the whole cycle in a stacked bar, and a key to send the plan. (compose 5fb7f096)
 
 use ely_nsh_base::{BarChartVariant, ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, bar_chart, button, panel, segmented_control, slider};
 use nsh_core::prelude::*;

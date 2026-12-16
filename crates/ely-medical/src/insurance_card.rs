@@ -1,4 +1,4 @@
-//! 0825 InsuranceCard: a health insurance card on screen: the insurer, the member, their member and group numbers, the member number as a barcode for the desk, and a key to copy it. (compose 3d84b62d)
+//! 0825 InsuranceCard: a health insurance card on screen: the insurer, the member, their member and group numbers, the member number as a barcode for the desk, and a key to copy it. (compose 7c58d73b)
 
 use ely_nsh_base::{BarcodeVariant, DescriptionListVariant, PanelVariant, barcode, copy_button, description_list, panel};
 use nsh_core::prelude::*;

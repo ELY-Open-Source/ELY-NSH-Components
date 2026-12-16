@@ -1,4 +1,4 @@
-//! 1829 ExpenseSplit: sharing the trip's costs: what each person paid as bars, what each owes or is owed in a ledger, and a key to settle up. (compose f117ead0)
+//! 1829 ExpenseSplit: sharing the trip's costs: what each person paid as bars, what each owes or is owed in a ledger, and a key to settle up. (compose cd2e5442)
 
 use ely_nsh_base::{BarChartVariant, ButtonVariant, DataTableVariant, StackVariant, bar_chart, button, data_table, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0879 CriticalValueAlert: a critical lab value that must be acknowledged: the test and value large in a dialog that cannot be waved away, when it was reported, a hold to acknowledge, and a key to call the lab back. (compose 3d84b62d)
+//! 0879 CriticalValueAlert: a critical lab value that must be acknowledged: the test and value large in a dialog that cannot be waved away, when it was reported, a hold to acknowledge, and a key to call the lab back. (compose 7c58d73b)
 
 use ely_nsh_base::{ButtonVariant, DialogVariant, HoldButtonVariant, MonoReadoutVariant, Size, button, dialog, hold_button, mono_readout, number_display, text};
 use nsh_core::prelude::*;

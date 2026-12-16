@@ -1,4 +1,4 @@
-//! 2225 ShiftReport: the end-of-shift report: the shift and its date, the shift's output, scrap and downtime, notes for the next shift, and a key to hand over. (compose 0b56c0d9)
+//! 2225 ShiftReport: the end-of-shift report: the shift and its date, the shift's output, scrap and downtime, notes for the next shift, and a key to hand over. (compose 247baaca)
 
 use ely_nsh_base::{ButtonVariant, PanelVariant, TextAreaVariant, button, kpi_strip, panel, text_area};
 use nsh_core::prelude::*;

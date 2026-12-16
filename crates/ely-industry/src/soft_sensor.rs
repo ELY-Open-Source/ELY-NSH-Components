@@ -1,4 +1,4 @@
-//! 2293 SoftSensor: a soft sensor: its inferred value now, its past estimates plotted against the lab's results, and when the last lab sample came. (compose 0b56c0d9)
+//! 2293 SoftSensor: a soft sensor: its inferred value now, its past estimates plotted against the lab's results, and when the last lab sample came. (compose 247baaca)
 
 use ely_nsh_base::{CaptionVariant, MonoReadoutVariant, StackVariant, caption, mono_readout, scatter_chart, stack};
 use nsh_core::prelude::*;

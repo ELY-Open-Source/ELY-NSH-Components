@@ -1,4 +1,4 @@
-//! 0588 AccountClosureRequest: closing a bank account: which one, why, where its balance goes, a warning of what stops, signed to request it. (compose 4b766c6f)
+//! 0588 AccountClosureRequest: closing a bank account: which one, why, where its balance goes, a warning of what stops, signed to request it. (compose e926d1c2)
 
 use ely_nsh_base::{CalloutVariant, FormVariant, RadioGroupVariant, SelectItem, SignaturePadVariant, Size, callout, form, radio_group, select, signature_pad};
 use nsh_core::prelude::*;

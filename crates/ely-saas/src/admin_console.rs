@@ -1,4 +1,4 @@
-//! 1156 AdminConsole: the staff's view of any customer: an account found by name, its owner and plan on a card with figures, a menu of support actions, and the log of what staff did. (compose 3f0af7ff)
+//! 1156 AdminConsole: the staff's view of any customer: an account found by name, its owner and plan on a card with figures, a menu of support actions, and the log of what staff did. (compose ffc44666)
 
 use ely_nsh_base::{LogViewerVariant, MenuEvent, MenuVariant, SelectItem, Size, StackVariant, UserCardVariant, combobox, log_viewer, menu, stack, user_card};
 use nsh_core::prelude::*;

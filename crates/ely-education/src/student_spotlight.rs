@@ -1,4 +1,4 @@
-//! 0967 StudentSpotlight: one student's good work shown to the class: the student with their figures, the piece of work, a line from it quoted, and the class's reactions. (compose 0ca0a536)
+//! 0967 StudentSpotlight: one student's good work shown to the class: the student with their figures, the piece of work, a line from it quoted, and the class's reactions. (compose 06b0671c)
 
 use ely_nsh_base::{BlockquoteVariant, ImageVariant, ReactionBarEvent, ReactionBarVariant, Size, StackVariant, UserCardVariant, blockquote, image, reaction_bar, stack, user_card};
 use nsh_core::prelude::*;

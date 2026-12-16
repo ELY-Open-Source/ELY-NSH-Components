@@ -1,4 +1,4 @@
-//! 1047 MagicLinkForm: a password-free sign-in: the email to send a one-time link to, a status line that turns to check-your-inbox once sent, and a way back to the password. (compose 3f0af7ff)
+//! 1047 MagicLinkForm: a password-free sign-in: the email to send a one-time link to, a status line that turns to check-your-inbox once sent, and a way back to the password. (compose ffc44666)
 
 use ely_nsh_base::{FormVariant, Size, TextFieldVariant, form, link, text_field};
 use nsh_core::prelude::*;

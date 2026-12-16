@@ -1,4 +1,4 @@
-//! 1821 OfflineRegion: maps kept for use offline: each region's download with its bar and state, a retry or cancel, and how much storage they take. (compose f117ead0)
+//! 1821 OfflineRegion: maps kept for use offline: each region's download with its bar and state, a retry or cancel, and how much storage they take. (compose cd2e5442)
 
 use ely_nsh_base::{ProgressBarVariant, StackVariant, UploadProgressVariant, progress_bar, stack, upload_progress};
 use nsh_core::prelude::*;

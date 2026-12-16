@@ -1,4 +1,4 @@
-//! 1102 PricingTable: the plans for sale side by side: monthly or yearly prices, a card per plan with what it is for, its features and a choose key, the best one tagged. (compose 3f0af7ff)
+//! 1102 PricingTable: the plans for sale side by side: monthly or yearly prices, a card per plan with what it is for, its features and a choose key, the best one tagged. (compose ffc44666)
 
 use ely_nsh_base::{BadgeVariant, CardVariant, Size, StackVariant, badge, card, list, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1232 IndexAdvisor: indexes worth adding: how many suggestions and the time they would save, and a card per suggestion with the table and columns, why, the gain, the statement, and a key to create it. (compose 849b3d11)
+//! 1232 IndexAdvisor: indexes worth adding: how many suggestions and the time they would save, and a card per suggestion with the table and columns, why, the gain, the statement, and a key to create it. (compose 82517136)
 
 use ely_nsh_base::{CardVariant, CodeVariant, StackVariant, card, code, kpi_strip, stack};
 use nsh_core::prelude::*;

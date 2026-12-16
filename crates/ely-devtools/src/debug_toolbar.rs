@@ -1,4 +1,4 @@
-//! 1262 DebugToolbar: the debugger's keys: a lamp and line for where the program stopped, then continue or pause, step over, step into, step out, restart and stop. (compose 849b3d11)
+//! 1262 DebugToolbar: the debugger's keys: a lamp and line for where the program stopped, then continue or pause, step over, step into, step out, restart and stop. (compose 82517136)
 
 use ely_nsh_base::{IconGlyph, Size, StackVariant, StatusDotVariant, TextVariant, ToolbarVariant, stack, status_dot, text, toolbar};
 use nsh_core::prelude::*;

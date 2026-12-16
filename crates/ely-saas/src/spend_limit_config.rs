@@ -1,4 +1,4 @@
-//! 1117 SpendLimitConfig: a cap on monthly spend: a switch to turn it on, the cap dragged on a slider, what happens on reaching it, and this month's spend on a lamp bar against the cap. (compose 3f0af7ff)
+//! 1117 SpendLimitConfig: a cap on monthly spend: a switch to turn it on, the cap dragged on a slider, what happens on reaching it, and this month's spend on a lamp bar against the cap. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, LedBarVariant, NumberRange, Size, SliderVariant, StackVariant, button, led_bar, radio_group, slider, stack, switch};
 use nsh_core::prelude::*;

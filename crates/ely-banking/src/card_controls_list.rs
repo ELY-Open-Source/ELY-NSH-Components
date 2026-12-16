@@ -1,4 +1,4 @@
-//! 0519 CardControlsList: where a card works: online, contactless, cash machines, abroad and magnetic stripe, each switched on its own line. (compose 4b766c6f)
+//! 0519 CardControlsList: where a card works: online, contactless, cash machines, abroad and magnetic stripe, each switched on its own line. (compose e926d1c2)
 
 use ely_nsh_base::{FieldSetVariant, Size, StackVariant, SwitchVariant, field_set, stack, switch};
 use nsh_core::prelude::*;

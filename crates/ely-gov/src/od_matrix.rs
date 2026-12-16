@@ -1,4 +1,4 @@
-//! 2486 OdMatrix: origin and destination trips: trips between every pair of zones in a pivot, and the flows from each origin drawn as bands. (compose 13cd6e1b)
+//! 2486 OdMatrix: origin and destination trips: trips between every pair of zones in a pivot, and the flows from each origin drawn as bands. (compose 5fb7f096)
 
 use ely_nsh_base::{PivotTableVariant, SankeyChartVariant, StackVariant, pivot_table, sankey_chart, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1079 CohortTable: retention by cohort: the share of each signup cohort still active period by period as shaded cells, measured by users or revenue, with the average after the first period. (compose 3f0af7ff)
+//! 1079 CohortTable: retention by cohort: the share of each signup cohort still active period by period as shaded cells, measured by users or revenue, with the average after the first period. (compose ffc44666)
 
 use ely_nsh_base::{HeatmapVariant, Size, StackVariant, heatmap, kpi_strip, segmented_control, stack};
 use nsh_core::prelude::*;

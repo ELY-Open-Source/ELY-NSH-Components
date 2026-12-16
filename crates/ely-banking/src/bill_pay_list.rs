@@ -1,4 +1,4 @@
-//! 0537 BillPayList: bills ticked off as cards with due dates and amounts, the ticked total read out, all paid with one key. (compose 4b766c6f)
+//! 0537 BillPayList: bills ticked off as cards with due dates and amounts, the ticked total read out, all paid with one key. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, StackVariant, button, checkbox_group, number_display, stack};
 use nsh_core::prelude::*;

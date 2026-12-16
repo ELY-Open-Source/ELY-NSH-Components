@@ -1,4 +1,4 @@
-//! 1078 ScheduledReports: reports sent on a schedule: a table of each with its cadence, recipients and next run, and a row of fields to schedule another. (compose 3f0af7ff)
+//! 1078 ScheduledReports: reports sent on a schedule: a table of each with its cadence, recipients and next run, and a row of fields to schedule another. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, segmented_control, stack, tag_input, time_picker};
 use nsh_core::prelude::*;

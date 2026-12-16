@@ -1,4 +1,4 @@
-//! 0587 BranchAppointment: booking a branch visit: the branch, what it is about, the day and a time within opening hours, and a note for the staff. (compose 4b766c6f)
+//! 0587 BranchAppointment: booking a branch visit: the branch, what it is about, the day and a time within opening hours, and a note for the staff. (compose e926d1c2)
 
 use ely_nsh_base::{FormVariant, RadioGroupVariant, SelectItem, Size, TextAreaVariant, TimePickerVariant, date_picker, form, radio_group, select, text_area, time_picker};
 use nsh_core::prelude::*;

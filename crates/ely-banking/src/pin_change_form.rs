@@ -1,4 +1,4 @@
-//! 0518 PinChangeForm: a new card PIN: the current one, the new one and the new one again, each in masked cells; a mismatch is named before it is sent. (compose 4b766c6f)
+//! 0518 PinChangeForm: a new card PIN: the current one, the new one and the new one again, each in masked cells; a mismatch is named before it is sent. (compose e926d1c2)
 
 use ely_nsh_base::{FormVariant, OtpInputVariant, Size, form, otp_input};
 use nsh_core::prelude::*;
@@ -33,7 +33,7 @@ pub enum PinChangeFormVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum PinChangeFormEvent {
     /// The new PIN was sent.
-    #[args(current, new)]
+    #[args(current, new_pin)]
     Change(String, String),
 }
 

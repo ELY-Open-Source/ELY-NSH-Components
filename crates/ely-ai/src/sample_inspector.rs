@@ -1,4 +1,4 @@
-//! 2592 SampleInspector: one eval sample: keys to page through the samples, a pass or fail tag, the input, the expected answer and the model's answer, and a key to flag it. (compose 56501100)
+//! 2592 SampleInspector: one eval sample: keys to page through the samples, a pass or fail tag, the input, the expected answer and the model's answer, and a key to flag it. (compose 20975926)
 
 use ely_nsh_base::{BadgeVariant, ButtonVariant, DescriptionListVariant, PaginationVariant, Size, StackVariant, badge, button, description_list, pagination, stack};
 use nsh_core::prelude::*;

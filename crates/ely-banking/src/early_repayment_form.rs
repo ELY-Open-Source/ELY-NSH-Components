@@ -1,4 +1,4 @@
-//! 0558 EarlyRepaymentForm: paying a loan off early: an extra sum on a slider, a shorter term or a smaller payment as cards, the interest saved worked out, any penalty noted. (compose 4b766c6f)
+//! 0558 EarlyRepaymentForm: paying a loan off early: an extra sum on a slider, a shorter term or a smaller payment as cards, the interest saved worked out, any penalty noted. (compose e926d1c2)
 
 use ely_nsh_base::{CalloutVariant, DescriptionListVariant, FormVariant, NumberRange, RadioGroupVariant, SliderVariant, callout, description_list, form, radio_group, slider};
 use nsh_core::prelude::*;

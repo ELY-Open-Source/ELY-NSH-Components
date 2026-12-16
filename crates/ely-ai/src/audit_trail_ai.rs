@@ -1,4 +1,4 @@
-//! 2629 AuditTrailAi: the audit trail of AI actions: a search, each action on a timeline with when and who, and a key to export it. (compose 56501100)
+//! 2629 AuditTrailAi: the audit trail of AI actions: a search, each action on a timeline with when and who, and a key to export it. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, Size, StackVariant, TimelineVariant, button, search_field, stack, timeline};
 use nsh_core::prelude::*;

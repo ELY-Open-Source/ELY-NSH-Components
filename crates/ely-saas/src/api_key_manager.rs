@@ -1,4 +1,4 @@
-//! 1097 ApiKeyManager: API keys: a table of each key's name, prefix, scopes and last use, and a row to make another with its scopes, shown once in full with a warning to copy it. (compose 3f0af7ff)
+//! 1097 ApiKeyManager: API keys: a table of each key's name, prefix, scopes and last use, and a row to make another with its scopes, shown once in full with a warning to copy it. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, CalloutVariant, ChipSelectVariant, CodeVariant, DataTableVariant, Size, StackVariant, button, callout, chip_select, code, copy_button, data_table, stack, text_field};
 use nsh_core::prelude::*;

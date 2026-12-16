@@ -477,7 +477,7 @@ props = [
   "variant: OntologyBrowserVariant # A table or an outline.",
 ]
 variants = ["Table # A table.", "Outline # An outline."]
-events = ["Open(u32) class # A class was opened.", "Up(u32) level # A level of the path was opened."]
+events = ["Open(u32) class_index # A class was opened.", "Up(u32) level # A level of the path was opened."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());

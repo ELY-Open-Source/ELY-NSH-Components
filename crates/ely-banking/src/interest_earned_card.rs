@@ -1,4 +1,4 @@
-//! 0487 InterestEarnedCard: interest earned this year as a figure, each month's interest as a line, the rate and payment day listed. (compose 4b766c6f)
+//! 0487 InterestEarnedCard: interest earned this year as a figure, each month's interest as a line, the rate and payment day listed. (compose e926d1c2)
 
 use ely_nsh_base::{DescriptionListVariant, LineChartVariant, PanelVariant, Size, description_list, line_chart, number_display, panel};
 use nsh_core::prelude::*;

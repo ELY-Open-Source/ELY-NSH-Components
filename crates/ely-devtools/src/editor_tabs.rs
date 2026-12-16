@@ -1,4 +1,4 @@
-//! 1254 EditorTabs: the files open in an editor: a tab per file with a dot on unsaved ones, the shown file's text, and a line counting unsaved files. (compose 849b3d11)
+//! 1254 EditorTabs: the files open in an editor: a tab per file with a dot on unsaved ones, the shown file's text, and a line counting unsaved files. (compose 82517136)
 
 use ely_nsh_base::{StackVariant, TabbedDocumentVariant, TextVariant, stack, tabbed_document, text};
 use nsh_core::prelude::*;

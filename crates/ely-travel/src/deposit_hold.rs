@@ -1,4 +1,4 @@
-//! 1781 DepositHold: the deposit held on the card: the amount and card on a stat plate, where the hold stands as stops, and why it is held. (compose f117ead0)
+//! 1781 DepositHold: the deposit held on the card: the amount and card on a stat plate, where the hold stands as stops, and why it is held. (compose cd2e5442)
 
 use ely_nsh_base::{StackVariant, StatCardVariant, StepIndicatorVariant, TextVariant, stack, stat_card, step_indicator, text};
 use nsh_core::prelude::*;

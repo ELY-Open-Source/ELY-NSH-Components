@@ -1,4 +1,4 @@
-//! 2503 RadioChannels: the police radio: the channels with who is on each, the signal, and a key held down to talk. (compose 13cd6e1b)
+//! 2503 RadioChannels: the police radio: the channels with who is on each, the signal, and a key held down to talk. (compose 5fb7f096)
 
 use ely_nsh_base::{HoldButtonVariant, RadioGroupVariant, SignalBarsVariant, Size, StackVariant, hold_button, radio_group, signal_bars, stack};
 use nsh_core::prelude::*;

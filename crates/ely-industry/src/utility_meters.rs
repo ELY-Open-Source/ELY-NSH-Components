@@ -1,4 +1,4 @@
-//! 2286 UtilityMeters: the monthly utility meter readings: each meter with its last and new reading to type in, the use between them, and the month's total. (compose 0b56c0d9)
+//! 2286 UtilityMeters: the monthly utility meter readings: each meter with its last and new reading to type in, the use between them, and the month's total. (compose 247baaca)
 
 use ely_nsh_base::{CaptionVariant, EditableTableEvent, EditableTableVariant, StackVariant, caption, editable_table, stack};
 use nsh_core::prelude::*;

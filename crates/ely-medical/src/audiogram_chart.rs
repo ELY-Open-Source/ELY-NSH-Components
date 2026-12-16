@@ -1,4 +1,4 @@
-//! 0888 AudiogramChart: a hearing test: each ear's threshold in decibels across the test frequencies as lines, each ear's average loss, and the hearing band that average falls in. (compose 3d84b62d)
+//! 0888 AudiogramChart: a hearing test: each ear's threshold in decibels across the test frequencies as lines, each ear's average loss, and the hearing band that average falls in. (compose 7c58d73b)
 
 use ely_nsh_base::{LineChartVariant, PanelVariant, kpi_strip, line_chart, panel};
 use nsh_core::prelude::*;

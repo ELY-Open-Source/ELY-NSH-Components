@@ -1,4 +1,4 @@
-//! 1038 WeeklyReport: a learner's week in review: the week's dates, study time, lessons, quizzes and streak each with the change from last week, the study minutes by day, a line on the week's best moment, and a key to share it. (compose 0ca0a536)
+//! 1038 WeeklyReport: a learner's week in review: the week's dates, study time, lessons, quizzes and streak each with the change from last week, the study minutes by day, a line on the week's best moment, and a key to share it. (compose 06b0671c)
 
 use ely_nsh_base::{BlockquoteVariant, ButtonVariant, HeadingVariant, Size, StackVariant, StatCardVariant, blockquote, button, heading, stack, stat_card};
 use nsh_core::prelude::*;

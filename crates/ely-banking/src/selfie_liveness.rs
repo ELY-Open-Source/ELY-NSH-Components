@@ -1,4 +1,4 @@
-//! 0572 SelfieLiveness: proving a live face: the next move spelled on a dot-matrix strip, the camera beside it, a segmented ring filling as each move is caught. (compose 4b766c6f)
+//! 0572 SelfieLiveness: proving a live face: the next move spelled on a dot-matrix strip, the camera beside it, a segmented ring filling as each move is caught. (compose e926d1c2)
 
 use ely_nsh_base::{CameraCaptureVariant, DotMatrixDisplayVariant, ProgressRingVariant, Size, StackVariant, camera_capture, dot_matrix_display, progress_ring, stack};
 use nsh_core::prelude::*;

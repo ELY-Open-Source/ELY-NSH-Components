@@ -1,4 +1,4 @@
-//! 1809 ScaleBar: the map's scale: a rule with the distance it stands for over it, in metric or imperial. (compose f117ead0)
+//! 1809 ScaleBar: the map's scale: a rule with the distance it stands for over it, in metric or imperial. (compose cd2e5442)
 
 use ely_nsh_base::{DividerVariant, SegmentedControlVariant, Size, StackVariant, divider, segmented_control, stack};
 use nsh_core::prelude::*;

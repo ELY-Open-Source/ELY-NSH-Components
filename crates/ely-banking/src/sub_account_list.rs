@@ -1,4 +1,4 @@
-//! 0492 SubAccountList: an account and the pockets under it as an outline with balances; a pocket is opened by its row, a new one added below. (compose 4b766c6f)
+//! 0492 SubAccountList: an account and the pockets under it as an outline with balances; a pocket is opened by its row, a new one added below. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, StackVariant, TreeTableVariant, button, stack, tree_table};
 use nsh_core::prelude::*;

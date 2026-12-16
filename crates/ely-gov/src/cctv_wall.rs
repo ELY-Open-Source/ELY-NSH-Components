@@ -1,4 +1,4 @@
-//! 2441 CctvWall: the camera wall: the layout of 4, 9 or 16 tiles, and the camera feeds in a grid with one pinned large. (compose 13cd6e1b)
+//! 2441 CctvWall: the camera wall: the layout of 4, 9 or 16 tiles, and the camera feeds in a grid with one pinned large. (compose 5fb7f096)
 
 use ely_nsh_base::{Size, StackVariant, VideoGridEvent, VideoGridVariant, segmented_control, stack, video_grid};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2507 PublicCameraRequest: requesting public camera footage: the camera, the day, the time window, the case number and the reason, and a send key. (compose 13cd6e1b)
+//! 2507 PublicCameraRequest: requesting public camera footage: the camera, the day, the time window, the case number and the reason, and a send key. (compose 5fb7f096)
 
 use ely_nsh_base::{FormVariant, SelectItem, StackVariant, date_picker, form, select, stack, text_area, text_field, time_picker};
 use nsh_core::prelude::*;
@@ -30,7 +30,7 @@ pub enum PublicCameraRequestVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum PublicCameraRequestEvent {
     /// The request was sent.
-    #[args(camera, day, from, to, case, reason)]
+    #[args(camera, day, from, to, case_number, reason)]
     Request(u32, String, String, String, String, String),
 }
 

@@ -1,4 +1,4 @@
-//! 0574 TaxResidencyForm: a tax residency declaration: citizen of the US or not, every country of residence with its tax number, signed to certify. (compose 4b766c6f)
+//! 0574 TaxResidencyForm: a tax residency declaration: citizen of the US or not, every country of residence with its tax number, signed to certify. (compose e926d1c2)
 
 use ely_nsh_base::{FormVariant, RadioGroupVariant, SelectItem, Size, form, multi_select, radio_group, signature_pad, text_field};
 use nsh_core::prelude::*;

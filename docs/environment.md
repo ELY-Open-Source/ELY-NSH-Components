@@ -2,6 +2,8 @@
 
 核对日期 2026-12-08；2026-12-09 三台机器升级到 NSH v0.9.0 (24aaed6)（Windows `install.ps1`，Mac `install.sh`，Omarchy 无 GitHub，在本机下载 `nsh-linux-x86_64.tar.gz` 校验 SHA-256 后经 `remote.py put` 按 `install.sh` 的方式装到 `~/.nsh`）。原为 NSH v0.4.0 (e626a8d)、rustc 1.100.1（项目 `rust-toolchain.toml` 取 stable）、huacnlee cargo 0.103.0-2（`cargo --version` 显示 `huacnlee/cargo`）。
 
+2026-12-16：Windows 用 `install.ps1`（`NSH_VERSION=v0.10.0`）升级到 NSH v0.10.0 (138a434)。Mac、Omarchy 本次未能连上（远程网关环境变量未设置），仍为 v0.9.0，待连上后按上述方式升级。
+
 2026-12-10：Windows 的 `~/.cargo/bin/cargo.exe` 在 2026-12-09 21:58 被换回 rustup 代理（stock cargo 1.100.1），构建落回项目 `target/`，涨到 262 GB。重跑 `install.ps1` 恢复 huacnlee cargo 0.103.0-2，删除 `target/`；`install.ps1` 同时关闭 rustup 自更新。`tools/gate.py` 开头校验 `cargo -V` 含 `huacnlee/cargo`，不符即失败。Mac、Omarchy 未受影响。
 
 ## 机器
@@ -18,11 +20,13 @@ Mac、Omarchy 经密码网关访问：`python scripts/remote.py <mac|omarchy> ex
 
 v0.4.0 时 crates.io 上的 `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs`，导致 iOS 构建失败，故早期改用 git 依赖。2026-12-14 响应 Issue #1，对 crates.io `0.9.0` 在六个 target（windows、web、android、macos、ios-simulator、linux）完成打包验证，全部通过；项目全部 nsh crate 切回 crates.io `"0.9.0"`：
 
+2026-12-16 按用户要求升级到 `"0.10.0"`（A89）：
+
 ```toml
-nsh-core = "0.9.0"
-nsh-base = "0.9.0"
-nsh-engine = "0.9.0"
-nsh-testing = "0.9.0"
+nsh-core = "0.10.0"
+nsh-base = { version = "0.10.0", default-features = false }
+nsh-engine = "0.10.0"
+nsh-testing = "0.10.0"
 ```
 
 `nsh` 按应用 crate 的依赖来源构建全部 nsh crate（`rust_app.rs` `Nsh::of`）。不能混用 crates.io 与 git。

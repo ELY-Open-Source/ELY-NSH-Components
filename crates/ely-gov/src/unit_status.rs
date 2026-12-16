@@ -1,4 +1,4 @@
-//! 2492 UnitStatus: setting a unit's status: units with their status, the status keys for the chosen unit, and how many units are in each status. (compose 13cd6e1b)
+//! 2492 UnitStatus: setting a unit's status: units with their status, the status keys for the chosen unit, and how many units are in each status. (compose 5fb7f096)
 
 use ely_nsh_base::{SegmentedControlVariant, Size, StackVariant, StatusBarVariant, list, segmented_control, stack, status_bar};
 use nsh_core::prelude::*;

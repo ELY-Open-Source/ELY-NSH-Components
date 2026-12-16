@@ -1,4 +1,4 @@
-//! 0581 FraudAlertCard: a possible fraud flagged: a lit notification asking whether it was you, the charge's details under it. (compose 4b766c6f)
+//! 0581 FraudAlertCard: a possible fraud flagged: a lit notification asking whether it was you, the charge's details under it. (compose e926d1c2)
 
 use ely_nsh_base::{DescriptionListVariant, NotificationVariant, PanelVariant, description_list, notification, panel};
 use nsh_core::prelude::*;

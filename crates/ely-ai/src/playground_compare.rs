@@ -1,4 +1,4 @@
-//! 2587 PlaygroundCompare: one prompt to several models: the prompt box, the answers side by side, and how long each model took. (compose 56501100)
+//! 2587 PlaygroundCompare: one prompt to several models: the prompt box, the answers side by side, and how long each model took. (compose 20975926)
 
 use ely_nsh_base::{BarChartVariant, ComposerVariant, SplitPaneVariant, StackVariant, bar_chart, composer, split_pane, stack};
 use nsh_core::prelude::*;

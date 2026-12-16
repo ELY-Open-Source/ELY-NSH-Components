@@ -150,7 +150,7 @@ pub fn XYPad(props: XYPadProps, cx: Scope<XYPadEvent>) -> impl IntoElement {
         .label(props.label)
         .accessibility_value(move || {
             let (vx, vy) = at.get();
-            Some(nsh_core::AccessibilityValue { min: None, max: None, now: None, text: Some(word(2).replace("{x}", &format!("{vx:.2}")).replace("{y}", &format!("{vy:.2}")).into()) })
+            Some(nsh_core::AccessibilityValue { min: None, max: None, now: None, text: Some(word(2).replace("{x}", &format!("{vx:.2}")).replace("{y}", &format!("{vy:.2}")).into()), ..Default::default() })
         })
         .focusable(true)
         .on_focus(move || focused.set(true))

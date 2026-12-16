@@ -1,4 +1,4 @@
-//! 0886 PathologySlideViewer: a pathology slide under two stains: a divider wiped across to compare the stains, the magnification picked from five to forty times, and the case and stain named. (compose 3d84b62d)
+//! 0886 PathologySlideViewer: a pathology slide under two stains: a divider wiped across to compare the stains, the magnification picked from five to forty times, and the case and stain named. (compose 7c58d73b)
 
 use ely_nsh_base::{ImageCompareVariant, PanelVariant, image_compare, panel, segmented_control};
 use nsh_core::prelude::*;

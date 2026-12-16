@@ -1,4 +1,4 @@
-//! 2495 LicensePlateHits: number plate hits from the road cameras: how many are new, each hit with camera, time and watch list, and the chosen hit's photo with a dispatch key. (compose 13cd6e1b)
+//! 2495 LicensePlateHits: number plate hits from the road cameras: how many are new, each hit with camera, time and watch list, and the chosen hit's photo with a dispatch key. (compose 5fb7f096)
 
 use ely_nsh_base::{ButtonVariant, IndicatorVariant, Size, StackVariant, ThumbnailVariant, button, indicator, list, stack, thumbnail};
 use nsh_core::prelude::*;

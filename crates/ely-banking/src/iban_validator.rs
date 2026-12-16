@@ -1,4 +1,4 @@
-//! 0502 IbanValidator: an IBAN checked as it is typed: a lamp for the mod-97 check, the country, check digits and bank code read out of it. (compose 4b766c6f)
+//! 0502 IbanValidator: an IBAN checked as it is typed: a lamp for the mod-97 check, the country, check digits and bank code read out of it. (compose e926d1c2)
 
 use ely_nsh_base::{DescriptionListVariant, LedIndicatorVariant, Size, StackVariant, description_list, led_indicator, stack, text_field};
 use nsh_core::prelude::*;

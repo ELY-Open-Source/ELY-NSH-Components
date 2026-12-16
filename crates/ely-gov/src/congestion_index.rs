@@ -1,4 +1,4 @@
-//! 2473 CongestionIndex: the city congestion index: the index now with its change and trace, its level as a badge, and today against a usual day by hour. (compose 13cd6e1b)
+//! 2473 CongestionIndex: the city congestion index: the index now with its change and trace, its level as a badge, and today against a usual day by hour. (compose 5fb7f096)
 
 use ely_nsh_base::{BadgeVariant, StackVariant, StatCardVariant, badge, line_chart, stack, stat_card};
 use nsh_core::prelude::*;

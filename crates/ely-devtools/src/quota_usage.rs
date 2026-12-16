@@ -1,4 +1,4 @@
-//! 1253 QuotaUsage: an account's quotas: each quota's name, a bar of how much is used with used and limit, and a key to ask for more on those past 80 percent. (compose 849b3d11)
+//! 1253 QuotaUsage: an account's quotas: each quota's name, a bar of how much is used with used and limit, and a key to ask for more on those past 80 percent. (compose 82517136)
 
 use ely_nsh_base::{ButtonVariant, HeadingVariant, ProgressBarVariant, Size, StackVariant, TextVariant, button, heading, progress_bar, stack, text};
 use nsh_core::prelude::*;

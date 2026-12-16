@@ -1,4 +1,4 @@
-//! 1218 EndpointList: an API's endpoints under sticky tag bands: a find field over paths, each endpoint as its method and path, and a count of what matches. (compose 849b3d11)
+//! 1218 EndpointList: an API's endpoints under sticky tag bands: a find field over paths, each endpoint as its method and path, and a count of what matches. (compose 82517136)
 
 use ely_nsh_base::{Size, StackVariant, StickyHeaderVariant, TextVariant, search_field, stack, sticky_header, text};
 use nsh_core::prelude::*;

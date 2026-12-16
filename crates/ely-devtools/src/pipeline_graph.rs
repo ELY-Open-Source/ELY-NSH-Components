@@ -1,4 +1,4 @@
-//! 1178 PipelineGraph: a pipeline run as stages: the stages as steps with how many jobs each holds and the one in progress, then each stage's jobs as a column with their state. (compose 849b3d11)
+//! 1178 PipelineGraph: a pipeline run as stages: the stages as steps with how many jobs each holds and the one in progress, then each stage's jobs as a column with their state. (compose 82517136)
 
 use ely_nsh_base::{ListVariant, Size, StackVariant, StepsNavVariant, list, stack, steps_nav};
 use nsh_core::prelude::*;

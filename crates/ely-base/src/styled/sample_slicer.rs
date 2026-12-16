@@ -187,7 +187,7 @@ pub fn SampleSlicer(props: SampleSlicerProps, cx: Scope<SampleSlicerEvent>) -> i
                     .role(AccessibilityRole::Adjustable)
                     .focusable(true)
                     .label(move || SharedString::from(word(1).replace("{n}", &(k + 1).to_string())))
-                    .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(1.0), now: Some(share), text: Some(format!("{share:.3}").into()) }))
+                    .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(1.0), now: Some(share), text: Some(format!("{share:.3}").into()), ..Default::default() }))
                     .on_focus(move || {
                         focus.set(Some(k));
                         group.set(true);

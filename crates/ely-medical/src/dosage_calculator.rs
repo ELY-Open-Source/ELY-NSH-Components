@@ -1,4 +1,4 @@
-//! 0901 DosageCalculator: a weight-based dose: weight, dose per kilogram and the concentration in, the dose in milligrams and the volume in millilitres out, a warning above the maximum, and a key to use it. (compose 3d84b62d)
+//! 0901 DosageCalculator: a weight-based dose: weight, dose per kilogram and the concentration in, the dose in milligrams and the volume in millilitres out, a warning above the maximum, and a key to use it. (compose 7c58d73b)
 
 use ely_nsh_base::{ButtonVariant, CalloutVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, button, callout, number_display, number_field, panel, stack};
 use nsh_core::prelude::*;

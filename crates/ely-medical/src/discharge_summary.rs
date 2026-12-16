@@ -1,4 +1,4 @@
-//! 0871 DischargeSummary: going home from hospital: the stay set out as terms, the medicines to take at home, the instructions ticked as understood, and a key to print once all are ticked. (compose 3d84b62d)
+//! 0871 DischargeSummary: going home from hospital: the stay set out as terms, the medicines to take at home, the instructions ticked as understood, and a key to print once all are ticked. (compose 7c58d73b)
 
 use ely_nsh_base::{ButtonVariant, DescriptionListVariant, ListVariant, PanelVariant, button, checkbox_group, description_list, list, panel};
 use nsh_core::prelude::*;

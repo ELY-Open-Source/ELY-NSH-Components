@@ -1,4 +1,4 @@
-//! 2260 CustomerComplaint: a customer complaint: who raised it about which product, what they reported, where its handling stands, and a key to respond. (compose 0b56c0d9)
+//! 2260 CustomerComplaint: a customer complaint: who raised it about which product, what they reported, where its handling stands, and a key to respond. (compose 247baaca)
 
 use ely_nsh_base::{CardVariant, Size, card, step_indicator};
 use nsh_core::prelude::*;

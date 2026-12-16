@@ -1,4 +1,4 @@
-//! 0495 PayeePicker: saved payees with their bank under each name, found by typing; a new payee one key below. (compose 4b766c6f)
+//! 0495 PayeePicker: saved payees with their bank under each name, found by typing; a new payee one key below. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, ListVariant, Size, StackVariant, button, list, search_field, stack};
 use nsh_core::prelude::*;

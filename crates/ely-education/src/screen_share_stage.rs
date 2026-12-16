@@ -1,4 +1,4 @@
-//! 0959 ScreenShareStage: what the presenter is sharing: the shared screen live, who is presenting, how many are watching, and keys to ask for control or stop the share. (compose 0ca0a536)
+//! 0959 ScreenShareStage: what the presenter is sharing: the shared screen live, who is presenting, how many are watching, and keys to ask for control or stop the share. (compose 06b0671c)
 
 use ely_nsh_base::{AvatarGroupVariant, AvatarVariant, ButtonVariant, Size, StackVariant, TextVariant, VideoFrameVariant, avatar, avatar_group, button, stack, text, video_frame};
 use nsh_core::prelude::*;

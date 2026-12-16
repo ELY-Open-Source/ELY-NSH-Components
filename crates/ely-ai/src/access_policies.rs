@@ -1,4 +1,4 @@
-//! 2630 AccessPolicies: who may do what: the roles as tabs with their member counts, the permissions to tick for the role picked, and a key to save. (compose 56501100)
+//! 2630 AccessPolicies: who may do what: the roles as tabs with their member counts, the permissions to tick for the role picked, and a key to save. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, CheckboxGroupVariant, SegmentedNavVariant, Size, StackVariant, button, checkbox_group, segmented_nav, stack};
 use nsh_core::prelude::*;

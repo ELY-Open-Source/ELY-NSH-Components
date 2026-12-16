@@ -1,4 +1,4 @@
-//! 1755 FareCalculator: what a trip costs: drums for the start and end zones, who is riding, and the fare worked out on a readout. (compose f117ead0)
+//! 1755 FareCalculator: what a trip costs: drums for the start and end zones, who is riding, and the fare worked out on a readout. (compose cd2e5442)
 
 use ely_nsh_base::{NumberDisplayVariant, PickerWheelEvent, PickerWheelVariant, SegmentedControlVariant, Size, StackVariant, number_display, picker_wheel, segmented_control, stack};
 use nsh_core::prelude::*;

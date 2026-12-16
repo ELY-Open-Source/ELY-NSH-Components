@@ -1,4 +1,4 @@
-//! 1250 NetworkTopology: a cloud network laid out as an outline: counts of networks, subnets and hosts, every network, subnet and host with its address range and zone, and the chosen row's facts. (compose 849b3d11)
+//! 1250 NetworkTopology: a cloud network laid out as an outline: counts of networks, subnets and hosts, every network, subnet and host with its address range and zone, and the chosen row's facts. (compose 82517136)
 
 use ely_nsh_base::{DescriptionListVariant, KpiStripVariant, StackVariant, TreeTableVariant, description_list, kpi_strip, stack, tree_table};
 use nsh_core::prelude::*;

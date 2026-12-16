@@ -1,4 +1,4 @@
-//! 0575 AccountTypeChooser: choosing an account: the types on a segmented strip with their monthly fee, the chosen one's features listed, then continue. (compose 4b766c6f)
+//! 0575 AccountTypeChooser: choosing an account: the types on a segmented strip with their monthly fee, the chosen one's features listed, then continue. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, DescriptionListVariant, SegmentedNavVariant, StackVariant, button, description_list, segmented_nav, stack};
 use nsh_core::prelude::*;

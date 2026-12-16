@@ -1,4 +1,4 @@
-//! 1763 WalkingSegment: a walk between rides: its time, distance and climb, the climb as a small trace, and the turns in order. (compose f117ead0)
+//! 1763 WalkingSegment: a walk between rides: its time, distance and climb, the climb as a small trace, and the turns in order. (compose cd2e5442)
 
 use ely_nsh_base::{KpiStripVariant, ListVariant, SparklineVariant, StackVariant, kpi_strip, list, sparkline, stack};
 use nsh_core::prelude::*;

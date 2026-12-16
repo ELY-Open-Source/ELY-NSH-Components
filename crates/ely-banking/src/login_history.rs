@@ -1,4 +1,4 @@
-//! 0580 LoginHistory: sign-ins and security changes on a filtered log, earlier entries loaded on request, the account secured if one looks wrong. (compose 4b766c6f)
+//! 0580 LoginHistory: sign-ins and security changes on a filtered log, earlier entries loaded on request, the account secured if one looks wrong. (compose e926d1c2)
 
 use ely_nsh_base::{ActivityLogVariant, ButtonVariant, StackVariant, activity_log, button, stack};
 use nsh_core::prelude::*;

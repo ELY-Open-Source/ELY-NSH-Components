@@ -1,4 +1,4 @@
-//! 1120 SeatAdjust: changing how many seats are paid for: the count stepped up or down above those in use, the price per seat, the new monthly total, and what is charged or credited now. (compose 3f0af7ff)
+//! 1120 SeatAdjust: changing how many seats are paid for: the count stepped up or down above those in use, the price per seat, the new monthly total, and what is charged or credited now. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, DescriptionListVariant, NumberFieldVariant, NumberRange, StackVariant, button, description_list, number_field, stack};
 use nsh_core::prelude::*;

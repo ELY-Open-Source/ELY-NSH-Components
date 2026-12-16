@@ -1,4 +1,4 @@
-//! 1223 RateLimitPanel: how close a client is to its rate limit: requests used on a gauge, what is left, the limit, window and reset, and the request rate over time. (compose 849b3d11)
+//! 1223 RateLimitPanel: how close a client is to its rate limit: requests used on a gauge, what is left, the limit, window and reset, and the request rate over time. (compose 82517136)
 
 use ely_nsh_base::{DescriptionListVariant, GaugeChartVariant, LineChartVariant, Size, StackVariant, description_list, gauge_chart, line_chart, stack};
 use nsh_core::prelude::*;

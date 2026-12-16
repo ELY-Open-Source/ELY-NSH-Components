@@ -1,4 +1,4 @@
-//! 2623 BudgetCaps: spend caps by team: each team's spend against its cap with a lamp once it passes it, the cap to change, and a key to save the caps. (compose 56501100)
+//! 2623 BudgetCaps: spend caps by team: each team's spend against its cap with a lamp once it passes it, the cap to change, and a key to save the caps. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, HeadingVariant, LedIndicatorVariant, NumberFieldVariant, NumberRange, ProgressBarVariant, Size, StackVariant, button, heading, led_indicator, number_field, progress_bar, stack};
 use nsh_core::prelude::*;

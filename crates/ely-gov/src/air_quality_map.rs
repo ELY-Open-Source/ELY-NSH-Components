@@ -1,4 +1,4 @@
-//! 2443 AirQualityMap: air quality across the city: the pollutant to show, the stations plotted by reading, and each station's reading in bars. (compose 13cd6e1b)
+//! 2443 AirQualityMap: air quality across the city: the pollutant to show, the stations plotted by reading, and each station's reading in bars. (compose 5fb7f096)
 
 use ely_nsh_base::{BarChartVariant, ScatterChartVariant, Size, StackVariant, bar_chart, scatter_chart, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -165,7 +165,7 @@ props = [
   "variant: CaseDispatchVariant # Rows or an index.",
 ]
 variants = ["Rows # Rows.", "Index # An index."]
-events = ["Dispatch(u32, u32) case, team # A team was sent."]
+events = ["Dispatch(u32, u32) case_index, team # A team was sent."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(0u32);

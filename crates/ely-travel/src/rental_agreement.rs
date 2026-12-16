@@ -1,4 +1,4 @@
-//! 1780 RentalAgreement: the rental agreement: the clauses to read through, the boxes to accept, and a pad to sign on. (compose f117ead0)
+//! 1780 RentalAgreement: the rental agreement: the clauses to read through, the boxes to accept, and a pad to sign on. (compose cd2e5442)
 
 use ely_nsh_base::{ConsentFormVariant, SignaturePadVariant, StackVariant, consent_form, signature_pad, stack};
 use nsh_core::prelude::*;

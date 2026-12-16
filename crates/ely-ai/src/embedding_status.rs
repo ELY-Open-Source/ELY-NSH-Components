@@ -1,4 +1,4 @@
-//! 2571 EmbeddingStatus: embedding a knowledge base: a ring for the share embedded, the documents, chunks, vectors and failures, a lamp while it runs, and a key to embed again. (compose 56501100)
+//! 2571 EmbeddingStatus: embedding a knowledge base: a ring for the share embedded, the documents, chunks, vectors and failures, a lamp while it runs, and a key to embed again. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, KpiStripVariant, LedIndicatorVariant, ProgressRingVariant, Size, StackVariant, button, kpi_strip, led_indicator, progress_ring, stack};
 use nsh_core::prelude::*;

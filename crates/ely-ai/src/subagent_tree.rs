@@ -1,4 +1,4 @@
-//! 2551 SubagentTree: the agents a run spawned as an outline: each agent under the one that started it, with its task, its state and the tokens it used. (compose 56501100)
+//! 2551 SubagentTree: the agents a run spawned as an outline: each agent under the one that started it, with its task, its state and the tokens it used. (compose 20975926)
 
 use ely_nsh_base::{PanelVariant, TreeTableVariant, panel, tree_table};
 use nsh_core::prelude::*;

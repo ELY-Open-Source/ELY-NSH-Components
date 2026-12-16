@@ -1,4 +1,4 @@
-//! 0516 CardLimitsPanel: a card's spending, cash and online limits on sliders up to each ceiling, saved together. (compose 4b766c6f)
+//! 0516 CardLimitsPanel: a card's spending, cash and online limits on sliders up to each ceiling, saved together. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, StackVariant, button, panel, slider, stack};
 use nsh_core::prelude::*;

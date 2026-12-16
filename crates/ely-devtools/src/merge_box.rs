@@ -1,4 +1,4 @@
-//! 1170 MergeBox: the merge gate of a pull request: whether it can merge, each check with its state, a box to delete the branch after, and a split key that merges by the chosen method. (compose 849b3d11)
+//! 1170 MergeBox: the merge gate of a pull request: whether it can merge, each check with its state, a box to delete the branch after, and a split key that merges by the chosen method. (compose 82517136)
 
 use ely_nsh_base::{AlertVariant, PanelVariant, Size, SplitButtonVariant, alert, checkbox, list, panel, split_button};
 use nsh_core::prelude::*;
@@ -36,7 +36,7 @@ pub enum MergeBoxVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum MergeBoxEvent {
     /// A merge was asked for: 0 merge, 1 squash, 2 rebase; and whether to delete the branch.
-    #[args(method, delete)]
+    #[args(method, delete_branch)]
     Merge(u32, bool),
 }
 

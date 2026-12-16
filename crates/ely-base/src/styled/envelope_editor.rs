@@ -154,7 +154,7 @@ pub fn EnvelopeEditor(props: EnvelopeEditorProps, cx: Scope<EnvelopeEditorEvent>
             .role(AccessibilityRole::Adjustable)
             .focusable(true)
             .label(move || SharedString::from(word(5).replace("{stage}", &word(stage))))
-            .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(LONGEST), now: Some(adsr.get()[stage]), text: Some(format!("{:.2}", adsr.get()[stage]).into()) }))
+            .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(LONGEST), now: Some(adsr.get()[stage]), text: Some(format!("{:.2}", adsr.get()[stage]).into()), ..Default::default() }))
             .on_focus(move || {
                 focused.set(Some(index));
                 active.set(Some(stage));

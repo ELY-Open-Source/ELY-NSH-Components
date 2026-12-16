@@ -1,4 +1,4 @@
-//! 2562 ErrorRecovery: an error the agent cannot get past: what went wrong and its code, the ways to go on, and a key to go on that way. (compose 56501100)
+//! 2562 ErrorRecovery: an error the agent cannot get past: what went wrong and its code, the ways to go on, and a key to go on that way. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, CalloutVariant, CodeVariant, RadioGroupVariant, StackVariant, button, callout, code, radio_group, stack};
 use nsh_core::prelude::*;

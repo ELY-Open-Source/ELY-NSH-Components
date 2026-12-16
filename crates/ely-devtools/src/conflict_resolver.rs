@@ -1,4 +1,4 @@
-//! 1171 ConflictResolver: one merge conflict: our side and theirs side by side, a choice to keep ours, theirs or both, the result in an editor that takes hand edits, and a key to mark it resolved. (compose 849b3d11)
+//! 1171 ConflictResolver: one merge conflict: our side and theirs side by side, a choice to keep ours, theirs or both, the result in an editor that takes hand edits, and a key to mark it resolved. (compose 82517136)
 
 use ely_nsh_base::{ButtonVariant, DiffViewerVariant, PanelVariant, Size, button, code_editor, diff_viewer, panel, radio_group};
 use nsh_core::prelude::*;

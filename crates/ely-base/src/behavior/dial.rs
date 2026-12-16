@@ -163,6 +163,7 @@ impl Dial {
             max: Some(self.max.get()),
             now: Some(now),
             text: Some(text(now).into()),
+            ..Default::default()
         }
     }
 

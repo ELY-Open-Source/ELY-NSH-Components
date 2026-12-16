@@ -1,4 +1,4 @@
-//! 0551 LoanCalculator: a loan worked out as it is set: amount and term on sliders, the rate typed, the monthly payment large and the split of principal and interest as a donut. (compose 4b766c6f)
+//! 0551 LoanCalculator: a loan worked out as it is set: amount and term on sliders, the rate typed, the monthly payment large and the split of principal and interest as a donut. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, PieChartVariant, Size, SliderVariant, button, number_display, number_field, panel, pie_chart, slider};
 use nsh_core::prelude::*;

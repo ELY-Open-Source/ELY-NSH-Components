@@ -1,4 +1,4 @@
-//! 0543 ChargebackCase: a chargeback against a merchant: its status and a countdown to the reply deadline, what happened on a ledger, the evidence filed, a reply sent. (compose 4b766c6f)
+//! 0543 ChargebackCase: a chargeback against a merchant: its status and a countdown to the reply deadline, what happened on a ledger, the evidence filed, a reply sent. (compose e926d1c2)
 
 use ely_nsh_base::{BadgeVariant, ButtonVariant, CountdownVariant, FileListVariant, PanelVariant, Size, StackVariant, TimelineVariant, badge, button, countdown, file_list, panel, stack, timeline};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0484 NetWorthCard: net worth with its change and trend, assets and liabilities beside it, and how much of the assets the debts take. (compose 4b766c6f)
+//! 0484 NetWorthCard: net worth with its change and trend, assets and liabilities beside it, and how much of the assets the debts take. (compose e926d1c2)
 
 use ely_nsh_base::{ProgressBarVariant, StackVariant, StatCardVariant, kpi_strip, progress_bar, stack, stat_card};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0545 PaymentLinkGenerator: a link to be paid by: amount, what it is for and whether it is used once or again; the link comes out as a code to copy, share or scan. (compose 4b766c6f)
+//! 0545 PaymentLinkGenerator: a link to be paid by: amount, what it is for and whether it is used once or again; the link comes out as a code to copy, share or scan. (compose e926d1c2)
 
 use ely_nsh_base::{ButtonVariant, CopyButtonVariant, NumberFieldVariant, NumberRange, QrCodeVariant, Size, StackVariant, button, copy_button, number_field, qr_code, segmented_control, stack, text_field};
 use nsh_core::prelude::*;

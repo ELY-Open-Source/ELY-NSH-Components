@@ -1,4 +1,4 @@
-//! 2568 ConnectorCard: one connector: its name and what it reaches, whether it is connected, the scopes it may use to tick, and a key to connect or disconnect. (compose 56501100)
+//! 2568 ConnectorCard: one connector: its name and what it reaches, whether it is connected, the scopes it may use to tick, and a key to connect or disconnect. (compose 20975926)
 
 use ely_nsh_base::{CardVariant, Size, card, checkbox_group};
 use nsh_core::prelude::*;

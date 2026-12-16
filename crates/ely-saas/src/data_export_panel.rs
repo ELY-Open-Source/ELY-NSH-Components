@@ -1,4 +1,4 @@
-//! 1132 DataExportPanel: taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done. (compose 3f0af7ff)
+//! 1132 DataExportPanel: taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done. (compose ffc44666)
 
 use ely_nsh_base::{ButtonVariant, DatePickerVariant, Size, StackVariant, UploadProgressVariant, button, checkbox_group, date_picker, segmented_control, stack, upload_progress};
 use nsh_core::prelude::*;
@@ -42,7 +42,7 @@ pub enum DataExportPanelEvent {
     #[args(sets, format, span)]
     Export(Vec<String>, u32, String),
     /// An export was stopped.
-    #[args(export)]
+    #[args(export_index)]
     Cancel(u32),
 }
 

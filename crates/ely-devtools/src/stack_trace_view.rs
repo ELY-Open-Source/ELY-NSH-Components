@@ -1,4 +1,4 @@
-//! 1205 StackTraceView: a stack trace read top down: a switch between the app's frames and all frames, the frames with their file and line, and the chosen frame's source with the line marked. (compose 849b3d11)
+//! 1205 StackTraceView: a stack trace read top down: a switch between the app's frames and all frames, the frames with their file and line, and the chosen frame's source with the line marked. (compose 82517136)
 
 use ely_nsh_base::{CodeBlockVariant, ListVariant, Size, StackVariant, code_block, list, segmented_control, stack};
 use nsh_core::prelude::*;

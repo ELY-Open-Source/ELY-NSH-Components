@@ -1,4 +1,4 @@
-//! 0905 FormularySearch: looking up the formulary: a medicine found by name and narrowed by tier, each row with tier, prior authorisation and quantity limit, and the picked one's terms set out below. (compose 3d84b62d)
+//! 0905 FormularySearch: looking up the formulary: a medicine found by name and narrowed by tier, each row with tier, prior authorisation and quantity limit, and the picked one's terms set out below. (compose 7c58d73b)
 
 use ely_nsh_base::{DataTableVariant, DescriptionListVariant, Size, StackVariant, data_table, description_list, search_field, segmented_control, stack};
 use nsh_core::prelude::*;

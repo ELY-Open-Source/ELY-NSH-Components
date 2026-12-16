@@ -1,4 +1,4 @@
-//! 1764 PlatformInfo: the platform to stand on: its number on a segment readout, where the train goes and stops, and a banner when the platform has changed. (compose f117ead0)
+//! 1764 PlatformInfo: the platform to stand on: its number on a segment readout, where the train goes and stops, and a banner when the platform has changed. (compose cd2e5442)
 
 use ely_nsh_base::{BannerVariant, BreadcrumbVariant, HeadingVariant, SegmentDisplayVariant, Size, SpacerVariant, StackVariant, banner, breadcrumb, heading, segment_display, spacer, stack};
 use nsh_core::prelude::*;

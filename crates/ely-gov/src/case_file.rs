@@ -1,4 +1,4 @@
-//! 2493 CaseFile: a case file: the case's fields by section in an inspector, and the attached documents to open. (compose 13cd6e1b)
+//! 2493 CaseFile: a case file: the case's fields by section in an inspector, and the attached documents to open. (compose 5fb7f096)
 
 use ely_nsh_base::{FileListVariant, HeadingVariant, InspectorEvent, InspectorVariant, StackVariant, file_list, heading, inspector, stack};
 use nsh_core::prelude::*;

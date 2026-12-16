@@ -1,4 +1,4 @@
-//! 0935 LessonOutline: the lessons in a module down the side: each with its length, the ones done ticked, the one in progress marked, and a ring with how much of the module is finished. (compose 0ca0a536)
+//! 0935 LessonOutline: the lessons in a module down the side: each with its length, the ones done ticked, the one in progress marked, and a ring with how much of the module is finished. (compose 06b0671c)
 
 use ely_nsh_base::{ProgressRingVariant, Size, StackVariant, StepsNavVariant, progress_ring, stack, steps_nav};
 use nsh_core::prelude::*;

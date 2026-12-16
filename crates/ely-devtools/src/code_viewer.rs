@@ -1,4 +1,4 @@
-//! 1161 CodeViewer: one file read-only: its path and line count over the code with marked lines on the rail, a copy key, and a status strip with the language, the lines and the marks. (compose 849b3d11)
+//! 1161 CodeViewer: one file read-only: its path and line count over the code with marked lines on the rail, a copy key, and a status strip with the language, the lines and the marks. (compose 82517136)
 
 use ely_nsh_base::{CodeBlockVariant, PanelVariant, code_block, panel, status_bar};
 use nsh_core::prelude::*;

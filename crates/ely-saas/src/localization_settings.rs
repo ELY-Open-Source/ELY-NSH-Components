@@ -1,4 +1,4 @@
-//! 1136 LocalizationSettings: how a workspace speaks and writes figures: the default language, the others offered, how dates and numbers read, and the first day of the week, with a sample line in the chosen formats. (compose 3f0af7ff)
+//! 1136 LocalizationSettings: how a workspace speaks and writes figures: the default language, the others offered, how dates and numbers read, and the first day of the week, with a sample line in the chosen formats. (compose ffc44666)
 
 use ely_nsh_base::{FormVariant, SelectItem, SelectVariant, Size, TextVariant, form, multi_select, radio_group, segmented_control, select, text};
 use nsh_core::prelude::*;

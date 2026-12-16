@@ -1,4 +1,4 @@
-//! 2462 SupplyInventory: relief supplies: the warehouse to show, each item's stock, need and gap in a ledger, and stock against need in bars. (compose 13cd6e1b)
+//! 2462 SupplyInventory: relief supplies: the warehouse to show, each item's stock, need and gap in a ledger, and stock against need in bars. (compose 5fb7f096)
 
 use ely_nsh_base::{BarChartVariant, DataTableVariant, SegmentedNavVariant, StackVariant, bar_chart, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;

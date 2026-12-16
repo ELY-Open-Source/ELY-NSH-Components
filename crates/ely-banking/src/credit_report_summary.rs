@@ -1,4 +1,4 @@
-//! 0556 CreditReportSummary: a credit report at a glance: accounts, utilisation, late payments and inquiries in a strip, the score's factors on a radar, the accounts in a table. (compose 4b766c6f)
+//! 0556 CreditReportSummary: a credit report at a glance: accounts, utilisation, late payments and inquiries in a strip, the score's factors on a radar, the accounts in a table. (compose e926d1c2)
 
 use ely_nsh_base::{DataTableVariant, KpiStripVariant, PanelVariant, RadarChartVariant, Size, data_table, kpi_strip, panel, radar_chart};
 use nsh_core::prelude::*;

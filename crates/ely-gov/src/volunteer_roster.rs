@@ -1,4 +1,4 @@
-//! 2463 VolunteerRoster: the volunteer roster: a field to find a volunteer, the volunteers with their skill, and the chosen volunteer's card with their hours and a call key. (compose 13cd6e1b)
+//! 2463 VolunteerRoster: the volunteer roster: a field to find a volunteer, the volunteers with their skill, and the chosen volunteer's card with their hours and a call key. (compose 5fb7f096)
 
 use ely_nsh_base::{Size, StackVariant, UserCardVariant, list, search_field, stack, user_card};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2192 SetpointInput: a setpoint to enter: the value with its limits and unit, the process value beside it, how far apart they are, and a key to send it. (compose 0b56c0d9)
+//! 2192 SetpointInput: a setpoint to enter: the value with its limits and unit, the process value beside it, how far apart they are, and a key to send it. (compose 247baaca)
 
 use ely_nsh_base::{ButtonVariant, CaptionVariant, HeadingVariant, NumberFieldVariant, NumberRange, StackVariant, button, caption, heading, mono_readout, number_field, stack};
 use nsh_core::prelude::*;

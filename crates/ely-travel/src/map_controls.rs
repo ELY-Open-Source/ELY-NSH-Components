@@ -1,4 +1,4 @@
-//! 1806 MapControls: the map's tools on one bar: zoom in and out, north, layers and full screen in groups, over a row of lamps for the zoom level. (compose f117ead0)
+//! 1806 MapControls: the map's tools on one bar: zoom in and out, north, layers and full screen in groups, over a row of lamps for the zoom level. (compose cd2e5442)
 
 use ely_nsh_base::{IconGlyph, LedBarVariant, Size, StackVariant, ToolbarVariant, led_bar, stack, toolbar};
 use nsh_core::prelude::*;

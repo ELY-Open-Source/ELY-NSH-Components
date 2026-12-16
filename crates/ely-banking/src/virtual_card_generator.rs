@@ -1,4 +1,4 @@
-//! 0517 VirtualCardGenerator: a virtual card made to order: single-use, merchant-locked or recurring, a spending cap and expiry; the new number shows once made. (compose 4b766c6f)
+//! 0517 VirtualCardGenerator: a virtual card made to order: single-use, merchant-locked or recurring, a spending cap and expiry; the new number shows once made. (compose e926d1c2)
 
 use ely_nsh_base::{CalloutVariant, LoadingButtonVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, Size, StackVariant, callout, date_picker, loading_button, number_field, radio_group, stack};
 use nsh_core::prelude::*;

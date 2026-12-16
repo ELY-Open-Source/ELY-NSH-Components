@@ -1,4 +1,4 @@
-//! 1243 DnsRecordTable: a zone's DNS records: the zone's name, the records as cells to edit in place, and a row to add a record by type, name and value. (compose 849b3d11)
+//! 1243 DnsRecordTable: a zone's DNS records: the zone's name, the records as cells to edit in place, and a row to add a record by type, name and value. (compose 82517136)
 
 use ely_nsh_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, Size, StackVariant, button, editable_table, heading, segmented_control, stack, text_field};
 use nsh_core::prelude::*;

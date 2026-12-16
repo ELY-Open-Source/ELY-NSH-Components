@@ -1,4 +1,4 @@
-//! 0850 VisitReminder: a reminder of a coming visit: what and when, what to bring, keys to confirm or reschedule, and a switch for an earlier reminder. (compose 3d84b62d)
+//! 0850 VisitReminder: a reminder of a coming visit: what and when, what to bring, keys to confirm or reschedule, and a switch for an earlier reminder. (compose 7c58d73b)
 
 use ely_nsh_base::{NotificationVariant, StackVariant, notification, stack, switch};
 use nsh_core::prelude::*;

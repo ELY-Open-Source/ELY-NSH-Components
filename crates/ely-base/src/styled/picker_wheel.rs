@@ -143,7 +143,7 @@ pub fn PickerWheel(props: PickerWheelProps, cx: Scope<PickerWheelEvent>) -> impl
             .accessible(true)
             .role(AccessibilityRole::Adjustable)
             .label(name)
-            .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(count().saturating_sub(1) as f32), now: Some(at.get() as f32), text: options().get(at.get() as usize).map(|o| o.to_string().into()) }))
+            .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(count().saturating_sub(1) as f32), now: Some(at.get() as f32), text: options().get(at.get() as usize).map(|o| o.to_string().into()), ..Default::default() }))
             .accessibility_actions(vec![
                 AccessibilityActionDef { name: "increment".into(), label: None },
                 AccessibilityActionDef { name: "decrement".into(), label: None },

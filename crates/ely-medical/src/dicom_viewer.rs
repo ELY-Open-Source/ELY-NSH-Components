@@ -1,4 +1,4 @@
-//! 0880 DicomViewer: reading an imaging series: the slice on screen, a rail to step through the slices with the slice number, the tool in hand, and keys to invert and reset. (compose 3d84b62d)
+//! 0880 DicomViewer: reading an imaging series: the slice on screen, a rail to step through the slices with the slice number, the tool in hand, and keys to invert and reset. (compose 7c58d73b)
 
 use ely_nsh_base::{ImageVariant, NumberRange, PanelVariant, Size, SliderVariant, button_group, image, panel, segmented_control, slider};
 use nsh_core::prelude::*;

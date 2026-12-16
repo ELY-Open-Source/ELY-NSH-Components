@@ -1,4 +1,4 @@
-//! 0884 ImagingReportEditor: writing an imaging report: a template picked to start from, the report in Markdown with a preview, normal findings dropped in from chips, and a key to finalise. (compose 3d84b62d)
+//! 0884 ImagingReportEditor: writing an imaging report: a template picked to start from, the report in Markdown with a preview, normal findings dropped in from chips, and a key to finalise. (compose 7c58d73b)
 
 use ely_nsh_base::{ButtonVariant, MarkdownEditorVariant, Size, StackVariant, button, button_group, markdown_editor, segmented_nav, stack};
 use nsh_core::prelude::*;

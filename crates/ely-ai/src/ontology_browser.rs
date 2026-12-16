@@ -1,4 +1,4 @@
-//! 2579 OntologyBrowser: an ontology: the path to the class open, the classes as an outline with their instances and properties, to open one. (compose 56501100)
+//! 2579 OntologyBrowser: an ontology: the path to the class open, the classes as an outline with their instances and properties, to open one. (compose 20975926)
 
 use ely_nsh_base::{BreadcrumbVariant, StackVariant, TreeTableVariant, breadcrumb, stack, tree_table};
 use nsh_core::prelude::*;
@@ -42,7 +42,7 @@ pub enum OntologyBrowserVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum OntologyBrowserEvent {
     /// A class was opened.
-    #[args(class)]
+    #[args(class_index)]
     Open(u32),
     /// A level of the path was opened.
     #[args(level)]

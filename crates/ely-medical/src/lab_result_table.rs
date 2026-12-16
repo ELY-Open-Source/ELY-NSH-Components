@@ -1,4 +1,4 @@
-//! 0876 LabResultTable: a set of lab results: how many in all and how many high or low on a strip, a switch to show only those out of range, and test, value, unit, range and flag in rows. (compose 3d84b62d)
+//! 0876 LabResultTable: a set of lab results: how many in all and how many high or low on a strip, a switch to show only those out of range, and test, value, unit, range and flag in rows. (compose 7c58d73b)
 
 use ely_nsh_base::{DataTableVariant, KpiStripVariant, StackVariant, data_table, kpi_strip, stack, switch};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2637 QualityMonitor: answer quality in production: today's groundedness, helpfulness and safety, and each score by day against its floor. (compose 56501100)
+//! 2637 QualityMonitor: answer quality in production: today's groundedness, helpfulness and safety, and each score by day against its floor. (compose 20975926)
 
 use ely_nsh_base::{KpiStripVariant, LedIndicatorVariant, LineChartVariant, Size, StackVariant, kpi_strip, led_indicator, line_chart, stack};
 use nsh_core::prelude::*;

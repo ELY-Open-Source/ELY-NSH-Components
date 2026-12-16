@@ -1,4 +1,4 @@
-//! 0489 QuickActionsGrid: the everyday actions as a grid of glyph keys: transfer, pay, request, top up, cards and statements. (compose 4b766c6f)
+//! 0489 QuickActionsGrid: the everyday actions as a grid of glyph keys: transfer, pay, request, top up, cards and statements. (compose e926d1c2)
 
 use ely_nsh_base::{IconGlyph, KeyCapVariant, Size, StackVariant, key_cap, stack};
 use nsh_core::prelude::*;

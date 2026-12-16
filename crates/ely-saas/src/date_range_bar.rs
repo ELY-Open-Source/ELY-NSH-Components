@@ -1,4 +1,4 @@
-//! 1065 DateRangeBar: the period a dashboard covers: preset ranges in a segmented strip, a custom range on a calendar, and a switch to compare with the period before. (compose 3f0af7ff)
+//! 1065 DateRangeBar: the period a dashboard covers: preset ranges in a segmented strip, a custom range on a calendar, and a switch to compare with the period before. (compose ffc44666)
 
 use ely_nsh_base::{DatePickerVariant, SegmentedControlVariant, Size, StackVariant, date_picker, segmented_control, stack, switch};
 use nsh_core::prelude::*;

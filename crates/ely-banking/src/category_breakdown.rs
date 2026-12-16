@@ -1,4 +1,4 @@
-//! 0480 CategoryBreakdown: spending by category as a donut with the total in its hole, and a table of each category's amount and share. (compose 4b766c6f)
+//! 0480 CategoryBreakdown: spending by category as a donut with the total in its hole, and a table of each category's amount and share. (compose e926d1c2)
 
 use ely_nsh_base::{DataTableVariant, PieChartVariant, Size, StackVariant, data_table, pie_chart, stack};
 use nsh_core::prelude::*;

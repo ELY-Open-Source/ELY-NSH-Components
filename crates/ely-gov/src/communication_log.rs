@@ -1,4 +1,4 @@
-//! 2465 CommunicationLog: the command communication log: a field to search it, every message with time, sender, receiver and channel in a ledger, and the channels busy now. (compose 13cd6e1b)
+//! 2465 CommunicationLog: the command communication log: a field to search it, every message with time, sender, receiver and channel in a ledger, and the channels busy now. (compose 5fb7f096)
 
 use ely_nsh_base::{DataTableVariant, SearchFieldVariant, Size, StackVariant, StatusBarVariant, data_table, search_field, stack, status_bar};
 use nsh_core::prelude::*;

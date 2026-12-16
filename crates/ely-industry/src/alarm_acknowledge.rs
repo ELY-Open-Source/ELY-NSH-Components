@@ -1,4 +1,4 @@
-//! 2263 AlarmAcknowledge: acknowledging alarms: how many wait, each alarm with when it came in to tick, a comment, and a key held to acknowledge the ticked ones. (compose 0b56c0d9)
+//! 2263 AlarmAcknowledge: acknowledging alarms: how many wait, each alarm with when it came in to tick, a comment, and a key held to acknowledge the ticked ones. (compose 247baaca)
 
 use ely_nsh_base::{CheckboxGroupVariant, HeadingVariant, HoldButtonVariant, StackVariant, checkbox_group, heading, hold_button, stack, text_field};
 use nsh_core::prelude::*;

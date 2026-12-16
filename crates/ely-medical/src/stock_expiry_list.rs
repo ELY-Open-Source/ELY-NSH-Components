@@ -1,4 +1,4 @@
-//! 0906 StockExpiryList: pharmacy stock running out of date: how many packs expire in each coming month as bars, the lots inside the window picked, and each lot with medicine, lot, date and quantity. (compose 3d84b62d)
+//! 0906 StockExpiryList: pharmacy stock running out of date: how many packs expire in each coming month as bars, the lots inside the window picked, and each lot with medicine, lot, date and quantity. (compose 7c58d73b)
 
 use ely_nsh_base::{BarChartVariant, DataTableVariant, Size, StackVariant, bar_chart, data_table, segmented_control, stack};
 use nsh_core::prelude::*;

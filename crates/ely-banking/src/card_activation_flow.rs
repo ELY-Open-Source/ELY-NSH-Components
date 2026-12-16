@@ -1,4 +1,4 @@
-//! 0520 CardActivationFlow: a new card switched on in three steps: its last four digits and expiry, the code sent by text, then a PIN of its own. (compose 4b766c6f)
+//! 0520 CardActivationFlow: a new card switched on in three steps: its last four digits and expiry, the code sent by text, then a PIN of its own. (compose e926d1c2)
 
 use ely_nsh_base::{FormWizardVariant, OtpInputVariant, Size, StackVariant, form_wizard, masked_input, otp_input, stack};
 use nsh_core::prelude::*;

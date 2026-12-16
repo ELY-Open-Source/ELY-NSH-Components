@@ -1,4 +1,4 @@
-//! 0562 CollateralForm: what secures a loan: the kind of asset, what it is, what it is worth and a photo of it. (compose 4b766c6f)
+//! 0562 CollateralForm: what secures a loan: the kind of asset, what it is, what it is worth and a photo of it. (compose e926d1c2)
 
 use ely_nsh_base::{FormVariant, ImageUploaderVariant, NumberFieldVariant, NumberRange, SelectItem, Size, form, image_uploader, number_field, select, text_field};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0526 InstallmentPlanPicker: a purchase turned into instalments: each plan's monthly payment, fee and total side by side, the cheapest marked, one picked. (compose 4b766c6f)
+//! 0526 InstallmentPlanPicker: a purchase turned into instalments: each plan's monthly payment, fee and total side by side, the cheapest marked, one picked. (compose e926d1c2)
 
 use ely_nsh_base::{ComparisonVariant, StackVariant, comparison, number_display, stack};
 use nsh_core::prelude::*;

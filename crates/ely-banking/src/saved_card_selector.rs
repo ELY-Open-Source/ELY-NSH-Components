@@ -1,4 +1,4 @@
-//! 0534 SavedCardSelector: a saved card picked from a menu, the chosen card's masked number in a window with its expiry tag. (compose 4b766c6f)
+//! 0534 SavedCardSelector: a saved card picked from a menu, the chosen card's masked number in a window with its expiry tag. (compose e926d1c2)
 
 use ely_nsh_base::{DropdownMenuVariant, MonoReadoutVariant, Size, StackVariant, TagVariant, dropdown_menu, mono_readout, stack, tag};
 use nsh_core::prelude::*;

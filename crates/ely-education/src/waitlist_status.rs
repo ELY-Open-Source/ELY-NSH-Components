@@ -1,4 +1,4 @@
-//! 1013 WaitlistStatus: a place on a course waitlist: the course, the place in line in large digits, how the place moved over recent days, the seats freed so far, and a key to leave the list after a confirm. (compose 0ca0a536)
+//! 1013 WaitlistStatus: a place on a course waitlist: the course, the place in line in large digits, how the place moved over recent days, the seats freed so far, and a key to leave the list after a confirm. (compose 06b0671c)
 
 use ely_nsh_base::{HeadingVariant, InlineConfirmVariant, ListVariant, SegmentDisplayVariant, Size, SparklineVariant, StackVariant, heading, inline_confirm, list, segment_display, sparkline, stack};
 use nsh_core::prelude::*;

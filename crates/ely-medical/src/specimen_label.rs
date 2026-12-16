@@ -1,4 +1,4 @@
-//! 0875 SpecimenLabel: the label on a specimen tube: the accession number on a screen and as a barcode, the patient, test and collection time on a strip, and a key to print it. (compose 3d84b62d)
+//! 0875 SpecimenLabel: the label on a specimen tube: the accession number on a screen and as a barcode, the patient, test and collection time on a strip, and a key to print it. (compose 7c58d73b)
 
 use ely_nsh_base::{BarcodeVariant, IconButtonVariant, IconGlyph, MonoReadoutVariant, StackVariant, barcode, icon_button, kpi_strip, mono_readout, stack};
 use nsh_core::prelude::*;

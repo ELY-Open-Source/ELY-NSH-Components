@@ -1,4 +1,4 @@
-//! 0483 SavingsGoalCard: a savings goal: a ring of how far along, saved over target in a window, the date it is due, money added with the card's key. (compose 4b766c6f)
+//! 0483 SavingsGoalCard: a savings goal: a ring of how far along, saved over target in a window, the date it is due, money added with the card's key. (compose e926d1c2)
 
 use ely_nsh_base::{CardVariant, MonoReadoutVariant, ProgressRingVariant, Size, card, mono_readout, progress_ring};
 use nsh_core::prelude::*;

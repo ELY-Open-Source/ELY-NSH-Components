@@ -1,4 +1,4 @@
-//! 2522 BudgetTransparency: the city budget in the open: the year, spending by department as tiles, and each department's budget against what it spent. (compose 13cd6e1b)
+//! 2522 BudgetTransparency: the city budget in the open: the year, spending by department as tiles, and each department's budget against what it spent. (compose 5fb7f096)
 
 use ely_nsh_base::{BarChartVariant, Size, StackVariant, TreemapVariant, bar_chart, segmented_control, stack, treemap};
 use nsh_core::prelude::*;

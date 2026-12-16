@@ -1,4 +1,4 @@
-//! 1225 QueryResultGrid: the rows a query returned: how many and how fast, a key to copy them as CSV, the rows a page at a time, and the pages. (compose 849b3d11)
+//! 1225 QueryResultGrid: the rows a query returned: how many and how fast, a key to copy them as CSV, the rows a page at a time, and the pages. (compose 82517136)
 
 use ely_nsh_base::{CopyButtonVariant, DataTableVariant, PaginationVariant, Size, StackVariant, TextVariant, copy_button, data_table, pagination, stack, text};
 use nsh_core::prelude::*;

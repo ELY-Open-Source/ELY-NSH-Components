@@ -1,4 +1,4 @@
-//! 2519 JobBoardGov: the public job board: the sectors to show as chips, the matching jobs with employer, district and pay, and an apply key for the chosen job. (compose 13cd6e1b)
+//! 2519 JobBoardGov: the public job board: the sectors to show as chips, the matching jobs with employer, district and pay, and an apply key for the chosen job. (compose 5fb7f096)
 
 use ely_nsh_base::{ButtonVariant, ChipSelectVariant, DataTableVariant, Size, StackVariant, button, chip_select, data_table, stack};
 use nsh_core::prelude::*;

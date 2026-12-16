@@ -1,4 +1,4 @@
-//! 0570 OnboardingWelcome: the first screens of a new account: the bank's lockup over pages that say what it offers, skipped or started. (compose 4b766c6f)
+//! 0570 OnboardingWelcome: the first screens of a new account: the bank's lockup over pages that say what it offers, skipped or started. (compose e926d1c2)
 
 use ely_nsh_base::{LogoVariant, OnboardingPagerVariant, StackVariant, logo, onboarding_pager, stack};
 use nsh_core::prelude::*;

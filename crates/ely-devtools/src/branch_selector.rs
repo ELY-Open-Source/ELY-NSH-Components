@@ -1,4 +1,4 @@
-//! 1165 BranchSelector: the branch or tag in view: a key naming it that opens a pane with a switch between branches and tags, a find box over them, and a key to create a branch from what was typed. (compose 849b3d11)
+//! 1165 BranchSelector: the branch or tag in view: a key naming it that opens a pane with a switch between branches and tags, a find box over them, and a key to create a branch from what was typed. (compose 82517136)
 
 use ely_nsh_base::{ButtonVariant, PopoverVariant, SelectItem, Size, button, combobox, popover, segmented_control};
 use nsh_core::prelude::*;

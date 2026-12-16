@@ -476,7 +476,7 @@ props = [
   "variant: SisStatusVariant # Ink or accent count.",
 ]
 variants = ["Ink # An ink count.", "Accent # An accent count."]
-events = ["Open(u32) function # A function was opened."]
+events = ["Open(u32) function_index # A function was opened."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 '''

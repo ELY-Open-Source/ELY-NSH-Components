@@ -1,4 +1,4 @@
-//! 1167 PullRequestDiff: a pull request's changes file by file: a strip of files with their added and removed counts, the chosen file's diff side by side or unified, and a box to mark it viewed. (compose 849b3d11)
+//! 1167 PullRequestDiff: a pull request's changes file by file: a strip of files with their added and removed counts, the chosen file's diff side by side or unified, and a box to mark it viewed. (compose 82517136)
 
 use ely_nsh_base::{DiffViewerVariant, Size, StackVariant, checkbox, diff_viewer, segmented_nav, stack};
 use nsh_core::prelude::*;

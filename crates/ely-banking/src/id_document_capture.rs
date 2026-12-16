@@ -1,4 +1,4 @@
-//! 0571 IdDocumentCapture: photographing an ID: the kind picked, the front then the back framed for scanning, both shown side by side once taken. (compose 4b766c6f)
+//! 0571 IdDocumentCapture: photographing an ID: the kind picked, the front then the back framed for scanning, both shown side by side once taken. (compose e926d1c2)
 
 use ely_nsh_base::{CameraCaptureVariant, ImageVariant, StackVariant, TextVariant, camera_capture, image, segmented_control, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1814 DirectionsButton: the directions key: go by the mode chosen, a chevron for the other modes, and the time it takes beside it. (compose f117ead0)
+//! 1814 DirectionsButton: the directions key: go by the mode chosen, a chevron for the other modes, and the time it takes beside it. (compose cd2e5442)
 
 use ely_nsh_base::{BadgeVariant, SplitButtonVariant, StackVariant, badge, split_button, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0988 TeacherDashboard: a teacher's day at a glance: classes, students, work to mark and the average on a strip, today's lessons on an agenda, and the students who need attention with the reason. (compose 0ca0a536)
+//! 0988 TeacherDashboard: a teacher's day at a glance: classes, students, work to mark and the average on a strip, today's lessons on an agenda, and the students who need attention with the reason. (compose 06b0671c)
 
 use ely_nsh_base::{AgendaViewVariant, KpiStripVariant, ListVariant, StackVariant, agenda_view, kpi_strip, list, stack};
 use nsh_core::prelude::*;

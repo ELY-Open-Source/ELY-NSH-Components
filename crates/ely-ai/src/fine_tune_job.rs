@@ -1,4 +1,4 @@
-//! 2596 FineTuneJob: a fine-tuning job: its stage from queued to done, how far training is, the training and validation loss by step, and a key to cancel it. (compose 56501100)
+//! 2596 FineTuneJob: a fine-tuning job: its stage from queued to done, how far training is, the training and validation loss by step, and a key to cancel it. (compose 20975926)
 
 use ely_nsh_base::{ButtonVariant, LineChartVariant, ProgressBarVariant, Size, StackVariant, StepIndicatorVariant, button, line_chart, progress_bar, stack, step_indicator};
 use nsh_core::prelude::*;

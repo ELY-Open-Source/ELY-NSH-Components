@@ -1,4 +1,4 @@
-//! 2485 TrafficForecast: a traffic forecast: how far ahead to look, the counted and forecast volume by hour, and advice on the coming peak. (compose 13cd6e1b)
+//! 2485 TrafficForecast: a traffic forecast: how far ahead to look, the counted and forecast volume by hour, and advice on the coming peak. (compose 5fb7f096)
 
 use ely_nsh_base::{CalloutVariant, LineChartVariant, Size, StackVariant, callout, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;

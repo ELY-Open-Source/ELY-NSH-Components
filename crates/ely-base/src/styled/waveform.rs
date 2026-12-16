@@ -223,7 +223,7 @@ pub fn Waveform(props: WaveformProps, cx: Scope<WaveformEvent>) -> impl IntoElem
         .role(AccessibilityRole::Adjustable)
         .focusable(true)
         .label(props.label)
-        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(length()), now: Some(shown.get()), text: Some(word(0).replace("{time}", &clock(shown.get() as f64)).into()) }))
+        .accessibility_value(move || Some(nsh_core::AccessibilityValue { min: Some(0.0), max: Some(length()), now: Some(shown.get()), text: Some(word(0).replace("{time}", &clock(shown.get() as f64)).into()), ..Default::default() }))
         .on_focus(move || focused.set(true))
         .on_blur(move || focused.set(false))
         .relative()

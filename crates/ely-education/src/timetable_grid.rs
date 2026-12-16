@@ -1,4 +1,4 @@
-//! 1007 TimetableGrid: a week's timetable: the class picked from a menu, periods down and weekdays across with the subject and room in each cell, and the period chosen read out day by day. (compose 0ca0a536)
+//! 1007 TimetableGrid: a week's timetable: the class picked from a menu, periods down and weekdays across with the subject and room in each cell, and the period chosen read out day by day. (compose 06b0671c)
 
 use ely_nsh_base::{DataTableVariant, DescriptionListVariant, SelectItem, Size, StackVariant, data_table, description_list, select, stack};
 use nsh_core::prelude::*;
@@ -38,7 +38,7 @@ pub enum TimetableGridVariant {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum TimetableGridEvent {
     /// Another class was shown.
-    #[args(class)]
+    #[args(class_index)]
     Class(u32),
     /// A period was chosen.
     #[args(period)]

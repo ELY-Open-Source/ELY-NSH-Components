@@ -1,4 +1,4 @@
-//! 0523 CashbackTracker: cashback earned this year on a stat card with its months traced, and where it came from as tiles by category. (compose 4b766c6f)
+//! 0523 CashbackTracker: cashback earned this year on a stat card with its months traced, and where it came from as tiles by category. (compose e926d1c2)
 
 use ely_nsh_base::{StackVariant, StatCardVariant, TreemapVariant, stack, stat_card, treemap};
 use nsh_core::prelude::*;

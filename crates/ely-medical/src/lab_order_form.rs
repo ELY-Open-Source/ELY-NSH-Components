@@ -1,4 +1,4 @@
-//! 0874 LabOrderForm: ordering lab tests: the tests ticked with the tube each needs, how urgent, the clinical question for the lab, and a key to send the order once a test is ticked. (compose 3d84b62d)
+//! 0874 LabOrderForm: ordering lab tests: the tests ticked with the tube each needs, how urgent, the clinical question for the lab, and a key to send the order once a test is ticked. (compose 7c58d73b)
 
 use ely_nsh_base::{CheckboxGroupVariant, checkbox_group, form, segmented_control, text_area};
 use nsh_core::prelude::*;

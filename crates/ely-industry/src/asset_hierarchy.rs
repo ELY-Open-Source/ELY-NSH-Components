@@ -1,4 +1,4 @@
-//! 2218 AssetHierarchy: the plant as a tree: site, area, line and asset nested, each with its kind and state, to open. (compose 0b56c0d9)
+//! 2218 AssetHierarchy: the plant as a tree: site, area, line and asset nested, each with its kind and state, to open. (compose 247baaca)
 
 use ely_nsh_base::{TreeTableVariant, tree_table};
 use nsh_core::prelude::*;
