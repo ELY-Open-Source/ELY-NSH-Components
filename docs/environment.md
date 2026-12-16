@@ -2,7 +2,7 @@
 
 核对日期 2026-12-08；2026-12-09 三台机器升级到 NSH v0.9.0 (24aaed6)（Windows `install.ps1`，Mac `install.sh`，Omarchy 无 GitHub，在本机下载 `nsh-linux-x86_64.tar.gz` 校验 SHA-256 后经 `remote.py put` 按 `install.sh` 的方式装到 `~/.nsh`）。原为 NSH v0.4.0 (e626a8d)、rustc 1.100.1（项目 `rust-toolchain.toml` 取 stable）、huacnlee cargo 0.103.0-2（`cargo --version` 显示 `huacnlee/cargo`）。
 
-2026-12-16：Windows 用 `install.ps1`（`NSH_VERSION=v0.10.0`）升级到 NSH v0.10.0 (138a434)。Mac、Omarchy 本次未能连上（远程网关环境变量未设置），仍为 v0.9.0，待连上后按上述方式升级。
+2026-12-16：三台机器升级到 NSH v0.10.0 (138a434)（Windows `install.ps1`、Mac `install.sh`，均设 `NSH_VERSION=v0.10.0`；Omarchy 同上法在本机下载并校验 `nsh-linux-x86_64.tar.gz` 后经 `remote.py put` 安装）。六 target 打包均通过：windows、web、android（本机），macos、ios-simulator（Mac），linux（Omarchy）。远端长任务须脱离会话运行（Mac 用 `tmux new-session -d`，Omarchy 用 `systemd-run --user`），`nohup … &` 会在 `remote.py exec` 断开时被结束。
 
 2026-12-10：Windows 的 `~/.cargo/bin/cargo.exe` 在 2026-12-09 21:58 被换回 rustup 代理（stock cargo 1.100.1），构建落回项目 `target/`，涨到 262 GB。重跑 `install.ps1` 恢复 huacnlee cargo 0.103.0-2，删除 `target/`；`install.ps1` 同时关闭 rustup 自更新。`tools/gate.py` 开头校验 `cargo -V` 含 `huacnlee/cargo`，不符即失败。Mac、Omarchy 未受影响。
 
