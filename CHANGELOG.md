@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.2](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.2)
+
+- Added build-time global size scaling via `ELY_SCALE` (Issue #4, thanks @sxy-trans-n): read when building `ely-nsh-base`, accepting values from `1` to `3` (unset or empty defaults to `1`; out-of-range or non-numeric values fail the build). Font sizes, line heights, spacing, control dimensions, radii, and strokes scale uniformly without modifying component code; default `1` keeps all dimensions identical. The scale is fixed at build time, and `radius` in theme JSON files does not scale with `ELY_SCALE`.
+- Updated icon paths to draw on the unscaled 24-unit grid (`icon::PATH_GRID`), derived `0058 ScrubbableNumber` width and drag span from spacing tokens, and based focus borders on `stroke::BORDER` in `0051 Slider`, `0231 AudioPlayer`, `0239 VolumeControl`, and `0242 Scrubber` so they scale with `ELY_SCALE`.
+- Added CI checks verifying builds succeed with `ELY_SCALE=1.75` and fail on out-of-range or non-numeric values.
+- Documented `ELY_SCALE` usage in `README.md` and `README.zh-CN.md`.
+- Published all 22 `ely-nsh-*` crates (`0.3.2`) to crates.io.
+
+### 0.3.2
+
+- 新增构建时整体尺寸倍数 `ELY_SCALE`（Issue #4，感谢 @sxy-trans-n）：在 `ely-nsh-base` 构建时读取，取值 `1` 到 `3`（未设或为空默认 `1`；超出范围或非数字时构建报错）。字号、行高、间距、控件尺寸、圆角与描边按同一倍数放大，组件代码无需改动；默认 `1` 时所有尺寸与之前一致。倍数在构建时确定，主题 JSON 中的 `radius` 不随倍数变化。
+- 图标路径改按不随倍数变化的 24 格网格（`icon::PATH_GRID`）绘制，`0058 ScrubbableNumber` 的宽度与拖动长度改由间距 token 推导，`0051 Slider`、`0231 AudioPlayer`、`0239 VolumeControl` 与 `0242 Scrubber` 的焦点描边改由 `stroke::BORDER` 决定，均随倍数放大。
+- CI 新增检查：验证 `ELY_SCALE=1.75` 构建通过，越界或非数字取值构建报错。
+- 在 `README.md` 与 `README.zh-CN.md` 中补充 `ELY_SCALE` 用法说明。
+- 全部 22 个 `ely-nsh-*` crate（`0.3.2`）发布至 crates.io。
+
 ## [0.3.1](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.1)
 
 - Added an optional `backdrop: Prop<DialogBackdrop>` prop to `0181 Dialog` in `ely-nsh-base` and exported `DialogBackdrop` (PR #3, thanks @realmorrisliu). `DialogBackdrop::Hatch` remains the default opaque hatched backdrop; `DialogBackdrop::Dim` renders a translucent scrim (`color::background` at 0.75 opacity) so underlying content stays visible. Clicking either backdrop emits `Close`.
