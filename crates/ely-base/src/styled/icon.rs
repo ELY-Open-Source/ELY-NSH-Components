@@ -290,7 +290,7 @@ fn shape(glyph: IconGlyph) -> (&'static str, &'static str) {
 pub fn Icon(props: IconProps) -> impl IntoElement {
     let side = move || side(props.size.get());
     let drawing = canvas(move || {
-        let scale = side().0 / icon::GRID.0;
+        let scale = side().0 / icon::PATH_GRID;
         let (strokes, fills) = shape(props.glyph.get());
         let mut p = Painter::new()
             .scale(scale, scale)
