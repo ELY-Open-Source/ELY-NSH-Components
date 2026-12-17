@@ -1,6 +1,6 @@
 # CI 报告
 
-`python tools/ci.py` 在提交 `22ab03fc` 上的结果。
+`python tools/ci.py` 在提交 `2d065f7d` 上的结果。
 
 | 项 | 内容 | 结果 | 失败数 |
 |---|---|---|---|
