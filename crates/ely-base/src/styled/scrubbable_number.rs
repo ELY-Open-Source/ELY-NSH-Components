@@ -49,7 +49,7 @@ pub enum ScrubbableNumberEvent {
 }
 
 /// The drag length of the whole range and the ruler window width, in points.
-const SPAN: f32 = 256.0;
+const SPAN: f32 = space::S2.0 * TICKS as f32;
 
 /// Ruler ticks: one per step of `space::S2` along the span, every fourth long.
 const TICKS: usize = 32;

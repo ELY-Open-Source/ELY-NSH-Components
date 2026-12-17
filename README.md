@@ -70,7 +70,7 @@ Import the 44 TSX aliases by path from the repository: `ely/aliases.tsx` (40 bas
 
 All 22 crates are published on crates.io as `ely-nsh-base`, `ely-nsh-ui`, and `ely-nsh-<domain>`. When consuming `ely-nsh-base` directly in `Cargo.toml`, `qr`, `barcode`, and `highlight` features are enabled by default; opt out with `default-features = false` (disabling `highlight` turns off syntax highlighting in `RichTextEditor` code blocks, `MarkdownEditor` and `CodeEditor`).
 
-To make every component larger together, set `ELY_SCALE` when building (1 to 3, 1 when unset; for example `ELY_SCALE=1.75 nsh package --target linux`): font sizes, line heights, spacing, control sizes, radii and strokes all scale by that factor, with no change to component code. The factor is fixed at build time; the `radius` in the theme JSON, used by `nsh-base`'s own widgets, does not scale.
+To make every component larger together, set `ELY_SCALE` when building (1 to 3, 1 when unset; for example `ELY_SCALE=1.75 nsh package --target linux`): font sizes, line heights, spacing, control sizes, radii and strokes all scale by that factor, with no change to component code. The factor is fixed at build time; the `radius` in the theme JSON does not scale.
 
 The quick-start below builds a knob and a button that switches themes.
 
