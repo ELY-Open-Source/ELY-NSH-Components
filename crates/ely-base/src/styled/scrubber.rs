@@ -134,7 +134,7 @@ pub fn Scrubber(props: ScrubberProps, cx: Scope<ScrubberEvent>) -> impl IntoElem
         .indicator_style(move |s| s.h(rail).w_full().bg(AdaptiveColor::TRANSPARENT).border_b(stroke::HAIRLINE).border_color(color::border))
         .range_style(|s| s.bg(color::accent))
         .thumb_style(|s| state_transition(s.w(stroke::BORDER).h(space::S5).rounded(radius::NONE).items_center()))
-        .thumb_class(Some(SharedString::from("bg-foreground data-dragging:bg-accent focus-visible:outline-2 focus-visible:outline-ring")))
+        .thumb_class(Some(SharedString::from(format!("bg-foreground data-dragging:bg-accent focus-visible:outline-[{}px] focus-visible:outline-ring", stroke::BORDER.0))))
         .render_thumb(move |_: &SliderThumbContext| {
             let lift = animated_value(0.0);
             effect(move || animate(&lift, if dragging.get() { 1.0 } else { 0.0 }, motion::FAST, motion::OUT));

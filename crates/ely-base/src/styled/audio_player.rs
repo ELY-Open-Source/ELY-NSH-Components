@@ -190,7 +190,7 @@ pub fn AudioPlayer(props: AudioPlayerProps, cx: Scope<AudioPlayerEvent>) -> impl
             .indicator_style(|s| s.w_full().h(stroke::HAIRLINE).bg(AdaptiveColor::TRANSPARENT))
             .range_style(|s| s.bg(AdaptiveColor::TRANSPARENT))
             .thumb_style(move |s| s.w(stroke::BORDER).h(tall))
-            .thumb_class(Some(SharedString::from("bg-accent focus-visible:outline-2 focus-visible:outline-ring")));
+            .thumb_class(Some(SharedString::from(format!("bg-accent focus-visible:outline-[{}px] focus-visible:outline-ring", stroke::BORDER.0))));
         view().relative().w_full().child(bars).child(scrub)
     };
     let time = move |remaining: bool| {

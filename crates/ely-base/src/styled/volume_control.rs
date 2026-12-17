@@ -129,7 +129,7 @@ pub fn VolumeControl(props: VolumeControlProps, cx: Scope<VolumeControlEvent>) -
         .indicator_style(move |s| if meter() { s.h(space::S3).w_full().bg(AdaptiveColor::TRANSPARENT) } else { s.h(space::S1).w_full().bg(color::led_off).border(stroke::HAIRLINE).border_color(color::border) })
         .range_style(move |s| s.bg(move || if meter() { AdaptiveColor::TRANSPARENT } else { color::accent() }))
         .thumb_style(move |s| state_transition(if meter() { s.w(stroke::BORDER).h(space::S5) } else { s.size(space::S4).rounded(radius::KEY) }))
-        .thumb_class(Some(SharedString::from("bg-foreground data-dragging:bg-accent focus-visible:outline-2 focus-visible:outline-ring")));
+        .thumb_class(Some(SharedString::from(format!("bg-foreground data-dragging:bg-accent focus-visible:outline-[{}px] focus-visible:outline-ring", stroke::BORDER.0))));
     view()
         .flex_row()
         .items_center()

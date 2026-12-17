@@ -68,7 +68,10 @@ pub enum SliderEvent {
 const TICKS: usize = 20;
 
 /// A thumb's colors: ink, the ring with the keyboard focus, vermilion while dragged, gray while disabled.
-const THUMB: &str = "bg-foreground focus-visible:border-2 focus-visible:border-ring data-dragging:bg-accent disabled:bg-ely-disabled";
+/// The thumb's states; the focus border is `stroke::BORDER` wide so `ELY_SCALE` widens it.
+fn thumb_states() -> String {
+    format!("bg-foreground focus-visible:border-[{}px] focus-visible:border-ring data-dragging:bg-accent disabled:bg-ely-disabled", stroke::BORDER.0)
+}
 
 /// The most step nodes drawn; finer steps show the ruler instead.
 const NODES: usize = 24;
@@ -198,7 +201,7 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
                 };
                 state_transition(s)
             })
-            .thumb_class(Some(SharedString::from(THUMB)))
+            .thumb_class(Some(SharedString::from(thumb_states())))
             .render_thumb(move |thumb_at: &SliderThumbContext| {
                 let start = thumb_at.start;
                 let label = text(move || tag(start))
