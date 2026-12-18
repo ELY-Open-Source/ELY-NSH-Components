@@ -108,8 +108,9 @@ pub fn ActionSheet(props: ActionSheetProps, cx: Scope<ActionSheetEvent>) -> impl
                 .w_full()
                 .max_w(space::S9 * 6.0)
                 .gap(space::S2)
-                // Swallows presses so they do not reach the backdrop; not a Tab stop of its own.
+                // Swallows presses so they do not reach the backdrop; neither a Tab stop nor an element screen readers meet.
                 .focusable(false)
+                .accessible(false)
                 .on_press(|| {})
                 .bind_transform(TransformKind::TranslateY, &rise)
                 .child(list)

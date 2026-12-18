@@ -149,8 +149,11 @@ pub fn CommandPalette(props: CommandPaletteProps, cx: Scope<CommandPaletteEvent>
                                 .pt(space::S9)
                                 .px(space::S4)
                                 .bg(color::background)
+                                // Closes on a press; neither a Tab stop nor an element screen readers meet, so its palette is read on its own.
+                                .focusable(false)
+                                .accessible(false)
                                 .on_press(move || open.set(false))
-                                .child(view().w_full().max_w(space::S9 * 12.0).focusable(false).on_press(|| {}).bind_transform(TransformKind::TranslateY, &drop).child(palette())),
+                                .child(view().w_full().max_w(space::S9 * 12.0).focusable(false).accessible(false).on_press(|| {}).bind_transform(TransformKind::TranslateY, &drop).child(palette())),
                         )
                 },
             ))

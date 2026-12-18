@@ -21,3 +21,26 @@ fn it_reports_the_choice() {
     assert!(app.settle(), "the app never settled");
     assert!(app.shows("got:10"), "{:?}", app.screen().texts());
 }
+
+#[component]
+fn ModalProbe() -> impl IntoElement {
+    let got = signal(-1_i64);
+    view().child(command_palette().label("palette").trigger("open").placeholder("find").groups(vec!["routing".into()]).commands(vec![vec!["arm all".into()]]).on_run(move |e: &ely_nsh_base::CommandPaletteEvent| {
+        let ely_nsh_base::CommandPaletteEvent::Run(a, b) = e;
+        got.set((*a * 10 + *b) as i64);
+    })).child(text(move || format!("got:{}", got.get())))
+}
+
+#[test]
+fn tab_and_enter_in_the_open_palette_do_not_close_it() {
+    let (mut app, _) = start::<ModalProbe>();
+    app.set_environment("macos", |e| e.os = nsh_core::platform::Os::MacOs).unwrap();
+    app.press("OPEN").unwrap();
+    assert!(app.settle(), "the app never settled");
+    assert!(app.shows("ARM ALL"), "{:?}", app.screen().texts());
+    app.press_key("tab").unwrap();
+    assert!(app.settle(), "the app never settled");
+    app.press_key("enter").unwrap();
+    assert!(app.settle(), "the app never settled");
+    assert!(app.shows("ARM ALL") || app.shows("got:0"), "{:?}", app.screen().texts());
+}

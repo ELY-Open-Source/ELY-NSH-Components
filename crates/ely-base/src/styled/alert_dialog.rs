@@ -75,8 +75,9 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                 .border_color(move || if danger() { color::accent() } else { color::foreground() })
                 .bg(color::card)
                 .overflow_hidden()
-                // Swallows presses so they do not reach the backdrop; not a Tab stop of its own.
+                // Swallows presses so they do not reach the backdrop; neither a Tab stop nor an element screen readers meet.
                 .focusable(false)
+                .accessible(false)
                 .on_press(|| {})
                 .bind_transform(TransformKind::TranslateY, &drop)
                 .child(ladder)

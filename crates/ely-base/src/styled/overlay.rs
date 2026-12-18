@@ -62,8 +62,9 @@ pub fn Overlay(props: OverlayProps, cx: Scope<OverlayEvent>) -> impl IntoElement
                 .items_center()
                 .justify_center()
                 .p(space::S4)
-                // Swallows presses so they do not reach the backdrop; not a Tab stop of its own.
+                // Swallows presses so they do not reach the backdrop; neither a Tab stop nor an element screen readers meet.
                 .focusable(false)
+                .accessible(false)
                 .on_press(|| {})
                 .child(view().absolute().inset(space::S0).bg(color::background).opacity(0.85).style_when(hatch, |s| s.hidden()))
                 .child(hatched().style_when(move || !hatch(), |s| s.hidden()))
