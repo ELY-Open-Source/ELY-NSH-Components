@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.3](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.3)
+
+- Upgraded NSH dependencies (`nsh-core`, `nsh-base`, `nsh-engine`, `nsh-testing`) from `0.10.0` to `0.10.1`. NSH `0.10.1` is a bug-fix and performance release for `0.10` with no API additions or changes; component APIs are unchanged.
+- Updated NSH version references to `v0.10.1` across `README.md`, `README.zh-CN.md`, and developer documentation.
+- Published all 22 `ely-nsh-*` crates (`0.3.3`) to crates.io.
+
+### 0.3.3
+
+- 将 NSH 依赖（`nsh-core`、`nsh-base`、`nsh-engine`、`nsh-testing`）由 `0.10.0` 升级至 `0.10.1`。NSH `0.10.1` 为 `0.10` 的修复与性能版本，不新增也不改动 API；组件 API 不变。
+- 将 `README.md`、`README.zh-CN.md` 及开发者文档中的 NSH 版本更新为 `v0.10.1`。
+- 全部 22 个 `ely-nsh-*` crate（`0.3.3`）发布至 crates.io。
+
 ## [0.3.2](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.2)
 
 - Added build-time global size scaling via `ELY_SCALE` (Issue #4, thanks @sxy-trans-n): read when building `ely-nsh-base`, accepting values from `1` to `3` (unset or empty defaults to `1`; out-of-range or non-numeric values fail the build). Font sizes, line heights, spacing, control dimensions, radii, and strokes scale uniformly without modifying component code; default `1` keeps all dimensions identical. The scale is fixed at build time, and `radius` in theme JSON files, the entrance offsets of Toast and Tooltip, and the app's own TSX layout do not scale with `ELY_SCALE`. NSH 0.10 does not count `ELY_SCALE` when deciding whether to rebuild; after changing it, delete the `.built` folders in the app's `.nsh/rust` and `.nsh/rust-describe` before building again.
