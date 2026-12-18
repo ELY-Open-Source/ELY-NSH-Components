@@ -108,6 +108,8 @@ pub fn ActionSheet(props: ActionSheetProps, cx: Scope<ActionSheetEvent>) -> impl
                 .w_full()
                 .max_w(space::S9 * 6.0)
                 .gap(space::S2)
+                // Swallows presses so they do not reach the backdrop; not a Tab stop of its own.
+                .focusable(false)
                 .on_press(|| {})
                 .bind_transform(TransformKind::TranslateY, &rise)
                 .child(list)
@@ -124,7 +126,8 @@ pub fn ActionSheet(props: ActionSheetProps, cx: Scope<ActionSheetEvent>) -> impl
                         .p(space::S3)
                         .on_layout(move |b: &Bounds<Points>| narrow.set(b.size.width.0 < space::S9.0 * 9.0))
                         .style_when(move || narrow.get(), |s| s.justify_end())
-                        .child(hatched().on_press(move || cx.emit(ActionSheetEvent::Cancel)))
+                        // Closes on a press but stays out of the Tab order and away from screen readers, as Dialog's does.
+                        .child(hatched().focusable(false).accessibility_elements_hidden(true).on_press(move || cx.emit(ActionSheetEvent::Cancel)))
                         .child(panel),
                 )
         },

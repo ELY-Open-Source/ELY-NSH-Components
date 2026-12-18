@@ -150,7 +150,7 @@ pub fn CommandPalette(props: CommandPaletteProps, cx: Scope<CommandPaletteEvent>
                                 .px(space::S4)
                                 .bg(color::background)
                                 .on_press(move || open.set(false))
-                                .child(view().w_full().max_w(space::S9 * 12.0).on_press(|| {}).bind_transform(TransformKind::TranslateY, &drop).child(palette())),
+                                .child(view().w_full().max_w(space::S9 * 12.0).focusable(false).on_press(|| {}).bind_transform(TransformKind::TranslateY, &drop).child(palette())),
                         )
                 },
             ))

@@ -122,6 +122,8 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
                 .border_color(color::border)
                 .bg(color::card)
                 .overflow_hidden()
+                // Swallows presses so they do not reach the backdrop; not a Tab stop of its own.
+                .focusable(false)
                 .on_press(|| {})
                 .child(bar)
                 .child(body);

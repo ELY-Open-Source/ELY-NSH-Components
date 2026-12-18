@@ -18,3 +18,14 @@ fn it_works() {
     assert!(app.settle(), "the app never settled");
     assert!(app.shows("said:select 1"), "{:?}", app.screen().texts());
 }
+
+#[test]
+fn the_first_tab_reaches_an_action_not_the_backdrop() {
+    let (mut app, _) = start::<Probe>();
+    app.set_environment("macos", |e| e.os = nsh_core::platform::Os::MacOs).unwrap();
+    app.press_key("tab").unwrap();
+    assert!(app.settle(), "the app never settled");
+    app.press_key("enter").unwrap();
+    assert!(app.settle(), "the app never settled");
+    assert!(app.shows("said:select 0"), "{:?}", app.screen().texts());
+}
