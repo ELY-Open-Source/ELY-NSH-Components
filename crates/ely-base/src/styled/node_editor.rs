@@ -151,6 +151,16 @@ pub fn NodeEditor(props: NodeEditorProps, cx: Scope<NodeEditorEvent>) -> impl In
             on_key_with(key, KeyOptions { when: When::NotEditing, ..KeyOptions::default() }, move |_| remove());
         }
     });
+    let release = move || {
+        chosen.set(None);
+        armed.set(None);
+        drag.set(None);
+    };
+    effect(move || {
+        if chosen.get().is_some() || armed.get().is_some() {
+            on_key_with("escape", KeyOptions { when: When::NotEditing, ..KeyOptions::default() }, move |_| release());
+        }
+    });
     let cables = canvas(move || {
         let paint = |c: AdaptiveColor| nsh_core::prelude::color(c);
         let mut g = Painter::new();
@@ -237,7 +247,7 @@ pub fn NodeEditor(props: NodeEditorProps, cx: Scope<NodeEditorEvent>) -> impl In
                     }
                 })
                 .on_responder_move(move |e: &ResponderEvent| {
-                    if output {
+                    if output && armed.get_untracked().is_some() {
                         let (x, y) = origin.get_untracked();
                         drag.set(Some((x + e.gesture.delta.x.0, y + e.gesture.delta.y.0)));
                     }
@@ -341,10 +351,10 @@ pub fn NodeEditor(props: NodeEditorProps, cx: Scope<NodeEditorEvent>) -> impl In
                 .bg(move || if blueprint() { color::inverse() } else { color::card() })
                 .overflow_hidden()
                 .on_layout(move |b: &Bounds<Points>| width.set(b.size.width.0))
-                .on_press(move || {
-                    chosen.set(None);
-                    armed.set(None);
-                })
+                // Lets go of the module and the cable, as Escape does; neither a Tab stop nor an element screen readers meet, so its modules are read on their own.
+                .focusable(false)
+                .accessible(false)
+                .on_press(release)
                 .child(
                     view()
                         .absolute()

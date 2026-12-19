@@ -71,7 +71,7 @@ const IDLE: u64 = 2400;
 pub fn VideoPlayer(props: VideoPlayerProps, cx: Scope<VideoPlayerEvent>) -> impl IntoElement {
     let (paused, muted, captions, full, buffering) = (signal(true), signal(false), signal(true), signal(false), signal(false));
     let (at, length, pokes) = (signal(0.0_f64), signal(0.0_f64), signal(0_u32));
-    let refs = (element_ref(), element_ref());
+    let (refs, root) = ((element_ref(), element_ref()), element_ref());
     let name = move |i: usize| props.labels.with(|l| l.get(i).cloned().unwrap_or_default());
     let shown = animated_value(1.0);
     let wake = move || {
@@ -79,16 +79,18 @@ pub fn VideoPlayer(props: VideoPlayerProps, cx: Scope<VideoPlayerEvent>) -> impl
         pokes.update(|n| *n += 1);
         let this = pokes.get_untracked();
         set_timeout(Duration::from_millis(IDLE), move || {
-            if pokes.get_untracked() == this && !paused.get_untracked() {
+            if pokes.get_untracked() == this && !paused.get_untracked() && !untracked(screen_reader) {
                 animate(&shown, 0.0, motion::SLOW, motion::OUT);
             }
         });
     };
+    // A platform may keep faded keys from a screen reader, so they stay while one runs.
     effect(move || {
-        if paused.get() {
+        if paused.get() || screen_reader() {
             animate(&shown, 1.0, motion::FAST, motion::OUT);
         }
     });
+    root.on_focus_in(wake);
     let seek = move |to: f64| {
         let target = if full.get_untracked() { refs.1 } else { refs.0 };
         target.seek(to);
@@ -144,7 +146,11 @@ pub fn VideoPlayer(props: VideoPlayerProps, cx: Scope<VideoPlayerEvent>) -> impl
             .overflow_hidden()
             .bg(color::inverse)
             .on_mouse_move(move |_: &MouseEvent| wake())
+            // A press or a key inside wakes the controls; neither a Tab stop nor an element screen readers meet, so they are read on their own.
+            .focusable(false)
+            .accessible(false)
             .on_press(move || wake())
+            .on_key_down(move |_: &KeyEvent| wake())
             .child(
                 video(move || props.src.get().to_string())
                     .element_ref(if fullscreen { &refs.1 } else { &refs.0 })
@@ -210,6 +216,7 @@ pub fn VideoPlayer(props: VideoPlayerProps, cx: Scope<VideoPlayerEvent>) -> impl
             .child(view().absolute().left(space::S2).right(space::S2).bottom(space::S2).bind_opacity(&shown).child(controls))
     };
     view()
+        .element_ref(&root)
         .w_full()
         .rounded(radius::MICRO)
         .overflow_hidden()

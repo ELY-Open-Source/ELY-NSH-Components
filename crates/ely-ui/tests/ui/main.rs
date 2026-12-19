@@ -239,7 +239,7 @@ mod attachment_bar;
 
 use std::sync::{Arc, Mutex};
 
-use nsh_core::{ApproxTextEngine, AttributedText, EdgeInsets, MountBatch, MountItem, NodeId, Size, TextEngine, TextSpan, ViewKind, animation::AnimationProp, element::{Component, Root}, platform::{ColorScheme, Idiom, Os}, prelude::*, time::Clock};
+use nsh_core::{AccessibilityRole, ApproxTextEngine, AttributedText, EdgeInsets, EventKind, MountBatch, MountItem, NodeId, Size, TextEngine, TextSpan, ViewKind, animation::AnimationProp, element::{Component, Root}, platform::{ColorScheme, Idiom, Os}, prelude::*, time::Clock};
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 
@@ -452,6 +452,23 @@ fn attached(items: &[MountItem], id: NodeId) -> bool {
             None => return !gone(at, 0),
         }
     }
+}
+
+/// The frames of the pressable views without a role that hold other pressable views and are still an element: the web reads each as a button around controls.
+fn button_wrappers(items: &[MountItem]) -> Vec<Bounds<Points>> {
+    let presses: std::collections::HashMap<NodeId, bool> = items.iter().filter_map(|item| match item {
+        MountItem::Events { id, events } => Some((*id, events.contains(EventKind::Press))),
+        _ => None,
+    }).collect();
+    let pressed = |id: &NodeId| presses.get(id) == Some(&true);
+    let element = |id: NodeId| items.iter().rev().find_map(|item| match item {
+        MountItem::ViewProps { id: of, props } if *of == id => Some(props.accessibility.role == AccessibilityRole::None && props.accessibility.accessible != Some(false)),
+        _ => None,
+    }).unwrap_or(true);
+    presses.keys()
+        .filter(|id| pressed(id) && element(**id) && attached(items, **id) && inside(items, **id).iter().any(pressed))
+        .filter_map(|id| frame_of(items, *id))
+        .collect()
 }
 
 /// The last frame the platforms got for view `id`.
