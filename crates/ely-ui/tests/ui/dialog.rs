@@ -62,3 +62,24 @@ fn the_dim_backdrop_shows_it_and_escape_closes_it() {
     assert!(app.settle());
     assert!(app.shows("closed:1") && !app.shows("body"), "{:?}", app.screen().texts());
 }
+
+#[component]
+fn ButtonProbe() -> impl IntoElement {
+    let open = signal(true);
+    let said = signal(String::new());
+    view()
+        .child(text(move || format!("said:{}", said.get())))
+        .child(dialog().open(move || open.get()).title("rename").on_close(move || open.set(false)).child(button().label("keep").on_press(move || said.set("keep".into()))))
+}
+
+#[test]
+fn the_first_tab_reaches_a_button_not_the_panel() {
+    let (mut app, _) = start::<ButtonProbe>();
+    app.set_environment("macos", |e| e.os = Os::MacOs).unwrap();
+    assert!(app.settle());
+    app.press_key("tab").unwrap();
+    assert!(app.settle(), "the app never settled");
+    app.press_key("enter").unwrap();
+    assert!(app.settle(), "the app never settled");
+    assert!(app.shows("said:keep"), "{:?}", app.screen().texts());
+}

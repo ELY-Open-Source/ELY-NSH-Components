@@ -20,6 +20,17 @@ fn it_works() {
     assert!(app.shows("said:dismiss"), "{:?}", app.screen().texts());
 }
 
+#[test]
+fn the_first_tab_reaches_its_dismiss_button_not_the_scrim() {
+    let (mut app, _) = start::<Probe>();
+    app.set_environment("macos", |e| e.os = nsh_core::platform::Os::MacOs).unwrap();
+    app.press_key("tab").unwrap();
+    assert!(app.settle(), "the app never settled");
+    app.press_key("enter").unwrap();
+    assert!(app.settle(), "the app never settled");
+    assert!(app.shows("said:dismiss"), "{:?}", app.screen().texts());
+}
+
 #[component]
 fn Short() -> impl IntoElement {
     view().child(overlay().open(true).message("held").detail("contains flashing light test patterns").dismiss("show").child(text("post"))).child(text("next"))
