@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.4](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.4)
+
+- Removed the backdrops of `ActionSheet` and `CommandPalette`, and click-blocking panels in `ActionSheet`, `AlertDialog`, `Dialog`, `CommandPalette`, and `Overlay`, from the Tab order and screen-reader tree; buttons and inputs inside remain tabbable and readable.
+- Removed `VideoPlayer`'s video surface and `NodeEditor`'s canvas from the Tab order and screen-reader tree; controls inside remain reachable.
+- Updated `VideoPlayer` to show playback controls on keyboard focus or any key press, and to keep them visible without fading out while a screen reader is active.
+- Updated `NodeEditor` to deselect the selected node or connection when Escape is pressed.
+- Component APIs and visual appearance are unchanged.
+- Published all 22 `ely-nsh-*` crates (`0.3.4`) to crates.io.
+
+### 0.3.4
+
+- `ActionSheet` 与 `CommandPalette` 的背景，以及 `ActionSheet`、`AlertDialog`、`Dialog`、`CommandPalette`、`Overlay` 中拦截点按的面板不再是 Tab 停点，也不再作为读屏元素；面板内按钮与输入框照常可 Tab、可读。
+- `VideoPlayer` 的画面与 `NodeEditor` 的画板不再是 Tab 停点，也不再作为读屏元素；其中的控件照常可达。
+- `VideoPlayer` 在键盘聚焦或按任意键时显示播放控件；读屏运行时控件保持显示，不再淡出。
+- `NodeEditor` 选中模块或连线时，按 Escape 放开。
+- 组件 API 不变；外观不变。
+- 全部 22 个 `ely-nsh-*` crate（`0.3.4`）发布至 crates.io。
 ## [0.3.3](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.3)
 
 - Upgraded NSH dependencies (`nsh-core`, `nsh-base`, `nsh-engine`, `nsh-testing`) from `0.10.0` to `0.10.1`. NSH `0.10.1` is a bug-fix and performance release for `0.10` with no API additions or changes; component APIs are unchanged.

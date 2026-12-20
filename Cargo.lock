@@ -911,7 +911,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-ai"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -919,7 +919,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-audio"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -927,7 +927,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-banking"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -935,7 +935,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-base"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "barcoders",
  "chrono",
@@ -949,7 +949,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-car"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -957,7 +957,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-commerce"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -965,7 +965,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-devtools"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -973,7 +973,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-education"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -981,7 +981,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-energy"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -989,7 +989,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-finance"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -997,7 +997,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-game"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1005,7 +1005,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-gov"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1013,7 +1013,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-home"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1021,7 +1021,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-industry"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1029,7 +1029,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-logistics"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1037,7 +1037,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-media"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1045,7 +1045,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-medical"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1053,7 +1053,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-saas"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1061,7 +1061,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-social"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1069,7 +1069,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-travel"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1077,7 +1077,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-ui"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-ai",
  "ely-nsh-audio",
@@ -1107,7 +1107,7 @@ dependencies = [
 
 [[package]]
 name = "ely-nsh-video"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "ely-nsh-base",
  "nsh-core",
@@ -1115,7 +1115,7 @@ dependencies = [
 
 [[package]]
 name = "ely-scan"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "proc-macro2",
  "quote",
