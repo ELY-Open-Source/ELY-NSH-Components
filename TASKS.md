@@ -326,10 +326,11 @@
 
 ## 维护（issue、PR、NSH 跟随；A93）
 
-- [ ] T72 v0.3.4：发布 v0.3.3 之后的无障碍修复。
+- [x] T72 v0.3.4：发布 v0.3.3 之后的无障碍修复。
   - [x] T72.1 把 `media-node-a11y` 的 d83429aa（VideoPlayer 画面、NodeEditor 画板不进 Tab 序、对读屏隐藏；焦点与按键唤出播放器控件；Escape 放开 NodeEditor 的模块与连线）cherry-pick 到 main；`cargo test --workspace`、`tools/ci.py`；reviewer 审 `v0.3.3..HEAD` 全部 4 个组件提交。
     - reviewer 逐条审 d83429aa 的行为变更：NodeEditor 的 Escape（`When::NotEditing`）与 `on_responder_move` 的 `armed` 门控；VideoPlayer 读屏时控件不淡出、`on_focus_in` 与按键唤出控件；按 `.ref/nsh` v0.10.1 核对容器 `accessible(false)` 后子节点仍暴露给读屏。一轮内收不住就只发前 3 个提交，d83429aa 留到 0.3.5（advisor `bz7ylkpns08z7hrbubkyrpdl`）。
     - 完成：cherry-pick 为 aceaf3dd；`cargo test --workspace` UI 4961 通过；`tools/ci.py` 仅第 8、10 设备项未过（同前）；reviewer PASS（5 项逐条核对，对照 .ref/nsh v0.10.1 确认子树仍可达）。
   - [x] T72.2 reviewer 的修改全部落地后，Mac（macos）与 Omarchy（linux）上 `cargo test -p ely-nsh-ui` 通过。
     - 完成：64f9790b 上 Mac 与 Omarchy 各 4961 通过（Omarchy 经 git bundle 同步）。
-  - [ ] T72.3 发布：版本 0.3.4（`Cargo.toml`、`nsh.json`、`Cargo.lock`）、CHANGELOG 中英两段（writer）；reviewer 审发布 diff；推送 main，GitHub Actions 绿后提交 `docs/ci-report.md`，再打 tag、GitHub Release，按依赖序发 22 个 crate（`ely-nsh-base`、各领域、`ely-nsh-ui`）；重新打包 web 并 `wrangler deploy`（修的是 web 键盘行为）。快照不重拍（无可见变化）。`media-node-a11y` 分支检出在项目目录外的 worktree，不删，记为已并入 main。
+  - [x] T72.3 发布：版本 0.3.4（`Cargo.toml`、`nsh.json`、`Cargo.lock`）、CHANGELOG 中英两段（writer）；reviewer 审发布 diff；推送 main，GitHub Actions 绿后提交 `docs/ci-report.md`，再打 tag、GitHub Release，按依赖序发 22 个 crate（`ely-nsh-base`、各领域、`ely-nsh-ui`）；重新打包 web 并 `wrangler deploy`（修的是 web 键盘行为）。快照不重拍（无可见变化）。`media-node-a11y` 分支检出在项目目录外的 worktree，不删，记为已并入 main。
+    - 完成：dc5ff07a 发布提交（reviewer 第 1 轮 FAIL：CHANGELOG 首条漏 ActionSheet 背景对读屏隐藏，writer 重写；第 2 轮 PASS）；GitHub Actions 50609376496 success；6599fde8 CI 报告（仅第 8、10 设备项未过，同前）；tag v0.3.4 与 Release；22 个 crate 0.3.4 发到 crates.io；web 重新打包（nsh 0.10.1，45.3 MB）并部署（版本 5aa82394，`/`、`/gallery/`、favicon 均 200）。
