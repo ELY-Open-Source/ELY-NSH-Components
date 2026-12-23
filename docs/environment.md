@@ -22,13 +22,13 @@ Mac、Omarchy 经密码网关访问：`python scripts/remote.py <mac|omarchy> ex
 
 v0.4.0 时 crates.io 上的 `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs`，导致 iOS 构建失败，故早期改用 git 依赖。2026-12-14 响应 Issue #1，对 crates.io `0.9.0` 在六个 target（windows、web、android、macos、ios-simulator、linux）完成打包验证，全部通过；项目全部 nsh crate 切回 crates.io `"0.9.0"`：
 
-2026-12-16 按用户要求升级到 `"0.10.0"`（A89），2026-12-18 升级到 `"0.10.1"`（A92）：
+2026-12-16 按用户要求升级到 `"0.10.0"`（A89），2026-12-18 升级到 `"0.10.1"`（A92），2026-12-23 升级到 `"0.11.0"`（A94）：
 
 ```toml
-nsh-core = "0.10.1"
-nsh-base = { version = "0.10.1", default-features = false }
-nsh-engine = "0.10.1"
-nsh-testing = "0.10.1"
+nsh-core = "0.11.0"
+nsh-base = { version = "0.11.0", default-features = false }
+nsh-engine = "0.11.0"
+nsh-testing = "0.11.0"
 ```
 
 `nsh` 按应用 crate 的依赖来源构建全部 nsh crate（`rust_app.rs` `Nsh::of`）。不能混用 crates.io 与 git。

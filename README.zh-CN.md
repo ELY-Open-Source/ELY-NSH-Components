@@ -2,7 +2,7 @@
   <img src="docs/media/banner.png" alt="ELY NSH UI" width="100%">
 </p>
 
-<p align="center"><b>NSH v0.10.1 正交工业组件库。</b></p>
+<p align="center"><b>NSH v0.11.0 正交工业组件库。</b></p>
 
 <p align="center">
   <a href="https://elynsh.elydora.com">elynsh.elydora.com</a> ·
@@ -15,7 +15,7 @@
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases"><img src="https://img.shields.io/github/v/release/ELY-Open-Source/ELY-NSH-Components?color=111111&labelColor=F74200" alt="Release"></a>
 </p>
 
-ELY NSH UI 是面向 longbridge Native Shell (NSH) v0.10.1 的 Rust 组件库，共 2640 组件 = 360 基础（含 40 别名）+ 2280 领域（含 4 别名）。基础组件由 `"ely/ui"` 导出，20 个领域 crate 由 `"ely/<domain>"` 按需导出；配套运行时领域文案覆盖（`DomainCopy`）、声明式 TOML 组合生成器、设计 token、10 套明暗主题与 Omarchy Linux 实时跟随，适配六大平台。
+ELY NSH UI 是面向 longbridge Native Shell (NSH) v0.11.0 的 Rust 组件库，共 2640 组件 = 360 基础（含 40 别名）+ 2280 领域（含 4 别名）。基础组件由 `"ely/ui"` 导出，20 个领域 crate 由 `"ely/<domain>"` 按需导出；配套运行时领域文案覆盖（`DomainCopy`）、声明式 TOML 组合生成器、设计 token、10 套明暗主题与 Omarchy Linux 实时跟随，适配六大平台。
 
 <p align="center">
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/download/v0.1.0/ely-nsh-ui.mp4"><img src="docs/media/film-preview.gif" alt="ELY NSH UI film" width="100%"></a>
@@ -42,7 +42,7 @@ ELY NSH UI 是面向 longbridge Native Shell (NSH) v0.10.1 的 Rust 组件库，
 
 ## 安装
 
-1. 从 nsh.dev 安装 NSH CLI v0.10.1。
+1. 从 nsh.dev 安装 NSH CLI v0.11.0。
 2. 将本仓库以子模块引入 `vendor/ely`。
 3. 在 `nsh.json` 中配置必装的 `vendor/ely/crates/ely-ui`、按需选装的领域 crate（`vendor/ely/crates/ely-<domain>`），并将 `theme` 指向 `vendor/ely/themes/orthographic.json`。
 4. 在 TSX 中从 `"ely/ui"` 导入基础组件，从 `"ely/<domain>"` 导入领域组件。

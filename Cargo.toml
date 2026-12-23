@@ -13,10 +13,10 @@ keywords = ["nsh", "ui", "components", "gui", "orthographic"]
 categories = ["gui"]
 
 [workspace.dependencies]
-nsh-core = "0.10.1"
-nsh-base = { version = "0.10.1", default-features = false }
-nsh-engine = "0.10.1"
-nsh-testing = "0.10.1"
+nsh-core = "0.11.0"
+nsh-base = { version = "0.11.0", default-features = false }
+nsh-engine = "0.11.0"
+nsh-testing = "0.11.0"
 log = "0.4"
 inotify = "0.11"
 qrcode = { version = "0.14", default-features = false }

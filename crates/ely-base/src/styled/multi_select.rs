@@ -5,7 +5,7 @@ use nsh_core::{TransformKind, prelude::*};
 
 use crate::{
     Size,
-    adaptive::{touch_height, touch_slop},
+    adaptive::{touch_height, touch_min, touch_slop},
     motion::{animate, state_transition},
     styled::{
         icon::{IconGlyph, IconVariant, icon, side},
@@ -57,6 +57,15 @@ fn chip_height(size: Size) -> Points {
         Size::Default => space::S5,
         Size::Large => size::CONTROL,
     }
+}
+
+/// A key at the end of the box: on touch idioms a `TOUCH_MIN` square, over the box's padding, as the two keys abut.
+fn end_key<T: Styled>(key: T) -> T {
+    key.items_center()
+        .justify_center()
+        .min_w(touch_min())
+        .min_h(touch_min())
+        .my(-px(touch_min().0.min(space::S1.0)))
 }
 
 /// A labeled box of chips: rows toggle in a list that stays open; a chip's key takes one out, the clear key all.
@@ -170,6 +179,7 @@ pub fn MultiSelect(props: MultiSelectProps, cx: Scope<MultiSelectEvent>) -> impl
                     .variant(IconVariant::Muted)
                     .size(Size::Small),
             )
+            .clear_button_style(end_key)
             .clear_button_class("hover:text-foreground")
             .offset(space::S1)
             .popup_style(popup)
@@ -191,8 +201,7 @@ pub fn MultiSelect(props: MultiSelectProps, cx: Scope<MultiSelectEvent>) -> impl
             })
             .prefix(view().flex_row().flex_wrap().gap(space::S1).child(chips()))
             .trigger_button(
-                view()
-                    .hit_slop(touch_slop(nsh_core::Size::new(glyph, glyph)))
+                end_key(view())
                     .child(turn(view(), open).child(icon().glyph(IconGlyph::ChevronDown).variant(IconVariant::Muted).size(move || glyph_size(size.get())))),
             )
             .render_item(|e: &SelectEntry| text(e.title.clone()).number_of_lines(1))

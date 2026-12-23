@@ -1,6 +1,6 @@
 # NSH 备忘与限制
 
-项目现用 NSH v0.10.1（A92，2026-12-18 由 v0.10.0 升级；0.10.1 为修复与性能版本，不改 API；v0.10.0 于 2026-12-16 由 v0.9.0 升级，A89）；以下 L1–L35 为 v0.9.0 上的核对结果，未在 v0.10.0 逐项复核。v0.10.0 的适配：`AccessibilityValue` 增字段（用 `..Default::default()`），`Event` 的 `#[args]` 不能用 JS 保留字。原记录：L1–L18 与 API 表的源码行号原写于 v0.4.0 checkout；2026-12-12 定稿时对照 v0.9.0 checkout（本地 `.ref/nsh`）逐项核对，能在源码或文档中找到的已改为 v0.9.0 位置，找不到或只能实机复现的在末节「定稿核对」标为未重核。L19 起的条目写于 v0.9.0。v0.9.0 的改名：`virtual_list` → `list`，`KeyOptions` 增字段（用 `..KeyOptions::default()`），测试 `Headless::drag` 增 `DragOptions` 参数，帧率日志 target `nsh::perf` → `nsh::fps`。文档页指 `website/docs/*.md`、`docs/dev/*.md`。
+项目现用 NSH v0.11.0（A94，2026-12-23 由 v0.10.1 升级；v0.10.1 于 2026-12-18 由 v0.10.0 升级，A92；0.10.1 为修复与性能版本，不改 API；v0.10.0 于 2026-12-16 由 v0.9.0 升级，A89）；以下 L1–L35 为 v0.9.0 上的核对结果，未在 v0.10.0 逐项复核。v0.10.0 的适配：`AccessibilityValue` 增字段（用 `..Default::default()`），`Event` 的 `#[args]` 不能用 JS 保留字。原记录：L1–L18 与 API 表的源码行号原写于 v0.4.0 checkout；2026-12-12 定稿时对照 v0.9.0 checkout（本地 `.ref/nsh`）逐项核对，能在源码或文档中找到的已改为 v0.9.0 位置，找不到或只能实机复现的在末节「定稿核对」标为未重核。L19 起的条目写于 v0.9.0。v0.9.0 的改名：`virtual_list` → `list`，`KeyOptions` 增字段（用 `..KeyOptions::default()`），测试 `Headless::drag` 增 `DragOptions` 参数，帧率日志 target `nsh::perf` → `nsh::fps`。文档页指 `website/docs/*.md`、`docs/dev/*.md`。
 
 ## 本项目用到的 API
 

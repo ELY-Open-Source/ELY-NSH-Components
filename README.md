@@ -2,7 +2,7 @@
   <img src="docs/media/banner.png" alt="ELY NSH UI" width="100%">
 </p>
 
-<p align="center"><b>Orthographic Industrial UI library for NSH v0.10.1.</b></p>
+<p align="center"><b>Orthographic Industrial UI library for NSH v0.11.0.</b></p>
 
 <p align="center">
   <a href="https://elynsh.elydora.com">elynsh.elydora.com</a> ·
@@ -15,7 +15,7 @@
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases"><img src="https://img.shields.io/github/v/release/ELY-Open-Source/ELY-NSH-Components?color=111111&labelColor=F74200" alt="Release"></a>
 </p>
 
-ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.10.1, shipping 2,640 components = 360 base (including 40 aliases) + 2,280 domain (including 4 aliases). Base components export from `"ely/ui"`, and 20 opt-in domain crates export from `"ely/<domain>"` with runtime per-domain copy overrides (`DomainCopy`), a declarative TOML compose generator, design tokens, 10 light/dark themes, and live Omarchy Linux theme following across six targets.
+ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.11.0, shipping 2,640 components = 360 base (including 40 aliases) + 2,280 domain (including 4 aliases). Base components export from `"ely/ui"`, and 20 opt-in domain crates export from `"ely/<domain>"` with runtime per-domain copy overrides (`DomainCopy`), a declarative TOML compose generator, design tokens, 10 light/dark themes, and live Omarchy Linux theme following across six targets.
 
 <p align="center">
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/download/v0.1.0/ely-nsh-ui.mp4"><img src="docs/media/film-preview.gif" alt="ELY NSH UI film" width="100%"></a>
@@ -42,7 +42,7 @@ ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.10.1
 
 ## Install
 
-1. Install the NSH CLI v0.10.1 from nsh.dev.
+1. Install the NSH CLI v0.11.0 from nsh.dev.
 2. Add this repository to your app as a submodule at `vendor/ely`.
 3. In `nsh.json`, include `vendor/ely/crates/ely-ui` (required), add any needed domain crates (`vendor/ely/crates/ely-<domain>`), and set `theme` to `vendor/ely/themes/orthographic.json`.
 4. Import base components from `"ely/ui"` and domain components from `"ely/<domain>"` in your TSX files.
