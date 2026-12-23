@@ -70,7 +70,7 @@ git submodule add https://github.com/ELY-Open-Source/ELY-NSH-Components vendor/e
 
 全部 22 个 Rust crate 在 crates.io 上按 `ely-nsh-base`、`ely-nsh-ui`、`ely-nsh-<domain>` 命名发布。独立在 `Cargo.toml` 中消费 `ely-nsh-base` 时，默认开启 `qr`、`barcode` 与 `highlight` feature；如不需要可配置 `default-features = false`（关闭 `highlight` 后 `RichTextEditor` 代码块、`MarkdownEditor` 与 `CodeEditor` 不做语法高亮）。
 
-需要把组件整体放大时，构建时设环境变量 `ELY_SCALE`（1 到 3，不设为 1；例如 `ELY_SCALE=1.75 nsh package --target web`，PowerShell 里先执行 `$env:ELY_SCALE = "1.75"`）：字号、行高、间距、控件尺寸、圆角与描边按同一倍数放大，组件代码不用改。倍数在构建时确定；主题 JSON 里的 `radius`、Toast 与 Tooltip 的入场位移，以及应用自己的 TSX 布局不随倍数变化。NSH 0.10 判断是否需要重新构建时不看 `ELY_SCALE`，改倍数后请先删掉应用 `.nsh/rust` 与 `.nsh/rust-describe` 里的 `.built` 文件夹再构建。
+需要把组件整体放大时，构建时设环境变量 `ELY_SCALE`（1 到 3，不设为 1；例如 `ELY_SCALE=1.75 nsh package --target web`，PowerShell 里先执行 `$env:ELY_SCALE = "1.75"`）：字号、行高、间距、控件尺寸、圆角与描边按同一倍数放大，组件代码不用改。倍数在构建时确定；主题 JSON 里的 `radius`、Toast 与 Tooltip 的入场位移，以及应用自己的 TSX 布局不随倍数变化。NSH 0.11 判断是否需要重新构建时不看 `ELY_SCALE`，改倍数后请先删掉应用 `.nsh/rust` 与 `.nsh/rust-describe` 里的 `.built` 文件夹再构建。
 
 下方快速示例构建一个旋钮与一个主题切换按钮。
 

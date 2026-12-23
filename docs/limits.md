@@ -96,7 +96,7 @@
 
 | # | 限制 | 影响 | workaround | 依据 |
 |---|---|---|---|---|
-| L1 | crates.io `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs` | v0.4.0 阶段 iOS 构建失败 | 历史方案（v0.4.0）：nsh crate 曾改用 git 仓库 tag；v0.9.0 已修复，`Cargo.toml:16–19` 改为直接使用 crates.io `"0.9.0"`（六 target 打包通过）；现为 `"0.10.1"`（A92） | `crates/nsh-platform-ios/src/lib.rs`（v0.4.0）；`Cargo.toml:16–19`；`docs/environment.md` |
+| L1 | crates.io `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs` | v0.4.0 阶段 iOS 构建失败 | 历史方案（v0.4.0）：nsh crate 曾改用 git 仓库 tag；v0.9.0 已修复，`Cargo.toml:16–19` 改为直接使用 crates.io `"0.9.0"`（六 target 打包通过）；现为 `"0.11.0"`（A94） | `crates/nsh-platform-ios/src/lib.rs`（v0.4.0）；`Cargo.toml:16–19`；`docs/environment.md` |
 | L2 | `nsh` 取 `adb devices` 第一台，无设备参数 | 本机连 10 台真机时会装到真机 | 独立 adb server：`ANDROID_ADB_SERVER_PORT=5039`、`adb --one-device none-usb start-server` | v0.4.0 `crates/nsh-cli/src/android.rs:447`；v0.9.0 已有 `--device` 与 `ANDROID_SERIAL`（`crates/nsh-cli/src/android.rs:1654–1658`，`nsh test` 经 `test_android.rs:42`） |
 | L3 | `--fps` 只给每秒聚合值，无逐帧数据与 p99；android、web 无读数 | CI ⑧ 的 p95/p99/掉帧率不能直接取 | T11 另做逐帧采集（Android `dumpsys gfxinfo framestats`，web CDP Tracing） | `website/docs/cli.md:154`；`crates/nsh-engine/src/perf.rs:100`（120 帧窗口）、`:480`（fps 由首末帧间隔算出） |
 | L4 | NSH 无独立合成线程 API；原生动画图在各平台主线程 / UI 线程的帧时钟上求值，与引擎线程（JS、布局）分离；web 二者同在页面主线程 | §9「动画在 compositor/render 线程」按「原生动画图，不经引擎线程」实现 | 动画只绑可绑定属性，不逐帧写 signal | `docs/dev/animation.md:229`；`docs/dev/architecture.md` |
@@ -158,7 +158,7 @@
 | L18 | 成立 | `nsh-core/src/runtime/process.rs:369`；T65 沿用 shell 切换 |
 | L19 | 成立 | HoldButton 测试用手动时钟（`crates/ely-ui/tests/ui/hold_button.rs`） |
 | L20 | 成立 | `set_clipboard_text`（`ambient.rs:858`）、`ClipboardWrite`（`task.rs:419`） |
-| L21 | 应用侧绕开 | 叶子行自带 `on_press`（3b9d853b）；文件夹行不另设 `on_press`（659b858b） |
+| L21 | 应用侧绕开；NSH 0.11 已提供 `onItemPress`（#6479），本库尚未改用 | 叶子行自带 `on_press`（3b9d853b）；文件夹行不另设 `on_press`（659b858b） |
 | L22 | 应用侧绕开 | `perf.py` 设 `CARGO_PROFILE_WEB_DEV_STRIP=debuginfo`（d548a350）；web 帧测结果仍为 12-11 的 21 个场景 |
 | L23 | 成立 | 无应用侧 workaround；第 10 项帧耗时未通过 |
 | L24 | 成立 | 同上 |
@@ -168,8 +168,8 @@
 | L28 | 应用侧绕开 | 无上限时不设 `max_length`（a5a20548） |
 | L29 | 应用侧绕开 | 字体 token 只列随包字体（4831f4e5；Windows 结果 010c95b2）。Windows 帧测 json 早于此修复，未重测 |
 | L30 | 成立 | 无应用层绕法；macOS 换主题场景未过项见 `docs/perf-report.md` |
-| L31 | 成立 | `nsh-cli/src/test_android.rs:145`；单页重跑 |
+| L31 | 模拟器上已由 NSH 0.11 解决（#7325，`emulator-*` 走 10.0.2.2，不再 `adb reverse`）；真机仍成立 | `nsh-cli/src/android/dev_route.rs:20,47`（v0.11.0）；单页重跑 |
 | L32 | 成立 | Android 快照改用 `-gpu swiftshader`（409a1b7b），ColorPicker 5 页用 `-gpu host`（a244a020）；Android 帧测未完成，列入 [!] |
 | L33 | 成立 | 警告保留，画面无影响 |
 | L34 | 应用侧绕开 | Linux 快照 12-13 单任务全量重拍（A85） |
-| L35 | 成立（crates.io `0.9.0`） | `nsh package --target web` 正常，仅 `nsh test --target web` 受影响；Web 20 主题重拍与懒加载测试直接跑在打包后的 WASM 产物上 |
+| L35 | 上游已修复（crates.io `0.10.0` 起移除该 cfg）；`nsh test --target web` 未复测，网页截图仍用下述方法 | `nsh package --target web` 正常，仅 `nsh test --target web` 受影响；Web 20 主题重拍与懒加载测试直接跑在打包后的 WASM 产物上 |

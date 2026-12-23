@@ -59,13 +59,12 @@ fn chip_height(size: Size) -> Points {
     }
 }
 
-/// A key at the end of the box: on touch idioms a `TOUCH_MIN` square, over the box's padding, as the two keys abut.
+/// A key at the end of the box: on touch idioms a `TOUCH_MIN` square, as the two keys abut and cannot take slop.
 fn end_key<T: Styled>(key: T) -> T {
     key.items_center()
         .justify_center()
         .min_w(touch_min())
         .min_h(touch_min())
-        .my(-px(touch_min().0.min(space::S1.0)))
 }
 
 /// A labeled box of chips: rows toggle in a list that stays open; a chip's key takes one out, the clear key all.
@@ -150,6 +149,8 @@ pub fn MultiSelect(props: MultiSelectProps, cx: Scope<MultiSelectEvent>) -> impl
     let list = dynamic(move || {
         let at = size.get();
         let entry = entry_type(at);
+        // On touch idioms the keys fill the box's height, so only the chips are padded.
+        let (pad, chips_pad) = if touch_min().0 > 0.0 { (space::S0, space::S1) } else { (space::S1, space::S0) };
         nsh_base::combobox()
             .multiple(true)
             .flex_row()
@@ -159,7 +160,7 @@ pub fn MultiSelect(props: MultiSelectProps, cx: Scope<MultiSelectEvent>) -> impl
             .flex_grow(1.0)
             .flex_shrink(1.0)
             .min_w(space::S0)
-            .py(space::S1)
+            .py(pad)
             .disabled(disabled)
             .items(props.items)
             .value(move || Some(chosen.get()))
@@ -199,7 +200,7 @@ pub fn MultiSelect(props: MultiSelectProps, cx: Scope<MultiSelectEvent>) -> impl
                     .placeholder_color(color::muted_foreground)
                     .caret_color(color::ring)
             })
-            .prefix(view().flex_row().flex_wrap().gap(space::S1).child(chips()))
+            .prefix(view().flex_row().flex_wrap().gap(space::S1).py(chips_pad).child(chips()))
             .trigger_button(
                 end_key(view())
                     .child(turn(view(), open).child(icon().glyph(IconGlyph::ChevronDown).variant(IconVariant::Muted).size(move || glyph_size(size.get())))),
