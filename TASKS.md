@@ -334,3 +334,9 @@
     - 完成：64f9790b 上 Mac 与 Omarchy 各 4961 通过（Omarchy 经 git bundle 同步）。
   - [x] T72.3 发布：版本 0.3.4（`Cargo.toml`、`nsh.json`、`Cargo.lock`）、CHANGELOG 中英两段（writer）；reviewer 审发布 diff；推送 main，GitHub Actions 绿后提交 `docs/ci-report.md`，再打 tag、GitHub Release，按依赖序发 22 个 crate（`ely-nsh-base`、各领域、`ely-nsh-ui`）；重新打包 web 并 `wrangler deploy`（修的是 web 键盘行为）。快照不重拍（无可见变化）。`media-node-a11y` 分支检出在项目目录外的 worktree，不删，记为已并入 main。
     - 完成：dc5ff07a 发布提交（reviewer 第 1 轮 FAIL：CHANGELOG 首条漏 ActionSheet 背景对读屏隐藏，writer 重写；第 2 轮 PASS）；GitHub Actions 50609376496 success；6599fde8 CI 报告（仅第 8、10 设备项未过，同前）；tag v0.3.4 与 Release；22 个 crate 0.3.4 发到 crates.io；web 重新打包（nsh 0.10.1，45.3 MB）并部署（版本 5aa82394，`/`、`/gallery/`、favicon 均 200）。
+- [ ] T73 跟随 NSH v0.11.0（等上游发布）。
+  - 12-23 05:37Z 巡检：上游 05:00Z 前打了 tag v0.11.0（19a7d4bb），GitHub Release 未建，crates.io 的 nsh-core、nsh-base、nsh-engine、nsh-testing 仍为 0.10.1；tag 触发的 `NSH distribution` 51248976312 被 @huacnlee 取消，原因未公布。按上游 PR #7381，先出六平台包和 draft Release，再发 crates。
+  - v0.10.1..v0.11.0 共 860 个提交，含 API 改动（同 PR 说明）；taffy 0.16 → 0.17，布局可能变化，升级时需比对快照。
+  - [ ] T73.1 crates.io 与 Release 都有 0.11.0 后：重新取 tag（可能重打），升级四个 nsh crate、`.ref/nsh` 与三台机器 CLI，适配 API 改动。
+  - [ ] T73.2 `cargo test --workspace`（Windows、Mac、Omarchy）、`tools/ci.py`、六 target 打包、快照比对；reviewer 审。
+  - [ ] T73.3 发布：版本号按有无破坏性变更定（先例 A89），CHANGELOG（writer）、CI 报告、tag、GitHub Release、crates.io。
