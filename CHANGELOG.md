@@ -3,7 +3,7 @@
 ## [0.4.0](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.4.0)
 
 - **Breaking:** Upgraded NSH dependencies (`nsh-core`, `nsh-base`, `nsh-engine`, `nsh-testing`) from `0.10.1` to `0.11.0`. Starting with `0.11`, NSH crates pin exact versions of each other, so consumers must upgrade all of their `nsh-*` dependencies and the NSH CLI to `0.11.0` together. See the [NSH v0.11.0 release notes](https://github.com/longbridge/nsh/releases/tag/v0.11.0) for NSH `0.11`'s own breaking changes.
-- Android build requirement (from NSH `0.11`): the default `targetSdk` changed from `35` to `36`, so packaging requires `platforms;android-36` to be installed in the Android SDK or it will fail; to keep the previous level, set `android.targetSdk` in `nsh.json`.
+- Android build requirement (from NSH `0.11`): the default `targetSdk` changed from `35` to `36`, so default builds require an Android API 36 platform installed in the Android SDK (such as `platforms;android-36`, or a `36.x` minor platform) or packaging will fail; to keep the previous level, set `android.targetSdk` in `nsh.json`.
 - Component props and events are unchanged.
 - Fixed `MultiSelect` on touchscreens where tapping the clear-all button could trigger the adjacent expand button and open the list. Both buttons now have separate, non-overlapping 44 pt touch targets, which widens the gap between them on touchscreens; desktop appearance is unchanged.
 - Behavior change (from NSH `0.11`): on desktop, popup lists in `Select`, `Combobox`, `MultiSelect`, and `TimezonePicker` now widen to fit the widest option where possible; width is still bounded by available screen space, so very long options may still be truncated.
@@ -15,7 +15,7 @@
 ### 0.4.0
 
 - **破坏性变更**：将 NSH 依赖（`nsh-core`、`nsh-base`、`nsh-engine`、`nsh-testing`）由 `0.10.1` 升级至 `0.11.0`。自 `0.11` 起各 NSH crate 互相精确钉版本，使用方须将全部 `nsh-*` 依赖与 NSH CLI 一并升至 `0.11.0`。NSH `0.11` 自身的破坏性变更见其[发布说明](https://github.com/longbridge/nsh/releases/tag/v0.11.0)。
-- Android 构建要求（来自 NSH `0.11`）：Android 默认 `targetSdk` 由 `35` 升至 `36`，打包时须在 Android SDK 中安装 `platforms;android-36`，否则打包失败；如需保留原有级别，可在 `nsh.json` 中设置 `android.targetSdk`。
+- Android 构建要求（来自 NSH `0.11`）：Android 默认 `targetSdk` 由 `35` 升至 `36`，默认构建须在 Android SDK 中安装 API 36 平台（例如 `platforms;android-36` 或 `36.x` 次版本平台），否则打包失败；如需保留原有级别，可在 `nsh.json` 中设置 `android.targetSdk`。
 - 本库组件的 props 与事件不变。
 - 修复 `MultiSelect`：在触屏上点按“清除全部”键会误触旁边的展开键并打开列表；现在两键各有独立的 44 pt 触控区且互不重叠，触屏上两键间距因此变宽，桌面外观不变。
 - 行为变化（来自 NSH `0.11`）：桌面端 `Select`、`Combobox`、`MultiSelect`、`TimezonePicker` 的弹出列表现在会加宽，尽量容纳最宽的选项；宽度仍受屏幕可用空间限制，超长选项仍可能被截断。
