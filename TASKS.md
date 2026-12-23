@@ -342,4 +342,8 @@
     - 完成：b29caed0；`.ref/nsh` 已取 v0.11.0 tag（02c8f4fb，上游重打过）；Mac、Omarchy CLI 已升 0.11.0（校验 SHA-256）。Windows 全局 CLI 仍为 0.10.1：其他项目的 `nsh run` 正在用，`install.ps1` 会整目录替换；本库先用 `.nsh/cli-0.11`，等空闲再升。
   - [ ] T73.2 `cargo test --workspace`（Windows、Mac、Omarchy）、`tools/ci.py`、六 target 打包、快照比对；reviewer 审。
     - 进度：Windows `cargo test --workspace`、Mac 与 Omarchy `cargo test -p ely-nsh-ui` 通过，UI 各 4961；工具测试 119、tokens、compose、contrast 通过；`tools/ci.py` 仅第 8、10 设备项未过（同前）；`nsh check .` 无类型错误；macos、linux 打包通过。首轮 Windows 有 9 项超时（5 秒内未渲染或未稳定，当时本机在编译其他项目），单独跑与复跑均过。临时审计（各测试初始画面中，键的中心是否被后画的外扩区盖住）另命中 3 处：UserProfileDrawer 为误报（遮罩本在面板下）；ShortsFeed（播放键在设置键下）、VoiceCommandOverlay（列表行在停止键下）是测试视口里的布局重叠，待与 0.10.1 截图比对；0030 的旧代码由 `multi_select` 测试在 0.11 下判失败。
+    - reviewer 第 1 轮 FAIL 2 项（`hfkg136k0v3t0pljv3txsjk6`：0030 两键换行时重叠 4 pt；文档旧版本号），f7bd0395 修并补测试；第 2 轮 PASS。f7bd0395 上 Mac、Omarchy UI 各 4962 通过；Windows 首跑 75 项 5 秒超时（本机 CPU 100%），单独重跑全过；`App.test.tsx` 7/7。Omarchy 中途磁盘写满，`cargo clean` 本项目后重跑。
+    - 新旧比对（0.10.1 对 0.11.0）：布局用无头测试导出 2682 个画面的视图树，2661 个完全相同；其余 21 个：代码编辑器行号层撑满可见高度（9，画面不变），CameraCapture 取景区按 `max_h` 收拢、下方空白少 66 pt（10，taffy 0.17），Pagination 首尾页与中间页显示同样多的页码、手机宽度下折成两行（2，#7230，中间页原本就两行）。网页 0001–0360 逐页等画面静止后截图，339 页逐字节相同，21 页为演示的实时数据、视频进度或上述 CameraCapture。`tools/shoot_web.mjs` 在标题出现 300 ms 后即截图，CPU 满载时会拍到未加载完的页，本次全库截图因此作废。
+    - ShortsFeed、VoiceCommandOverlay 的按键重叠在 0.10.1 已有，非本次引入，未处理。
   - [ ] T73.3 发布：版本 0.4.0（nsh crate 换次版本，对使用方是破坏性变更，先例 A89），CHANGELOG（writer）、CI 报告、tag、GitHub Release、crates.io。
+  - [ ] T73.4 快照：0030 与用到它的领域件（iOS、Android 触屏外观）、CameraCapture 与 Pagination 相关页重拍并发布。
