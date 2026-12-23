@@ -338,6 +338,8 @@
 - [ ] T73 跟随 NSH v0.11.0（A94）。
   - 12-23 05:37Z 巡检：上游 05:00Z 前打了 tag v0.11.0（19a7d4bb），GitHub Release 未建，crates.io 的 nsh-core、nsh-base、nsh-engine、nsh-testing 仍为 0.10.1；tag 触发的 `NSH distribution` 51248976312 被 @huacnlee 取消，原因未公布。按上游 PR #7381，先出六平台包和 draft Release，再发 crates。
   - v0.10.1..v0.11.0 共 860 个提交，含 API 改动（同 PR 说明）；taffy 0.16 → 0.17，布局可能变化，升级时需比对快照。
-  - [ ] T73.1 crates.io 与 Release 都有 0.11.0 后：重新取 tag（可能重打），升级四个 nsh crate、`.ref/nsh` 与三台机器 CLI，适配 API 改动。
+  - [x] T73.1 crates.io 与 Release 都有 0.11.0 后：重新取 tag（可能重打），升级四个 nsh crate、`.ref/nsh` 与三台机器 CLI，适配 API 改动。
+    - 完成：b29caed0；`.ref/nsh` 已取 v0.11.0 tag（02c8f4fb，上游重打过）；Mac、Omarchy CLI 已升 0.11.0（校验 SHA-256）。Windows 全局 CLI 仍为 0.10.1：其他项目的 `nsh run` 正在用，`install.ps1` 会整目录替换；本库先用 `.nsh/cli-0.11`，等空闲再升。
   - [ ] T73.2 `cargo test --workspace`（Windows、Mac、Omarchy）、`tools/ci.py`、六 target 打包、快照比对；reviewer 审。
-  - [ ] T73.3 发布：版本号按有无破坏性变更定（先例 A89），CHANGELOG（writer）、CI 报告、tag、GitHub Release、crates.io。
+    - 进度：Windows `cargo test --workspace`、Mac 与 Omarchy `cargo test -p ely-nsh-ui` 通过，UI 各 4961；工具测试 119、tokens、compose、contrast 通过；`tools/ci.py` 仅第 8、10 设备项未过（同前）；`nsh check .` 无类型错误；macos、linux 打包通过。首轮 Windows 有 9 项超时（5 秒内未渲染或未稳定，当时本机在编译其他项目），单独跑与复跑均过。临时审计（各测试初始画面中，键的中心是否被后画的外扩区盖住）另命中 3 处：UserProfileDrawer 为误报（遮罩本在面板下）；ShortsFeed（播放键在设置键下）、VoiceCommandOverlay（列表行在停止键下）是测试视口里的布局重叠，待与 0.10.1 截图比对；0030 的旧代码由 `multi_select` 测试在 0.11 下判失败。
+  - [ ] T73.3 发布：版本 0.4.0（nsh crate 换次版本，对使用方是破坏性变更，先例 A89），CHANGELOG（writer）、CI 报告、tag、GitHub Release、crates.io。
