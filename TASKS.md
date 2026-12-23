@@ -347,6 +347,9 @@
     - ShortsFeed、VoiceCommandOverlay 的按键重叠在 0.10.1 已有，非本次引入，未处理。
     - 打包（NSH 0.11.0）：windows、web、android、macos、ios-simulator、linux 全部通过。NSH 0.11 的 android 默认面向 API 36，本机 SDK 补装 `platforms;android-36`。28715e3a 的 GitHub Actions 51385194969 success。
     - 补测（3bb5ed2d）：Mac `cargo test --workspace` 通过（单测 4、8，UI 4962）；Omarchy 补跑 `-p ely-nsh-base -p ely-scan` 通过（4、8），UI 4962 为 f7bd0395 上的结果，其后无组件代码改动。
-  - [ ] T73.3 发布：版本 0.4.0（nsh crate 换次版本，对使用方是破坏性变更，先例 A89），CHANGELOG（writer）、CI 报告、tag、GitHub Release、crates.io。
+  - [x] T73.3 发布：版本 0.4.0（nsh crate 换次版本，对使用方是破坏性变更，先例 A89），CHANGELOG（writer）、CI 报告、tag、GitHub Release、crates.io。
     - 发布提交 3bb5ed2d，reviewer 第 1 轮 FAIL（`p3173hysrsv72zf56ztw8okw`）：CHANGELOG 弹层“不再截断”过度、Pagination 折行未限定场景、缺 Android SDK 36 构建要求；T73.2 勾选时 Mac、Omarchy 只跑过 UI 测试。前三项由 writer 改写，末项已补测。
+    - 完成：reviewer 第 2 轮 FAIL（Android 平台包写得过窄，36.x 也可用），第 3 轮 PASS；发布提交 cbb7edc4，GitHub Actions 51433634376 success；d7c02382 CI 报告（仅第 8、10 设备项未过，同前）；22 个 crate 0.4.0 逐个编译验证后发到 crates.io；tag v0.4.0 与 Release；web 重新打包（nsh 0.11.0，46.2 MB）并部署（版本 43fe1481，`/`、`/gallery/` 均 200，部署前抽查 8 页 0 报错）。
   - [ ] T73.4 快照：0030 与用到它的领域件（iOS、Android 触屏外观）、CameraCapture 与 Pagination 相关页重拍并发布。
+    - 前置：`tools/shoot_web.mjs` 改为等画面静止再截图（现为标题出现后 300 ms，CPU 满载时拍到未加载完的页）；等本机负载下降再拍。
+  - [ ] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
