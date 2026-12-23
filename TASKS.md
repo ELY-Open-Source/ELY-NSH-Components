@@ -346,5 +346,7 @@
     - 新旧比对（0.10.1 对 0.11.0）：布局用无头测试导出 2682 个画面的视图树，2661 个完全相同；其余 21 个：代码编辑器行号层撑满可见高度（9，画面不变），CameraCapture 取景区按 `max_h` 收拢、下方空白少 66 pt（10，taffy 0.17），Pagination 首尾页与中间页显示同样多的页码、手机宽度下折成两行（2，#7230，中间页原本就两行）。网页 0001–0360 逐页等画面静止后截图，339 页逐字节相同，21 页为演示的实时数据、视频进度或上述 CameraCapture。`tools/shoot_web.mjs` 在标题出现 300 ms 后即截图，CPU 满载时会拍到未加载完的页，本次全库截图因此作废。
     - ShortsFeed、VoiceCommandOverlay 的按键重叠在 0.10.1 已有，非本次引入，未处理。
     - 打包（NSH 0.11.0）：windows、web、android、macos、ios-simulator、linux 全部通过。NSH 0.11 的 android 默认面向 API 36，本机 SDK 补装 `platforms;android-36`。28715e3a 的 GitHub Actions 51385194969 success。
+    - 补测（3bb5ed2d）：Mac `cargo test --workspace` 通过（单测 4、8，UI 4962）；Omarchy 补跑 `-p ely-nsh-base -p ely-scan` 通过（4、8），UI 4962 为 f7bd0395 上的结果，其后无组件代码改动。
   - [ ] T73.3 发布：版本 0.4.0（nsh crate 换次版本，对使用方是破坏性变更，先例 A89），CHANGELOG（writer）、CI 报告、tag、GitHub Release、crates.io。
+    - 发布提交 3bb5ed2d，reviewer 第 1 轮 FAIL（`p3173hysrsv72zf56ztw8okw`）：CHANGELOG 弹层“不再截断”过度、Pagination 折行未限定场景、缺 Android SDK 36 构建要求；T73.2 勾选时 Mac、Omarchy 只跑过 UI 测试。前三项由 writer 改写，末项已补测。
   - [ ] T73.4 快照：0030 与用到它的领域件（iOS、Android 触屏外观）、CameraCapture 与 Pagination 相关页重拍并发布。
