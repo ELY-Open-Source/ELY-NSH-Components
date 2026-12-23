@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.4.0](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.4.0)
+
+- **Breaking:** Upgraded NSH dependencies (`nsh-core`, `nsh-base`, `nsh-engine`, `nsh-testing`) from `0.10.1` to `0.11.0`. Starting with `0.11`, NSH crates pin exact versions of each other, so consumers must upgrade all of their `nsh-*` dependencies and the NSH CLI to `0.11.0` together. See the [NSH v0.11.0 release notes](https://github.com/longbridge/nsh/releases/tag/v0.11.0) for NSH `0.11`'s own breaking changes.
+- Component props and events are unchanged.
+- Fixed `MultiSelect` on touchscreens where tapping the clear-all button could trigger the adjacent expand button and open the list. Both buttons now have separate, non-overlapping 44 pt touch targets, which widens the gap between them on touchscreens; desktop appearance is unchanged.
+- Behavior change (from NSH `0.11`): on desktop, popup lists in `Select`, `Combobox`, `MultiSelect`, and `TimezonePicker` now widen to fit the widest option instead of truncating or wrapping.
+- Behavior change (from NSH `0.11`): `Pagination` now shows the same number of page numbers near the first and last pages as on middle pages (previously fewer); at phone width, the first and last pages now wrap onto two lines like middle pages.
+- Behavior change (from NSH `0.11`): in `CameraCapture` on a 390 pt-wide phone screen, the extra whitespace below the viewfinder is reduced (previously 66 pt extra); the viewfinder size itself is unchanged.
+- Updated NSH version references to `v0.11.0` across `README.md`, `README.zh-CN.md`, and developer documentation.
+- Published all 22 `ely-nsh-*` crates (`0.4.0`) to crates.io.
+
+### 0.4.0
+
+- **破坏性变更**：将 NSH 依赖（`nsh-core`、`nsh-base`、`nsh-engine`、`nsh-testing`）由 `0.10.1` 升级至 `0.11.0`。自 `0.11` 起各 NSH crate 互相精确钉版本，使用方须将全部 `nsh-*` 依赖与 NSH CLI 一并升至 `0.11.0`。NSH `0.11` 自身的破坏性变更见其[发布说明](https://github.com/longbridge/nsh/releases/tag/v0.11.0)。
+- 本库组件的 props 与事件不变。
+- 修复 `MultiSelect`：在触屏上点按“清除全部”键会误触旁边的展开键并打开列表；现在两键各有独立的 44 pt 触控区且互不重叠，触屏上两键间距因此变宽，桌面外观不变。
+- 行为变化（来自 NSH `0.11`）：桌面端 `Select`、`Combobox`、`MultiSelect`、`TimezonePicker` 的弹出列表会按最宽选项加宽，不再截断或折行。
+- 行为变化（来自 NSH `0.11`）：`Pagination` 在首页、末页附近现在显示与中间页同样多的页码（此前更少）；手机宽度下，首尾页也会像中间页那样折成两行。
+- 行为变化（来自 NSH `0.11`）：在宽 390 pt 的手机屏上，`CameraCapture` 取景画面下方多余的空白减少（原来多出 66 pt）；取景画面本身的大小不变。
+- 将 `README.md`、`README.zh-CN.md` 及开发者文档中的 NSH 版本更新为 `v0.11.0`。
+- 全部 22 个 `ely-nsh-*` crate（`0.4.0`）发布至 crates.io。
+
 ## [0.3.4](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.3.4)
 
 - Removed the backdrops of `ActionSheet` and `CommandPalette`, and click-blocking panels in `ActionSheet`, `AlertDialog`, `Dialog`, `CommandPalette`, and `Overlay`, from the Tab order and screen-reader tree; buttons and inputs inside remain tabbable and readable.

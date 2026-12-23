@@ -6,6 +6,8 @@
 
 2026-12-18：三台机器升级到 NSH v0.10.1 (b799cb0)（方法同 v0.10.0；Omarchy 的 `nsh-linux-x86_64.tar.gz` SHA-256 `2db39dbf…a18ed6` 与发布页一致）。六 target 打包均通过：windows、web、android（本机），macos、ios-simulator（Mac），linux（Omarchy）（A92）。
 
+2026-12-23：NSH v0.11.0 (02c8f4f)。Mac（`install.sh`）、Omarchy（本机下载并校验 SHA-256 后安装）的 CLI 已升级；Windows 全局 CLI 仍为 v0.10.1（其他项目在用），本库用解压到 `.nsh/cli-0.11` 的 v0.11.0。六 target 打包均通过（A94）。
+
 2026-12-10：Windows 的 `~/.cargo/bin/cargo.exe` 在 2026-12-09 21:58 被换回 rustup 代理（stock cargo 1.100.1），构建落回项目 `target/`，涨到 262 GB。重跑 `install.ps1` 恢复 huacnlee cargo 0.103.0-2，删除 `target/`；`install.ps1` 同时关闭 rustup 自更新。`tools/gate.py` 开头校验 `cargo -V` 含 `huacnlee/cargo`，不符即失败。Mac、Omarchy 未受影响。
 
 ## 机器
@@ -39,7 +41,7 @@ nsh-testing = "0.11.0"
 |---|---|---|
 | windows | MSVC Build Tools、Windows SDK；LLVM `C:\Program Files\LLVM\bin`（clang、llvm-ar） | LLVM 已加入用户 PATH |
 | web | rust `wasm32-unknown-unknown`；clang（`zstd-sys` 编 wasm 用）；`wasm-bindgen`、`wasm-opt` | 已装 |
-| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装 |
+| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装 |
 | ios | Xcode 27.2；rust `aarch64-apple-ios-sim`、`aarch64-apple-ios`（stable 工具链）；模拟器 iPhone 18 Pro Max | 已装 |
 | macos | Xcode 命令行工具 | 已装 |
 | linux | GTK ≥ 4.14、clang | 已装 |
