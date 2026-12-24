@@ -30,5 +30,5 @@
 
 - 本机 Windows：windows target、Android 模拟器。
 - Mac（`python scripts/remote.py mac exec ...`）：macos、ios 模拟器。
-- Omarchy（`python scripts/remote.py omarchy exec ...`）：linux、Omarchy 跟随。
+- 本机 WSL Ubuntu-26.04（`wsl.exe -d Ubuntu-26.04 -- bash -lc '...'`，仓库 `~/Github/ELY-NSH-Components`，huacnlee cargo）：linux。Omarchy 自 2026-12-24 停用（A95）。
 - 网关主机、用户、端口与密码取自环境变量 `ELY_REMOTE_HOST`、`ELY_REMOTE_USER`、`ELY_REMOTE_PORT_MAC`、`ELY_REMOTE_PORT_OMARCHY`、`ELY_REMOTE_PASS`，不入库。

@@ -99,6 +99,7 @@
 - A92 2026-12-18 用户要求 NSH 升到 0.10.1 并发布 0.3.3。NSH 0.10.1（b799cb0）是 0.10 的修复与性能版本，v0.10.0..v0.10.1 只有一个 release 提交，不加不改 API；`Cargo.toml` 四个 nsh crate 改 `"0.10.1"`，组件代码不需改动。`.ref/nsh` 切到 v0.10.1。三台机器 CLI 升到 0.10.1（Omarchy 用本机下载、核对 SHA-256 的包；首次 bundle 以 v0.3.0 为基准缺前置提交，改以 Omarchy 现有的 `fab72acd` 为基准，脚本加 `set -e`）。`cargo test --workspace` 4959 通过，`tools/ci.py` 仅 8/10 设备项；六 target 打包通过；web 0051 截图与 0.3.1 逐字节相同，0001 目视一致（0.10.1 边框对齐整像素 #6652）。0.10.1 的 `BuiltOnce`（`rust_app/build.rs`）仍只哈希 `CARGO_*`/`RUST*` 等环境变量，README 的 `ELY_SCALE` 清 `.built` 说明仍适用。
 - A93 2026-12-20 用户要求自动维护 issue 与 PR：Cindy 自动化 `4e79dae5`（每 4 小时 :37，America/New_York，绑定当前对话）扫描 issue、PR、评论、上游 NSH 版本与 CI。开工时无新 issue/PR：#1 等待 @realmorrisliu 的 Cadio PoC 回报，留 open；#4 已关；PR #2、#3 已合并；NSH 上游最新 v0.10.1 与本库一致。v0.3.3 之后 main 上有 3 个未发布提交（A90 后续：ActionSheet 背景与 5 个弹层面板退出 Tab 序，经 reviewer 与 advisor），另有本地未推送分支 `media-node-a11y`（d83429aa，VideoPlayer、NodeEditor 的同类修复，未经审查）。取 recommended option：把 d83429aa cherry-pick 到 main（不用该分支与 worktree），过 reviewer 后与前 3 个提交一起发布 0.3.4。
 - A94 2026-12-23 巡检规则（A93）跟随 NSH v0.11.0（02c8f4fb，crates.io 11:38Z、Release 11:51Z 发布）。四个 nsh crate 改 `"0.11.0"`（0.11 起各 nsh crate 互相精确钉版本，须同升），taffy 0.17；全库类型检查 0 错误，无需适配 API。0.11 的无头测试按 `hitSlop` 判定命中（#7456），测出 0030 MultiSelect 触屏缺陷：展开键的外扩区盖住清除键，点清除会展开列表；两键改为触屏 44 pt 实框（`end_key`，A80 的做法），桌面不变。桌面 Select、Combobox 弹层改为容纳最宽选项（#6721），采用上游新默认。
+- A95 2026-12-24 用户要求不再使用 Omarchy，linux 改在本机 WSL Ubuntu-26.04 上跑，用 huacnlee cargo（当日 Omarchy SSH 连续 6 次连不上，原因未查）。组件库的 Omarchy 主题跟随功能与已入库的 Omarchy 实测数据（CI 第 8、10 项）保留，不再更新。假设：巡检自动化 `4e79dae5` 的指令同步改为 WSL。WSL 首跑（f435a0cb）：`cargo test --workspace` 通过（单测 4、8，UI 4962）；WSLg 窗口 `nsh test App.test.tsx --target linux` 7/7；`nsh package --target linux` 通过。
 
 ## §0 准备
 
@@ -352,5 +353,6 @@
     - 完成：reviewer 第 2 轮 FAIL（Android 平台包写得过窄，36.x 也可用），第 3 轮 PASS；发布提交 cbb7edc4，GitHub Actions 51433634376 success；d7c02382 CI 报告（仅第 8、10 设备项未过，同前）；22 个 crate 0.4.0 逐个编译验证后发到 crates.io；tag v0.4.0 与 Release；web 重新打包（nsh 0.11.0，46.2 MB）并部署（版本 43fe1481，`/`、`/gallery/` 均 200，部署前抽查 8 页 0 报错）。
   - [ ] T73.4 快照：0030 与用到它的领域件（iOS、Android 触屏外观）、CameraCapture 与 Pagination 相关页重拍并发布。
     - 前置：`tools/shoot_web.mjs` 改为等画面静止再截图（现为标题出现后 300 ms，CPU 满载时拍到未加载完的页）；等本机负载下降再拍。
+    - linux 快照原在 Omarchy 拍，统一 1896×1031；WSLg 窗口尺寸不同则 `publish` 会停（同一目录尺寸须一致），重拍前先核对 WSLg 能否拍出该尺寸，不能则 linux 全部重拍。
   - [x] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
     - 完成（12-23 20:50 EST）：无进程占用时，用已校验 SHA-256 的 `.nsh/cli-0.11` 替换整个目录（未用 `install.ps1`）；`nsh --version` 为 0.11.0 (02c8f4f)。旧版备份在 `%LOCALAPPDATA%\nsh-0.10.1-old`。三台机器 CLI 均为 0.11.0。

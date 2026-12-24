@@ -16,7 +16,10 @@
 |---|---|---|---|---|
 | Windows（本机） | Windows 11，RTX 4090 | 5120×2160 @ 59Hz | windows、android（模拟器）、web | 本机工作目录 |
 | Mac | macOS 27.2.1，Apple M4，Xcode 27.2 | 3008×1269 @ 60Hz | macos、ios（模拟器） | `~/Documents/Github/ELY-NSH-Components`（`gh repo clone`） |
-| Omarchy | Omarchy（Arch），glibc 2.44，GTK 4.24.1，QEMU 虚机 | Virtual-1，测试时 1920×1080 @ 60Hz | linux | `~/Github/ELY-NSH-Components`（无 gh 登录，用 `git bundle` 经 `scripts/remote.py put` 同步） |
+| WSL（本机） | Ubuntu 26.04.1，WSL2（kernel 6.18.58.1），glibc 2.43，GTK 4.22.4，WebKitGTK 2.52.6 | WSLg | linux | `~/Github/ELY-NSH-Components`（`git clone`，与 GitHub 同步） |
+| Omarchy（2026-12-24 停用，A95） | Omarchy（Arch），glibc 2.44，GTK 4.24.1，QEMU 虚机 | Virtual-1，测试时 1920×1080 @ 60Hz | linux | `~/Github/ELY-NSH-Components`（无 gh 登录，用 `git bundle` 经 `scripts/remote.py put` 同步） |
+
+WSL：`wsl.exe -d Ubuntu-26.04 -- bash -lc '...'`（Git Bash 里先设 `MSYS_NO_PATHCONV=1`）。cargo 为 huacnlee/cargo 0.103.0-5，跑之前用 `cargo --version` 核对；NSH CLI v0.11.0 由校验过 SHA-256 的 `install.sh` 装在 `~/.nsh`。系统包：`clang llvm libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev xvfb xauth at-spi2-core gstreamer1.0-plugins-base gstreamer1.0-plugins-good fonts-noto-color-emoji`，sudo 需密码，用 `wsl.exe -u root` 安装。与 Windows 共用 CPU，构建限 `CARGO_BUILD_JOBS=12`、测试限 12 线程。
 
 Mac、Omarchy 经密码网关访问：`python scripts/remote.py <mac|omarchy> exec|put|get`，网关主机、用户、端口与密码取自环境变量 `ELY_REMOTE_HOST`、`ELY_REMOTE_USER`、`ELY_REMOTE_PORT_MAC`、`ELY_REMOTE_PORT_OMARCHY`、`ELY_REMOTE_PASS`。网站部署在自定义域名 https://elynsh.elydora.com（`wrangler.jsonc`），部署构建时 `ELY_SITE_ORIGIN` 取该地址（`docs/site.md`）。`put`/`get` 的远端路径写相对 home 的路径（Git Bash 会改写以 `/` 开头的参数）。
 
