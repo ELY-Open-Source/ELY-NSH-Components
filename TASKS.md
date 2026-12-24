@@ -352,4 +352,5 @@
     - 完成：reviewer 第 2 轮 FAIL（Android 平台包写得过窄，36.x 也可用），第 3 轮 PASS；发布提交 cbb7edc4，GitHub Actions 51433634376 success；d7c02382 CI 报告（仅第 8、10 设备项未过，同前）；22 个 crate 0.4.0 逐个编译验证后发到 crates.io；tag v0.4.0 与 Release；web 重新打包（nsh 0.11.0，46.2 MB）并部署（版本 43fe1481，`/`、`/gallery/` 均 200，部署前抽查 8 页 0 报错）。
   - [ ] T73.4 快照：0030 与用到它的领域件（iOS、Android 触屏外观）、CameraCapture 与 Pagination 相关页重拍并发布。
     - 前置：`tools/shoot_web.mjs` 改为等画面静止再截图（现为标题出现后 300 ms，CPU 满载时拍到未加载完的页）；等本机负载下降再拍。
-  - [ ] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
+  - [x] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
+    - 完成（12-23 20:50 EST）：无进程占用时，用已校验 SHA-256 的 `.nsh/cli-0.11` 替换整个目录（未用 `install.ps1`）；`nsh --version` 为 0.11.0 (02c8f4f)。旧版备份在 `%LOCALAPPDATA%\nsh-0.10.1-old`。三台机器 CLI 均为 0.11.0。
