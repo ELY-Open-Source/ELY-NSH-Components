@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python=${1:-python3}
+# huacnlee/cargo replaces itself otherwise, and other projects share these machines.
+export CARGO_FORK_AUTO_UPDATE=0
 mkdir -p .nsh
 at() { echo "== $1 $(date -u +%FT%TZ)"; }
 
