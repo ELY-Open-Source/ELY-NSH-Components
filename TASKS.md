@@ -386,7 +386,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     | 新条目进 TASKS，自动修复与合并，回复并关闭，追踪作者答复，发小版本 | 本节开头的规则 | 每次扫描的记录 |
     | NSH 与上游一致，CI 全绿 | T74.1 | 每 4 小时的核对 |
     | Windows、Linux x86、Linux ARM 各在指定机器上编译与全量测试 | T74.4–T74.6 | 每台的提交、版本串、通过数 |
-    | Mac 经 SSH；UI、Android、iOS 只在 Mac | T74.3、T74.9 | 三个 target 的通过数 |
+    | Mac 经 SSH；UI、Android、iOS 只在 Mac | T74.3、T74.9 | 三个 target 全部用例通过的记录 |
     | 全用 huacnlee/cargo | T74.3–T74.9 | 门禁里的核对步 |
     | 装机步骤写成脚本并在临时空机器跑通，只删临时的，现有机器不停 | T74.7 | 整份日志；前后机器清单 |
     | 到时限先恢复，环境不在才跑脚本 | T74.8、T74.9 | 一次恢复后的 main 推送；写进环境文档的步骤 |
@@ -394,18 +394,19 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     | 全量编译和测试一次 | T74.9 | 同一提交上的 Actions 与 SSH 两份记录 |
     | 与 ElyOffice 联动 | T74.4、T74.6、T74.8 | 派活前的队列记录；由谁恢复写进环境文档 |
   - 12-25 扫描：无新 issue、PR、评论。NSH 上游最新正式版 v0.11.0，与本库一致。329f3294 的 GitHub Actions 51828167780 success（同次运行注明第 8、10 项未过）。
+  - [!] T74.0 计划审查：三轮未过审。第 3 轮（fe2d5c99）两项：取消了非 main 与 tag 的 CI 触发；Mac 的 `nsh test` 没有要求全部通过。两项已按意见改，未经复审；由 T74.10 的 advisor 终审一并核对。
   - [x] T74.1 Lody 定时任务两条，绑定主会话：`ely-nsh-daily-scan-20261225`（每天 03:00）、`ely-nsh-version-4h-20261225`（每 4 小时）。`lody_catalog` 列出两条且 enabled。Cindy 的任务表为空，旧的 `4e79dae5` 已不在。扫描后的处理见本节开头。
   - [ ] T74.2 Issue #1：协议、crates.io 依赖、独立消费三项已随 0.2.1、0.2.2 完成；@realmorrisliu 12-15 已回报 Cadio 接入通过；`nsh-ui-sdk` 的可选适配已由对方合并（realmorrisliu/nsh-ui-sdk 的 PR 19，12-16；PR 21 升到 ely-nsh-base 0.3.1）。没有剩余工作。用 writer 的正文回复并关闭。
-  - [ ] T74.3 Mac（经 SSH）：过全量门禁；`nsh test App.test.tsx` 跑 macos、ios、android，记下实际通过数并与用例数核对。Android 缺 arm64 系统镜像与 JDK，先装；先核对现有的 adb server，不碰别的项目的设备。
+  - [ ] T74.3 Mac（经 SSH）：过全量门禁；`nsh test App.test.tsx` 的 macos、ios、android 三个 target 都须全部用例通过（现为 7 个），缺一个即不合格。Android 缺 arm64 系统镜像与 JDK，先装；先核对现有的 adb server，不碰别的项目的设备。
   - [ ] T74.4 Linux x86_64（ExoRig 现有机器，无 root、无 Docker）：先只读查宿主有无 C 编译器与 Python；不够就问 ElyOffice 的会话能否只读使用它的 AlmaLinux 8 根，不能则标 [!]。在自己的克隆里过全量门禁。
   - [ ] T74.5 Linux arm64（雷电芽衣）：等机器上别的项目的编译结束；在自己的克隆里过全量门禁，至多 8 个编译任务。
   - [ ] T74.6 Windows x64（ExoRig 现有机器，SYSTEM、session 0）：用 Git Bash 在自己的克隆里过全量门禁，只跑无头测试。
   - [ ] T74.7 装机脚本：步骤取自 T74.4–T74.6 的实际做法；两种 Linux 只有走同一条路才共用一个文件，否则分开。版本写死，下载核对 SHA-256，失败即退出，每步记时间与退出码。各在一台临时空机器上从头跑到全量门禁合格：Linux x86_64、Windows 开临时 ExoRig 机器；arm64 在 GitHub 托管的 arm64 机器里用空的系统容器。创建前后各记一次机器清单，跑通后只删临时的。改了脚本就重跑。
   - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
-    - 触发的改动：`on.push` 限定 main。非 main 分支的推送不再触发，出处是用户本轮的“禁止新分支”；tag 推送不再触发，因为发布流程在 main 绿了之后才打 tag，同一提交已跑过。
+    - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑，归 T74.11。
     - 恢复：机器由 ElyOffice 的会话恢复（它已答复），运行器登记由 Ely-GPUI-Components 的会话恢复；具体命令在登记时查明，写进 T74.9 的文档。
-  - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`）全过；Mac 经 SSH 的 `nsh test` 三个 target 的通过数。
+  - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`）全过；Mac 经 SSH 的 `nsh test` 三个 target 全部用例通过。
   - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。
-  - [!] T74.11 PR 的工作流迁到自有机器：等用户决定，未做，不计完成。
+  - [!] T74.11 PR、其他分支与 tag 的工作流迁到自有机器：等用户决定，未做，不计完成。
   - [!] T74.12 linux、windows 的窗口测试与快照：等用户决定，未做，不计完成。
   - T74 只在全部子条完成、T74.11 与 T74.12 有了用户答复后勾选。
