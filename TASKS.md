@@ -336,7 +336,7 @@
     - 完成：64f9790b 上 Mac 与 Omarchy 各 4961 通过（Omarchy 经 git bundle 同步）。
   - [x] T72.3 发布：版本 0.3.4（`Cargo.toml`、`nsh.json`、`Cargo.lock`）、CHANGELOG 中英两段（writer）；reviewer 审发布 diff；推送 main，GitHub Actions 绿后提交 `docs/ci-report.md`，再打 tag、GitHub Release，按依赖序发 22 个 crate（`ely-nsh-base`、各领域、`ely-nsh-ui`）；重新打包 web 并 `wrangler deploy`（修的是 web 键盘行为）。快照不重拍（无可见变化）。`media-node-a11y` 分支检出在项目目录外的 worktree，不删，记为已并入 main。
     - 完成：dc5ff07a 发布提交（reviewer 第 1 轮 FAIL：CHANGELOG 首条漏 ActionSheet 背景对读屏隐藏，writer 重写；第 2 轮 PASS）；GitHub Actions 50609376496 success；6599fde8 CI 报告（仅第 8、10 设备项未过，同前）；tag v0.3.4 与 Release；22 个 crate 0.3.4 发到 crates.io；web 重新打包（nsh 0.10.1，45.3 MB）并部署（版本 5aa82394，`/`、`/gallery/`、favicon 均 200）。
-- [ ] T73 跟随 NSH v0.11.0（A94）。
+- [x] T73 跟随 NSH v0.11.0（A94）。
   - 12-23 05:37Z 巡检：上游 05:00Z 前打了 tag v0.11.0（19a7d4bb），GitHub Release 未建，crates.io 的 nsh-core、nsh-base、nsh-engine、nsh-testing 仍为 0.10.1；tag 触发的 `NSH distribution` 51248976312 被 @huacnlee 取消，原因未公布。按上游 PR #7381，先出六平台包和 draft Release，再发 crates。
   - v0.10.1..v0.11.0 共 860 个提交，含 API 改动（同 PR 说明）；taffy 0.16 → 0.17，布局可能变化，升级时需比对快照。
   - [x] T73.1 crates.io 与 Release 都有 0.11.0 后：重新取 tag（可能重打），升级四个 nsh crate、`.ref/nsh` 与三台机器 CLI，适配 API 改动。
@@ -351,11 +351,11 @@
   - [x] T73.3 发布：版本 0.4.0（nsh crate 换次版本，对使用方是破坏性变更，先例 A89），CHANGELOG（writer）、CI 报告、tag、GitHub Release、crates.io。
     - 发布提交 3bb5ed2d，reviewer 第 1 轮 FAIL（`p3173hysrsv72zf56ztw8okw`）：CHANGELOG 弹层“不再截断”过度、Pagination 折行未限定场景、缺 Android SDK 36 构建要求；T73.2 勾选时 Mac、Omarchy 只跑过 UI 测试。前三项由 writer 改写，末项已补测。
     - 完成：reviewer 第 2 轮 FAIL（Android 平台包写得过窄，36.x 也可用），第 3 轮 PASS；发布提交 cbb7edc4，GitHub Actions 51433634376 success；d7c02382 CI 报告（仅第 8、10 设备项未过，同前）；22 个 crate 0.4.0 逐个编译验证后发到 crates.io；tag v0.4.0 与 Release；web 重新打包（nsh 0.11.0，46.2 MB）并部署（版本 43fe1481，`/`、`/gallery/` 均 200，部署前抽查 8 页 0 报错）。
-  - [ ] T73.4 快照：0030 与用到它的领域件（iOS、Android 触屏外观）、CameraCapture 与 Pagination 相关页重拍并发布。
+  - [x] T73.4 快照：0030 与用到它的领域件（iOS、Android 触屏外观）、CameraCapture 与 Pagination 相关页重拍并发布。
     - 前置：`tools/shoot_web.mjs` 改为等画面静止再截图（现为标题出现后 300 ms，CPU 满载时拍到未加载完的页）；等本机负载下降再拍。
     - linux 快照原在 Omarchy 拍，统一 1896×1031；WSLg 窗口尺寸不同则 `publish` 会停（同一目录尺寸须一致），重拍前先核对 WSLg 能否拍出该尺寸，不能则 linux 全部重拍。
     - 12-25：受影响 31 页（0030、0112、0244 与 28 个用到它们的领域件）。`tools/shoot_web.mjs` 改为等 demo 挂载、画面静止再截，抽 6 页各截两次，除视频页 0096 外逐字节相同。web（20 主题，620 张）、windows、macos 各 31 页已拍，尺寸与线上一致。ios 首拍落在开着的 Pro Max 上（1320×2868），改为固定 iPhone 17 重拍。linux 在 WSL 能拍 1896×1031，但旧图字号随 Omarchy 系统缩放偏小，全部 2640 页重拍。
     - linux 全量 2640 页在 WSL 拍完（5 个 Xvfb 并行，约 65 分钟）；首遍视频全黑（WSL 缺 gvfs），装后补拍 79 个带视频、音频的页。工具改动 3276f083、1ecbe7ff，reviewer 第 1 轮 FAIL（`u104ob30vbhk33notealjbu8`），第 2 轮 PASS。web、windows、macos、ios、linux 已上传 R2（3334 张，ios 有 19 页与旧图逐字节相同）并更新索引；官网已部署（版本 8beb6d46），线上抽查 30 张与索引一致。
-    - [!] android 未拍：AVD 已不在本机；adb 37 的 `--one-device none-usb` 失效，独立 server 会接上 USB 真机（其他项目在用），已停。线上 android 快照仍是旧外观。
+    - android（用户 12-25 选定在 WSL 装模拟器）：31 页拍完，0 失败，1344×2992，24 张与旧图不同，已上传。`scripts/android_wsl.sh` 在独立的网络与进程命名空间里跑 adb 与模拟器，每次新建设备；安卓偶尔漏掉到 10.0.2.2 的路由（应用 90 秒连不上），脚本固定该路由。最终版连续 5 次开机均通过。reviewer 前 2 轮 FAIL（隔离判断、清理、root 所有者、机器表；adb 等待无时限），第 3 轮 PASS（d254c070）。Windows 上的 adb 与 USB 真机未涉及。
   - [x] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
     - 完成（12-23 20:50 EST）：无进程占用时，用已校验 SHA-256 的 `.nsh/cli-0.11` 替换整个目录（未用 `install.ps1`）；`nsh --version` 为 0.11.0 (02c8f4f)。旧版备份在 `%LOCALAPPDATA%\nsh-0.10.1-old`。三台机器 CLI 均为 0.11.0。
