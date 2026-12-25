@@ -398,6 +398,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [x] T74.1 Lody 定时任务两条，绑定主会话：`ely-nsh-daily-scan-20261225`（每天 03:00）、`ely-nsh-version-4h-20261225`（每 4 小时）。`lody_catalog` 列出两条且 enabled。Cindy 的任务表为空，旧的 `4e79dae5` 已不在。扫描后的处理见本节开头。
   - [x] T74.2 Issue #1：协议、crates.io 依赖、独立消费三项已随 0.2.1、0.2.2 完成；@realmorrisliu 12-15 已回报 Cadio 接入通过；`nsh-ui-sdk` 的可选适配已由对方合并（realmorrisliu/nsh-ui-sdk 的 PR 19，12-16；PR 21 升到 ely-nsh-base 0.3.1）。没有剩余工作。已用 writer 的正文回复（issuecomment-8073791502）并关闭；reviewer 第 1 轮 FAIL（超长），第 2 轮 PASS。
   - [ ] T74.3 Mac（经 SSH）：过全量门禁；`nsh test App.test.tsx` 的 macos、ios、android 三个 target 都须全部用例通过（现为 7 个），缺一个即不合格。Android 缺 arm64 系统镜像与 JDK，先装；先核对现有的 adb server，不碰别的项目的设备。
+    - 门禁（50cbbdb6，12-25 18:46:28Z 至 19:01:24Z）：各步退出码 0；cargo 1.102.0（huacnlee/cargo 0.103.0-6）、rustc 1.100.1；工具测试 121，单测 4、8，UI 4962，0 失败，与托管机一致。`ci.py --device` 退出码 1：第 8、10 项 FAIL，同前。
+    - Android 环境已装：NDK 28.1.13356709、`android-35;google_apis` 的 arm64 系统镜像、rust 目标；JDK 用已有的 `openjdk@17`。
   - [ ] T74.4 Linux x86_64（ExoRig 现有机器，无 root、无 Docker）：先只读查宿主有无 C 编译器与 Python；不够就问 ElyOffice 的会话能否只读使用它的 AlmaLinux 8 根，不能则标 [!]。在自己的克隆里过全量门禁。
   - [ ] T74.5 Linux arm64（雷电芽衣）：等机器上别的项目的编译结束；在自己的克隆里过全量门禁，至多 8 个编译任务。
   - [ ] T74.6 Windows x64（ExoRig 现有机器，SYSTEM、session 0）：用 Git Bash 在自己的克隆里过全量门禁，只跑无头测试。
