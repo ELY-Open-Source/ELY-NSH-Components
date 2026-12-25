@@ -109,8 +109,9 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - 假设：两台 ExoRig 机器与 ElyOffice、Ely-GPUI-Components 共用，各用自己的克隆，不动别人的检出、`cargo`、`rustup`；手动派活只在队列为空时。运行器由推送触发，不看这个队列。
   - 用户 12-25 定：窗口测试只在 Mac 上做。linux、windows 的窗口测试与快照不再做，沿用已入库的结果；PRD §12、§14 第 4、8 项、§15 与此不同处以本条为准，PRD 原文照录不改。
   - 假设：没有空的 arm64 云机器可临时开，T74.7 用 GitHub 托管的 arm64 机器里的空系统容器代替。
+  - 假设：T74.3 至 T74.7 是不同机器上的独立工作，可以并行、分别勾选；外部原因卡住一条时，先做不依赖它的部分，T74.8 起严格按序。
   - 假设：每批条数，用户同时写了 6 与 8，取 6；“排队超过 1 小时按未通过”是本库自定。
-  - 用户 12-25 23:08Z 定：ExoRig 不再用 Modal（太贵），一律用默认来源开机，不写 `--provider modal`；手上的工作收尾后，共用的 Linux x86_64 机器换成默认机器。取代上文“现有机器不停”对这台的约束。替换机由 Ely-GPUI-Components 的会话开，本库不另开；本库在旧机器上没有任务与要保存的数据。Windows 那台本来就是默认来源，不换。ExoRig CLI 已是最新的 0.1.10。
+  - 用户 12-25 23:08Z 定：ExoRig 不再用 Modal（太贵），一律用默认来源开机，不写 `--provider modal`；手上的工作收尾后，共用的 Linux x86_64 机器换成默认机器。取代上文“现有机器不停”对这台的约束；“无 root、无 Docker”与 cargo 钉 0.103.0-5 对替换机是否成立，开出来后核实。替换机由 Ely-GPUI-Components 的会话开，本库不另开；本库在旧机器上没有任务与要保存的数据。Windows 那台本来就是默认来源，不换。ExoRig CLI 已是最新的 0.1.10。
 
 ## §0 准备
 
@@ -377,7 +378,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - android（用户 12-25 选定在 WSL 装模拟器）：31 页拍完，0 失败，1344×2992，24 张与旧图不同，已上传。`scripts/android_wsl.sh` 在独立的网络与进程命名空间里跑 adb 与模拟器，每次新建设备；安卓偶尔漏掉到 10.0.2.2 的路由（应用 90 秒连不上），脚本固定该路由。最终版连续 5 次开机均通过。reviewer 前 2 轮 FAIL（隔离判断、清理、root 所有者、机器表；adb 等待无时限），第 3 轮 PASS（d254c070）。Windows 上的 adb 与 USB 真机未涉及。
   - [x] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
     - 完成（12-23 20:50 EST）：无进程占用时，用已校验 SHA-256 的 `.nsh/cli-0.11` 替换整个目录（未用 `install.ps1`）；`nsh --version` 为 0.11.0 (02c8f4f)。旧版备份在 `%LOCALAPPDATA%\nsh-0.10.1-old`。三台机器 CLI 均为 0.11.0。
-- [ ] T74 云机器、定时任务与工作流迁移（A96）。
+- [ ] T74 云机器、定时任务与工作流迁移（A96）。编号是标识，位置是顺序；T74.3 至 T74.7 可并行，T74.8 起严格按序（A96）。
   - 全量门禁 = `.github/workflows/ci.yml` 的各步，加 `cargo build --workspace`，加一步核对 `cargo --version` 含 `huacnlee/cargo`。合格：各步退出码 0；通过数与 GitHub 托管机一致（现为单测 4、8，UI 4962），不一致要写明原因。每台记下提交、时间、版本串、通过数。`ci.py --device` 那步吞掉失败码，第 8、10 项现为 FAIL，照实记，不算 PRD §14 十项通过。
   - 用户要求与条目、证据的对照：
 
@@ -388,8 +389,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     | NSH 与上游一致，CI 全绿 | T74.1 | 每 4 小时的核对 |
     | Windows、Linux x86、Linux ARM 各在指定机器上编译与全量测试 | T74.4–T74.6、T74.13 | 每台的提交、版本串、通过数 |
     | Mac 经 SSH；UI、Android、iOS 只在 Mac | T74.3、T74.9 | 三个 target 全部用例通过的记录 |
-    | 全用 huacnlee/cargo | T74.3–T74.9 | 门禁里的核对步 |
-    | 装机步骤写成脚本并在临时空机器跑通，只删临时的，现有机器不停 | T74.7 | 整份日志；前后机器清单 |
+    | 全用 huacnlee/cargo | T74.3–T74.9、T74.13 | 门禁里的核对步 |
+    | 装机步骤写成脚本并在临时空机器跑通，只删临时的，现有机器不停（x86 那台已被 23:08Z 的决定取代） | T74.7 | 整份日志；前后机器清单 |
     | 到时限先恢复，环境不在才跑脚本 | T74.8、T74.9 | 一次恢复后的 main 推送；写进环境文档的步骤 |
     | 配置好 GitHub，工作流全部迁移 | T74.8、T74.11 | main 推送的四个任务；PR 按用户决定留在托管机 |
     | 全量编译和测试一次 | T74.9 | 同一提交上的 Actions 与 SSH 两份记录 |
@@ -402,9 +403,9 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 门禁（50cbbdb6，12-25 18:46:28Z 至 19:01:24Z）：各步退出码 0；cargo 1.102.0（huacnlee/cargo 0.103.0-6）、rustc 1.100.1；工具测试 121，单测 4、8，UI 4962，0 失败，与托管机一致。`ci.py --device` 退出码 1：第 8、10 项 FAIL，同前。
     - Android 环境已装：NDK 28.1.13356709、`android-35;google_apis` 的 arm64 系统镜像、rust 目标；JDK 用已有的 `openjdk@17`。
     - `nsh test App.test.tsx`（50cbbdb6，当时 7 个用例）：macos 7/7；ios（iPhone 17 模拟器）5/7；android（arm64 模拟器）5/7。两个手机平台失败的是同样两条宽窗口用例：`open` 的 `width` 在 iOS、Android 上报 `ERR_NSH_TEST_UNSUPPORTED`（NSH 文档写明，应用占满设备屏幕），而树形侧栏只在 768 pt 以上显示。`process.platform` 是宿主系统，测试里读不到目标平台，不能按平台跳过。
-    - 修法：两条用例原样移到 `App.wide.test.tsx`，只对桌面 target 跑；`tools/perf.py` 默认从项目根跑全部测试（`nsh test perf` 不行，目录里须有 `App.tsx`），会在手机上收进这两条，改为 `--filter ": "` 只选帧测用例，由单测守住命名；`App.test.tsx` 剩 5 条，三个 target 都跑。代价：平板上的树形侧栏没有真机用例。本机无头：`App.test.tsx` 5/5，`App.wide.test.tsx` 2/2。修后的三个 target 在 T74.9 的最终提交上重跑。
+    - 修法：两条用例原样移到 `App.wide.test.tsx`，只对桌面 target 跑；`tools/perf.py` 默认从项目根跑全部测试（`nsh test perf` 不行，目录里须有 `App.tsx`），会在手机上收进这两条，改为 `--filter ": "` 只选帧测用例，由单测守住命名；`App.test.tsx` 剩 5 条，三个 target 都跑。代价：平板上的树形侧栏没有真机用例。本机无头：`App.test.tsx` 5/5，`App.wide.test.tsx` 2/2。本条以 e365d2b9 上三个 target 与宽窗口全部通过为完成；T74.9 在最终提交上另跑一次。
     - 修后（e365d2b9，12-25 20:52Z 至 22:25Z）：macos 5/5，宽窗口 2/2，android 5/5；ios 没有跑到测试，链接报 `framework 'UIKit' not found`。根因是启动方式：用 `/usr/bin/python3` 起的脚本，它给子进程设了 macOS 的 `SDKROOT`（实测），与代码无关。清掉 `SDKROOT`、`CPATH`、`LIBRARY_PATH` 后只重跑 ios。
-  - [x] T74.4 Linux x86_64（ExoRig 现有机器，无 root、无 Docker）：先只读查宿主有无 C 编译器与 Python；不够就问 ElyOffice 的会话能否只读使用它的 AlmaLinux 8 根，不能则标 [!]。在自己的克隆里过全量门禁。
+  - [x] T74.4 Linux x86_64（ExoRig 旧机器，Modal，无 root、无 Docker；替换机见 T74.13）：先只读查宿主有无 C 编译器与 Python；不够就问 ElyOffice 的会话能否只读使用它的 AlmaLinux 8 根，不能则标 [!]。在自己的克隆里过全量门禁。
     - 宿主（Debian 12）没有 C 编译器与 Rust；ElyOffice 的会话同意借用它的 AlmaLinux 8 根：另存 `enter-nsh`，只改 `r=`，共用的 `/opt/rustup`、`/opt/ely-cargo` 只用不改。
     - 首跑（50cbbdb6，12-25 19:14Z 至 19:23Z）不合格：`cargo build --workspace` 与 Rust 测试通过（单测 4、8，UI 4962）；tools、compose、acceptance、device 四步失败，根因是 Python 3.11 不能解析 `tools/compose.py:515`（要 3.12 以上，CI 用 3.14）。改用固定版本的 Python 3.14.11（python-build-standalone 20261215，核对 SHA-256）重跑。
     - 重跑（50cbbdb6，12-25 19:26:07Z 至 19:31:14Z，Python 3.14.11，cargo 1.102.0 (15a936eac)、rustc 1.100.1）合格：工具测试 121，单测 4、8，UI 4962，0 失败，与托管机一致；`cargo build --workspace` 首跑已完整编过；`ci.py --device` 退出码 1，仅第 8、10 项。reviewer 第 1 轮 FAIL 4 项（均不在本条），第 2 轮 PASS。
@@ -418,16 +419,18 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 补跑（e365d2b9，12-25）：账户已由 Ely-GPUI-Components 的会话建好，自动登录未开，本库不用那个账户。4 个编译任务，Python 3.12.8，`gate.sh` 从 `git show` 取原文（检出时可能变成 CRLF，Git Bash 跑不了）；`.gitattributes` 把 `*.sh` 定为 LF，供工作流使用。20:52:25Z 至 21:02:51Z 合格，退出码 0：`cargo build --workspace` 通过，工具测试 122，单测 4、8，UI 4962，0 失败；仅第 8、10 项未过；cargo 1.102.0 (15a936eac)、rustc 1.100.1，结束后版本未变；最低可用内存 8.0 GB。待 reviewer 审后勾选。
     - 两台 ExoRig 的 cargo 按 ElyOffice 会话的要求保持 huacnlee/cargo 0.103.0-5（15a936eac）：任何 cargo 命令前设 `CARGO_FORK_AUTO_UPDATE=0`，`gate.sh` 自己设，派给机器上代理的提示也写明；发现已变先告诉它，不自行更换。据两台的日志，本库跑完后版本未变（Windows 到 19:57Z，Linux 到 19:24Z）。雷电芽衣是 0.103.0-6（50f80389b），ElyOffice 会话定保留。
   - [ ] T74.7 装机脚本：步骤取自 T74.4–T74.6 的实际做法；两种 Linux 只有走同一条路才共用一个文件，否则分开。版本写死，下载核对 SHA-256，失败即退出，每步记时间与退出码。各在一台临时空机器上从头跑到全量门禁合格：Linux x86_64、Windows 开临时 ExoRig 机器；arm64 在 GitHub 托管的 arm64 机器里用空的系统容器。创建前后各记一次机器清单，跑通后只删临时的。改了脚本就重跑。
-    - Linux x86_64：`scripts/machine-linux.sh` 在一台临时空机器（Debian 12，无 cc、rustup、cargo）从头跑通，退出码 0，12-25 19:38:17Z 至 19:53:03Z，50cbbdb6：工具测试 121，单测 4、8，UI 4962，0 失败；cargo 15a936eac（huacnlee），rustc 1.100.1；`ci.py` 仅第 8、10 项未过。首跑停在包清单比对，用它生成的 370 个包钉成 `scripts/machine-linux.rpms`，再从空目录重跑。跑通后 `gate.sh` 的依赖树检查改过一处（reviewer 第 1 轮：`grep` 自身出错会被当成没有匹配），待与 arm64、Windows 的脚本一起在新的临时空机器上重跑。机器清单：创建前 6 台，跑通后只删这一台，剩原来 6 台。
-    - arm64：`scripts/machine-arm.sh` 已写，未跑，未提交。Windows：未写；T74.6 已补跑合格，步骤可取。Linux x86_64 的空机重跑等默认来源能开机（T74.13）。
-  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7、T74.13 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
-    - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
-    - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
-    - 恢复：机器由 ElyOffice 的会话恢复（它已答复），运行器登记由 Ely-GPUI-Components 的会话恢复；具体命令在登记时查明，写进 T74.9 的文档。
-  - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`）全过；Mac 经 SSH 的 `nsh test App.test.tsx` 三个 target 与 `App.wide.test.tsx` 的 macos 全部用例通过。
-  - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。
+    - Linux x86_64：`scripts/machine-linux.sh` 在一台临时空机器（Debian 12，无 cc、rustup、cargo）从头跑通，退出码 0，12-25 19:38:17Z 至 19:53:03Z，50cbbdb6：工具测试 121，单测 4、8，UI 4962，0 失败；cargo 15a936eac（huacnlee），rustc 1.100.1；`ci.py` 仅第 8、10 项未过。首跑停在包清单比对，用它生成的 370 个包钉成 `scripts/machine-linux.rpms`，再从空目录重跑。跑通后 `gate.sh` 的依赖树检查改过一处（reviewer 第 1 轮：`grep` 自身出错会被当成没有匹配），那台临时机是用 `--provider modal` 开的，来源也变了；待默认来源能开机后，在新的临时空机器上重跑。三份脚本各自重跑，互不等待。机器清单：创建前 6 台，跑通后只删这一台，剩原来 6 台。
+    - arm64：`scripts/machine-arm.sh` 已写，未跑，未提交；在托管机的容器里试跑，要先提交并推送脚本与只为试跑的工作流，跑通后删掉工作流。Windows：未写；T74.6 已补跑合格，步骤可取；默认来源现在能否开出 Windows 未核实，开机时记下结果。
   - [x] T74.11 PR 的工作流：用户 12-25 定留在 GitHub 托管机，不迁。
   - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。
   - [ ] T74.13 Linux x86_64 替换机（A96，默认来源）：T74.4 的结果出自将停用的旧机器，不能代表新机器。替换机可用后，在本库自己的克隆里跑 `scripts/gate.sh`，合格标准同 T74.4，记提交、版本串、通过数；合格后才进 T74.8。
-    - 12-25 状态：Ely-GPUI-Components 的会话报告默认来源的 Linux 机器开不出来，被 AWS 组织策略拒绝，正请用户转给 ExoRig 管理方；本库未自行验证。能开后由它通知。
+    - 环境：T74.4 借用的 AlmaLinux 8 根在旧机器上，新机器没有。先问开机的 Ely-GPUI-Components 会话是否重建共用的根；不重建，就用 T74.7 已跑通的 `scripts/machine-linux.sh`，只装进本库的克隆。
+    - 阻塞（12-25 23:08Z 起，外部）：默认来源开不出 Linux 机器。`exorig --json worker list` 里两台失败机器的报错相同：`ec2:RunInstances` 被组织的 service control policy 明确拒绝。只有 ExoRig 管理方能放开，已请用户转告。
+    - 阻塞期间做：T74.3 的 ios 补跑，T74.7 的 arm64 与 Windows 两份脚本。不做：不勾 T74.7、T74.13、T74，不进 T74.8、T74.9、T74.10；不用 Modal，不拿旧机器的结果代替，不把工作流先迁到旧机器。
+  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7、T74.13 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。`ely-linux-x64` 须登记在 T74.13 的替换机上。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
+    - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
+    - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
+    - 恢复：Windows 由 ElyOffice 的会话恢复（它已答复）；替换的 Linux 机器由谁恢复，开出来后与 Ely-GPUI-Components 的会话确认；24 小时上限不是 Modal 独有，AWS 上的 Windows 也有；运行器登记由 Ely-GPUI-Components 的会话恢复；具体命令在登记时查明，写进 T74.9 的文档。
+  - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`）全过；Mac 经 SSH 的 `nsh test App.test.tsx` 三个 target 与 `App.wide.test.tsx` 的 macos 全部用例通过。
+  - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。
   - T74 只在全部子条完成后勾选。
