@@ -386,7 +386,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     | 定时扫描，绑定当前对话，删除旧任务 | T74.1 | `lody_catalog` 的列表；Cindy 任务表为空 |
     | 新条目进 TASKS，自动修复与合并，回复并关闭，追踪作者答复，发小版本 | 本节开头的规则 | 每次扫描的记录 |
     | NSH 与上游一致，CI 全绿 | T74.1 | 每 4 小时的核对 |
-    | Windows、Linux x86、Linux ARM 各在指定机器上编译与全量测试 | T74.4–T74.6 | 每台的提交、版本串、通过数 |
+    | Windows、Linux x86、Linux ARM 各在指定机器上编译与全量测试 | T74.4–T74.6、T74.13 | 每台的提交、版本串、通过数 |
     | Mac 经 SSH；UI、Android、iOS 只在 Mac | T74.3、T74.9 | 三个 target 全部用例通过的记录 |
     | 全用 huacnlee/cargo | T74.3–T74.9 | 门禁里的核对步 |
     | 装机步骤写成脚本并在临时空机器跑通，只删临时的，现有机器不停 | T74.7 | 整份日志；前后机器清单 |
@@ -419,8 +419,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 两台 ExoRig 的 cargo 按 ElyOffice 会话的要求保持 huacnlee/cargo 0.103.0-5（15a936eac）：任何 cargo 命令前设 `CARGO_FORK_AUTO_UPDATE=0`，`gate.sh` 自己设，派给机器上代理的提示也写明；发现已变先告诉它，不自行更换。据两台的日志，本库跑完后版本未变（Windows 到 19:57Z，Linux 到 19:24Z）。雷电芽衣是 0.103.0-6（50f80389b），ElyOffice 会话定保留。
   - [ ] T74.7 装机脚本：步骤取自 T74.4–T74.6 的实际做法；两种 Linux 只有走同一条路才共用一个文件，否则分开。版本写死，下载核对 SHA-256，失败即退出，每步记时间与退出码。各在一台临时空机器上从头跑到全量门禁合格：Linux x86_64、Windows 开临时 ExoRig 机器；arm64 在 GitHub 托管的 arm64 机器里用空的系统容器。创建前后各记一次机器清单，跑通后只删临时的。改了脚本就重跑。
     - Linux x86_64：`scripts/machine-linux.sh` 在一台临时空机器（Debian 12，无 cc、rustup、cargo）从头跑通，退出码 0，12-25 19:38:17Z 至 19:53:03Z，50cbbdb6：工具测试 121，单测 4、8，UI 4962，0 失败；cargo 15a936eac（huacnlee），rustc 1.100.1；`ci.py` 仅第 8、10 项未过。首跑停在包清单比对，用它生成的 370 个包钉成 `scripts/machine-linux.rpms`，再从空目录重跑。跑通后 `gate.sh` 的依赖树检查改过一处（reviewer 第 1 轮：`grep` 自身出错会被当成没有匹配），待与 arm64、Windows 的脚本一起在新的临时空机器上重跑。机器清单：创建前 6 台，跑通后只删这一台，剩原来 6 台。
-    - arm64：`scripts/machine-arm.sh` 已写，未跑，未提交。Windows：未写，等 T74.6 补跑。
-  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
+    - arm64：`scripts/machine-arm.sh` 已写，未跑，未提交。Windows：未写；T74.6 已补跑合格，步骤可取。Linux x86_64 的空机重跑等默认来源能开机（T74.13）。
+  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7、T74.13 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
     - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
     - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
     - 恢复：机器由 ElyOffice 的会话恢复（它已答复），运行器登记由 Ely-GPUI-Components 的会话恢复；具体命令在登记时查明，写进 T74.9 的文档。
@@ -428,4 +428,6 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。
   - [x] T74.11 PR 的工作流：用户 12-25 定留在 GitHub 托管机，不迁。
   - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。
+  - [ ] T74.13 Linux x86_64 替换机（A96，默认来源）：T74.4 的结果出自将停用的旧机器，不能代表新机器。替换机可用后，在本库自己的克隆里跑 `scripts/gate.sh`，合格标准同 T74.4，记提交、版本串、通过数；合格后才进 T74.8。
+    - 12-25 状态：Ely-GPUI-Components 的会话报告默认来源的 Linux 机器开不出来，被 AWS 组织策略拒绝，正请用户转给 ExoRig 管理方；本库未自行验证。能开后由它通知。
   - T74 只在全部子条完成后勾选。
