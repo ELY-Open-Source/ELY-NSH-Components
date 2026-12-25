@@ -15,6 +15,8 @@ if [ $$ != 1 ] || [ "${OUTER_NET:-}" = "" ] || [ "$OUTER_NET" = "$(readlink /pro
 
 export ANDROID_HOME=$HOME/Android/Sdk JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ANDROID_ADB_SERVER_PORT=5039
 export PATH=$HOME/.local/bin:$HOME/.cargo/bin:$ANDROID_HOME/platform-tools:$PATH CARGO_NET_OFFLINE=true CARGO_FORK_AUTO_UPDATE=0
+# A device that drops out must end the run, not hold it.
+adb() { timeout 60 "$ANDROID_HOME/platform-tools/adb" "$@"; }
 cd "$(dirname "$0")/.."
 mkdir -p .nsh
 exec 9> .nsh/android-wsl.lock
