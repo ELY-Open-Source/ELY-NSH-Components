@@ -17,7 +17,7 @@ python tools/snapshots.py publish                                               
 
 - 每台机器跑自己负责的 target（`docs/environment.md`），结果在 `.nsh/snapshots/<target>/`。
 - Mac、WSL 的结果取回本机，解到 `.nsh/snapshots/`，再 `publish`。`publish` 收集该目录下全部图片，先移走以前拍的。
-- Android 暂停：本机没有只连模拟器的 adb server（`docs/environment.md`），`shoot --target android` 会报错。
+- Android：在 WSL 里经 `scripts/android_wsl.sh` 拍（1344×2992，`docs/environment.md`），不得直接运行；没有它启动的 adb server，`shoot --target android` 会报错。
 - Linux：在 WSL 的 Xvfb 虚拟显示器里拍，窗口固定 1896×1031（宽屏布局，含领域树），每个页面组一个显示器，可 `--jobs` 并行。NSH 0.11 起测试固定 1 倍字号；2026-12-25 前的 Linux 快照拍于 Omarchy，字号随其系统缩放偏小，故当日全部重拍。
 - iOS：固定用 iPhone 17 模拟器（1206×2622），`--headless`，不用已开着的模拟器。
 - `publish` 检查每个 target 每个主题目录的 PNG 尺寸一致，不一致即停。

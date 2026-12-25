@@ -44,14 +44,22 @@ nsh-testing = "0.11.0"
 |---|---|---|
 | windows | MSVC Build Tools、Windows SDK；LLVM `C:\Program Files\LLVM\bin`（clang、llvm-ar） | LLVM 已加入用户 PATH |
 | web | rust `wasm32-unknown-unknown`；clang（`zstd-sys` 编 wasm 用）；`wasm-bindgen`、`wasm-opt` | 已装 |
-| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 打包可用；AVD 已不在本机，测试停用，见下 |
+| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装；Windows 只打包，AVD 与测试在 WSL，见下 |
 | ios | Xcode 27.2；rust `aarch64-apple-ios-sim`、`aarch64-apple-ios`（stable 工具链）；模拟器 iPhone 18 Pro Max | 已装 |
 | macos | Xcode 命令行工具 | 已装 |
 | linux | GTK ≥ 4.14、clang | 已装 |
 
 ## Android 设备选择
 
-**本机不得再起第二个 adb server（2026-12-25）。** adb 37.0.1 的 `--one-device none-usb` 已不起作用，5039 端口的独立 server 会接上空闲的 USB 真机，而真机由其他项目经默认 server 使用。AVD `ely_api35_x86_64` 也已不在本机。Android 测试与快照待换隔离的环境（T73.4）；`tools/perf.py`、`tools/snapshots.py` 只用已在运行的 5039 server，没有就报错，不自行启动。
+**Windows 上不得再起第二个 adb server（2026-12-25）。** adb 37.0.1 的 `--one-device none-usb` 已不起作用，5039 端口的独立 server 会接上空闲的 USB 真机，而真机由其他项目经默认 server 使用。WSL 是镜像网络，其中的 `localhost:5037` 就是 Windows 的 adb server，**在 WSL 里也不得直接运行 `adb` 或 `nsh … --target android`**。
+
+Android 测试与快照在 WSL 里经 `scripts/android_wsl.sh` 运行：它在独立的网络与进程命名空间里启动 adb（5039）与模拟器（`ely_api35_x86_64`，Pixel 8 Pro，1344×2992，无窗口，软件渲染；每次新建、用完删除，沿用被强杀的设备会卡在锁上或带着没写完的应用），再执行给它的命令，结束时一并清掉；能连到 5037 就拒绝运行。
+
+```sh
+wsl.exe -d Ubuntu-26.04 -u root -- bash /home/raidenmei/Github/ELY-NSH-Components/scripts/android_wsl.sh python3 tools/snapshots.py shoot --target android --pages 0001
+```
+
+其中没有外网：换 NSH 版本或依赖后，先在外面运行 `nsh component add android` 与 `cargo fetch --manifest-path .nsh/rust/Cargo.toml`。SDK 在 WSL 的 `~/Android/Sdk`（platform-tools、emulator、`platforms;android-36`、`build-tools;35.0.1`、NDK 28.1.13356709、`system-images;android-35;google_apis;x86_64`），JDK 17 取 apt 的 `openjdk-17-jdk-headless`。
 
 此前（NSH 0.9.0–0.10.1，adb 旧版）的做法：`emulator -avd ely_api35_x86_64 -no-snapshot-save -gpu host`，`ANDROID_ADB_SERVER_PORT=5039`，`adb --one-device none-usb start-server`，`nsh test --device emulator-5554`。
 
