@@ -420,7 +420,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 两台 ExoRig 的 cargo 按 ElyOffice 会话的要求保持 huacnlee/cargo 0.103.0-5（15a936eac）：任何 cargo 命令前设 `CARGO_FORK_AUTO_UPDATE=0`，`gate.sh` 自己设，派给机器上代理的提示也写明；发现已变先告诉它，不自行更换。据两台的日志，本库跑完后版本未变（Windows 到 19:57Z，Linux 到 19:24Z）。雷电芽衣是 0.103.0-6（50f80389b），ElyOffice 会话定保留。
   - [ ] T74.7 装机脚本：步骤取自 T74.4–T74.6 的实际做法；两种 Linux 只有走同一条路才共用一个文件，否则分开。版本写死，下载核对 SHA-256，失败即退出，每步记时间与退出码。各在一台临时空机器上从头跑到全量门禁合格：Linux x86_64、Windows 开临时 ExoRig 机器；arm64 在 GitHub 托管的 arm64 机器里用空的系统容器。创建前后各记一次机器清单，跑通后只删临时的。改了脚本就重跑。
     - Linux x86_64：`scripts/machine-linux.sh` 在一台临时空机器（Debian 12，无 cc、rustup、cargo）从头跑通，退出码 0，12-25 19:38:17Z 至 19:53:03Z，50cbbdb6：工具测试 121，单测 4、8，UI 4962，0 失败；cargo 15a936eac（huacnlee），rustc 1.100.1；`ci.py` 仅第 8、10 项未过。首跑停在包清单比对，用它生成的 370 个包钉成 `scripts/machine-linux.rpms`，再从空目录重跑。跑通后 `gate.sh` 的依赖树检查改过一处（reviewer 第 1 轮：`grep` 自身出错会被当成没有匹配），那台临时机是用 `--provider modal` 开的，来源也变了；待默认来源能开机后，在新的临时空机器上重跑。三份脚本各自重跑，互不等待。机器清单：创建前 6 台，跑通后只删这一台，剩原来 6 台。
-    - arm64：`scripts/machine-arm.sh` 已写，未跑，未提交；在托管机的容器里试跑，要先提交并推送脚本与只为试跑的工作流，跑通后删掉工作流。Windows：未写；T74.6 已补跑合格，步骤可取；默认来源现在能否开出 Windows 未核实，开机时记下结果。
+    - arm64：`scripts/machine-arm.sh` 钉 huacnlee/cargo 0.103.0-6（与在用的雷电芽衣相同）、rustc 1.100.1、Python 3.14.11。试跑用只为这一次写的 `.github/workflows/machine-arm.yml`（手动触发，托管 arm64 机器上的空 Debian 12 容器），跑通后删掉。未跑。
+    - Windows：`scripts/machine-windows.sh` 装 Visual Studio 2022 的编译器与 SDK（`machine-windows.ps1`，取自 ElyOffice 已在空机器跑通的一份，只去掉用不到的组件）、rustup、huacnlee/cargo 0.103.0-5，装在 `C:\ely`；Git 与 Python 3.12 用机器自带的，缺了就退出。本机只测了下载、校验与编译器检查。未在空机器跑；默认来源现在能否开出 Windows 未核实，开机时记下结果。
   - [x] T74.11 PR 的工作流：用户 12-25 定留在 GitHub 托管机，不迁。
   - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。
   - [ ] T74.13 Linux x86_64 替换机（A96，默认来源）：T74.4 的结果出自将停用的旧机器，不能代表新机器。替换机可用后，在本库自己的克隆里跑 `scripts/gate.sh`，合格标准同 T74.4，记提交、版本串、通过数；合格后才进 T74.8。

@@ -1,0 +1,26 @@
+name: Machine arm64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  script:
+    # scripts/machine-arm.sh whole, from an empty Debian 12: the host's Rust stays outside the container. Removed once it has passed.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          docker run --rm --init -v "$PWD:/repo" -w /repo debian:12 bash -euo pipefail -c '
+            apt-get update -q
+            apt-get install -y -q --no-install-recommends sudo
+            useradd --create-home --uid "$1" builder
+            echo "builder ALL=(ALL) NOPASSWD: ALL" >/etc/sudoers.d/builder
+            if command -v cc cargo rustup git curl python3; then echo "the image is not empty" >&2; exit 1; fi
+            exec sudo -u builder -H CARGO_BUILD_JOBS=4 bash scripts/machine-arm.sh
+          ' machine "$(id -u)"
+      - if: always()
+        run: cat .nsh/machine-arm.tsv
