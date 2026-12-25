@@ -408,6 +408,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 重跑（50cbbdb6，12-25 19:26:07Z 至 19:31:14Z，Python 3.14.11，cargo 1.102.0 (15a936eac)、rustc 1.100.1）合格：工具测试 121，单测 4、8，UI 4962，0 失败，与托管机一致；`cargo build --workspace` 首跑已完整编过；`ci.py --device` 退出码 1，仅第 8、10 项。reviewer 第 1 轮 FAIL 4 项（均不在本条），第 2 轮 PASS。
   - [ ] T74.5 Linux arm64（雷电芽衣）：等机器上别的项目的编译结束；在自己的克隆里过全量门禁，至多 8 个编译任务。
     - 首次派活（e365d2b9，12-25 20:49Z）在环境核对停下，没有跑门禁：Debian 12 的 Python 是 3.11.2，`tools/` 要 3.12 以上，与 T74.4 同因。改用固定版本的 Python 3.14.11（python-build-standalone 20261215，核对 SHA-256），放在克隆的 `.nsh/` 里，不动系统；`machine-arm.sh` 同改。
+    - 第 2 次派活（12-25 20:51Z）中止，没有测试结果：启动门禁的命令没带 `RUSTUP_TOOLCHAIN=1.100.1`，rustup 按 `rust-toolchain.toml` 的 `stable` 在这台共用机器上装了 1.101.0。已派第 3 次：先删掉这个由本库装上的 `stable`，恢复成只有 1.100.1，再把变量写进启动脚本重跑。
   - [ ] T74.6 Windows x64（ExoRig 现有机器，SYSTEM、session 0）：用 Git Bash 在自己的克隆里过全量门禁，只跑无头测试。
     - 首跑（50cbbdb6，12-25 18:59Z 至 19:21Z）未完成：工具测试 121，Rust 测试通过（单测 4、8，UI 4962），`ci.py` 仅第 8、10 项未过；缺 `cargo build --workspace`。根因：发往这台的多行提示只送达第一行，代理没有收到规则与 `gate.sh`，按 `ci.yml` 自行跑的。以后发往这台的提示写成一行，发出后核对它复述的提交号。
     - 该次没有限制编译任务数，可用内存最低 404 MiB；重跑设 `CARGO_BUILD_JOBS`。Ely-GPUI-Components 的会话 01:00Z 前要在这台建账户，补跑排在其后。
@@ -417,6 +418,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - Linux x86_64：`scripts/machine-linux.sh` 在一台临时空机器（Debian 12，无 cc、rustup、cargo）从头跑通，退出码 0，12-25 19:38:17Z 至 19:53:03Z，50cbbdb6：工具测试 121，单测 4、8，UI 4962，0 失败；cargo 15a936eac（huacnlee），rustc 1.100.1；`ci.py` 仅第 8、10 项未过。首跑停在包清单比对，用它生成的 370 个包钉成 `scripts/machine-linux.rpms`，再从空目录重跑。跑通后 `gate.sh` 的依赖树检查改过一处（reviewer 第 1 轮：`grep` 自身出错会被当成没有匹配），待与 arm64、Windows 的脚本一起在新的临时空机器上重跑。机器清单：创建前 6 台，跑通后只删这一台，剩原来 6 台。
     - arm64：`scripts/machine-arm.sh` 已写，未跑，未提交。Windows：未写，等 T74.6 补跑。
   - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
+    - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
     - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
     - 恢复：机器由 ElyOffice 的会话恢复（它已答复），运行器登记由 Ely-GPUI-Components 的会话恢复；具体命令在登记时查明，写进 T74.9 的文档。
   - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`）全过；Mac 经 SSH 的 `nsh test App.test.tsx` 三个 target 与 `App.wide.test.tsx` 的 macos 全部用例通过。
