@@ -28,6 +28,10 @@ BUCKET = "ely-nsh-snapshots"
 SCHEMES = ("light", "dark")
 # Cloudflare's API takes 1200 requests per user every 5 minutes; a bulk put past it stalls without an error.
 BATCH, WINDOW, ATTEMPTS = 1000, 300, 3
+# The first X display of the Linux runs: each page group has a virtual one of its own.
+DISPLAY = 120
+# The iOS snapshots' simulator: every published one is its 1206x2622.
+IPHONE = "iPhone 17"
 
 
 def themes():
@@ -70,18 +74,24 @@ def shoot(target, all_themes, serial, jobs, pages=None):
     if target == "web":
         shoot_web(all_themes, jobs, pages)
     else:
-        test = "snapshots themes" if all_themes else "snapshots default"
+        test = "snapshots themes" if all_themes else "snapshots wide" if target == "linux" else "snapshots default"
         env = {**os.environ, **perf.OPTIMIZED, **(perf.adb_for(serial)[1] if target == "android" else {})}
+        if target == "linux":
+            env["GDK_BACKEND"] = "x11"
         filters = [f"{test} {p}" for p in pages] if pages else [f"{test} {g}" for g in groups()]
 
-        def run(flt):
+        def run(display, flt):
             command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", flt]
+            if target == "ios":
+                command += ["--device", IPHONE, "--headless"]
+            if target == "linux":
+                command = ["xvfb-run", "-n", str(display), "-s", "-screen 0 1920x1080x24", *command]
             print(f"== {' '.join(command)}", flush=True)
             if subprocess.run(command, cwd=source.ROOT, env=env).returncode != 0:
                 raise RuntimeError(f"snapshot test failed on {target}: {flt}")
 
         with ThreadPoolExecutor(jobs) as pool:
-            for future in [pool.submit(run, f) for f in filters]:
+            for future in [pool.submit(run, n, f) for n, f in enumerate(filters, DISPLAY)]:
                 future.result()
     out = SHOTS / target
     out.mkdir(parents=True, exist_ok=True)
@@ -203,8 +213,6 @@ def main():
     if args.action == "shoot":
         if not args.target:
             parser.error("shoot needs --target")
-        if args.target == "linux" and args.jobs > 1:
-            parser.error("linux shoots one window at a time: Hyprland tiles parallel windows to other sizes")
         pages = [p.strip() for p in args.pages.split(",") if p.strip()] if args.pages else None
         shoot(args.target, args.themes, args.serial, args.jobs, pages)
     else:

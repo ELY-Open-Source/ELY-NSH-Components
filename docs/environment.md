@@ -59,6 +59,8 @@ export ANDROID_ADB_SERVER_PORT=5039
 adb --one-device none-usb start-server   # 只连本地模拟器的独立 adb server
 ```
 
+2026-12-25：adb 37.0.1 下 `--one-device none-usb` 不再起作用，独立 server 会接上空闲的 USB 真机；真机由其他项目使用，本机不得再起第二个 adb server。AVD `ely_api35_x86_64` 已不在本机。Android 快照待换隔离的环境再拍（T73.4）。
+
 ## Omarchy 显示
 
 默认 1280×800 @ 74.99Hz。测试前设 60Hz（运行时设置，不改配置文件；Hyprland 新解析器不接受 `keyword`）：

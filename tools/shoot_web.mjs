@@ -9,6 +9,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OPENED = JSON.parse(fs.readFileSync(path.join(ROOT, ".snapshots", "opened.json"), "utf-8"));
 const STORAGE_PREFIX = "nsh:dev.ely.nsh.gallery:";
 const SCHEMES = ["light", "dark"];
+const STILL_GAP = 250;
+const STILL_TRIES = 8;
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -70,6 +72,19 @@ async function waitPaint(page, ms) {
   if (ms > 0) await page.waitForTimeout(ms);
 }
 
+// Shoots once two shots in a row are the same; a page that keeps moving (video, live data) is shot after `STILL_TRIES`.
+async function shootStill(page, file) {
+  let last = await page.screenshot();
+  for (let i = 0; i < STILL_TRIES; i++) {
+    await page.waitForTimeout(STILL_GAP);
+    const next = await page.screenshot();
+    const still = next.equals(last);
+    last = next;
+    if (still) break;
+  }
+  fs.writeFileSync(file, last);
+}
+
 async function openContext(browser, baseUrl, pageRec, themeId, scheme) {
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -85,7 +100,11 @@ async function openContext(browser, baseUrl, pageRec, themeId, scheme) {
   }, { prefix: STORAGE_PREFIX, num: pageRec.number, theme: themeId });
   await page.goto(`${baseUrl}#${pageRec.number}`, { waitUntil: "domcontentloaded", timeout: 60000 });
   const title = `${pageRec.number} ${pageRec.name}`.toUpperCase();
-  await page.getByText(title, { exact: true }).nth(1).waitFor({ timeout: 45000 });
+  const heading = page.getByText(title, { exact: true }).nth(1);
+  await heading.waitFor({ timeout: 45000 });
+  // The demo is a chunk of its own, mounted after the heading once it loads.
+  await page.waitForFunction((el) => el.parentElement.nextElementSibling !== null, await heading.elementHandle(), { timeout: 45000 });
+  await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
   return { ctx, page, errors };
 }
 
@@ -107,7 +126,7 @@ async function shootModalThemes(browser, baseUrl, pageRec, themes, opts, opened)
         await openModal(page, opened);
         await waitPaint(page, 400);
         if (!opts.trial) {
-          await page.screenshot({ path: path.join(opts.out, `${t.id}-${scheme}`, `${pageRec.number}.png`) });
+          await shootStill(page, path.join(opts.out, `${t.id}-${scheme}`, `${pageRec.number}.png`));
         }
         if (errors.length) throw new Error(`pageerror on ${pageRec.number} (${t.id}-${scheme}): ${errors.join("; ")}`);
       } finally {
@@ -134,7 +153,7 @@ async function shootPage(browser, baseUrl, pageRec, themes, opts) {
       }
       await waitPaint(page, opts.trial ? 0 : (opened ? 400 : 300));
       if (!opts.trial) {
-        await page.screenshot({ path: path.join(opts.out, `${themes[0].id}-light`, `${pageRec.number}.png`) });
+        await shootStill(page, path.join(opts.out, `${themes[0].id}-light`, `${pageRec.number}.png`));
       }
     } else {
       const bar = page.getByTestId("themes");
@@ -152,7 +171,7 @@ async function shootPage(browser, baseUrl, pageRec, themes, opts) {
           );
           await waitPaint(page, 150);
           if (!opts.trial) {
-            await page.screenshot({ path: path.join(opts.out, `${t.id}-${scheme}`, `${pageRec.number}.png`) });
+            await shootStill(page, path.join(opts.out, `${t.id}-${scheme}`, `${pageRec.number}.png`));
           }
         }
       }
