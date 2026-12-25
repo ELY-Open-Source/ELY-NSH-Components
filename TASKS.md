@@ -400,9 +400,14 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [ ] T74.3 Mac（经 SSH）：过全量门禁；`nsh test App.test.tsx` 的 macos、ios、android 三个 target 都须全部用例通过（现为 7 个），缺一个即不合格。Android 缺 arm64 系统镜像与 JDK，先装；先核对现有的 adb server，不碰别的项目的设备。
     - 门禁（50cbbdb6，12-25 18:46:28Z 至 19:01:24Z）：各步退出码 0；cargo 1.102.0（huacnlee/cargo 0.103.0-6）、rustc 1.100.1；工具测试 121，单测 4、8，UI 4962，0 失败，与托管机一致。`ci.py --device` 退出码 1：第 8、10 项 FAIL，同前。
     - Android 环境已装：NDK 28.1.13356709、`android-35;google_apis` 的 arm64 系统镜像、rust 目标；JDK 用已有的 `openjdk@17`。
+    - `nsh test App.test.tsx --target macos`（50cbbdb6）7/7 通过；ios、android 待跑完。
   - [ ] T74.4 Linux x86_64（ExoRig 现有机器，无 root、无 Docker）：先只读查宿主有无 C 编译器与 Python；不够就问 ElyOffice 的会话能否只读使用它的 AlmaLinux 8 根，不能则标 [!]。在自己的克隆里过全量门禁。
+    - 宿主（Debian 12）没有 C 编译器与 Rust；ElyOffice 的会话同意借用它的 AlmaLinux 8 根：另存 `enter-nsh`，只改 `r=`，共用的 `/opt/rustup`、`/opt/ely-cargo` 只用不改。
+    - 首跑（50cbbdb6，12-25 19:14Z 至 19:23Z）不合格：`cargo build --workspace` 与 Rust 测试通过（单测 4、8，UI 4962）；tools、compose、acceptance、device 四步失败，根因是 Python 3.11 不能解析 `tools/compose.py:515`（要 3.12 以上，CI 用 3.14）。改用固定版本的 Python 3.14.11（python-build-standalone 20261215，核对 SHA-256）重跑。
   - [ ] T74.5 Linux arm64（雷电芽衣）：等机器上别的项目的编译结束；在自己的克隆里过全量门禁，至多 8 个编译任务。
   - [ ] T74.6 Windows x64（ExoRig 现有机器，SYSTEM、session 0）：用 Git Bash 在自己的克隆里过全量门禁，只跑无头测试。
+    - 首跑（50cbbdb6，12-25 18:59Z 至 19:21Z）未完成：工具测试 121，Rust 测试通过（单测 4、8，UI 4962），`ci.py` 仅第 8、10 项未过；缺 `cargo build --workspace`。根因：发往这台的多行提示只送达第一行，代理没有收到规则与 `gate.sh`，按 `ci.yml` 自行跑的。以后发往这台的提示写成一行，发出后核对它复述的提交号。
+    - 该次没有限制编译任务数，可用内存最低 404 MiB；重跑设 `CARGO_BUILD_JOBS`。Ely-GPUI-Components 的会话 01:00Z 前要在这台建账户，补跑排在其后。
   - [ ] T74.7 装机脚本：步骤取自 T74.4–T74.6 的实际做法；两种 Linux 只有走同一条路才共用一个文件，否则分开。版本写死，下载核对 SHA-256，失败即退出，每步记时间与退出码。各在一台临时空机器上从头跑到全量门禁合格：Linux x86_64、Windows 开临时 ExoRig 机器；arm64 在 GitHub 托管的 arm64 机器里用空的系统容器。创建前后各记一次机器清单，跑通后只删临时的。改了脚本就重跑。
   - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
     - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
