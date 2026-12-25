@@ -21,6 +21,12 @@ jobs:
             echo "builder ALL=(ALL) NOPASSWD: ALL" >/etc/sudoers.d/builder
             if command -v cc cargo rustup git curl python3; then echo "the image is not empty" >&2; exit 1; fi
             run() { sudo -u builder -H CARGO_BUILD_JOBS=4 bash scripts/machine-arm.sh; }
+            refused() { # it must stop in its first step, with this message
+              if run >/tmp/out 2>&1; then cat /tmp/out; echo "it went on" >&2; exit 1; fi
+              cat /tmp/out
+              grep -F "$1" /tmp/out
+              tail -n 1 .nsh/machine-arm.tsv | grep -E "^shared[[:space:]].*[[:space:]]1$"
+            }
             run
             echo "== again, with everything there"
             run
@@ -28,10 +34,10 @@ jobs:
             echo "== a cargo that is a copy of rustup: must stop"
             mv "$bin/cargo" /tmp/cargo
             cp "$bin/rustup" "$bin/cargo"
-            if run; then echo "it went on" >&2; exit 1; fi
+            refused "$bin/cargo is cargo"
             echo "== a cargo without rustup: must stop"
             mv "$bin/rustup" /tmp/rustup
-            if run; then echo "it went on" >&2; exit 1; fi
+            refused "Rust is here without $bin/rustup"
           ' machine "$(id -u)"
       - if: always()
         run: cat .nsh/machine-arm.tsv

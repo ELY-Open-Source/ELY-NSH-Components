@@ -11,6 +11,7 @@ fi
 channel=1.100.1
 fork=0.103.0-6
 bin=$HOME/.cargo/bin
+export CARGO_HOME=$HOME/.cargo RUSTUP_HOME=$HOME/.rustup
 export PATH=$bin:$PATH LANG=C.UTF-8 RUSTUP_TOOLCHAIN=$channel CARGO_FORK_AUTO_UPDATE=0 CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-8}
 mkdir -p .nsh
 step='' started=''
