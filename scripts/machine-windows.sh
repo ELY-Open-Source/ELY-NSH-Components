@@ -37,12 +37,17 @@ PY
 at compiler
 parts=Microsoft.VisualStudio.Component.VC.Tools.x86.x64,Microsoft.VisualStudio.Component.Windows11SDK.26100
 vswhere='/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe'
-compiler() { [ -x "$vswhere" ] && "$vswhere" -products '*' -version '[17.0,18.0)' -requires ${parts//,/ } -property installationPath | grep .; }
-if ! compiler; then
+compiler() { # its folder, or nothing
+  [ ! -x "$vswhere" ] || "$vswhere" -products '*' -version '[17.0,18.0)' -requires ${parts//,/ } -property installationPath
+}
+found=$(compiler)
+if [ -z "$found" ]; then
   mkdir -p .nsh/vs
   powershell -NoProfile -File scripts/machine-windows.ps1 -Folder "$(cygpath -w "$PWD/.nsh/vs")" -Parts "$parts"
-  compiler
+  found=$(compiler)
+  [ -n "$found" ]
 fi
+echo "$found"
 
 at rust
 if [ ! -e "$bin/rustup.exe" ]; then
@@ -53,16 +58,19 @@ fi
 rustup toolchain install "$channel" --profile minimal --no-self-update
 
 at cargo
-forked() { [[ $(cargo --version) == *"huacnlee/cargo $fork,"* ]]; }
-if ! forked; then
+version=$(cargo --version)
+if [[ $version == *huacnlee/cargo* && $version != *"huacnlee/cargo $fork,"* ]]; then
+  echo "machine-windows.sh: other projects share $version; ask them before it changes" >&2
+  exit 1
+elif [[ $version != *huacnlee/cargo* ]]; then
   download dd65d7ee5bd88419b8b734da3c17ba27867b012e033bb479c37989edec83934b \
     "https://github.com/huacnlee/cargo/releases/download/v$fork/cargo-$fork-x86_64-pc-windows-msvc.zip" .nsh/cargo.zip
   python -I -m zipfile -e .nsh/cargo.zip .nsh/cargo
   rustup set auto-self-update disable
-  # rustup's cargo.exe is a link to rustup.exe, so it is moved and not written over.
-  mv "$bin/cargo.exe" "$bin/cargo.rustup.exe"
-  cp .nsh/cargo/cargo.exe "$bin/cargo.exe"
-  forked
+  # rustup's cargo.exe is a link to rustup.exe, so it is replaced by a rename and not written over.
+  cp .nsh/cargo/cargo.exe "$bin/cargo.new.exe"
+  mv -f "$bin/cargo.new.exe" "$bin/cargo.exe"
+  cargo --version | grep -F "huacnlee/cargo $fork,"
 fi
 
 at gate

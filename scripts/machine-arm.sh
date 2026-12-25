@@ -31,10 +31,12 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q build-essential pkg-co
 
 at python
 # tools/ needs Python 3.12; Debian 12 has 3.11.
-if [ ! -x .nsh/python/bin/python3 ]; then
+if [ ! -e .nsh/python/.3.14.11 ]; then
+  rm -rf .nsh/python
   download 0d5e1d3b73331d78d11d2d8653f20fb6efb1ac2fac62845cd7fdd87dc2da2758 \
     https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz .nsh/python.tar.gz
   tar -xzf .nsh/python.tar.gz -C .nsh
+  touch .nsh/python/.3.14.11
 fi
 
 at rust
@@ -47,14 +49,18 @@ fi
 rustup toolchain install "$channel" --profile minimal --no-self-update
 
 at cargo
-forked() { [[ $(cargo --version) == *"huacnlee/cargo $fork,"* ]]; }
-if ! forked; then
+version=$(cargo --version)
+if [[ $version == *huacnlee/cargo* && $version != *"huacnlee/cargo $fork,"* ]]; then
+  echo "machine-arm.sh: other projects share $version; ask them before it changes" >&2
+  exit 1
+elif [[ $version != *huacnlee/cargo* ]]; then
   download 2b3d75ad820ff5968b0a817e7973ab2d94338662b6231d1746abf0edb4d53766 \
     "https://github.com/huacnlee/cargo/releases/download/v$fork/cargo-$fork-aarch64-unknown-linux-gnu.tar.gz" .nsh/cargo.tar.gz
   tar -xzf .nsh/cargo.tar.gz -C .nsh cargo
   rustup set auto-self-update disable
-  mv .nsh/cargo "$HOME/.cargo/bin/cargo"
-  forked
+  cp .nsh/cargo "$HOME/.cargo/bin/cargo.new"
+  mv "$HOME/.cargo/bin/cargo.new" "$HOME/.cargo/bin/cargo"
+  cargo --version | grep -F "huacnlee/cargo $fork,"
 fi
 
 at gate
