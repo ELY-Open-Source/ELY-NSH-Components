@@ -24,7 +24,9 @@ at base
 cargo check -p ely-nsh-base --no-default-features
 at tree
 cargo tree -p ely-nsh-base --no-default-features -e normal,build --target all > .nsh/base-tree.txt
-if grep -E 'syntect|bincode|onig' .nsh/base-tree.txt; then exit 1; fi
+found=0
+grep -E 'syntect|bincode|onig' .nsh/base-tree.txt || found=$?
+[ "$found" = 1 ]
 at scale
 ELY_SCALE=1.75 cargo check -p ely-nsh-base --no-default-features
 for v in 0.8 3.5 abc; do
