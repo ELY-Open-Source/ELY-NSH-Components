@@ -110,6 +110,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - 用户 12-25 定：窗口测试只在 Mac 上做。linux、windows 的窗口测试与快照不再做，沿用已入库的结果；PRD §12、§14 第 4、8 项、§15 与此不同处以本条为准，PRD 原文照录不改。
   - 假设：没有空的 arm64 云机器可临时开，T74.7 用 GitHub 托管的 arm64 机器里的空系统容器代替。
   - 假设：每批条数，用户同时写了 6 与 8，取 6；“排队超过 1 小时按未通过”是本库自定。
+  - 用户 12-25 23:08Z 定：ExoRig 不再用 Modal（太贵），一律用默认来源开机，不写 `--provider modal`；手上的工作收尾后，共用的 Linux x86_64 机器换成默认机器。取代上文“现有机器不停”对这台的约束。替换机由 Ely-GPUI-Components 的会话开，本库不另开；本库在旧机器上没有任务与要保存的数据。Windows 那台本来就是默认来源，不换。ExoRig CLI 已是最新的 0.1.10。
 
 ## §0 准备
 
@@ -402,6 +403,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - Android 环境已装：NDK 28.1.13356709、`android-35;google_apis` 的 arm64 系统镜像、rust 目标；JDK 用已有的 `openjdk@17`。
     - `nsh test App.test.tsx`（50cbbdb6，当时 7 个用例）：macos 7/7；ios（iPhone 17 模拟器）5/7；android（arm64 模拟器）5/7。两个手机平台失败的是同样两条宽窗口用例：`open` 的 `width` 在 iOS、Android 上报 `ERR_NSH_TEST_UNSUPPORTED`（NSH 文档写明，应用占满设备屏幕），而树形侧栏只在 768 pt 以上显示。`process.platform` 是宿主系统，测试里读不到目标平台，不能按平台跳过。
     - 修法：两条用例原样移到 `App.wide.test.tsx`，只对桌面 target 跑；`tools/perf.py` 默认从项目根跑全部测试（`nsh test perf` 不行，目录里须有 `App.tsx`），会在手机上收进这两条，改为 `--filter ": "` 只选帧测用例，由单测守住命名；`App.test.tsx` 剩 5 条，三个 target 都跑。代价：平板上的树形侧栏没有真机用例。本机无头：`App.test.tsx` 5/5，`App.wide.test.tsx` 2/2。修后的三个 target 在 T74.9 的最终提交上重跑。
+    - 修后（e365d2b9，12-25 20:52Z 至 22:25Z）：macos 5/5，宽窗口 2/2，android 5/5；ios 没有跑到测试，链接报 `framework 'UIKit' not found`。根因是启动方式：用 `/usr/bin/python3` 起的脚本，它给子进程设了 macOS 的 `SDKROOT`（实测），与代码无关。清掉 `SDKROOT`、`CPATH`、`LIBRARY_PATH` 后只重跑 ios。
   - [x] T74.4 Linux x86_64（ExoRig 现有机器，无 root、无 Docker）：先只读查宿主有无 C 编译器与 Python；不够就问 ElyOffice 的会话能否只读使用它的 AlmaLinux 8 根，不能则标 [!]。在自己的克隆里过全量门禁。
     - 宿主（Debian 12）没有 C 编译器与 Rust；ElyOffice 的会话同意借用它的 AlmaLinux 8 根：另存 `enter-nsh`，只改 `r=`，共用的 `/opt/rustup`、`/opt/ely-cargo` 只用不改。
     - 首跑（50cbbdb6，12-25 19:14Z 至 19:23Z）不合格：`cargo build --workspace` 与 Rust 测试通过（单测 4、8，UI 4962）；tools、compose、acceptance、device 四步失败，根因是 Python 3.11 不能解析 `tools/compose.py:515`（要 3.12 以上，CI 用 3.14）。改用固定版本的 Python 3.14.11（python-build-standalone 20261215，核对 SHA-256）重跑。
@@ -409,6 +411,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [ ] T74.5 Linux arm64（雷电芽衣）：等机器上别的项目的编译结束；在自己的克隆里过全量门禁，至多 8 个编译任务。
     - 首次派活（e365d2b9，12-25 20:49Z）在环境核对停下，没有跑门禁：Debian 12 的 Python 是 3.11.2，`tools/` 要 3.12 以上，与 T74.4 同因。改用固定版本的 Python 3.14.11（python-build-standalone 20261215，核对 SHA-256），放在克隆的 `.nsh/` 里，不动系统；`machine-arm.sh` 同改。
     - 第 2 次派活（12-25 20:51Z）中止，没有测试结果：启动门禁的命令没带 `RUSTUP_TOOLCHAIN=1.100.1`，rustup 按 `rust-toolchain.toml` 的 `stable` 在这台共用机器上装了 1.101.0。已派第 3 次：先删掉这个由本库装上的 `stable`，恢复成只有 1.100.1，再把变量写进启动脚本重跑。
+    - 第 3 次（e365d2b9，12-25 20:57:31Z 至 21:14:54Z）合格，退出码 0：`cargo build --workspace` 通过，工具测试 122，单测 4、8，UI 4962，0 失败；仅第 8、10 项未过；cargo 1.102.0 (50f80389b)、rustc 1.100.1、Python 3.14.11。误装的 `stable` 已删，只剩 1.100.1，没有留下进程。待 reviewer 审后勾选。
   - [ ] T74.6 Windows x64（ExoRig 现有机器，SYSTEM、session 0）：用 Git Bash 在自己的克隆里过全量门禁，只跑无头测试。
     - 首跑（50cbbdb6，12-25 18:59Z 至 19:21Z）未完成：工具测试 121，Rust 测试通过（单测 4、8，UI 4962），`ci.py` 仅第 8、10 项未过；缺 `cargo build --workspace`。根因：发往这台的多行提示只送达第一行，代理没有收到规则与 `gate.sh`，按 `ci.yml` 自行跑的。以后发往这台的提示写成一行，发出后核对它复述的提交号。
     - 该次没有限制编译任务数，可用内存最低 404 MiB；重跑设 `CARGO_BUILD_JOBS`。Ely-GPUI-Components 的会话 01:00Z 前要在这台建账户，补跑排在其后。
