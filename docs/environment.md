@@ -14,9 +14,9 @@
 
 | 机器 | 系统 | 显示 | 负责 target | 仓库位置 |
 |---|---|---|---|---|
-| Windows（本机） | Windows 11，RTX 4090 | 5120×2160 @ 59Hz | windows、android（模拟器）、web | 本机工作目录 |
+| Windows（本机） | Windows 11，RTX 4090 | 5120×2160 @ 59Hz | windows、web、android 打包 | 本机工作目录 |
 | Mac | macOS 27.2.1，Apple M4，Xcode 27.2 | 3008×1269 @ 60Hz | macos、ios（模拟器） | `~/Documents/Github/ELY-NSH-Components`（`gh repo clone`） |
-| WSL（本机） | Ubuntu 26.04.1，WSL2（kernel 6.18.58.1），glibc 2.43，GTK 4.22.4，WebKitGTK 2.52.6 | WSLg | linux | `~/Github/ELY-NSH-Components`（`git clone`，与 GitHub 同步） |
+| WSL（本机） | Ubuntu 26.04.1，WSL2（kernel 6.18.58.1），glibc 2.43，GTK 4.22.4，WebKitGTK 2.52.6 | WSLg | linux、android（模拟器） | `~/Github/ELY-NSH-Components`（`git clone`，与 GitHub 同步） |
 | Omarchy（2026-12-24 停用，A95） | Omarchy（Arch），glibc 2.44，GTK 4.24.1，QEMU 虚机 | Virtual-1，测试时 1920×1080 @ 60Hz | linux | `~/Github/ELY-NSH-Components`（无 gh 登录，用 `git bundle` 经 `scripts/remote.py put` 同步） |
 
 WSL：`wsl.exe -d Ubuntu-26.04 -- bash -lc '...'`（Git Bash 里先设 `MSYS_NO_PATHCONV=1`）。cargo 为 huacnlee/cargo 0.103.0-5，跑之前用 `cargo --version` 核对；NSH CLI v0.11.0 由校验过 SHA-256 的 `install.sh` 装在 `~/.nsh`。系统包：`clang llvm libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev xvfb xauth at-spi2-core gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav gvfs gvfs-backends fonts-noto-color-emoji`（`nsh test` 的开发宿主以 `http://` 提供素材，GTK 读它要 gvfs，缺则视频黑屏并报 `Failed to pause`），sudo 需密码，用 `wsl.exe -u root` 安装。与 Windows 共用 CPU，构建限 `CARGO_BUILD_JOBS=12`、测试限 12 线程。
@@ -53,7 +53,7 @@ nsh-testing = "0.11.0"
 
 **Windows 上不得再起第二个 adb server（2026-12-25）。** adb 37.0.1 的 `--one-device none-usb` 已不起作用，5039 端口的独立 server 会接上空闲的 USB 真机，而真机由其他项目经默认 server 使用。WSL 是镜像网络，其中的 `localhost:5037` 就是 Windows 的 adb server，**在 WSL 里也不得直接运行 `adb` 或 `nsh … --target android`**。
 
-Android 测试与快照在 WSL 里经 `scripts/android_wsl.sh` 运行：它在独立的网络与进程命名空间里启动 adb（5039）与模拟器（`ely_api35_x86_64`，Pixel 8 Pro，1344×2992，无窗口，软件渲染；每次新建、用完删除，沿用被强杀的设备会卡在锁上或带着没写完的应用），再执行给它的命令，结束时一并清掉；能连到 5037 就拒绝运行。
+Android 测试与快照在 WSL 里经 `scripts/android_wsl.sh` 运行：它在独立的网络与进程命名空间里启动 adb（5039）与模拟器（`ely_api35_x86_64`，Pixel 8 Pro，1344×2992，无窗口，软件渲染；每次新建、用完删除，沿用被强杀的设备会卡在锁上或带着没写完的应用），再执行给它的命令，结束时一并清掉；不是由它自己建立的命名空间就拒绝运行。
 
 ```sh
 wsl.exe -d Ubuntu-26.04 -u root -- bash /home/raidenmei/Github/ELY-NSH-Components/scripts/android_wsl.sh python3 tools/snapshots.py shoot --target android --pages 0001
