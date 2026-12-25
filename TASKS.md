@@ -396,7 +396,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - 12-25 扫描：无新 issue、PR、评论。NSH 上游最新正式版 v0.11.0，与本库一致。329f3294 的 GitHub Actions 51828167780 success（同次运行注明第 8、10 项未过）。
   - [!] T74.0 计划审查：三轮未过审。第 3 轮（fe2d5c99）两项：取消了非 main 与 tag 的 CI 触发；Mac 的 `nsh test` 没有要求全部通过。两项已按意见改，未经复审；由 T74.10 的 advisor 终审一并核对。
   - [x] T74.1 Lody 定时任务两条，绑定主会话：`ely-nsh-daily-scan-20261225`（每天 03:00）、`ely-nsh-version-4h-20261225`（每 4 小时）。`lody_catalog` 列出两条且 enabled。Cindy 的任务表为空，旧的 `4e79dae5` 已不在。扫描后的处理见本节开头。
-  - [ ] T74.2 Issue #1：协议、crates.io 依赖、独立消费三项已随 0.2.1、0.2.2 完成；@realmorrisliu 12-15 已回报 Cadio 接入通过；`nsh-ui-sdk` 的可选适配已由对方合并（realmorrisliu/nsh-ui-sdk 的 PR 19，12-16；PR 21 升到 ely-nsh-base 0.3.1）。没有剩余工作。用 writer 的正文回复并关闭。
+  - [x] T74.2 Issue #1：协议、crates.io 依赖、独立消费三项已随 0.2.1、0.2.2 完成；@realmorrisliu 12-15 已回报 Cadio 接入通过；`nsh-ui-sdk` 的可选适配已由对方合并（realmorrisliu/nsh-ui-sdk 的 PR 19，12-16；PR 21 升到 ely-nsh-base 0.3.1）。没有剩余工作。已用 writer 的正文回复（issuecomment-8073791502）并关闭；reviewer 第 1 轮 FAIL（超长），第 2 轮 PASS。
   - [ ] T74.3 Mac（经 SSH）：过全量门禁；`nsh test App.test.tsx` 的 macos、ios、android 三个 target 都须全部用例通过（现为 7 个），缺一个即不合格。Android 缺 arm64 系统镜像与 JDK，先装；先核对现有的 adb server，不碰别的项目的设备。
   - [ ] T74.4 Linux x86_64（ExoRig 现有机器，无 root、无 Docker）：先只读查宿主有无 C 编译器与 Python；不够就问 ElyOffice 的会话能否只读使用它的 AlmaLinux 8 根，不能则标 [!]。在自己的克隆里过全量门禁。
   - [ ] T74.5 Linux arm64（雷电芽衣）：等机器上别的项目的编译结束；在自己的克隆里过全量门禁，至多 8 个编译任务。
