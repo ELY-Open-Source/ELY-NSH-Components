@@ -423,7 +423,9 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - arm64：`scripts/machine-arm.sh` 钉 huacnlee/cargo 0.103.0-6（与在用的雷电芽衣相同）、rustc 1.100.1、Python 3.14.11。试跑用只为这一次写的 `.github/workflows/machine-arm.yml`（手动触发，托管 arm64 机器上的空 Debian 12 容器），跑通后删掉。未跑。
     - Windows：`scripts/machine-windows.sh` 装 Visual Studio 2022 的编译器与 SDK（`machine-windows.ps1` 取自 ElyOffice，只改头部注释；组件清单由 `machine-windows.sh` 传入，只有这两项）、rustup、huacnlee/cargo 0.103.0-5，装在 `C:\ely`；Git 与 Python 3.12 用机器自带的，缺了就退出。本机只测了下载、校验与编译器检查。未在空机器跑；默认来源现在能否开出 Windows 未核实，开机时记下结果。
     - 校验的例外：Visual Studio 的安装程序由微软随时更新，不能固定 SHA-256，核对的是 Authenticode 签名有效且签发给 Microsoft Corporation；它用到的中间证书与吊销列表，用 Windows 已信任的根证书逐级验证。arm64 的系统包由 apt 按仓库签名核对，没有锁定版本。
-    - 共用的 cargo：已是 huacnlee/cargo 而版本不同时，两份脚本都报错退出，不替换；只替换 rustup 自带的那个。
+    - 共用的东西：arm64、Windows 两份脚本把“该停下”的判断全放在第一步，在任何安装之前。有 cargo 或 rustc 却没有脚本所用目录里的 rustup、cargo 既不是 rustup 自带的（与 rustup 不是同一个文件）也不是钉的版本、Visual Studio 2022 缺部件，都报错退出。版本串只说明是什么，不说明是谁装的，所以归属按是不是同一个文件判断。
+    - 仍会改动的（写在脚本开头或此处）：已有的 rustup 会加装钉的工具链，没有默认工具链时可能成为默认，rustup 自带的 cargo 会换成钉的 huacnlee/cargo；arm64 上点名的 apt 包会升到仓库的当前版本。脚本判断不了有没有人在用，只在空机器或环境已丢失时跑。
+    - 试跑还要留的记录：同一台上再跑一遍应当什么都不换；cargo 换成 rustup 的副本、有 cargo 而没有 rustup，都应当在第一步停下。arm64 的写在工作流里，Windows 的在临时机上做。
   - [x] T74.11 PR 的工作流：用户 12-25 定留在 GitHub 托管机，不迁。
   - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。
   - [ ] T74.13 Linux x86_64 替换机（A96，默认来源）：T74.4 的结果出自将停用的旧机器，不能代表新机器。替换机可用后，在本库自己的克隆里跑 `scripts/gate.sh`，合格标准同 T74.4，记提交、版本串、通过数；合格后才进 T74.8。

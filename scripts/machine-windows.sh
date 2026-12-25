@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # A Windows x64 machine with Git and Python, from no compiler to a passed gate; a backup for when the machine in use is lost.
+# A rustup already in C:\ely gets the pinned toolchain and cargo.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -34,17 +35,31 @@ PY
   echo "$1 *$3" | sha256sum -c -
 }
 
-at compiler
+stop() {
+  echo "machine-windows.sh: $*; other projects may use it, so ask before it changes" >&2
+  exit 1
+}
+
+at shared
 parts=Microsoft.VisualStudio.Component.VC.Tools.x86.x64,Microsoft.VisualStudio.Component.Windows11SDK.26100
 vswhere='/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe'
-compiler() { # its folder, or nothing
-  [ ! -x "$vswhere" ] || "$vswhere" -products '*' -version '[17.0,18.0)' -requires ${parts//,/ } -property installationPath
+studio() { # what vswhere is asked for: the folder, or nothing
+  [ ! -x "$vswhere" ] || "$vswhere" -products '*' -version '[17.0,18.0)' "$@" -property installationPath
 }
-found=$(compiler)
+found=$(studio -requires ${parts//,/ })
+partial=$(studio)
+[ -n "$found" ] || [ -z "$partial" ] || stop "$partial lacks one of $parts"
+if [ ! -e "$bin/rustup.exe" ] && command -v rustup cargo rustc; then stop "Rust is here without $bin/rustup.exe"; fi
+if [ -e "$bin/rustup.exe" ] && [ ! "$bin/cargo.exe" -ef "$bin/rustup.exe" ]; then
+  version=$("$bin/cargo.exe" --version)
+  [[ $version == *"huacnlee/cargo $fork,"* ]] || stop "$bin/cargo.exe is $version"
+fi
+
+at compiler
 if [ -z "$found" ]; then
   mkdir -p .nsh/vs
   powershell -NoProfile -File scripts/machine-windows.ps1 -Folder "$(cygpath -w "$PWD/.nsh/vs")" -Parts "$parts"
-  found=$(compiler)
+  found=$(studio -requires ${parts//,/ })
   [ -n "$found" ]
 fi
 echo "$found"
@@ -55,23 +70,19 @@ if [ ! -e "$bin/rustup.exe" ]; then
     https://static.rust-lang.org/rustup/archive/1.29.4/x86_64-pc-windows-msvc/rustup-init.exe .nsh/rustup-init.exe
   .nsh/rustup-init.exe -y --no-modify-path --profile minimal --default-toolchain none
 fi
-rustup toolchain install "$channel" --profile minimal --no-self-update
+"$bin/rustup.exe" toolchain install "$channel" --profile minimal --no-self-update
 
 at cargo
-version=$(cargo --version)
-if [[ $version == *huacnlee/cargo* && $version != *"huacnlee/cargo $fork,"* ]]; then
-  echo "machine-windows.sh: other projects share $version; ask them before it changes" >&2
-  exit 1
-elif [[ $version != *huacnlee/cargo* ]]; then
+if [ "$bin/cargo.exe" -ef "$bin/rustup.exe" ]; then
   download dd65d7ee5bd88419b8b734da3c17ba27867b012e033bb479c37989edec83934b \
     "https://github.com/huacnlee/cargo/releases/download/v$fork/cargo-$fork-x86_64-pc-windows-msvc.zip" .nsh/cargo.zip
   python -I -m zipfile -e .nsh/cargo.zip .nsh/cargo
-  rustup set auto-self-update disable
+  "$bin/rustup.exe" set auto-self-update disable
   # rustup's cargo.exe is a link to rustup.exe, so it is replaced by a rename and not written over.
   cp .nsh/cargo/cargo.exe "$bin/cargo.new.exe"
   mv -f "$bin/cargo.new.exe" "$bin/cargo.exe"
-  cargo --version | grep -F "huacnlee/cargo $fork,"
 fi
+"$bin/cargo.exe" --version | grep -F "huacnlee/cargo $fork,"
 
 at gate
 bash scripts/gate.sh python

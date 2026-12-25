@@ -20,7 +20,18 @@ jobs:
             useradd --create-home --uid "$1" builder
             echo "builder ALL=(ALL) NOPASSWD: ALL" >/etc/sudoers.d/builder
             if command -v cc cargo rustup git curl python3; then echo "the image is not empty" >&2; exit 1; fi
-            exec sudo -u builder -H CARGO_BUILD_JOBS=4 bash scripts/machine-arm.sh
+            run() { sudo -u builder -H CARGO_BUILD_JOBS=4 bash scripts/machine-arm.sh; }
+            run
+            echo "== again, with everything there"
+            run
+            bin=/home/builder/.cargo/bin
+            echo "== a cargo that is a copy of rustup: must stop"
+            mv "$bin/cargo" /tmp/cargo
+            cp "$bin/rustup" "$bin/cargo"
+            if run; then echo "it went on" >&2; exit 1; fi
+            echo "== a cargo without rustup: must stop"
+            mv "$bin/rustup" /tmp/rustup
+            if run; then echo "it went on" >&2; exit 1; fi
           ' machine "$(id -u)"
       - if: always()
         run: cat .nsh/machine-arm.tsv
