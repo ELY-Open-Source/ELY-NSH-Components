@@ -100,6 +100,11 @@
 - A93 2026-12-20 用户要求自动维护 issue 与 PR：Cindy 自动化 `4e79dae5`（每 4 小时 :37，America/New_York，绑定当前对话）扫描 issue、PR、评论、上游 NSH 版本与 CI。开工时无新 issue/PR：#1 等待 @realmorrisliu 的 Cadio PoC 回报，留 open；#4 已关；PR #2、#3 已合并；NSH 上游最新 v0.10.1 与本库一致。v0.3.3 之后 main 上有 3 个未发布提交（A90 后续：ActionSheet 背景与 5 个弹层面板退出 Tab 序，经 reviewer 与 advisor），另有本地未推送分支 `media-node-a11y`（d83429aa，VideoPlayer、NodeEditor 的同类修复，未经审查）。取 recommended option：把 d83429aa cherry-pick 到 main（不用该分支与 worktree），过 reviewer 后与前 3 个提交一起发布 0.3.4。
 - A94 2026-12-23 巡检规则（A93）跟随 NSH v0.11.0（02c8f4fb，crates.io 11:38Z、Release 11:51Z 发布）。四个 nsh crate 改 `"0.11.0"`（0.11 起各 nsh crate 互相精确钉版本，须同升），taffy 0.17；全库类型检查 0 错误，无需适配 API。0.11 的无头测试按 `hitSlop` 判定命中（#7456），测出 0030 MultiSelect 触屏缺陷：展开键的外扩区盖住清除键，点清除会展开列表；两键改为触屏 44 pt 实框（`end_key`，A80 的做法），桌面不变。桌面 Select、Combobox 弹层改为容纳最宽选项（#6721），采用上游新默认。
 - A95 2026-12-24 用户要求不再使用 Omarchy，linux 改在本机 WSL Ubuntu-26.04 上跑，用 huacnlee cargo（当日 Omarchy SSH 连续 6 次连不上，原因未查）。组件库的 Omarchy 主题跟随功能与已入库的 Omarchy 实测数据（CI 第 8、10 项）保留，不再更新。假设：巡检自动化 `4e79dae5` 的指令同步改为 WSL。WSL 首跑（f435a0cb）：`cargo test --workspace` 通过（单测 4、8，UI 4962）；WSLg 窗口 `nsh test App.test.tsx --target linux` 7/7；`nsh package --target linux` 通过。
+- A96 2026-12-25 用户要求：定时任务改到 Lody；编译与全量测试移到云机器（Windows x64、Linux x86_64 在 ExoRig，Linux arm64 在 Lody 云机器雷电芽衣），都能用后迁移 GitHub 工作流；UI、Android、iOS 测试只在 Mac 上做（取代 A95 与 T73.4 的 WSL 分工）。以下为假设，用户未逐条确认：
+  - 原文同时写了“每 24 小时”和“每 4 小时”：issue、PR、回复每天 03:00 扫描，NSH 版本与 CI 每 4 小时核对（纽约时间）。
+  - 两台 ExoRig 机器与 ElyOffice、Ely-GPUI-Components 共用：各用自己的克隆，不动别人的检出、`cargo`、`rustup`；队列为空且没有在跑的回合才派活。到 24 小时上限由 ElyOffice 的会话恢复。
+  - 仓库公开：外部 PR 的代码只在 GitHub 托管的机器上跑，自有机器只跑 main 的推送。与“全部迁移”相差这一块。
+  - 运行器登记要把 GitHub 的登记令牌传到机器上；ElyOffice 的会话转述用户定过“令牌不发给别的会话”，已问用户、未答复。答复前不登记。
 
 ## §0 准备
 
@@ -359,3 +364,15 @@
     - android（用户 12-25 选定在 WSL 装模拟器）：31 页拍完，0 失败，1344×2992，24 张与旧图不同，已上传。`scripts/android_wsl.sh` 在独立的网络与进程命名空间里跑 adb 与模拟器，每次新建设备；安卓偶尔漏掉到 10.0.2.2 的路由（应用 90 秒连不上），脚本固定该路由。最终版连续 5 次开机均通过。reviewer 前 2 轮 FAIL（隔离判断、清理、root 所有者、机器表；adb 等待无时限），第 3 轮 PASS（d254c070）。Windows 上的 adb 与 USB 真机未涉及。
   - [x] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
     - 完成（12-23 20:50 EST）：无进程占用时，用已校验 SHA-256 的 `.nsh/cli-0.11` 替换整个目录（未用 `install.ps1`）；`nsh --version` 为 0.11.0 (02c8f4f)。旧版备份在 `%LOCALAPPDATA%\nsh-0.10.1-old`。三台机器 CLI 均为 0.11.0。
+- [ ] T74 云机器、定时任务与工作流迁移（A96）。全量门禁 = `.github/workflows/ci.yml` 的各步，加 `cargo build --workspace`；cargo 须为 huacnlee/cargo。每台记下提交、时间、退出码、通过数。
+  - 12-25 扫描：无新 issue、PR、评论；#1 等 @realmorrisliu 的 PoC 回报，留 open。NSH 上游最新正式版 v0.11.0，与本库一致。329f3294 的 GitHub Actions 51828167780 success。
+  - [x] T74.1 Lody 定时任务两条，绑定主会话：`ely-nsh-daily-scan-20261225`（每天 03:00）、`ely-nsh-version-4h-20261225`（每 4 小时）。`lody_catalog` 列出两条且 enabled。Cindy 的任务表为空，旧的 `4e79dae5` 已不在。
+  - [ ] T74.2 Linux arm64（雷电芽衣）：装机脚本 `scripts/machine-linux.sh`，从系统包到门禁；版本写死，下载核对 SHA-256，失败即退出，每步记时间与退出码。最多 8 个编译任务。完成标准：脚本在该机退出码 0。
+  - [ ] T74.3 Linux x86_64（ExoRig，无 root、无 Docker）：先查宿主有无 C 编译器与 Python；够用就与 T74.2 共用一个脚本，按 `uname -m` 取下载。完成标准同上。
+  - [ ] T74.4 Windows x64（ExoRig，SYSTEM、无桌面）：装机脚本 `scripts/machine-windows.sh`；先读 ElyOffice 的同名脚本。只跑无头测试，不开窗口。完成标准同上。
+  - [ ] T74.5 Mac：同一提交跑全量门禁，再跑 `nsh test App.test.tsx` 的 macos、ios、android；缺 Android SDK 就装。Mac 不是云机器，不写装机脚本。
+  - [ ] T74.6 脚本在空机器上整份跑通：Linux x86_64、Windows 各开一台临时 ExoRig 机器，跑通后只删这两台；arm64 用 GitHub 托管的空 arm64 机器。现有机器不停、不删。依赖 T74.2–T74.4。
+  - [ ] T74.7 运行器：三台机器登记，Mac 用组织里现有的。运行器读不到代理凭据与别的项目的检出。等用户答复令牌一事。依赖 T74.2–T74.4。
+  - [ ] T74.8 工作流：main 推送的门禁在四个系统的自有机器上跑，PR 留在 GitHub 托管的机器。完成标准：一次 main 推送全绿。依赖 T74.7。
+  - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工；在最终提交上四个系统各跑一次全量门禁。依赖 T74.8。
+  - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。
