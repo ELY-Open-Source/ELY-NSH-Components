@@ -407,6 +407,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 首跑（50cbbdb6，12-25 19:14Z 至 19:23Z）不合格：`cargo build --workspace` 与 Rust 测试通过（单测 4、8，UI 4962）；tools、compose、acceptance、device 四步失败，根因是 Python 3.11 不能解析 `tools/compose.py:515`（要 3.12 以上，CI 用 3.14）。改用固定版本的 Python 3.14.11（python-build-standalone 20261215，核对 SHA-256）重跑。
     - 重跑（50cbbdb6，12-25 19:26:07Z 至 19:31:14Z，Python 3.14.11，cargo 1.102.0 (15a936eac)、rustc 1.100.1）合格：工具测试 121，单测 4、8，UI 4962，0 失败，与托管机一致；`cargo build --workspace` 首跑已完整编过；`ci.py --device` 退出码 1，仅第 8、10 项。reviewer 第 1 轮 FAIL 4 项（均不在本条），第 2 轮 PASS。
   - [ ] T74.5 Linux arm64（雷电芽衣）：等机器上别的项目的编译结束；在自己的克隆里过全量门禁，至多 8 个编译任务。
+    - 首次派活（e365d2b9，12-25 20:49Z）在环境核对停下，没有跑门禁：Debian 12 的 Python 是 3.11.2，`tools/` 要 3.12 以上，与 T74.4 同因。改用固定版本的 Python 3.14.11（python-build-standalone 20261215，核对 SHA-256），放在克隆的 `.nsh/` 里，不动系统；`machine-arm.sh` 同改。
   - [ ] T74.6 Windows x64（ExoRig 现有机器，SYSTEM、session 0）：用 Git Bash 在自己的克隆里过全量门禁，只跑无头测试。
     - 首跑（50cbbdb6，12-25 18:59Z 至 19:21Z）未完成：工具测试 121，Rust 测试通过（单测 4、8，UI 4962），`ci.py` 仅第 8、10 项未过；缺 `cargo build --workspace`。根因：发往这台的多行提示只送达第一行，代理没有收到规则与 `gate.sh`，按 `ci.yml` 自行跑的。以后发往这台的提示写成一行，发出后核对它复述的提交号。
     - 该次没有限制编译任务数，可用内存最低 404 MiB；重跑设 `CARGO_BUILD_JOBS`。Ely-GPUI-Components 的会话 01:00Z 前要在这台建账户，补跑排在其后。
