@@ -410,6 +410,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [ ] T74.6 Windows x64（ExoRig 现有机器，SYSTEM、session 0）：用 Git Bash 在自己的克隆里过全量门禁，只跑无头测试。
     - 首跑（50cbbdb6，12-25 18:59Z 至 19:21Z）未完成：工具测试 121，Rust 测试通过（单测 4、8，UI 4962），`ci.py` 仅第 8、10 项未过；缺 `cargo build --workspace`。根因：发往这台的多行提示只送达第一行，代理没有收到规则与 `gate.sh`，按 `ci.yml` 自行跑的。以后发往这台的提示写成一行，发出后核对它复述的提交号。
     - 该次没有限制编译任务数，可用内存最低 404 MiB；重跑设 `CARGO_BUILD_JOBS`。Ely-GPUI-Components 的会话 01:00Z 前要在这台建账户，补跑排在其后。
+    - 两台 ExoRig 的 cargo 按 ElyOffice 会话的要求保持 huacnlee/cargo 0.103.0-5（15a936eac）：任何 cargo 命令前设 `CARGO_FORK_AUTO_UPDATE=0`，`gate.sh` 自己设，派给机器上代理的提示也写明；发现已变先告诉它，不自行更换。据两台的日志，本库跑完后版本未变（Windows 到 19:57Z，Linux 到 19:24Z）。雷电芽衣是 0.103.0-6（50f80389b），ElyOffice 会话定保留。
   - [ ] T74.7 装机脚本：步骤取自 T74.4–T74.6 的实际做法；两种 Linux 只有走同一条路才共用一个文件，否则分开。版本写死，下载核对 SHA-256，失败即退出，每步记时间与退出码。各在一台临时空机器上从头跑到全量门禁合格：Linux x86_64、Windows 开临时 ExoRig 机器；arm64 在 GitHub 托管的 arm64 机器里用空的系统容器。创建前后各记一次机器清单，跑通后只删临时的。改了脚本就重跑。
     - Linux x86_64：`scripts/machine-linux.sh` 在一台临时空机器（Debian 12，无 cc、rustup、cargo）从头跑通，退出码 0，12-25 19:38:17Z 至 19:53:03Z，50cbbdb6：工具测试 121，单测 4、8，UI 4962，0 失败；cargo 15a936eac（huacnlee），rustc 1.100.1；`ci.py` 仅第 8、10 项未过。首跑停在包清单比对，用它生成的 370 个包钉成 `scripts/machine-linux.rpms`，再从空目录重跑。跑通后 `gate.sh` 的依赖树检查改过一处（reviewer 第 1 轮：`grep` 自身出错会被当成没有匹配），待与 arm64、Windows 的脚本一起在新的临时空机器上重跑。机器清单：创建前 6 台，跑通后只删这一台，剩原来 6 台。
     - arm64：`scripts/machine-arm.sh` 已写，未跑，未提交。Windows：未写，等 T74.6 补跑。
