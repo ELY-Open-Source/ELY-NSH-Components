@@ -68,43 +68,55 @@ def shoot_web(all_themes, jobs, pages=None):
 
 def shoot(target, all_themes, serial, jobs, pages=None):
     """Runs snapshot capture for `target` into `.nsh/snapshots/<target>`; web uses the packaged WASM gallery (L35)."""
+    if all_themes and target != "web":
+        raise ValueError("only the web is shot in every theme")
     shutil.rmtree(RUN, ignore_errors=True)
     for folder in theme_folders() if all_themes else [default_folder()]:
         (RUN / folder).mkdir(parents=True)
-    if target == "web":
-        shoot_web(all_themes, jobs, pages)
-    else:
-        test = "snapshots themes" if all_themes else "snapshots wide" if target == "linux" else "snapshots default"
-        env = {**os.environ, **perf.OPTIMIZED, **(perf.adb_for(serial)[1] if target == "android" else {})}
-        if target == "linux":
-            env["GDK_BACKEND"] = "x11"
-        filters = [f"{test} {p}" for p in pages] if pages else [f"{test} {g}" for g in groups()]
-
-        def run(display, flt):
-            command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", flt]
-            if target == "ios":
-                command += ["--device", IPHONE, "--headless"]
-            if target == "linux":
-                command = ["xvfb-run", "-n", str(display), "-s", "-screen 0 1920x1080x24", *command]
-            print(f"== {' '.join(command)}", flush=True)
-            if subprocess.run(command, cwd=source.ROOT, env=env).returncode != 0:
-                raise RuntimeError(f"snapshot test failed on {target}: {flt}")
-
-        with ThreadPoolExecutor(jobs) as pool:
-            for future in [pool.submit(run, n, f) for n, f in enumerate(filters, DISPLAY)]:
-                future.result()
-    out = SHOTS / target
-    out.mkdir(parents=True, exist_ok=True)
-    for folder in RUN.iterdir():
-        dest = out / folder.name
-        if pages:
-            dest.mkdir(parents=True, exist_ok=True)
-            for png in folder.glob("*.png"):
-                shutil.copy2(png, dest / png.name)
+    whole = False
+    try:
+        if target == "web":
+            shoot_web(all_themes, jobs, pages)
         else:
+            shoot_native(target, serial, jobs, pages)
+        whole = not pages
+    finally:
+        keep(target, whole)
+
+
+def keep(target, whole):
+    """Moves the run's PNGs to `.nsh/snapshots/<target>`: over the old ones, or in their place after a `whole` run."""
+    for folder in RUN.iterdir():
+        dest = SHOTS / target / folder.name
+        if whole:
             shutil.rmtree(dest, ignore_errors=True)
-            folder.rename(dest)
+        dest.mkdir(parents=True, exist_ok=True)
+        for png in folder.glob("*.png"):
+            shutil.copy2(png, dest / png.name)
     shutil.rmtree(RUN)
+
+
+def shoot_native(target, serial, jobs, pages):
+    """Shoots the default theme with `nsh test`, `jobs` page groups at once."""
+    test = "snapshots wide" if target == "linux" else "snapshots default"
+    env = {**os.environ, **perf.OPTIMIZED, **(perf.adb_for(serial)[1] if target == "android" else {})}
+    if target == "linux":
+        env["GDK_BACKEND"] = "x11"
+    filters = [f"{test} {p}" for p in pages] if pages else [f"{test} {g}" for g in groups()]
+
+    def run(display, flt):
+        command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", flt]
+        if target == "ios":
+            command += ["--device", IPHONE, "--headless"]
+        if target == "linux":
+            command = ["xvfb-run", "-n", str(display), "-s", "-screen 0 1920x1080x24", *command]
+        print(f"== {' '.join(command)}", flush=True)
+        if subprocess.run(command, cwd=source.ROOT, env=env).returncode != 0:
+            raise RuntimeError(f"snapshot test failed on {target}: {flt}")
+
+    with ThreadPoolExecutor(jobs) as pool:
+        for future in [pool.submit(run, n, f) for n, f in enumerate(filters, DISPLAY)]:
+            future.result()
 
 
 def collect(index):

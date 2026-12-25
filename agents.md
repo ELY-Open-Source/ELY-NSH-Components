@@ -9,7 +9,7 @@
 - Rust stable ≥ 1.100（`rust-toolchain.toml`），cargo 用 https://huacnlee.github.io/cargo/。
 - Cargo workspace：`crates/ely-base`（包名 `ely-nsh-base`，0001–0360；`behavior/` 无样式层，基于 `nsh_base`；`styled/` 样式层，只读 `tokens.rs`）；`crates/ely-<domain>`（包名 `ely-nsh-<domain>`，0361–2640，只依赖 `ely-nsh-base`）；`crates/ely-ui`（包名 `ely-nsh-ui`）注册基础组件、`Themes`、`DomainCopy` 与字体，导出 `ely/ui`；每个领域 crate 自带 `#[native_module("ely/<domain>")]`，导出 `ely/<domain>`（nsh.json `rust` 列出全部 crate）。web 上每个领域集合是一个按需加载的 side module（A62）。
 - ely-base 第三方依赖：`qrcode`（0094 QrCode 编码，关默认特性）、`barcoders`（0095 Barcode 的 Code 128 编码，仅 `std`）、`serde_json`（0160 JsonViewer，`preserve_order`）、`chrono`（0199–0210 日期时间，与 nsh-base 同版本；非 wasm 开 `clock` 取本地时区，web 经 nsh.js `local_offset`）；均为纯 Rust，六 target 可编译。
-- 环境与各机操作见 `docs/environment.md`；Android 测试用只连模拟器的 adb server（`ANDROID_ADB_SERVER_PORT=5039`）。
+- 环境与各机操作见 `docs/environment.md`；本机不得再起第二个 adb server，Android 测试停用，待换隔离环境（2026-12-25）。
 - 根目录是 NSH mixed app（gallery，`App.tsx`）。网站 = `site/` 手写落地页（HTML、CSS、原生 ES 模块）+ `/gallery/` 下的 WASM gallery：`nsh package --target web -o .nsh/site`，再 `python tools/website.py build` 汇总到 `.nsh/www`，`npx wrangler deploy`（Workers 静态资源，`/snap/<sha>.png` 由 `site/worker.js` 读 R2；站点 https://elynsh.elydora.com 为 `wrangler.jsonc` 自定义域名，构建时 `ELY_SITE_ORIGIN` 取该地址）。设计契约见 `docs/site.md`，快照见 `docs/snapshots.md`。
 - CI：`tools/ci.py` 跑 PRD §14 十项与 §9 lint，GitHub Actions（`.github/workflows/ci.yml`）在 ubuntu 上跑工具测试、token/对比度校验、`cargo test --workspace` 与 `tools/ci.py`。
 - 生成物：`tools/manifest.py` 由组件源码生成 `manifest.json`、`gallery/pages.ts`（每页 `import()` 自己的 demo）、`ely/aliases*.tsx`（按主组件所在集合分文件）；`tools/scan`（Rust/syn）读组件渲染树，`tools/similarity.py` 算结构相似度；`tools/gate.py NNNN-NNNN` 为每批门禁。
@@ -28,7 +28,7 @@
 
 ## 机器
 
-- 本机 Windows：windows target、Android 模拟器。
+- 本机 Windows：windows target、web、Android 打包。
 - Mac（`python scripts/remote.py mac exec ...`）：macos、ios 模拟器。
 - 本机 WSL Ubuntu-26.04（`wsl.exe -d Ubuntu-26.04 -- bash -lc '...'`，仓库 `~/Github/ELY-NSH-Components`，huacnlee cargo）：linux。Omarchy 自 2026-12-24 停用（A95）。
 - 网关主机、用户、端口与密码取自环境变量 `ELY_REMOTE_HOST`、`ELY_REMOTE_USER`、`ELY_REMOTE_PORT_MAC`、`ELY_REMOTE_PORT_OMARCHY`、`ELY_REMOTE_PASS`，不入库。

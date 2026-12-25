@@ -44,22 +44,16 @@ nsh-testing = "0.11.0"
 |---|---|---|
 | windows | MSVC Build Tools、Windows SDK；LLVM `C:\Program Files\LLVM\bin`（clang、llvm-ar） | LLVM 已加入用户 PATH |
 | web | rust `wasm32-unknown-unknown`；clang（`zstd-sys` 编 wasm 用）；`wasm-bindgen`、`wasm-opt` | 已装 |
-| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装 |
+| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 打包可用；AVD 已不在本机，测试停用，见下 |
 | ios | Xcode 27.2；rust `aarch64-apple-ios-sim`、`aarch64-apple-ios`（stable 工具链）；模拟器 iPhone 18 Pro Max | 已装 |
 | macos | Xcode 命令行工具 | 已装 |
 | linux | GTK ≥ 4.14、clang | 已装 |
 
 ## Android 设备选择
 
-本机 USB 连着 10 台真机。NSH 0.4.0 取 `adb devices` 的第一台（`android.rs` `device()`），没有选设备参数；0.9.0 起 `nsh test --device emulator-5554` 指定设备，仍用下面的独立 adb server。测试只连模拟器：
+**本机不得再起第二个 adb server（2026-12-25）。** adb 37.0.1 的 `--one-device none-usb` 已不起作用，5039 端口的独立 server 会接上空闲的 USB 真机，而真机由其他项目经默认 server 使用。AVD `ely_api35_x86_64` 也已不在本机。Android 测试与快照待换隔离的环境（T73.4）；`tools/perf.py`、`tools/snapshots.py` 只用已在运行的 5039 server，没有就报错，不自行启动。
 
-```sh
-emulator -avd ely_api35_x86_64 -no-snapshot-save -gpu host -no-audio -no-boot-anim
-export ANDROID_ADB_SERVER_PORT=5039
-adb --one-device none-usb start-server   # 只连本地模拟器的独立 adb server
-```
-
-2026-12-25：adb 37.0.1 下 `--one-device none-usb` 不再起作用，独立 server 会接上空闲的 USB 真机；真机由其他项目使用，本机不得再起第二个 adb server。AVD `ely_api35_x86_64` 已不在本机。Android 快照待换隔离的环境再拍（T73.4）。
+此前（NSH 0.9.0–0.10.1，adb 旧版）的做法：`emulator -avd ely_api35_x86_64 -no-snapshot-save -gpu host`，`ANDROID_ADB_SERVER_PORT=5039`，`adb --one-device none-usb start-server`，`nsh test --device emulator-5554`。
 
 ## Omarchy 显示
 

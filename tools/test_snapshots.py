@@ -79,6 +79,34 @@ class ShootWebTest(unittest.TestCase):
             self.assertTrue((shots / "web" / "orthographic-light" / "0001.png").exists())
             self.assertTrue((shots / "web" / "orthographic-light" / "0002.png").exists())
 
+    def test_a_failed_group_keeps_the_shots_of_the_others(self):
+        with tempfile.TemporaryDirectory(dir=snapshots.source.ROOT) as root:
+            shots = Path(root)
+            run = shots / "run"
+            png(shots / "linux" / "orthographic-light" / "0200.png", 1896, 1031)
+
+            def fake_run(cmd, cwd=None, env=None):
+                failed = cmd[-1] == "snapshots wide 02"
+                if not failed:
+                    png(run / "orthographic-light" / "0100.png", 1896, 1031)
+                return mock.Mock(returncode=int(failed))
+
+            with (
+                mock.patch.object(snapshots, "SHOTS", shots),
+                mock.patch.object(snapshots, "RUN", run),
+                mock.patch.object(snapshots, "groups", return_value=["01", "02"]),
+                mock.patch.object(snapshots.source, "nsh", return_value="nsh"),
+                mock.patch.object(snapshots.subprocess, "run", side_effect=fake_run),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "snapshots wide 02"):
+                    snapshots.shoot("linux", False, "emulator-5554", 2)
+            kept = {p.name for p in (shots / "linux" / "orthographic-light").glob("*.png")}
+            self.assertEqual(kept, {"0100.png", "0200.png"})
+
+    def test_only_the_web_is_shot_in_every_theme(self):
+        with self.assertRaisesRegex(ValueError, "only the web"):
+            snapshots.shoot("linux", True, "emulator-5554", 1)
+
     def test_opened_modal_table_is_shared_and_valid(self):
         opened = json.loads((snapshots.source.ROOT / ".snapshots" / "opened.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(opened), ["0181", "0392"])

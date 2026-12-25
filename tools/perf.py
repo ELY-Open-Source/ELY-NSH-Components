@@ -7,6 +7,7 @@ import json
 import math
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -264,7 +265,11 @@ class Web:
 
 
 def adb_for(serial):
-    """adb on a server of its own, which sees emulators only: `nsh test` takes the first device it lists."""
+    """adb on a running server of its own, which sees emulators only: `nsh test` takes the first device it lists."""
+    # adb starts a missing server by itself, and that one takes the USB phones other projects use.
+    with socket.socket() as probe:
+        if probe.connect_ex(("127.0.0.1", int(ADB_PORT))) != 0:
+            raise RuntimeError(f"no adb server on port {ADB_PORT}: see docs/environment.md")
     env = {"ANDROID_ADB_SERVER_PORT": ADB_PORT}
     listed = subprocess.run(["adb", "devices"], env={**os.environ, **env}, capture_output=True, text=True,
                             check=True).stdout

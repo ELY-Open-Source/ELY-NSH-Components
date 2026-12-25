@@ -354,7 +354,7 @@
   - [ ] T73.4 快照：0030 与用到它的领域件（iOS、Android 触屏外观）、CameraCapture 与 Pagination 相关页重拍并发布。
     - 前置：`tools/shoot_web.mjs` 改为等画面静止再截图（现为标题出现后 300 ms，CPU 满载时拍到未加载完的页）；等本机负载下降再拍。
     - linux 快照原在 Omarchy 拍，统一 1896×1031；WSLg 窗口尺寸不同则 `publish` 会停（同一目录尺寸须一致），重拍前先核对 WSLg 能否拍出该尺寸，不能则 linux 全部重拍。
-    - 12-25：受影响 31 页（0030、0112、0244 与 28 个用到它们的领域件）。`tools/shoot_web.mjs` 改为等 demo 挂载、画面静止再截，两次独立截图除视频页外逐字节相同。web（20 主题，620 张）、windows、macos 各 31 页已拍，尺寸与线上一致。ios 首拍落在开着的 Pro Max 上（1320×2868），改为固定 iPhone 17 重拍。linux 在 WSL 能拍 1896×1031，但旧图字号随 Omarchy 系统缩放偏小，全部 2640 页重拍。
+    - 12-25：受影响 31 页（0030、0112、0244 与 28 个用到它们的领域件）。`tools/shoot_web.mjs` 改为等 demo 挂载、画面静止再截，抽 6 页各截两次，除视频页 0096 外逐字节相同。web（20 主题，620 张）、windows、macos 各 31 页已拍，尺寸与线上一致。ios 首拍落在开着的 Pro Max 上（1320×2868），改为固定 iPhone 17 重拍。linux 在 WSL 能拍 1896×1031，但旧图字号随 Omarchy 系统缩放偏小，全部 2640 页重拍。
     - [!] android 未拍：AVD 已不在本机；adb 37 的 `--one-device none-usb` 失效，独立 server 会接上 USB 真机（其他项目在用），已停。线上 android 快照仍是旧外观。
   - [x] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
     - 完成（12-23 20:50 EST）：无进程占用时，用已校验 SHA-256 的 `.nsh/cli-0.11` 替换整个目录（未用 `install.ps1`）；`nsh --version` 为 0.11.0 (02c8f4f)。旧版备份在 `%LOCALAPPDATA%\nsh-0.10.1-old`。三台机器 CLI 均为 0.11.0。

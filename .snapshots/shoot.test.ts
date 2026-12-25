@@ -1,11 +1,10 @@
-import { type ColorScheme, open, test } from "nsh/test";
+import { open, test } from "nsh/test";
 import manifest from "../manifest.json";
 import openedMap from "./opened.json";
 import themes from "../themes/index.json";
 
 // tools/snapshots.py collects this directory after each run.
 const OUT = ".nsh/snapshots/run";
-const SCHEMES: ColorScheme[] = ["light", "dark"];
 // A page's first render on a software renderer can take several seconds.
 const RENDER = 30_000;
 // The window of the Linux snapshots: the wide layout, with the domain tree.
@@ -38,18 +37,4 @@ for (const [name, size] of [["default", undefined], ["wide", WIDE]] as const) {
       await app.screenshot(`${OUT}/${themes[0].id}-light/${page.number}.png`);
     }, 120_000);
   }
-}
-// Themes switch in place on native targets (PRD §10); web modal pages reload per theme in tools/shoot_web.mjs.
-for (const page of pages) {
-  test(`snapshots themes ${page.number}`, async () => {
-    const app = await openPage(page);
-    for (const scheme of SCHEMES) {
-      await app.setColorScheme(scheme);
-      for (const theme of themes) {
-        await app.press(`id:themes >> role:button[${theme.name}]`);
-        await app.wait(150);
-        await app.screenshot(`${OUT}/${theme.id}-${scheme}/${page.number}.png`);
-      }
-    }
-  }, 300_000);
 }
