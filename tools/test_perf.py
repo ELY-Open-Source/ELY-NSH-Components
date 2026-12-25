@@ -1,3 +1,4 @@
+import re
 import unittest
 from unittest import mock
 
@@ -165,6 +166,17 @@ class PerfTest(unittest.TestCase):
     def test_scenario_names_come_from_the_test_files(self):
         names = perf.scenarios("perf/button.test.ts")
         self.assertEqual(names, ["0001 Button press and theme"])
+
+    def test_the_filter_selects_the_scenarios_and_no_other_test(self):
+        def names(files):
+            return [n for f in files for n in re.findall(r'^test\("([^"]+)"', f.read_text(encoding="utf-8"), re.M)]
+
+        scenarios = names((perf.source.ROOT / "perf").glob("*.test.ts"))
+        others = names(perf.source.ROOT.glob("*.test.tsx"))
+        self.assertTrue(scenarios and others)
+        self.assertEqual([n for n in scenarios if perf.SCENARIO_TEST not in n], [])
+        self.assertEqual([n for n in others if perf.SCENARIO_TEST in n], [])
+
 
 if __name__ == "__main__":
     unittest.main()

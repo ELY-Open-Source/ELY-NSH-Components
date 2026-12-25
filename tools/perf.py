@@ -29,6 +29,8 @@ WINDOW = 120
 MARK = re.compile(r"@@perf (?P<name>.+?)\s*$")
 FAILED = re.compile(r"✗ \S+ › (?P<name>\d{4} [^:]+):")
 SCENARIO = re.compile(r'measure\(app, "([^"]+)"')
+# In the name of every scenario's test (`0001 Button: presses`) and of no other test of the app.
+SCENARIO_TEST = ": "
 LINE = re.compile(r"nsh::fps fps (?P<fps>\d+)/(?P<hz>\d+) frame (?P<frame>[\d./]+) gap (?P<gap>[\d./]+) over (?P<over>\d+)%")
 HOST = "com.longbridge.nsh.host"
 ADB_PORT = "5039"
@@ -293,7 +295,7 @@ def measure(target, path, serial):
     a failed test, or one without a result when `nsh test` ends, is an error result, and so is the last one measured when
     `nsh test` exits non-zero without a failed test (it may have crashed as it ended)."""
     expected = scenarios(path)
-    command = [source.nsh(), "-v", "test", path, "--target", target] + (["--fps"] if target in FPS_TARGETS else [])
+    command = [source.nsh(), "-v", "test", path, "--filter", SCENARIO_TEST, "--target", target] + (["--fps"] if target in FPS_TARGETS else [])
     env = {**os.environ, **OPTIMIZED}
     if target == "android":
         adb, extra = adb_for(serial)
@@ -375,7 +377,7 @@ def main():
     parser.add_argument("--target", required=True, choices=TARGETS)
     parser.add_argument("--device", help="the report's device (default: the target; Omarchy: omarchy)")
     parser.add_argument("--serial", default="emulator-5554", help="the Android emulator")
-    parser.add_argument("tests", nargs="*", help="scenario files, one `nsh test` each (default: the app's tests in one run, perf/ and App.test.tsx)")
+    parser.add_argument("tests", nargs="*", help="scenario files, one `nsh test` each (default: all of perf/ in one run)")
     args = parser.parse_args()
     device = args.device or args.target
     path = RESULTS / f"{device}.json"
