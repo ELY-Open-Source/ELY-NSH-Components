@@ -397,10 +397,11 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [!] T74.0 计划审查：三轮未过审。第 3 轮（fe2d5c99）两项：取消了非 main 与 tag 的 CI 触发；Mac 的 `nsh test` 没有要求全部通过。两项已按意见改，未经复审；由 T74.10 的 advisor 终审一并核对。
   - [x] T74.1 Lody 定时任务两条，绑定主会话：`ely-nsh-daily-scan-20261225`（每天 03:00）、`ely-nsh-version-4h-20261225`（每 4 小时）。`lody_catalog` 列出两条且 enabled。Cindy 的任务表为空，旧的 `4e79dae5` 已不在。扫描后的处理见本节开头。
   - [x] T74.2 Issue #1：协议、crates.io 依赖、独立消费三项已随 0.2.1、0.2.2 完成；@realmorrisliu 12-15 已回报 Cadio 接入通过；`nsh-ui-sdk` 的可选适配已由对方合并（realmorrisliu/nsh-ui-sdk 的 PR 19，12-16；PR 21 升到 ely-nsh-base 0.3.1）。没有剩余工作。已用 writer 的正文回复（issuecomment-8073791502）并关闭；reviewer 第 1 轮 FAIL（超长），第 2 轮 PASS。
-  - [ ] T74.3 Mac（经 SSH）：过全量门禁；`nsh test App.test.tsx` 的 macos、ios、android 三个 target 都须全部用例通过（现为 7 个），缺一个即不合格。Android 缺 arm64 系统镜像与 JDK，先装；先核对现有的 adb server，不碰别的项目的设备。
+  - [ ] T74.3 Mac（经 SSH）：过全量门禁；`nsh test App.test.tsx` 的 macos、ios、android 三个 target 都须全部用例通过（现为 5 个），`App.wide.test.tsx` 在 macos 上全部通过（2 个），缺一个即不合格。Android 缺 arm64 系统镜像与 JDK，先装；先核对现有的 adb server，不碰别的项目的设备。
     - 门禁（50cbbdb6，12-25 18:46:28Z 至 19:01:24Z）：各步退出码 0；cargo 1.102.0（huacnlee/cargo 0.103.0-6）、rustc 1.100.1；工具测试 121，单测 4、8，UI 4962，0 失败，与托管机一致。`ci.py --device` 退出码 1：第 8、10 项 FAIL，同前。
     - Android 环境已装：NDK 28.1.13356709、`android-35;google_apis` 的 arm64 系统镜像、rust 目标；JDK 用已有的 `openjdk@17`。
-    - `nsh test App.test.tsx --target macos`（50cbbdb6）7/7 通过；ios、android 待跑完。
+    - `nsh test App.test.tsx`（50cbbdb6，当时 7 个用例）：macos 7/7；ios（iPhone 17 模拟器）5/7；android（arm64 模拟器）5/7。两个手机平台失败的是同样两条宽窗口用例：`open` 的 `width` 在 iOS、Android 上报 `ERR_NSH_TEST_UNSUPPORTED`（NSH 文档写明，应用占满设备屏幕），而树形侧栏只在 768 pt 以上显示。`process.platform` 是宿主系统，测试里读不到目标平台，不能按平台跳过。
+    - 修法：两条用例原样移到 `App.wide.test.tsx`，只在桌面跑；`App.test.tsx` 剩 5 条，三个 target 都跑。代价：平板上的树形侧栏没有真机用例。本机无头：`App.test.tsx` 5/5，`App.wide.test.tsx` 2/2。修后的三个 target 在 T74.9 的最终提交上重跑。
   - [ ] T74.4 Linux x86_64（ExoRig 现有机器，无 root、无 Docker）：先只读查宿主有无 C 编译器与 Python；不够就问 ElyOffice 的会话能否只读使用它的 AlmaLinux 8 根，不能则标 [!]。在自己的克隆里过全量门禁。
     - 宿主（Debian 12）没有 C 编译器与 Rust；ElyOffice 的会话同意借用它的 AlmaLinux 8 根：另存 `enter-nsh`，只改 `r=`，共用的 `/opt/rustup`、`/opt/ely-cargo` 只用不改。
     - 首跑（50cbbdb6，12-25 19:14Z 至 19:23Z）不合格：`cargo build --workspace` 与 Rust 测试通过（单测 4、8，UI 4962）；tools、compose、acceptance、device 四步失败，根因是 Python 3.11 不能解析 `tools/compose.py:515`（要 3.12 以上，CI 用 3.14）。改用固定版本的 Python 3.14.11（python-build-standalone 20261215，核对 SHA-256）重跑。
@@ -410,10 +411,12 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 首跑（50cbbdb6，12-25 18:59Z 至 19:21Z）未完成：工具测试 121，Rust 测试通过（单测 4、8，UI 4962），`ci.py` 仅第 8、10 项未过；缺 `cargo build --workspace`。根因：发往这台的多行提示只送达第一行，代理没有收到规则与 `gate.sh`，按 `ci.yml` 自行跑的。以后发往这台的提示写成一行，发出后核对它复述的提交号。
     - 该次没有限制编译任务数，可用内存最低 404 MiB；重跑设 `CARGO_BUILD_JOBS`。Ely-GPUI-Components 的会话 01:00Z 前要在这台建账户，补跑排在其后。
   - [ ] T74.7 装机脚本：步骤取自 T74.4–T74.6 的实际做法；两种 Linux 只有走同一条路才共用一个文件，否则分开。版本写死，下载核对 SHA-256，失败即退出，每步记时间与退出码。各在一台临时空机器上从头跑到全量门禁合格：Linux x86_64、Windows 开临时 ExoRig 机器；arm64 在 GitHub 托管的 arm64 机器里用空的系统容器。创建前后各记一次机器清单，跑通后只删临时的。改了脚本就重跑。
+    - Linux x86_64：`scripts/machine-linux.sh` 在一台临时空机器（Debian 12，无 cc、rustup、cargo）从头跑通，退出码 0，12-25 19:38:17Z 至 19:53:03Z，50cbbdb6：工具测试 121，单测 4、8，UI 4962，0 失败；cargo 15a936eac（huacnlee），rustc 1.100.1；`ci.py` 仅第 8、10 项未过。首跑停在包清单比对，用它生成的 370 个包钉成 `scripts/machine-linux.rpms`，再从空目录重跑。机器清单：创建前 6 台，跑通后只删这一台，剩原来 6 台。
+    - arm64：`scripts/machine-arm.sh` 已写，未跑，未提交。Windows：未写，等 T74.6 补跑。
   - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
     - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
     - 恢复：机器由 ElyOffice 的会话恢复（它已答复），运行器登记由 Ely-GPUI-Components 的会话恢复；具体命令在登记时查明，写进 T74.9 的文档。
-  - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`）全过；Mac 经 SSH 的 `nsh test` 三个 target 全部用例通过。
+  - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`）全过；Mac 经 SSH 的 `nsh test App.test.tsx` 三个 target 与 `App.wide.test.tsx` 的 macos 全部用例通过。
   - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。
   - [x] T74.11 PR 的工作流：用户 12-25 定留在 GitHub 托管机，不迁。
   - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。
