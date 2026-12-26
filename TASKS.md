@@ -104,7 +104,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
 - A95 2026-12-24 用户要求不再使用 Omarchy，linux 改在本机 WSL Ubuntu-26.04 上跑，用 huacnlee cargo（当日 Omarchy SSH 连续 6 次连不上，原因未查）。组件库的 Omarchy 主题跟随功能与已入库的 Omarchy 实测数据（CI 第 8、10 项）保留，不再更新。假设：巡检自动化 `4e79dae5` 的指令同步改为 WSL。WSL 首跑（f435a0cb）：`cargo test --workspace` 通过（单测 4、8，UI 4962）；WSLg 窗口 `nsh test App.test.tsx --target linux` 7/7；`nsh package --target linux` 通过。
 - A96 2026-12-25 用户要求：定时任务改到 Lody；编译与全量测试移到云机器（Windows x64、Linux x86_64 在 ExoRig，Linux arm64 在 Lody 云机器雷电芽衣），都能用后把 GitHub 工作流全部迁过去；UI、Android、iOS 测试只在 Mac 上做，Mac 经 SSH 操作（取代 A95 与 T73.4 的 WSL 分工）；装机脚本只作备用，只在临时空机器上试跑，现有机器不停、不删，到 24 小时上限先恢复，环境不在才跑脚本。
   - 用户另在 Ely-GPUI-Components 的会话里同意：三台云机器登记为组织运行器，对组织所有项目开放。由那个会话登记，标签 `ely-windows-x64`、`ely-linux-x64`、`ely-linux-arm64`；本库只用标签，不另登记、不传令牌。
-  - 假设（用户未确认）：原文同时写了“每 24 小时”和“每 4 小时”，取 issue、PR、回复每天 03:00 扫描，NSH 版本与 CI 每 4 小时核对（纽约时间）。
+  - 用户 12-26 定：扫描只有每 24 小时一次（每天 03:00，纽约时间），issue、PR、双方回复、NSH 版本与 CI 都在这一次里做。原先把版本与 CI 拆成每 4 小时一次是误解，已停。
   - 用户 12-25 定：外部 PR 的检查留在 GitHub 托管的机器上。代价是 PR 只在 ubuntu 上验，其余系统的失败合并后才看到。假设：其他分支与 tag 的推送同样留在托管机，只有 main 的推送进自有机器。
   - 假设：两台 ExoRig 机器与 ElyOffice、Ely-GPUI-Components 共用，各用自己的克隆，不动别人的检出、`cargo`、`rustup`；手动派活只在队列为空时。运行器由推送触发，不看这个队列。
   - 用户 12-25 定：窗口测试只在 Mac 上做。linux、windows 的窗口测试与快照不再做，沿用已入库的结果；PRD §12、§14 第 4、8 项、§15 与此不同处以本条为准，PRD 原文照录不改。
@@ -387,7 +387,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     |---|---|---|
     | 定时扫描，绑定当前对话，删除旧任务 | T74.1 | `lody_catalog` 的列表；Cindy 任务表为空 |
     | 新条目进 TASKS，自动修复与合并，回复并关闭，追踪作者答复，发小版本 | 本节开头的规则 | 每次扫描的记录 |
-    | NSH 与上游一致，CI 全绿 | T74.1 | 每 4 小时的核对 |
+    | NSH 与上游一致，CI 全绿 | T74.1 | 每日扫描的记录 |
     | Windows、Linux x86、Linux ARM 各在指定机器上编译与全量测试 | T74.4–T74.6、T74.13 | 每台的提交、版本串、通过数 |
     | Mac 经 SSH；UI、Android、iOS 只在 Mac | T74.3、T74.9 | 三个 target 全部用例通过的记录 |
     | 全用 huacnlee/cargo | T74.3–T74.9、T74.13 | 门禁里的核对步 |
@@ -398,7 +398,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     | 与 ElyOffice 联动 | T74.4、T74.6、T74.8 | 派活前的队列记录；由谁恢复写进环境文档 |
   - 12-25 扫描：无新 issue、PR、评论。NSH 上游最新正式版 v0.11.0，与本库一致。329f3294 的 GitHub Actions 51828167780 success（同次运行注明第 8、10 项未过）。
   - [!] T74.0 计划审查：三轮未过审。第 3 轮（fe2d5c99）两项：取消了非 main 与 tag 的 CI 触发；Mac 的 `nsh test` 没有要求全部通过。两项已按意见改，未经复审；由 T74.10 的 advisor 终审一并核对。
-  - [x] T74.1 Lody 定时任务两条，绑定主会话：`ely-nsh-daily-scan-20261225`（每天 03:00）、`ely-nsh-version-4h-20261225`（每 4 小时）。`lody_catalog` 列出两条且 enabled。Cindy 的任务表为空，旧的 `4e79dae5` 已不在。扫描后的处理见本节开头。
+  - [x] T74.1 Lody 定时任务一条，绑定主会话：`ely-nsh-daily-scan-20261225`（每天 03:00），含 NSH 版本与 CI 核对，`lody_catalog` 列出且 enabled。`ely-nsh-version-4h-20261225`（每 4 小时）12-26 停用。Cindy 的任务表为空，旧的 `4e79dae5` 已不在。扫描后的处理见本节开头。
   - [x] T74.2 Issue #1：协议、crates.io 依赖、独立消费三项已随 0.2.1、0.2.2 完成；@realmorrisliu 12-15 已回报 Cadio 接入通过；`nsh-ui-sdk` 的可选适配已由对方合并（realmorrisliu/nsh-ui-sdk 的 PR 19，12-16；PR 21 升到 ely-nsh-base 0.3.1）。没有剩余工作。已用 writer 的正文回复（issuecomment-8073791502）并关闭；reviewer 第 1 轮 FAIL（超长），第 2 轮 PASS。
   - [x] T74.3 Mac（经 SSH）：过全量门禁；`nsh test App.test.tsx` 的 macos、ios、android 三个 target 都须全部用例通过（现为 5 个），`App.wide.test.tsx` 在 macos 上全部通过（2 个），缺一个即不合格。Android 缺 NDK、arm64 系统镜像与 rust 目标，先装；先核对现有的 adb server，不碰别的项目的设备。
     - 门禁（50cbbdb6，12-25 18:46:28Z 至 19:01:24Z）：各步退出码 0；cargo 1.102.0（huacnlee/cargo 0.103.0-6）、rustc 1.100.1；工具测试 121，单测 4、8，UI 4962，0 失败，与托管机一致。`ci.py --device` 退出码 1：第 8、10 项 FAIL，同前。
