@@ -107,12 +107,16 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - 用户 12-26 定：扫描只有每 24 小时一次（每天 03:00，纽约时间），issue、PR、双方回复、NSH 版本与 CI 都在这一次里做。原先把版本与 CI 拆成每 4 小时一次是误解，已停。
   - 用户 12-25 定：外部 PR 的检查留在 GitHub 托管的机器上。代价是 PR 只在 ubuntu 上验，其余系统的失败合并后才看到。假设：其他分支与 tag 的推送同样留在托管机，只有 main 的推送进自有机器。
   - 假设：两台 ExoRig 机器与 ElyOffice、Ely-GPUI-Components 共用，各用自己的克隆，不动别人的检出、`cargo`、`rustup`；手动派活只在队列为空时。运行器由推送触发，不看这个队列。
-  - 用户 12-25 定：窗口测试只在 Mac 上做。linux、windows 的窗口测试与快照不再做，沿用已入库的结果；PRD §12、§14 第 4、8 项、§15 与此不同处以本条为准，PRD 原文照录不改。
+  - 用户 12-25 定：窗口测试只在 Mac 上做。其中 linux 一项已被 12-26 的决定取代，改在新的 Linux 机器上跑（T74.14）；windows 的窗口测试与两个平台的快照不再做，沿用已入库的结果；PRD §12、§14 第 4、8 项、§15 与此不同处以本条为准，PRD 原文照录不改。
   - 假设：没有空的 arm64 云机器可临时开，T74.7 用 GitHub 托管的 arm64 机器里的空系统容器代替。
   - 假设：T74.3 至 T74.7 是不同机器上的独立工作，可以并行、分别勾选；外部原因卡住一条时，先做不依赖它的部分，T74.8 起严格按序。
   - 假设：每批条数，用户同时写了 6 与 8，取 6；“排队超过 1 小时按未通过”是本库自定。
   - 用户 12-25 23:08Z 定：ExoRig 不再用 Modal（太贵），一律用默认来源开机，不写 `--provider modal`；手上的工作收尾后，共用的 Linux x86_64 机器换成默认机器。取代上文“现有机器不停”对这台的约束；“无 root、无 Docker”与 cargo 钉 0.103.0-5 对替换机是否成立，开出来后核实。替换机由 Ely-GPUI-Components 的会话开，本库不另开；本库在旧机器上没有任务与要保存的数据。Windows 那台本来就是默认来源，不换。ExoRig CLI 已是最新的 0.1.10。
   - 用户 12-26 定：Windows 仍用 ExoRig 的那台；Linux x86_64 改用用户正在另买的机器，不再等 ExoRig 的默认来源。取代上一条里“换成默认机器”与“替换机由 Ely-GPUI-Components 的会话开”。
+  - 用户 12-26 03:43Z 定（在 ElyOffice 的会话里，已核对原文）：新买的服务器上有两台虚拟机，Windows 11 与 Debian 12，都有桌面，24 小时不停。Windows x64 编译、Linux x86_64 全量 UI 测试、GitHub 运行器都迁到这两台，组织内项目默认用它们，用 huacnlee/cargo。取代上一条，以及上文对 Windows 与 Linux x86_64 的“ExoRig”“24 小时上限”“到限恢复”；雷电芽衣与 Mac 的分工不变。
+  - 据 ElyOffice 的会话：两台各 8 线程、14 GB 内存；运行器由它登记，每台一个，三个项目排队共用，标签仍是 `ely-windows-x64`、`ely-linux-x64`；登记并试跑通过后由它通知。本库不连这两台，要装的东西列清单给它。cargo 钉 0.103.0-5（15a936eac），设 `CARGO_FORK_AUTO_UPDATE=0`。
+  - 假设：内存 14 GB，两台都设 `CARGO_BUILD_JOBS=4`（T74.6 用 4 时最低可用 8.0 GB，不限时最低 404 MiB）。
+  - 假设：装机脚本只是备用，新机器没有时限，所以 T74.8 不再等 T74.7 剩下的两份空机试跑；T74.7 仍不勾选。
 
 ## §0 准备
 
@@ -388,11 +392,12 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     | 定时扫描，绑定当前对话，删除旧任务 | T74.1 | `lody_catalog` 的列表；Cindy 任务表为空 |
     | 新条目进 TASKS，自动修复与合并，回复并关闭，追踪作者答复，发小版本 | 本节开头的规则 | 每次扫描的记录 |
     | NSH 与上游一致，CI 全绿 | T74.1 | 每日扫描的记录 |
-    | Windows、Linux x86、Linux ARM 各在指定机器上编译与全量测试 | T74.4–T74.6、T74.13 | 每台的提交、版本串、通过数 |
-    | Mac 经 SSH；UI、Android、iOS 只在 Mac | T74.3、T74.9 | 三个 target 全部用例通过的记录 |
+    | Windows、Linux x86、Linux ARM 各在指定机器上编译与全量测试 | T74.5、T74.13（T74.4、T74.6 出自旧机器） | 每台的提交、版本串、通过数 |
+    | Mac 经 SSH；macOS、Android、iOS 的 UI 测试只在 Mac | T74.3、T74.9 | 三个 target 全部用例通过的记录 |
+    | Linux x86_64 全量 UI 测试在新机器 | T74.14 | linux target 全部用例通过的记录 |
     | 全用 huacnlee/cargo | T74.3–T74.9、T74.13 | 门禁里的核对步 |
     | 装机步骤写成脚本并在临时空机器跑通，只删临时的，现有机器不停（x86 那台已被 23:08Z 的决定取代） | T74.7 | 整份日志；前后机器清单 |
-    | 到时限先恢复，环境不在才跑脚本 | T74.8、T74.9 | 一次恢复后的 main 推送；写进环境文档的步骤 |
+    | 到时限先恢复，环境不在才跑脚本 | T74.9 | 新机器没有时限；环境丢失时的步骤写进环境文档 |
     | 配置好 GitHub，工作流全部迁移 | T74.8、T74.11 | main 推送的四个任务；PR 按用户决定留在托管机 |
     | 全量编译和测试一次 | T74.9 | 同一提交上的 Actions 与 SSH 两份记录 |
     | 与 ElyOffice 联动 | T74.4、T74.6、T74.8 | 派活前的队列记录；由谁恢复写进环境文档 |
@@ -429,15 +434,17 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 仍会改动的（写在脚本开头或此处）：已有的 rustup 会加装钉的工具链，没有默认工具链时可能成为默认，rustup 自带的 cargo 会换成钉的 huacnlee/cargo；arm64 上点名的 apt 包会升到仓库的当前版本。脚本判断不了有没有人在用，只在空机器或环境已丢失时跑。
     - 试跑还要留的记录：同一台上再跑一遍应当什么都不换；cargo 换成 rustup 的副本、有 cargo 而没有 rustup，都应当在第一步停下。arm64 的写在工作流里，Windows 的在临时机上做。
   - [x] T74.11 PR 的工作流：用户 12-25 定留在 GitHub 托管机，不迁。
-  - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。
-  - [ ] T74.13 Linux x86_64 替换机（A96，用户另买）：T74.4 的结果出自将停用的旧机器，不能代表新机器。替换机可用后，在本库自己的克隆里跑 `scripts/gate.sh`，合格标准同 T74.4，记提交、版本串、通过数；合格后才进 T74.8。
-    - 环境：T74.4 借用的 AlmaLinux 8 根在旧机器上，新机器没有。先问开机的 Ely-GPUI-Components 会话是否重建共用的根；不重建，就用 T74.7 已跑通的 `scripts/machine-linux.sh`，只装进本库的克隆。
-    - 阻塞（12-26 起）：等用户买好机器并给出登录方式；登录信息只放环境变量，不入库。到手先只读查系统、权限、内存与磁盘，再定用不用 `machine-linux.sh`（它只为无 root 的机器写）。此前的情况：ExoRig 默认来源开不出 Linux 机器，`exorig --json worker list` 里两台失败机器的报错相同：`ec2:RunInstances` 被组织的 service control policy 明确拒绝。现已不用等它放开。
-    - 阻塞期间做：T74.3 的 ios 补跑，T74.7 的 arm64 与 Windows 两份脚本。不做：不勾 T74.7、T74.13、T74，不进 T74.8、T74.9、T74.10；不用 Modal，不拿旧机器的结果代替，不把工作流先迁到旧机器。
-  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7、T74.13 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。`ely-linux-x64` 须登记在 T74.13 的替换机上。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
+  - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。12-26 起 linux 的窗口测试恢复，见 T74.14。
+  - [ ] T74.13 新的 Windows x64 与 Linux x86_64 机器（A96）：T74.4、T74.6 的结果出自旧机器，不能代表新机器。运行器登记好后，用只能手动触发的工作流在两台上各跑一次 `scripts/gate.sh`，合格标准同 T74.4，记提交、运行器名、版本串、通过数、最低可用内存；都合格才进 T74.8，试跑用的工作流随即删掉。
+    - 阻塞（12-26 起）：等 ElyOffice 的会话登记运行器并通知。在那之前不改 `ci.yml`。
+    - 环境要求（已列给 ElyOffice 的会话）：rustc 1.100.1、huacnlee/cargo 0.103.0-5、Python 3.12 以上（Debian 12 自带 3.11，不够；工作流可用 `setup-python` 装 3.14）、Git；Windows 另要 Git Bash、MSVC 与 Windows SDK，Linux 另要 C 编译器。
+  - [ ] T74.14 Linux x86_64 全量 UI 测试（A96）：在新的 Linux 机器上跑 `nsh test App.test.tsx --target linux`（5 个）与 `App.wide.test.tsx`（2 个），全部通过才合格。假设：“全量 UI 测试”指这两个文件，不含重拍快照与帧测。
+    - 阻塞（12-26 起）：Debian 12 跑不了。NSH 0.11 的 Linux 运行时要 glibc 2.39、GTK 4.14（`.ref/nsh/website/docs/installation.md:51`），Debian 12 是 glibc 2.36、GTK 4.8.3（sources.debian.org）；Debian 13 是 2.41、4.18.6，够用。已请 ElyOffice 的会话把系统换成 Debian 13，或在这台上给一个 Debian 13 容器。无头的全量门禁（T74.13）不受影响。
+    - 另要：NSH CLI 0.11.0，以及 `docs/environment.md` 里 WSL 一节的系统包。
+  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.6、T74.13 与运行器登记（Windows、Linux x86_64 由 ElyOffice 的会话登记，Linux arm64 由 Ely-GPUI-Components 的会话登记）。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。`runs-on` 为 `[self-hosted, ely-windows-x64]` 与 `[self-hosted, ely-linux-x64]`，登记在 T74.13 的两台上；来自 fork 的 PR 不上自有机器。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机。
     - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
     - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
-    - 恢复：Windows 由 ElyOffice 的会话恢复（它已答复）；替换的 Linux 机器由谁恢复，开出来后与 Ely-GPUI-Components 的会话确认；24 小时上限不是 Modal 独有，AWS 上的 Windows 也有；运行器登记由 Ely-GPUI-Components 的会话恢复；具体命令在登记时查明，写进 T74.9 的文档。
+    - 恢复：新的两台没有时限；机器或运行器出故障时由 ElyOffice 的会话处理，具体命令在登记时查明，写进 T74.9 的文档。
   - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`）全过；Mac 经 SSH 的 `nsh test App.test.tsx` 三个 target 与 `App.wide.test.tsx` 的 macos 全部用例通过。
   - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。
   - T74 只在全部子条完成后勾选。
