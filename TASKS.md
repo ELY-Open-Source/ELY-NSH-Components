@@ -112,6 +112,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - 假设：T74.3 至 T74.7 是不同机器上的独立工作，可以并行、分别勾选；外部原因卡住一条时，先做不依赖它的部分，T74.8 起严格按序。
   - 假设：每批条数，用户同时写了 6 与 8，取 6；“排队超过 1 小时按未通过”是本库自定。
   - 用户 12-25 23:08Z 定：ExoRig 不再用 Modal（太贵），一律用默认来源开机，不写 `--provider modal`；手上的工作收尾后，共用的 Linux x86_64 机器换成默认机器。取代上文“现有机器不停”对这台的约束；“无 root、无 Docker”与 cargo 钉 0.103.0-5 对替换机是否成立，开出来后核实。替换机由 Ely-GPUI-Components 的会话开，本库不另开；本库在旧机器上没有任务与要保存的数据。Windows 那台本来就是默认来源，不换。ExoRig CLI 已是最新的 0.1.10。
+  - 用户 12-26 定：Windows 仍用 ExoRig 的那台；Linux x86_64 改用用户正在另买的机器，不再等 ExoRig 的默认来源。取代上一条里“换成默认机器”与“替换机由 Ely-GPUI-Components 的会话开”。
 
 ## §0 准备
 
@@ -419,8 +420,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 补跑（e365d2b9，12-25）：账户已由 Ely-GPUI-Components 的会话建好，自动登录未开，本库不用那个账户。4 个编译任务，Python 3.12.8，`gate.sh` 从 `git show` 取原文（检出时可能变成 CRLF，Git Bash 跑不了）；`.gitattributes` 把 `*.sh` 定为 LF，供工作流使用。20:52:25Z 至 21:02:51Z 合格，退出码 0：`cargo build --workspace` 通过，工具测试 122，单测 4、8，UI 4962，0 失败；仅第 8、10 项未过；cargo 1.102.0 (15a936eac)、rustc 1.100.1，结束后版本未变；最低可用内存 8.0 GB。reviewer 第 3 轮 PASS（4bfe706e；前两轮的问题都在换机的条目与顺序）。
     - 两台 ExoRig 的 cargo 按 ElyOffice 会话的要求保持 huacnlee/cargo 0.103.0-5（15a936eac）：任何 cargo 命令前设 `CARGO_FORK_AUTO_UPDATE=0`，`gate.sh` 自己设，派给机器上代理的提示也写明；发现已变先告诉它，不自行更换。据两台的日志，本库跑完后版本未变（Windows 到 19:57Z，Linux 到 19:24Z）。雷电芽衣是 0.103.0-6（50f80389b），ElyOffice 会话定保留。
   - [!] T74.7 装机脚本：步骤取自 T74.4–T74.6 的实际做法；两种 Linux 只有走同一条路才共用一个文件，否则分开。版本写死，下载核对 SHA-256，失败即退出，每步记时间与退出码。各在一台临时空机器上从头跑到全量门禁合格：Linux x86_64、Windows 开临时 ExoRig 机器；arm64 在 GitHub 托管的 arm64 机器里用空的系统容器。创建前后各记一次机器清单，跑通后只删临时的。改了脚本就重跑。
-    - `[!]` 是三轮未过审（第 3 轮 3cbd966e，2 项）：`machine-arm.sh` 没有固定 `CARGO_HOME`，环境指定了别的目录时会漏检；试跑工作流把任何非零退出都当成“在第一步停下”。两项已按意见改（固定 `CARGO_HOME`、`RUSTUP_HOME`；核对退出的步骤、退出码与提示），工作流的检查用桩程序测了 4 种情形，未经复审，由 T74.10 的 advisor 终审一并核对。arm64 的空机试跑已合格；还缺 x86（等 T74.13 的默认来源）与 Windows（等 vCPU 配额）的，跑完在下面记结果。
-    - Linux x86_64：`scripts/machine-linux.sh` 在一台临时空机器（Debian 12，无 cc、rustup、cargo）从头跑通，退出码 0，12-25 19:38:17Z 至 19:53:03Z，50cbbdb6：工具测试 121，单测 4、8，UI 4962，0 失败；cargo 15a936eac（huacnlee），rustc 1.100.1；`ci.py` 仅第 8、10 项未过。首跑停在包清单比对，用它生成的 370 个包钉成 `scripts/machine-linux.rpms`，再从空目录重跑。跑通后 `gate.sh` 的依赖树检查改过一处（reviewer 第 1 轮：`grep` 自身出错会被当成没有匹配），那台临时机是用 `--provider modal` 开的，来源也变了；待默认来源能开机后，在新的临时空机器上重跑。三份脚本各自重跑，互不等待。机器清单：创建前 6 台，跑通后只删这一台，剩原来 6 台。
+    - `[!]` 是三轮未过审（第 3 轮 3cbd966e，2 项）：`machine-arm.sh` 没有固定 `CARGO_HOME`，环境指定了别的目录时会漏检；试跑工作流把任何非零退出都当成“在第一步停下”。两项已按意见改（固定 `CARGO_HOME`、`RUSTUP_HOME`；核对退出的步骤、退出码与提示），工作流的检查用桩程序测了 4 种情形，未经复审，由 T74.10 的 advisor 终审一并核对。arm64 的空机试跑已合格；还缺 x86（等 T74.13 的新机器，看它的权限再定怎么试）与 Windows（等 vCPU 配额）的，跑完在下面记结果。
+    - Linux x86_64：`scripts/machine-linux.sh` 在一台临时空机器（Debian 12，无 cc、rustup、cargo）从头跑通，退出码 0，12-25 19:38:17Z 至 19:53:03Z，50cbbdb6：工具测试 121，单测 4、8，UI 4962，0 失败；cargo 15a936eac（huacnlee），rustc 1.100.1；`ci.py` 仅第 8、10 项未过。首跑停在包清单比对，用它生成的 370 个包钉成 `scripts/machine-linux.rpms`，再从空目录重跑。跑通后 `gate.sh` 的依赖树检查改过一处（reviewer 第 1 轮：`grep` 自身出错会被当成没有匹配），那台临时机是用 `--provider modal` 开的，来源也变了；待 T74.13 的新机器到手后再定重跑的地方。三份脚本各自重跑，互不等待。机器清单：创建前 6 台，跑通后只删这一台，剩原来 6 台。
     - arm64：`scripts/machine-arm.sh` 钉 huacnlee/cargo 0.103.0-6（与在用的雷电芽衣相同）、rustc 1.100.1、Python 3.14.11。空机试跑合格（36ea6bc0，托管 arm64 机器上的空 Debian 12 容器，Actions 51864576225，12-25 23:31:14Z 至 23:50:49Z 首跑）：各步退出码 0，工具测试 122，单测 4、8，UI 4962，0 失败，仅第 8、10 项未过。同一容器里再跑一遍，各安装步合计 1 秒，没有重装，门禁再次合格；cargo 换成 rustup 的副本、有 cargo 而没有 rustup，两次都在第一步退出 1。试跑用的工作流只为这一次写，已删。
     - Windows：`scripts/machine-windows.sh` 装 Visual Studio 2022 的编译器与 SDK（`machine-windows.ps1` 取自 ElyOffice，只改头部注释；组件清单由 `machine-windows.sh` 传入，只有这两项）、rustup、huacnlee/cargo 0.103.0-5，装在 `C:\ely`；Git 与 Python 3.12 用机器自带的，缺了就退出。本机只测了下载、校验与编译器检查。未在空机器跑；试开（12-25 23:32Z，默认来源，8 vCPU 与 4 vCPU 各一次）都没启动：ExoRig 的 AWS 账号超出 64 vCPU 配额，与 Linux 的策略拒绝不是同一原因。两条记录是本库开的，已删，机器清单与试开前一致。阻塞：等 ExoRig 管理方提高配额，或有 Windows 机器停下后再试；提示已写好，见 `.nsh/windows-trial.txt`（不入库）。
     - 校验的例外：Visual Studio 的安装程序由微软随时更新，不能固定 SHA-256，核对的是 Authenticode 签名有效且签发给 Microsoft Corporation；它用到的中间证书与吊销列表，用 Windows 已信任的根证书逐级验证。arm64 的系统包由 apt 按仓库签名核对，没有锁定版本。
@@ -429,9 +430,9 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 试跑还要留的记录：同一台上再跑一遍应当什么都不换；cargo 换成 rustup 的副本、有 cargo 而没有 rustup，都应当在第一步停下。arm64 的写在工作流里，Windows 的在临时机上做。
   - [x] T74.11 PR 的工作流：用户 12-25 定留在 GitHub 托管机，不迁。
   - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。
-  - [ ] T74.13 Linux x86_64 替换机（A96，默认来源）：T74.4 的结果出自将停用的旧机器，不能代表新机器。替换机可用后，在本库自己的克隆里跑 `scripts/gate.sh`，合格标准同 T74.4，记提交、版本串、通过数；合格后才进 T74.8。
+  - [ ] T74.13 Linux x86_64 替换机（A96，用户另买）：T74.4 的结果出自将停用的旧机器，不能代表新机器。替换机可用后，在本库自己的克隆里跑 `scripts/gate.sh`，合格标准同 T74.4，记提交、版本串、通过数；合格后才进 T74.8。
     - 环境：T74.4 借用的 AlmaLinux 8 根在旧机器上，新机器没有。先问开机的 Ely-GPUI-Components 会话是否重建共用的根；不重建，就用 T74.7 已跑通的 `scripts/machine-linux.sh`，只装进本库的克隆。
-    - 阻塞（12-25 23:08Z 起，外部）：默认来源开不出 Linux 机器。`exorig --json worker list` 里两台失败机器的报错相同：`ec2:RunInstances` 被组织的 service control policy 明确拒绝。只有 ExoRig 管理方能放开，已请用户转告。
+    - 阻塞（12-26 起）：等用户买好机器并给出登录方式；登录信息只放环境变量，不入库。到手先只读查系统、权限、内存与磁盘，再定用不用 `machine-linux.sh`（它只为无 root 的机器写）。此前的情况：ExoRig 默认来源开不出 Linux 机器，`exorig --json worker list` 里两台失败机器的报错相同：`ec2:RunInstances` 被组织的 service control policy 明确拒绝。现已不用等它放开。
     - 阻塞期间做：T74.3 的 ios 补跑，T74.7 的 arm64 与 Windows 两份脚本。不做：不勾 T74.7、T74.13、T74，不进 T74.8、T74.9、T74.10；不用 Modal，不拿旧机器的结果代替，不把工作流先迁到旧机器。
   - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.7、T74.13 与 Ely-GPUI-Components 会话的运行器登记。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器）；每个任务设超时，不加自动回落。`ely-linux-x64` 须登记在 T74.13 的替换机上。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机；经过一次 24 小时停机与恢复后，再有一次 main 推送通过。
     - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
