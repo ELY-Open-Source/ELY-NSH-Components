@@ -39,7 +39,7 @@ inside() { # root or user, command
   ' inside "$root" "$PWD" "$(id -u)" "$1" /usr/bin/env -i LANG=C.UTF-8 HOME=/home/ely \
     PATH=/opt/rh/gcc-toolset-15/root/usr/bin:/opt/cargo/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo RUSTUP_TOOLCHAIN="$channel" \
-    CARGO_FORK_AUTO_UPDATE=0 CARGO_BUILD_JOBS=8 "${@:2}"
+    CARGO_FORK_AUTO_UPDATE=0 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-8}" "${@:2}"
 }
 
 at image
