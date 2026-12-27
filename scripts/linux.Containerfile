@@ -1,7 +1,7 @@
 # Debian 13 for the gate and the Linux window tests: NSH 0.11 needs glibc 2.39 and GTK 4.14. Rust and cargo come from the host.
 FROM docker.io/library/debian:13
 RUN apt-get update -q && apt-get install -y -q --no-install-recommends \
-    build-essential pkg-config ca-certificates curl git python3 procps \
+    build-essential pkg-config ca-certificates curl git python3 procps tini \
     clang llvm libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev xvfb xauth at-spi2-core dbus dbus-x11 \
     gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav gvfs gvfs-backends fonts-noto-color-emoji \
   && rm -rf /var/lib/apt/lists/*

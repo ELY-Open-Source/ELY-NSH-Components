@@ -23,12 +23,12 @@ jobs:
           watch=$!
           status=0
           # Other projects share this Rust and cargo: neither may be installed or replaced from here.
-          podman run --rm --init --userns=keep-id --shm-size 1g \
+          podman run --rm --userns=keep-id --shm-size 1g \
             -v "$HOME/.cargo:$HOME/.cargo" -v "$HOME/.rustup:$HOME/.rustup" -v "$PWD:$PWD" -w "$PWD" \
             -e HOME=/tmp -e CARGO_HOME="$HOME/.cargo" -e RUSTUP_HOME="$HOME/.rustup" \
             -e RUSTUP_TOOLCHAIN=1.100.1 -e RUSTUP_AUTO_INSTALL=0 -e CARGO_FORK_AUTO_UPDATE=0 -e CARGO_BUILD_JOBS=4 \
             -e PATH="$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin" \
-            ely-nsh-linux bash -euo pipefail -c '
+            ely-nsh-linux tini -- bash -euo pipefail -c '
               cargo --version | grep -F "huacnlee/cargo 0.103.0-5,"
               getconf GNU_LIBC_VERSION
               pkg-config --modversion gtk4
