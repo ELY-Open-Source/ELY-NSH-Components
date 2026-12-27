@@ -1,0 +1,41 @@
+name: Machines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x64:
+    # T74.13 and T74.14: the gate and the Linux window tests on the user's machine, in Debian 13. Goes when ci.yml runs there.
+    runs-on: [self-hosted, ely-linux-x64]
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Image
+        run: podman build -t ely-nsh-linux -f scripts/linux.Containerfile scripts
+      - name: Gate and window tests
+        run: |
+          (while sleep 5; do awk '/^MemAvailable/ { print $2 }' /proc/meminfo; done >"$RUNNER_TEMP/memory.txt") &
+          watch=$!
+          trap 'kill "$watch"; echo "least memory available: $(sort -n "$RUNNER_TEMP/memory.txt" | head -n 1) kB"; df -h "$HOME"' EXIT
+          # Other projects share this Rust and cargo: neither may be installed or replaced from here.
+          podman run --rm --init --userns=keep-id --shm-size 1g \
+            -v "$HOME/.cargo:$HOME/.cargo" -v "$HOME/.rustup:$HOME/.rustup" -v "$PWD:$PWD" -w "$PWD" \
+            -e HOME=/tmp -e CARGO_HOME="$HOME/.cargo" -e RUSTUP_HOME="$HOME/.rustup" \
+            -e RUSTUP_TOOLCHAIN=1.100.1 -e RUSTUP_AUTO_INSTALL=0 -e CARGO_FORK_AUTO_UPDATE=0 -e CARGO_BUILD_JOBS=4 \
+            -e PATH="$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin" \
+            ely-nsh-linux bash -euo pipefail -c '
+              cargo --version | grep -F "huacnlee/cargo 0.103.0-5,"
+              getconf GNU_LIBC_VERSION
+              pkg-config --modversion gtk4
+              nsh --version
+              bash scripts/gate.sh
+              for file in App.test.tsx App.wide.test.tsx; do
+                xvfb-run -a -s "-screen 0 1920x1080x24" nsh test "$file" --target linux
+              done
+              cargo --version | grep -F "huacnlee/cargo 0.103.0-5,"
+            '

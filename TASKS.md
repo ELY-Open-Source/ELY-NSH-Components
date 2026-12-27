@@ -439,11 +439,11 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [x] T74.11 PR 的工作流：用户 12-25 定留在 GitHub 托管机，不迁。
   - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。12-26 起 linux 的窗口测试恢复，见 T74.14。
   - [ ] T74.13 新的 Windows x64 与 Linux x86_64 机器（A96）：T74.4、T74.6 的结果出自旧机器，不能代表新机器。运行器登记好、Linux 那台的系统方案（T74.14）定下并装好后，用只能手动触发的工作流在两台上各跑一次 `scripts/gate.sh`，合格标准同 T74.4，记提交、运行器名、版本串、通过数、最低可用内存；都合格才算完成；试跑用的工作流等 T74.14 也合格后再删。之后系统或容器有变，门禁与窗口用例都重跑。
-    - 阻塞（12-26 起）：等 ElyOffice 的会话登记运行器并通知。在那之前不改 `ci.yml`。
+    - 进展（12-27）：Linux x86_64 的运行器已在线；门禁与窗口用例都放进 Debian 13 容器（T74.14），手动工作流为 `.github/workflows/machines.yml`，先只有这一台，Windows 的任务等运行器登记后再加。阻塞：据 ElyOffice 的会话，两台虚拟机同在一台主机，它的 Windows 发布构建上传完之前不在 `ely-linux` 上跑，由它通知；Windows 的运行器最早要等 0.1.23 发布之后，时间不知道。两台都合格之前不改 `ci.yml`。
     - 环境要求（已列给 ElyOffice 的会话）：rustc 1.100.1、huacnlee/cargo 0.103.0-5、Python 3.12 以上（Debian 12 自带 3.11，不够；工作流可用 `setup-python` 装 3.14）、Git；Windows 另要 Git Bash、MSVC 与 Windows SDK，Linux 另要 C 编译器。
   - [ ] T74.14 Linux x86_64 全量 UI 测试（A96）：由 T74.13 的手动工作流在 `ely-linux-x64` 上跑，与门禁同一提交、同一环境：`nsh test App.test.tsx --target linux`（5 个）与 `nsh test App.wide.test.tsx --target linux`（2 个），全部通过才合格，记提交、运行器名、通过数。假设：“全量 UI 测试”指这两个文件，不含重拍快照与帧测。
-    - 阻塞（12-26 起）：Debian 12 跑不了。NSH 0.11 的 Linux 运行时要 glibc 2.39、GTK 4.14（`.ref/nsh/website/docs/installation.md:51`），Debian 12 是 glibc 2.36、GTK 4.8.3（sources.debian.org）；Debian 13 是 2.41、4.18.6，够用。已请 ElyOffice 的会话把系统换成 Debian 13，或在这台上给一个 Debian 13 容器。无头的全量门禁（T74.13）不受影响。
-    - 另要：NSH CLI 0.11.0，以及 `docs/environment.md` 里 WSL 一节的系统包。
+    - Debian 12 跑不了：NSH 0.11 的 Linux 运行时要 glibc 2.39、GTK 4.14（`.ref/nsh/website/docs/installation.md:51`），Debian 12 是 glibc 2.36、GTK 4.8.3。改在 `ely-linux` 上用无 root 的 Podman 跑 Debian 13 容器，宿主系统不换：镜像 `scripts/linux.Containerfile` 装系统包与钉了 SHA-256 的 NSH CLI 0.11.0，Rust 与 cargo 用宿主运行器账户的，不在容器里装或换。
+    - 本机试跑合格（2f92060e，WSL 的 Docker，同一镜像，12-27 02:15:58Z 至 03:11:57Z）：glibc 2.41，GTK 4.18.6，Python 3.13.5；linux target 的 `App.test.tsx` 5/5、`App.wide.test.tsx` 2/2；门禁退出码 0，工具测试 122，单测 4、8，UI 4962，0 失败，仅第 8、10 项未过。8 个编译任务，cargo 是 WSL 的 0.103.0-6。这不代表 `ely-linux`：Podman 与 12 GB 内存还没试。
   - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.6、T74.13、T74.14 与运行器登记（Windows、Linux x86_64 由 ElyOffice 的会话登记，Linux arm64 由 Ely-GPUI-Components 的会话登记）。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器），Linux x86_64 的任务另跑 T74.14 的 7 个窗口用例；每个任务设超时，不加自动回落。`runs-on` 为 `[self-hosted, ely-windows-x64]` 与 `[self-hosted, ely-linux-x64]`，登记在 T74.13 的两台上；来自 fork 的 PR 不上自有机器。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机。
     - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
     - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
