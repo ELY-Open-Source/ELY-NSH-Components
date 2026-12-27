@@ -114,8 +114,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - 用户 12-25 23:08Z 定：ExoRig 不再用 Modal（太贵），一律用默认来源开机，不写 `--provider modal`；手上的工作收尾后，共用的 Linux x86_64 机器换成默认机器。取代上文“现有机器不停”对这台的约束；“无 root、无 Docker”与 cargo 钉 0.103.0-5 对替换机是否成立，开出来后核实。替换机由 Ely-GPUI-Components 的会话开，本库不另开；本库在旧机器上没有任务与要保存的数据。Windows 那台本来就是默认来源，不换。ExoRig CLI 已是最新的 0.1.10。
   - 用户 12-26 定：Windows 仍用 ExoRig 的那台；Linux x86_64 改用用户正在另买的机器，不再等 ExoRig 的默认来源。取代上一条里“换成默认机器”与“替换机由 Ely-GPUI-Components 的会话开”。
   - 用户 12-26 03:43Z 定（在 ElyOffice 的会话里，已核对原文）：新买的服务器上有两台虚拟机，Windows 11 与 Debian 12，都有桌面，24 小时不停。Windows x64 编译、Linux x86_64 全量 UI 测试、GitHub 运行器都迁到这两台，组织内项目默认用它们，用 huacnlee/cargo。取代上一条，以及上文对 Windows 与 Linux x86_64 的“ExoRig”“24 小时上限”“到限恢复”；雷电芽衣与 Mac 的分工不变。
-  - 据 ElyOffice 的会话：两台各 8 线程、14 GB 内存；运行器由它登记，每台一个，三个项目排队共用，标签仍是 `ely-windows-x64`、`ely-linux-x64`；登记并试跑通过后由它通知。本库不连这两台，要装的东西列清单给它。cargo 钉 0.103.0-5（15a936eac），设 `CARGO_FORK_AUTO_UPDATE=0`。
-  - 假设：内存 14 GB，两台都设 `CARGO_BUILD_JOBS=4`（T74.6 用 4 时最低可用 8.0 GB，不限时最低 404 MiB）。
+  - 据 ElyOffice 的会话：两台各 8 线程、12 GB 内存（原为 14 GB；宿主内存不足，12-26 起各改为 12 GB，见它的 R30.111）；运行器由它登记，每台一个，三个项目排队共用，标签仍是 `ely-windows-x64`、`ely-linux-x64`；登记并试跑通过后由它通知。本库不连这两台，要装的东西列清单给它。cargo 钉 0.103.0-5（15a936eac），设 `CARGO_FORK_AUTO_UPDATE=0`。
+  - 假设：内存 12 GB，两台都设 `CARGO_BUILD_JOBS=4`（T74.6 用 4 时最低可用 8.0 GB，不限时最低 404 MiB）。
   - 假设：装机脚本只是备用，新机器没有时限，所以 T74.8 不再等 T74.7 剩下的两份空机试跑；T74.7 仍不勾选。
   - 用户 12-26 定（在 ElyOffice 的会话里）：不再用 ExoRig，Windows x64 与 Linux x86_64 全部用自有服务器的 `ely-windows`、`ely-linux`。两台 ExoRig 的 Windows 机器 12-27 00:24Z 已由 ElyOffice 的会话删除，本库没有要留的数据。本库不再开 ExoRig 的机器，临时机也不开。
   - 用户 12-27 00:26Z 定（在 ElyOffice 的会话里，写明也适用于本库，已核对原文）：不再向用户提问或等批准，取推荐项做完，事后报告。自动检查拦下的动作不绕过，做完其余的再说明。

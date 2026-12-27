@@ -21,7 +21,7 @@ jobs:
         run: |
           (while sleep 5; do awk '/^MemAvailable/ { print $2 }' /proc/meminfo; done >"$RUNNER_TEMP/memory.txt") &
           watch=$!
-          trap 'kill "$watch"; echo "least memory available: $(sort -n "$RUNNER_TEMP/memory.txt" | head -n 1) kB"; df -h "$HOME"' EXIT
+          status=0
           # Other projects share this Rust and cargo: neither may be installed or replaced from here.
           podman run --rm --init --userns=keep-id --shm-size 1g \
             -v "$HOME/.cargo:$HOME/.cargo" -v "$HOME/.rustup:$HOME/.rustup" -v "$PWD:$PWD" -w "$PWD" \
@@ -38,4 +38,10 @@ jobs:
                 xvfb-run -a -s "-screen 0 1920x1080x24" nsh test "$file" --target linux
               done
               cargo --version | grep -F "huacnlee/cargo 0.103.0-5,"
-            '
+            ' || status=$?
+          echo "the container's exit code: $status"
+          df -h "$HOME"
+          # Fails when the watch died early or wrote nothing.
+          kill "$watch"
+          awk 'NR == 1 || $1 < least { least = $1 } END { if (!NR) exit 1; print "least memory available: " least " kB" }' "$RUNNER_TEMP/memory.txt"
+          exit "$status"
