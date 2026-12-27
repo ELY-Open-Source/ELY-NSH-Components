@@ -475,6 +475,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 取舍：自有的 Windows 与 Linux x86_64 核对 cargo 提交号，因为三个项目约定这两台钉 `15a936eac`；Mac 没有这个约定（现为 0.103.0-6），只由门禁核对是 huacnlee/cargo。Linux 不再采样内存、不再跑后核对 cargo：两项在 T74.13、T74.14 已有记录，`CARGO_FORK_AUTO_UPDATE=0` 使它不会自行更新。`checks.yml` 不设 `RUSTUP_TOOLCHAIN`，照 `rust-toolchain.toml` 用 `stable`，所以 PR 用的 rustc 可能比 main 的 1.100.1 新。
     - 仍有重复、改时要一起改：设备验收段（`ci.yml`、`checks.yml`）；huacnlee/cargo 0.103.0-6 的下载与 SHA-256（`ci.yml` 的 arm64、`checks.yml`、`machine-arm.sh`）；cargo 提交号核对（`ci.yml` 的 Windows、Linux）。
     - 首跑未验过的：Mac 经运行器跑本库（只读查过：标签 `macos-arm64`、PATH 含 `~/.cargo/bin`、rustc 1.100.1 与 `/opt/homebrew/bin/python3.14` 都在）；托管 arm64 不进容器直接跑门禁；Windows 与 Linux 两台虚拟机同时跑，它们共用一台主机。耗时与最低内存照实记。
+    - main 推送合格（12-27）：1491c4a3 的 Actions 52153859922，四个任务都是 success：`windows-x64` 在 `ely-windows-x64`（23 分）、`linux-x64` 在 `ely-linux-x64`（35 分，另 7 个窗口用例 5/5、2/2）、`macos-arm64` 在 `mac-mini`（6 分）、`linux-arm64` 在托管机（20 分）。四个都是工具测试 123、单测 4 与 8、组件测试 4962，0 失败，`cargo build --workspace` 在内；第 8、10 项未过，同前。Windows 最低可用内存 6.9 GB（18:48Z，多数产物已有缓存）；磁盘余量 `ely-linux` 199 GB、`ely-windows` 249 GB、Mac 79 GB。
     - `[!]` 是三轮未过审（第 3 轮 899be04c，3 项，都是记录）：临时 tag 证明不了 PR 运行；A96 的排队规则与「维护」不一致；`agents.md` 写“只调用门禁”，漏了设备验收。三项已按意见改，未经复审，由 T74.10 的 advisor 终审一并核对。工作流本身第 3 轮核对通过。勾选另要：main 推送四个任务合格，加一次真实 PR 运行。
   - [!] T74.15 main 推送的 arm64 任务迁到自有机器：等用户决定（不是三轮未过审）。悬着的是用户原话“工作流全部迁移”能否免去 arm64。不发问、不停工，已按推荐项留在托管机（A96），不计完成，只在报告与核对表里列出。原因：据 Ely-GPUI-Components 的会话，雷电芽衣闲置时休眠，接不了任务，本库未验证。
     - 勾选二选一：用户明确接受 arm64 留在托管机，记时间、所在会话，并核对原文（照 T74.11）；或 arm64 任务迁到自有机器，一次 main 推送里它在自有运行器上是 success 而非 skipped，记运行器名。后一种会改工作流，产生新的最终提交，T74.9 的两份证据与 T74.10 要重做。
@@ -488,6 +489,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 假设：`scripts/android_wsl.sh` 不删，只用来重拍 Android 快照；Android 测试只在 Mac（A96）。
     - `[!]` 是三轮未过审（第 3 轮 a5d872e2，3 项）：新单测没有隔离宿主的 adb 变量；文档写了在 WSL 跑 Android 帧测，与停止帧测的决定冲突；凭端口与命令行认残留进程，可能误停别人的。三项已按意见改：单测清空环境；删掉帧测安排；改看进程的输出文件与锁（在 Mac 上用替身验证过，日志删掉后仍列得出）。脚本本身第 3 轮没有打回项。未经复审，由 T74.10 的 advisor 终审一并核对。勾选另要最终提交上的两份证据。
     - 预演（bcf42cae，18:15Z–18:29Z，14 分 42 秒）：`finished` 为 0，macos 5/5、宽窗口 2/2、ios 5/5、android 5/5，无残留的 server、模拟器与 AVD 目录；rustc 1.100.1、nsh 0.11.1、huacnlee/cargo 0.103.0-6。之后只改了文档、`TASKS.md` 与 `tools/test_perf.py`。预演后 Mac 只剩 60 GB，运行器首跑还要另建一份；用 `cargo clean --profile dev` 清掉 SSH 克隆的 24.6 GB 调试产物（先试运行，只涉及本库）。
+    - 最终提交上的两份证据（12-27，都在 1491c4a3；它之后只改 `TASKS.md`）：Actions 52153859922 四个任务全过（见 T74.8）；Mac `scripts/mac_ui.sh` 18:47Z–18:57Z，工作区干净，`finished` 为 0，macos 5/5、宽窗口 2/2、ios 5/5、android 5/5，rustc 1.100.1、nsh 0.11.1、huacnlee/cargo 0.103.0-6，无残留进程；之后 Mac 剩 54 GB。
     - 推送的时机：ElyOffice 主会话 17:50Z 答复，`ely-windows` 正在重编它的内核，编完通知本库再推送。
   - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。合格：清单含 T74 内全部 `[!]`（现为 T74.0、T74.7、T74.8、T74.9、T74.15），各写明是三轮未过审还是等用户决定；T74.0、T74.7、T74.8、T74.9 的终审结论记在各自条目下，终审确认剩下的问题都已解决才改为 `[x]`，否则仍是 `[!]`；T74.15 未决时，核对表写“工作流全部迁移：未完成”。
   - T74 只在全部子条都是 `[x]` 时勾选；还有 `[ ]` 或 `[!]` 就不勾。
