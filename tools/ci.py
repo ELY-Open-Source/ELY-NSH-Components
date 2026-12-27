@@ -360,4 +360,6 @@ def main():
 
 
 if __name__ == "__main__":
+    # Redirected output on Windows takes the system code page, which may lack the titles' characters.
+    sys.stdout.reconfigure(encoding="utf-8")
     main()
