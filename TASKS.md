@@ -390,7 +390,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
 - [ ] T75 跟随 NSH v0.11.1（12-27 每日扫描；无新 issue、PR、回复）。crates.io 12-26 08:20Z、Release 08:33Z 发布；修复与性能版本，v0.11.0..v0.11.1 只有一个 release 提交，上游写明不加不删 API。本库按小版本发 0.4.1。T74 在等外部，本条不依赖它，先做。
   - [x] T75.1 四个 nsh crate 改 `"0.11.1"`，`.ref/nsh` 切到 v0.11.1，`scripts/linux.Containerfile` 的 CLI 与 SHA-256、README 与文档里的版本同改；有行为变化就适配。
     - 完成：30f715e8、01ef73a3；9 个 nsh-* crate 都是 0.11.1，`cargo check --workspace --all-targets` 0 错误 0 警告，不需适配。reviewer 第 1 轮 FAIL（`docs/limits.md` L1 仍写 0.11.0），第 2 轮 PASS。
-  - [ ] T75.2 测试（A96 的分工）：本机 Windows 门禁（`ely-windows` 的运行器未登记，假设：先在本机跑）；`ely-linux` 门禁与 7 个窗口用例；雷电芽衣门禁；Mac 门禁与 macos、ios、android 的 `App.test.tsx`、macos 的 `App.wide.test.tsx`；六 target 打包；快照比对。reviewer 审。
+  - [x] T75.2 测试（A96 的分工）：本机 Windows 门禁（`ely-windows` 的运行器未登记，假设：先在本机跑）；`ely-linux` 门禁与 7 个窗口用例；雷电芽衣门禁；Mac 门禁与 macos、ios、android 的 `App.test.tsx`、macos 的 `App.wide.test.tsx`；六 target 打包；快照比对。reviewer 审。
     - Windows（本机，30f715e8，其后只改文档；12-27 08:06:58Z 至 08:24:57Z）：`gate.sh` 退出码 0；工具测试 122，单测 4、8，UI 4962，0 失败；仅第 8、10 项未过，同前。cargo 0.103.0-6 (50f80389b)、rustc 1.100.1、Python 3.14.8。
     - Linux arm64（雷电芽衣，d104832e；12-27 08:14:13Z 至 08:31:41Z）：`gate.sh` 退出码 0；工具测试 122，单测 4、8，UI 4962，0 失败；仅第 8、10 项未过。rustc 1.100.1、Python 3.14.11。那台的 cargo 已由 0.103.0-6 变为 0.103.0-5（15a936eac，文件时间 12-27 00:42Z），另多一个 1.100.0 工具链；ElyOffice 的装机脚本正是用 1.100.0 编这个版本，推断是它发布 0.1.23 时换的，照用不改。`scripts/machine-arm.sh` 仍钉 0.103.0-6，只在重建时用。
     - Mac（d104832e，克隆里自带 nsh 0.11.1，全局 CLI 未动）：`App.test.tsx` 在 macos、ios（iPhone 17 模拟器）、android（arm64 模拟器）各 5/5，`App.wide.test.tsx` 在 macos 2/2（12-27 08:10:55Z 至 08:36:26Z）；`gate.sh` 退出码 0（08:36:30Z 至 08:45:26Z）：工具测试 122，单测 4、8，UI 4962，0 失败；仅第 8、10 项未过。门禁首次启动误用 Python 3.9.6，第一步即停，改用 3.14.6 重跑。
@@ -398,6 +398,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 布局比对（0.11.0 对 0.11.1，同一份组件代码，本机无头）：导出每个 UI 测试启动后首个画面的视图树与文字，两边各 7231 个，7201 个逐字节相同，两边 4962 个测试都通过。其余 30 个没有可见变化：富文本编辑器里多一层与内容同大的容器和一个零尺寸视图（19），代码编辑器隐藏的行号停到屏外（9），演示时钟的时刻不同（2）。
     - 打包（NSH 0.11.1，12-27）：web、windows、android（本机，59d974b7 及以前，组件代码同 d104832e）、linux（WSL，d104832e，rustc 1.101.0）、macos、ios-simulator（Mac，d104832e）全部通过；本机编译的 web 包 46.4 MB。android 用调试签名，macos 未签名，windows 未装 Inno Setup 故无安装程序，都只验证能打包。WSL 与 Mac 的 CLI 0.11.1 在各自克隆的 `.nsh/` 里，全局仍是 0.11.0。
     - 网页截图比对（0.11.0 的 12-23 网页包对 0.11.1，组件代码相同；390×844，浅色默认主题，全部 2640 页，0 失败）：1924 页逐字节相同，716 页不同，两版各重拍一遍，92 页可疑的各再拍三遍。跟着版本走的变化有两种，都来自上游，不改组件。一是 PickerWheel 与用到它的页，中间一行的字由灰阶变为次像素渲染，更清晰，位置不变：旋转为 0 时不再写 `rotateX(0deg)`（`nsh-platform-web/src/encode/transform.rs` 的 `inline_transform`）。二是计时器改的值现在会显示（#7604）：0.11.0 网页版的 Sparkline、NumberDisplay 6 秒内停在初始值，0.11.1 按 1000、1400 ms 跳数。HotspotMap 前两遍各版内一致、两版间不同，五遍逐轮比较最大通道差 5 级，五遍的逐像素中位数两版相同，不是持续的变化。其余为动画、视频、时钟或随机数据。加载只量了 0221、0070 两页的标题出现时间，各两轮、每轮 5 次，较快一轮的中位数旧版 404、413 ms，新版 430、413 ms，未测其他页与完整加载。
+    - reviewer 第 1 轮 FAIL（网页比对的热点图与加载耗时写得超出证据），第 2 轮 PASS；发布提交 9cb2a6b4 第 1 轮 PASS。
   - [ ] T75.3 发布 0.4.1：CHANGELOG（writer）、CI 报告、tag、GitHub Release、22 个 crate、官网。
 - [ ] T74 云机器、定时任务与工作流迁移（A96）。编号是标识，位置是顺序；T74.8 之前的条目可并行，T74.8 起严格按序，标 `[!]` 的不挡后面（A96）。
   - 全量门禁 = `.github/workflows/ci.yml` 的各步，加 `cargo build --workspace`，加一步核对 `cargo --version` 含 `huacnlee/cargo`。合格：各步退出码 0；通过数与 GitHub 托管机一致（现为单测 4、8，UI 4962），不一致要写明原因。每台记下提交、时间、版本串、通过数。`ci.py --device` 那步吞掉失败码，第 8、10 项现为 FAIL，照实记，不算 PRD §14 十项通过。
