@@ -388,7 +388,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [x] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
     - 完成（12-23 20:50 EST）：无进程占用时，用已校验 SHA-256 的 `.nsh/cli-0.11` 替换整个目录（未用 `install.ps1`）；`nsh --version` 为 0.11.0 (02c8f4f)。旧版备份在 `%LOCALAPPDATA%\nsh-0.10.1-old`。三台机器 CLI 均为 0.11.0。
 - [ ] T75 跟随 NSH v0.11.1（12-27 每日扫描；无新 issue、PR、回复）。crates.io 12-26 08:20Z、Release 08:33Z 发布；修复与性能版本，v0.11.0..v0.11.1 只有一个 release 提交，上游写明不加不删 API。本库按小版本发 0.4.1。T74 在等外部，本条不依赖它，先做。
-  - [ ] T75.1 四个 nsh crate 改 `"0.11.1"`，`.ref/nsh` 切到 v0.11.1，`scripts/linux.Containerfile` 的 CLI 与 SHA-256、README 与文档里的版本同改；有行为变化就适配。
+  - [x] T75.1 四个 nsh crate 改 `"0.11.1"`，`.ref/nsh` 切到 v0.11.1，`scripts/linux.Containerfile` 的 CLI 与 SHA-256、README 与文档里的版本同改；有行为变化就适配。
+    - 完成：30f715e8、01ef73a3；9 个 nsh-* crate 都是 0.11.1，`cargo check --workspace --all-targets` 0 错误 0 警告，不需适配。reviewer 第 1 轮 FAIL（`docs/limits.md` L1 仍写 0.11.0），第 2 轮 PASS。
   - [ ] T75.2 测试（A96 的分工）：本机 Windows 门禁（`ely-windows` 的运行器未登记，假设：先在本机跑）；`ely-linux` 门禁与 7 个窗口用例；雷电芽衣门禁；Mac 门禁与 macos、ios、android 的 `App.test.tsx`、macos 的 `App.wide.test.tsx`；六 target 打包；快照比对。reviewer 审。
   - [ ] T75.3 发布 0.4.1：CHANGELOG（writer）、CI 报告、tag、GitHub Release、22 个 crate、官网。
 - [ ] T74 云机器、定时任务与工作流迁移（A96）。编号是标识，位置是顺序；T74.8 之前的条目可并行，T74.8 起严格按序，标 `[!]` 的不挡后面（A96）。
