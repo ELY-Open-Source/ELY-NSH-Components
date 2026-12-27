@@ -29,7 +29,12 @@ jobs:
             -e RUSTUP_TOOLCHAIN=1.100.1 -e RUSTUP_AUTO_INSTALL=0 -e CARGO_FORK_AUTO_UPDATE=0 -e CARGO_BUILD_JOBS=4 \
             -e PATH="$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin" \
             ely-nsh-linux tini -- bash -euo pipefail -c '
-              cargo --version | grep -F "huacnlee/cargo 0.103.0-5,"
+              pinned() { # 0.103.0-5 by its commit: a cargo built from source does not name the release
+                version=$(cargo --version)
+                echo "$version"
+                [[ $version == *"(15a936eac "*huacnlee/cargo* ]]
+              }
+              pinned
               getconf GNU_LIBC_VERSION
               pkg-config --modversion gtk4
               nsh --version
@@ -37,7 +42,7 @@ jobs:
               for file in App.test.tsx App.wide.test.tsx; do
                 xvfb-run -a -s "-screen 0 1920x1080x24" nsh test "$file" --target linux
               done
-              cargo --version | grep -F "huacnlee/cargo 0.103.0-5,"
+              pinned
             ' || status=$?
           echo "the container's exit code: $status"
           df -h "$HOME"
