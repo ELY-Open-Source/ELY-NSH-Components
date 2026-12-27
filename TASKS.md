@@ -387,6 +387,10 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - android（用户 12-25 选定在 WSL 装模拟器）：31 页拍完，0 失败，1344×2992，24 张与旧图不同，已上传。`scripts/android_wsl.sh` 在独立的网络与进程命名空间里跑 adb 与模拟器，每次新建设备；安卓偶尔漏掉到 10.0.2.2 的路由（应用 90 秒连不上），脚本固定该路由。最终版连续 5 次开机均通过。reviewer 前 2 轮 FAIL（隔离判断、清理、root 所有者、机器表；adb 等待无时限），第 3 轮 PASS（d254c070）。Windows 上的 adb 与 USB 真机未涉及。
   - [x] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
     - 完成（12-23 20:50 EST）：无进程占用时，用已校验 SHA-256 的 `.nsh/cli-0.11` 替换整个目录（未用 `install.ps1`）；`nsh --version` 为 0.11.0 (02c8f4f)。旧版备份在 `%LOCALAPPDATA%\nsh-0.10.1-old`。三台机器 CLI 均为 0.11.0。
+- [ ] T75 跟随 NSH v0.11.1（12-27 每日扫描；无新 issue、PR、回复）。crates.io 12-26 08:20Z、Release 08:33Z 发布；修复与性能版本，v0.11.0..v0.11.1 只有一个 release 提交，上游写明不加不删 API。本库按小版本发 0.4.1。T74 在等外部，本条不依赖它，先做。
+  - [ ] T75.1 四个 nsh crate 改 `"0.11.1"`，`.ref/nsh` 切到 v0.11.1，`scripts/linux.Containerfile` 的 CLI 与 SHA-256、README 与文档里的版本同改；有行为变化就适配。
+  - [ ] T75.2 测试（A96 的分工）：本机 Windows 门禁（`ely-windows` 的运行器未登记，假设：先在本机跑）；`ely-linux` 门禁与 7 个窗口用例；雷电芽衣门禁；Mac 门禁与 macos、ios、android 的 `App.test.tsx`、macos 的 `App.wide.test.tsx`；六 target 打包；快照比对。reviewer 审。
+  - [ ] T75.3 发布 0.4.1：CHANGELOG（writer）、CI 报告、tag、GitHub Release、22 个 crate、官网。
 - [ ] T74 云机器、定时任务与工作流迁移（A96）。编号是标识，位置是顺序；T74.8 之前的条目可并行，T74.8 起严格按序，标 `[!]` 的不挡后面（A96）。
   - 全量门禁 = `.github/workflows/ci.yml` 的各步，加 `cargo build --workspace`，加一步核对 `cargo --version` 含 `huacnlee/cargo`。合格：各步退出码 0；通过数与 GitHub 托管机一致（现为单测 4、8，UI 4962），不一致要写明原因。每台记下提交、时间、版本串、通过数。`ci.py --device` 那步吞掉失败码，第 8、10 项现为 FAIL，照实记，不算 PRD §14 十项通过。
   - 用户要求与条目、证据的对照：
