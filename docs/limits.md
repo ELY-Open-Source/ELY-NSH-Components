@@ -139,7 +139,7 @@
 | # | 状态 | 说明 |
 |---|---|---|
 | L1 | 已解决（NSH v0.9.0） | 针对 crates.io 0.4.0；2026-12-14 实测 crates.io `0.9.0` 在 windows、web、android、macos、ios-simulator、linux 六个 target 全部打包通过，项目根 `Cargo.toml` 已切回 crates.io `"0.9.0"` |
-| L2 | 已解决（NSH v0.9.0） | `nsh test` 支持 `--device` 与 `ANDROID_SERIAL`（`android.rs:1654–1658`）。本项目仍另起只见模拟器的 adb server（`docs/perf.md`），作为隔离保留 |
+| L2 | 已解决（NSH v0.9.0） | `nsh test` 支持 `--device` 与 `ANDROID_SERIAL`（`android.rs:1654–1658`）。本项目仍用 5039 端口的独立 adb server；它不能保证看不到 USB 真机，隔离靠 `scripts/android_wsl.sh` 的命名空间与 `perf.py`、`scripts/mac_ui.sh` 对设备列表的检查 |
 | L3 | 成立 | `nsh-engine/src/perf.rs` 仍为 120 帧窗口、每秒一行、无逐帧数据与 p99；由此产生 T64 reviewer 第 3 轮 FAIL（`docs/perf-report.md`） |
 | L4 | 成立 | `docs/dev/animation.md:229`：动画图在 UI 线程运行，不跑应用代码 |
 | L5 | 成立 | `testing-and-trace.md:704` |

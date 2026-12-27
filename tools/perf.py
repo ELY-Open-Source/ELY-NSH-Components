@@ -267,7 +267,7 @@ class Web:
 
 
 def adb_for(serial):
-    """adb on a running server of its own, which sees emulators only: `nsh test` takes the first device it lists."""
+    """adb on a running server of its own, which must list nothing but the emulator: `nsh test` takes the first device it lists."""
     # adb starts a missing server by itself, and that one takes the USB phones other projects use.
     with socket.socket() as probe:
         if probe.connect_ex(("127.0.0.1", int(ADB_PORT))) != 0:

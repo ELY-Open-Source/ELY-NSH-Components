@@ -43,19 +43,26 @@ Linux arm64 的 main 任务没有迁到自有机器，在 GitHub 托管的 `ubun
 
 ### 重建
 
-先恢复原来的机器；环境确实丢了，才在新的空机器上跑装机脚本。脚本装好工具链后接着跑 `scripts/gate.sh`，退出码 0 即可用。它判断不了机器上的 Rust 有没有别的项目在用，所以不在共用的机器上跑。
+先恢复原来的机器；环境确实丢了，才在新的空机器上跑装机脚本。脚本装好工具链后接着跑 `scripts/gate.sh`，退出码 0 只说明这台机器过得了门禁，不等于运行器已就绪，见表下。它判断不了机器上的 Rust 有没有别的项目在用，所以不在共用的机器上跑。
 
 | 系统 | 命令 | 前提 |
 |---|---|---|
-| Linux x86_64 | `bash scripts/machine-linux.sh` | 不要 root 与 Docker，门禁在 AlmaLinux 8 根里跑；不含窗口用例，那要另有 Podman |
-| Linux arm64 | `bash scripts/machine-arm.sh` | Debian 或 Ubuntu，免密 sudo |
-| Windows x64 | Git Bash 里 `bash scripts/machine-windows.sh` | 管理员权限，已有 Git 与 Python 3.12 以上 |
+| Linux x86_64 | `bash scripts/machine-linux.sh` | 普通用户（不能是 root），能建用户命名空间并在其中挂载；Python 3.9 以上、`tar`。不要 Docker。工具链与门禁都在 `.nsh/alma8` 的 AlmaLinux 8 根里，不装到宿主账户 |
+| Linux arm64 | `bash scripts/machine-arm.sh` | Debian 或 Ubuntu，免密 sudo。工具链装在 `~/.cargo`、`~/.rustup` |
+| Windows x64 | Git Bash 里 `bash scripts/machine-windows.sh` | 管理员权限，已有 Git 与 Python 3.12 以上。工具链装在 `C:\ely` |
 
-脚本不登记运行器：登记由组织的所有者用新的登记令牌做，标签照上表。
+重建自有运行器还要补齐 `ci.yml` 用到、脚本不管的部分，由组织的所有者做：
+
+- 两台都要：运行器账户能直接用 rustc 1.100.1 与 huacnlee/cargo 0.103.0-5；用新的登记令牌登记，标签照上表。
+- Linux：这两样装在运行器账户的 `~/.cargo`、`~/.rustup`（任务把它们挂进容器），另要无 root 的 Podman。
+- Windows：运行器账户的 `PATH`、`CARGO_HOME`、`RUSTUP_HOME` 指向装好的位置，另要 Git Bash、MSVC 与 Windows SDK 26100。
+- 登记后重跑一次 main 的 `ci.yml`，对应任务通过才算恢复。
 
 ### Mac 窗口测试
 
-`scripts/mac_ui.sh` 依次跑 macos、宽窗口、ios（iPhone 17 模拟器）、android（新建的 arm64 模拟器，端口 5640，用完删除），任一项失败即退出 1，结果在 `.nsh/ui/`。它先等负载降到 30 以下，最多等两小时；adb 用自己的 5039 端口。独立的 adb server 也会接上空闲的 USB 真机，Mac 上接着别的项目的真机时不跑。脱离会话启动：
+`scripts/mac_ui.sh` 依次跑 macos、宽窗口、ios（iPhone 17 模拟器）、android（新建的 arm64 模拟器，端口 5640，用完删除），任一步失败都以非 0 退出，结果在 `.nsh/ui/`，退出码写在 `finished`。它先等负载降到 30 以下，最多等两小时。adb 用自己的 5039 端口，这个端口或模拟器的端口已被占用就不启动，也不动占用者；独立的 adb server 会接上空闲的 USB 真机，列出真机就停，所以 Mac 上接着别的项目的真机时不要跑。
+
+前提：Android SDK 在 `~/Library/Android/sdk`（cmdline-tools、platform-tools、emulator、`platforms;android-36`、NDK 28.1.13356709、android-35 google_apis 的 arm64 系统镜像），JDK 是 Homebrew 的 `openjdk@17`，iPhone 17 模拟器，stable 工具链已装 `aarch64-apple-ios-sim` 与 `aarch64-linux-android`（脚本不会自动装），`PATH` 里有与依赖同版本的 `nsh`。脱离会话启动：
 
 ```sh
 tmux new-session -d -s ely-ui 'PATH=$PWD/.nsh/cli-0.11.1/nsh/bin:$PATH bash scripts/mac_ui.sh > .nsh/mac-ui.log 2>&1'
@@ -83,7 +90,7 @@ nsh-testing = "0.11.1"
 | windows | MSVC Build Tools、Windows SDK；LLVM `C:\Program Files\LLVM\bin`（clang、llvm-ar） | LLVM 已加入用户 PATH |
 | web | rust `wasm32-unknown-unknown`；clang（`zstd-sys` 编 wasm 用）；`wasm-bindgen`、`wasm-opt` | 已装 |
 | android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装；Windows 只打包，测试在 Mac，快照在 WSL，见下 |
-| ios | Xcode 27.2；rust `aarch64-apple-ios-sim`、`aarch64-apple-ios`（stable 工具链）；模拟器 iPhone 18 Pro Max | 已装 |
+| ios | Xcode 27.2；rust `aarch64-apple-ios-sim`、`aarch64-apple-ios`（stable 工具链）；模拟器 iPhone 17（窗口测试与快照都用它） | 已装 |
 | macos | Xcode 命令行工具 | 已装 |
 | linux | GTK ≥ 4.14、clang | 已装 |
 
@@ -94,8 +101,10 @@ nsh-testing = "0.11.1"
 Android 测试在 Mac 上跑（见「Mac 窗口测试」）。快照重拍在 WSL 里经 `scripts/android_wsl.sh` 运行：它在独立的网络与进程命名空间里启动 adb（5039）与模拟器（`ely_api35_x86_64`，Pixel 8 Pro，1344×2992，无窗口，软件渲染；每次新建、用完删除，沿用被强杀的设备会卡在锁上或带着没写完的应用），再执行给它的命令，结束时一并清掉；不是由它自己建立的命名空间就拒绝运行。
 
 ```sh
-wsl.exe -d Ubuntu-26.04 -u root -- bash /home/raidenmei/Github/ELY-NSH-Components/scripts/android_wsl.sh python3 tools/snapshots.py shoot --target android --pages 0001
+wsl.exe -d Ubuntu-26.04 -u root -e bash /home/raidenmei/Github/ELY-NSH-Components/scripts/android_wsl.sh bash -c 'PATH=$PWD/.nsh/cli-0.11.1/nsh/bin:$PATH exec python3 tools/snapshots.py shoot --target android --pages 0001'
 ```
+
+用 `-e`，免得 WSL 的登录 shell 先展开 `$PWD`；`PATH` 一段选中克隆里的 v0.11.1，不写就是全局的 v0.11.0。Linux 快照同样先设这段 `PATH`。
 
 其中没有外网：换 NSH 版本或依赖后，先在外面运行 `nsh component add android` 与 `cargo fetch --manifest-path .nsh/rust/Cargo.toml`。SDK 在 WSL 的 `~/Android/Sdk`（platform-tools、emulator、`platforms;android-36`、`build-tools;35.0.1`、NDK 28.1.13356709、`system-images;android-35;google_apis;x86_64`），JDK 17 取 apt 的 `openjdk-17-jdk-headless`。
 
