@@ -320,9 +320,9 @@ DEVICE = {8, 10}
 
 
 def exit_code(results, lints, device):
-    """1 when an item of the run's kind fails: the device items with `device`, every other item and the lints without."""
+    """3 when an item of the run's kind fails (1 is Python crashing): the device items with `device`, every other item and the lints without."""
     gated = [r for r in results if (r.number in DEVICE) == device]
-    return 1 if any(r.failures for r in gated) or (lints and not device) else 0
+    return 3 if any(r.failures for r in gated) or (lints and not device) else 0
 
 
 def report(title, failures):

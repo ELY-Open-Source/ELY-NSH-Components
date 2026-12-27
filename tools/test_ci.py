@@ -75,10 +75,10 @@ class CiTest(unittest.TestCase):
         device = [ci.Result(8, ["slow"]), ci.Result(1, [])]
         other = [ci.Result(8, []), ci.Result(1, ["missing"])]
         self.assertEqual(ci.exit_code(device, [], False), 0)
-        self.assertEqual(ci.exit_code(device, [], True), 1)
-        self.assertEqual(ci.exit_code(other, [], False), 1)
+        self.assertEqual(ci.exit_code(device, [], True), 3)
+        self.assertEqual(ci.exit_code(other, [], False), 3)
         self.assertEqual(ci.exit_code(other, [], True), 0)
-        self.assertEqual(ci.exit_code(other[:1], ["lint"], False), 1)
+        self.assertEqual(ci.exit_code(other[:1], ["lint"], False), 3)
         self.assertEqual(ci.exit_code(other[:1], ["lint"], True), 0)
 
     def test_coverage(self):

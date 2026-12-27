@@ -467,8 +467,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
     - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器（arm64 除外）；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
     - 恢复：新的两台没有时限；机器或运行器出故障时由 ElyOffice 的会话处理，具体命令在登记时查明，写进 T74.9 的文档。
-    - 做法（12-27）：`ci.yml` 的 `checks` 只加条件 `github.ref != 'refs/heads/main'`，步骤不变，管 PR、其他分支与 tag；main 的推送走 `windows-x64`、`linux-x64`、`macos-arm64`、`linux-arm64` 四个任务，都跑 `scripts/gate.sh`，Linux x86_64 在 Debian 13 容器里另跑 7 个窗口用例。`machines.yml` 同一提交里删除（T74.13、T74.14 都已合格）。Windows 编译任务数 3，内存采样带时刻（T74.13 的假设）。整个工作流的令牌只给 `contents: read`。
-    - arm64 任务更正 A96 的“沿用现有托管任务的装法”：那种装法用的是原版 cargo，过不了门禁的 huacnlee 核对。改为在托管机上装 rustc 1.100.1 与钉了 SHA-256 的 huacnlee/cargo 0.103.0-6（取自 `machine-arm.sh`），仍不跑该脚本。第 8、10 项的设备验收报告由这个任务输出，同原来的写法。
+    - 做法（12-27）：分成两个工作流。`checks.yml` 是原来的托管任务，管 PR、其他分支与 tag；`ci.yml` 只由 main 的推送触发，有 `windows-x64`、`linux-x64`、`macos-arm64`、`linux-arm64` 四个任务，都跑 `scripts/gate.sh`，Linux x86_64 在 Debian 13 容器里另跑 7 个窗口用例。`machines.yml` 同一提交里删除（T74.13、T74.14 都已合格）。Windows 编译任务数 3，内存采样带时刻（T74.13 的假设）。两个工作流的令牌都只给 `contents: read`。不在一个文件里用 `if` 分流：GitHub 的表达式比较不分大小写，推一个叫 `Main` 的分支就会进自有机器，而 `branches` 过滤区分大小写。Windows 与 Linux x86_64 跑门禁前按提交号核对 cargo 是 `15a936eac`。
+    - arm64 任务更正 A96 的“沿用现有托管任务的装法”：那种装法用的是原版 cargo，过不了门禁的 huacnlee 核对。改为在托管机上装 rustc 1.100.1 与钉了 SHA-256 的 huacnlee/cargo 0.103.0-6（取自 `machine-arm.sh`），仍不跑该脚本。第 8、10 项的设备验收报告由这个任务输出。`checks.yml` 也改装同版 huacnlee/cargo（x86_64 包，同样钉 SHA-256）。原来的 `|| echo` 会把 `ci.py` 自己崩溃也当成“第 8、10 项未过”放行：现在验收不过退出 3，工作流只放行 3，其余退出码照样失败。
     - Mac 磁盘：迁移前只剩 52 GB（共 926 GB）。cargo 按 `.git` 目录分构建目录，运行器的检出会另建一份，复用不了 SSH 克隆的。已用 `cargo clean --profile dev` 清掉 SSH 克隆的 42 GB 调试产物（先试运行，只涉及本库），现剩 93 GB；iOS、Android 的产物留给 T74.9。Mac 任务结束时打印余量。
     - 已知风险：运行器组对公开仓库开放，外部 PR 若自己改工作流去点名自有机器，只有“外部贡献者的运行须批准”（现为全部外部贡献者）这一道拦着，批准前要看它有没有改 `.github/`。
   - [!] T74.15 main 推送的 arm64 任务迁到自有机器：等用户决定（不是三轮未过审）。悬着的是用户原话“工作流全部迁移”能否免去 arm64。不发问、不停工，已按推荐项留在托管机（A96），不计完成，只在报告与核对表里列出。原因：据 Ely-GPUI-Components 的会话，雷电芽衣闲置时休眠，接不了任务，本库未验证。
