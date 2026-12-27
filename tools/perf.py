@@ -266,17 +266,27 @@ class Web:
         return None
 
 
+def listed(output):
+    """What `adb devices` printed after its heading, as [serial, state], whatever the state."""
+    lines = output.splitlines()
+    if "List of devices attached" not in lines:
+        raise RuntimeError(f"not a device list: {output!r}")
+    return [line.split("\t") for line in lines[lines.index("List of devices attached") + 1:] if line.strip()]
+
+
 def adb_for(serial):
     """adb on a running server of its own, which must list nothing but the emulator: `nsh test` takes the first device it lists."""
+    for name in ("ADB_SERVER_SOCKET", "ANDROID_ADB_SERVER_ADDRESS"):
+        if name in os.environ:
+            raise RuntimeError(f"{name} would send adb to another server than port {ADB_PORT}: unset it")
     # adb starts a missing server by itself, and that one takes the USB phones other projects use.
     with socket.socket() as probe:
         if probe.connect_ex(("127.0.0.1", int(ADB_PORT))) != 0:
             raise RuntimeError(f"no adb server on port {ADB_PORT}: see docs/environment.md")
     env = {"ANDROID_ADB_SERVER_PORT": ADB_PORT}
-    listed = subprocess.run(["adb", "devices"], env={**os.environ, **env}, capture_output=True, text=True,
-                            check=True).stdout
-    devices = [line.split("\t")[0] for line in listed.splitlines()[1:] if line.endswith("\tdevice")]
-    if devices != [serial]:
+    devices = listed(subprocess.run(["adb", "devices"], env={**os.environ, **env}, capture_output=True, text=True,
+                                    check=True).stdout)
+    if devices != [[serial, "device"]]:
         raise RuntimeError(f"adb on port {ADB_PORT} lists {devices}, not only {serial}")
     return ["adb", "-P", ADB_PORT, "-s", serial], env
 

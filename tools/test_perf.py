@@ -114,6 +114,24 @@ class PerfTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no BeginFrame"):
             perf.trace_result("0001 Button", events)
 
+    def test_adb_must_list_the_emulator_alone_in_any_state(self):
+        head, emulator = "List of devices attached\n", "emulator-5554\tdevice\n"
+
+        def adb(output, environ):
+            with mock.patch.object(perf.socket, "socket") as probe, mock.patch.dict(perf.os.environ, environ), \
+                    mock.patch.object(perf.subprocess, "run", return_value=mock.Mock(stdout=output)):
+                probe.return_value.__enter__.return_value.connect_ex.return_value = 0
+                return perf.adb_for("emulator-5554")
+
+        self.assertEqual(adb(head + emulator + "\n", {})[0], ["adb", "-P", perf.ADB_PORT, "-s", "emulator-5554"])
+        for output in ("", head, head + "emulator-5554\toffline\n", head + emulator + "R58M\tunauthorized\n",
+                       head + emulator + "emulator-5556\toffline\n", head + "R58M\tdevice\n"):
+            with self.assertRaises(RuntimeError, msg=output):
+                adb(output, {})
+        for name in ("ADB_SERVER_SOCKET", "ANDROID_ADB_SERVER_ADDRESS"):
+            with self.assertRaisesRegex(RuntimeError, name):
+                adb(head + emulator, {name: "tcp:5037"})
+
     def test_a_failed_test_names_its_component(self):
         line = "✗ perf\\two_step_verify.test.ts › 1955 TwoStepVerify: mounts and switches themes (1m 3s)"
         self.assertEqual(perf.FAILED.search(line)["name"], "1955 TwoStepVerify")

@@ -41,7 +41,7 @@ python tools/perf.py --target windows|macos|linux|ios|android|web [--device D] [
 - `nsh test` 结束时没有结果的场景（测试失败、文件加载失败、进程异常退出）记为错误，不保留旧结果。
 - android 刷新周期取 `FrameDeadline − IntendedVsync`。framestats 表头中 `FrameInterval` 与 `FrameStartTime` 的顺序与数据不符，不使用这两列。场景结束时仍未完成的帧报错。
 - web 刷新周期取相邻 `AnimationFrame` 起点间隔的中位数。
-- `nsh test --target android` 用 `--device` 或 `ANDROID_SERIAL` 选设备（NSH v0.9.0，L2）。`perf.py` 不启动 adb server，要求 5039 端口上已有一个（`docs/environment.md`），没有就报错；独立端口挡不住 USB 真机，所以它还要求该 server 只列出 `--serial`（默认 `emulator-5554`），否则报错。
+- `nsh test --target android` 用 `--device` 或 `ANDROID_SERIAL` 选设备（NSH v0.9.0，L2）。`perf.py` 不启动 adb server，要求 5039 端口上已有一个（`docs/environment.md`），没有就报错；独立端口挡不住 USB 真机，所以它还要求该 server 的列表里只有 `--serial`（默认 `emulator-5554`）一台且状态为 `device`，多出任何一行（含 `offline`、`unauthorized`）都报错；环境里有 `ADB_SERVER_SOCKET` 或 `ANDROID_ADB_SERVER_ADDRESS` 也报错，它们会把 adb 带到别的 server。android 帧测在 WSL 里作为 `scripts/android_wsl.sh` 的命令跑，server 由它启动；`scripts/mac_ui.sh` 只跑窗口测试。
 
 ## 限制
 
