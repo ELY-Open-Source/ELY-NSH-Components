@@ -387,7 +387,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - android（用户 12-25 选定在 WSL 装模拟器）：31 页拍完，0 失败，1344×2992，24 张与旧图不同，已上传。`scripts/android_wsl.sh` 在独立的网络与进程命名空间里跑 adb 与模拟器，每次新建设备；安卓偶尔漏掉到 10.0.2.2 的路由（应用 90 秒连不上），脚本固定该路由。最终版连续 5 次开机均通过。reviewer 前 2 轮 FAIL（隔离判断、清理、root 所有者、机器表；adb 等待无时限），第 3 轮 PASS（d254c070）。Windows 上的 adb 与 USB 真机未涉及。
   - [x] T73.5 Windows 全局 CLI 升到 0.11.0：等其他项目不再使用 `%LOCALAPPDATA%\nsh` 时运行 `install.ps1`。
     - 完成（12-23 20:50 EST）：无进程占用时，用已校验 SHA-256 的 `.nsh/cli-0.11` 替换整个目录（未用 `install.ps1`）；`nsh --version` 为 0.11.0 (02c8f4f)。旧版备份在 `%LOCALAPPDATA%\nsh-0.10.1-old`。三台机器 CLI 均为 0.11.0。
-- [ ] T75 跟随 NSH v0.11.1（12-27 每日扫描；无新 issue、PR、回复）。crates.io 12-26 08:20Z、Release 08:33Z 发布；修复与性能版本，v0.11.0..v0.11.1 只有一个 release 提交，上游写明不加不删 API。本库按小版本发 0.4.1。T74 在等外部，本条不依赖它，先做。
+- [x] T75 跟随 NSH v0.11.1（12-27 每日扫描；无新 issue、PR、回复）。crates.io 12-26 08:20Z、Release 08:33Z 发布；修复与性能版本，v0.11.0..v0.11.1 只有一个 release 提交，上游写明不加不删 API。本库按小版本发 0.4.1。T74 在等外部，本条不依赖它，先做。
   - [x] T75.1 四个 nsh crate 改 `"0.11.1"`，`.ref/nsh` 切到 v0.11.1，`scripts/linux.Containerfile` 的 CLI 与 SHA-256、README 与文档里的版本同改；有行为变化就适配。
     - 完成：30f715e8、01ef73a3；9 个 nsh-* crate 都是 0.11.1，`cargo check --workspace --all-targets` 0 错误 0 警告，不需适配。reviewer 第 1 轮 FAIL（`docs/limits.md` L1 仍写 0.11.0），第 2 轮 PASS。
   - [x] T75.2 测试（A96 的分工）：本机 Windows 门禁（`ely-windows` 的运行器未登记，假设：先在本机跑）；`ely-linux` 门禁与 7 个窗口用例；雷电芽衣门禁；Mac 门禁与 macos、ios、android 的 `App.test.tsx`、macos 的 `App.wide.test.tsx`；六 target 打包；快照比对。reviewer 审。
@@ -399,8 +399,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 打包（NSH 0.11.1，12-27）：web、windows、android（本机，59d974b7 及以前，组件代码同 d104832e）、linux（WSL，d104832e，rustc 1.101.0）、macos、ios-simulator（Mac，d104832e）全部通过；本机编译的 web 包 46.4 MB。android 用调试签名，macos 未签名，windows 未装 Inno Setup 故无安装程序，都只验证能打包。WSL 与 Mac 的 CLI 0.11.1 在各自克隆的 `.nsh/` 里，全局仍是 0.11.0。
     - 网页截图比对（0.11.0 的 12-23 网页包对 0.11.1，组件代码相同；390×844，浅色默认主题，全部 2640 页，0 失败）：1924 页逐字节相同，716 页不同，两版各重拍一遍，92 页可疑的各再拍三遍。跟着版本走的变化有两种，都来自上游，不改组件。一是 PickerWheel 与用到它的页，中间一行的字由灰阶变为次像素渲染，更清晰，位置不变：旋转为 0 时不再写 `rotateX(0deg)`（`nsh-platform-web/src/encode/transform.rs` 的 `inline_transform`）。二是计时器改的值现在会显示（#7604）：0.11.0 网页版的 Sparkline、NumberDisplay 6 秒内停在初始值，0.11.1 按 1000、1400 ms 跳数。HotspotMap 前两遍各版内一致、两版间不同，五遍逐轮比较最大通道差 5 级，五遍的逐像素中位数两版相同，不是持续的变化。其余为动画、视频、时钟或随机数据。加载只量了 0221、0070 两页的标题出现时间，各两轮、每轮 5 次，较快一轮的中位数旧版 404、413 ms，新版 430、413 ms，未测其他页与完整加载。
     - reviewer 第 1 轮 FAIL（网页比对的热点图与加载耗时写得超出证据），第 2 轮 PASS；发布提交 9cb2a6b4 第 1 轮 PASS。
-  - [ ] T75.3 发布 0.4.1：CHANGELOG（writer）、CI 报告、tag、GitHub Release、22 个 crate、官网。
-    - 进度（12-27）：b4d3cf0c 的 GitHub Actions 52109410691 success；1af0e0ff CI 报告（仅第 8、10 项未过，同前）；22 个 crate 0.4.1 已在 crates.io，逐个查过；tag v0.4.1（1af0e0ff）与 Release 已建。官网：自动检查两次拦下 `npx wrangler deploy`，用户 12-27 在本会话明确同意后部署，版本 414beb5e（前一版 aa9d9c6d）。线上 `/`、`/gallery/` 与 `data/catalog.json` 均 200，与本地构建逐字节相同；落地页与画廊 0001、0070、0221、1156、2154 共 6 页 0 报错；0070 与 0221 在 6 秒 24 次截图里分别变了 9 次与 14 次，计时器数值已恢复跳动。待 reviewer 审。
+  - [x] T75.3 发布 0.4.1：CHANGELOG（writer）、CI 报告、tag、GitHub Release、22 个 crate、官网。
+    - 进度（12-27）：b4d3cf0c 的 GitHub Actions 52109410691 success；1af0e0ff CI 报告（仅第 8、10 项未过，同前）；22 个 crate 0.4.1 已在 crates.io，逐个查过；tag v0.4.1（1af0e0ff）与 Release 已建。官网：自动检查两次拦下 `npx wrangler deploy`，用户 12-27 在本会话明确同意后部署，版本 414beb5e（前一版 aa9d9c6d）。线上 `/`、`/gallery/` 与 `data/catalog.json` 均 200，与本地构建逐字节相同；落地页与画廊 0001、0070、0221、1156、2154 共 6 页 0 报错；0070 与 0221 在 6 秒 24 次截图里分别变了 9 次与 14 次，计时器数值已恢复跳动。reviewer PASS（a5d872e2）。
 - [ ] T74 云机器、定时任务与工作流迁移（A96）。编号是标识，位置是顺序；T74.8 之前的条目可并行，T74.8 起严格按序，标 `[!]` 的不挡后面（A96）。
   - 全量门禁 = `scripts/gate.sh`，唯一的一份；`ci.yml`、`checks.yml`、装机脚本都调用它。合格：退出码 0；通过数与 GitHub 托管机一致（现为单测 4、8，UI 4962），不一致要写明原因。每台记下提交、时间、版本串、通过数。设备验收（`ci.py --device`）不在门禁里，由两个托管任务另跑：验收不过退出 3，任务报错误标注后放行，其余非 0 退出码使任务失败；第 8、10 项现为 FAIL，照实记，不算 PRD §14 十项通过。
   - 用户要求与条目、证据的对照：
@@ -479,13 +479,14 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [!] T74.15 main 推送的 arm64 任务迁到自有机器：等用户决定（不是三轮未过审）。悬着的是用户原话“工作流全部迁移”能否免去 arm64。不发问、不停工，已按推荐项留在托管机（A96），不计完成，只在报告与核对表里列出。原因：据 Ely-GPUI-Components 的会话，雷电芽衣闲置时休眠，接不了任务，本库未验证。
     - 勾选二选一：用户明确接受 arm64 留在托管机，记时间、所在会话，并核对原文（照 T74.11）；或 arm64 任务迁到自有机器，一次 main 推送里它在自有运行器上是 success 而非 skipped，记运行器名。后一种会改工作流，产生新的最终提交，T74.9 的两份证据与 T74.10 要重做。
     - 本条与 A96 的 arm64 安排另有一重 `[!]`：计划改动三轮未过审。第 3 轮（d83176b4）3 项：并行的说法与 T74.13、T74.14 同机同环境的要求不一致；T74.9 无条件要求写“未迁”，真迁了就无法满足；T74.0、T74.7 终审后标记不变，父项没有可勾选的路径。三项已按意见改，未经复审，由 T74.10 的 advisor 终审一并核对。
-  - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤，并照当时的实际写明 arm64 的 main 任务在哪台机器上跑，未迁就写未迁（T74.15）。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`，Linux x86_64 的另含 7 个窗口用例）全过；Mac 经 SSH 的 `nsh test App.test.tsx` 三个 target 与 `App.wide.test.tsx` 的 macos 全部用例通过。
+  - [!] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤，并照当时的实际写明 arm64 的 main 任务在哪台机器上跑，未迁就写未迁（T74.15）。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`，Linux x86_64 的另含 7 个窗口用例）全过；Mac 经 SSH 的 `nsh test App.test.tsx` 三个 target 与 `App.wide.test.tsx` 的 macos 全部用例通过。
     - 进展（12-27）：两份文档已改，随 T74.8 的提交一次推送，省一轮三台机器的占用。恢复步骤：两台虚拟机的出自 ElyOffice 主会话 17:50Z 的答复，Mac 的取自它的 LaunchAgent 配置（只读查看），重启命令都没有实际跑过，文档里照写。
     - `scripts/mac_ui.sh` 收进仓库：T74.3、T75.2 用的脚本原先只在 Mac 克隆的 `.nsh/` 里。收进时重写了失败处理：自己清掉 `SDKROOT` 等变量并设 `RUSTUP_AUTO_INSTALL=0`；端口被占就不启动，只清理自己起的 adb server 与 Android 模拟器；任一步（含负载读数、开机、改路由、清理）失败都以非 0 退出，原来只看最后的 android。reviewer 第 1 轮（f78b1e9e）FAIL，7 项都采纳，其中 4 项在这个脚本。第 2 轮（f46b978d）FAIL，6 项都采纳。
     - 第 2 轮的根因（advisor）：第一个副作用之前没有把输入归零（继承的变量、上次的文件、机器上已有的进程），“是我启动的”靠推断。改法：adb 与模拟器只在最后的 android 一段存在；server 用 `adb server nodaemon` 起，进程号就是脚本的子进程，再用 `lsof` 核对是它在听；`ADB_USB=0` 不打开 USB（查过 adb 源码 `main.cpp`，没有接着真机实测）；清掉继承的 `ADB_*`、`ANDROID_*`；机器级的锁；`adb devices` 列出任何状态的别的设备都停。`perf.py` 同样改严，加一条单测。替身测试在 Mac 上重跑，24 种情形全对（真的 `lockf`、`nc`、`lsof`），含第二个实例以 75 退出、继承的变量、旧的 `finished`、`date` 失败、offline 设备、安卓运行中挂断。
     - 没有采纳 advisor 的一处：没有另写“中止要等前台结束”的限制，因为实测 `tmux kill-session` 会把整组一起挂断，脚本随即清理。
     - 推送前把未推送的提交送到 Mac 的 SSH 克隆真跑一遍，只算预演；证据是最终提交上的另一次：`commit` 等于最终提交且没有未提交的改动，`finished` 为 0，四步通过数取自日志（macos 5、宽窗口 2、ios 5、android 5），并记 rustc 与 cargo 版本（脚本跟随 `rust-toolchain.toml` 的 stable，那台现在的 stable 是 1.100.1，与门禁相同）。
-    - 假设：`scripts/android_wsl.sh` 不删，只用来重拍 Android 快照与跑帧测；Android 测试只在 Mac（A96）。
+    - 假设：`scripts/android_wsl.sh` 不删，只用来重拍 Android 快照；Android 测试只在 Mac（A96）。
+    - `[!]` 是三轮未过审（第 3 轮 a5d872e2，3 项）：新单测没有隔离宿主的 adb 变量；文档写了在 WSL 跑 Android 帧测，与停止帧测的决定冲突；凭端口与命令行认残留进程，可能误停别人的。三项已按意见改：单测清空环境；删掉帧测安排；改看进程的输出文件与锁（在 Mac 上用替身验证过，日志删掉后仍列得出）。脚本本身第 3 轮没有打回项。未经复审，由 T74.10 的 advisor 终审一并核对。勾选另要最终提交上的两份证据。
     - 推送的时机：ElyOffice 主会话 17:50Z 答复，`ely-windows` 正在重编它的内核，编完通知本库再推送。
-  - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。合格：清单含 T74 内全部 `[!]`（现为 T74.0、T74.7、T74.8、T74.15），各写明是三轮未过审还是等用户决定；T74.0、T74.7、T74.8 的终审结论记在各自条目下，终审确认剩下的问题都已解决才改为 `[x]`，否则仍是 `[!]`；T74.15 未决时，核对表写“工作流全部迁移：未完成”。
+  - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。合格：清单含 T74 内全部 `[!]`（现为 T74.0、T74.7、T74.8、T74.9、T74.15），各写明是三轮未过审还是等用户决定；T74.0、T74.7、T74.8、T74.9 的终审结论记在各自条目下，终审确认剩下的问题都已解决才改为 `[x]`，否则仍是 `[!]`；T74.15 未决时，核对表写“工作流全部迁移：未完成”。
   - T74 只在全部子条都是 `[x]` 时勾选；还有 `[ ]` 或 `[!]` 就不勾。

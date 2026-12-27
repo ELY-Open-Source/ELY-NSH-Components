@@ -118,7 +118,8 @@ class PerfTest(unittest.TestCase):
         head, emulator = "List of devices attached\n", "emulator-5554\tdevice\n"
 
         def adb(output, environ):
-            with mock.patch.object(perf.socket, "socket") as probe, mock.patch.dict(perf.os.environ, environ), \
+            with mock.patch.object(perf.socket, "socket") as probe, \
+                    mock.patch.dict(perf.os.environ, environ, clear=True), \
                     mock.patch.object(perf.subprocess, "run", return_value=mock.Mock(stdout=output)):
                 probe.return_value.__enter__.return_value.connect_ex.return_value = 0
                 return perf.adb_for("emulator-5554")
