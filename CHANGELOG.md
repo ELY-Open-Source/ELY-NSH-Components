@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.1](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.4.1)
+
+- Upgraded NSH dependencies (`nsh-core`, `nsh-base`, `nsh-engine`, `nsh-testing`) from `0.11.0` to `0.11.1`. NSH `0.11.1` is a bug-fix and performance release for `0.11` with no API additions or removals (see the [NSH v0.11.1 release notes](https://github.com/longbridge/nsh/releases/tag/v0.11.1)). Because NSH crates pin exact versions of each other, consumers must upgrade all `nsh-*` dependencies and the NSH CLI to `0.11.1` together.
+- Component props, events, and component source code are unchanged; comparing the first rendered frame between both versions in the library's UI tests showed no visible layout changes.
+- Updated NSH version references to `v0.11.1` across `README.md`, `README.zh-CN.md`, and developer documentation.
+- Published all 22 `ely-nsh-*` crates (`0.4.1`) to crates.io.
+
+### 0.4.1
+
+- 将 NSH 依赖（`nsh-core`、`nsh-base`、`nsh-engine`、`nsh-testing`）由 `0.11.0` 升级至 `0.11.1`。NSH `0.11.1` 为 `0.11` 的修复与性能版本，上游不新增也不移除 API（见 [NSH v0.11.1 发布说明](https://github.com/longbridge/nsh/releases/tag/v0.11.1)）。因各 NSH crate 互相精确钉版本，使用方须将全部 `nsh-*` 依赖与 NSH CLI 一并升至 `0.11.1`。
+- 本库组件的 props 与事件不变，组件代码未作改动；经本库 UI 测试比对两版的首个画面，布局无可见变化。
+- 将 `README.md`、`README.zh-CN.md` 及开发者文档中的 NSH 版本更新为 `v0.11.1`。
+- 全部 22 个 `ely-nsh-*` crate（`0.4.1`）发布至 crates.io。
+
 ## [0.4.0](https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/tag/v0.4.0)
 
 - **Breaking:** Upgraded NSH dependencies (`nsh-core`, `nsh-base`, `nsh-engine`, `nsh-testing`) from `0.10.1` to `0.11.0`. Starting with `0.11`, NSH crates pin exact versions of each other, so consumers must upgrade all of their `nsh-*` dependencies and the NSH CLI to `0.11.0` together. See the [NSH v0.11.0 release notes](https://github.com/longbridge/nsh/releases/tag/v0.11.0) for NSH `0.11`'s own breaking changes.
