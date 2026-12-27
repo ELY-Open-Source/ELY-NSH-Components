@@ -14,14 +14,52 @@
 
 | 机器 | 系统 | 显示 | 负责 target | 仓库位置 |
 |---|---|---|---|---|
+| `ely-windows` | Windows 11 Pro x64 虚拟机，8 线程、12 GB | 有桌面，本库不用 | main 推送的门禁 | 运行器的工作目录 |
+| `ely-linux` | Debian 12 x86_64 虚拟机，8 线程、12 GB；门禁在 Debian 13 容器里（`scripts/linux.Containerfile`） | 容器内 Xvfb | main 推送的门禁、linux 窗口用例 | 运行器的工作目录 |
+| 雷电芽衣 | Debian 12 arm64，Lody 云机器，31 GB | 无 | 手动派活的门禁 | `~/ELY-NSH-Components` |
+| GitHub 托管机 | `ubuntu-24.04-arm`、`ubuntu-latest` | 无 | main 推送的 arm64 门禁；PR、其他分支与 tag 的门禁 | 每次新建 |
 | Windows（本机） | Windows 11，RTX 4090 | 5120×2160 @ 59Hz | windows、web、android 打包 | 本机工作目录 |
-| Mac | macOS 27.2.1，Apple M4，Xcode 27.2 | 3008×1269 @ 60Hz | macos、ios（模拟器） | `~/Documents/Github/ELY-NSH-Components`（`gh repo clone`） |
-| WSL（本机） | Ubuntu 26.04.1，WSL2（kernel 6.18.58.1），glibc 2.43，GTK 4.22.4，WebKitGTK 2.52.6 | WSLg | linux、android（模拟器） | `~/Github/ELY-NSH-Components`（`git clone`，与 GitHub 同步） |
+| Mac | macOS 27.2.1，Apple M4，Xcode 27.2 | 3008×1269 @ 60Hz | main 推送的门禁；macos、ios、android 的窗口测试；macos、ios 打包 | `~/Documents/Github/ELY-NSH-Components`（`gh repo clone`）；运行器另有自己的检出 |
+| WSL（本机） | Ubuntu 26.04.1，WSL2（kernel 6.18.58.1），glibc 2.43，GTK 4.22.4，WebKitGTK 2.52.6 | WSLg | linux 打包，Linux、Android 快照重拍 | `~/Github/ELY-NSH-Components`（`git clone`，与 GitHub 同步） |
 | Omarchy（2026-12-24 停用，A95） | Omarchy（Arch），glibc 2.44，GTK 4.24.1，QEMU 虚机 | Virtual-1，测试时 1920×1080 @ 60Hz | linux | `~/Github/ELY-NSH-Components`（无 gh 登录，用 `git bundle` 经 `scripts/remote.py put` 同步） |
 
-WSL：`wsl.exe -d Ubuntu-26.04 -- bash -lc '...'`（Git Bash 里先设 `MSYS_NO_PATHCONV=1`）。cargo 为 huacnlee/cargo 0.103.0-5，跑之前用 `cargo --version` 核对；NSH CLI v0.11.0 由校验过 SHA-256 的 `install.sh` 装在 `~/.nsh`。系统包：`clang llvm libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev xvfb xauth at-spi2-core gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav gvfs gvfs-backends fonts-noto-color-emoji`（`nsh test` 的开发宿主以 `http://` 提供素材，GTK 读它要 gvfs，缺则视频黑屏并报 `Failed to pause`），sudo 需密码，用 `wsl.exe -u root` 安装。与 Windows 共用 CPU，构建限 `CARGO_BUILD_JOBS=12`、测试限 12 线程。
+WSL：`wsl.exe -d Ubuntu-26.04 -- bash -lc '...'`（Git Bash 里先设 `MSYS_NO_PATHCONV=1`）。cargo 为 huacnlee/cargo 0.103.0-6，跑之前用 `cargo --version` 核对；全局 NSH CLI（`~/.nsh`）是 v0.11.0，别的项目在用，本库用克隆里 `.nsh/` 下的 v0.11.1，Mac 同此。系统包：`clang llvm libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev xvfb xauth at-spi2-core gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav gvfs gvfs-backends fonts-noto-color-emoji`（`nsh test` 的开发宿主以 `http://` 提供素材，GTK 读它要 gvfs，缺则视频黑屏并报 `Failed to pause`），sudo 需密码，用 `wsl.exe -u root` 安装。与 Windows 共用 CPU，构建限 `CARGO_BUILD_JOBS=12`、测试限 12 线程。
 
 Mac、Omarchy 经密码网关访问：`python scripts/remote.py <mac|omarchy> exec|put|get`，网关主机、用户、端口与密码取自环境变量 `ELY_REMOTE_HOST`、`ELY_REMOTE_USER`、`ELY_REMOTE_PORT_MAC`、`ELY_REMOTE_PORT_OMARCHY`、`ELY_REMOTE_PASS`。网站部署在自定义域名 https://elynsh.elydora.com（`wrangler.jsonc`），部署构建时 `ELY_SITE_ORIGIN` 取该地址（`docs/site.md`）。`put`/`get` 的远端路径写相对 home 的路径（Git Bash 会改写以 `/` 开头的参数）。
+
+### 自有运行器
+
+`ci.yml`（main 的推送）按标签派到组织的运行器，与 ElyOffice、Ely-GPUI-Components 排队共用；`checks.yml`（PR、其他分支与 tag）只在托管机上跑。任务里固定 `RUSTUP_TOOLCHAIN=1.100.1`、`RUSTUP_AUTO_INSTALL=0`、`CARGO_FORK_AUTO_UPDATE=0`，不改这几台机器的工具链、cargo 与系统设置。两台虚拟机的 cargo 钉 huacnlee/cargo 0.103.0-5（`15a936eac`）。它们没有时限，由 ElyOffice 的会话管理；它跑对负载敏感的任务时会停掉运行器，本库的任务排队等着。
+
+| 运行器 | 标签 | 怎么运行 | 重新启动 | 机器重启后 |
+|---|---|---|---|---|
+| `ely-linux-x64` | `ely-linux-x64` | 运行器账户的 systemd 用户服务 | 以运行器账户执行 `systemctl --user restart actions-runner.service` | 自动登录桌面后自己上线 |
+| `ely-windows-x64` | `ely-windows-x64` | 计划任务 `ely-runner`，运行器账户登录桌面时触发 | 确认该账户已登录桌面，再用管理员 PowerShell 执行 `Stop-ScheduledTask ely-runner; Start-ScheduledTask ely-runner` | 自动登录桌面后自己上线 |
+| `mac-mini` | `macos-arm64` | LaunchAgent `com.github.runner.macos`，退出会自动拉起 | `launchctl kickstart -k gui/$(id -u)/com.github.runner.macos` | 登录后启动 |
+
+两台虚拟机的做法出自 ElyOffice 的会话，Mac 的取自它的 LaunchAgent 配置；三条重新启动命令都没有实际跑过。机器坏了找 ELY-Open-Source 组织的所有者。
+
+Linux arm64 的 main 任务没有迁到自有机器，在 GitHub 托管的 `ubuntu-24.04-arm` 上跑：雷电芽衣闲置时休眠，睡着接不了任务，所以不登记运行器（A96、T74.15）。它只手动派活，`RUSTUP_TOOLCHAIN=1.100.1` 与 `CARGO_FORK_AUTO_UPDATE=0` 要写在启动门禁的同一条命令里，否则 rustup 会按 `rust-toolchain.toml` 装新的 stable。
+
+### 重建
+
+先恢复原来的机器；环境确实丢了，才在新的空机器上跑装机脚本。脚本装好工具链后接着跑 `scripts/gate.sh`，退出码 0 即可用。它判断不了机器上的 Rust 有没有别的项目在用，所以不在共用的机器上跑。
+
+| 系统 | 命令 | 前提 |
+|---|---|---|
+| Linux x86_64 | `bash scripts/machine-linux.sh` | 不要 root 与 Docker，门禁在 AlmaLinux 8 根里跑；不含窗口用例，那要另有 Podman |
+| Linux arm64 | `bash scripts/machine-arm.sh` | Debian 或 Ubuntu，免密 sudo |
+| Windows x64 | Git Bash 里 `bash scripts/machine-windows.sh` | 管理员权限，已有 Git 与 Python 3.12 以上 |
+
+脚本不登记运行器：登记由组织的所有者用新的登记令牌做，标签照上表。
+
+### Mac 窗口测试
+
+`scripts/mac_ui.sh` 依次跑 macos、宽窗口、ios（iPhone 17 模拟器）、android（新建的 arm64 模拟器，端口 5640，用完删除），任一项失败即退出 1，结果在 `.nsh/ui/`。它先等负载降到 30 以下，最多等两小时；adb 用自己的 5039 端口。独立的 adb server 也会接上空闲的 USB 真机，Mac 上接着别的项目的真机时不跑。脱离会话启动：
+
+```sh
+tmux new-session -d -s ely-ui 'PATH=$PWD/.nsh/cli-0.11.1/nsh/bin:$PATH bash scripts/mac_ui.sh > .nsh/mac-ui.log 2>&1'
+```
 
 ## NSH 依赖来源
 
@@ -44,7 +82,7 @@ nsh-testing = "0.11.1"
 |---|---|---|
 | windows | MSVC Build Tools、Windows SDK；LLVM `C:\Program Files\LLVM\bin`（clang、llvm-ar） | LLVM 已加入用户 PATH |
 | web | rust `wasm32-unknown-unknown`；clang（`zstd-sys` 编 wasm 用）；`wasm-bindgen`、`wasm-opt` | 已装 |
-| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装；Windows 只打包，AVD 与测试在 WSL，见下 |
+| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装；Windows 只打包，测试在 Mac，快照在 WSL，见下 |
 | ios | Xcode 27.2；rust `aarch64-apple-ios-sim`、`aarch64-apple-ios`（stable 工具链）；模拟器 iPhone 18 Pro Max | 已装 |
 | macos | Xcode 命令行工具 | 已装 |
 | linux | GTK ≥ 4.14、clang | 已装 |
@@ -53,7 +91,7 @@ nsh-testing = "0.11.1"
 
 **Windows 上不得再起第二个 adb server（2026-12-25）。** adb 37.0.1 的 `--one-device none-usb` 已不起作用，5039 端口的独立 server 会接上空闲的 USB 真机，而真机由其他项目经默认 server 使用。WSL 是镜像网络，其中的 `localhost:5037` 就是 Windows 的 adb server，**在 WSL 里也不得直接运行 `adb` 或 `nsh … --target android`**。
 
-Android 测试与快照在 WSL 里经 `scripts/android_wsl.sh` 运行：它在独立的网络与进程命名空间里启动 adb（5039）与模拟器（`ely_api35_x86_64`，Pixel 8 Pro，1344×2992，无窗口，软件渲染；每次新建、用完删除，沿用被强杀的设备会卡在锁上或带着没写完的应用），再执行给它的命令，结束时一并清掉；不是由它自己建立的命名空间就拒绝运行。
+Android 测试在 Mac 上跑（见「Mac 窗口测试」）。快照重拍在 WSL 里经 `scripts/android_wsl.sh` 运行：它在独立的网络与进程命名空间里启动 adb（5039）与模拟器（`ely_api35_x86_64`，Pixel 8 Pro，1344×2992，无窗口，软件渲染；每次新建、用完删除，沿用被强杀的设备会卡在锁上或带着没写完的应用），再执行给它的命令，结束时一并清掉；不是由它自己建立的命名空间就拒绝运行。
 
 ```sh
 wsl.exe -d Ubuntu-26.04 -u root -- bash /home/raidenmei/Github/ELY-NSH-Components/scripts/android_wsl.sh python3 tools/snapshots.py shoot --target android --pages 0001
