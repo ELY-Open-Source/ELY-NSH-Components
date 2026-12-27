@@ -476,6 +476,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 仍有重复、改时要一起改：设备验收段（`ci.yml`、`checks.yml`）；huacnlee/cargo 0.103.0-6 的下载与 SHA-256（`ci.yml` 的 arm64、`checks.yml`、`machine-arm.sh`）；cargo 提交号核对（`ci.yml` 的 Windows、Linux）。
     - 首跑未验过的：Mac 经运行器跑本库（只读查过：标签 `macos-arm64`、PATH 含 `~/.cargo/bin`、rustc 1.100.1 与 `/opt/homebrew/bin/python3.14` 都在）；托管 arm64 不进容器直接跑门禁；Windows 与 Linux 两台虚拟机同时跑，它们共用一台主机。耗时与最低内存照实记。
     - main 推送合格（12-27）：1491c4a3 的 Actions 52153859922，四个任务都是 success：`windows-x64` 在 `ely-windows-x64`（23 分）、`linux-x64` 在 `ely-linux-x64`（35 分，另 7 个窗口用例 5/5、2/2）、`macos-arm64` 在 `mac-mini`（6 分）、`linux-arm64` 在托管机（20 分）。四个都是工具测试 123、单测 4 与 8、组件测试 4962，0 失败，`cargo build --workspace` 在内；第 8、10 项未过，同前。Windows 最低可用内存 6.9 GB（18:48Z，多数产物已有缓存）；磁盘余量 `ely-linux` 199 GB、`ely-windows` 249 GB、Mac 79 GB。
+    - 临时 tag 的结果（12-27）：Actions 52158271966，`checks.yml` 在托管 `ubuntu-latest` 上 success（20 分），通过数同上；rustc 是 `stable`，现为 1.101.0，所以 PR 检查比 main 的 1.100.1 新一版；磁盘剩 79 GB。tag 已从远端删除，没有建 Release。它不是 PR 的证据，本条仍等一次真实的 PR 运行。
     - `[!]` 是三轮未过审（第 3 轮 899be04c，3 项，都是记录）：临时 tag 证明不了 PR 运行；A96 的排队规则与「维护」不一致；`agents.md` 写“只调用门禁”，漏了设备验收。三项已按意见改，未经复审，由 T74.10 的 advisor 终审一并核对。工作流本身第 3 轮核对通过。勾选另要：main 推送四个任务合格，加一次真实 PR 运行。
   - [!] T74.15 main 推送的 arm64 任务迁到自有机器：等用户决定（不是三轮未过审）。悬着的是用户原话“工作流全部迁移”能否免去 arm64。不发问、不停工，已按推荐项留在托管机（A96），不计完成，只在报告与核对表里列出。原因：据 Ely-GPUI-Components 的会话，雷电芽衣闲置时休眠，接不了任务，本库未验证。
     - 勾选二选一：用户明确接受 arm64 留在托管机，记时间、所在会话，并核对原文（照 T74.11）；或 arm64 任务迁到自有机器，一次 main 推送里它在自有运行器上是 success 而非 skipped，记运行器名。后一种会改工作流，产生新的最终提交，T74.9 的两份证据与 T74.10 要重做。
