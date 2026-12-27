@@ -484,7 +484,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - `scripts/mac_ui.sh` 收进仓库：T74.3、T75.2 用的脚本原先只在 Mac 克隆的 `.nsh/` 里。收进时重写了失败处理：自己清掉 `SDKROOT` 等变量并设 `RUSTUP_AUTO_INSTALL=0`；端口被占就不启动，只清理自己起的 adb server 与 Android 模拟器；任一步（含负载读数、开机、改路由、清理）失败都以非 0 退出，原来只看最后的 android。reviewer 第 1 轮（f78b1e9e）FAIL，7 项都采纳，其中 4 项在这个脚本。第 2 轮（f46b978d）FAIL，6 项都采纳。
     - 第 2 轮的根因（advisor）：第一个副作用之前没有把输入归零（继承的变量、上次的文件、机器上已有的进程），“是我启动的”靠推断。改法：adb 与模拟器只在最后的 android 一段存在；server 用 `adb server nodaemon` 起，进程号就是脚本的子进程，再用 `lsof` 核对是它在听；`ADB_USB=0` 不打开 USB（查过 adb 源码 `main.cpp`，没有接着真机实测）；清掉继承的 `ADB_*`、`ANDROID_*`；机器级的锁；`adb devices` 列出任何状态的别的设备都停。`perf.py` 同样改严，加一条单测。替身测试在 Mac 上重跑，24 种情形全对（真的 `lockf`、`nc`、`lsof`），含第二个实例以 75 退出、继承的变量、旧的 `finished`、`date` 失败、offline 设备、安卓运行中挂断。
     - 没有采纳 advisor 的一处：没有另写“中止要等前台结束”的限制，因为实测 `tmux kill-session` 会把整组一起挂断，脚本随即清理。
-    - 推送前把未推送的提交送到 Mac 的 SSH 克隆真跑一遍，只算预演；证据是最终提交上的另一次：`commit` 等于最终提交且没有未提交的改动，`finished` 为 0，四步通过数取自日志（macos 5、宽窗口 2、ios 5、android 5），并记 rustc 与 cargo 版本（脚本跟随 `rust-toolchain.toml` 的 stable，不是门禁的 1.100.1）。
+    - 推送前把未推送的提交送到 Mac 的 SSH 克隆真跑一遍，只算预演；证据是最终提交上的另一次：`commit` 等于最终提交且没有未提交的改动，`finished` 为 0，四步通过数取自日志（macos 5、宽窗口 2、ios 5、android 5），并记 rustc 与 cargo 版本（脚本跟随 `rust-toolchain.toml` 的 stable，那台现在的 stable 是 1.100.1，与门禁相同）。
     - 假设：`scripts/android_wsl.sh` 不删，只用来重拍 Android 快照与跑帧测；Android 测试只在 Mac（A96）。
     - 推送的时机：ElyOffice 主会话 17:50Z 答复，`ely-windows` 正在重编它的内核，编完通知本库再推送。
   - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。合格：清单含 T74 内全部 `[!]`（现为 T74.0、T74.7、T74.8、T74.15），各写明是三轮未过审还是等用户决定；T74.0、T74.7、T74.8 的终审结论记在各自条目下，终审确认剩下的问题都已解决才改为 `[x]`，否则仍是 `[!]`；T74.15 未决时，核对表写“工作流全部迁移：未完成”。
