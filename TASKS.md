@@ -391,6 +391,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [x] T75.1 四个 nsh crate 改 `"0.11.1"`，`.ref/nsh` 切到 v0.11.1，`scripts/linux.Containerfile` 的 CLI 与 SHA-256、README 与文档里的版本同改；有行为变化就适配。
     - 完成：30f715e8、01ef73a3；9 个 nsh-* crate 都是 0.11.1，`cargo check --workspace --all-targets` 0 错误 0 警告，不需适配。reviewer 第 1 轮 FAIL（`docs/limits.md` L1 仍写 0.11.0），第 2 轮 PASS。
   - [ ] T75.2 测试（A96 的分工）：本机 Windows 门禁（`ely-windows` 的运行器未登记，假设：先在本机跑）；`ely-linux` 门禁与 7 个窗口用例；雷电芽衣门禁；Mac 门禁与 macos、ios、android 的 `App.test.tsx`、macos 的 `App.wide.test.tsx`；六 target 打包；快照比对。reviewer 审。
+    - Windows（本机，30f715e8，其后只改文档；12-27 08:06:58Z 至 08:24:57Z）：`gate.sh` 退出码 0；工具测试 122，单测 4、8，UI 4962，0 失败；仅第 8、10 项未过，同前。cargo 0.103.0-6 (50f80389b)、rustc 1.100.1、Python 3.14.8。
   - [ ] T75.3 发布 0.4.1：CHANGELOG（writer）、CI 报告、tag、GitHub Release、22 个 crate、官网。
 - [ ] T74 云机器、定时任务与工作流迁移（A96）。编号是标识，位置是顺序；T74.8 之前的条目可并行，T74.8 起严格按序，标 `[!]` 的不挡后面（A96）。
   - 全量门禁 = `.github/workflows/ci.yml` 的各步，加 `cargo build --workspace`，加一步核对 `cargo --version` 含 `huacnlee/cargo`。合格：各步退出码 0；通过数与 GitHub 托管机一致（现为单测 4、8，UI 4962），不一致要写明原因。每台记下提交、时间、版本串、通过数。`ci.py --device` 那步吞掉失败码，第 8、10 项现为 FAIL，照实记，不算 PRD §14 十项通过。
