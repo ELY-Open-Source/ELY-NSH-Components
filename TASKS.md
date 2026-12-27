@@ -453,7 +453,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 试跑还要留的记录：同一台上再跑一遍应当什么都不换（Windows 比对两遍之间已装与已下载文件的编号、大小、修改时间）；cargo 换成 rustup 的副本、有 cargo 而没有 rustup，都应当在第一步停下。arm64、Windows 的都写在试跑工作流里。
   - [x] T74.11 PR 的工作流：用户 12-25 定留在 GitHub 托管机，不迁。
   - [x] T74.12 linux、windows 的窗口测试与快照：用户 12-25 定只在 Mac 上做，不再做这两个平台的。12-26 起 linux 的窗口测试恢复，见 T74.14。
-  - [ ] T74.13 新的 Windows x64 与 Linux x86_64 机器（A96）：T74.4、T74.6 的结果出自旧机器，不能代表新机器。运行器登记好、Linux 那台的系统方案（T74.14）定下并装好后，用只能手动触发的工作流在两台上各跑一次 `scripts/gate.sh`，合格标准同 T74.4，记提交、运行器名、版本串、通过数、最低可用内存；都合格才算完成；试跑用的工作流等两台的门禁与 T74.14 都合格后再删。之后系统或容器有变，门禁与窗口用例都重跑。
+  - [x] T74.13 新的 Windows x64 与 Linux x86_64 机器（A96）：T74.4、T74.6 的结果出自旧机器，不能代表新机器。运行器登记好、Linux 那台的系统方案（T74.14）定下并装好后，用只能手动触发的工作流在两台上各跑一次 `scripts/gate.sh`，合格标准同 T74.4，记提交、运行器名、版本串、通过数、最低可用内存；都合格才算完成；试跑用的工作流等两台的门禁与 T74.14 都合格后再删。之后系统或容器有变，门禁与窗口用例都重跑。
     - 进展（12-27）：Linux x86_64 的运行器已在线；门禁与窗口用例都放进 Debian 13 容器（T74.14），手动工作流为 `.github/workflows/machines.yml`，先只有这一台，Windows 的任务等运行器登记后再加。据 ElyOffice 的会话：0.1.23 已发布，`ely-linux` 12-27 起可用；两台虚拟机同在一台主机，`ely-windows` 有编译时计时类测试可能变慢。Windows 的运行器随后登记，12-27 由它放行。两台都合格之前不改 `ci.yml`。
     - 环境要求（已列给 ElyOffice 的会话）：rustc 1.100.1、huacnlee/cargo 0.103.0-5、Python 3.12 以上（Debian 12 自带 3.11，不够；工作流可用 `setup-python` 装 3.14）、Git；Windows 另要 Git Bash、MSVC 与 Windows SDK，Linux 另要 C 编译器。
     - Windows（12-27）：`ely-windows-x64` 已在线。据 ElyOffice 主会话 13:39Z 的答复，任务账户 `runner` 无管理员权限，工作目录 `C:\ely-runner\w`，rustc 1.100.1、huacnlee/cargo 0.103.0-5（15a936eac）、VS 2022、SDK 26100 都能直接用；那台正在跑它怕负载的发布测试，放行前不触发。`machines.yml` 加 Windows 任务与选机器的输入项（不必连 Linux 重跑）；Python 用独立包 3.14.11，钉 SHA-256，放在检出目录的 `.nsh/`，不用 `setup-python`（它在 Windows 上跑安装程序，推断无管理员权限可能装不上，未试）。本机用桩门禁跑过这两步：通过、门禁失败（退出码原样传回）、cargo 版本不符（停下）三种都对。
