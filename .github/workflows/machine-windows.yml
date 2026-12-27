@@ -1,0 +1,61 @@
+name: Machine Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  script:
+    # scripts/machine-windows.sh whole, from an empty Windows Server 2022 given only Git and Python. Removed once it has passed.
+    runs-on: windows-2022
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash
+    env:
+      MSYS_NO_PATHCONV: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          cat > "$RUNNER_TEMP/trial.sh" <<'SH'
+          set -euo pipefail
+          export PATH="/c/Python:$PATH"
+          cd /c/repo
+          if command -v cargo rustup rustc cl; then echo "the image is not empty" >&2; exit 1; fi
+          if [ -e "/c/Program Files (x86)/Microsoft Visual Studio" ]; then echo "the image has Visual Studio" >&2; exit 1; fi
+          run() { bash scripts/machine-windows.sh; }
+          refused() { # it must stop in its first step, with this message
+            if run >/tmp/out 2>&1; then cat /tmp/out; echo "it went on" >&2; exit 1; fi
+            cat /tmp/out
+            grep -F "$1" /tmp/out
+            tail -n 1 .nsh/machine-windows.tsv | grep -E "^shared[[:space:]].*[[:space:]]1$"
+          }
+          run
+          echo "== again, with everything there"
+          run
+          bin=/c/ely/cargo/bin
+          echo "== a cargo that is a copy of rustup: must stop"
+          mv "$bin/cargo.exe" /tmp/cargo.exe
+          cp "$bin/rustup.exe" "$bin/cargo.exe"
+          refused "$bin/cargo.exe is cargo"
+          echo "== a cargo without rustup: must stop"
+          mv "$bin/rustup.exe" /tmp/rustup.exe
+          refused "Rust is here without $bin/rustup.exe"
+          SH
+          docker create --name trial --storage-opt size=120GB \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e 'GIT_CONFIG_VALUE_0=*' \
+            mcr.microsoft.com/windows/server:ltsc2022 'C:\Program Files\Git\bin\bash.exe' /c/trial.sh
+          docker cp 'C:\Program Files\Git' 'trial:C:\Program Files\Git'
+          docker cp "$(python -c 'import sys; print(sys.prefix)')" 'trial:C:\Python'
+          docker cp "$(cygpath -w "$PWD")" 'trial:C:\repo'
+          docker cp "$(cygpath -w "$RUNNER_TEMP/trial.sh")" 'trial:C:\trial.sh'
+          docker start -a trial
+      - if: always()
+        run: |
+          docker cp 'trial:C:\repo\.nsh\machine-windows.tsv' "$(cygpath -w "$RUNNER_TEMP/steps.tsv")"
+          cat "$RUNNER_TEMP/steps.tsv"
+          df -h /c
