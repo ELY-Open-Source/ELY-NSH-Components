@@ -4,8 +4,13 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   checks:
+    # Pull requests, other branches and tags: a public repository's outside code stays off the user's machines.
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -39,5 +44,114 @@ jobs:
         run: cargo test --workspace
       - name: Acceptance checks
         run: python tools/ci.py
+      - name: Device acceptance (items 8 and 10, measured on the test devices)
+        run: python tools/ci.py --device --report "$GITHUB_STEP_SUMMARY" || echo "::error title=Items 8 and 10 not met::measured on the test devices; see docs/perf-report.md"
+
+  # A push to main: scripts/gate.sh on the four systems.
+  windows-x64:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, ely-windows-x64]
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Other projects share this Rust and cargo: neither may be installed or replaced from here.
+      RUSTUP_TOOLCHAIN: 1.100.1
+      RUSTUP_AUTO_INSTALL: 0
+      CARGO_FORK_AUTO_UPDATE: 0
+      CARGO_BUILD_JOBS: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Python
+        run: |
+          mkdir -p .nsh
+          curl -sSL --fail -o .nsh/python.tar.gz https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-pc-windows-msvc-install_only.tar.gz
+          echo "39653187e85c3a2adb2367e20129da5f8a643625ff2d4b39296d865d9ce088e9  .nsh/python.tar.gz" | sha256sum -c -
+          tar -xzf .nsh/python.tar.gz -C .nsh
+      - name: Gate
+        run: |
+          # Git Bash has no MemAvailable; its MemFree is what Windows calls available.
+          (while sleep 5; do echo "$(awk '/^MemFree/ { print $2 }' /proc/meminfo) $(date -u +%FT%TZ)"; done >.nsh/memory.txt) &
+          watch=$!
+          status=0
+          bash scripts/gate.sh "$PWD/.nsh/python/python.exe" || status=$?
+          echo "the gate's exit code: $status"
+          df -h .
+          # Fails when the watch died early or wrote nothing.
+          kill "$watch"
+          awk 'NR == 1 || $1 < least { least = $1; at = $2 } END { if (!NR) exit 1; print "least memory available: " least " kB at " at }' .nsh/memory.txt
+          exit "$status"
+
+  linux-x64:
+    if: github.ref == 'refs/heads/main'
+    # In Debian 13: the machine's own Debian 12 is too old for NSH's window tests.
+    runs-on: [self-hosted, ely-linux-x64]
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Image
+        run: podman build -t ely-nsh-linux -f scripts/linux.Containerfile scripts
+      - name: Gate and window tests
+        run: |
+          # Other projects share this Rust and cargo: neither may be installed or replaced from here.
+          podman run --rm --userns=keep-id --shm-size 1g \
+            -v "$HOME/.cargo:$HOME/.cargo" -v "$HOME/.rustup:$HOME/.rustup" -v "$PWD:$PWD" -w "$PWD" \
+            -e HOME=/tmp -e CARGO_HOME="$HOME/.cargo" -e RUSTUP_HOME="$HOME/.rustup" \
+            -e RUSTUP_TOOLCHAIN=1.100.1 -e RUSTUP_AUTO_INSTALL=0 -e CARGO_FORK_AUTO_UPDATE=0 -e CARGO_BUILD_JOBS=4 \
+            -e PATH="$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin" \
+            ely-nsh-linux tini -- bash -euo pipefail -c '
+              bash scripts/gate.sh
+              for file in App.test.tsx App.wide.test.tsx; do
+                xvfb-run -a -s "-screen 0 1920x1080x24" nsh test "$file" --target linux
+              done
+            '
+          df -h "$HOME"
+
+  macos-arm64:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, macos-arm64]
+    timeout-minutes: 300
+    env:
+      # Other projects share this Rust and cargo: neither may be installed or replaced from here.
+      RUSTUP_TOOLCHAIN: 1.100.1
+      RUSTUP_AUTO_INSTALL: 0
+      CARGO_FORK_AUTO_UPDATE: 0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Gate
+        run: bash scripts/gate.sh /opt/homebrew/bin/python3.14
+      - if: always()
+        run: df -h "$HOME"
+
+  linux-arm64:
+    if: github.ref == 'refs/heads/main'
+    # Hosted: the user's arm64 machine sleeps when idle and cannot wait for jobs.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Rust and huacnlee/cargo
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/cargo.tar.gz" https://github.com/huacnlee/cargo/releases/download/v0.103.0-6/cargo-0.103.0-6-aarch64-unknown-linux-gnu.tar.gz
+          echo "2b3d75ad820ff5968b0a817e7973ab2d94338662b6231d1746abf0edb4d53766  $RUNNER_TEMP/cargo.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/cargo.tar.gz" -C "$RUNNER_TEMP" cargo
+          mv "$RUNNER_TEMP/cargo" "$HOME/.cargo/bin/cargo"
+      - name: Gate
+        run: bash scripts/gate.sh
       - name: Device acceptance (items 8 and 10, measured on the test devices)
         run: python tools/ci.py --device --report "$GITHUB_STEP_SUMMARY" || echo "::error title=Items 8 and 10 not met::measured on the test devices; see docs/perf-report.md"
