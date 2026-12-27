@@ -353,7 +353,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
 - 查 issue、PR、审查意见，以及用户与作者两方的新回复；等作者答复的也查。先对照本文件与 git log，确认是新的。
 - 新条目写进本节再做。issue 修复；PR 读完整 diff、托管机 CI 通过、reviewer 过审后自动合并。外部 PR 改了 `.github/` 的，不批准运行，不合并，报给用户。
 - 一批至多 6 条，合跑一次全量测试，再送 reviewer。每解决一条，回复（文案由 writer 写）并关闭；要作者补充的，提问后留 open，下次再查。
-- 合并后 main 变红：当次查根因并在 main 上修，修好前不发布。运行器离线时任务只会排队，main 的任务排队超过 1 小时按未通过处理并报出。
+- 合并后 main 变红：当次查根因并在 main 上修，修好前不发布。运行器离线时任务只会排队：main 的任务排队超过 1 小时就查原因，前面有别的任务就继续等，运行器离线按未通过处理并报出。每次 main 推送占三台自有机器各约 1 小时，三个项目共用，所以只改 `TASKS.md` 的提交攒着，随下一次推送；不设自动取消，免得最终提交的那次运行被后一次推送取消。
 - 修完发小版本（如 0.4.0 到 0.4.1）；NSH 出新的正式版就跟随，NSH 换大版本时本库换次版本。
 
 - [x] T72 v0.3.4：发布 v0.3.3 之后的无障碍修复。
@@ -402,7 +402,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - [ ] T75.3 发布 0.4.1：CHANGELOG（writer）、CI 报告、tag、GitHub Release、22 个 crate、官网。
     - 进度（12-27）：b4d3cf0c 的 GitHub Actions 52109410691 success；1af0e0ff CI 报告（仅第 8、10 项未过，同前）；22 个 crate 0.4.1 已在 crates.io，逐个查过；tag v0.4.1（1af0e0ff）与 Release 已建。官网未部署：自动检查拦下 `npx wrangler deploy`，理由是用户原话只要求发版本，没有点名部署官网，等用户确认。待部署的网页包 `.nsh/site041`（0.4.1，46.4 MB，抽查 9 页 0 报错），部署后线上画廊的计时器数值才会恢复跳动。
 - [ ] T74 云机器、定时任务与工作流迁移（A96）。编号是标识，位置是顺序；T74.8 之前的条目可并行，T74.8 起严格按序，标 `[!]` 的不挡后面（A96）。
-  - 全量门禁 = `.github/workflows/ci.yml` 的各步，加 `cargo build --workspace`，加一步核对 `cargo --version` 含 `huacnlee/cargo`。合格：各步退出码 0；通过数与 GitHub 托管机一致（现为单测 4、8，UI 4962），不一致要写明原因。每台记下提交、时间、版本串、通过数。`ci.py --device` 那步吞掉失败码，第 8、10 项现为 FAIL，照实记，不算 PRD §14 十项通过。
+  - 全量门禁 = `scripts/gate.sh`，唯一的一份；`ci.yml`、`checks.yml`、装机脚本都调用它。合格：退出码 0；通过数与 GitHub 托管机一致（现为单测 4、8，UI 4962），不一致要写明原因。每台记下提交、时间、版本串、通过数。设备验收（`ci.py --device`）不在门禁里，由两个托管任务另跑：验收不过退出 3，任务报错误标注后放行，其余非 0 退出码使任务失败；第 8、10 项现为 FAIL，照实记，不算 PRD §14 十项通过。
   - 用户要求与条目、证据的对照：
 
     | 用户要求 | 条目 | 完成的证据 |
@@ -463,14 +463,18 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 本机试跑合格（2f92060e，WSL 的 Docker，同一镜像，12-27 02:15:58Z 至 03:11:57Z）：glibc 2.41，GTK 4.18.6，Python 3.13.5；linux target 的 `App.test.tsx` 5/5、`App.wide.test.tsx` 2/2；门禁退出码 0，工具测试 122，单测 4、8，UI 4962，0 失败，仅第 8、10 项未过。8 个编译任务，cargo 是 WSL 的 0.103.0-6。这不代表 `ely-linux`：Podman 与 12 GB 内存还没试。
     - `ely-linux` 首跑（06fe893c，Actions 52067929579，12-27 06:18Z）：镜像建成，容器没有启动，门禁与窗口用例都没跑到。根因：Podman 的 `--init` 要宿主有 `catatonit`，那台没有。不改宿主，镜像里装 `tini` 代替。本机在 Debian 12 容器里用无 root 的 Podman 4.3.1 复现了同一报错，改后挂载、用户映射、失败退出码都对。第 2 次（aaefe03c，Actions 52068688263，06:26Z）：容器启动，停在第一行的 cargo 版本核对，门禁与窗口用例都没跑到。根因：那台的 cargo 是从源码编的，版本串是 `(15a936eac 2026-12-23) (huacnlee/cargo, …)`，不带“0.103.0-5”，与核对的写法对不上（第 3 次打印出来证实）。改为按提交号核对，并总是打印实际版本。
     - 第 3 次合格（459db9eb，Actions 52069506243，运行器 `ely-linux-x64`，12-27 06:33:51Z 至 07:28:31Z）：linux target 的 `App.test.tsx` 5/5、`App.wide.test.tsx` 2/2；同一容器里先跑的门禁退出码 0，`cargo build --workspace` 通过，工具测试 122，单测 4、8，UI 4962，0 失败，仅第 8、10 项未过。glibc 2.41，GTK 4.18.6，NSH 0.11.0，rustc 1.100.1，Python 3.13.5，cargo 15a936eac 前后未变，4 个编译任务。最低可用内存 1.5 GB（共 12 GB），余量小，编译任务数不再加；磁盘已用由第 2 次后的 115 GB 到 179 GB（共 419 GB），没有在那台上查占用来源；WSL 里跑过同样的构建后，本库的构建产物约 53 GB，cargo 的共享依赖约 7.3 GB（可由别的项目共用），`.nsh` 约 7.2 GB，合计约 67 GB，与增量相当；推断增量主要来自这次构建。
-  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.6、T74.13、T74.14 与运行器登记（Windows、Linux x86_64 由 ElyOffice 的会话登记）。四个系统各跑全量门禁：Windows、Linux x86_64、Mac 在自有机器上（Mac 用组织现有的运行器），Linux arm64 在 GitHub 托管的 `ubuntu-24.04-arm` 上（A96）；Linux x86_64 的任务另跑 T74.14 的 7 个窗口用例；每个任务设超时，不加自动回落。`runs-on` 为 `[self-hosted, ely-windows-x64]` 与 `[self-hosted, ely-linux-x64]`，登记在 T74.13 的两台上；来自 fork 的 PR 不上自有机器。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名，其中 Windows、Linux x86_64、Mac 的须是自有运行器，arm64 的须是托管机；一次 PR 运行落在托管机。
+  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.6、T74.13、T74.14 与运行器登记（Windows、Linux x86_64 由 ElyOffice 的会话登记）。四个系统各跑全量门禁：Windows、Linux x86_64、Mac 在自有机器上（Mac 用组织现有的运行器），Linux arm64 在 GitHub 托管的 `ubuntu-24.04-arm` 上（A96）；Linux x86_64 的任务另跑 T74.14 的 7 个窗口用例；每个任务设超时，不加自动回落。`runs-on` 为 `[self-hosted, ely-windows-x64]` 与 `[self-hosted, ely-linux-x64]`，登记在 T74.13 的两台上；来自 fork 的 PR 不上自有机器。合格（PR 一项见下文“托管证据”）：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名，其中 Windows、Linux x86_64、Mac 的须是自有运行器，arm64 的须是托管机；一次 PR 运行落在托管机。
     - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
     - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器（arm64 除外）；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
     - 恢复：新的两台没有时限；机器或运行器出故障时由 ElyOffice 的会话处理，具体命令在登记时查明，写进 T74.9 的文档。
-    - 做法（12-27）：分成两个工作流。`checks.yml` 是原来的托管任务，管 PR、其他分支与 tag；`ci.yml` 只由 main 的推送触发，有 `windows-x64`、`linux-x64`、`macos-arm64`、`linux-arm64` 四个任务，都跑 `scripts/gate.sh`，Linux x86_64 在 Debian 13 容器里另跑 7 个窗口用例。`machines.yml` 同一提交里删除（T74.13、T74.14 都已合格）。Windows 编译任务数 3，内存采样带时刻（T74.13 的假设）。两个工作流的令牌都只给 `contents: read`。不在一个文件里用 `if` 分流：GitHub 的表达式比较不分大小写，推一个叫 `Main` 的分支就会进自有机器，而 `branches` 过滤区分大小写。Windows 与 Linux x86_64 跑门禁前按提交号核对 cargo 是 `15a936eac`。
+    - 做法（12-27）：分成两个工作流。`checks.yml` 管 PR、其他分支与 tag，一个托管任务，装好 huacnlee/cargo 后跑 `scripts/gate.sh`，不再逐步抄一份（抄的那份漏改过 `grep` 自身出错的处理），PR 因此多跑一次 `cargo build --workspace`；`ci.yml` 只由 main 的推送触发，有 `windows-x64`、`linux-x64`、`macos-arm64`、`linux-arm64` 四个任务，都跑 `scripts/gate.sh`，Linux x86_64 在 Debian 13 容器里另跑 7 个窗口用例。`machines.yml` 同一提交里删除（T74.13、T74.14 都已合格）。Windows 编译任务数 3，内存采样带时刻（T74.13 的假设）。两个工作流的令牌都只给 `contents: read`。不在一个文件里用 `if` 分流：GitHub 的表达式比较不分大小写，推一个叫 `Main` 的分支就会进自有机器，而 `branches` 过滤区分大小写。Windows 与 Linux x86_64 跑门禁前按提交号核对 cargo 是 `15a936eac`。
     - arm64 任务更正 A96 的“沿用现有托管任务的装法”：那种装法用的是原版 cargo，过不了门禁的 huacnlee 核对。改为在托管机上装 rustc 1.100.1 与钉了 SHA-256 的 huacnlee/cargo 0.103.0-6（取自 `machine-arm.sh`），仍不跑该脚本。第 8、10 项的设备验收报告由这个任务输出。`checks.yml` 也改装同版 huacnlee/cargo（x86_64 包，同样钉 SHA-256）。原来的 `|| echo` 会把 `ci.py` 自己崩溃也当成“第 8、10 项未过”放行：现在验收不过退出 3，工作流只放行 3，其余退出码照样失败。
     - Mac 磁盘：迁移前只剩 52 GB（共 926 GB）。cargo 按 `.git` 目录分构建目录，运行器的检出会另建一份，复用不了 SSH 克隆的。已用 `cargo clean --profile dev` 清掉 SSH 克隆的 42 GB 调试产物（先试运行，只涉及本库），现剩 93 GB；iOS、Android 的产物留给 T74.9。Mac 任务结束时打印余量。
     - 已知风险：运行器组对公开仓库开放，外部 PR 若自己改工作流去点名自有机器，只有“外部贡献者的运行须批准”（现为全部外部贡献者）这一道拦着，批准前要看它有没有改 `.github/`。
+    - 托管证据：main 的推送不触发 `checks.yml`，规则又禁止新分支，现在也没有开着的外部 PR。假设：在 main 全绿的提交上推一个临时 tag `t74-checks`，跑完即删，不建 Release；PR 与 tag 触发的是同一个文件里的同一个托管任务，它成功即算“PR 落在托管机”合格，记运行器名。下一次真有 PR 时再核对一次。
+    - 取舍：自有的 Windows 与 Linux x86_64 核对 cargo 提交号，因为三个项目约定这两台钉 `15a936eac`；Mac 没有这个约定（现为 0.103.0-6），只由门禁核对是 huacnlee/cargo。Linux 不再采样内存、不再跑后核对 cargo：两项在 T74.13、T74.14 已有记录，`CARGO_FORK_AUTO_UPDATE=0` 使它不会自行更新。`checks.yml` 不设 `RUSTUP_TOOLCHAIN`，照 `rust-toolchain.toml` 用 `stable`，所以 PR 用的 rustc 可能比 main 的 1.100.1 新。
+    - 仍有重复、改时要一起改：设备验收段（`ci.yml`、`checks.yml`）；huacnlee/cargo 0.103.0-6 的下载与 SHA-256（`ci.yml` 的 arm64、`checks.yml`、`machine-arm.sh`）；cargo 提交号核对（`ci.yml` 的 Windows、Linux）。
+    - 首跑未验过的：Mac 经运行器跑本库（只读查过：标签 `macos-arm64`、PATH 含 `~/.cargo/bin`、rustc 1.100.1 与 `/opt/homebrew/bin/python3.14` 都在）；托管 arm64 不进容器直接跑门禁；Windows 与 Linux 两台虚拟机同时跑，它们共用一台主机。耗时与最低内存照实记。
   - [!] T74.15 main 推送的 arm64 任务迁到自有机器：等用户决定（不是三轮未过审）。悬着的是用户原话“工作流全部迁移”能否免去 arm64。不发问、不停工，已按推荐项留在托管机（A96），不计完成，只在报告与核对表里列出。原因：据 Ely-GPUI-Components 的会话，雷电芽衣闲置时休眠，接不了任务，本库未验证。
     - 勾选二选一：用户明确接受 arm64 留在托管机，记时间、所在会话，并核对原文（照 T74.11）；或 arm64 任务迁到自有机器，一次 main 推送里它在自有运行器上是 success 而非 skipped，记运行器名。后一种会改工作流，产生新的最终提交，T74.9 的两份证据与 T74.10 要重做。
     - 本条与 A96 的 arm64 安排另有一重 `[!]`：计划改动三轮未过审。第 3 轮（d83176b4）3 项：并行的说法与 T74.13、T74.14 同机同环境的要求不一致；T74.9 无条件要求写“未迁”，真迁了就无法满足；T74.0、T74.7 终审后标记不变，父项没有可勾选的路径。三项已按意见改，未经复审，由 T74.10 的 advisor 终审一并核对。
