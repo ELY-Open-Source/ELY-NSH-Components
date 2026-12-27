@@ -396,6 +396,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - Mac（d104832e，克隆里自带 nsh 0.11.1，全局 CLI 未动）：`App.test.tsx` 在 macos、ios（iPhone 17 模拟器）、android（arm64 模拟器）各 5/5，`App.wide.test.tsx` 在 macos 2/2（12-27 08:10:55Z 至 08:36:26Z）；`gate.sh` 退出码 0（08:36:30Z 至 08:45:26Z）：工具测试 122，单测 4、8，UI 4962，0 失败；仅第 8、10 项未过。门禁首次启动误用 Python 3.9.6，第一步即停，改用 3.14.6 重跑。
     - Linux x86_64（`ely-linux`，d104832e，Actions 52079441805，12-27 08:10:34Z 至 09:02:43Z）：Debian 13 容器（glibc 2.41、GTK 4.18.6、nsh 0.11.1）里 `gate.sh` 通过：工具测试 122，单测 4、8，UI 4962，0 失败；仅第 8、10 项未过；linux target 的 `App.test.tsx` 5/5、`App.wide.test.tsx` 2/2。最低可用内存 1.31 GB；磁盘已用由 179 GB 增至 203 GB（共 419 GB）。
     - 布局比对（0.11.0 对 0.11.1，同一份组件代码，本机无头）：导出每个 UI 测试启动后首个画面的视图树与文字，两边各 7231 个，7201 个逐字节相同，两边 4962 个测试都通过。其余 30 个没有可见变化：富文本编辑器里多一层与内容同大的容器和一个零尺寸视图（19），代码编辑器隐藏的行号停到屏外（9），演示时钟的时刻不同（2）。
+    - 打包（NSH 0.11.1，12-27）：web、windows、android（本机，59d974b7 及以前，组件代码同 d104832e）、linux（WSL，d104832e，rustc 1.101.0）、macos、ios-simulator（Mac，d104832e）全部通过；本机编译的 web 包 46.4 MB。android 用调试签名，macos 未签名，windows 未装 Inno Setup 故无安装程序，都只验证能打包。WSL 与 Mac 的 CLI 0.11.1 在各自克隆的 `.nsh/` 里，全局仍是 0.11.0。
   - [ ] T75.3 发布 0.4.1：CHANGELOG（writer）、CI 报告、tag、GitHub Release、22 个 crate、官网。
 - [ ] T74 云机器、定时任务与工作流迁移（A96）。编号是标识，位置是顺序；T74.8 之前的条目可并行，T74.8 起严格按序，标 `[!]` 的不挡后面（A96）。
   - 全量门禁 = `.github/workflows/ci.yml` 的各步，加 `cargo build --workspace`，加一步核对 `cargo --version` 含 `huacnlee/cargo`。合格：各步退出码 0；通过数与 GitHub 托管机一致（现为单测 4、8，UI 4962），不一致要写明原因。每台记下提交、时间、版本串、通过数。`ci.py --device` 那步吞掉失败码，第 8、10 项现为 FAIL，照实记，不算 PRD §14 十项通过。
