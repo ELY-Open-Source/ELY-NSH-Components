@@ -120,6 +120,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - 用户 12-26 定（在 ElyOffice 的会话里）：不再用 ExoRig，Windows x64 与 Linux x86_64 全部用自有服务器的 `ely-windows`、`ely-linux`。两台 ExoRig 的 Windows 机器 12-27 00:24Z 已由 ElyOffice 的会话删除，本库没有要留的数据。本库不再开 ExoRig 的机器，临时机也不开。
   - 用户 12-27 00:26Z 定（在 ElyOffice 的会话里，写明也适用于本库，已核对原文）：不再向用户提问或等批准，取推荐项做完，事后报告。自动检查拦下的动作不绕过，做完其余的再说明。
   - 据 ElyOffice 的会话：两台新机器到 12-27 约 02:00Z 在跑它的发布构建，其中有对负载敏感的测试，这段时间本库不在上面跑编译或测试。
+  - 雷电芽衣不登记运行器（12-27）：据 Ely-GPUI-Components 的会话，它闲置时会休眠（一个每 30 秒写时间的进程从 12-25 23:29:22Z 停到 12-26 03:49:04Z，其间墙钟过 15582 秒，机器的 uptime 只走 31 秒），睡着接不了任务，会一直排队；那台也没有 systemd，现有账户有免密 sudo。那个会话 12-26 起已决定不登记。假设（用户不再答问，取推荐项）：main 推送的 arm64 任务用 GitHub 托管的 `ubuntu-24.04-arm`，在 Debian 12 容器里跑门禁（T74.7 的 arm64 试跑已证明可行）；雷电芽衣仍用于手动派活的编译与全量测试。取代上文 `ely-linux-arm64` 的登记安排。这与用户“工作流全部迁移”的原话不符，核对表里照实写。
 
 ## §0 准备
 
@@ -401,7 +402,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     | 全用 huacnlee/cargo | T74.3–T74.9、T74.13 | 门禁里的核对步 |
     | 装机步骤写成脚本并在临时空机器跑通，只删临时的，现有机器不停（x86 那台已被 23:08Z 的决定取代） | T74.7 | 整份日志；前后机器清单 |
     | 到时限先恢复，环境不在才跑脚本 | T74.9 | 新机器没有时限；环境丢失时的步骤写进环境文档 |
-    | 配置好 GitHub，工作流全部迁移 | T74.8、T74.11 | main 推送的四个任务；PR 按用户决定留在托管机 |
+    | 配置好 GitHub，工作流全部迁移 | T74.8、T74.11 | main 推送的四个任务，其中 arm64 在托管机（A96，未迁）；PR 按用户决定留在托管机 |
     | 全量编译和测试一次 | T74.9 | 同一提交上的 Actions 与 SSH 两份记录 |
     | 与 ElyOffice 联动 | T74.4、T74.6、T74.8 | 派活前的队列记录；由谁恢复写进环境文档 |
   - 12-25 扫描：无新 issue、PR、评论。NSH 上游最新正式版 v0.11.0，与本库一致。329f3294 的 GitHub Actions 51828167780 success（同次运行注明第 8、10 项未过）。
@@ -446,9 +447,9 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 本机试跑合格（2f92060e，WSL 的 Docker，同一镜像，12-27 02:15:58Z 至 03:11:57Z）：glibc 2.41，GTK 4.18.6，Python 3.13.5；linux target 的 `App.test.tsx` 5/5、`App.wide.test.tsx` 2/2；门禁退出码 0，工具测试 122，单测 4、8，UI 4962，0 失败，仅第 8、10 项未过。8 个编译任务，cargo 是 WSL 的 0.103.0-6。这不代表 `ely-linux`：Podman 与 12 GB 内存还没试。
     - `ely-linux` 首跑（06fe893c，Actions 52067929579，12-27 06:18Z）：镜像建成，容器没有启动，门禁与窗口用例都没跑到。根因：Podman 的 `--init` 要宿主有 `catatonit`，那台没有。不改宿主，镜像里装 `tini` 代替。本机在 Debian 12 容器里用无 root 的 Podman 4.3.1 复现了同一报错，改后挂载、用户映射、失败退出码都对。第 2 次（aaefe03c，Actions 52068688263，06:26Z）：容器启动，停在第一行的 cargo 版本核对，门禁与窗口用例都没跑到。根因：那台的 cargo 是从源码编的，版本串是 `(15a936eac 2026-12-23) (huacnlee/cargo, …)`，不带“0.103.0-5”，与核对的写法对不上（第 3 次打印出来证实）。改为按提交号核对，并总是打印实际版本。
     - 第 3 次合格（459db9eb，Actions 52069506243，运行器 `ely-linux-x64`，12-27 06:33:51Z 至 07:28:31Z）：linux target 的 `App.test.tsx` 5/5、`App.wide.test.tsx` 2/2；同一容器里先跑的门禁退出码 0，`cargo build --workspace` 通过，工具测试 122，单测 4、8，UI 4962，0 失败，仅第 8、10 项未过。glibc 2.41，GTK 4.18.6，NSH 0.11.0，rustc 1.100.1，Python 3.13.5，cargo 15a936eac 前后未变，4 个编译任务。最低可用内存 1.5 GB（共 12 GB），余量小，编译任务数不再加；磁盘已用由第 2 次后的 115 GB 到 179 GB（共 419 GB），没有在那台上查占用来源；WSL 里本库同样的构建产物约 67 GB（`~/.cargo/targets` 60 GB，`.nsh` 7 GB），与增量相当，推断主要是本库的。
-  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.6、T74.13、T74.14 与运行器登记（Windows、Linux x86_64 由 ElyOffice 的会话登记，Linux arm64 由 Ely-GPUI-Components 的会话登记）。四个系统的自有机器各跑全量门禁（Mac 用组织现有的运行器），Linux x86_64 的任务另跑 T74.14 的 7 个窗口用例；每个任务设超时，不加自动回落。`runs-on` 为 `[self-hosted, ely-windows-x64]` 与 `[self-hosted, ely-linux-x64]`，登记在 T74.13 的两台上；来自 fork 的 PR 不上自有机器。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机。
+  - [ ] T74.8 工作流，main 的推送：依赖 T74.3–T74.6、T74.13、T74.14 与运行器登记（Windows、Linux x86_64 由 ElyOffice 的会话登记）。四个系统各跑全量门禁：Windows、Linux x86_64、Mac 在自有机器上（Mac 用组织现有的运行器），Linux arm64 在 GitHub 托管的 `ubuntu-24.04-arm` 上（A96）；Linux x86_64 的任务另跑 T74.14 的 7 个窗口用例；每个任务设超时，不加自动回落。`runs-on` 为 `[self-hosted, ely-windows-x64]` 与 `[self-hosted, ely-linux-x64]`，登记在 T74.13 的两台上；来自 fork 的 PR 不上自有机器。合格：一次 main 推送里四个系统的任务都是 success 而非 skipped，记下运行器名；一次 PR 运行落在托管机。
     - 自有机器的任务须设 `RUSTUP_TOOLCHAIN` 与 `CARGO_FORK_AUTO_UPDATE=0`：`rust-toolchain.toml` 是 `stable`（上游 12-25 已是 1.101.0），不设就会在共用机器上自动装新工具链。
-    - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
+    - 触发不变：仍是全部 push 与 PR。main 的推送进自有机器（arm64 除外）；其他分支、tag 与 PR 照旧在 GitHub 托管机上跑（T74.11）。
     - 恢复：新的两台没有时限；机器或运行器出故障时由 ElyOffice 的会话处理，具体命令在登记时查明，写进 T74.9 的文档。
   - [ ] T74.9 `docs/environment.md`、`agents.md` 改为新的机器分工与恢复步骤。最终提交 = 最后一个改动了 `TASKS.md` 以外文件的提交；在它上面留两份证据：Actions 四个系统的任务（含 `cargo build --workspace`，Linux x86_64 的另含 7 个窗口用例）全过；Mac 经 SSH 的 `nsh test App.test.tsx` 三个 target 与 `App.wide.test.tsx` 的 macos 全部用例通过。
   - [ ] T74.10 advisor 终审，输出核对表与 [!] 清单。
