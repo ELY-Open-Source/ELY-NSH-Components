@@ -26,18 +26,34 @@ jobs:
           export PATH="/c/Python:$PATH"
           cd /c/repo
           if command -v cargo rustup rustc cl; then echo "the image is not empty" >&2; exit 1; fi
-          if [ -e "/c/Program Files (x86)/Microsoft Visual Studio" ]; then echo "the image has Visual Studio" >&2; exit 1; fi
+          for place in /c/ely "/c/Program Files/Microsoft Visual Studio" "/c/Program Files (x86)/Microsoft Visual Studio" ~/.cargo ~/.rustup; do
+            if [ -e "$place" ]; then echo "the image has $place" >&2; exit 1; fi
+          done
+          steps=.nsh/machine-windows.tsv
+          bin=/c/ely/cargo/bin
           run() { bash scripts/machine-windows.sh; }
-          refused() { # it must stop in its first step, with this message
-            if run >/tmp/out 2>&1; then cat /tmp/out; echo "it went on" >&2; exit 1; fi
+          installed() { # every downloaded or installed file the script could write again: inode, size, time
+            find "$bin" /c/ely/rustup/toolchains .nsh/vs .nsh/cargo .nsh/cargo.zip .nsh/rustup-init.exe -type f -exec stat -c '%i %s %Y %n' {} + | sort -k 4
+          }
+          refused() { # it must stop in its first step with exit code 1 and this message
+            local before status=0
+            before=$(wc -l <"$steps")
+            run >/tmp/out 2>&1 || status=$?
             cat /tmp/out
+            echo "exit code $status"
+            [ "$status" = 1 ]
             grep -F "$1" /tmp/out
-            tail -n 1 .nsh/machine-windows.tsv | grep -E "^shared[[:space:]].*[[:space:]]1$"
+            [ "$(wc -l <"$steps")" = $((before + 1)) ]
+            tail -n 1 "$steps" | grep -E "^shared[[:space:]].*[[:space:]]1$"
           }
           run
-          echo "== again, with everything there"
+          installed >/tmp/first
+          [ -s /tmp/first ]
+          echo "== again, with everything there: must install nothing"
           run
-          bin=/c/ely/cargo/bin
+          installed >/tmp/second
+          diff /tmp/first /tmp/second
+          echo "$(wc -l </tmp/first) installed files unchanged"
           echo "== a cargo that is a copy of rustup: must stop"
           mv "$bin/cargo.exe" /tmp/cargo.exe
           cp "$bin/rustup.exe" "$bin/cargo.exe"
