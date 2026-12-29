@@ -349,6 +349,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
 
 ## 维护（issue、PR、NSH 跟随；A93）
 
+用户 2026-12-29 定，取代 A93、A96 与 T74.1 的扫描安排：本库与另外四个 ELY 仓库由一个 Cindy 会话维护，每天 02:30（纽约）扫描一次；Lody 的 `ely-nsh-daily-scan-20261225` 不再执行，别的会话读到本行不写、不推。普通修复或上游 patch 升级，本库 patch 加一；上游 minor 跨档，本库 minor 加一、patch 归零。
+
 每次扫描的处理：
 - 查 issue、PR、审查意见，以及用户与作者两方的新回复；等作者答复的也查。先对照本文件与 git log，确认是新的。
 - 新条目写进本节再做。issue 修复；PR 读完整 diff、托管机 CI 通过、reviewer 过审后自动合并。外部 PR 改了 `.github/` 的，不批准运行，不合并，报给用户。
