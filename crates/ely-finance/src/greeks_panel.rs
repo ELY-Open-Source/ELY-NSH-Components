@@ -1,4 +1,4 @@
-//! 0442 GreeksPanel: the book's option greeks on a parameter readout, the one picked drawn against the underlying's price. (compose b5d59089)
+//! 0442 GreeksPanel: the book's option greeks on a parameter readout, the one picked drawn against the underlying's price. (compose 57773ffd)
 
 use ely_nsh_base::{LineChartVariant, PanelVariant, ParameterReadoutVariant, line_chart, panel, parameter_readout};
 use nsh_core::prelude::*;

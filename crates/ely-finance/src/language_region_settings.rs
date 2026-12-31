@@ -1,4 +1,4 @@
-//! 0473 LanguageRegionSettings: language, region, time zone and number and date formats, a live sample below showing how figures will read. (compose b5d59089)
+//! 0473 LanguageRegionSettings: language, region, time zone and number and date formats, a live sample below showing how figures will read. (compose 57773ffd)
 
 use ely_nsh_base::{CalloutVariant, PanelVariant, SelectItem, SelectVariant, Size, callout, panel, segmented_control, select, timezone_picker};
 use nsh_core::prelude::*;

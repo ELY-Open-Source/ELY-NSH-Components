@@ -1,4 +1,4 @@
-//! 0388 FillNotification: a fill announced as a toast with its price and size, the order one press away. (compose b5d59089)
+//! 0388 FillNotification: a fill announced as a toast with its price and size, the order one press away. (compose 57773ffd)
 
 use ely_nsh_base::{ToastVariant, toast};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0364 MarketIndexStrip: the main indices in a strip with their sparklines, one region at a time on a segmented switch. (compose b5d59089)
+//! 0364 MarketIndexStrip: the main indices in a strip with their sparklines, one region at a time on a segmented switch. (compose 57773ffd)
 
 use ely_nsh_base::{KpiStripVariant, Size, StackVariant, kpi_strip, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;

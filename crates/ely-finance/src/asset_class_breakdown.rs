@@ -1,4 +1,4 @@
-//! 0408 AssetClassBreakdown: the portfolio by asset class as stacked bars against the target mix, each class's drift listed. (compose b5d59089)
+//! 0408 AssetClassBreakdown: the portfolio by asset class as stacked bars against the target mix, each class's drift listed. (compose 57773ffd)
 
 use ely_nsh_base::{BarChartVariant, DescriptionListVariant, PanelVariant, bar_chart, description_list, panel};
 use nsh_core::prelude::*;

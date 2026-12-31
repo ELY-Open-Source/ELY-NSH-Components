@@ -1,4 +1,4 @@
-//! 0391 ConditionalOrderForm: an order held until a condition fires: the trigger, its comparison and threshold, then the order it sends, read back as one sentence. (compose b5d59089)
+//! 0391 ConditionalOrderForm: an order held until a condition fires: the trigger, its comparison and threshold, then the order it sends, read back as one sentence. (compose 57773ffd)
 
 use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, SelectItem, Size, StackVariant, form, number_field, segmented_control, select, stack};
 use nsh_core::prelude::*;

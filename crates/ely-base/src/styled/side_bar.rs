@@ -156,7 +156,7 @@ pub fn SideBar(props: SideBarProps, cx: Scope<SideBarEvent>) -> impl IntoElement
             ),
         )
         .child(
-            scroll().flex_1().child(
+            scroll().flex_auto().child(
                 view()
                     .relative()
                     .pb(space::S3)

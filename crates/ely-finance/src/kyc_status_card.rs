@@ -1,4 +1,4 @@
-//! 0444 KycStatusCard: identity verification as numbered stops, the state on a badge and the next step one press away. (compose b5d59089)
+//! 0444 KycStatusCard: identity verification as numbered stops, the state on a badge and the next step one press away. (compose 57773ffd)
 
 use ely_nsh_base::{BadgeVariant, ButtonVariant, CardVariant, StepIndicatorVariant, badge, button, card, step_indicator};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0434 YieldCurveChart: treasury yields across maturities today, a month and a year ago, the 2s10s and 3m10y spreads on a strip, inversion flagged. (compose b5d59089)
+//! 0434 YieldCurveChart: treasury yields across maturities today, a month and a year ago, the 2s10s and 3m10y spreads on a strip, inversion flagged. (compose 57773ffd)
 
 use ely_nsh_base::{BadgeVariant, LineChartVariant, PanelVariant, StackVariant, badge, kpi_strip, line_chart, panel, stack};
 use nsh_core::prelude::*;

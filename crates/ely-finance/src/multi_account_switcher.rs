@@ -1,4 +1,4 @@
-//! 0413 MultiAccountSwitcher: accounts in a menu with their type and value, the current one on the trigger; switching slides the figures over. (compose b5d59089)
+//! 0413 MultiAccountSwitcher: accounts in a menu with their type and value, the current one on the trigger; switching slides the figures over. (compose 57773ffd)
 
 use ely_nsh_base::{BadgeVariant, DropdownMenuVariant, Size, StackVariant, badge, dropdown_menu, mono_readout, stack};
 use nsh_core::prelude::*;

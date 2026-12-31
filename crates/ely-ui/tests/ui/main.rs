@@ -281,9 +281,9 @@ where
     (app, seen)
 }
 
-/// Owned snapshot of every visible text and accessibility tree on `app`'s screen.
+/// Owned snapshot of every text placed on `app`'s screen, moved in yet or not, and of its accessibility tree.
 fn screen_texts(app: &Headless) -> Vec<String> {
-    let mut out: Vec<String> = app.screen().texts().into_iter().map(str::to_owned).collect();
+    let mut out: Vec<String> = app.screen().layout_nodes().into_iter().filter(|n| !n.hidden).filter_map(|n| n.text.map(|t| t.text.text.to_string())).collect();
     if let Ok(Some(root)) = app.screen().accessibility(None) {
         out.push(format!("{root:?}"));
     }

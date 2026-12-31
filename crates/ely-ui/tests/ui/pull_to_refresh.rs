@@ -35,5 +35,7 @@ fn f5_starts_a_sync() {
     app.press_key("f5").unwrap();
     assert!(app.settle());
     assert!(app.shows("said:refresh"), "{:?}", app.screen().texts());
-    assert!(app.shows("SYNCING"), "{:?}", app.screen().texts());
+    // The native scroll view makes the room it shows in, which a headless run does not draw.
+    let placed = crate::screen_texts(&app);
+    assert!(placed.iter().any(|t| t == "SYNCING"), "{placed:?}");
 }

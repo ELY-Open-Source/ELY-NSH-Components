@@ -1,4 +1,4 @@
-//! 0439 ExposureLimitBar: each limit as a cell bar filling toward its cap, the lamp lighting where usage crosses the warning line. (compose b5d59089)
+//! 0439 ExposureLimitBar: each limit as a cell bar filling toward its cap, the lamp lighting where usage crosses the warning line. (compose 57773ffd)
 
 use ely_nsh_base::{LedIndicatorVariant, PanelVariant, ProgressBarVariant, Size, StackVariant, led_indicator, panel, progress_bar, stack};
 use nsh_core::prelude::*;

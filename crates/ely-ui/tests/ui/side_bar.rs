@@ -14,6 +14,10 @@ fn Probe() -> impl IntoElement {
 #[test]
 fn it_reports_the_choice() {
     let (mut app, _) = start::<Probe>();
+    // Its frame gives it no height: the rows make their own.
+    for name in ["MIXER", "CLOCK", "PRESETS"] {
+        assert!(app.shows(name), "{name}: {:?}", app.screen().texts());
+    }
     app.press("label:presets").unwrap();
     assert!(app.settle(), "the app never settled");
     assert!(app.shows("got:2"), "{:?}", app.screen().texts());

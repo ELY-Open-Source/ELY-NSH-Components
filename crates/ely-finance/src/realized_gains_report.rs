@@ -1,4 +1,4 @@
-//! 0412 RealizedGainsReport: the year's realised gains split short and long term on a stacked bar per month, the totals and the CSV export. (compose b5d59089)
+//! 0412 RealizedGainsReport: the year's realised gains split short and long term on a stacked bar per month, the totals and the CSV export. (compose 57773ffd)
 
 use ely_nsh_base::{BarChartVariant, ButtonVariant, PanelVariant, Size, StackVariant, bar_chart, button, kpi_strip, panel, segmented_control, stack};
 use nsh_core::prelude::*;

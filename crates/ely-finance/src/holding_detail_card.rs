@@ -1,4 +1,4 @@
-//! 0404 HoldingDetailCard: one holding: its value and return on a stat card, the position's terms listed and close or add one press away. (compose b5d59089)
+//! 0404 HoldingDetailCard: one holding: its value and return on a stat card, the position's terms listed and close or add one press away. (compose 57773ffd)
 
 use ely_nsh_base::{ButtonVariant, CardVariant, DescriptionListVariant, StackVariant, button, card, description_list, stack, stat_card};
 use nsh_core::prelude::*;

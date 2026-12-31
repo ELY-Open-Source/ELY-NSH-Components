@@ -1,4 +1,4 @@
-//! 0419 FinancialStatements: income, balance sheet and cash flow by period: statement on folder tabs, annual or quarterly on a switch, line items in a ledger. (compose b5d59089)
+//! 0419 FinancialStatements: income, balance sheet and cash flow by period: statement on folder tabs, annual or quarterly on a switch, line items in a ledger. (compose 57773ffd)
 
 use ely_nsh_base::{DataTableVariant, Size, StackVariant, TabsVariant, data_table, segmented_control, stack, tabs};
 use nsh_core::prelude::*;

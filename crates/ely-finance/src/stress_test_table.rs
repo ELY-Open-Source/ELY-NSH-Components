@@ -1,4 +1,4 @@
-//! 0441 StressTestTable: historical and hypothetical shocks with their portfolio impact, the impacts ranked as bars beside the table. (compose b5d59089)
+//! 0441 StressTestTable: historical and hypothetical shocks with their portfolio impact, the impacts ranked as bars beside the table. (compose 57773ffd)
 
 use ely_nsh_base::{BarChartVariant, DataTableVariant, StackVariant, bar_chart, data_table, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0435 SentimentGauge: market sentiment from extreme fear to extreme greed on a swinging needle, its reading named and its last month drawn beside. (compose b5d59089)
+//! 0435 SentimentGauge: market sentiment from extreme fear to extreme greed on a swinging needle, its reading named and its last month drawn beside. (compose 57773ffd)
 
 use ely_nsh_base::{AnalogGaugeVariant, HeadingVariant, Size, StackVariant, analog_gauge, heading, sparkline, stack};
 use nsh_core::prelude::*;

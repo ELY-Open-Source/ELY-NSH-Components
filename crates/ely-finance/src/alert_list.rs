@@ -1,4 +1,4 @@
-//! 0461 AlertList: price alerts as rows that swipe to pause, share or delete, a deleted one undoable for a moment. (compose b5d59089)
+//! 0461 AlertList: price alerts as rows that swipe to pause, share or delete, a deleted one undoable for a moment. (compose 57773ffd)
 
 use ely_nsh_base::{SwipeActionsVariant, swipe_actions};
 use nsh_core::prelude::*;

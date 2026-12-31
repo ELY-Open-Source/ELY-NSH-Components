@@ -499,3 +499,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
     - 已知风险：运行器组对公开仓库开放，外部 PR 只靠“须批准”一道拦着，批准前先看它有没有改 `.github/`；Mac 磁盘剩 54 GB；PR 检查的 rustc 跟随 stable（现 1.101.0），main 是 1.100.1；Mac 任务只核对是 huacnlee/cargo，不核对提交号。
   - T74 只在全部子条都是 `[x]` 时勾选；还有 `[ ]` 或 `[!]` 就不勾。
 - [ ] T76 适配 NSH 0.12.0（crates.io 2026-12-30T13:01Z；本库在 0.11.1）：`nsh-core`、`nsh-base`、`nsh-engine`、`nsh-testing`、CLI 与配置。上游 minor 跨档，本库 minor 加一。先读上游变更，再定改动；与 ELY-NSH-Shadcn-Components 的 T66 一组。
+  - 完成标准：nsh 系列只有 0.12.0；门禁 `gate.sh` 在 Windows、Linux 两种、Mac 通过；窗口用例；六 target 打包；与 0.11.1 的截图比对；reviewer 审。
+  - 改动：`editor().on_change` 改收 `EditorChange`（#8023），代码、查找替换、Markdown 三个编辑器随改，对外事件不变。
+  - 查出并修好一处原有缺陷：`SideBar` 放在没给高度的容器里，行列表塌成零高，1121 SettingsLayout 的页面导航看不见（12-27 的截图里就是这样）。0.12 的测试按画出的位置判断（#8245）才败。根因是列表用 `flex_1`（基准 0），改 `flex_auto`（按内容，给了高度时仍收缩滚动）；测试 `side_bar::it_reports_the_choice` 加核三行都看得见。
+  - 随 #8245 改的测试：跳转链接先按 Tab 才出现；下单确认面板先拉高再按取消；下拉刷新与“覆盖文案”两类改读已装上的全部文字（原意如此，与动画走到哪无关）。
+  - 旁见，不在本条修：1986 ShortsFeed 不给说明文字时播放器塌成零宽。

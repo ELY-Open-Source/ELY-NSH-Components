@@ -100,9 +100,9 @@ pub fn CodeEditor(props: CodeEditorProps, cx: Scope<CodeEditorEvent>) -> impl In
         .min_rows(move || Some(rows(props.size.get())))
         .max_rows(move || Some(rows(props.size.get())))
         .classes(classes)
-        .on_change(move |value: &SharedString| {
-            source.set(value.to_string());
-            cx.emit(CodeEditorEvent::Change(value.to_string()));
+        .on_change(move |change: &nsh_base::EditorChange| {
+            source.set(change.value.to_string());
+            cx.emit(CodeEditorEvent::Change(change.value.to_string()));
         })
         .on_selection_change(move |all: &Vec<nsh_base::EditorSelection>| {
             if let Some(last) = all.last() {

@@ -223,7 +223,7 @@ drawer().open(props.open).title(copy::CS_TITLE).close(copy::CS_CLOSE).grabber(co
     hold_button().label(copy::CS_SEND).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(OrderConfirmSheetEvent::Confirm))
 '''
 probe = 'order_confirm_sheet().open(true).terms(vec!["AAPL".into(), "BUY".into()]).on_close(move || said.set("close".into()))'
-checks = ["shows text:AAPL", "press text:@^CS_CANCEL", "shows text:said:close"]
+checks = ["shows text:AAPL", "press label:@CS_GRABBER", "press text:@^CS_CANCEL", "shows text:said:close"]
 demo = '''
 const open = signal(false);
 return (

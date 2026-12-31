@@ -1,4 +1,4 @@
-//! 0409 BenchmarkCompare: the portfolio's return against a chosen benchmark on one chart, the excess return and tracking figures in a strip. (compose b5d59089)
+//! 0409 BenchmarkCompare: the portfolio's return against a chosen benchmark on one chart, the excess return and tracking figures in a strip. (compose 57773ffd)
 
 use ely_nsh_base::{LineChartVariant, PanelVariant, Size, dropdown_menu, kpi_strip, line_chart, panel};
 use nsh_core::prelude::*;

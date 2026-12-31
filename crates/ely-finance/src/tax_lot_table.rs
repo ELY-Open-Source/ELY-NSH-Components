@@ -1,4 +1,4 @@
-//! 0411 TaxLotTable: a holding's tax lots with acquired date, cost and gain, short or long term on a tag; lots to sell are ticked and summed. (compose b5d59089)
+//! 0411 TaxLotTable: a holding's tax lots with acquired date, cost and gain, short or long term on a tag; lots to sell are ticked and summed. (compose 57773ffd)
 
 use ely_nsh_base::{BadgeVariant, DataTableVariant, NumberDisplayVariant, Size, StackVariant, badge, data_table, number_display, stack};
 use nsh_core::prelude::*;

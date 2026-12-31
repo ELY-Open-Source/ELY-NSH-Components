@@ -1,4 +1,4 @@
-//! 0455 KillSwitchPanel: the emergency stop: held through to halt all trading and pull working orders, the halted state lit until trading resumes. (compose b5d59089)
+//! 0455 KillSwitchPanel: the emergency stop: held through to halt all trading and pull working orders, the halted state lit until trading resumes. (compose 57773ffd)
 
 use ely_nsh_base::{ButtonVariant, HoldButtonVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, TextVariant, button, hold_button, led_indicator, panel, stack, switch, text};
 use nsh_core::prelude::*;
