@@ -32,6 +32,7 @@ fn f5_starts_a_sync() {
     assert!(app.shows("CH 02"), "{:?}", app.screen().texts());
     app.set_environment("macos", |e| e.os = Os::MacOs).unwrap();
     app.press_key("tab").unwrap();
+    let before = seen.lock().unwrap().len();
     app.press_key("f5").unwrap();
     assert!(app.settle());
     assert!(app.shows("said:refresh"), "{:?}", app.screen().texts());
@@ -39,7 +40,7 @@ fn f5_starts_a_sync() {
     let placed = crate::screen_texts(&app);
     assert!(placed.iter().any(|t| t == "SYNCING"), "{placed:?}");
     let seen = seen.lock().unwrap();
-    let kept: Vec<_> = seen.iter().filter_map(|i| match i {
+    let kept: Vec<_> = seen[before..].iter().filter_map(|i| match i {
         MountItem::Refreshing { id, refreshing: true } => Some(*id),
         _ => None,
     }).collect();
