@@ -281,9 +281,13 @@ where
     (app, seen)
 }
 
-/// Owned snapshot of every text placed on `app`'s screen, moved in yet or not, and of its accessibility tree.
+/// Owned snapshot of every text with room on `app`'s screen, moved in yet or not, and of its accessibility tree.
 fn screen_texts(app: &Headless) -> Vec<String> {
-    let mut out: Vec<String> = app.screen().layout_nodes().into_iter().filter(|n| !n.hidden).filter_map(|n| n.text.map(|t| t.text.text.to_string())).collect();
+    let nodes = app.screen().layout_nodes();
+    let of: std::collections::HashMap<_, _> = nodes.iter().map(|n| (n.id, n)).collect();
+    let empty = |n: &nsh_testing::LayoutNode| n.bounds.size.width.0 <= 0.0 || n.bounds.size.height.0 <= 0.0;
+    let cut = |n: &nsh_testing::LayoutNode| std::iter::successors(of.get(&n.parent), |up| of.get(&up.parent).filter(|next| next.id != up.id)).any(|up| (up.clips || up.scroll.is_some()) && empty(up));
+    let mut out: Vec<String> = nodes.iter().filter(|n| !n.hidden && !empty(n) && !cut(n)).filter_map(|n| n.text.as_ref().map(|t| t.text.text.to_string())).collect();
     if let Ok(Some(root)) = app.screen().accessibility(None) {
         out.push(format!("{root:?}"));
     }
