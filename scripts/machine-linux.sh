@@ -118,7 +118,7 @@ inside user bash -euo pipefail -c '
 at cargo
 inside user bash -euo pipefail -c '
   # The pinned fork, or one of a later day.
-  forked() { [[ $(cargo --version) =~ \(([0-9a-f]+)\ ([0-9-]{10})\).*huacnlee/cargo ]] && [[ $1 == "${BASH_REMATCH[1]}"* || ${BASH_REMATCH[2]} > 2026-12-25 ]]; }
+  forked() { [[ $(cargo --version) =~ \(([0-9a-f]{7,})\ ([0-9-]{10})\).*huacnlee/cargo ]] && [[ $1 == "${BASH_REMATCH[1]}"* || ${BASH_REMATCH[2]} > 2026-12-25 ]]; }
   if ! forked "$1"; then
     rustup set auto-self-update disable
     rustup toolchain install 1.100.0 --profile minimal --no-self-update
