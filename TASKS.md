@@ -506,6 +506,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - 截图比对（web，默认主题，2640 页，0.11.1 对 0.12.0，2026-12-31）：没有发现版面变坏。1367 页逐字节相同，315 页只有肉眼看不出的微差，188 页只是整体上移（空文字行由 19 像素变 16，上游改为按组件自己的行高排）。其余 770 页两版各再拍一遍：176 页只在自己会动的地方不同，514 页只是局部移动或边缘微差，4 页是上面修好的侧栏（1121、1220、1903、2604，行从看不见变为看得见）；剩下 76 页全部看过，是视频、动画、随机图表与上述行高的差别。
   - `ely-arm` 门禁过（2908dc7e：单测 4、8，UI 4963 过，0 败；仅第 8、10 设备项未过，同前）。
   - 打包与窗口用例（2908dc7e，NSH CLI 0.12.0）：windows、web 已打成；linux x86_64 在 WSL 打成（2027-01-01T03:49Z，44.0 MB），`nsh test --target linux App.test.tsx` 5 过 0 败（WSLg）。Linux arm64 没打成：发布版最后把应用编成一个程序时，单个 rustc 超过 7 GB，`ely-arm` 只有 14 GB 且与别的项目共用，等它空下来再做；它不在六个 target 之内。android 在本机打成（2027-01-01T05:01Z，arm64-v8a 与 armeabi-v7a，78.3 MB，调试签名，没有装到设备上跑；代码与 2908dc7e 相同，其后只改文档）。macos、ios-simulator 与 Mac、`ely-linux` 的门禁还没做完。
+  - Mac（de8122ba，2027-01-01）：macOS 包 17:49Z、iOS 模拟器包 18:09Z 打成；门禁 18:23Z 过（单测 4、8，UI 4963 过，0 败；设备项只有第 8、10 两项未过，当时机器负载 25 到 40，与 `ely-arm` 上未过的是同两项）。
+  - Mac 窗口用例（de8122ba，`nsh test --target macos App.test.tsx`，2027-01-01）：5 过 0 败。还差 `ely-linux` 的门禁，等那台空出来。
   - 旁见，不在本条修：1986 ShortsFeed 不给说明文字时播放器塌成零宽。
 - [x] T78 `scripts/machine-linux.sh` takes huacnlee/cargo 0.103.0-6, as `machine-arm.sh` and the two sister projects do, and, where rustup is whole, never puts an older one over a newer; rustup counts as there only with all its programs, and cargo is renamed in. `machine-arm.sh` keeps what it has: it stops at a cargo it does not know. Done when review passes; run on an empty machine when one is free, until then untested there.
   - Done 2027-01-01: reviewer PASS, round 1, on reading alone.
