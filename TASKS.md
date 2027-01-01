@@ -507,6 +507,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - `ely-arm` 门禁过（2908dc7e：单测 4、8，UI 4963 过，0 败；仅第 8、10 设备项未过，同前）。
   - 打包与窗口用例（2908dc7e，NSH CLI 0.12.0）：windows、web 已打成；linux x86_64 在 WSL 打成（2027-01-01T03:49Z，44.0 MB），`nsh test --target linux App.test.tsx` 5 过 0 败（WSLg）。Linux arm64 没打成：发布版最后把应用编成一个程序时，单个 rustc 超过 7 GB，`ely-arm` 只有 14 GB 且与别的项目共用，等它空下来再做；它不在六个 target 之内。android 在本机打成（2027-01-01T05:01Z，arm64-v8a 与 armeabi-v7a，78.3 MB，调试签名，没有装到设备上跑；代码与 2908dc7e 相同，其后只改文档）。macos、ios-simulator 与 Mac、`ely-linux` 的门禁还没做完。
   - 旁见，不在本条修：1986 ShortsFeed 不给说明文字时播放器塌成零宽。
+- [ ] T78 `scripts/machine-linux.sh` takes huacnlee/cargo 0.103.0-6, as `machine-arm.sh` and the two sister projects do, and never puts an older one over a newer; rustup counts as there only with all its programs, and cargo is renamed in. `machine-arm.sh` keeps what it has: it stops at a cargo it does not know. Done when review passes; run on an empty machine when one is free, until then untested there.
 - [ ] T77 1986 ShortsFeed：不给说明文字时播放器宽为零；给了，宽度也随说明文字长短变（T76 旁见，原有缺陷，单独做，不进适配 0.12.0 的那次发布）。
   - 读代码（2026-12-31，没有编译）：外层是 Row，左列是 Column，都按内容定宽；播放器写的是 `w_full`，即左列的百分之百，它自己没有宽度可给，左列就只剩说明文字的宽。画廊截图里播放器偏窄也是这个原因。
   - 改法：左列占满 Row 里剩下的宽，并给一个下限，窄屏放不下时右侧按键栏换到下一行。`Stack` 现在只有 Center 一种会长大，它又居中不拉伸，不能直接用；给 `Stack` 加一种“占满剩余宽”的变体，改 `compose/media/watch.toml` 后用 `python tools/compose.py` 重新生成，生成物不手改。
