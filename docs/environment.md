@@ -20,8 +20,10 @@
 | GitHub 托管机 | `ubuntu-24.04-arm`、`ubuntu-latest` | 无 | main 推送的 arm64 门禁；PR、其他分支与 tag 的门禁 | 每次新建 |
 | Windows（本机） | Windows 11，RTX 4090 | 5120×2160 @ 59Hz | windows、web、android 打包 | 本机工作目录 |
 | Mac | macOS 27.2.1，Apple M4，Xcode 27.2 | 3008×1269 @ 60Hz | main 推送的门禁；macos、ios、android 的窗口测试；macos、ios 打包 | `~/Documents/Github/ELY-NSH-Components`（`gh repo clone`）；运行器另有自己的检出 |
-| WSL（本机） | Ubuntu 26.04.1，WSL2（kernel 6.18.58.1），glibc 2.43，GTK 4.22.4，WebKitGTK 2.52.6 | WSLg | linux 打包，Linux、Android 快照重拍 | `~/Github/ELY-NSH-Components`（`git clone`，与 GitHub 同步） |
+| WSL（本机，2027-01-01 停用，用户定；下面是停用前的记录） | Ubuntu 26.04.1，WSL2（kernel 6.18.58.1），glibc 2.43，GTK 4.22.4，WebKitGTK 2.52.6 | WSLg | linux 打包，Linux、Android 快照重拍 | `~/Github/ELY-NSH-Components`（`git clone`，与 GitHub 同步） |
 | Omarchy（2026-12-24 停用，A95） | Omarchy（Arch），glibc 2.44，GTK 4.24.1，QEMU 虚机 | Virtual-1，测试时 1920×1080 @ 60Hz | linux | `~/Github/ELY-NSH-Components`（无 gh 登录，用 `git bundle` 经 `scripts/remote.py put` 同步） |
+
+不用 WSL（用户 2027-01-01 定）：linux 的打包、窗口用例与快照改在 `ely-linux`、`ely-arm` 上做；Android 快照没有接替的机器，要重拍时另定。下面凡写 WSL 的都是停用前的做法，留作记录，不再照做。
 
 WSL：`wsl.exe -d Ubuntu-26.04 -- bash -lc '...'`（Git Bash 里先设 `MSYS_NO_PATHCONV=1`）。cargo 为 huacnlee/cargo 0.103.0-6，跑之前用 `cargo --version` 核对；全局 NSH CLI（`~/.nsh`）是 v0.11.0，别的项目在用，本库用克隆里 `.nsh/` 下的 v0.12.0，Mac 同此。系统包：`clang llvm libclang-dev libgtk-4-dev libwebkitgtk-6.0-dev xvfb xauth at-spi2-core gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav gvfs gvfs-backends fonts-noto-color-emoji`（`nsh test` 的开发宿主以 `http://` 提供素材，GTK 读它要 gvfs，缺则视频黑屏并报 `Failed to pause`），sudo 需密码，用 `wsl.exe -u root` 安装。与 Windows 共用 CPU，构建限 `CARGO_BUILD_JOBS=12`、测试限 12 线程。
 
@@ -95,7 +97,7 @@ nsh-testing = "0.12.0"
 |---|---|---|
 | windows | MSVC Build Tools、Windows SDK；LLVM `C:\Program Files\LLVM\bin`（clang、llvm-ar） | LLVM 已加入用户 PATH |
 | web | rust `wasm32-unknown-unknown`；clang（`zstd-sys` 编 wasm 用）；`wasm-bindgen`、`wasm-opt` | 已装 |
-| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装；Windows 只打包，测试在 Mac，快照在 WSL，见下 |
+| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、platform `android-36`（NSH 0.11 默认 targetSdk 36）、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装；Windows 只打包，测试在 Mac；快照原在 WSL，已停用，见上 |
 | ios | Xcode 27.2；rust `aarch64-apple-ios-sim`、`aarch64-apple-ios`（stable 工具链）；模拟器 iPhone 17（窗口测试与快照都用它） | 已装 |
 | macos | Xcode 命令行工具 | 已装 |
 | linux | GTK ≥ 4.14、clang | 已装 |
