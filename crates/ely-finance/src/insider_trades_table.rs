@@ -1,4 +1,4 @@
-//! 0428 InsiderTradesTable: insider buys and sells with role, shares and value, the net over six months on a sparkline and in a strip. (compose b5d59089)
+//! 0428 InsiderTradesTable: insider buys and sells with role, shares and value, the net over six months on a sparkline and in a strip. (compose 57773ffd)
 
 use ely_nsh_base::{DataTableVariant, Size, SparklineVariant, StackVariant, data_table, kpi_strip, sparkline, stack};
 use nsh_core::prelude::*;

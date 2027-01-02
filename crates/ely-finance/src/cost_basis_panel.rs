@@ -1,4 +1,4 @@
-//! 0405 CostBasisPanel: average cost against the last price on one slider rail, the method picked and the per-share and total basis listed. (compose b5d59089)
+//! 0405 CostBasisPanel: average cost against the last price on one slider rail, the method picked and the per-share and total basis listed. (compose 57773ffd)
 
 use ely_nsh_base::{DescriptionListVariant, NumberRange, PanelVariant, RadioGroupVariant, Size, SliderVariant, description_list, panel, radio_group, slider};
 use nsh_core::prelude::*;

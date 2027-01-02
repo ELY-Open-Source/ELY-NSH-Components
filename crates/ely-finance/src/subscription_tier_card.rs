@@ -1,4 +1,4 @@
-//! 0466 SubscriptionTierCard: market data plans: monthly or yearly billing, each tier with its price and what it includes, the chosen one subscribed. (compose b5d59089)
+//! 0466 SubscriptionTierCard: market data plans: monthly or yearly billing, each tier with its price and what it includes, the chosen one subscribed. (compose 57773ffd)
 
 use ely_nsh_base::{ButtonVariant, PanelVariant, RadioGroupVariant, Size, button, panel, radio_group, segmented_control};
 use nsh_core::prelude::*;

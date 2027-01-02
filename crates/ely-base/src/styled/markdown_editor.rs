@@ -90,9 +90,9 @@ pub fn MarkdownEditor(props: MarkdownEditorProps, cx: Scope<MarkdownEditorEvent>
             .font_size(text::BODY.size)
             .line_height(text::BODY.line_height + space::S1)
             .soft_wrap(true)
-            .on_change(move |value: &SharedString| {
-                source.set(value.to_string());
-                cx.emit(MarkdownEditorEvent::Change(value.to_string()));
+            .on_change(move |change: &nsh_base::EditorChange| {
+                source.set(change.value.to_string());
+                cx.emit(MarkdownEditorEvent::Change(change.value.to_string()));
             })
             .flex_1()
             .basis(space::S0)

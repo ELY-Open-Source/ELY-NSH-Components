@@ -1,4 +1,4 @@
-//! 0474 AccountClosureFlow: closing the account in three steps: why, where the assets go, then a held confirm; each step's fields swap in place. (compose b5d59089)
+//! 0474 AccountClosureFlow: closing the account in three steps: why, where the assets go, then a held confirm; each step's fields swap in place. (compose 57773ffd)
 
 use ely_nsh_base::{CalloutVariant, FormWizardVariant, HoldButtonVariant, RadioGroupVariant, StackVariant, callout, form_wizard, hold_button, radio_group, stack};
 use nsh_core::prelude::*;

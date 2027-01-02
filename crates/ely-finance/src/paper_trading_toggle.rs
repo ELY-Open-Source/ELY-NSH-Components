@@ -1,4 +1,4 @@
-//! 0396 PaperTradingToggle: a rocker between paper and live trading; going live raises a warning banner and lights the live badge. (compose b5d59089)
+//! 0396 PaperTradingToggle: a rocker between paper and live trading; going live raises a warning banner and lights the live badge. (compose 57773ffd)
 
 use ely_nsh_base::{BadgeVariant, BannerVariant, RockerSwitchVariant, Size, StackVariant, badge, banner, rocker_switch, stack};
 use nsh_core::prelude::*;

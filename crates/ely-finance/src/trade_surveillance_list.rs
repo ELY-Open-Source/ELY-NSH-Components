@@ -1,4 +1,4 @@
-//! 0446 TradeSurveillanceList: trades flagged by surveillance rules, the rules filtered on chips and the open alerts counted on a badge. (compose b5d59089)
+//! 0446 TradeSurveillanceList: trades flagged by surveillance rules, the rules filtered on chips and the open alerts counted on a badge. (compose 57773ffd)
 
 use ely_nsh_base::{BadgeVariant, DataTableVariant, Size, StackVariant, badge, chip_select, data_table, stack};
 use nsh_core::prelude::*;

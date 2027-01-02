@@ -1,4 +1,4 @@
-//! 0420 EarningsCalendar: upcoming earnings on an agenda by day, before or after the bell on each, a chip keeping only the watchlist's. (compose b5d59089)
+//! 0420 EarningsCalendar: upcoming earnings on an agenda by day, before or after the bell on each, a chip keeping only the watchlist's. (compose 57773ffd)
 
 use ely_nsh_base::{AgendaViewVariant, Size, StackVariant, agenda_view, stack, toggle_chip};
 use nsh_core::prelude::*;

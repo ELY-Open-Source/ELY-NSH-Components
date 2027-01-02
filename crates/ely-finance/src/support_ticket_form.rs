@@ -1,4 +1,4 @@
-//! 0471 SupportTicketForm: a support request: topic, subject, what happened and screenshots attached, sent as one ticket. (compose b5d59089)
+//! 0471 SupportTicketForm: a support request: topic, subject, what happened and screenshots attached, sent as one ticket. (compose 57773ffd)
 
 use ely_nsh_base::{FormVariant, SelectItem, TextAreaVariant, file_upload, form, select, text_area, text_field};
 use nsh_core::prelude::*;

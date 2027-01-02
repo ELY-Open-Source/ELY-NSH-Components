@@ -1,4 +1,4 @@
-//! 0449 ComplianceAttestation: the periodic attestation: each policy acknowledged, required ones gating the signature, the signer signing below. (compose b5d59089)
+//! 0449 ComplianceAttestation: the periodic attestation: each policy acknowledged, required ones gating the signature, the signer signing below. (compose 57773ffd)
 
 use ely_nsh_base::{ConsentFormVariant, StackVariant, consent_form, signature_pad, stack};
 use nsh_core::prelude::*;

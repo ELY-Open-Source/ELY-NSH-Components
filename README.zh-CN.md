@@ -2,7 +2,7 @@
   <img src="docs/media/banner.png" alt="ELY NSH UI" width="100%">
 </p>
 
-<p align="center"><b>NSH v0.11.1 正交工业组件库。</b></p>
+<p align="center"><b>NSH v0.12.0 正交工业组件库。</b></p>
 
 <p align="center">
   <a href="https://elynsh.elydora.com">elynsh.elydora.com</a> ·
@@ -15,7 +15,7 @@
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases"><img src="https://img.shields.io/github/v/release/ELY-Open-Source/ELY-NSH-Components?color=111111&labelColor=F74200" alt="Release"></a>
 </p>
 
-ELY NSH UI 是面向 longbridge Native Shell (NSH) v0.11.1 的 Rust 组件库，共 2640 组件 = 360 基础（含 40 别名）+ 2280 领域（含 4 别名）。基础组件由 `"ely/ui"` 导出，20 个领域 crate 由 `"ely/<domain>"` 按需导出；配套运行时领域文案覆盖（`DomainCopy`）、声明式 TOML 组合生成器、设计 token、10 套明暗主题与 Omarchy Linux 实时跟随，适配六大平台。
+ELY NSH UI 是面向 longbridge Native Shell (NSH) v0.12.0 的 Rust 组件库，共 2640 组件 = 360 基础（含 40 别名）+ 2280 领域（含 4 别名）。基础组件由 `"ely/ui"` 导出，20 个领域 crate 由 `"ely/<domain>"` 按需导出；配套运行时领域文案覆盖（`DomainCopy`）、声明式 TOML 组合生成器、设计 token、10 套明暗主题与 Omarchy Linux 实时跟随，适配六大平台。
 
 <p align="center">
   <a href="https://github.com/ELY-Open-Source/ELY-NSH-Components/releases/download/v0.1.0/ely-nsh-ui.mp4"><img src="docs/media/film-preview.gif" alt="ELY NSH UI film" width="100%"></a>
@@ -42,7 +42,7 @@ ELY NSH UI 是面向 longbridge Native Shell (NSH) v0.11.1 的 Rust 组件库，
 
 ## 安装
 
-1. 从 nsh.dev 安装 NSH CLI v0.11.1。
+1. 从 nsh.dev 安装 NSH CLI v0.12.0。
 2. 将本仓库以子模块引入 `vendor/ely`。
 3. 在 `nsh.json` 中配置必装的 `vendor/ely/crates/ely-ui`、按需选装的领域 crate（`vendor/ely/crates/ely-<domain>`），并将 `theme` 指向 `vendor/ely/themes/orthographic.json`。
 4. 在 TSX 中从 `"ely/ui"` 导入基础组件，从 `"ely/<domain>"` 导入领域组件。
@@ -68,7 +68,7 @@ git submodule add https://github.com/ELY-Open-Source/ELY-NSH-Components vendor/e
 
 44 个 TSX 别名按路径从仓库导入：`ely/aliases.tsx`（40 个基础别名）、`ely/aliases-finance.tsx`（2 个金融别名）、`ely/aliases-game.tsx`（2 个游戏别名）。
 
-全部 22 个 Rust crate 在 crates.io 上按 `ely-nsh-base`、`ely-nsh-ui`、`ely-nsh-<domain>` 命名发布。独立在 `Cargo.toml` 中消费 `ely-nsh-base` 时，默认开启 `qr`、`barcode` 与 `highlight` feature；如不需要可配置 `default-features = false`（关闭 `highlight` 后 `RichTextEditor` 代码块、`MarkdownEditor` 与 `CodeEditor` 不做语法高亮）。
+全部 22 个 Rust crate 在 crates.io 上按 `ely-nsh-base`、`ely-nsh-ui`、`ely-nsh-<domain>` 命名发布。独立在 `Cargo.toml` 中消费 `ely-nsh-base` 时，默认开启 `qr`、`barcode` 与 `highlight` feature；如不需要可配置 `default-features = false`（关闭 `highlight` 后 `RichTextEditor` 代码块、`MarkdownEditor` 与 `CodeEditor` 不做语法高亮）。`ely-nsh-shadcn` 是另一个独立的库，不在这 22 个 crate 之内。
 
 需要把组件整体放大时，构建时设环境变量 `ELY_SCALE`（1 到 3，不设为 1；例如 `ELY_SCALE=1.75 nsh package --target web`，PowerShell 里先执行 `$env:ELY_SCALE = "1.75"`）：字号、行高、间距、控件尺寸、圆角与描边按同一倍数放大，组件代码不用改。倍数在构建时确定；主题 JSON 里的 `radius`、Toast 与 Tooltip 的入场位移，以及应用自己的 TSX 布局不随倍数变化。NSH 0.11 判断是否需要重新构建时不看 `ELY_SCALE`，改倍数后请先删掉应用 `.nsh/rust` 与 `.nsh/rust-describe` 里的 `.built` 文件夹再构建。
 

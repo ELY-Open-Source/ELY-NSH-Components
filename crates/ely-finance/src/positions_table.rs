@@ -1,4 +1,4 @@
-//! 0400 PositionsTable: open positions with cost, market value and unrealised P&L, a segmented switch between all, long and short. (compose b5d59089)
+//! 0400 PositionsTable: open positions with cost, market value and unrealised P&L, a segmented switch between all, long and short. (compose 57773ffd)
 
 use ely_nsh_base::{DataTableVariant, Size, StackVariant, data_table, segmented_control, stack};
 use nsh_core::prelude::*;

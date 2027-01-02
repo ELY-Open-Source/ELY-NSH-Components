@@ -264,9 +264,9 @@ pub fn FindReplace(props: FindReplaceProps, cx: Scope<FindReplaceEvent>) -> impl
                 .max_rows(move || Some(rows(props.size.get())))
                 .search(search)
                 .on_search_change(move |r: &nsh_base::EditorSearchResult| found.set((r.count, r.current, r.error.is_some())))
-                .on_change(move |value: &SharedString| {
-                    source.set(value.to_string());
-                    cx.emit(FindReplaceEvent::Change(value.to_string()));
+                .on_change(move |change: &nsh_base::EditorChange| {
+                    source.set(change.value.to_string());
+                    cx.emit(FindReplaceEvent::Change(change.value.to_string()));
                 })
                 .w_full()
                 .bg(color::card),

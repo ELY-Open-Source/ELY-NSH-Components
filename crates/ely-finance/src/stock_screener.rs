@@ -1,4 +1,4 @@
-//! 0430 StockScreener: stocks filtered by rules built from fields, comparisons and values, the matches below as they change. (compose b5d59089)
+//! 0430 StockScreener: stocks filtered by rules built from fields, comparisons and values, the matches below as they change. (compose 57773ffd)
 
 use ely_nsh_base::{DataTableVariant, Size, StackVariant, data_table, query_builder, stack};
 use nsh_core::prelude::*;

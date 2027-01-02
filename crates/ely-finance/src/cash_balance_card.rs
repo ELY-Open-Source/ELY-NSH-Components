@@ -1,4 +1,4 @@
-//! 0407 CashBalanceCard: cash by currency: the settled balance large, unsettled and withdrawable below, deposit and withdraw one press away. (compose b5d59089)
+//! 0407 CashBalanceCard: cash by currency: the settled balance large, unsettled and withdrawable below, deposit and withdraw one press away. (compose 57773ffd)
 
 use ely_nsh_base::{ButtonVariant, CardVariant, DescriptionListVariant, Size, StackVariant, button, card, description_list, number_display, segmented_control, stack};
 use nsh_core::prelude::*;

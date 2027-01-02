@@ -1,4 +1,4 @@
-//! 0452 CounterpartyRiskCard: a counterparty: its credit on a gauge, exposure against limit and collateral listed, its CDS spread over a month. (compose b5d59089)
+//! 0452 CounterpartyRiskCard: a counterparty: its credit on a gauge, exposure against limit and collateral listed, its CDS spread over a month. (compose 57773ffd)
 
 use ely_nsh_base::{CardVariant, DescriptionListVariant, GaugeChartVariant, Size, StackVariant, card, description_list, gauge_chart, sparkline, stack};
 use nsh_core::prelude::*;

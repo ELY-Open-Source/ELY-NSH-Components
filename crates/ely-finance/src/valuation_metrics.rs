@@ -1,4 +1,4 @@
-//! 0424 ValuationMetrics: valuation multiples against the sector median on a radar, each multiple and its percentile listed. (compose b5d59089)
+//! 0424 ValuationMetrics: valuation multiples against the sector median on a radar, each multiple and its percentile listed. (compose 57773ffd)
 
 use ely_nsh_base::{DescriptionListVariant, PanelVariant, RadarChartVariant, description_list, panel, radar_chart};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0398 DcaPlanForm: a recurring buy: amount, frequency and start date set, the contributions over the next year drawn as bars. (compose b5d59089)
+//! 0398 DcaPlanForm: a recurring buy: amount, frequency and start date set, the contributions over the next year drawn as bars. (compose 57773ffd)
 
 use ely_nsh_base::{FormVariant, NumberFieldVariant, NumberRange, Size, bar_chart, date_picker, form, number_field, segmented_control};
 use nsh_core::prelude::*;

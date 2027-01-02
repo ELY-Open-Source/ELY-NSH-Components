@@ -1,4 +1,4 @@
-//! 0431 BacktestReport: a strategy's backtest: headline statistics in a strip, equity against the benchmark and the monthly returns on a heat grid. (compose b5d59089)
+//! 0431 BacktestReport: a strategy's backtest: headline statistics in a strip, equity against the benchmark and the monthly returns on a heat grid. (compose 57773ffd)
 
 use ely_nsh_base::{HeatmapVariant, KpiStripVariant, LineChartVariant, StackVariant, heatmap, kpi_strip, line_chart, stack};
 use nsh_core::prelude::*;

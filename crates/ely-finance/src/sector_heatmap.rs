@@ -1,4 +1,4 @@
-//! 0371 SectorHeatmap: sectors as tiles sized by weight and shaded by the day's move, the scale on a legend. (compose b5d59089)
+//! 0371 SectorHeatmap: sectors as tiles sized by weight and shaded by the day's move, the scale on a legend. (compose 57773ffd)
 
 use ely_nsh_base::{ChartLegendVariant, PanelVariant, TreemapVariant, chart_legend, panel, treemap};
 use nsh_core::prelude::*;

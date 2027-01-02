@@ -1,4 +1,4 @@
-//! 0383 BracketOrderForm: an entry with its take-profit and stop-loss on one price slider, the risk to reward worked out below. (compose b5d59089)
+//! 0383 BracketOrderForm: an entry with its take-profit and stop-loss on one price slider, the risk to reward worked out below. (compose 57773ffd)
 
 use ely_nsh_base::{DescriptionListVariant, FormVariant, NumberRange, Size, SliderVariant, description_list, form, slider};
 use nsh_core::prelude::*;

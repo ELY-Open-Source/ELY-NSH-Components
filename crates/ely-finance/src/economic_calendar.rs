@@ -1,4 +1,4 @@
-//! 0433 EconomicCalendar: the week's macro releases placed by day and hour, impact levels filtered on chips. (compose b5d59089)
+//! 0433 EconomicCalendar: the week's macro releases placed by day and hour, impact levels filtered on chips. (compose 57773ffd)
 
 use ely_nsh_base::{ChipSelectVariant, Size, StackVariant, WeekViewVariant, chip_select, stack, week_view};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0415 PerformanceAttribution: excess return taken apart: allocation, selection and interaction per sector as a pivot shaded by contribution. (compose b5d59089)
+//! 0415 PerformanceAttribution: excess return taken apart: allocation, selection and interaction per sector as a pivot shaded by contribution. (compose 57773ffd)
 
 use ely_nsh_base::{PanelVariant, PivotTableVariant, panel, pivot_table};
 use nsh_core::prelude::*;

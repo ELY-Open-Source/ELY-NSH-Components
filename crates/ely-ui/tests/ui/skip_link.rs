@@ -14,12 +14,15 @@ fn Probe() -> impl IntoElement {
 #[test]
 fn press_and_enter_report() {
     let (mut app, _) = start::<Probe>();
-    assert!(app.screen().matches("role:link[skip to main]").unwrap());
+    let link = "role:link[skip to main]";
+    assert!(!app.screen().matches(link).unwrap(), "it waits above the page");
+    app.set_environment("macos", |e| e.os = Os::MacOs).unwrap();
+    app.press_key("tab").unwrap();
+    assert!(app.settle());
+    assert!(app.screen().matches(link).unwrap(), "Tab drops it in");
     app.press("label:skip to main").unwrap();
     assert!(app.settle(), "the app never settled");
     assert!(app.shows("skips:1"), "{:?}", app.screen().texts());
-    app.set_environment("macos", |e| e.os = Os::MacOs).unwrap();
-    app.press_key("tab").unwrap();
     app.press_key("enter").unwrap();
     assert!(app.settle());
     assert!(app.shows("skips:2"), "{:?}", app.screen().texts());

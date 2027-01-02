@@ -1,4 +1,4 @@
-//! 0429 InstitutionalHoldings: who owns the stock: the top holders' shares on a pie, each holder's position and quarter change in a table. (compose b5d59089)
+//! 0429 InstitutionalHoldings: who owns the stock: the top holders' shares on a pie, each holder's position and quarter change in a table. (compose 57773ffd)
 
 use ely_nsh_base::{DataTableVariant, PanelVariant, PieChartVariant, Size, data_table, panel, pie_chart};
 use nsh_core::prelude::*;
