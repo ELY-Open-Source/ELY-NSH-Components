@@ -510,6 +510,8 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - Mac 窗口用例（de8122ba，`nsh test --target macos App.test.tsx`，2027-01-01）：5 过 0 败。还差 `ely-linux` 的门禁，等那台空出来。
   - `ely-linux`（de8122ba，2027-01-01 23:29Z 至 2027-01-02 00:05Z，限 4 GB、两个并发）没跑完：`tools` 到 `build` 都过，编 UI 测试时超出内存被结束，不是测试败。用户 2027-01-01 定不用 WSL，仍在 `ely-linux` 上跑，内存上限改 6 GB、单并发。合并会让 main 的推送占用三台自有机器，也要等宿主空。
   - `ely-linux`（de8122ba，限 6 GB、单并发，2027-01-02 01:30Z 至 03:04Z）仍没跑完：前三次因那台可用内存低于 3 GB，由自己的守护停掉；第四次跑到编 UI 测试，单个 rustc 用到 6.2 GB，被内存上限结束（SIGKILL，退出 101）。`tools` 到 `build` 都过，没有测试败。6 GB 放不下，不再放宽，改回等那台空闲。
+  - x86_64 Linux 的门禁在 GitHub 托管机上过了（`checks.yml` 运行 53172779952，2027-01-01 17:24Z 至 17:40Z），不是 `ely-linux`：测的是 de8122ba 与 main 的合并提交 9a6e044c，文件与 de8122ba 相同，锁里已是 `p521` 0.14.1。逐段核过日志，`gate.sh` 从 versions 到 done 各段都在，没有跳过；单测 4、8，UI 4963 过，0 败 0 忽略；只有设备项第 8、10 未过，同前。与 `ely-linux` 不同的：Rust 1.101.0（那台用 1.100.1）、Ubuntu 26.04（那台用 Debian 13 的容器）；窗口用例不在 `checks.yml` 里。
+  - 余（2027-01-01，监控任务按用户的委托定）：最终提交上的托管门禁再过一遍；宿主整段空出来就合 PR #5，不先在 `ely-linux` 上单独跑；合并后 main 的 CI 在四个系统上完整跑，含 `ely-linux` 的门禁与窗口用例，全过才发 0.5.0。Linux 窗口用例至今只在 WSL 上过，不代替这一遍。
   - 旁见，不在本条修：1986 ShortsFeed 不给说明文字时播放器塌成零宽。
 - [x] T78 `scripts/machine-linux.sh` takes huacnlee/cargo 0.103.0-6, as `machine-arm.sh` and the two sister projects do, and, where rustup is whole, never puts an older one over a newer; rustup counts as there only with all its programs, and cargo is renamed in. `machine-arm.sh` keeps what it has: it stops at a cargo it does not know. Done when review passes; run on an empty machine when one is free, until then untested there.
   - Done 2027-01-01: reviewer PASS, round 1, on reading alone.
