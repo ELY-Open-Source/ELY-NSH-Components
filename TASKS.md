@@ -508,7 +508,7 @@ Lody 会话（2026-12-25 起，机器 `Windows`）：主会话 [lead](lody://ses
   - 打包与窗口用例（2908dc7e，NSH CLI 0.12.0）：windows、web 已打成；linux x86_64 在 WSL 打成（2027-01-01T03:49Z，44.0 MB），`nsh test --target linux App.test.tsx` 5 过 0 败（WSLg）。Linux arm64 没打成：发布版最后把应用编成一个程序时，单个 rustc 超过 7 GB，`ely-arm` 只有 14 GB 且与别的项目共用，等它空下来再做；它不在六个 target 之内。android 在本机打成（2027-01-01T05:01Z，arm64-v8a 与 armeabi-v7a，78.3 MB，调试签名，没有装到设备上跑；代码与 2908dc7e 相同，其后只改文档）。macos、ios-simulator 与 Mac、`ely-linux` 的门禁还没做完。
   - Mac（de8122ba，2027-01-01）：macOS 包 17:49Z、iOS 模拟器包 18:09Z 打成；门禁 18:23Z 过（单测 4、8，UI 4963 过，0 败；设备项只有第 8、10 两项未过，当时机器负载 25 到 40，与 `ely-arm` 上未过的是同两项）。
   - Mac 窗口用例（de8122ba，`nsh test --target macos App.test.tsx`，2027-01-01）：5 过 0 败。还差 `ely-linux` 的门禁，等那台空出来。
-  - `ely-linux`（de8122ba，2027-01-01 23:29Z 至 2027-01-02 00:05Z，限 4 GB、两个并发）没跑完：`tools` 到 `build` 都过，编 UI 测试时超出内存被结束，不是测试败。改在 RAIDENMEI 的 WSL 里用同一个 Debian 13 镜像跑 x86_64 的一遍。合并会让 main 的推送占用三台自有机器，也要等宿主空。
+  - `ely-linux`（de8122ba，2027-01-01 23:29Z 至 2027-01-02 00:05Z，限 4 GB、两个并发）没跑完：`tools` 到 `build` 都过，编 UI 测试时超出内存被结束，不是测试败。用户 2027-01-01 定不用 WSL，仍在 `ely-linux` 上跑，内存上限改 6 GB、单并发。合并会让 main 的推送占用三台自有机器，也要等宿主空。
   - 旁见，不在本条修：1986 ShortsFeed 不给说明文字时播放器塌成零宽。
 - [x] T78 `scripts/machine-linux.sh` takes huacnlee/cargo 0.103.0-6, as `machine-arm.sh` and the two sister projects do, and, where rustup is whole, never puts an older one over a newer; rustup counts as there only with all its programs, and cargo is renamed in. `machine-arm.sh` keeps what it has: it stops at a cargo it does not know. Done when review passes; run on an empty machine when one is free, until then untested there.
   - Done 2027-01-01: reviewer PASS, round 1, on reading alone.
